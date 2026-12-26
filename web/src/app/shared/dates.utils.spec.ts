@@ -40,9 +40,10 @@ describe('instants', () => {
       formatInstant('2027-01-05T14:00:00Z', 'en', 'Europe/Madrid', {
         hour: '2-digit',
         minute: '2-digit',
-        hour12: false,
       }),
     ).toBe('15:00');
+    expect(formatInstant('2027-01-05T19:00:00Z', 'en', 'Europe/Madrid')).toBe('Tue, Jan 5, 20:00');
+    expect(formatInstant('2027-01-04T23:05:00Z', 'en', 'Europe/Madrid')).toBe('Tue, Jan 5, 00:05');
   });
 
   it('describes the time left in the largest sensible unit', () => {

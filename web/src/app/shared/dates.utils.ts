@@ -66,7 +66,10 @@ function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-/** A UTC instant shown as wall-clock time in the school's time zone, e.g. "lun 21 dic, 15:00". */
+/**
+ * A UTC instant shown as wall-clock time in the school's time zone, e.g. "lun 21 dic, 15:00".
+ * The hour is always out of 24, in English too, like the times of the classes ("20:00").
+ */
 export function formatInstant(
   iso: string,
   lang: string,
@@ -79,7 +82,9 @@ export function formatInstant(
     minute: '2-digit',
   },
 ): string {
-  return new Intl.DateTimeFormat(lang, { ...opts, timeZone }).format(new Date(iso));
+  return new Intl.DateTimeFormat(lang, { ...opts, timeZone, hourCycle: 'h23' }).format(
+    new Date(iso),
+  );
 }
 
 /** "in 3 hours", "dentro de 2 días": how far an instant is from now, in the largest sensible unit. */
