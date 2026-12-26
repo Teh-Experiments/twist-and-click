@@ -44,6 +44,8 @@ at the root and in a subfolder.
    without one),
    commit and push.
 2. `git tag v1.1.0 && git push origin v1.1.0`.
+   Don't create the tag from GitHub's Releases page: there it only exists once
+   the release is published, so schools would see one with no zip and no signature.
 3. Approve the **release** environment in the workflow run. The **Release**
    workflow (`.github/workflows/release.yml`) builds the zip, tests it and
    leaves a **draft** release with the zip, its checksum, `latest.json` and
