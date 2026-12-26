@@ -8,10 +8,12 @@ import { PORTS } from './ports';
  *
  * The browsers are Playwright's own (`pnpm exec playwright install chromium
  * webkit`); set CHROME_PATH to use an installed Chrome instead of its Chromium.
+ * The whole Chromium, not the lighter one Playwright prefers when no window is
+ * shown: that one refuses notifications even when a test allows them.
  */
 const chrome = process.env.CHROME_PATH
   ? { launchOptions: { executablePath: process.env.CHROME_PATH } }
-  : {};
+  : { channel: 'chromium' };
 
 export default defineConfig({
   testDir: './tests',

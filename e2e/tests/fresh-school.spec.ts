@@ -63,6 +63,7 @@ test('the install wizard leaves a school ready for its first manager', async ({ 
   await zone.click();
   await zone.pressSequentially('canary');
   await page.getByRole('option', { name: 'Atlantic/Canary' }).click();
+  await expect(zone).toHaveValue('Atlantic/Canary');
 
   // Loaded again halfway: only the code and the passwords have to be typed again.
   await page.reload();
