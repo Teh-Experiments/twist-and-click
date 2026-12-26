@@ -1,0 +1,74 @@
+<div hlmDialogHeader>
+  <h2 hlmDialogTitle class="pe-8 text-lg">
+    {{ 'enrolments.moveTitle' | translate: { name: data.student.name } }}
+  </h2>
+  <p hlmDialogDescription class="text-muted-foreground">
+    {{ 'enrolments.moveHelp' | translate: { from: nameOf(from.class!) } }}
+  </p>
+</div>
+<form [formRoot]="form" class="flex flex-col gap-6">
+  <div class="flex flex-col gap-5">
+    <div hlmField>
+      <label hlmFieldLabel for="mv-class">{{ 'enrolments.moveTo' | translate }}</label>
+      <app-select
+        id="mv-class"
+        [options]="classOptions()"
+        [value]="selected()?.id ?? null"
+        (valueChange)="pick($event)"
+        [placeholder]="'enrolments.pickClass' | translate"
+      />
+    </div>
+    @if (selected()?.discipline?.partnered) {
+      <div hlmField>
+        <label hlmFieldLabel for="mv-role">{{ 'enrolments.role' | translate }}</label>
+        <app-select
+          id="mv-role"
+          [formField]="form.role"
+          [options]="roleOptions"
+          [placeholder]="'enrolments.pickRole' | translate"
+        />
+      </div>
+    }
+    @if (laterTerms) {
+      <label class="flex items-start gap-3 text-sm" for="mv-later">
+        <hlm-checkbox inputId="mv-later" [formField]="form.later" class="mt-0.5" />
+        {{ 'enrolments.moveLater' | translate: { terms: laterTerms } }}
+      </label>
+    }
+    @if (from.partner; as p) {
+      <p class="text-muted-foreground text-sm" data-testid="partner-stays">
+        {{ 'enrolments.movePartner' | translate: { name: p.name } }}
+      </p>
+    }
+    <label class="flex items-start gap-3 text-sm" for="mv-notify">
+      <hlm-checkbox inputId="mv-notify" [formField]="form.notify" class="mt-0.5" />
+      <span>
+        <span class="block font-medium">{{ 'enrolments.moveNotify' | translate }}</span>
+        <span class="text-muted-foreground block">{{
+          'enrolments.moveNotifyHint' | translate
+        }}</span>
+      </span>
+    </label>
+    @if (error()) {
+      <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+        {{ error() }}
+      </p>
+    }
+  </div>
+  <div hlmDialogFooter>
+    <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
+      {{ 'common.cancel' | translate }}
+    </button>
+    <button
+      hlmBtn
+      type="submit"
+      [disabled]="
+        form().submitting() ||
+        !selected() ||
+        (selected()!.discipline.partnered && !form.role().value())
+      "
+    >
+      {{ 'enrolments.move' | translate }}
+    </button>
+  </div>
+</form>

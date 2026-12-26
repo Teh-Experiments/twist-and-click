@@ -1,0 +1,9 @@
+<div class="flex flex-col items-start gap-3">
+  @if (help()) {
+    <p class="text-muted-foreground text-sm">{{ 'twoFactorOff.help' | translate }}</p>
+  }
+  <button hlmBtn variant="outline" size="sm" type="button" [disabled]="busy()" (click)="turnOff()">
+    <ng-icon name="iconoirLock" aria-hidden="true" />
+    {{ 'twoFactorOff.button' | translate }}
+  </button>
+</div>

@@ -1,0 +1,126 @@
+<div class="page">
+  <app-page-header
+    icon="iconoirMusicDoubleNote"
+    tone="sky"
+    [title]="'student.myClasses' | translate"
+    [subtitle]="'myClasses.subtitle' | translate"
+  />
+
+  <app-partner-asks class="mb-5 empty:hidden" />
+
+  @if (data(); as d) {
+    <nav class="mb-8 flex flex-wrap gap-2" [attr.aria-label]="'myClasses.more' | translate">
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="h-auto! min-h-9 max-w-full whitespace-normal!"
+        data-testid="away"
+        (click)="goAway()"
+      >
+        <ng-icon name="iconoirSeaAndSun" aria-hidden="true" />
+        {{ 'away.open' | translate }}
+      </button>
+      <a
+        hlmBtn
+        variant="outline"
+        class="h-auto! min-h-9 max-w-full whitespace-normal!"
+        routerLink="/student/absences"
+      >
+        <ng-icon name="iconoirCalendarXmark" aria-hidden="true" />
+        {{ 'myClasses.absences' | translate }}
+      </a>
+      <a
+        hlmBtn
+        variant="outline"
+        class="h-auto! min-h-9 max-w-full whitespace-normal!"
+        routerLink="/profile"
+        fragment="calendar"
+      >
+        <ng-icon name="iconoirCalendarPlus" aria-hidden="true" />
+        {{ 'myClasses.calendar' | translate }}
+      </a>
+    </nav>
+
+    @for (group of terms(); track group.term) {
+      <section class="mb-8">
+        <h2 class="section-title mb-3 ps-1">{{ group.term }}</h2>
+        <ul class="grid gap-4 lg:grid-cols-2">
+          @for (c of group.items; track c.enrolment.id) {
+            <li class="min-w-0">
+              <app-class-card
+                class="h-full"
+                [item]="c"
+                [busy]="actions.busy()"
+                [absenceMax]="d.absence_limit?.max ?? null"
+                (report)="report(c.next!)"
+                (withdraw)="withdraw(c.next!)"
+              />
+            </li>
+          }
+        </ul>
+        @if ($last) {
+          <app-date-strip class="tint mt-4 ps-1" [style.--tint]="legendTint()" />
+        }
+      </section>
+    } @empty {
+      <app-empty
+        class="mb-8"
+        icon="iconoirMusicDoubleNote"
+        tone="sky"
+        [title]="'student.noClasses' | translate"
+        [text]="'student.noClassesHelp' | translate"
+      />
+    }
+
+    @if (past().length) {
+      <section class="mb-8" data-testid="past-classes">
+        <h2 class="section-title mb-3 ps-1">{{ 'myClasses.past' | translate }}</h2>
+        @for (g of past(); track g.id) {
+          <h3 class="mb-2 ps-1 text-sm font-semibold" [class.mt-5]="!$first">
+            <span>{{ g.name }}</span>
+            @if (g.when) {
+              <span class="text-muted-foreground font-normal"> · {{ g.when }}</span>
+            }
+          </h3>
+          <ul hlmCard class="gap-0 divide-y overflow-hidden py-0">
+            @for (c of g.items; track c.class.id) {
+              <li>
+                <a
+                  class="hover:bg-muted flex items-center gap-4 px-4 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
+                  [routerLink]="['/student/classes', c.class.id]"
+                  [queryParams]="{ term: g.id }"
+                >
+                  <span
+                    class="tint w-1.5 self-stretch rounded-full bg-(--tint-fill)"
+                    [style.--tint]="c.tint"
+                    aria-hidden="true"
+                  ></span>
+                  <span class="flex min-w-0 flex-1 flex-wrap justify-between gap-x-4">
+                    <span class="font-semibold"
+                      >{{ c.class.discipline.name }} · {{ c.class.level.name }}</span
+                    >
+                    <span class="text-muted-foreground self-center text-sm">{{
+                      'myClasses.danced' | translate: c
+                    }}</span>
+                  </span>
+                  <ng-icon
+                    name="iconoirNavArrowRight"
+                    class="text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+
+    <app-school-contact />
+  } @else if (loaded.failed()) {
+    <app-load-failed [title]="'myClasses.failed' | translate" (retry)="loaded.reload()" />
+  } @else {
+    <app-list-skeleton [count]="3" />
+  }
+</div>

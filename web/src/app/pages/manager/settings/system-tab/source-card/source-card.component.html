@@ -1,0 +1,31 @@
+<section hlmCard>
+  <div hlmCardHeader>
+    <h2 hlmCardTitle class="font-display text-lg font-bold">
+      {{ 'common.sourceCode' | translate }}
+    </h2>
+    <p hlmCardDescription>{{ 'settings.source.help' | translate }}</p>
+  </div>
+  <div hlmCardContent>
+    <form [formRoot]="form" class="flex flex-col gap-4">
+      <div hlmField>
+        <label hlmFieldLabel for="st-source">{{ 'settings.source.address' | translate }}</label>
+        <input
+          hlmInput
+          id="st-source"
+          type="url"
+          autocomplete="off"
+          placeholder="https://"
+          [formField]="form.source_url"
+          aria-describedby="st-source-help"
+        />
+        <p hlmFieldDescription id="st-source-help">
+          {{ 'settings.source.empty' | translate }}
+        </p>
+        <app-field-error [field]="form.source_url" />
+      </div>
+      <button hlmBtn type="submit" class="self-start" [disabled]="form().submitting()">
+        {{ 'common.save' | translate }}
+      </button>
+    </form>
+  </div>
+</section>

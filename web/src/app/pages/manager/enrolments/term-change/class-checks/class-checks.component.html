@@ -1,0 +1,88 @@
+<ul class="divide-y">
+  @if (requests(); as n) {
+    <li>
+      <a
+        class="hover:bg-muted/60 -mx-2 flex items-center gap-3 rounded-lg px-2 py-3 text-sm"
+        routerLink="/manager/enrolments"
+        [queryParams]="{ inTerm: termId() }"
+        data-testid="check-requests"
+      >
+        <span class="min-w-0 flex-1 font-medium">{{
+          countKey('termChange.check.requests', n) | translate: { n }
+        }}</span>
+        <ng-icon
+          name="iconoirNavArrowRight"
+          class="text-muted-foreground shrink-0"
+          aria-hidden="true"
+        />
+      </a>
+    </li>
+  }
+  @for (x of later(); track x.studentId + '-' + x.c.id) {
+    <li>
+      <a
+        class="hover:bg-muted/60 -mx-2 flex items-center gap-3 rounded-lg px-2 py-3 text-sm"
+        routerLink="/manager/enrolments"
+        [queryParams]="{ inTerm: termId(), openClass: x.c.id }"
+        data-testid="check-later"
+      >
+        <span class="min-w-0 flex-1">
+          <span class="block font-medium">{{
+            'termChange.check.addedLater' | translate: { name: x.name, term: term() }
+          }}</span>
+          <span class="text-muted-foreground block"
+            >{{ x.c.discipline.name }} {{ x.c.level.name }}, {{ when(x.c) }}</span
+          >
+        </span>
+        <ng-icon
+          name="iconoirNavArrowRight"
+          class="text-muted-foreground shrink-0"
+          aria-hidden="true"
+        />
+      </a>
+    </li>
+  }
+  @for (x of checks(); track x.c.id) {
+    <li>
+      <a
+        class="hover:bg-muted/60 -mx-2 flex items-center gap-3 rounded-lg px-2 py-3 text-sm"
+        routerLink="/manager/enrolments"
+        [queryParams]="{ inTerm: termId(), openClass: x.c.id }"
+        data-testid="check-class"
+      >
+        <span class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1.5">
+          <span class="min-w-0 sm:flex-1">
+            <span class="block font-medium">{{ x.c.discipline.name }} {{ x.c.level.name }}</span>
+            <span class="text-muted-foreground block">{{ when(x.c) }}</span>
+          </span>
+          <span class="flex flex-wrap gap-2">
+            @if (x.over) {
+              <app-status tone="warning">{{
+                'enrolments.overCapacity' | translate: { n: x.c.counts.total, max: x.c.capacity }
+              }}</app-status>
+            }
+            @if (x.few) {
+              <app-status tone="warning">{{
+                (x.c.counts.total
+                  ? countKey('termChange.check.few', x.c.counts.total)
+                  : 'termChange.check.nobody'
+                ) | translate: { n: x.c.counts.total }
+              }}</app-status>
+            }
+            @if (x.gap; as g) {
+              <app-status tone="warning">{{
+                (g.role === 'leader' ? 'enrolments.missingLeader' : 'enrolments.missingFollower')
+                  | translate: { n: g.count }
+              }}</app-status>
+            }
+          </span>
+        </span>
+        <ng-icon
+          name="iconoirNavArrowRight"
+          class="text-muted-foreground shrink-0"
+          aria-hidden="true"
+        />
+      </a>
+    </li>
+  }
+</ul>

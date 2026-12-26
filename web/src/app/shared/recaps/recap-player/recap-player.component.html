@@ -1,0 +1,19 @@
+<video
+  class="rounded-card max-h-[70dvh] w-full bg-black"
+  [class.aspect-video]="!recap().poster_url"
+  controls
+  playsinline
+  preload="metadata"
+  controlslist="nodownload"
+  [src]="recap().video_url"
+  [poster]="recap().poster_url ?? ''"
+  [attr.aria-label]="
+    'recaps.videoOf'
+      | translate: { name: recap().class.discipline.name + ' · ' + recap().class.level.name }
+  "
+  (contextmenu)="$event.preventDefault()"
+  (error)="failed.set(true)"
+></video>
+@if (failed()) {
+  <p class="text-destructive mt-2 text-sm" role="alert">{{ 'recaps.cannotPlay' | translate }}</p>
+}

@@ -1,0 +1,121 @@
+<div class="flex flex-col gap-3">
+  @if (soon(); as s) {
+    <p
+      class="bg-peach text-peach-ink flex items-start gap-2 rounded-xl px-4 py-3 text-sm font-semibold"
+      role="status"
+      data-testid="recoveries-soon"
+    >
+      <ng-icon name="iconoirClock" class="mt-0.5 shrink-0" aria-hidden="true" />
+      <span>
+        {{ s.key | translate: s.params }}
+        {{ (forStudent() ? 'recoveries.soonStudent' : 'recoveries.soonManager') | translate }}
+      </span>
+    </p>
+  }
+
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <p class="text-muted-foreground text-sm">
+      {{
+        'recoveries.tally'
+          | translate: { earned: summary().recoveries_earned, used: summary().recoveries_used }
+      }}
+      @if (summary().recoveries_expired) {
+        · {{ 'recoveries.lost' | translate: { n: summary().recoveries_expired } }}
+      }
+    </p>
+    @if (use()) {
+      <button
+        hlmBtn
+        variant="outline"
+        size="sm"
+        (click)="markUsed()"
+        [disabled]="summary().recoveries < 1"
+      >
+        <ng-icon name="iconoirCheck" aria-hidden="true" />
+        {{ 'recoveries.markUsed' | translate }}
+      </button>
+    }
+  </div>
+
+  @if (summary().recovery_days; as days) {
+    <p class="text-muted-foreground flex items-start gap-2 text-sm" data-testid="recoveries-rule">
+      <ng-icon name="iconoirInfoCircle" class="mt-0.5 shrink-0" aria-hidden="true" />
+      <span>{{ countKey('recoveries.rule', days) | translate: { days: days } }}</span>
+    </p>
+  }
+
+  @if (available().length) {
+    <div>
+      <h3 class="section-label mb-2">{{ 'recoveries.available' | translate }}</h3>
+      <ul hlmCard class="gap-0 divide-y overflow-hidden py-0" data-testid="recoveries-available">
+        @for (r of available(); track r.absence_id) {
+          <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5">
+            <div class="min-w-40">
+              <p class="text-sm">
+                <span class="capitalize-first inline-block font-medium">{{ r.missed }}</span>
+                <span class="text-muted-foreground"> · {{ r.class }}</span>
+              </p>
+            </div>
+            @if (r.expires_soon) {
+              <app-status tone="warning" icon="iconoirClock">{{
+                'recoveries.until' | translate: { date: r.until }
+              }}</app-status>
+            } @else {
+              <span class="text-muted-foreground text-sm">{{
+                'recoveries.until' | translate: { date: r.until }
+              }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (uses().length) {
+    <div>
+      <h3 class="section-label mb-2">{{ 'recoveries.used' | translate }}</h3>
+      <ul hlmCard class="gap-0 divide-y overflow-hidden py-0" data-testid="recoveries-used">
+        @for (u of uses(); track u.id) {
+          <li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5">
+            <div class="min-w-40 flex-1">
+              <p class="text-sm">
+                <span class="capitalize-first inline-block font-medium">{{ u.date }}</span>
+                @if (u.note) {
+                  <span class="text-muted-foreground"> · {{ u.note }}</span>
+                }
+              </p>
+            </div>
+            @if (undo()) {
+              <button hlmBtn variant="ghost" size="sm" (click)="remove(u)" [disabled]="busy()">
+                <ng-icon name="iconoirUndo" aria-hidden="true" />
+                {{ 'recoveries.undo' | translate }}
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (cancelled().length) {
+    <div>
+      <h3 class="section-label mb-2">{{ 'recoveries.cancelled' | translate }}</h3>
+      <ul hlmCard class="gap-0 divide-y overflow-hidden py-0" data-testid="recoveries-cancelled">
+        @for (c of cancelled(); track c.absence_id) {
+          <li class="flex flex-col gap-0.5 px-4 py-2.5 text-sm">
+            <p>
+              <span class="capitalize-first inline-block font-medium">{{ c.date }}</span>
+              <span class="text-muted-foreground"> · {{ c.class }}</span>
+            </p>
+            <p class="text-muted-foreground">
+              {{
+                (c.holiday ? 'recoveries.cancelledHoliday' : 'recoveries.cancelledClass')
+                  | translate: { holiday: c.holiday }
+              }}
+            </p>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>

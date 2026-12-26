@@ -1,0 +1,40 @@
+<app-badge-celebration />
+@if (view(); as v) {
+  <a
+    routerLink="/student/progress"
+    fragment="badges"
+    class="bg-card hover:bg-muted/60 @container mb-5 flex items-center gap-3.5 rounded-card border-[1.5px] px-4 py-3 outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring"
+    data-testid="badge-strip"
+  >
+    <ng-icon
+      [name]="v.run > 0 ? 'iconoirFireFlame' : 'iconoirMedal'"
+      class="text-primary shrink-0 text-2xl"
+      aria-hidden="true"
+    />
+    <span class="flex min-w-0 flex-1 flex-col">
+      <span class="font-bold">{{
+        (v.run > 0 ? v.runKey : v.totalKey) | translate: { n: v.run > 0 ? v.run : v.total }
+      }}</span>
+      <span class="text-muted-foreground text-sm">{{
+        (v.paused ? 'badges.runPaused' : v.run > 0 ? v.totalKey : 'badges.seeProgress')
+          | translate: { n: v.total }
+      }}</span>
+    </span>
+    <span class="flex items-center gap-1.5" aria-hidden="true">
+      @for (m of v.latest; track m.ref) {
+        <!-- In a narrow column the third one makes room for the words. -->
+        <app-badge
+          class="@max-[21rem]:nth-[n+3]:hidden!"
+          [icon]="m.icon"
+          [tone]="m.tone"
+          size="sm"
+        />
+      }
+    </span>
+    <ng-icon
+      name="iconoirNavArrowRight"
+      class="text-muted-foreground shrink-0 text-lg"
+      aria-hidden="true"
+    />
+  </a>
+}

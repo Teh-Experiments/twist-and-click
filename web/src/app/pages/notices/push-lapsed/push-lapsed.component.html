@@ -1,0 +1,27 @@
+@if (shown()) {
+  <section
+    hlmCard
+    class="mb-6 flex-row items-start gap-4 px-5 py-5"
+    aria-labelledby="push-lapsed-title"
+    data-testid="push-lapsed"
+  >
+    <app-icon-circle icon="iconoirBellOff" tone="peach" class="max-sm:hidden" />
+    <div class="flex min-w-0 flex-1 flex-col gap-3">
+      <div class="flex flex-col gap-1">
+        <h2 id="push-lapsed-title" class="font-display text-lg leading-snug font-bold">
+          {{ 'push.lapsed.title' | translate }}
+        </h2>
+        <p>{{ 'push.lapsed.why' | translate }}</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- If the browser says no meanwhile, it needs its explanation. -->
+        <app-push-here [bare]="push.here() !== 'blocked'" [quiet]="true" />
+        @if (push.lapsed()) {
+          <button hlmBtn variant="ghost" type="button" (click)="push.leaveOff()">
+            {{ 'push.lapsed.leaveOff' | translate }}
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+}

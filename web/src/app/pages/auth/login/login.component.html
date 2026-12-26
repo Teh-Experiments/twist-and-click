@@ -1,0 +1,124 @@
+<app-auth-card [title]="'auth.loginTitle' | translate">
+  @if (justInstalled) {
+    <p class="bg-success-soft text-success mb-5 rounded-lg px-3 py-2 text-sm" role="status">
+      {{ 'auth.justInstalled' | translate }}
+    </p>
+  }
+  @if (session.demo()) {
+    <div class="bg-brand-soft mb-6 flex flex-col gap-3 rounded-xl p-4" data-testid="demo">
+      <p class="text-sm">{{ 'auth.demo.intro' | translate }}</p>
+      <div class="grid gap-2">
+        <button hlmBtn type="button" (click)="tryAs('manager')" [disabled]="trying()">
+          {{ 'auth.demo.manager' | translate }}
+        </button>
+        <button
+          hlmBtn
+          variant="outline"
+          type="button"
+          (click)="tryAs('student')"
+          [disabled]="trying()"
+        >
+          {{ 'auth.demo.student' | translate }}
+        </button>
+        <button
+          hlmBtn
+          variant="outline"
+          type="button"
+          (click)="tryAs('teacher')"
+          [disabled]="trying()"
+        >
+          {{ 'auth.demo.teacher' | translate }}
+        </button>
+      </div>
+      @if (error()) {
+        <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+          {{ error() }}
+        </p>
+      }
+    </div>
+  }
+  @if (askCode()) {
+    <form [formRoot]="codeForm" class="flex flex-col gap-5" data-testid="two-factor">
+      <div hlmField>
+        <label hlmFieldLabel for="l-code">{{ 'auth.twoFactor.code' | translate }}</label>
+        <input
+          hlmInput
+          id="l-code"
+          #code
+          [formField]="codeForm.code"
+          autocomplete="one-time-code"
+          autocapitalize="characters"
+          spellcheck="false"
+          aria-describedby="l-code-help"
+        />
+        <app-field-error [field]="codeForm.code" />
+        <p hlmFieldDescription id="l-code-help">{{ 'auth.twoFactor.codeHelp' | translate }}</p>
+      </div>
+      @if (error()) {
+        <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+          {{ error() }}
+        </p>
+      }
+      <button hlmBtn type="submit" class="w-full" [disabled]="codeForm().submitting()">
+        {{ 'auth.login' | translate }}
+      </button>
+      <button hlmBtn variant="ghost" type="button" class="w-full" (click)="restart()">
+        {{ 'auth.twoFactor.back' | translate }}
+      </button>
+    </form>
+  } @else if (!session.demo()) {
+    <form [formRoot]="form" class="flex flex-col gap-5">
+      <div hlmField>
+        <label hlmFieldLabel for="l-email">{{ 'auth.email' | translate }}</label>
+        <input
+          hlmInput
+          id="l-email"
+          type="email"
+          [formField]="form.email"
+          autocomplete="username"
+        />
+        <app-field-error [field]="form.email" />
+      </div>
+      <div hlmField>
+        <div class="flex items-center justify-between gap-3">
+          <label hlmFieldLabel for="l-password">{{ 'auth.password' | translate }}</label>
+          <a routerLink="/forgot-password" class="text-primary text-sm hover:underline">{{
+            'auth.forgot' | translate
+          }}</a>
+        </div>
+        <input
+          hlmInput
+          id="l-password"
+          type="password"
+          [formField]="form.password"
+          autocomplete="current-password"
+        />
+        <app-field-error [field]="form.password" />
+      </div>
+      <div hlmField orientation="horizontal">
+        <hlm-checkbox inputId="l-remember" [formField]="form.remember" />
+        <label hlmFieldLabel for="l-remember" class="font-normal">{{
+          'auth.remember' | translate
+        }}</label>
+      </div>
+      @if (error()) {
+        <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+          {{ error() }}
+        </p>
+      }
+      <button hlmBtn type="submit" class="w-full" [disabled]="form().submitting()">
+        {{ 'auth.login' | translate }}
+      </button>
+    </form>
+  }
+  @if (session.school()?.source_url; as source) {
+    <a
+      authFooter
+      class="text-muted-foreground hover:text-foreground mt-3 text-xs underline-offset-4 hover:underline"
+      [href]="source"
+      target="_blank"
+      rel="noopener"
+      >{{ 'common.sourceCode' | translate }}</a
+    >
+  }
+</app-auth-card>

@@ -1,0 +1,15 @@
+# What Docker does not copy when it builds the public demo (docker/demo).
+.git
+.github
+**/node_modules
+.env
+api/.env
+api/vendor
+api/database/*.sqlite*
+api/storage/logs/*.log
+build
+web/.angular
+web/coverage
+web/dist
+e2e/playwright-report
+e2e/test-results

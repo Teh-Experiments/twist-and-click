@@ -1,0 +1,5 @@
+@if (state(); as s) {
+  <app-status [tone]="s.tone" [icon]="s.icon">{{ s.text | translate }}</app-status>
+} @else {
+  <ng-content />
+}

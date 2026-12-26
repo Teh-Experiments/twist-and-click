@@ -1,0 +1,64 @@
+import { Component, computed, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
+import { HlmTabsImports } from '@spartan-ng/helm/tabs';
+import { SettingsApiService } from '../../../core/settings-api.service';
+import { SystemApiService } from '../../../core/system-api.service';
+import { UI } from '../../../shared/ui.imports';
+import { AppearanceTabComponent } from './appearance-tab/appearance-tab.component';
+import { EmailTabComponent } from './email-tab/email-tab.component';
+import { ManagersTabComponent } from './managers-tab/managers-tab.component';
+import { RecapsTabComponent } from './recaps-tab/recaps-tab.component';
+import { RulesTabComponent } from './rules-tab/rules-tab.component';
+import { SystemTabComponent } from './system-tab/system-tab.component';
+import { loader } from '../../../shared/loader.utils';
+
+const SECTIONS = ['rules', 'recaps', 'appearance', 'email', 'managers', 'system'] as const;
+type Section = (typeof SECTIONS)[number];
+
+/**
+ * School settings in six sections, kept in ?section=: school rules,
+ * recap videos, appearance (logo and accent colour), the email account, the managers,
+ * and the system. Each section is its own component; this page loads the
+ * settings and system information they share.
+ */
+@Component({
+  selector: 'app-settings-page',
+  imports: [
+    UI,
+    HlmTabsImports,
+    RulesTabComponent,
+    RecapsTabComponent,
+    AppearanceTabComponent,
+    EmailTabComponent,
+    ManagersTabComponent,
+    SystemTabComponent,
+  ],
+  templateUrl: './settings.component.html',
+  styleUrl: './settings.component.scss',
+})
+export class SettingsComponent {
+  private readonly settingsApi = inject(SettingsApiService);
+  private readonly systemApi = inject(SystemApiService);
+  private readonly router = inject(Router);
+
+  /** From the ?section= query parameter. */
+  readonly section = input<string>();
+  protected readonly sections = SECTIONS;
+  protected readonly current = computed<Section>(() =>
+    SECTIONS.includes(this.section() as Section) ? (this.section() as Section) : 'rules',
+  );
+
+  protected readonly settings = loader(
+    () => true,
+    () => this.settingsApi.settings(),
+  );
+  protected readonly system = loader(
+    () => true,
+    () => this.systemApi.system(),
+  );
+
+  protected select(section: string): void {
+    if (section === this.current()) return;
+    this.router.navigate([], { queryParams: { section }, replaceUrl: true });
+  }
+}

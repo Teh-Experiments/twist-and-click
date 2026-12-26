@@ -1,0 +1,21 @@
+@if (offer(); as w) {
+  <button
+    type="button"
+    class="bg-card hover:bg-muted/60 mb-5 flex w-full items-center gap-3.5 rounded-card border-[1.5px] px-4 py-3 text-start outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring"
+    (click)="open()"
+    data-testid="term-offer"
+  >
+    <app-icon-circle icon="iconoirMediaImage" tone="pink" size="sm" />
+    <span class="flex min-w-0 flex-1 flex-col">
+      <span class="font-bold">{{ 'wrapUp.offer' | translate: { term: w.term.name } }}</span>
+      <span class="text-muted-foreground text-sm">{{
+        countKey('wrapUp.offerHelp', w.summary.danced) | translate: { n: w.summary.danced }
+      }}</span>
+    </span>
+    <ng-icon
+      name="iconoirShareIos"
+      class="text-muted-foreground shrink-0 text-lg"
+      aria-hidden="true"
+    />
+  </button>
+}

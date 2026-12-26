@@ -1,0 +1,46 @@
+import { Signal, inject, signal } from '@angular/core';
+import { NotifyService } from '../core/notify.service';
+import { keepFocus } from './keep-focus.utils';
+
+/** Runs what the buttons of a page do. */
+export interface ActionRunner {
+  /** One is on its way: the buttons wait. */
+  readonly busy: Signal<boolean>;
+  /**
+   * Runs it, then says `done` (a translation key), or why it failed. Resolves
+   * with whether it worked. One at a time: the second click of a double click
+   * comes before the buttons are drawn as waiting, and does nothing.
+   */
+  run(action: () => Promise<unknown>, done?: string): Promise<boolean>;
+}
+
+/**
+ * One way to run what a button does: the buttons wait, a message says how it
+ * went, and `after` (usually loading the page again) follows either way, since
+ * what failed may have changed something too.
+ */
+export function actionRunner(after?: () => unknown): ActionRunner {
+  const notify = inject(NotifyService);
+  const busy = signal(false);
+  return {
+    busy: busy.asReadonly(),
+    async run(action, done) {
+      if (busy()) return false;
+      busy.set(true);
+      let worked = false;
+      try {
+        await keepFocus(action);
+        worked = true;
+        if (done) notify.success(done);
+      } catch (err) {
+        notify.error(err);
+      }
+      try {
+        await after?.();
+      } finally {
+        busy.set(false);
+      }
+      return worked;
+    },
+  };
+}

@@ -1,0 +1,293 @@
+<div class="mx-auto w-full max-w-2xl px-4 py-8 sm:py-12">
+  <!-- The app's own logo: there is no school yet to show its own. -->
+  <img src="logo.svg" alt="Twist and Click" width="160" height="100" class="mb-6" />
+  <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 class="font-display text-2xl font-bold tracking-tight">
+        {{ 'install.title' | translate }}
+      </h1>
+      <p class="text-muted-foreground mt-1 text-sm">{{ 'install.intro' | translate }}</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <ng-icon name="iconoirTranslate" class="text-muted-foreground" aria-hidden="true" />
+      <app-select
+        class="w-auto min-w-32"
+        [aria-label]="'nav.language' | translate"
+        [options]="languages"
+        [value]="language.current()"
+        (valueChange)="$event && language.use($event)"
+      />
+    </div>
+  </div>
+
+  <ol class="mb-6 grid grid-cols-3 gap-2" [attr.aria-label]="'install.title' | translate">
+    @for (label of steps; track label; let i = $index) {
+      <li class="flex flex-col gap-2 text-sm" [attr.aria-current]="i === step() ? 'step' : null">
+        <span class="h-1 rounded-full" [class]="i <= step() ? 'bg-primary' : 'bg-muted'"></span>
+        <span class="flex items-center gap-2" [class.text-muted-foreground]="i !== step()">
+          <span
+            class="flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+            [class]="
+              i < step()
+                ? 'bg-primary text-primary-foreground'
+                : i === step()
+                  ? 'border-primary text-primary border-2'
+                  : 'bg-muted'
+            "
+          >
+            @if (i < step()) {
+              <ng-icon name="iconoirCheck" aria-hidden="true" />
+            } @else {
+              {{ i + 1 }}
+            }
+          </span>
+          <span class="hidden font-medium sm:inline">{{ label | translate }}</span>
+        </span>
+      </li>
+    }
+  </ol>
+
+  <div hlmCard class="gap-5 px-5 py-6 sm:px-6">
+    <h2 class="font-display text-lg font-bold tracking-tight">{{ steps[step()] | translate }}</h2>
+
+    @switch (step()) {
+      @case (0) {
+        <ul class="flex flex-col divide-y rounded-lg border">
+          @for (req of requirements(); track req.key) {
+            <li class="flex items-start gap-3 px-3 py-2.5 text-sm">
+              <!-- The colour goes on a span: ng-icon's own beats a class on it. -->
+              <span class="mt-0.5 flex shrink-0" [class]="look(req).colour">
+                <ng-icon [name]="look(req).icon" [attr.aria-label]="look(req).label | translate" />
+              </span>
+              <span>
+                {{ 'install.req.' + req.key | translate }}
+                @if (req.detail) {
+                  <span class="text-muted-foreground">({{ req.detail }})</span>
+                }
+              </span>
+            </li>
+          } @empty {
+            <li class="px-3 py-2.5"><app-list-skeleton [count]="3" /></li>
+          }
+        </ul>
+        @if (!requirementsOk() && requirements().length) {
+          <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+            {{ 'install.reqFailed' | translate }}
+          </p>
+        }
+        @if (insecure) {
+          <p class="bg-peach text-peach-ink rounded-lg px-3 py-2 text-sm" role="alert" data-testid="no-https">
+            {{ 'install.noHttps' | translate }}
+          </p>
+        }
+        @if (filesExposed()) {
+          <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+            {{ 'install.privateFailed' | translate }}
+          </p>
+        }
+        <form [formRoot]="access" class="flex flex-col gap-5">
+          @if (requirementsOk() && codeFolder()) {
+            <div hlmField>
+              <label hlmFieldLabel for="in-code">{{ 'install.setupCode' | translate }}</label>
+              <input
+                hlmInput
+                id="in-code"
+                [formField]="access.setup_code"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="in-code-help"
+              />
+              <app-field-error [field]="access.setup_code" />
+              <p hlmFieldDescription id="in-code-help">
+                {{ 'install.setupCodeHelp' | translate }}
+                <code class="bg-muted rounded px-1 py-0.5 text-xs break-all">{{
+                  codeFolder()
+                }}</code>
+              </p>
+            </div>
+          }
+          @if (codeError()) {
+            <p
+              class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm"
+              role="alert"
+            >
+              {{ codeError() }}
+            </p>
+          }
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button hlmBtn variant="outline" type="button" (click)="checkRequirements()">
+              <ng-icon name="iconoirRefreshDouble" aria-hidden="true" />
+              {{ 'install.recheck' | translate }}
+            </button>
+            <button
+              hlmBtn
+              type="submit"
+              [disabled]="!requirementsOk() || !codeFolder() || access().submitting()"
+            >
+              {{ 'common.next' | translate }}
+              <ng-icon name="iconoirArrowRight" aria-hidden="true" />
+            </button>
+          </div>
+        </form>
+      }
+      @case (1) {
+        <p class="text-muted-foreground text-sm">{{ 'install.dbHelp' | translate }}</p>
+        <form [formRoot]="db" class="flex flex-col gap-5">
+          <div class="grid gap-5 sm:grid-cols-[1fr_8rem]">
+            <div hlmField>
+              <label hlmFieldLabel for="in-host">{{ 'install.dbHost' | translate }}</label>
+              <input hlmInput id="in-host" [formField]="db.host" />
+              <app-field-error [field]="db.host" />
+            </div>
+            <div hlmField>
+              <label hlmFieldLabel for="in-port">{{ 'install.dbPort' | translate }}</label>
+              <input hlmInput id="in-port" type="number" [formField]="db.port" />
+              <app-field-error [field]="db.port" />
+            </div>
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="in-db">{{ 'install.dbName' | translate }}</label>
+            <input hlmInput id="in-db" [formField]="db.database" />
+            <app-field-error [field]="db.database" />
+          </div>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div hlmField>
+              <label hlmFieldLabel for="in-user">{{ 'install.dbUser' | translate }}</label>
+              <input hlmInput id="in-user" [formField]="db.username" autocomplete="off" />
+              <app-field-error [field]="db.username" />
+            </div>
+            <div hlmField>
+              <label hlmFieldLabel for="in-pass">{{ 'install.dbPassword' | translate }}</label>
+              <input
+                hlmInput
+                id="in-pass"
+                type="password"
+                [formField]="db.password"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+          @if (dbError()) {
+            <p
+              class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm"
+              role="alert"
+            >
+              {{ dbError() }}
+            </p>
+          }
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+            <button hlmBtn variant="ghost" type="button" (click)="step.set(0)">
+              <ng-icon name="iconoirArrowLeft" aria-hidden="true" />
+              {{ 'common.back' | translate }}
+            </button>
+            <button hlmBtn type="submit" [disabled]="db().submitting()">
+              {{ (db().submitting() ? 'install.dbTrying' : 'common.next') | translate }}
+              <ng-icon name="iconoirArrowRight" aria-hidden="true" />
+            </button>
+          </div>
+        </form>
+      }
+      @case (2) {
+        <form [formRoot]="school" class="flex flex-col gap-5">
+          <div hlmField>
+            <label hlmFieldLabel for="in-school">{{ 'install.schoolName' | translate }}</label>
+            <input hlmInput id="in-school" [formField]="school.school_name" />
+            <app-field-error [field]="school.school_name" />
+          </div>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div hlmField>
+              <label hlmFieldLabel for="in-tz">{{ 'install.timezone' | translate }}</label>
+              <app-time-zone-select id="in-tz" [formField]="school.timezone" />
+              <app-field-error [field]="school.timezone" />
+            </div>
+            <div hlmField>
+              <label hlmFieldLabel for="in-locale">{{
+                'install.schoolLanguage' | translate
+              }}</label>
+              <app-select id="in-locale" [formField]="school.locale" [options]="languages" />
+              <app-field-error [field]="school.locale" />
+            </div>
+          </div>
+          <h3 class="section-label border-t pt-5">{{ 'install.firstManager' | translate }}</h3>
+          <div hlmField>
+            <label hlmFieldLabel for="in-mname">{{ 'profile.name' | translate }}</label>
+            <input hlmInput id="in-mname" [formField]="school.manager_name" autocomplete="name" />
+            <app-field-error [field]="school.manager_name" />
+          </div>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div hlmField>
+              <label hlmFieldLabel for="in-memail">{{ 'auth.email' | translate }}</label>
+              <input
+                hlmInput
+                id="in-memail"
+                type="email"
+                [formField]="school.manager_email"
+                autocomplete="email"
+              />
+              <app-field-error [field]="school.manager_email" />
+            </div>
+            <div hlmField>
+              <label hlmFieldLabel for="in-mpass">{{ 'auth.password' | translate }}</label>
+              <input
+                hlmInput
+                id="in-mpass"
+                type="password"
+                [formField]="school.manager_password"
+                autocomplete="new-password"
+                aria-describedby="in-mpass-rules"
+              />
+              <app-field-error [field]="school.manager_password" />
+              <app-password-rules
+                id="in-mpass-rules"
+                [value]="school.manager_password().value()"
+                [showErrors]="school.manager_password().touched()"
+              />
+            </div>
+          </div>
+          <label class="flex items-start gap-3 rounded-lg border p-4" for="in-demo">
+            <hlm-checkbox inputId="in-demo" [formField]="school.demo_data" class="mt-0.5" />
+            <span class="flex flex-col gap-1">
+              <span class="text-sm font-medium">{{ 'install.demoData' | translate }}</span>
+              <span class="text-muted-foreground text-sm">{{
+                'install.demoDataHint' | translate
+              }}</span>
+            </span>
+          </label>
+          @if (school.demo_data().value()) {
+            <div hlmField>
+              <label hlmFieldLabel for="in-demo-school">{{
+                'install.demoSchool' | translate
+              }}</label>
+              <app-select
+                id="in-demo-school"
+                [formField]="school.demo_school"
+                [options]="demoSchools"
+              />
+              <p class="text-muted-foreground text-sm">
+                {{ 'install.demoSchoolHint' | translate }}
+              </p>
+            </div>
+          }
+          @if (error()) {
+            <p
+              class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm"
+              role="alert"
+            >
+              {{ error() }}
+            </p>
+          }
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+            <button hlmBtn variant="ghost" type="button" (click)="step.set(1)">
+              <ng-icon name="iconoirArrowLeft" aria-hidden="true" />
+              {{ 'common.back' | translate }}
+            </button>
+            <button hlmBtn type="submit" [disabled]="school().submitting()">
+              <ng-icon name="iconoirRocket" aria-hidden="true" />
+              {{ (school().submitting() ? 'install.installing' : 'install.install') | translate }}
+            </button>
+          </div>
+        </form>
+      }
+    }
+  </div>
+</div>

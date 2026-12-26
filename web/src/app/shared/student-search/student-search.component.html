@@ -1,0 +1,65 @@
+<input
+  hlmInput
+  class="w-full"
+  type="text"
+  [id]="inputId() ?? listId + '-input'"
+  [value]="text()"
+  #box
+  (input)="type(box.value)"
+  autocomplete="off"
+  role="combobox"
+  aria-autocomplete="list"
+  [attr.aria-controls]="listId"
+  [attr.aria-expanded]="searching() && !value() && matches().length > 0"
+  [attr.aria-activedescendant]="
+    searching() && !value() && matches().length ? optionId(active()) : null
+  "
+  (keydown)="onKey($event)"
+  [placeholder]="placeholder() | translate"
+  [attr.aria-label]="label() | translate"
+/>
+<!-- Said by screen readers as it changes -->
+<span class="sr-only" role="status">
+  @if (value(); as p) {
+    {{ 'enrolments.picked' | translate: { name: p.name } }}
+  } @else if (searching()) {
+    @if (matches().length) {
+      {{ countKey('enrolments.matches', matches().length) | translate: { n: matches().length } }}
+    } @else {
+      {{ noMatch() | translate }}
+    }
+  }
+</span>
+@if (value(); as p) {
+  <p class="text-success mt-1 flex items-center gap-1 text-sm">
+    <ng-icon name="iconoirCheck" aria-hidden="true" /> {{ p.name }} · {{ p.email }}
+  </p>
+} @else if (searching()) {
+  @if (matches().length) {
+    <p class="text-muted-foreground mt-1 text-sm">{{ 'enrolments.pickOne' | translate }}</p>
+    <ul
+      [id]="listId"
+      class="bg-popover absolute inset-x-0 top-11 z-20 mt-1 max-h-64 overflow-y-auto rounded-xl border p-1 shadow-md"
+      role="listbox"
+    >
+      @for (s of matches(); track s.id; let i = $index) {
+        <!-- The keyboard stays in the box, whose arrows and Enter do the same. -->
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
+        <li
+          role="option"
+          tabindex="-1"
+          class="hover:bg-accent flex w-full flex-col items-start rounded-lg px-2 py-1.5 text-start"
+          [id]="optionId(i)"
+          [class.bg-accent]="i === active()"
+          [attr.aria-selected]="i === active()"
+          (click)="pick(s)"
+        >
+          <span class="text-sm font-medium">{{ s.name }}</span>
+          <span class="text-muted-foreground text-xs">{{ s.email }}</span>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="text-muted-foreground mt-1 text-sm">{{ noMatch() | translate }}</p>
+  }
+}

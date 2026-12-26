@@ -1,0 +1,108 @@
+<section hlmCard>
+  <div hlmCardHeader class="flex flex-wrap items-start justify-between gap-3">
+    <div class="flex flex-col gap-1.5">
+      <h2 hlmCardTitle class="font-display text-lg font-bold">
+        {{ 'settings.outbox.title' | translate }}
+      </h2>
+      <p hlmCardDescription>
+        @if (outbox.value(); as o) {
+          {{
+            (o.daily_limit ? 'settings.outbox.helpDay' : 'settings.outbox.help')
+              | translate: { limit: o.hourly_limit, daily: o.daily_limit, room: o.room }
+          }}
+        }
+      </p>
+    </div>
+    <div class="flex gap-2">
+      @if (outbox.value()?.counts?.failed) {
+        <button hlmBtn variant="outline" size="sm" (click)="retry()" [disabled]="retrying()">
+          <ng-icon name="iconoirRefreshDouble" aria-hidden="true" />
+          {{ 'settings.outbox.retry' | translate }}
+        </button>
+      }
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon"
+        (click)="outbox.reload()"
+        [attr.aria-label]="'settings.outbox.reload' | translate"
+        [hlmTooltip]="'settings.outbox.reload' | translate"
+      >
+        <ng-icon name="iconoirRefresh" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+  <div hlmCardContent class="flex flex-col gap-4">
+    @if (outbox.failed()) {
+      <app-load-failed (retry)="outbox.reload()" />
+    } @else if (outbox.value(); as o) {
+      @if (o.paused_until; as until) {
+        <div
+          class="bg-peach text-peach-ink flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm"
+          role="status"
+        >
+          <p class="flex min-w-0 flex-1 basis-64 items-start gap-2">
+            <ng-icon name="iconoirPause" class="mt-0.5 shrink-0" aria-hidden="true" />
+            <span>{{ 'settings.outbox.paused' | translate: { when: ago(until) } }}</span>
+          </p>
+          <button hlmBtn variant="outline" size="sm" (click)="retry()" [disabled]="retrying()">
+            {{ 'settings.outbox.tryNow' | translate }}
+          </button>
+        </div>
+      }
+      <div
+        class="flex flex-wrap gap-2"
+        role="group"
+        [attr.aria-label]="'settings.outbox.filter' | translate"
+      >
+        @for (f of filters; track f) {
+          <button
+            hlmBtn
+            size="sm"
+            [variant]="filter() === f ? 'default' : 'outline'"
+            [attr.aria-pressed]="filter() === f"
+            (click)="filter.set(f)"
+          >
+            {{ 'settings.outbox.status.' + (f ?? 'all') | translate }}
+            @if (count(o, f); as n) {
+              <span class="tabular opacity-80">{{ n }}</span>
+            }
+          </button>
+        }
+      </div>
+      @if (o.messages.length) {
+        <ul class="divide-y rounded-xl border">
+          @for (m of o.messages; track m.id) {
+            <li class="flex flex-wrap items-start gap-x-4 gap-y-1 px-4 py-3">
+              <div class="min-w-0 flex-1">
+                <p class="truncate font-semibold">
+                  {{ m.subject || ('settings.outbox.kind.' + m.kind | translate) }}
+                </p>
+                <p class="text-muted-foreground truncate text-sm">
+                  {{
+                    m.to ? m.to.name + ' · ' + m.to.email : ('settings.outbox.nobody' | translate)
+                  }}
+                </p>
+                @if (m.error && m.status !== 'sent') {
+                  <p class="text-destructive mt-1 text-sm break-words">{{ m.error }}</p>
+                }
+              </div>
+              <div class="flex flex-col items-end gap-1">
+                <app-status [tone]="tone(m.status)">{{
+                  'settings.outbox.state.' + m.status | translate
+                }}</app-status>
+                <span class="text-muted-foreground text-xs">{{
+                  ago(m.sent_at ?? m.created_at)
+                }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="text-muted-foreground text-sm">{{ 'settings.outbox.empty' | translate }}</p>
+      }
+    } @else {
+      <app-list-skeleton [count]="3" />
+    }
+  </div>
+</section>

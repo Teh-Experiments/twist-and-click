@@ -1,0 +1,235 @@
+<div class="page">
+  @if (student(); as s) {
+    <app-page-header [title]="s.name" back="/manager/students" backLabel="students.title">
+      <div sub class="mt-2 flex flex-wrap items-center gap-2">
+        <app-account-status [account]="s"
+          ><app-status tone="success" icon="iconoirUserBadgeCheck">{{
+            'students.activeAccount' | translate
+          }}</app-status></app-account-status
+        >
+      </div>
+      <button hlmBtn variant="outline" (click)="edit(s)">
+        <ng-icon name="iconoirEditPencil" aria-hidden="true" />
+        {{ 'common.edit' | translate }}
+      </button>
+      <button hlmBtn variant="outline" (click)="setActive(s, !s.active)">
+        <ng-icon
+          [name]="s.active ? 'iconoirUserXmark' : 'iconoirUserBadgeCheck'"
+          aria-hidden="true"
+        />
+        {{ (s.active ? 'students.deactivate' : 'students.reactivate') | translate }}
+      </button>
+    </app-page-header>
+
+    <hlm-tabs class="mb-6" [tab]="view()" (tabActivated)="pickView($event)">
+      <div class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <hlm-tabs-list [attr.aria-label]="s.name">
+          @for (t of tabs(); track t) {
+            <button [hlmTabsTrigger]="t" class="px-3">
+              {{ 'students.tabs.' + t | translate }}
+            </button>
+          }
+        </hlm-tabs-list>
+      </div>
+    </hlm-tabs>
+
+    @switch (view()) {
+      @case ('stats') {
+        <app-student-stats
+          [student]="s"
+          [recoveries]="absences()?.recoveries ?? null"
+          [term]="term()"
+        />
+      }
+      @case ('badges') {
+        <app-student-badges [studentId]="s.id" />
+      }
+      @case ('history') {
+        <app-student-history [terms]="split().past" [levels]="levels()" (remove)="remove($event)" />
+      }
+      @default {
+        <!--
+          Now: their levels, the classes of the terms running or about to start, and this
+          term's notices; contact, invitation and pauses beside them from 1024 px. On a
+          phone the levels come first, then the contact, then the rest.
+        -->
+        <div class="page-split">
+          <aside class="page-side max-lg:order-2">
+            <section hlmCard class="gap-4 p-5" data-testid="contact">
+              <div class="flex flex-col gap-2 sm:flex-row sm:gap-8 lg:flex-col lg:gap-2">
+                <a
+                  [href]="'mailto:' + s.email"
+                  class="inline-flex min-w-0 items-center gap-2 break-all hover:underline"
+                >
+                  <ng-icon name="iconoirMail" class="text-muted-foreground" aria-hidden="true" />
+                  {{ s.email }}
+                </a>
+                @if (s.phone) {
+                  <a
+                    [href]="'tel:' + s.phone"
+                    class="inline-flex items-center gap-2 hover:underline"
+                  >
+                    <ng-icon name="iconoirPhone" class="text-muted-foreground" aria-hidden="true" />
+                    {{ s.phone }}
+                  </a>
+                }
+              </div>
+              @if (!s.active) {
+                <p class="text-muted-foreground text-sm">
+                  {{ 'students.inactiveHelp' | translate }}
+                </p>
+                <app-erase-person class="border-t pt-4" help [user]="s" (done)="gone()" />
+              } @else {
+                <div
+                  class="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-start"
+                >
+                  <p class="text-muted-foreground text-sm">
+                    @if (s.never_invited) {
+                      {{ 'students.neverInvitedHelp' | translate }}
+                    } @else if (s.invitation_pending) {
+                      {{ 'students.pendingHelp' | translate: { date: invitedOn() } }}
+                    } @else {
+                      {{ 'students.accessHelp' | translate }}
+                    }
+                  </p>
+                  <button
+                    hlmBtn
+                    [variant]="s.invitation_pending || s.never_invited ? 'default' : 'outline'"
+                    size="sm"
+                    (click)="invite(s)"
+                    [disabled]="inviting()"
+                  >
+                    <ng-icon name="iconoirSendDiagonal" aria-hidden="true" />
+                    {{
+                      (s.never_invited
+                        ? 'students.sendInvitation'
+                        : s.invitation_pending
+                          ? 'students.resendInvite'
+                          : 'students.sendAccess'
+                      ) | translate
+                    }}
+                  </button>
+                </div>
+              }
+              @if (s.active && s.two_factor) {
+                <app-two-factor-off
+                  class="border-t pt-4"
+                  help
+                  [user]="s"
+                  (done)="loaded.reload()"
+                />
+              }
+            </section>
+            <app-student-pauses
+              class="mt-4 block"
+              [studentId]="s.id"
+              [name]="s.name"
+              [pauses]="s.pauses ?? []"
+              (changed)="loaded.reload()"
+            />
+          </aside>
+
+          <div class="page-main flex flex-col gap-8 max-lg:contents">
+            <app-student-levels class="max-lg:order-1" [styles]="levels()" />
+
+            <!-- Classes -->
+            <section class="max-lg:order-3" data-testid="classes">
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <h2 class="section-title">{{ 'students.classes' | translate }}</h2>
+                @if (s.active) {
+                  <button hlmBtn size="sm" (click)="enrol(s)">
+                    <ng-icon name="iconoirPlus" aria-hidden="true" />
+                    {{ 'enrolments.add' | translate }}
+                  </button>
+                }
+              </div>
+              @for (group of split().now; track group.id) {
+                <p class="section-label mb-2">
+                  {{ group.name }}
+                  @if (group.upcoming) {
+                    <span class="font-sans font-normal tracking-normal normal-case">
+                      · {{ 'students.termStarts' | translate: { date: day(group.starts_on) } }}
+                    </span>
+                  }
+                </p>
+                <app-student-classes
+                  class="mb-4"
+                  editable
+                  [items]="group.items"
+                  [terms]="terms()"
+                  (changeRole)="changeRole($event.e, $event.role)"
+                  (changePlan)="changePlan($event.e, $event.unit)"
+                  (move)="move($event)"
+                  (editPartner)="editPartner($event)"
+                  (editDates)="editDates($event)"
+                  (remove)="remove($event)"
+                />
+              } @empty {
+                <app-empty icon="iconoirTaskList" [title]="'students.noClasses' | translate" />
+              }
+              @if (split().past.length) {
+                <button
+                  type="button"
+                  class="stats-link text-muted-foreground inline-flex items-center gap-1.5 ps-1 text-sm"
+                  (click)="pickView('history')"
+                  data-testid="to-history"
+                >
+                  <ng-icon name="iconoirClock" aria-hidden="true" />
+                  {{
+                    countKey('students.earlierTerms', split().past.length)
+                      | translate: { n: split().past.length }
+                  }}
+                </button>
+              }
+            </section>
+
+            <!-- Absences -->
+            <section class="max-lg:order-4" data-testid="absences">
+              <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h2 class="section-title">{{ 'students.absences' | translate }}</h2>
+                @if (absences(); as a) {
+                  <app-status tone="success" icon="iconoirRefreshDouble">{{
+                    'students.recoveriesCount' | translate: { n: a.recoveries }
+                  }}</app-status>
+                }
+              </div>
+              @if (absences(); as a) {
+                <app-recoveries
+                  class="mb-6 block"
+                  [summary]="a"
+                  [use]="useRecovery"
+                  [undo]="undoRecovery"
+                  (changed)="recoveriesChanged($event)"
+                />
+                @if (split().nowAbsences.length) {
+                  <app-absence-list [absences]="split().nowAbsences" />
+                } @else {
+                  <p
+                    class="text-muted-foreground rounded-xl border border-dashed p-5 text-center text-sm"
+                  >
+                    {{
+                      (a.data.length ? 'students.noAbsencesNow' : 'students.noAbsences') | translate
+                    }}
+                  </p>
+                }
+              }
+            </section>
+          </div>
+        </div>
+      }
+    }
+  } @else if (loaded.failed()) {
+    <app-page-header
+      [title]="'students.title' | translate"
+      back="/manager/students"
+      backLabel="students.title"
+    />
+    <app-load-failed [error]="loaded.error()" (retry)="loaded.reload()" />
+  } @else {
+    <div class="flex flex-col gap-4">
+      <hlm-skeleton class="h-8 w-1/2" />
+      <hlm-skeleton class="h-24" />
+      <app-list-skeleton [count]="2" />
+    </div>
+  }
+</div>

@@ -1,0 +1,100 @@
+<div hlmInputGroup>
+  <div hlmInputGroupAddon><ng-icon name="iconoirSearch" aria-hidden="true" /></div>
+  <input
+    hlmInputGroupInput
+    #box
+    type="search"
+    [value]="search()"
+    (input)="search.set(box.value)"
+    [placeholder]="'termChange.who.search' | translate"
+    [attr.aria-label]="'termChange.who.search' | translate"
+  />
+</div>
+@for (group of groups(); track group.key) {
+  <section [attr.data-testid]="'answers-' + group.key">
+    <h3>
+      <button
+        type="button"
+        class="flex w-full items-center gap-2 border-b py-2 text-start text-sm font-semibold"
+        [id]="'answers-' + group.key"
+        [attr.aria-expanded]="isOpen(group.key)"
+        (click)="toggle(group.key)"
+      >
+        {{ 'termChange.who.group.' + group.key | translate }}
+        <span class="text-muted-foreground tabular font-normal">{{ group.students.length }}</span>
+        <ng-icon
+          name="iconoirNavArrowDown"
+          class="text-muted-foreground ms-auto transition-transform"
+          [class.rotate-180]="isOpen(group.key)"
+          aria-hidden="true"
+        />
+      </button>
+    </h3>
+    @if (isOpen(group.key)) {
+      <ul class="divide-y">
+        @for (s of group.students; track s.id) {
+          <li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-sm">
+            <div class="min-w-0 basis-full sm:flex-1 sm:basis-0">
+              <a
+                class="font-medium underline-offset-4 hover:underline"
+                [routerLink]="['/manager/students', s.id]"
+                >{{ s.name }}</a
+              >
+              @for (line of classesOf(s); track $index) {
+                <p class="text-muted-foreground">{{ line }}</p>
+              }
+              @if (s.enrolled) {
+                <p class="text-success font-medium">
+                  {{ 'termChange.who.enrolled' | translate: { term: next() } }}
+                </p>
+              } @else if (closed(s)) {
+                <p class="text-peach-ink font-medium">
+                  {{ 'termChange.who.closed' | translate }}
+                </p>
+              }
+              @if (s.reminded_at && !s.enrolled) {
+                <p class="text-muted-foreground">
+                  {{ 'termChange.who.reminded' | translate: { date: day(s.reminded_at) } }}
+                </p>
+              }
+            </div>
+            <div
+              class="flex gap-2"
+              role="group"
+              [attr.aria-label]="'termChange.who.label' | translate: { name: s.name }"
+            >
+              <button
+                hlmBtn
+                size="sm"
+                type="button"
+                [id]="'answer-' + s.id + '-true'"
+                [variant]="s.enrolled || s.going_on ? 'default' : 'outline'"
+                [attr.aria-pressed]="s.enrolled || s.going_on === true"
+                [disabled]="s.enrolled"
+                (click)="press(group, $index, true)"
+              >
+                {{ 'termChange.who.yes' | translate }}
+              </button>
+              <button
+                hlmBtn
+                size="sm"
+                type="button"
+                [id]="'answer-' + s.id + '-false'"
+                [variant]="!s.enrolled && s.going_on === false ? 'default' : 'outline'"
+                [attr.aria-pressed]="!s.enrolled && s.going_on === false"
+                [disabled]="s.enrolled"
+                (click)="press(group, $index, false)"
+              >
+                {{ 'termChange.who.no' | translate }}
+              </button>
+            </div>
+          </li>
+        } @empty {
+          <li class="text-muted-foreground py-3 text-sm">
+            {{ 'termChange.who.nobody' | translate }}
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

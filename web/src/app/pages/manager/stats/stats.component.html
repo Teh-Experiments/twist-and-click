@@ -1,0 +1,132 @@
+<div class="page">
+  <app-page-header icon="iconoirStatsReport" tone="mint" [title]="'stats.title' | translate">
+    @if (tab() === 'attendance') {
+      <label class="sr-only" for="stats-term">{{ 'stats.term' | translate }}</label>
+      <app-select
+        id="stats-term"
+        class="w-auto min-w-40"
+        [options]="termOptions()"
+        [value]="termId()"
+        (valueChange)="pick($event)"
+      />
+    }
+  </app-page-header>
+
+  <hlm-tabs [tab]="tab()" (tabActivated)="select($event)" class="gap-5">
+    <hlm-tabs-list [attr.aria-label]="'stats.title' | translate">
+      <button hlmTabsTrigger="attendance" class="px-3">
+        {{ 'stats.tabs.attendance' | translate }}
+      </button>
+      <button hlmTabsTrigger="income" class="px-3">{{ 'stats.tabs.income' | translate }}</button>
+    </hlm-tabs-list>
+    <div hlmTabsContent="income">
+      @if (tab() === 'income') {
+        <app-income-stats [year]="year()" />
+      }
+    </div>
+    <div hlmTabsContent="attendance">
+      @if (noTerms()) {
+        <app-empty icon="iconoirStatsReport" [title]="'stats.none' | translate" />
+      } @else if (failed()) {
+        <app-load-failed (retry)="retry()" />
+      } @else if (!stats()) {
+        <app-list-skeleton [count]="4" />
+      } @else if (stats(); as st) {
+        <div class="transition-opacity" [class.opacity-60]="loading()">
+          @if (!st.sessions_held) {
+            <app-empty icon="iconoirStatsReport" [title]="'stats.none' | translate" />
+          } @else {
+            <p class="text-muted-foreground mb-4 text-sm">
+              {{ countKey('stats.held', st.sessions_held) | translate: { n: st.sessions_held } }}
+            </p>
+
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <app-number-tile
+                class="col-span-2 sm:col-span-1"
+                [value]="pct(st.totals.attendance)"
+                [label]="'stats.attendance' | translate"
+                icon="iconoirGroup"
+                tone="sky"
+                size="lg"
+              />
+              <app-number-tile
+                [value]="st.totals.absences"
+                [label]="'stats.absences' | translate"
+                icon="iconoirCalendarXmark"
+                tone="pink"
+                size="lg"
+                >{{ 'stats.inTime' | translate }} {{ st.totals.in_time }} ·
+                {{ 'stats.late' | translate }} {{ st.totals.late }}</app-number-tile
+              >
+              <app-number-tile
+                [value]="st.spots.taken"
+                [label]="'stats.spots' | translate"
+                icon="iconoirFlash"
+                tone="peach"
+                size="lg"
+                >{{
+                  'stats.spotsOf' | translate: { taken: st.spots.taken, offered: st.spots.offered }
+                }}</app-number-tile
+              >
+            </div>
+
+            @if (weekPoints().length > 1) {
+              <section hlmCard class="mt-6 gap-3 px-5 py-4">
+                <div>
+                  <h2 class="section-title">{{ 'stats.byWeek' | translate }}</h2>
+                  <p class="text-muted-foreground text-sm">{{ 'stats.byWeekHelp' | translate }}</p>
+                </div>
+                <app-line-chart
+                  [points]="weekPoints()"
+                  [caption]="'stats.byWeek' | translate"
+                  [lineLabel]="'stats.attendance' | translate"
+                  [barLabel]="'stats.spotsLegend' | translate"
+                  [locale]="language.current()"
+                />
+              </section>
+            }
+
+            <app-stats-table
+              class="mt-8 block"
+              heading="stats.byClass"
+              help="stats.byClassHelp"
+              testId="stats-classes"
+              [columns]="classColumns()"
+              [rows]="st.classes"
+              [rowKey]="classKey"
+              [ranked]="true"
+              [sort]="weakestFirst"
+              (download)="exportClasses(st)"
+            />
+
+            @if (st.students.length) {
+              <app-stats-table
+                class="mt-8 block"
+                heading="stats.students"
+                help="stats.studentsHelp"
+                testId="stats-students"
+                [columns]="studentColumns()"
+                [rows]="st.students"
+                [rowKey]="studentKey"
+                [ranked]="true"
+                [sort]="mostAbsences"
+                [limit]="10"
+                (download)="exportStudents(st)"
+              />
+            }
+          }
+
+          <app-stats-table
+            class="mt-8 block"
+            heading="stats.enrolments"
+            testId="stats-enrolments"
+            [columns]="enrolmentColumns()"
+            [rows]="st.enrolments.rows"
+            [rowKey]="enrolmentKey"
+            (download)="exportEnrolments(st)"
+          />
+        </div>
+      }
+    </div>
+  </hlm-tabs>
+</div>

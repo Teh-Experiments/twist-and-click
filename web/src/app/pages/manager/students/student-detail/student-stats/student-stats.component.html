@@ -1,0 +1,115 @@
+<div class="flex flex-col gap-8">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="text-muted-foreground max-w-prose text-sm">{{ 'studentStats.help' | translate }}</p>
+    <label class="sr-only" for="ss-term">{{ 'stats.term' | translate }}</label>
+    <app-select
+      id="ss-term"
+      class="w-auto min-w-40"
+      [options]="termOptions()"
+      [value]="choice()"
+      (valueChange)="pick($event)"
+    />
+  </div>
+
+  @if (failed()) {
+    <app-load-failed (retry)="retry()" />
+  } @else if (stats(); as st) {
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" [class.opacity-60]="loading()">
+      <app-number-tile
+        [value]="pct(st.totals.attendance)"
+        [label]="'stats.attendance' | translate"
+        icon="iconoirGroup"
+        tone="sky"
+        size="lg"
+        >{{
+          countKey('studentStats.ofDates', st.totals.sessions)
+            | translate: { n: st.totals.sessions }
+        }}</app-number-tile
+      >
+      <app-number-tile
+        [value]="st.totals.absences"
+        [label]="'stats.absences' | translate"
+        icon="iconoirCalendarXmark"
+        tone="pink"
+        size="lg"
+        >{{ 'stats.inTime' | translate }} {{ st.totals.in_time }} · {{ 'stats.late' | translate }}
+        {{ st.totals.late }}</app-number-tile
+      >
+      <app-number-tile
+        [value]="st.totals.spots_taken"
+        [label]="'studentStats.spotsCovered' | translate"
+        icon="iconoirFlash"
+        tone="peach"
+        size="lg"
+      />
+      <app-number-tile
+        [value]="recoveries() ?? '—'"
+        [label]="'studentStats.recoveries' | translate"
+        icon="iconoirRefreshDouble"
+        tone="mint"
+        size="lg"
+      />
+    </div>
+
+    @if (st.absence_limit; as limit) {
+      <section hlmCard class="gap-2.5 px-5 py-4" data-testid="absence-limit">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="section-title">{{ 'studentStats.limit' | translate }}</h2>
+          <p class="text-sm font-semibold tabular">
+            {{ 'studentStats.limitUsed' | translate: { used: limit.used, max: limit.max } }}
+          </p>
+        </div>
+        <app-meter
+          [value]="limit.used"
+          [max]="limit.max"
+          [tone]="limit.used >= limit.max ? 'warning' : 'default'"
+          [label]="'studentStats.limit' | translate"
+        />
+        <p class="text-muted-foreground text-xs">
+          {{ 'studentStats.limitHelp' | translate: { term: limit.term } }}
+        </p>
+      </section>
+    }
+
+    <app-stats-table
+      heading="studentStats.byClass"
+      testId="student-classes"
+      empty="studentStats.noClasses"
+      [columns]="classColumns()"
+      [rows]="st.classes"
+      [rowKey]="classKey"
+      (download)="exportClasses(st)"
+    />
+
+    @if (weekPoints().length > 1) {
+      <section hlmCard class="gap-3 px-5 py-4">
+        <div>
+          <h2 class="section-title">{{ 'stats.byWeek' | translate }}</h2>
+          <p class="text-muted-foreground text-sm">{{ 'studentStats.byWeekHelp' | translate }}</p>
+        </div>
+        <app-line-chart
+          [points]="weekPoints()"
+          [caption]="'stats.byWeek' | translate"
+          [lineLabel]="'stats.attendance' | translate"
+          [barLabel]="'stats.spotsLegend' | translate"
+          [locale]="language.current()"
+        />
+      </section>
+    }
+
+    <app-stats-table
+      heading="studentStats.spots"
+      testId="student-spots"
+      empty="studentStats.noSpots"
+      [columns]="spotColumns()"
+      [rows]="st.spots"
+      [rowKey]="spotKey"
+      [sort]="latestFirst"
+      [limit]="10"
+      [csv]="st.spots.length > 0"
+      (download)="exportSpots(st)"
+    />
+  } @else {
+    <app-list-skeleton [count]="3" />
+  }
+</div>

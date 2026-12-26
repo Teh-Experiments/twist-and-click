@@ -1,0 +1,124 @@
+@let sys = system();
+<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+  @if (open() && !session.demo()) {
+    <app-health-card class="lg:col-span-2" />
+  }
+  <div class="flex flex-col gap-6">
+    <section hlmCard>
+      <div hlmCardHeader>
+        <h2 hlmCardTitle class="font-display text-lg font-bold">
+          {{ 'settings.system.version' | translate }}
+        </h2>
+      </div>
+      <div hlmCardContent class="flex flex-col gap-3">
+        <img src="logo.svg" alt="Twist and Click" width="128" height="80" />
+        <p class="text-sm tabular">
+          Twist and Click {{ sys.version }}
+          @if (sys.php) {
+            · PHP {{ sys.php }}
+          }
+          · {{ sys.database.driver }} {{ sys.database.version }}
+        </p>
+        <app-status tone="success">{{ 'settings.system.dbUpToDate' | translate }}</app-status>
+        @if (sys.updates.newer; as newer) {
+          <div
+            class="bg-brand-soft flex flex-col items-start gap-1 rounded-xl p-3 text-sm"
+            data-testid="newer"
+          >
+            <app-status tone="accent">{{
+              'settings.updates.newer' | translate: { version: newer.version }
+            }}</app-status>
+            @if (newer.notes) {
+              <p>{{ newer.notes }}</p>
+            }
+            <p>
+              {{ 'settings.updates.how' | translate }}
+              @if (newer.url) {
+                <a
+                  class="text-primary font-medium underline-offset-4 hover:underline"
+                  [href]="newer.url"
+                  target="_blank"
+                  rel="noopener"
+                  >{{ 'settings.updates.download' | translate }}</a
+                >
+              }
+            </p>
+          </div>
+        }
+        <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <a
+            class="text-primary font-medium underline-offset-4 hover:underline"
+            [href]="guide('manager')"
+            target="_blank"
+            rel="noopener"
+          >
+            {{ 'settings.system.managerGuide' | translate }}
+          </a>
+          <a
+            class="text-primary font-medium underline-offset-4 hover:underline"
+            [href]="guide('install')"
+            target="_blank"
+            rel="noopener"
+          >
+            {{ 'settings.system.installGuide' | translate }}
+          </a>
+          @if (sys.source.url; as source) {
+            <a
+              class="text-primary font-medium underline-offset-4 hover:underline"
+              [href]="source"
+              target="_blank"
+              rel="noopener"
+            >
+              {{ 'common.sourceCode' | translate }}
+            </a>
+          }
+        </p>
+        @if (sys.updates.available) {
+          <div class="flex items-start gap-3 border-t pt-3">
+            <app-saved-switch
+              inputId="st-updates"
+              class="mt-0.5"
+              [checked]="sys.updates.enabled"
+              [save]="saveUpdateCheck"
+            />
+            <label for="st-updates" class="text-sm">{{
+              'settings.updates.check' | translate
+            }}</label>
+          </div>
+        }
+      </div>
+    </section>
+    @if (!session.demo()) {
+      <app-source-card [source]="sys.source" (changed)="changed.emit({ ...sys, source: $event })" />
+    }
+  </div>
+  <div class="flex flex-col gap-6">
+    @if (sys.demo_data) {
+      <section hlmCard>
+        <div hlmCardHeader>
+          <h2 hlmCardTitle class="font-display text-lg font-bold">
+            {{ 'settings.system.demo' | translate }}
+          </h2>
+          <p hlmCardDescription>{{ 'settings.system.demoLoaded' | translate }}</p>
+        </div>
+        <div hlmCardContent>
+          <button
+            hlmBtn
+            variant="outline"
+            class="text-destructive hover:text-destructive"
+            (click)="removeDemo()"
+            [disabled]="removing()"
+          >
+            <ng-icon name="iconoirTrash" aria-hidden="true" />
+            {{ 'settings.system.removeDemo' | translate }}
+          </button>
+        </div>
+      </section>
+    }
+    <app-https-card [https]="sys.https" (changed)="httpsChanged($event)" />
+  </div>
+  <app-backups-card class="lg:col-span-2" />
+  @if (open() && !session.demo()) {
+    <app-activity-card class="lg:col-span-2" />
+  }
+</div>

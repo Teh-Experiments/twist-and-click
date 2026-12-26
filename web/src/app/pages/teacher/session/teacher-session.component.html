@@ -1,0 +1,52 @@
+<div class="page">
+  <app-session-head class="mb-6" [session]="detail()" [failed]="loaded.failed()" home="/teacher">
+    @if (detail(); as s) {
+      <app-usual-times class="text-glow text-sm font-semibold" [session]="s" />
+    }
+  </app-session-head>
+
+  @if (detail(); as s) {
+    @if (s.status === 'scheduled') {
+      @if ((s.mine || s.my_absence?.replaced) && !held()) {
+        <app-cannot-teach class="mb-4" [session]="s" (changed)="loaded.reload()" />
+      }
+      <p
+        class="mb-6 flex items-start gap-2 rounded-xl border px-4 py-3 text-sm"
+        [class]="
+          held() ? 'bg-brand-soft/60 border-primary/30' : 'text-muted-foreground border-dashed'
+        "
+        data-testid="no-show-help"
+      >
+        <ng-icon name="iconoirInfoCircle" class="mt-0.5 shrink-0" aria-hidden="true" />
+        <span class="flex flex-col gap-1">
+          <span>{{ (held() ? 'teacher.noShowHelp' : 'teacher.noShowLater') | translate }}</span>
+          <span class="text-muted-foreground">{{
+            (held() ? 'teacher.notOnList' : 'teacher.noticeByStudent') | translate
+          }}</span>
+          <app-school-contact />
+        </span>
+      </p>
+    }
+    @if (s.recap || s.can_add_recap) {
+      <app-session-recap
+        class="mb-8 block"
+        [session]="s"
+        [recap]="s.recap ?? null"
+        [canAdd]="!!s.can_add_recap"
+        (changed)="loaded.reload()"
+      />
+    }
+    <app-session-roster
+      [session]="s"
+      [held]="held()"
+      [busy]="busy()"
+      [teacher]="true"
+      (markAbsent)="markAbsent($event)"
+      (removeAbsence)="undo($event)"
+    />
+  } @else if (loaded.failed()) {
+    <app-load-failed [error]="loaded.error()" (retry)="loaded.reload()" />
+  } @else {
+    <app-list-skeleton [count]="3" />
+  }
+</div>

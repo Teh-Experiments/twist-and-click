@@ -1,0 +1,109 @@
+@if (loaded.value() && !list().figures.enabled) {
+  <p class="bg-peach text-peach-ink rounded-2xl px-4 py-3 text-sm" data-testid="off">
+    {{ 'badges.manage.off' | translate }}
+  </p>
+} @else if (loaded.value()) {
+  <div class="grid gap-3 sm:grid-cols-2" data-testid="figures">
+    <app-number-tile
+      [value]="list().figures.earned_lately"
+      [of]="list().figures.students"
+      [label]="'badges.manage.earnedLately' | translate"
+      icon="iconoirMedal"
+      tone="sky"
+    />
+    <app-number-tile
+      [value]="list().figures.on_a_run"
+      [of]="list().figures.students"
+      [label]="'badges.manage.onARun' | translate"
+      icon="iconoirFireFlame"
+      tone="mint"
+    />
+  </div>
+}
+
+<div hlmCard class="gap-0 overflow-hidden py-0">
+  <div class="flex flex-col gap-3 px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-6">
+    <div>
+      <h2 class="font-display text-lg font-bold">{{ 'badges.manage.title' | translate }}</h2>
+      <p class="text-muted-foreground text-sm">{{ 'badges.manage.help' | translate }}</p>
+    </div>
+    <button hlmBtn size="sm" class="shrink-0" [disabled]="!loaded.value()" (click)="add()">
+      <ng-icon name="iconoirPlus" aria-hidden="true" />
+      {{ 'badges.manage.add' | translate }}
+    </button>
+  </div>
+  @if (loaded.failed()) {
+    <app-load-failed class="px-5 pb-5 sm:px-6" (retry)="loaded.reload()" />
+  } @else if (!loaded.value()) {
+    <div class="px-5 pb-5 sm:px-6"><app-list-skeleton [count]="2" /></div>
+  } @else if (!rows().length) {
+    <p class="text-muted-foreground border-t px-5 py-4 text-sm sm:px-6">
+      {{ 'badges.manage.empty' | translate }}
+    </p>
+  } @else {
+    <ul class="divide-y border-t">
+      @for (row of rows(); track row.badge.id) {
+        <li class="flex flex-wrap items-start gap-4 px-5 py-4 sm:px-6" data-testid="school-badge">
+          <app-badge [icon]="icons[row.badge.icon] ?? 'iconoirStar'" [tone]="row.badge.tone" />
+          <div class="flex min-w-0 flex-1 basis-56 flex-col gap-1">
+            <p class="font-bold">{{ row.badge.name }}</p>
+            @if (row.badge.description) {
+              <p class="text-muted-foreground text-sm">{{ row.badge.description }}</p>
+            }
+            <p class="text-muted-foreground text-xs">
+              {{
+                countKey('badges.manage.times', row.badge.awards_count)
+                  | translate: { n: row.badge.awards_count }
+              }}
+            </p>
+            @if (row.awards.length) {
+              <ul class="mt-1 flex flex-wrap gap-1.5">
+                @for (a of row.awards; track a.id) {
+                  <li
+                    class="bg-muted flex items-center gap-1 rounded-full py-0.5 ps-2.5 pe-1 text-xs"
+                    data-testid="award"
+                  >
+                    <span [hlmTooltip]="a.note ?? ''">{{ a.student.name }} · {{ a.when }}</span>
+                    <button
+                      type="button"
+                      class="hover:bg-foreground/10 flex size-5 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      [attr.aria-label]="
+                        'badges.manage.takeBackFrom' | translate: { name: a.student.name }
+                      "
+                      (click)="takeBack(row.badge, a)"
+                    >
+                      <ng-icon name="iconoirXmark" aria-hidden="true" />
+                    </button>
+                  </li>
+                }
+                @if (row.more > 0) {
+                  <li>
+                    <button
+                      type="button"
+                      class="text-primary rounded-full px-2 py-0.5 text-xs font-semibold hover:underline"
+                      data-testid="more"
+                      (click)="showAll(row.badge)"
+                    >
+                      {{ 'badges.new.more' | translate: { n: row.more } }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button hlmBtn variant="outline" size="sm" (click)="give(row.badge, 'class')">
+              {{ 'badges.manage.toClass' | translate }}
+            </button>
+            <button hlmBtn variant="outline" size="sm" (click)="give(row.badge, 'student')">
+              {{ 'badges.manage.toStudent' | translate }}
+            </button>
+            <button hlmBtn variant="ghost" size="sm" (click)="edit(row.badge)">
+              {{ 'common.edit' | translate }}
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

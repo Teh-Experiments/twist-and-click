@@ -1,0 +1,61 @@
+<div hlmCard class="gap-0 overflow-hidden py-0">
+  <div class="flex flex-col gap-3 px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-6">
+    <div>
+      <h2 class="font-display text-lg font-bold">{{ 'managers.title' | translate }}</h2>
+      <p class="text-muted-foreground text-sm">{{ 'managers.help' | translate }}</p>
+    </div>
+    <button hlmBtn size="sm" class="shrink-0" (click)="add()">
+      <ng-icon name="iconoirUserPlus" aria-hidden="true" />
+      {{ 'managers.add' | translate }}
+    </button>
+  </div>
+  @if (managers.failed()) {
+    <app-load-failed class="px-5 pb-5 sm:px-6" (retry)="managers.reload()" />
+  } @else if (!managers.value()) {
+    <div class="px-5 pb-5 sm:px-6"><app-list-skeleton [count]="2" /></div>
+  } @else {
+    <ul class="divide-y border-t">
+      @for (m of managers.value(); track m.id) {
+        <li
+          class="flex flex-wrap items-center gap-3 px-5 py-3 sm:px-6"
+          [class.opacity-60]="!m.active"
+        >
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold">
+              {{ m.name }}
+              @if (m.is_me) {
+                <span class="text-muted-foreground text-sm font-normal"
+                  >· {{ 'managers.you' | translate }}</span
+                >
+              }
+            </p>
+            <p class="text-muted-foreground truncate text-sm">{{ m.email }}</p>
+          </div>
+          <app-account-status [account]="m" />
+          @if (!m.is_me) {
+            <div class="flex flex-wrap gap-2">
+              @if (m.active && (m.invitation_pending || m.never_invited)) {
+                <button hlmBtn variant="outline" size="sm" (click)="invite(m)">
+                  {{
+                    (m.never_invited ? 'students.sendInvitation' : 'students.resendInvite')
+                      | translate
+                  }}
+                </button>
+              }
+              @if (m.active) {
+                <button hlmBtn variant="ghost" size="sm" (click)="setActive(m, false)">
+                  {{ 'managers.deactivate' | translate }}
+                </button>
+              } @else {
+                <button hlmBtn variant="outline" size="sm" (click)="setActive(m, true)">
+                  {{ 'managers.reactivate' | translate }}
+                </button>
+                <app-erase-person [user]="m" (done)="managers.reload()" />
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>

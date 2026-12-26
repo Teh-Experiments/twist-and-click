@@ -1,0 +1,94 @@
+@let s = session();
+<a
+  [routerLink]="['/manager/sessions', s.id]"
+  class="tint flex flex-col gap-3.5 rounded-card bg-(--tint-bg) p-4 transition-transform hover:-translate-y-0.5 sm:p-5"
+  [style.--tint]="tint()"
+  [class.opacity-60]="s.status === 'cancelled'"
+>
+  <div class="flex items-start justify-between gap-3">
+    <div class="flex min-w-0 items-start gap-3">
+      <span
+        class="bg-card text-(--tint-ink) flex shrink-0 flex-col items-center rounded-2xl px-2.5 py-1.5 font-display text-sm leading-tight font-bold tabular"
+        >{{ s.start }}<span class="text-[0.68rem] font-semibold opacity-70">{{ s.end }}</span></span
+      >
+      <div class="min-w-0">
+        <p class="font-bold leading-snug">
+          {{ s.class.discipline.name }} · {{ s.class.level.name }}
+        </p>
+        <p class="text-muted-foreground text-sm">
+          {{ s.class.room.name }}
+          @if (s.class.teacher_name) {
+            · {{ s.class.teacher_name }}
+          }
+        </p>
+      </div>
+    </div>
+    @if (status(s, s.counts, true); as st) {
+      <app-status [tone]="st.tone" [icon]="st.icon" class="shrink-0">{{
+        st.key | translate: st.params
+      }}</app-status>
+    }
+  </div>
+
+  @if (s.status === 'scheduled') {
+    <div class="flex flex-col gap-3">
+      <div>
+        <div class="mb-1.5 flex items-baseline justify-between gap-2 text-sm">
+          <span class="font-semibold">{{
+            countKey('dashboard.coming', coming(s))
+              | translate: { coming: coming(s), enrolled: s.counts.enrolled.total }
+          }}</span>
+          @if (s.counts.claimed.total) {
+            <span class="text-muted-foreground text-xs">{{
+              'spots.claimedCount' | translate: { n: s.counts.claimed.total }
+            }}</span>
+          }
+        </div>
+        <app-meter
+          [value]="coming(s)"
+          [max]="s.counts.enrolled.total"
+          [tint]="tint()"
+          [label]="
+            countKey('dashboard.coming', coming(s))
+              | translate: { coming: coming(s), enrolled: s.counts.enrolled.total }
+          "
+        />
+      </div>
+      @if (s.class.discipline.partnered && s.counts.coming.total) {
+        <app-balance-bar
+          [leaders]="s.counts.coming.leader"
+          [followers]="s.counts.coming.follower"
+          [both]="s.counts.coming.both"
+        />
+      }
+      @if (s.covering.length) {
+        <ul class="flex flex-wrap gap-1.5">
+          @for (c of s.covering; track c.id) {
+            <li>
+              <app-status tone="accent" icon="iconoirFlash"
+                >{{ c.name }} · {{ 'roles.' + c.role | translate }}
+                @if (c.level) {
+                  · {{ c.level }}
+                }
+                @if (c.higher_level) {
+                  <ng-icon
+                    name="iconoirArrowUp"
+                    [attr.aria-label]="'spots.higherLevel' | translate"
+                  />
+                }
+              </app-status>
+            </li>
+          }
+        </ul>
+      }
+      @if (s.open_spots; as o) {
+        <app-status tone="warning" icon="iconoirFlash" class="self-start">{{
+          'spots.openNow' | translate: { n: o.count, role: ('roles.' + o.role | translate) }
+        }}</app-status>
+      }
+    </div>
+    <p class="text-muted-foreground border-foreground/10 border-t pt-3 text-xs">
+      {{ quietLine() }}
+    </p>
+  }
+</a>

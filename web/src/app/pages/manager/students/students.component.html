@@ -1,0 +1,99 @@
+<div class="page">
+  <app-page-header icon="iconoirGroup" tone="pink" [title]="'students.title' | translate">
+    <div class="flex flex-wrap gap-2">
+      <button hlmBtn variant="outline" (click)="import()">
+        <ng-icon name="iconoirUpload" aria-hidden="true" />
+        {{ 'import.button' | translate }}
+      </button>
+      <button hlmBtn (click)="add()">
+        <ng-icon name="iconoirUserPlus" aria-hidden="true" />
+        {{ 'students.add' | translate }}
+      </button>
+    </div>
+  </app-page-header>
+
+  <div #top class="mb-5 flex scroll-mt-4 flex-col gap-3">
+    <app-students-toolbar
+      [query]="query()"
+      [termOptions]="termOptions()"
+      [termId]="shownTermId()"
+      [disciplineOptions]="disciplineOptions()"
+      [disciplineIds]="disciplineIds()"
+      [filtered]="filtered()"
+      (queryChange)="setQuery($event)"
+      (termChange)="setTerm($event)"
+      (disciplinesChange)="setDisciplines($event)"
+      (cleared)="clearFilters()"
+    />
+    <div class="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+      <hlm-tabs [tab]="active()" (tabActivated)="setFilter($event)">
+        <hlm-tabs-list [attr.aria-label]="'students.filter' | translate">
+          @for (f of filters(); track f) {
+            <button [hlmTabsTrigger]="f" class="gap-1.5 px-3">
+              {{ 'students.filters.' + f | translate }}
+              @if (f !== 'all') {
+                <span class="tabular opacity-60">{{ counts()[f] }}</span>
+              }
+            </button>
+          }
+        </hlm-tabs-list>
+      </hlm-tabs>
+    </div>
+  </div>
+
+  @if (list.failed()) {
+    <app-load-failed (retry)="list.reload()" />
+  } @else if (!list.value()) {
+    <app-list-skeleton [count]="5" />
+  } @else if (!shown().length) {
+    <app-empty
+      icon="iconoirGroup"
+      [title]="(filtered() ? 'students.noMatch' : 'students.empty') | translate"
+    />
+  } @else {
+    <div class="flex flex-col gap-3 transition-opacity" [class.opacity-60]="list.loading()">
+      <div class="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
+        <p class="text-muted-foreground text-sm">
+          <span class="lg:hidden">{{
+            'students.classesIn' | translate: { term: termName() }
+          }}</span>
+          <span class="hidden lg:inline">{{
+            'students.figuresIn' | translate: { term: termName() }
+          }}</span>
+        </p>
+        <app-students-actions
+          class="md:ms-auto"
+          [selected]="selectedRows()"
+          [shown]="shown()"
+          [term]="listTerm()"
+          [previousTerm]="previousTerm()"
+          [badges]="badges()"
+          (cleared)="clearSelection()"
+          (changed)="list.reload()"
+        />
+      </div>
+      <app-students-table
+        class="hidden lg:block"
+        [students]="rows()"
+        [badges]="badges()"
+        [previousTerm]="previousTerm()"
+        [sort]="order()"
+        [selected]="selected()"
+        (sortChange)="setSort($event)"
+        (selectedChange)="selected.set($event)"
+      />
+      <app-students-cards
+        class="lg:hidden"
+        [students]="rows()"
+        [badges]="badges()"
+        [previousTerm]="previousTerm()"
+      />
+      <app-pagination
+        [total]="shown().length"
+        [pageSize]="pageSize"
+        [page]="pageNumber()"
+        (pageChange)="setPage($event)"
+      />
+    </div>
+  }
+</div>

@@ -1,0 +1,43 @@
+<ul hlmCard class="gap-0 divide-y overflow-hidden py-0">
+  @for (row of rows(); track row.s.id) {
+    @let s = row.s;
+    <li>
+      <a
+        [routerLink]="['/manager/students', s.id]"
+        class="hover:bg-muted/60 flex items-center gap-3 px-4 py-3 transition-colors"
+      >
+        <span
+          class="flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold"
+          [class]="avatar(s.id)"
+          aria-hidden="true"
+          >{{ initials(s.name) }}</span
+        >
+        <span class="min-w-0 flex-1">
+          <span class="flex flex-wrap items-center gap-2">
+            <span class="truncate font-medium" [class.text-muted-foreground]="!s.active">{{
+              s.name
+            }}</span>
+            <app-account-status [account]="s" [classes]="s.enrolments_count ?? 0" />
+          </span>
+          <span class="text-muted-foreground block truncate text-sm">
+            {{ s.email }}
+            @if (s.phone) {
+              · {{ s.phone }}
+            }
+          </span>
+        </span>
+        @if (row.badges.length) {
+          <span class="flex shrink-0 flex-col items-end gap-1">
+            <app-discipline-badges [badges]="row.badges" />
+            @if (s.enrolments_count) {
+              <span class="text-muted-foreground text-xs">{{
+                countKey('students.classCount', s.enrolments_count)
+                  | translate: { n: s.enrolments_count }
+              }}</span>
+            }
+          </span>
+        }
+      </a>
+    </li>
+  }
+</ul>

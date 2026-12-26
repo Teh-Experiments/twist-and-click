@@ -1,0 +1,91 @@
+{
+  "format": 1,
+  "id": "bosque",
+  "name": "Bosque",
+  "description": {
+    "es": "Verde bosque con lima y ámbar, títulos en mayúsculas y esquinas casi rectas.",
+    "en": "Forest green with lime and amber, capital-letter titles and nearly square corners.",
+    "fr": "Vert forêt avec citron vert et ambre, titres en majuscules et angles presque droits.",
+    "de": "Waldgrün mit Limette und Bernstein, Titel in Großbuchstaben und fast eckige Kanten."
+  },
+  "fonts": {
+    "text": "Space Grotesk",
+    "titles": "Space Grotesk",
+    "families": {
+      "Space Grotesk": {
+        "files": [
+          { "file": "space-grotesk-latin.woff2", "weight": "300 700", "range": "latin" },
+          { "file": "space-grotesk-latin-ext.woff2", "weight": "300 700", "range": "latin-ext" }
+        ]
+      }
+    }
+  },
+  "titles": { "uppercase": true, "weight": 700, "spacing": "-0.01em" },
+  "labels": { "uppercase": true, "weight": 700 },
+  "corners": { "size": "0.3rem", "buttons": "0.45rem" },
+  "light": {
+    "brand": "#547854",
+    "brand-foreground": "#ffffff",
+    "background": "oklch(0.965 0.012 137)",
+    "foreground": "oklch(0.22 0.03 152)",
+    "card": "oklch(0.995 0.004 137)",
+    "border": "oklch(0.86 0.03 137)",
+    "input": "oklch(0.8 0.035 137)",
+    "muted": "oklch(0.94 0.015 137)",
+    "muted-foreground": "oklch(0.45 0.03 142)",
+    "secondary": "muted",
+    "secondary-foreground": "foreground",
+    "accent": "muted",
+    "accent-foreground": "foreground",
+    "stage": "#0c3024",
+    "glow": "#b9f25b",
+    "disc": "#b9f25b",
+    "disc-foreground": "#0c3024",
+    "bar-active": "#b9f25b",
+    "bar-active-foreground": "#0c3024",
+    "mint": "oklch(0.94 0.07 127)",
+    "mint-strong": "#b9f25b",
+    "mint-ink": "oklch(0.36 0.09 132)",
+    "sky": "oklch(0.94 0.035 225)",
+    "sky-strong": "#50c3f0",
+    "sky-ink": "oklch(0.4 0.16 225)",
+    "peach": "oklch(0.95 0.035 80)",
+    "peach-strong": "#e9ab53",
+    "peach-ink": "oklch(0.38 0.11 75)",
+    "pink": "oklch(0.94 0.03 5)",
+    "pink-strong": "oklch(0.84 0.08 5)",
+    "pink-ink": "oklch(0.43 0.14 5)"
+  },
+  "dark": {
+    "primary": "#b9f25b",
+    "primary-foreground": "#0f2918",
+    "background": "oklch(0.16 0.02 157)",
+    "foreground": "oklch(0.96 0.01 137)",
+    "card": "oklch(0.215 0.025 154)",
+    "border": "oklch(1 0 0 / 14%)",
+    "input": "oklch(1 0 0 / 20%)",
+    "ring": "#b9f25b",
+    "muted": "oklch(0.29 0.025 152)",
+    "muted-foreground": "oklch(0.76 0.03 142)",
+    "secondary": "muted",
+    "accent": "oklch(0.38 0.03 152)",
+    "stage": "oklch(0.28 0.055 157)",
+    "glow": "#b9f25b",
+    "disc": "#b9f25b",
+    "disc-foreground": "#0f2918",
+    "bar-active": "#b9f25b",
+    "bar-active-foreground": "#0c3024",
+    "mint": "oklch(0.31 0.06 132)",
+    "mint-strong": "oklch(0.44 0.1 130)",
+    "mint-ink": "oklch(0.9 0.13 130)",
+    "sky": "oklch(0.31 0.05 225)",
+    "sky-strong": "oklch(0.43 0.09 225)",
+    "sky-ink": "oklch(0.88 0.07 225)",
+    "peach": "oklch(0.31 0.05 75)",
+    "peach-strong": "oklch(0.43 0.09 75)",
+    "peach-ink": "oklch(0.88 0.08 80)",
+    "pink": "oklch(0.31 0.05 0)",
+    "pink-strong": "oklch(0.43 0.09 0)",
+    "pink-ink": "oklch(0.88 0.07 0)"
+  }
+}

@@ -1,0 +1,28 @@
+# One pnpm workspace for the whole repository: the root (release tooling)
+# and the Angular app in web/. A single pnpm-lock.yaml locks every package.
+packages:
+  - web
+
+# New dependencies are added with an exact version, never ^ or ~.
+saveExact: true
+
+# Dependencies allowed to run their install scripts (native binaries used
+# by the Angular build).
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
+
+# pnpm waits a while before installing newly published versions. These
+# locked versions were already in use when the project moved to pnpm.
+minimumReleaseAgeExclude:
+  - '@angular/common@22.3.4'
+  - '@angular/compiler-cli@22.3.4'
+  - '@angular/compiler@22.3.4'
+  - '@angular/core@22.3.4'
+  - '@angular/forms@22.3.4'
+  - '@angular/platform-browser@22.3.4'
+  - '@angular/router@22.3.4'
+  - '@ngx-translate/core@18.2.0'
+  - '@ngx-translate/http-loader@18.2.0'

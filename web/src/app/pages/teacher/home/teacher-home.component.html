@@ -1,0 +1,125 @@
+<div class="page">
+  <app-page-header
+    icon="iconoirHomeSimpleDoor"
+    tone="brand"
+    [title]="'teacher.hello' | translate: { name: firstName() }"
+    [subtitle]="todayLabel()"
+  >
+    <a hlmBtn variant="outline" routerLink="/teacher/calendar">
+      <ng-icon name="iconoirCalendar" aria-hidden="true" />
+      {{ 'nav.calendar' | translate }}
+    </a>
+  </app-page-header>
+
+  <app-push-offer class="mb-6 empty:hidden" />
+
+  @if (sessions.failed()) {
+    <app-load-failed (retry)="sessions.reload()" />
+  } @else if (!sessions.value()) {
+    <app-list-skeleton [count]="3" />
+  } @else {
+    <div class="page-split">
+      <div class="page-main">
+        <section class="mb-8" [attr.aria-label]="'teacher.today' | translate">
+          <h2 class="section-title mb-3">{{ 'teacher.today' | translate }}</h2>
+          @if (days().today.length) {
+            <ul class="flex flex-col gap-3">
+              @for (s of days().today; track s.id) {
+                <li>
+                  <ng-container *ngTemplateOutlet="row; context: { $implicit: s, now: true }" />
+                </li>
+              }
+            </ul>
+          } @else {
+            <app-empty icon="iconoirCalendar" [title]="'teacher.noneToday' | translate" />
+          }
+        </section>
+
+        @if (days().upcoming.length) {
+          <section class="mb-8">
+            <h2 class="section-title mb-3">{{ 'teacher.upcoming' | translate }}</h2>
+            <ul class="flex flex-col gap-2">
+              @for (s of days().upcoming; track s.id) {
+                <li><ng-container *ngTemplateOutlet="row; context: { $implicit: s }" /></li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+
+      <!-- Under the rest on a phone, beside it from 1024 px: the last days, to mark who
+           didn't come, then the school's events -->
+      <div class="page-side gap-8!">
+        @if (days().recent.length) {
+          <section>
+            <h2 class="section-title mb-1">{{ 'teacher.recent' | translate }}</h2>
+            <p class="text-muted-foreground mb-3 text-sm">{{ 'teacher.recentHelp' | translate }}</p>
+            <ul class="flex flex-col gap-2">
+              @for (s of days().recent; track s.id) {
+                <li><ng-container *ngTemplateOutlet="row; context: { $implicit: s }" /></li>
+              }
+            </ul>
+          </section>
+        }
+        <app-next-events [events]="events.events()" [today]="today()" link="/teacher/events" />
+      </div>
+    </div>
+  }
+</div>
+
+<!-- One class date: a link to its page, with "Mark who didn't come" on today's once started -->
+<ng-template #row let-s let-now="now">
+  <a
+    [routerLink]="['/teacher/sessions', s.id]"
+    hlmCard
+    class="hover:bg-muted/40 flex-row items-center gap-4 px-4 py-3 transition-colors"
+    [class.opacity-60]="s.status === 'cancelled'"
+    data-testid="teacher-session"
+  >
+    <app-date-circle [weekday]="weekday(s)" [day]="day(s)" [tint]="tint(s.class.discipline)" />
+    <div class="min-w-0 flex-1">
+      <p class="font-semibold" [class.line-through]="s.status === 'cancelled'">
+        {{ s.class.discipline.name }} · {{ s.class.level.name }}
+      </p>
+      <p class="text-muted-foreground text-sm">
+        <span class="tabular">{{ s.start }}–{{ s.end }}</span> · {{ s.class.room.name }}
+        @if (s.has_recap) {
+          · {{ 'recaps.has' | translate }}
+        }
+      </p>
+      <app-usual-times class="text-sky-ink text-sm" [session]="s" />
+      @if (s.status === 'scheduled') {
+        @let come = comingText(s.counts);
+        <p
+          class="mt-0.5 flex items-center gap-1 text-sm tabular"
+          [class]="now ? 'font-semibold' : 'text-muted-foreground'"
+          data-testid="coming"
+        >
+          <ng-icon name="iconoirGroup" class="shrink-0" aria-hidden="true" />
+          <!-- A class that is over: how many came -->
+          {{ (over(s) ? 'teacher.came' : come.key) | translate: come.params }}
+        </p>
+      }
+    </div>
+    @if (s.status === 'cancelled') {
+      <app-status tone="muted">{{ 'calendar.cancelled' | translate }}</app-status>
+    } @else if (s.away && !started(s)) {
+      <app-status tone="warning" icon="iconoirUserXmark" data-testid="away">{{
+        'teacher.awayShort' | translate
+      }}</app-status>
+    } @else if (now && started(s)) {
+      <span class="flex flex-col items-stretch gap-2 sm:flex-row">
+        <span hlmBtn size="sm" data-testid="mark-cta">
+          <ng-icon name="iconoirUserXmark" aria-hidden="true" />
+          {{ 'teacher.markWho' | translate }}
+        </span>
+        @if (s.can_add_recap && !s.has_recap) {
+          <span hlmBtn variant="outline" size="sm" data-testid="recap-cta">
+            <ng-icon name="iconoirVideoCamera" aria-hidden="true" />
+            {{ 'recaps.add' | translate }}
+          </span>
+        }
+      </span>
+    }
+  </a>
+</ng-template>

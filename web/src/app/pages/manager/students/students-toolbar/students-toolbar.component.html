@@ -1,0 +1,42 @@
+<div hlmInputGroup class="md:max-w-sm md:flex-1">
+  <div hlmInputGroupAddon>
+    <ng-icon name="iconoirSearch" aria-hidden="true" />
+  </div>
+  <input
+    hlmInputGroupInput
+    type="search"
+    [formField]="search.text"
+    (input)="searchChanged()"
+    [placeholder]="'students.search' | translate"
+    [attr.aria-label]="'students.search' | translate"
+  />
+</div>
+<div class="grid grid-cols-2 gap-3 md:flex md:items-center">
+  @if (termOptions().length) {
+    <app-select
+      id="students-term"
+      class="md:w-52"
+      [aria-label]="'students.term' | translate"
+      [options]="termOptions()"
+      [value]="termId()"
+      (valueChange)="termChange.emit($event)"
+    />
+  }
+  @if (disciplineOptions().length) {
+    <app-multi-select
+      id="students-disciplines"
+      class="md:w-60"
+      [aria-label]="'students.disciplines' | translate"
+      [placeholder]="'students.allDisciplines' | translate"
+      [options]="disciplineOptions()"
+      [value]="disciplineIds()"
+      (valueChange)="disciplinesChange.emit($event)"
+    />
+  }
+</div>
+@if (filtered()) {
+  <button hlmBtn variant="ghost" class="self-start md:self-auto" (click)="clear()">
+    <ng-icon name="iconoirXmark" aria-hidden="true" />
+    {{ 'students.clearFilters' | translate }}
+  </button>
+}

@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Mail;
+
+use App\Models\DanceClass;
+use App\Support\Mail\SchoolMail;
+use App\Support\Push\GoesToPhones;
+use App\Support\Push\OpensPage;
+use App\Support\Push\PushText;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Queue\SerializesModels;
+
+/** Tells a student (or a teacher of the class) that a weekly class changes its day, time or room, and from when. */
+class ScheduleChanged extends Mailable implements GoesToPhones
+{
+    use OpensPage, SerializesModels;
+
+    /**
+     * Dates that are not held any more. Has a default outside the constructor,
+     * for emails that were waiting in the outbox since before there were any.
+     *
+     * @var list<string>
+     */
+    public array $off = [];
+
+    /**
+     * @param  array{weekday: int, starts_at: string, duration_minutes: int, room: string}|null  $before  null for a class that had not started
+     * @param  array{weekday: int, starts_at: string, duration_minutes: int, room: string}  $after
+     * @param  list<string>  $off
+     */
+    public function __construct(
+        public readonly DanceClass $class,
+        public readonly ?array $before,
+        public readonly array $after,
+        public readonly string $firstDate,
+        array $off = [],
+    ) {
+        $this->off = $off;
+    }
+
+    public function envelope(): Envelope
+    {
+        return new Envelope(subject: __('mail.schedule_subject', ['class' => $this->class->title(), 'date' => $this->day('D MMMM')]));
+    }
+
+    public function toPush(): PushText
+    {
+        $body = [
+            __($this->before ? 'mail.schedule_body' : 'mail.schedule_body_start', ['class' => $this->class->title(), 'date' => $this->day('dddd D MMMM')]),
+            __($this->before ? 'mail.schedule_now' : 'mail.schedule_when').' '.SchoolMail::times($this->after, null, plain: true).'.',
+            $this->gone(),
+            $this->newDay() ? __('mail.schedule_notices') : null,
+        ];
+
+        return new PushText(__($this->before ? 'mail.schedule_title' : 'mail.schedule_title_start'), implode(' ', array_filter($body)), $this->page ?? '');
+    }
+
+    public function content(): Content
+    {
+        return new Content(markdown: 'mail.schedule-changed', with: [
+            'school' => SchoolMail::school(),
+            'name' => SchoolMail::text($this->class->title()),
+            'date' => $this->day('dddd D MMMM'),
+            'old' => $this->before ? SchoolMail::times($this->before, $this->locale) : null,
+            'new' => SchoolMail::times($this->after, $this->locale),
+            // Not 'off': the public property of that name would win over it.
+            'gone' => $this->gone(),
+            'moved' => $this->newDay(),
+            'url' => SchoolMail::appUrl($this->page ?? ''),
+        ]);
+    }
+
+    private function gone(): ?string
+    {
+        return $this->off ? trans_choice('mail.schedule_off', count($this->off), ['dates' => SchoolMail::days($this->off, $this->locale)]) : null;
+    }
+
+    /** Notices for the old dates go with them. */
+    private function newDay(): bool
+    {
+        return $this->before !== null && $this->before['weekday'] !== $this->after['weekday'];
+    }
+
+    /** The first date with the new times. */
+    private function day(string $format): string
+    {
+        return SchoolMail::day($this->firstDate, $this->locale, $format);
+    }
+}

@@ -1,0 +1,120 @@
+import { Component, input } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { mockNotify, provideTestApp, settle } from '../../testing/providers';
+import { Loader, loader } from './loader.utils';
+
+/** A request answered by hand, in any order. */
+interface Request {
+  week: number;
+  answer: (value: string) => void;
+  fail: () => void;
+}
+
+let requests: Request[] = [];
+const load = (week: number) =>
+  new Promise<string>((resolve, reject) =>
+    requests.push({ week, answer: resolve, fail: () => reject(new Error('x')) }),
+  );
+
+@Component({ template: '' })
+class WeekPage {
+  readonly week = input(1);
+  readonly data: Loader<string> = loader(() => this.week(), load);
+}
+
+@Component({ template: '' })
+class KeepingPage {
+  readonly week = input(1);
+  readonly data: Loader<string> = loader(() => this.week(), load, { keep: true });
+}
+
+describe('loader', () => {
+  function render(page: typeof WeekPage | typeof KeepingPage = WeekPage) {
+    requests = [];
+    const notify = mockNotify();
+    TestBed.configureTestingModule({ providers: [provideTestApp(), notify.provider] });
+    const fixture = TestBed.createComponent(page);
+    fixture.detectChanges();
+    const go = (week: number) => {
+      fixture.componentRef.setInput('week', week);
+      fixture.detectChanges();
+    };
+    return { fixture, go, data: fixture.componentInstance.data, notify: notify.mock };
+  }
+
+  it('loads at once, and again when what it depends on changes', async () => {
+    const { fixture, go, data } = render();
+    expect([data.loading(), data.value(), data.failed()]).toEqual([true, undefined, false]);
+    requests[0].answer('one');
+    await settle(fixture);
+    expect([data.loading(), data.value()]).toEqual([false, 'one']);
+    go(2);
+    expect(requests.map((r) => r.week)).toEqual([1, 2]);
+    // Week 1 is not shown as if it were week 2.
+    expect([data.loading(), data.value()]).toEqual([true, undefined]);
+  });
+
+  it('drops an answer, or a failure, that comes after the next request', async () => {
+    const { fixture, go, data } = render();
+    go(2);
+    go(3);
+    requests[2].answer('three');
+    await settle(fixture);
+    requests[0].answer('one');
+    requests[1].fail();
+    await settle(fixture);
+    expect([data.loading(), data.value(), data.failed()]).toEqual([false, 'three', false]);
+  });
+
+  it('is still loading when only an older answer has come', async () => {
+    const { fixture, go, data } = render();
+    go(2);
+    requests[0].answer('one');
+    await settle(fixture);
+    expect([data.loading(), data.value()]).toEqual([true, undefined]);
+  });
+
+  it('says that it failed, and tries again', async () => {
+    const { fixture, data, notify } = render();
+    requests[0].fail();
+    await settle(fixture);
+    expect([data.loading(), data.failed()]).toEqual([false, true]);
+    expect(notify.error).not.toHaveBeenCalled();
+    data.reload();
+    expect([data.loading(), data.failed()]).toEqual([true, false]);
+    requests[1].answer('one');
+    await settle(fixture);
+    expect(data.value()).toBe('one');
+  });
+
+  it('keeps what is on screen when loading the same again, even if that fails', async () => {
+    const { fixture, data, notify } = render();
+    requests[0].answer('one');
+    await settle(fixture);
+    data.reload();
+    expect([data.loading(), data.value()]).toEqual([true, 'one']);
+    requests[1].fail();
+    await settle(fixture);
+    expect([data.value(), data.failed()]).toEqual(['one', false]);
+    expect(notify.error).toHaveBeenCalled();
+  });
+
+  it('can keep the old answer until the new one, but not when that fails', async () => {
+    const { fixture, go, data } = render(KeepingPage);
+    requests[0].answer('one');
+    await settle(fixture);
+    go(2);
+    expect([data.loading(), data.value()]).toEqual([true, 'one']);
+    requests[1].fail();
+    await settle(fixture);
+    expect([data.value(), data.failed()]).toEqual([undefined, true]);
+  });
+
+  it('forgets a request when the page is left', async () => {
+    const { fixture, data } = render();
+    fixture.destroy();
+    requests[0].answer('one');
+    await new Promise((r) => setTimeout(r));
+    expect(data.value()).toBeUndefined();
+  });
+});

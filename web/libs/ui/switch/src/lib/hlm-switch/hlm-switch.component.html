@@ -1,0 +1,15 @@
+<brn-switch
+  [class]="_computedClass()"
+  [size]="size()"
+  [checked]="checked()"
+  [disabled]="_disabled()"
+  [id]="inputId()"
+  [forceInvalid]="forceInvalid()"
+  [aria-label]="ariaLabel()"
+  [aria-labelledby]="ariaLabelledby()"
+  [aria-describedby]="ariaDescribedby()"
+  (checkedChange)="handleChange($event)"
+  (touched)="_onTouched?.()"
+>
+  <hlm-switch-thumb />
+</brn-switch>

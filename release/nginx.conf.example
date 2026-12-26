@@ -1,0 +1,74 @@
+# Twist and Click on nginx with PHP-FPM (for VPS hosting; shared hosting uses the .htaccess files).
+# Adjust root, server_name and the PHP-FPM socket.
+# This serves the app at the root of its address. For a subfolder (example.com/classes),
+# put /classes in front of each location, point SCRIPT_NAME at /classes/api/public/index.php
+# and send pages to /classes/index.php (PHP), which sets the page's <base href>.
+server {
+    listen 80;
+    server_name school.example.com;
+    root /var/www/twist-and-click;
+    index index.html;
+
+    # Recap videos and database copies arrive in pieces and forms larger than nginx's 1 MB.
+    client_max_body_size 8m;
+
+    # Text is sent compressed.
+    gzip on;
+    gzip_types text/css text/plain text/javascript application/javascript application/json image/svg+xml;
+
+    # Browser protections for the Angular pages (Laravel sets its own on /api).
+    # The Content-Security-Policy only lets the browser run the app's own files.
+    set $csp "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
+    # Never serve hidden files such as .htaccess.
+    location ~ /\. {
+        deny all;
+    }
+
+    # Every /api request goes to Laravel. Files under /api are never served directly:
+    # the ^~ keeps the rules with patterns (~) from picking one out. Keep it for a subfolder too.
+    location ^~ /api {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root/api/public/index.php;
+        fastcgi_param SCRIPT_NAME /api/public/index.php;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+    }
+
+    # Any other address is a file of the Angular app or one of its pages.
+    location / {
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "same-origin" always;
+        add_header Content-Security-Policy $csp always;
+        try_files $uri /index.html;
+    }
+
+    # Scripts, styles and fonts carry a fingerprint in their name that changes with
+    # their content: browsers keep them for a year.
+    # (A block with a header of its own loses the ones of the server, so they are repeated.)
+    location ~* "-[A-Za-z0-9_-]{8}\.(js|css|woff2?)$" {
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "same-origin" always;
+        add_header Content-Security-Policy $csp always;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    # Translations keep their name between versions: checked on each visit.
+    location /i18n/ {
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "same-origin" always;
+        add_header Content-Security-Policy $csp always;
+        add_header Cache-Control "no-cache";
+    }
+
+    location = /index.html {
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "same-origin" always;
+        add_header Content-Security-Policy $csp always;
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+    }
+}

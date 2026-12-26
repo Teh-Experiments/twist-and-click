@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'update_required' => 'Hay una nueva versión instalada y falta actualizar la base de datos.',
+    'update_running' => 'La actualización ya está en marcha. Espera un momento y recarga la página.',
+    'update_failed' => 'No se ha podido actualizar la base de datos: :error',
+    'test_email_subject' => 'Correo de prueba de :school',
+    'test_email_title' => 'El correo funciona',
+    'test_email_body' => 'Si lees esto, la aplicación de :school ya puede enviar correos (invitaciones y cambios de contraseña).',
+    'test_email_failed' => 'No se ha podido enviar el correo: :error',
+    'backup_failed' => 'No se ha podido guardar una copia de la base de datos: :error',
+    'restore_failed' => 'No se ha podido recuperar la copia: :error',
+    'https_needs_https' => 'Abre primero la aplicación con https:// para comprobar que el certificado funciona.',
+    'https_not_writable' => 'La aplicación no puede cambiar aquí su archivo .htaccess. Pide a tu hosting que fuerce HTTPS.',
+    'demo_locked' => 'No disponible en la demo.',
+    'demo_resetting' => 'La demo se está reiniciando. Prueba dentro de un minuto.',
+    'demo_full' => 'Ahora mismo hay mucha gente probando la demo. Vuelve a intentarlo dentro de un rato.',
+    'demo_many' => 'Se han abierto muchas demos desde tu conexión. Vuelve a intentarlo dentro de un rato.',
+    'mail_password_again' => 'Vuelve a escribir la contraseña: ha cambiado el servidor o el usuario, y la contraseña guardada solo se envía a aquel para el que se escribió.',
+    'mail_error_connect' => 'el servidor no ha respondido. Revisa el nombre del servidor y el puerto',
+    'mail_error_login' => 'el servidor no ha aceptado el usuario o la contraseña',
+    'mail_error_tls' => 'ha fallado la conexión segura. Prueba con el puerto 465 o 587',
+    'mail_error_other' => 'el servidor lo ha rechazado. Los detalles están en api/storage/logs',
+    'https_only' => 'Esta dirección solo funciona con https. Vuelve a abrir la aplicación con https:// delante.',
+];

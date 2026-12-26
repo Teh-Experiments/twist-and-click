@@ -1,0 +1,24 @@
+@if (badges.failed()) {
+  <app-load-failed (retry)="badges.reload()" />
+} @else if (board(); as b) {
+  <section data-testid="student-badges">
+    <div class="mb-3 flex flex-wrap items-end justify-between gap-3 ps-1">
+      <div>
+        <h2 class="section-title">{{ 'badges.title' | translate }}</h2>
+        <p class="text-muted-foreground text-sm">
+          {{ countKey('badges.total', b.total) | translate: { n: b.total } }}
+          ·
+          {{ countKey('badges.run', b.run.current) | translate: { n: b.run.current } }}
+          @if (b.hidden) {
+            · <span data-testid="hidden">{{ 'badges.manage.hiddenByStudent' | translate }}</span>
+          }
+        </p>
+      </div>
+      <button hlmBtn variant="outline" size="sm" (click)="award()">
+        <ng-icon name="iconoirStar" aria-hidden="true" />
+        {{ 'badges.manage.give' | translate }}
+      </button>
+    </div>
+    <app-badge-wall class="lg:max-w-3xl" [board]="b" />
+  </section>
+}

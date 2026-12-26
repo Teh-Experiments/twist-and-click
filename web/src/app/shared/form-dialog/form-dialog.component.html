@@ -1,0 +1,135 @@
+<div hlmDialogHeader>
+  <h2 hlmDialogTitle class="pe-8 text-lg">{{ data.title | translate }}</h2>
+</div>
+<form [formRoot]="form" class="flex flex-col gap-5">
+  @for (field of data.fields; track field.key) {
+    @switch (field.type) {
+      @case ('checkbox') {
+        <div hlmField orientation="horizontal">
+          <hlm-checkbox [inputId]="id(field)" [formField]="checkbox(field.key)" />
+          <label hlmFieldLabel [for]="id(field)" class="font-normal">{{
+            field.label | translate
+          }}</label>
+        </div>
+        @if (field.hint) {
+          <p hlmFieldDescription>{{ field.hint | translate }}</p>
+        }
+      }
+      @case ('select') {
+        <div hlmField>
+          <label hlmFieldLabel [for]="id(field)">{{ field.label | translate }}</label>
+          <app-select
+            [id]="id(field)"
+            [formField]="control(field.key)"
+            [options]="options.get(field.key) ?? []"
+          />
+          <app-field-error [field]="control(field.key)" />
+          @if (field.hint) {
+            <p hlmFieldDescription>{{ field.hint | translate }}</p>
+          }
+        </div>
+      }
+      @case ('colour') {
+        <div hlmField>
+          <span hlmFieldLabel>{{ field.label | translate }}</span>
+          <app-colour-picker
+            [formField]="colour(field.key)"
+            [auto]="field.auto ?? null"
+            [aria-label]="field.label | translate"
+          />
+          @if (field.hint) {
+            <p hlmFieldDescription>{{ field.hint | translate }}</p>
+          }
+        </div>
+      }
+      @default {
+        <div hlmField>
+          <label hlmFieldLabel [for]="id(field)">{{ field.label | translate }}</label>
+          <!-- Dates and times need a fixed type: with a bound one Angular still sees a text input
+               when it sets the field up, and misses a half-typed date being emptied. -->
+          @switch (field.type) {
+            @case ('date') {
+              <div class="flex items-center gap-1">
+                <input #box hlmInput [id]="id(field)" type="date" [formField]="input(field.key)" />
+                @if (!field.required) {
+                  <app-clear-date
+                    [field]="control(field.key)"
+                    [target]="box"
+                    [label]="field.label"
+                  />
+                }
+              </div>
+            }
+            @case ('time') {
+              <div class="flex items-center gap-1">
+                <input #box hlmInput [id]="id(field)" type="time" [formField]="input(field.key)" />
+                @if (!field.required) {
+                  <app-clear-date
+                    [field]="control(field.key)"
+                    [target]="box"
+                    [label]="field.label"
+                  />
+                }
+              </div>
+            }
+            @case ('textarea') {
+              <textarea
+                hlmTextarea
+                [id]="id(field)"
+                rows="3"
+                [formField]="textarea(field.key)"
+              ></textarea>
+            }
+            @case ('password') {
+              <input
+                hlmInput
+                [id]="id(field)"
+                type="password"
+                autocomplete="current-password"
+                [formField]="password(field.key)"
+              />
+            }
+            @default {
+              <input hlmInput [id]="id(field)" [type]="field.type" [formField]="input(field.key)" />
+            }
+          }
+          <app-field-error [field]="control(field.key)" />
+          @if (field.hint) {
+            <p hlmFieldDescription>{{ field.hint | translate }}</p>
+          }
+        </div>
+      }
+    }
+  }
+  @if (error()) {
+    <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+      {{ error() }}
+    </p>
+  }
+  <div hlmDialogFooter>
+    @if (data.removeLabel) {
+      <button
+        hlmBtn
+        variant="ghost"
+        type="button"
+        data-testid="form-remove"
+        class="text-destructive hover:text-destructive hover:bg-destructive-soft! sm:me-auto"
+        [disabled]="held()"
+        (click)="ref.close(remove)"
+      >
+        {{ data.removeLabel | translate }}
+      </button>
+    }
+    <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
+      {{ data.cancelLabel ?? 'common.cancel' | translate }}
+    </button>
+    <button
+      hlmBtn
+      type="submit"
+      [variant]="data.danger ? 'danger' : 'default'"
+      [disabled]="form().submitting()"
+    >
+      {{ data.submitLabel ?? 'common.save' | translate }}
+    </button>
+  </div>
+</form>

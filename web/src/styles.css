@@ -1,0 +1,32 @@
+/*
+ * Global styles: Tailwind 4, the spartan/ui preset and the app's design tokens.
+ *
+ * Colours have one job each. --primary (the school's accent colour) marks things
+ * to press. Status colours say how something is: success = fine, warning = look
+ * at this, destructive = a problem. Every status also carries an icon and words.
+ *
+ * The look is "Stage with pastel cards": the top of the main screens is a dark
+ * stage tinted with the school's colour (--stage), with big numbers in the
+ * display font (Unbounded). Below it, content sits on soft pastel cards. The
+ * four pastels (peach, pink, mint, sky) each come as a soft fill, a stronger
+ * fill for icon circles and an ink for text on them. Classes take a tint of
+ * their discipline's colour through the .tint class (see disciplineTint).
+ *
+ * A school picks a skin in Settings > Appearance (the colours, fonts and
+ * corners of its own look; the default is tokens.css itself) and can set an
+ * accent colour on top. Skins are folders on the server (docs/en/skins.md):
+ * the app adds the styles of the one worn, sets data-skin, and --brand and
+ * --brand-foreground with data-accent, on <html> at runtime, so no rebuild is
+ * needed.
+ */
+@import 'tailwindcss';
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/unbounded';
+
+/* The helm components live in libs/ui and are styled with classes written there. */
+@source '../libs/ui';
+
+@import './styles/tokens.css';
+@import './styles/theme.css';
+@import './styles/utilities.css';

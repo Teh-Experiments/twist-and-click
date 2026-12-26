@@ -1,0 +1,90 @@
+:host {
+  --fill: var(--brand-strong);
+  --soft: var(--brand-soft);
+  --ink: var(--brand-ink);
+  --d: 4rem;
+
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--d);
+  height: var(--d);
+}
+
+:host(.medal-sm) {
+  --d: 2.75rem;
+}
+
+:host(.medal-lg) {
+  --d: 5.5rem;
+}
+
+:host(.tone-peach) {
+  --fill: var(--peach-strong);
+  --soft: var(--peach);
+  --ink: var(--peach-ink);
+}
+
+:host(.tone-pink) {
+  --fill: var(--pink-strong);
+  --soft: var(--pink);
+  --ink: var(--pink-ink);
+}
+
+:host(.tone-mint) {
+  --fill: var(--mint-strong);
+  --soft: var(--mint);
+  --ink: var(--mint-ink);
+}
+
+:host(.tone-sky) {
+  --fill: var(--sky-strong);
+  --soft: var(--sky);
+  --ink: var(--sky-ink);
+}
+
+:host(.tone-stage) {
+  --fill: var(--stage);
+  --soft: color-mix(in oklch, var(--glow) 35%, var(--stage));
+  --ink: var(--glow);
+}
+
+.face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  /* A crest: a hexagon standing on a point, lit from the top left. */
+  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  background: linear-gradient(160deg, var(--soft), var(--fill) 55%);
+  color: var(--ink);
+  font-size: calc(var(--d) * 0.44);
+}
+
+:host(.tone-none) .face {
+  background: color-mix(in oklch, var(--foreground) 9%, transparent);
+  color: color-mix(in oklch, var(--foreground) 38%, transparent);
+}
+
+/* The step reached, on a ribbon across the bottom point. */
+.chip {
+  position: absolute;
+  bottom: calc(var(--d) * -0.12);
+  left: 50%;
+  min-width: 2.4em;
+  padding: 0.3em 1em;
+  transform: translateX(-50%);
+  clip-path: polygon(0 0, 100% 0, 88% 50%, 100% 100%, 0 100%, 12% 50%);
+  background: var(--ink);
+  color: var(--soft);
+  font-size: max(0.625rem, calc(var(--d) * 0.16));
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+:host(.tone-stage) .chip {
+  color: var(--stage);
+}

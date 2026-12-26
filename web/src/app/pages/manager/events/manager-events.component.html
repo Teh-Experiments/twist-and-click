@@ -1,0 +1,76 @@
+<div class="page">
+  <app-page-header
+    [title]="'events.title' | translate"
+    [subtitle]="'events.managerSubtitle' | translate"
+    icon="iconoirThreeStars"
+    tone="peach"
+  >
+    <a hlmBtn routerLink="/manager/events/new">
+      <ng-icon name="iconoirPlus" aria-hidden="true" />
+      {{ 'events.add' | translate }}
+    </a>
+  </app-page-header>
+
+  @if (opening.failed()) {
+    <app-load-failed (retry)="opening.reload()" />
+  } @else if (!loaded()) {
+    <app-list-skeleton [count]="3" />
+  } @else if (!events().length) {
+    <app-empty
+      icon="iconoirThreeStars"
+      tone="peach"
+      [title]="'events.managerNone' | translate"
+      [text]="'events.managerNoneHelp' | translate"
+    />
+  } @else {
+    @for (s of sections(); track s.key) {
+      <section class="mb-8">
+        <h2 class="section-title mb-3">{{ s.key | translate }}</h2>
+        <ul class="grid gap-3 lg:grid-cols-2">
+          @for (e of s.items; track e.id) {
+            <li>
+              <app-event-card
+                [event]="e"
+                [today]="today()"
+                [link]="'/manager/events/' + e.id"
+                [showState]="true"
+              />
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @if (groups().past.length) {
+      <section class="mb-8">
+        <button
+          type="button"
+          hlmBtn
+          variant="ghost"
+          class="mb-3 -ms-3"
+          [attr.aria-expanded]="showPast()"
+          (click)="togglePast()"
+        >
+          <ng-icon
+            [name]="showPast() ? 'iconoirNavArrowUp' : 'iconoirNavArrowDown'"
+            aria-hidden="true"
+          />
+          {{ 'events.pastTitle' | translate: { n: groups().past.length } }}
+        </button>
+        @if (showPast()) {
+          <ul class="grid gap-3 lg:grid-cols-2">
+            @for (e of groups().past; track e.id) {
+              <li>
+                <app-event-card
+                  [event]="e"
+                  [today]="today()"
+                  [link]="'/manager/events/' + e.id"
+                  [showState]="true"
+                />
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  }
+</div>

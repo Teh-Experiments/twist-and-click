@@ -1,0 +1,45 @@
+<div class="page">
+  @if (recap(); as r) {
+    <app-page-header
+      [title]="r.class.discipline.name + ' · ' + r.class.level.name"
+      [subtitle]="date()"
+      back="/student/recaps"
+      backLabel="recaps.title"
+    />
+    <div class="flex max-w-4xl flex-col gap-4">
+      <app-recap-player [recap]="r" />
+      @if (r.missed) {
+        <app-status class="self-start" tone="warning" icon="iconoirCalendarXmark">{{
+          'recaps.missed' | translate
+        }}</app-status>
+      }
+      @if (r.note) {
+        <p class="text-lg font-semibold break-words whitespace-pre-line">{{ r.note }}</p>
+      }
+      <p class="text-muted-foreground text-sm" data-testid="recap-until">
+        @if (r.author) {
+          {{ 'recaps.addedBy' | translate: { name: r.author } }}
+        }
+        @if (lastDay(); as day) {
+          {{ 'recaps.until' | translate: { date: day } }}
+        }
+      </p>
+    </div>
+  } @else if (opening.failed()) {
+    <app-page-header
+      [title]="'recaps.title' | translate"
+      back="/student/recaps"
+      backLabel="recaps.title"
+    />
+    <app-load-failed (retry)="opening.reload()" />
+  } @else if (opening.loading()) {
+    <app-list-skeleton [count]="3" />
+  } @else {
+    <app-page-header
+      [title]="'recaps.notFound' | translate"
+      back="/student/recaps"
+      backLabel="recaps.title"
+    />
+    <p class="text-muted-foreground">{{ 'recaps.notFoundHelp' | translate }}</p>
+  }
+</div>

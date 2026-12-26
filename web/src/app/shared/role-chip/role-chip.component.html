@@ -1,0 +1,15 @@
+<hlm-popover [sideOffset]="6">
+  <button
+    hlmPopoverTrigger
+    type="button"
+    class="inline-flex items-center gap-1.5 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring"
+    [class]="look()"
+    data-testid="role"
+  >
+    {{ 'roles.is' | translate: { role: ('roles.' + role() | translate) } }}
+    <ng-icon name="iconoirInfoCircle" class="opacity-70" aria-hidden="true" />
+  </button>
+  <hlm-popover-content *hlmPopoverPortal="let ctx" data-testid="role-help">
+    <p>{{ 'roles.help.' + role() | translate }}</p>
+  </hlm-popover-content>
+</hlm-popover>

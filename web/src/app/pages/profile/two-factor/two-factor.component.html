@@ -1,0 +1,104 @@
+<section hlmCard data-testid="two-factor">
+  <div hlmCardHeader>
+    <h2 hlmCardTitle class="font-display flex items-center gap-2 text-lg font-bold">
+      {{ 'profile.twoFactor.title' | translate }}
+      @if (on()) {
+        <app-status tone="success" icon="iconoirLock">{{
+          'profile.twoFactor.on' | translate
+        }}</app-status>
+      }
+    </h2>
+    <p hlmCardDescription>
+      {{
+        (session.isManager() ? 'profile.twoFactor.helpManager' : 'profile.twoFactor.help')
+          | translate
+      }}
+    </p>
+    @if (on() && !session.user()?.two_factor_allowed) {
+      <p class="text-muted-foreground text-sm" data-testid="school-off">
+        {{ 'profile.twoFactor.schoolOff' | translate }}
+      </p>
+    }
+  </div>
+  <div hlmCardContent class="flex flex-col gap-4">
+    @if (recoveryCodes(); as codes) {
+      <p class="text-sm" role="status">{{ 'profile.twoFactor.recoveryHelp' | translate }}</p>
+      <ul
+        class="bg-muted grid grid-cols-2 gap-x-6 gap-y-1 rounded-lg px-4 py-3 font-mono text-sm"
+        data-testid="recovery-codes"
+      >
+        @for (c of codes; track c) {
+          <li>{{ c }}</li>
+        }
+      </ul>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button hlmBtn variant="outline" type="button" (click)="copyCodes()">
+          <ng-icon name="iconoirCopy" aria-hidden="true" />
+          {{ 'profile.twoFactor.copy' | translate }}
+        </button>
+        <button hlmBtn type="button" (click)="done()">
+          {{ 'profile.twoFactor.saved' | translate }}
+        </button>
+      </div>
+    } @else if (setup(); as s) {
+      <p class="text-sm">{{ 'profile.twoFactor.scan' | translate }}</p>
+      <img
+        [src]="s.qr"
+        class="mx-auto size-48 rounded-lg bg-white p-2"
+        [alt]="'profile.twoFactor.qrAlt' | translate"
+      />
+      <p class="text-muted-foreground text-sm">
+        {{ 'profile.twoFactor.typeInstead' | translate }}
+        <code class="bg-muted rounded px-1 py-0.5 text-xs break-all" data-testid="secret">{{
+          grouped(s.secret)
+        }}</code>
+      </p>
+      <form [formRoot]="codeForm" class="flex flex-col gap-4">
+        <div hlmField>
+          <label hlmFieldLabel for="tf-code">{{ 'profile.twoFactor.firstCode' | translate }}</label>
+          <input
+            hlmInput
+            id="tf-code"
+            class="sm:max-w-48"
+            [formField]="codeForm.code"
+            autocomplete="one-time-code"
+            inputmode="numeric"
+          />
+          <app-field-error [field]="codeForm.code" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button hlmBtn variant="ghost" type="button" (click)="cancel()">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button hlmBtn type="submit" [disabled]="codeForm().submitting()">
+            {{ 'profile.twoFactor.turnOn' | translate }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <form [formRoot]="passwordForm" class="flex flex-col gap-4">
+        <div hlmField>
+          <label hlmFieldLabel for="tf-pass">{{ 'profile.currentPassword' | translate }}</label>
+          <input
+            hlmInput
+            id="tf-pass"
+            type="password"
+            [formField]="passwordForm.current_password"
+            autocomplete="current-password"
+          />
+          <app-field-error [field]="passwordForm.current_password" />
+        </div>
+        <div class="flex justify-end">
+          <button
+            hlmBtn
+            [variant]="on() ? 'outline' : 'default'"
+            type="submit"
+            [disabled]="passwordForm().submitting()"
+          >
+            {{ (on() ? 'profile.twoFactor.turnOff' : 'profile.twoFactor.start') | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</section>

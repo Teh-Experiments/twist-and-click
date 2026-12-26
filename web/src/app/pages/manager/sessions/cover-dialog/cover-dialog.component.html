@@ -1,0 +1,113 @@
+<div hlmDialogHeader>
+  <h2 hlmDialogTitle class="pe-8 text-lg">
+    @if (options()?.missing; as m) {
+      {{ countKey('spots.hand.missing.' + m.role, m.count) | translate: { n: m.count } }}
+    } @else {
+      {{ 'spots.hand.open' | translate }}
+    }
+  </h2>
+  <p class="text-muted-foreground text-sm">
+    {{ session.class.discipline.name }} {{ session.class.level.name }}, {{ when() }},
+    <span class="tabular">{{ session.start }}</span>. {{ 'spots.hand.help' | translate }}
+  </p>
+</div>
+@if (options(); as o) {
+  @if (!o.missing) {
+    <p class="text-muted-foreground text-sm">{{ 'spots.hand.none' | translate }}</p>
+  } @else {
+    <div hlmInputGroup>
+      <div hlmInputGroupAddon><ng-icon name="iconoirSearch" aria-hidden="true" /></div>
+      <input
+        hlmInputGroupInput
+        #box
+        type="search"
+        [value]="search()"
+        (input)="search.set(box.value)"
+        [placeholder]="'spots.hand.search' | translate"
+        [attr.aria-label]="'spots.hand.search' | translate"
+      />
+    </div>
+    <div class="flex max-h-[32dvh] sm:max-h-[45dvh] min-w-0 flex-col gap-5 overflow-y-auto">
+      @for (group of groups(); track group.key) {
+        <fieldset class="min-w-0" [attr.data-testid]="'cover-' + group.key">
+          <legend class="text-sm font-semibold">
+            {{ 'spots.hand.group.' + group.key | translate }}
+          </legend>
+          <ul class="divide-y">
+            @for (s of group.students; track s.id) {
+              <li class="flex items-center gap-3">
+                <label
+                  class="flex min-w-0 flex-1 items-start gap-3 py-2.5 text-sm"
+                  [class.opacity-60]="group.key === 'unavailable'"
+                >
+                  <input
+                    type="radio"
+                    name="cover-student"
+                    class="accent-primary mt-0.5 size-4 shrink-0"
+                    [disabled]="group.key === 'unavailable'"
+                    [checked]="chosen()?.id === s.id"
+                    (change)="chosen.set(s)"
+                  />
+                  <span class="min-w-0">
+                    <span class="block font-medium">{{ s.name }}</span>
+                    <span class="text-muted-foreground block">{{ about(s) }}</span>
+                  </span>
+                </label>
+                @if (s.phone) {
+                  <a
+                    hlmBtn
+                    variant="ghost"
+                    size="sm"
+                    [href]="'tel:' + s.phone"
+                    [attr.aria-label]="'spots.hand.call' | translate: { name: s.name }"
+                  >
+                    <ng-icon name="iconoirPhone" aria-hidden="true" />
+                    <span class="tabular max-sm:hidden">{{ s.phone }}</span>
+                  </a>
+                }
+              </li>
+            }
+          </ul>
+        </fieldset>
+      } @empty {
+        <p class="text-muted-foreground text-sm">{{ 'spots.hand.noMatch' | translate }}</p>
+      }
+      @if (hidden(); as n) {
+        <button hlmBtn variant="outline" size="sm" class="self-start" (click)="everyone.set(true)">
+          {{ countKey('spots.hand.more', n) | translate: { n } }}
+        </button>
+      }
+    </div>
+    <label class="flex items-start gap-3 text-sm" for="cover-notify">
+      <hlm-checkbox
+        inputId="cover-notify"
+        class="mt-0.5"
+        [checked]="notify()"
+        (checkedChange)="notify.set($event === true)"
+      />
+      <span>
+        <span class="block font-medium">{{ 'spots.hand.notify' | translate }}</span>
+        <span class="text-muted-foreground block">{{ 'spots.hand.notifyHint' | translate }}</span>
+      </span>
+    </label>
+  }
+} @else if (!error()) {
+  <app-list-skeleton [count]="3" />
+}
+@if (error()) {
+  <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+    {{ error() }}
+  </p>
+}
+<div hlmDialogFooter>
+  <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
+    {{ 'common.cancel' | translate }}
+  </button>
+  <button hlmBtn type="button" [disabled]="busy() || !chosen()" (click)="save()">
+    @if (chosen(); as s) {
+      {{ 'spots.hand.save' | translate: { name: s.name } }}
+    } @else {
+      {{ 'spots.hand.pick' | translate }}
+    }
+  </button>
+</div>

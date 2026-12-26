@@ -1,0 +1,16 @@
+<div hlmDialogHeader>
+  <h2 hlmDialogTitle class="pe-8 text-lg">{{ data.title | translate }}</h2>
+  @if (data.message) {
+    <p hlmDialogDescription class="text-muted-foreground whitespace-pre-line">
+      {{ data.message | translate }}
+    </p>
+  }
+</div>
+<div hlmDialogFooter>
+  <button hlmBtn variant="outline" type="button" (click)="ref.close(false)">
+    {{ data.dismiss ?? 'common.cancel' | translate }}
+  </button>
+  <button hlmBtn type="button" [variant]="danger ? 'danger' : 'default'" (click)="ref.close(true)">
+    {{ data.confirm ?? 'common.delete' | translate }}
+  </button>
+</div>

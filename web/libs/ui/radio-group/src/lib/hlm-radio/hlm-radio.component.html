@@ -1,0 +1,19 @@
+<brn-radio
+  [id]="inputId()"
+  [class]="_computedClass()"
+  [value]="value()"
+  [required]="required()"
+  [disabled]="disabled()"
+  [attr.aria-invalid]="_groupSpartanInvalid() ? 'true' : null"
+  [attr.data-invalid]="_invalid() ? 'true' : null"
+  [attr.data-dirty]="_dirty() ? 'true' : null"
+  [attr.data-touched]="_touched() ? 'true' : null"
+  [attr.data-matches-spartan-invalid]="_groupSpartanInvalid() ? 'true' : null"
+  [aria-label]="ariaLabel()"
+  [aria-labelledby]="ariaLabelledby()"
+  [aria-describedby]="ariaDescribedby()"
+  (change)="change.emit($event)"
+>
+  <ng-content select="[target],[indicator],hlm-radio-indicator" indicator />
+  <ng-content />
+</brn-radio>

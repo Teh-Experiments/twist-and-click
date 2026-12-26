@@ -1,0 +1,820 @@
+=== invitation, student
+Votre compte chez Swing BCN
+
+# Bonjour Ana,
+Swing BCN vous a créé un compte. Vous pouvez y voir votre calendrier de cours et prévenir l'école quand vous manquerez un cours.
+Créer votre mot de passe: https://school.example/reset-password?token=TOKEN&email=ana%40example.com&welcome=1
+Ce lien est valable 7 jours. S'il expire, demandez à l'école de vous en envoyer un nouveau.
+L'école peut aussi vous prévenir sur votre téléphone, par exemple si un cours est annulé : une fois connecté, activez les notifications dans Mon profil.
+Swing BCN
+Si le bouton « Créer votre mot de passe » ne fonctionne pas, copiez cette adresse et collez-la dans votre navigateur : https://school.example/reset-password?token=TOKEN&email=ana%40example.com&welcome=1
+
+=== invitation, teacher
+Votre compte chez Swing BCN
+
+# Bonjour Tom,
+Swing BCN vous a ajouté comme professeur dans son application. Vous y voyez le calendrier des cours et pouvez marquer les personnes qui ne sont pas venues.
+Créer votre mot de passe: https://school.example/reset-password?token=TOKEN&email=tom%40example.com&welcome=1
+Ce lien est valable 7 jours. S'il expire, demandez à l'école de vous en envoyer un nouveau.
+L'école peut aussi vous prévenir sur votre téléphone, par exemple si un cours est annulé : une fois connecté, activez les notifications dans Mon profil.
+Swing BCN
+Si le bouton « Créer votre mot de passe » ne fonctionne pas, copiez cette adresse et collez-la dans votre navigateur : https://school.example/reset-password?token=TOKEN&email=tom%40example.com&welcome=1
+
+=== invitation, manager
+Votre compte chez Swing BCN
+
+# Bonjour Mia,
+Swing BCN vous a nommé responsable dans son application. Vous y gérez le planning, les élèves et leurs cours.
+Créer votre mot de passe: https://school.example/reset-password?token=TOKEN&email=mia%40example.com&welcome=1
+Ce lien est valable 7 jours. S'il expire, demandez à l'école de vous en envoyer un nouveau.
+Swing BCN
+Si le bouton « Créer votre mot de passe » ne fonctionne pas, copiez cette adresse et collez-la dans votre navigateur : https://school.example/reset-password?token=TOKEN&email=mia%40example.com&welcome=1
+
+=== password reset
+Changez votre mot de passe pour Swing BCN
+
+# Bonjour Ana,
+Vous avez demandé à changer le mot de passe de votre compte chez Swing BCN. Choisissez-en un nouveau avec ce bouton.
+Changer de mot de passe: https://school.example/reset-password?token=TOKEN&email=ana%40example.com
+Le lien est valable 60 minutes.
+Si ce n'est pas vous, vous n'avez rien à faire : votre mot de passe reste le même.
+Swing BCN
+Si le bouton « Changer de mot de passe » ne fonctionne pas, copiez cette adresse et collez-la dans votre navigateur : https://school.example/reset-password?token=TOKEN&email=ana%40example.com
+
+=== email address changed
+Votre e-mail pour Swing BCN a été changé
+
+# Votre e-mail a été changé
+L'e-mail de votre compte Swing BCN est maintenant n…@example.com. Désormais, les messages et les réinitialisations de mot de passe y seront envoyés.
+Si ce n'est pas vous, contactez l'école tout de suite : quelqu'un utilise peut-être votre compte.
+Swing BCN
+
+=== two-step login blocked
+Swing BCN : quelqu'un essaie de se connecter à votre compte
+
+# Plusieurs codes incorrects de suite
+Quelqu'un a saisi votre mot de passe de Swing BCN puis plusieurs codes incorrects, depuis l'adresse 203.0.113.7. La connexion a échoué et nous avons bloqué les essais pendant un moment.
+Si ce n'était pas vous, cette personne connaît votre mot de passe : changez-le maintenant avec « Mot de passe oublié ? » sur la page de connexion.
+Ouvrir l'application: https://school.example/login
+Swing BCN
+
+=== class cancelled, student
+Annulé : Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+# Cours annulé
+Le cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room) est annulé.
+*De la part de l'école :* The floor is wet.
+Ouvrir l'application: https://school.example/student
+Swing BCN
+
+On a phone, opens /notices
+Cours annulé
+Le cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room) est annulé. Il y a un message : lisez-le dans l'application.
+
+=== class back on, student
+Finalement maintenu : Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+# Votre cours aura bien lieu
+Il était annulé, mais le cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room) aura finalement bien lieu.
+*De la part de l'école :* The floor is dry.
+Ouvrir l'application: https://school.example/student
+Swing BCN
+
+On a phone, opens /notices
+Votre cours aura bien lieu
+Il était annulé, mais le cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room) aura finalement bien lieu. Il y a un message : lisez-le dans l'application.
+
+=== classes back on, two
+Vos cours annulés auront bien lieu
+
+# Vos cours auront bien lieu
+Ces cours étaient annulés, mais ils auront finalement bien lieu :
+- **Lindy hop Intermediate**: mardi 12 janvier, 19:00
+- **Lindy hop Intermediate**: mardi 19 janvier, 19:00
+Ouvrir l'application: https://school.example/student
+Swing BCN
+
+On a phone, opens /student
+Vos cours auront bien lieu
+Ces cours étaient annulés, mais ils auront finalement bien lieu : Lindy hop Intermediate, mardi 12 janvier, 19:00; Lindy hop Intermediate, mardi 19 janvier, 19:00
+
+=== classes back on, many
+Vos cours annulés auront bien lieu
+
+# Vos cours auront bien lieu
+Ces cours étaient annulés, mais ils auront finalement bien lieu :
+- **Lindy hop Intermediate**: mardi 12 janvier, 19:00
+- **Lindy hop Intermediate**: mardi 19 janvier, 19:00
+- **Lindy hop Intermediate**: mardi 26 janvier, 19:00
+- **Lindy hop Intermediate**: mardi 2 février, 19:00
+- **Lindy hop Intermediate**: mardi 9 février, 19:00
+- **Lindy hop Intermediate**: mardi 16 février, 19:00
+- **Lindy hop Intermediate**: mardi 23 février, 19:00
+- **Lindy hop Intermediate**: mardi 2 mars, 19:00
+- **Lindy hop Intermediate**: mardi 9 mars, 19:00
+- **Lindy hop Intermediate**: mardi 16 mars, 19:00
+- **Lindy hop Intermediate**: mardi 23 mars, 19:00
+- **Lindy hop Intermediate**: mardi 30 mars, 19:00
+- **Lindy hop Intermediate**: mardi 6 avril, 19:00
+- **Lindy hop Intermediate**: mardi 13 avril, 19:00
+- **Lindy hop Intermediate**: mardi 20 avril, 19:00
+- **Lindy hop Intermediate**: mardi 27 avril, 19:00
+- **Lindy hop Intermediate**: mardi 4 mai, 19:00
+- **Lindy hop Intermediate**: mardi 11 mai, 19:00
+- **Lindy hop Intermediate**: mardi 18 mai, 19:00
+- **Lindy hop Intermediate**: mardi 25 mai, 19:00
+Et 1 autre cours.
+Ouvrir l'application: https://school.example/student
+Swing BCN
+
+On a phone, opens /notices
+Vos cours auront bien lieu
+Ces cours étaient annulés, mais ils auront finalement bien lieu : Lindy hop Intermediate, mardi 12 janvier, 19:00; Lindy hop Intermediate, mardi 19 janvier, 19:00; Lindy hop Intermediate, mardi 26 janvier, 19:00; Lindy hop Intermediate, mardi 2 février, 19:00; Lindy hop Intermediate, mardi 9 février, 19:00; Lindy hop Intermediate, mardi 16 février, 19:00; Lindy hop Intermediate, mardi 23 février,…
+
+=== holiday, one day
+Pas de cours pour Epiphany : 12 janvier
+
+# Pas de cours ces jours-là
+L'école ne donne pas de cours pour Epiphany (12 janvier). Voici les vôtres qui n'auront pas lieu :
+- **Lindy hop Intermediate**: mardi 12 janvier, 19:00
+Ouvrir l'application: https://school.example/student
+Swing BCN
+
+On a phone, opens /student
+Pas de cours ces jours-là
+L'école ne donne pas de cours pour Epiphany (12 janvier). Voici les vôtres qui n'auront pas lieu : Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+=== class moved, one day
+Changement : Lindy hop Intermediate, mardi 12 janvier
+
+# Votre cours change ce jour-là uniquement
+Le cours Lindy hop Intermediate du mardi 12 janvier change. Les autres semaines restent les mêmes.
+Avant : 19:00–20:00 (Big room)
+**Maintenant :** 20:30–21:30 (Attic)
+*De la part de l'école :* Just this once.
+Ouvrir l'application: https://school.example/student
+Swing BCN
+
+On a phone, opens /notices
+Votre cours change ce jour-là uniquement
+Le cours Lindy hop Intermediate du mardi 12 janvier change. Les autres semaines restent les mêmes. Maintenant : 20:30–21:30 (Attic). Il y a un message : lisez-le dans l'application.
+
+=== timetable, new time
+Changement : Lindy hop Intermediate à partir du 2 février
+
+# Votre cours change
+Le cours Lindy hop Intermediate change à partir du mardi 2 février.
+Avant : mardi, 19:00–20:00 (Big room)
+**Maintenant :** mardi, 19:30–20:45 (Big room)
+Ouvrir l'application: https://school.example/
+Swing BCN
+
+On a phone, opens /
+Votre cours change
+Le cours Lindy hop Intermediate change à partir du mardi 2 février. Maintenant : mardi, 19:30–20:45 (Big room).
+
+=== timetable, new day
+Changement : Lindy hop Intermediate à partir du 4 février
+
+# Votre cours change
+Le cours Lindy hop Intermediate change à partir du jeudi 4 février.
+Avant : mardi, 19:00–20:00 (Big room)
+**Maintenant :** jeudi, 19:00–20:00 (Big room)
+Si vous aviez signalé que vous ne pouviez pas venir à l'une des dates qui changent, cette absence ne compte plus, ni le rattrapage qu'elle vous donnait. Si vous ne pouvez pas venir non plus le nouveau jour, signalez-le à nouveau dans l'application.
+Ouvrir l'application: https://school.example/
+Swing BCN
+
+On a phone, opens /
+Votre cours change
+Le cours Lindy hop Intermediate change à partir du jeudi 4 février. Maintenant : jeudi, 19:00–20:00 (Big room). Si vous aviez signalé que vous ne pouviez pas venir à l'une des dates qui changent, cette absence ne compte plus, ni le rattrapage qu'elle vous donnait. Si vous ne pouvez pas venir non plus le nouveau jour, signalez-le à nouveau dans l'application.
+
+=== timetable, new day, a date less
+Changement : Lindy hop Intermediate à partir du 4 février
+
+# Votre cours change
+Le cours Lindy hop Intermediate change à partir du jeudi 4 février.
+Avant : mardi, 19:00–20:00 (Big room)
+**Maintenant :** jeudi, 19:00–20:00 (Big room)
+Cette séance n'a plus lieu : mardi 2 février.
+Si vous aviez signalé que vous ne pouviez pas venir à l'une des dates qui changent, cette absence ne compte plus, ni le rattrapage qu'elle vous donnait. Si vous ne pouvez pas venir non plus le nouveau jour, signalez-le à nouveau dans l'application.
+Ouvrir l'application: https://school.example/
+Swing BCN
+
+On a phone, opens /notices
+Votre cours change
+Le cours Lindy hop Intermediate change à partir du jeudi 4 février. Maintenant : jeudi, 19:00–20:00 (Big room). Cette séance n'a plus lieu : mardi 2 février. Si vous aviez signalé que vous ne pouviez pas venir à l'une des dates qui changent, cette absence ne compte plus, ni le rattrapage qu'elle vous donnait. Si vous ne pouvez pas venir non plus le nouveau jour, signalez-le à nouveau dans l'applic…
+
+=== timetable, new day, dates less
+Changement : Lindy hop Intermediate à partir du 8 février
+
+# Votre cours change
+Le cours Lindy hop Intermediate change à partir du lundi 8 février.
+Avant : mardi, 19:00–20:00 (Big room)
+**Maintenant :** lundi, 19:00–20:00 (Big room)
+Ces séances n'ont plus lieu : mardi 2 février et mardi 9 février.
+Si vous aviez signalé que vous ne pouviez pas venir à l'une des dates qui changent, cette absence ne compte plus, ni le rattrapage qu'elle vous donnait. Si vous ne pouvez pas venir non plus le nouveau jour, signalez-le à nouveau dans l'application.
+Ouvrir l'application: https://school.example/
+Swing BCN
+
+On a phone, opens /notices
+Votre cours change
+Le cours Lindy hop Intermediate change à partir du lundi 8 février. Maintenant : lundi, 19:00–20:00 (Big room). Ces séances n'ont plus lieu : mardi 2 février et mardi 9 février. Si vous aviez signalé que vous ne pouviez pas venir à l'une des dates qui changent, cette absence ne compte plus, ni le rattrapage qu'elle vous donnait. Si vous ne pouvez pas venir non plus le nouveau jour, signalez-le à n…
+
+=== timetable, class not started
+Changement : Lindy hop Intermediate à partir du 12 janvier
+
+# Votre cours a son horaire
+Le cours Lindy hop Intermediate commence le mardi 12 janvier.
+**Quand :** mardi, 19:00–20:00 (Big room)
+Ouvrir l'application: https://school.example/
+Swing BCN
+
+On a phone, opens /
+Votre cours a son horaire
+Le cours Lindy hop Intermediate commence le mardi 12 janvier. Quand : mardi, 19:00–20:00 (Big room).
+
+=== open spot, leader
+Place libre : Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+# Une place s'est libérée pour vous
+Une place de leader est libre dans le cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room).
+Premier arrivé, premier servi : si vous la voulez, prenez-la dans l'application.
+Voir les places libres: https://school.example/student/spots
+Vous recevez cet e-mail parce que vous avez activé les alertes pour ce cours dans Places libres. Vous pouvez les y désactiver.
+Swing BCN
+
+On a phone, opens /student/spots?session=ID
+Une place s'est libérée pour vous
+Une place de leader est libre dans le cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room).
+
+=== open spot, follower
+Place libre : Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+# Une place s'est libérée pour vous
+Une place de follower est libre dans le cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room).
+Premier arrivé, premier servi : si vous la voulez, prenez-la dans l'application.
+Voir les places libres: https://school.example/student/spots
+Vous recevez cet e-mail parce que vous avez activé les alertes pour ce cours dans Places libres. Vous pouvez les y désactiver.
+Swing BCN
+
+On a phone, opens /student/spots?session=ID
+Une place s'est libérée pour vous
+Une place de follower est libre dans le cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room).
+
+=== helping out, leader
+Nous comptons sur vous : Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+# Nous comptons sur vous pour ce cours
+L'école vous a inscrit comme leader au cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room), pour ce jour uniquement. Merci pour votre aide !
+Si finalement vous ne pouvez pas y aller, rendez la place dans l'application avant le début du cours, pour que l'école trouve quelqu'un d'autre.
+Ouvrir l'application: https://school.example/student/spots
+Swing BCN
+
+On a phone, opens /student/spots
+Nous comptons sur vous pour ce cours
+L'école vous a inscrit comme leader au cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room), pour ce jour uniquement. Merci pour votre aide ! Si finalement vous ne pouvez pas y aller, rendez la place dans l'application avant le début du cours, pour que l'école trouve quelqu'un d'autre.
+
+=== helping out, follower
+Nous comptons sur vous : Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+# Nous comptons sur vous pour ce cours
+L'école vous a inscrit comme follower au cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room), pour ce jour uniquement. Merci pour votre aide !
+Si finalement vous ne pouvez pas y aller, rendez la place dans l'application avant le début du cours, pour que l'école trouve quelqu'un d'autre.
+Ouvrir l'application: https://school.example/student/spots
+Swing BCN
+
+On a phone, opens /student/spots
+Nous comptons sur vous pour ce cours
+L'école vous a inscrit comme follower au cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room), pour ce jour uniquement. Merci pour votre aide ! Si finalement vous ne pouvez pas y aller, rendez la place dans l'application avant le début du cours, pour que l'école trouve quelqu'un d'autre.
+
+=== spot freed by the school
+Vous n'avez plus de place : Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+# L'école a libéré votre place
+Vous n'avez plus la place que vous deviez occuper au cours Lindy hop Intermediate du mardi 12 janvier, 19:00 : nous ne vous attendons donc pas ce jour-là.
+Si vous pensez qu'il s'agit d'une erreur, dites-le à l'école.
+Ouvrir l'application: https://school.example/student/spots
+Swing BCN
+
+On a phone, opens /student/spots
+L'école a libéré votre place
+Vous n'avez plus la place que vous deviez occuper au cours Lindy hop Intermediate du mardi 12 janvier, 19:00 : nous ne vous attendons donc pas ce jour-là. Si vous pensez qu'il s'agit d'une erreur, dites-le à l'école.
+
+=== moved to another class
+Vous êtes maintenant dans Lindy hop Intermediate
+
+# Vous avez changé de cours
+L'école vous a fait passer du cours Lindy hop Intermediate au cours Lindy hop Intermediate.
+**Quand :** mardi, 19:00–20:00 (Big room)
+**Première séance :** mardi 12 janvier, 19:00
+**Votre rôle :** leader
+Si vous ne vous y attendiez pas, parlez-en à l'école.
+Ouvrir l'application: https://school.example/student/classes
+Swing BCN
+
+On a phone, opens /student/classes
+Vous avez changé de cours
+L'école vous a fait passer du cours Lindy hop Intermediate au cours Lindy hop Intermediate. Quand : mardi, 19:00–20:00 (Big room); Première séance : mardi 12 janvier, 19:00; Votre rôle : leader
+
+=== moved to another class, both roles
+Vous êtes maintenant dans Lindy hop Intermediate
+
+# Vous avez changé de cours
+L'école vous a fait passer du cours Lindy hop Intermediate au cours Lindy hop Intermediate.
+**Quand :** mardi, 19:00–20:00 (Big room)
+**Première séance :** mardi 12 janvier, 19:00
+**Votre rôle :** leader et follower
+Si vous ne vous y attendiez pas, parlez-en à l'école.
+Ouvrir l'application: https://school.example/student/classes
+Swing BCN
+
+On a phone, opens /student/classes
+Vous avez changé de cours
+L'école vous a fait passer du cours Lindy hop Intermediate au cours Lindy hop Intermediate. Quand : mardi, 19:00–20:00 (Big room); Première séance : mardi 12 janvier, 19:00; Votre rôle : leader et follower
+
+=== spot lost to a pause
+Vous n'avez plus votre place : Lindy hop Intermediate
+
+# Vous êtes en pause et n'avez plus votre place
+L'école vous a mis en pause à ces dates, quelqu'un d'autre peut donc prendre votre place :
+- **Lindy hop Intermediate**: mardi 12 janvier, 19:00
+Si vous venez quand même, dites-le à l'école.
+Ouvrir l'application: https://school.example/student
+Swing BCN
+
+On a phone, opens /student
+Vous êtes en pause et n'avez plus votre place
+L'école vous a mis en pause à ces dates, quelqu'un d'autre peut donc prendre votre place : Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+=== spots lost to a pause, two
+Vous n'avez plus vos places
+
+# Vous êtes en pause et n'avez plus vos places
+L'école vous a mis en pause à ces dates, quelqu'un d'autre peut donc prendre votre place :
+- **Lindy hop Intermediate**: mardi 12 janvier, 19:00
+- **Lindy hop Intermediate**: mardi 19 janvier, 19:00
+Si vous venez quand même, dites-le à l'école.
+Ouvrir l'application: https://school.example/student
+Swing BCN
+
+On a phone, opens /student
+Vous êtes en pause et n'avez plus vos places
+L'école vous a mis en pause à ces dates, quelqu'un d'autre peut donc prendre votre place : Lindy hop Intermediate, mardi 12 janvier, 19:00; Lindy hop Intermediate, mardi 19 janvier, 19:00
+
+=== renewal, term to come
+Winter 2027 : gardez votre place
+
+# Continuez à danser : Winter 2027
+Winter 2027 commence le lundi 11 janvier et vous n'êtes pas encore inscrit. Si vous souhaitez continuer à danser avec nous, dites-le à l'école et nous vous garderons une place.
+*De la part de l'école :* We miss you.
+Ouvrir l'application: https://school.example/student
+Swing BCN
+
+On a phone, opens /notices
+Continuez à danser : Winter 2027
+Winter 2027 commence le lundi 11 janvier et vous n'êtes pas encore inscrit. Si vous souhaitez continuer à danser avec nous, dites-le à l'école et nous vous garderons une place. Il y a un message : lisez-le dans l'application.
+
+=== renewal, term started
+Autumn 2026 : gardez votre place
+
+# Continuez à danser : Autumn 2026
+Autumn 2026 a commencé et vous n'êtes encore dans aucun cours. Si vous souhaitez revenir, dites-le à l'école et nous vous trouverons une place.
+Ouvrir l'application: https://school.example/student
+Swing BCN
+
+On a phone, opens /student
+Continuez à danser : Autumn 2026
+Autumn 2026 a commencé et vous n'êtes encore dans aucun cours. Si vous souhaitez revenir, dites-le à l'école et nous vous trouverons une place.
+
+=== partner away, in time
+Bea ne peut pas venir : Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+# Votre partenaire ne peut pas venir
+Bea ne peut pas venir au cours Lindy hop Intermediate du mardi 12 janvier, 19:00.
+Nous comptons toujours sur vous. Si vous préférez ne pas venir, dites-le dans l'application avant le mardi 12 janvier, 15:00 : ensuite, l'absence compte comme signalée trop tard.
+Ouvrir l'application: https://school.example/student
+Vous pouvez désactiver les e-mails sur votre partenaire dans votre profil.
+Swing BCN
+
+On a phone, opens /student
+Votre partenaire ne peut pas venir
+Bea ne peut pas venir au cours Lindy hop Intermediate du mardi 12 janvier, 19:00. Nous comptons toujours sur vous. Si vous préférez ne pas venir, dites-le dans l'application avant le mardi 12 janvier, 15:00 : ensuite, l'absence compte comme signalée trop tard.
+
+=== partner away, late
+Bea ne peut pas venir : Lindy hop Intermediate, lundi 4 janvier, 13:00
+
+# Votre partenaire ne peut pas venir
+Bea ne peut pas venir au cours Lindy hop Intermediate du lundi 4 janvier, 13:00.
+Nous comptons toujours sur vous. Si vous préférez ne pas venir, vous pouvez le dire dans l'application, mais l'absence compte déjà comme signalée trop tard.
+Ouvrir l'application: https://school.example/student
+Vous pouvez désactiver les e-mails sur votre partenaire dans votre profil.
+Swing BCN
+
+On a phone, opens /student
+Votre partenaire ne peut pas venir
+Bea ne peut pas venir au cours Lindy hop Intermediate du lundi 4 janvier, 13:00. Nous comptons toujours sur vous. Si vous préférez ne pas venir, vous pouvez le dire dans l'application, mais l'absence compte déjà comme signalée trop tard.
+
+=== partner back
+Bea peut venir : Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+# Votre partenaire peut finalement venir
+Bea peut finalement venir au cours Lindy hop Intermediate du mardi 12 janvier, 19:00.
+Ouvrir l'application: https://school.example/student
+Vous pouvez désactiver les e-mails sur votre partenaire dans votre profil.
+Swing BCN
+
+On a phone, opens /student
+Votre partenaire peut finalement venir
+Bea peut finalement venir au cours Lindy hop Intermediate du mardi 12 janvier, 19:00.
+
+=== partner away, several dates
+Bea ne peut pas venir plusieurs jours : Lindy hop Intermediate
+
+# Votre partenaire de danse ne peut pas venir plusieurs jours
+Bea ne peut pas venir au cours Lindy hop Intermediate ces jours-là : 12 janvier, 19 janvier et 2 février. Nous comptons toujours sur vous.
+Ouvrir l'application: https://school.example/student
+Vous pouvez désactiver les e-mails sur votre partenaire dans votre profil.
+Swing BCN
+
+On a phone, opens /student
+Votre partenaire de danse ne peut pas venir plusieurs jours
+Bea ne peut pas venir au cours Lindy hop Intermediate ces jours-là : 12 janvier, 19 janvier et 2 février. Nous comptons toujours sur vous.
+
+=== partner paused
+Bea sera absent(e) quelque temps
+
+# Votre partenaire sera absent(e) quelque temps
+Bea ne sera pas au cours Lindy hop Intermediate du 1er février au 28 février. Nous comptons toujours sur vous dans vos cours.
+Ouvrir l'application: https://school.example/student
+Vous pouvez désactiver les e-mails sur votre partenaire dans votre profil.
+Swing BCN
+
+On a phone, opens /student
+Votre partenaire sera absent(e) quelque temps
+Bea ne sera pas au cours Lindy hop Intermediate du 1er février au 28 février. Nous comptons toujours sur vous dans vos cours.
+
+=== partner paused, no end
+Bea sera absent(e) quelque temps
+
+# Votre partenaire sera absent(e) quelque temps
+Bea ne sera pas au cours Lindy hop Intermediate à partir du 1er février, sans date de retour pour l'instant. Nous comptons toujours sur vous dans vos cours.
+Ouvrir l'application: https://school.example/student
+Vous pouvez désactiver les e-mails sur votre partenaire dans votre profil.
+Swing BCN
+
+On a phone, opens /student
+Votre partenaire sera absent(e) quelque temps
+Bea ne sera pas au cours Lindy hop Intermediate à partir du 1er février, sans date de retour pour l'instant. Nous comptons toujours sur vous dans vos cours.
+
+=== partner there after all
+Bea sera finalement au cours Lindy hop Intermediate
+
+# Votre partenaire sera finalement en cours
+Bea sera finalement au cours Lindy hop Intermediate, à partir du mardi 12 janvier, 19:00 : les dates de son absence ont changé.
+Ouvrir l'application: https://school.example/student
+Vous pouvez désactiver les e-mails sur votre partenaire dans votre profil.
+Swing BCN
+
+On a phone, opens /student
+Votre partenaire sera finalement en cours
+Bea sera finalement au cours Lindy hop Intermediate, à partir du mardi 12 janvier, 19:00 : les dates de son absence ont changé.
+
+=== partner there after all, away again later
+Bea sera finalement au cours Lindy hop Intermediate
+
+# Votre partenaire sera finalement en cours
+Bea sera finalement au cours Lindy hop Intermediate, à partir du mardi 12 janvier, 19:00 : les dates de son absence ont changé.
+Bea sera toujours absent(e) du 1er février au 28 février.
+Ouvrir l'application: https://school.example/student
+Vous pouvez désactiver les e-mails sur votre partenaire dans votre profil.
+Swing BCN
+
+On a phone, opens /student
+Votre partenaire sera finalement en cours
+Bea sera finalement au cours Lindy hop Intermediate, à partir du mardi 12 janvier, 19:00 : les dates de son absence ont changé. Bea sera toujours absent(e) du 1er février au 28 février.
+
+=== partner there after all, away again with no end
+Bea sera finalement au cours Lindy hop Intermediate
+
+# Votre partenaire sera finalement en cours
+Bea sera finalement au cours Lindy hop Intermediate, à partir du mardi 12 janvier, 19:00 : les dates de son absence ont changé.
+Bea sera toujours absent(e) à partir du 1er février, sans date de retour pour l'instant.
+Ouvrir l'application: https://school.example/student
+Vous pouvez désactiver les e-mails sur votre partenaire dans votre profil.
+Swing BCN
+
+On a phone, opens /student
+Votre partenaire sera finalement en cours
+Bea sera finalement au cours Lindy hop Intermediate, à partir du mardi 12 janvier, 19:00 : les dates de son absence ont changé. Bea sera toujours absent(e) à partir du 1er février, sans date de retour pour l'instant.
+
+=== partner asks
+Bea souhaite être votre partenaire : Lindy hop Intermediate
+
+# Quelqu'un souhaite être votre partenaire
+Bea souhaite être votre partenaire dans le cours Lindy hop Intermediate (Winter 2027). Acceptez ou refusez dans l'application. Si vous acceptez, l'école a le dernier mot.
+Ouvrir l'application: https://school.example/student
+Vous pouvez désactiver les e-mails sur votre partenaire dans votre profil.
+Swing BCN
+
+On a phone, opens /student
+Quelqu'un souhaite être votre partenaire
+Bea souhaite être votre partenaire dans le cours Lindy hop Intermediate (Winter 2027). Acceptez ou refusez dans l'application. Si vous acceptez, l'école a le dernier mot.
+
+=== partner does not ask any more
+Bea ne souhaite plus être votre partenaire : Lindy hop Intermediate
+
+# Une demande de partenaire a été retirée
+Bea a retiré sa demande pour être votre partenaire dans le cours Lindy hop Intermediate (Winter 2027). Vous n'avez rien à faire.
+Ouvrir l'application: https://school.example/student
+Vous pouvez désactiver les e-mails sur votre partenaire dans votre profil.
+Swing BCN
+
+On a phone, opens /student
+Une demande de partenaire a été retirée
+Bea a retiré sa demande pour être votre partenaire dans le cours Lindy hop Intermediate (Winter 2027). Vous n'avez rien à faire.
+
+=== partner turned down by the school
+L'école n'a pas accepté Bea comme partenaire : Lindy hop Intermediate
+
+# L'école n'a pas accepté une demande de partenaire
+L'école n'a pas accepté que vous et Bea soyez partenaires dans le cours Lindy hop Intermediate (Winter 2027). Vos inscriptions ne changent pas. Si vous avez des questions, parlez-en à l'école.
+Ouvrir l'application: https://school.example/student
+Vous pouvez désactiver les e-mails sur votre partenaire dans votre profil.
+Swing BCN
+
+On a phone, opens /student
+L'école n'a pas accepté une demande de partenaire
+L'école n'a pas accepté que vous et Bea soyez partenaires dans le cours Lindy hop Intermediate (Winter 2027). Vos inscriptions ne changent pas. Si vous avez des questions, parlez-en à l'école.
+
+=== partner linked
+Bea est votre partenaire : Lindy hop Intermediate
+
+# Vous avez un partenaire
+L'école vous a associé à Bea dans le cours Lindy hop Intermediate (Winter 2027).
+**Quand :** mardi, 19:00–20:00 (Big room)
+**Première séance ensemble :** mardi 12 janvier, 19:00
+**Votre rôle :** follower
+Ouvrir l'application: https://school.example/student
+Vous pouvez désactiver les e-mails sur votre partenaire dans votre profil.
+Swing BCN
+
+On a phone, opens /student
+Vous avez un partenaire
+L'école vous a associé à Bea dans le cours Lindy hop Intermediate (Winter 2027). Quand : mardi, 19:00–20:00 (Big room); Première séance ensemble : mardi 12 janvier, 19:00; Votre rôle : follower
+
+=== event, new
+Nouvel événement : Winter social
+
+# Un nouvel événement de l'école
+**Winter social** · Live band
+- vendredi 15 janvier, 20:00–23:30
+- mercredi 20 janvier, 20:00
+- 1er février – 3 février 2027
+Où : Big room
+Prix : 5 €
+Voir l'événement: https://school.example/student/events/ID
+Vous recevez cet e-mail parce que l'école a choisi d'informer les élèves de cet événement. Vous pouvez désactiver ces e-mails dans votre profil.
+Swing BCN
+
+On a phone, opens /student/events/ID
+Un nouvel événement de l'école
+Winter social: vendredi 15 janvier, 20:00–23:30; mercredi 20 janvier, 20:00; 1er février – 3 février 2027
+
+=== event, new, with little filled in
+Nouvel événement : Picnic
+
+# Un nouvel événement de l'école
+**Picnic**
+- samedi 16 janvier
+Voir l'événement: https://school.example/student/events/ID
+Vous recevez cet e-mail parce que l'école a choisi d'informer les élèves de cet événement. Vous pouvez désactiver ces e-mails dans votre profil.
+Swing BCN
+
+On a phone, opens /student/events/ID
+Un nouvel événement de l'école
+Picnic: samedi 16 janvier
+
+=== event, new dates
+Nouvelles dates : Winter social
+
+# Cet événement a de nouvelles dates
+**Winter social** · Live band
+- vendredi 15 janvier, 20:00–23:30
+- mercredi 20 janvier, 20:00
+- 1er février – 3 février 2027
+Où : Big room
+Prix : 5 €
+Voir l'événement: https://school.example/student/events/ID
+Vous recevez cet e-mail parce que l'école a choisi d'informer les élèves de cet événement. Vous pouvez désactiver ces e-mails dans votre profil.
+Swing BCN
+
+On a phone, opens /student/events/ID
+Cet événement a de nouvelles dates
+Winter social: vendredi 15 janvier, 20:00–23:30; mercredi 20 janvier, 20:00; 1er février – 3 février 2027
+
+=== event, its only date cancelled
+Pas de date pour l'instant : Open-air dance
+
+# Cet événement n'a pas de date pour l'instant
+**Open-air dance**
+La date prévue n'est plus valable. Si l'école en fixe une autre, vous la verrez dans l'application.
+Voir l'événement: https://school.example/student/events/ID
+Vous recevez cet e-mail parce que l'école a choisi d'informer les élèves de cet événement. Vous pouvez désactiver ces e-mails dans votre profil.
+Swing BCN
+
+On a phone, opens /student/events/ID
+Cet événement n'a pas de date pour l'instant
+Open-air dance. La date prévue n'est plus valable. Si l'école en fixe une autre, vous la verrez dans l'application.
+
+=== event, cancelled
+Annulé : Winter social
+
+# Cet événement est annulé
+**Winter social** · Live band
+Où : Big room
+Prix : 5 €
+Voir l'événement: https://school.example/student/events/ID
+Vous recevez cet e-mail parce que l'école a choisi d'informer les élèves de cet événement. Vous pouvez désactiver ces e-mails dans votre profil.
+Swing BCN
+
+On a phone, opens /student/events/ID
+Cet événement est annulé
+Winter social
+
+=== teaches one date
+Vous donnez le cours Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+# Vous donnez ce cours ce jour-là
+L'école compte sur vous pour donner le cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room).
+*De la part de l'école :* Leo has a fever.
+Si vous ne pouvez pas, prévenez l'école depuis l'application.
+Ouvrir l'application: https://school.example/teacher/sessions/ID
+Swing BCN
+
+On a phone, opens /notices
+Vous donnez ce cours ce jour-là
+L'école compte sur vous pour donner le cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room). Si vous ne pouvez pas, prévenez l'école depuis l'application. Il y a un message : lisez-le dans l'application.
+
+=== does not teach one date
+Lindy hop Intermediate, mardi 19 janvier, 19:00 : quelqu'un d'autre donne le cours
+
+# Vous ne donnez pas ce cours ce jour-là
+Vous ne donnez pas le cours Lindy hop Intermediate du mardi 19 janvier, 19:00 (Big room). Les autres semaines restent les mêmes.
+Qui le donne : Leo
+Ouvrir l'application: https://school.example/teacher
+Swing BCN
+
+On a phone, opens /teacher
+Vous ne donnez pas ce cours ce jour-là
+Vous ne donnez pas le cours Lindy hop Intermediate du mardi 19 janvier, 19:00 (Big room). Les autres semaines restent les mêmes. Qui le donne : Leo.
+
+=== teaches a weekly class, about to change
+Vous donnez maintenant le cours Lindy hop Intermediate
+
+# Vous avez un nouveau cours
+L'école compte sur vous pour donner le cours Lindy hop Intermediate chaque semaine.
+**Quand :** vendredi, 19:00–20:00 (Big room)
+**Ensuite, il change :** à partir du 1er février, vendredi, 20:30–21:30 (Big room)
+Ouvrir l'application: https://school.example/teacher
+Swing BCN
+
+On a phone, opens /teacher
+Vous avez un nouveau cours
+L'école compte sur vous pour donner le cours Lindy hop Intermediate chaque semaine. Quand : vendredi, 19:00–20:00 (Big room). Ensuite, il change : à partir du 1er février, vendredi, 20:30–21:30 (Big room).
+
+=== does not teach a weekly class any more
+Vous ne donnez plus le cours Lindy hop Intermediate
+
+# Un cours n'est plus le vôtre
+L'école vous a retiré du cours Lindy hop Intermediate : vous ne le donnez plus chaque semaine.
+Ouvrir l'application: https://school.example/teacher
+Swing BCN
+
+On a phone, opens /teacher
+Un cours n'est plus le vôtre
+L'école vous a retiré du cours Lindy hop Intermediate : vous ne le donnez plus chaque semaine.
+
+=== class cancelled, teacher, no note
+Annulé : Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+# Cours annulé
+Votre cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room) est annulé. Ses élèves sont aussi prévenus.
+Ouvrir l'application: https://school.example/teacher
+Swing BCN
+
+On a phone, opens /teacher
+Cours annulé
+Votre cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room) est annulé. Ses élèves sont aussi prévenus.
+
+=== class back on, teacher, no note
+Finalement maintenu : Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+# Votre cours aura bien lieu
+Il était annulé, mais votre cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room) aura finalement bien lieu. Ses élèves sont aussi prévenus.
+Ouvrir l'application: https://school.example/teacher
+Swing BCN
+
+On a phone, opens /teacher
+Votre cours aura bien lieu
+Il était annulé, mais votre cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room) aura finalement bien lieu. Ses élèves sont aussi prévenus.
+
+=== holiday, many days, teacher
+Pas de cours pour Long break : 12 janvier – 8 juin
+
+# Pas de cours ces jours-là
+L'école ne donne pas de cours pour Long break (12 janvier – 8 juin). Voici les vôtres qui n'auront pas lieu :
+- **Lindy hop Intermediate**: mardi 12 janvier, 19:00
+- **Lindy hop Intermediate**: mardi 19 janvier, 19:00
+- **Lindy hop Intermediate**: mardi 26 janvier, 19:00
+- **Lindy hop Intermediate**: mardi 2 février, 19:00
+- **Lindy hop Intermediate**: mardi 9 février, 19:00
+- **Lindy hop Intermediate**: mardi 16 février, 19:00
+- **Lindy hop Intermediate**: mardi 23 février, 19:00
+- **Lindy hop Intermediate**: mardi 2 mars, 19:00
+- **Lindy hop Intermediate**: mardi 9 mars, 19:00
+- **Lindy hop Intermediate**: mardi 16 mars, 19:00
+- **Lindy hop Intermediate**: mardi 23 mars, 19:00
+- **Lindy hop Intermediate**: mardi 30 mars, 19:00
+- **Lindy hop Intermediate**: mardi 6 avril, 19:00
+- **Lindy hop Intermediate**: mardi 13 avril, 19:00
+- **Lindy hop Intermediate**: mardi 20 avril, 19:00
+- **Lindy hop Intermediate**: mardi 27 avril, 19:00
+- **Lindy hop Intermediate**: mardi 4 mai, 19:00
+- **Lindy hop Intermediate**: mardi 11 mai, 19:00
+- **Lindy hop Intermediate**: mardi 18 mai, 19:00
+- **Lindy hop Intermediate**: mardi 25 mai, 19:00
+Et 2 autres cours.
+Ouvrir l'application: https://school.example/teacher
+Swing BCN
+
+On a phone, opens /notices
+Pas de cours ces jours-là
+L'école ne donne pas de cours pour Long break (12 janvier – 8 juin). Voici les vôtres qui n'auront pas lieu : Lindy hop Intermediate, mardi 12 janvier, 19:00; Lindy hop Intermediate, mardi 19 janvier, 19:00; Lindy hop Intermediate, mardi 26 janvier, 19:00; Lindy hop Intermediate, mardi 2 février, 19:00; Lindy hop Intermediate, mardi 9 février, 19:00; Lindy hop Intermediate, mardi 16 février, 19:00…
+
+=== teacher away
+Tom ne peut pas donner le cours Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+# Un professeur ne peut pas donner son cours
+Tom ne peut pas donner le cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room).
+*Son message :* I have a fever.
+Les élèves n'ont pas été prévenus. Dans l'application, choisissez qui donne le cours ce jour-là, changez l'horaire ou annulez le cours. S'il n'y a rien à changer, marquez-le comme réglé.
+Ouvrir l'application: https://school.example/manager/sessions/ID
+Swing BCN
+
+On a phone, opens /manager/sessions/ID
+Un professeur ne peut pas donner son cours
+Tom ne peut pas donner le cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room). Les élèves n'ont pas été prévenus. Dans l'application, choisissez qui donne le cours ce jour-là, changez l'horaire ou annulez le cours. S'il n'y a rien à changer, marquez-le comme réglé. Il y a un message : lisez-le dans l'application.
+
+=== teacher back
+Tom peut finalement donner le cours Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+# Le cours peut finalement être donné
+Tom peut finalement donner le cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room).
+Ouvrir l'application: https://school.example/manager/sessions/ID
+Swing BCN
+
+On a phone, opens /manager/sessions/ID
+Le cours peut finalement être donné
+Tom peut finalement donner le cours Lindy hop Intermediate du mardi 12 janvier, 19:00 (Big room).
+
+=== security, database copy
+Swing BCN : une copie de la base de données a été téléchargée
+
+# Une copie de la base de données a été téléchargée
+Par Mia le 4 janvier 2027, 11:00, depuis l'adresse 203.0.113.7.
+Si personne à l'école n'a fait cela, changez vos mots de passe, activez la connexion en deux étapes et vérifiez Paramètres > Système > Activité : quelqu'un utilise peut-être un compte de responsable.
+Swing BCN
+
+=== security, email account
+Swing BCN : le compte e-mail a été changé
+
+# Le compte e-mail de l'école a été changé
+Par Mia le 4 janvier 2027, 11:00, depuis l'adresse 203.0.113.7.
+Si personne à l'école n'a fait cela, changez vos mots de passe, activez la connexion en deux étapes et vérifiez Paramètres > Système > Activité : quelqu'un utilise peut-être un compte de responsable.
+Swing BCN
+
+=== security, manager added
+Swing BCN : un responsable a été ajouté
+
+# Un responsable a été ajouté à l'école
+Leo (leo@example.com)
+Par Mia le 4 janvier 2027, 11:00, depuis l'adresse 203.0.113.7.
+Si personne à l'école n'a fait cela, changez vos mots de passe, activez la connexion en deux étapes et vérifiez Paramètres > Système > Activité : quelqu'un utilise peut-être un compte de responsable.
+Swing BCN
+
+=== security, manager activated
+Swing BCN : un responsable a été réactivé
+
+# Un responsable de l'école a été réactivé
+Leo (leo@example.com)
+Par Mia le 4 janvier 2027, 11:00, depuis l'adresse 203.0.113.7.
+Si personne à l'école n'a fait cela, changez vos mots de passe, activez la connexion en deux étapes et vérifiez Paramètres > Système > Activité : quelqu'un utilise peut-être un compte de responsable.
+Swing BCN
+
+=== test email
+E-mail de test de Swing BCN
+
+# L'e-mail fonctionne
+Si vous lisez ceci, l'application de Swing BCN peut envoyer des e-mails (invitations et réinitialisations de mot de passe).
+Swing BCN
+

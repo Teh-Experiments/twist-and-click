@@ -1,0 +1,250 @@
+@if (valueLabel() || extraLabel() || hasCount() || legend().length) {
+  <p class="text-muted-foreground mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-hidden="true">
+    @for (l of legend(); track l.key) {
+      <span class="inline-flex items-center gap-1.5" data-testid="series-legend"
+        ><span
+          class="s-bg inline-block size-2.5 rounded-[3px]"
+          [class]="l.colour"
+          [style.--series]="own(l.colour)"
+        ></span
+        >{{ l.label }}</span
+      >
+    } @empty {
+      <span class="inline-flex items-center gap-1.5"
+        ><span class="bg-primary inline-block size-2.5 rounded-[3px]"></span
+        >{{ valueLabel() }}</span
+      >
+    }
+    @if (hasExtra()) {
+      @if (legend().length) {
+        <span class="inline-flex items-center gap-1.5" data-testid="value-legend"
+          ><span class="s-bg series-neutral inline-block size-2.5 rounded-[3px]"></span
+          >{{ valueLabel() }}</span
+        >
+      }
+      <span class="inline-flex items-center gap-1.5" data-testid="extra-legend"
+        ><span
+          class="hatch inline-block size-2.5 rounded-[3px] border"
+          [class]="legend().length ? 'series-neutral' : 'series-primary'"
+        ></span
+        >{{ extraLabel() }}</span
+      >
+    }
+    @if (hasCount()) {
+      <span class="inline-flex items-center gap-1.5" data-testid="count-legend"
+        ><span class="bg-foreground inline-block h-0.5 w-3.5 rounded-full"></span
+        >{{ countLabel() }}</span
+      >
+      @if (hasCountExtra()) {
+        <span class="inline-flex items-center gap-1.5" data-testid="count-extra-legend"
+          ><span class="border-foreground inline-block w-3.5 border-t-2 border-dashed"></span
+          >{{ countExtraLabel() }}</span
+        >
+      }
+    }
+  </p>
+}
+<div #box class="relative" (pointerleave)="active.set(null)">
+  <svg
+    [attr.width]="width()"
+    [attr.height]="total()"
+    [attr.viewBox]="'0 0 ' + width() + ' ' + total()"
+    class="block overflow-visible"
+    aria-hidden="true"
+  >
+    <defs>
+      @for (c of hatchColours(); track c) {
+        <pattern
+          [attr.id]="patternId + '-' + c"
+          [class]="c"
+          [style.--series]="own(c)"
+          width="6"
+          height="6"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <rect width="6" height="6" class="s-fill opacity-20" />
+          <line x1="0" y1="0" x2="0" y2="6" class="s-stroke" stroke-width="2" />
+        </pattern>
+      }
+    </defs>
+    @for (t of ticks(); track t) {
+      <line
+        [attr.x1]="pad.left"
+        [attr.x2]="width() - pad.right"
+        [attr.y1]="y(t)"
+        [attr.y2]="y(t)"
+        class="stroke-border"
+        [attr.stroke-dasharray]="t === 0 ? null : '2 4'"
+      />
+      <text
+        [attr.x]="pad.left - 8"
+        [attr.y]="y(t)"
+        text-anchor="end"
+        dominant-baseline="middle"
+        class="fill-muted-foreground text-[11px] tabular"
+      >
+        {{ format()(t, true) }}
+      </text>
+    }
+    @if (hasCount()) {
+      @for (t of countTicks(); track t) {
+        <line
+          [attr.x1]="pad.left"
+          [attr.x2]="width() - pad.right"
+          [attr.y1]="countY(t)"
+          [attr.y2]="countY(t)"
+          class="stroke-border"
+        />
+        <text
+          [attr.x]="pad.left - 8"
+          [attr.y]="countY(t)"
+          text-anchor="end"
+          dominant-baseline="middle"
+          class="fill-muted-foreground text-[11px] tabular"
+        >
+          {{ t }}
+        </text>
+      }
+      @for (seg of countLines(); track seg.key) {
+        <path
+          [attr.d]="seg.d"
+          class="stroke-foreground"
+          fill="none"
+          stroke-width="2"
+          stroke-linecap="round"
+          [attr.stroke-dasharray]="seg.dashed ? '5 4' : null"
+          data-testid="count-line"
+        />
+      }
+      <!-- Dots only where there is someone (or under the pointer): empty months stay a plain line. -->
+      @for (p of placed(); track p.index) {
+        @if (p.count || active() === p.index) {
+          <circle
+            [attr.cx]="p.x"
+            [attr.cy]="countY(p.count ?? 0)"
+            [attr.r]="active() === p.index ? 5 : 4"
+            class="fill-foreground stroke-card"
+            stroke-width="2"
+          />
+        }
+        @if (p.countExtra) {
+          <circle
+            [attr.cx]="p.x"
+            [attr.cy]="countY((p.count ?? 0) + p.countExtra)"
+            [attr.r]="active() === p.index ? 5 : 4"
+            class="fill-card stroke-foreground"
+            stroke-width="2"
+          />
+        }
+      }
+    }
+    @for (p of placed(); track p.index) {
+      @if (p.showLabel) {
+        <text
+          [attr.x]="p.x"
+          [attr.y]="total() - 8"
+          text-anchor="middle"
+          class="text-[11px]"
+          [class]="p.marked ? 'fill-foreground font-semibold' : 'fill-muted-foreground'"
+        >
+          {{ p.label }}
+        </text>
+      }
+      @for (g of p.segments; track g.key) {
+        <path
+          [attr.d]="column(p.x, g.top, g.height, g.last)"
+          [class]="g.colour + (g.hatched ? ' s-stroke' : ' s-fill')"
+          [style.--series]="own(g.colour)"
+          [attr.fill]="g.hatched ? 'url(#' + patternId + '-' + g.colour + ')' : null"
+          [attr.stroke-width]="g.hatched ? 1 : null"
+          [class.opacity-80]="!g.hatched && active() !== null && active() !== p.index"
+          [attr.data-segment]="g.key"
+        />
+      }
+    }
+    @for (p of placed(); track p.index) {
+      <rect
+        [attr.x]="p.x - step() / 2"
+        [attr.y]="0"
+        [attr.width]="step()"
+        [attr.height]="total()"
+        fill="transparent"
+        (pointerenter)="active.set(p.index)"
+        (pointermove)="active.set(p.index)"
+      />
+    }
+  </svg>
+  @if (active() !== null) {
+    @let a = placed()[active()!];
+    <div
+      class="bg-popover text-popover-foreground pointer-events-none absolute z-10 w-52 rounded-md border px-2.5 py-1.5 text-xs shadow-md"
+      [style.left.px]="tipLeft(a.x)"
+      [style.top.px]="
+        hasCount() ? countY((a.count ?? 0) + (a.countExtra ?? 0)) + 12 : Math.max(0, a.topY - 72)
+      "
+      data-testid="bar-tooltip"
+    >
+      <p class="text-sm font-semibold">{{ a.title ?? a.label }}</p>
+      @for (l of legend(); track l.key) {
+        @if (partOf(a, l.key)) {
+          <p class="flex items-center gap-1.5 tabular">
+            <span
+              class="s-bg inline-block size-2 shrink-0 rounded-[2px]"
+              [class]="l.colour"
+              [style.--series]="own(l.colour)"
+            ></span>
+            {{ l.label }}: {{ format()(partOf(a, l.key)) }}
+          </p>
+        }
+      }
+      <p class="tabular">{{ valueLabel() }}: {{ format()(a.value) }}</p>
+      @if (a.extra) {
+        <p class="tabular">{{ extraLabel() }}: {{ format()(a.extra) }}</p>
+        @if (totalLabel()) {
+          <p class="font-semibold tabular">{{ totalLabel() }}: {{ format()(a.value + a.extra) }}</p>
+        }
+      }
+      @if (hasCount()) {
+        <p class="tabular">{{ countLabel() }}: {{ a.count ?? 0 }}</p>
+        @if (a.countExtra) {
+          <p class="tabular">{{ countExtraLabel() }}: {{ (a.count ?? 0) + a.countExtra }}</p>
+        }
+      }
+      @if (a.detail) {
+        <p class="text-muted-foreground">{{ a.detail }}</p>
+      }
+    </div>
+  }
+</div>
+<!-- In a clipped box: a table grows to its content and would widen the page on a phone -->
+<div class="sr-only">
+  <table>
+    <caption>
+      {{
+        caption()
+      }}
+    </caption>
+    <tbody>
+      @for (p of points(); track $index) {
+        <tr>
+          <th scope="row">{{ p.title ?? p.label }}</th>
+          @for (l of legend(); track l.key) {
+            <td>{{ l.label }}: {{ format()(partOf(p, l.key)) }}</td>
+          }
+          <td>{{ valueLabel() }}: {{ format()(p.value) }}</td>
+          @if (hasExtra()) {
+            <td>{{ extraLabel() }}: {{ format()(p.extra ?? 0) }}</td>
+          }
+          @if (hasCount()) {
+            <td>{{ countLabel() }}: {{ p.count ?? 0 }}</td>
+            @if (hasCountExtra()) {
+              <td>{{ countExtraLabel() }}: {{ (p.count ?? 0) + (p.countExtra ?? 0) }}</td>
+            }
+          }
+          <td>{{ p.detail }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

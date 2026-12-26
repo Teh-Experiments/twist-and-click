@@ -1,0 +1,21 @@
+<button
+  hlmBtn
+  variant="outline"
+  size="icon"
+  (click)="move.emit(-7)"
+  [attr.aria-label]="'calendar.previous' | translate"
+>
+  <ng-icon name="iconoirNavArrowLeft" />
+</button>
+<button hlmBtn variant="outline" (click)="today.emit()">
+  {{ 'calendar.today' | translate }}
+</button>
+<button
+  hlmBtn
+  variant="outline"
+  size="icon"
+  (click)="move.emit(7)"
+  [attr.aria-label]="'calendar.next' | translate"
+>
+  <ng-icon name="iconoirNavArrowRight" />
+</button>

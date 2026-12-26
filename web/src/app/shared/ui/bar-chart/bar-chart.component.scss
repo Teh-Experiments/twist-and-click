@@ -1,0 +1,82 @@
+/*
+ * Series colours: a categorical palette checked for colour-blind readers in
+ * the order given (neighbours in a stack stay apart), one step lighter on
+ * dark. Without series, the bars take the school's accent.
+ */
+.series-0 {
+  --series: #257de0;
+}
+.series-1 {
+  --series: #f47230;
+}
+.series-2 {
+  --series: #00b894;
+}
+.series-3 {
+  --series: #f2a600;
+}
+.series-4 {
+  --series: #ee7fac;
+}
+.series-5 {
+  --series: #008a17;
+}
+.series-6 {
+  --series: #6a4ce2;
+}
+.series-7 {
+  --series: #ec4647;
+}
+.series-primary {
+  --series: var(--primary);
+}
+.series-neutral {
+  --series: var(--muted-foreground);
+}
+
+:host-context(.dark) {
+  .series-0 {
+    --series: #338ced;
+  }
+  .series-1 {
+    --series: #e76624;
+  }
+  .series-2 {
+    --series: #00a888;
+  }
+  .series-3 {
+    --series: #d28e05;
+  }
+  .series-4 {
+    --series: #e24d8b;
+  }
+  .series-5 {
+    --series: #0aac23;
+  }
+  .series-6 {
+    --series: #9887ef;
+  }
+  .series-7 {
+    --series: #eb6263;
+  }
+}
+
+.s-fill {
+  fill: var(--series);
+}
+.s-stroke {
+  stroke: var(--series);
+}
+.s-bg {
+  background: var(--series);
+}
+
+/* The legend swatch of the hatched part, like the pattern in the chart. */
+.hatch {
+  border-color: var(--series);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--series) 0 1.5px,
+    color-mix(in oklab, var(--series) 20%, transparent) 1.5px 4px
+  );
+}

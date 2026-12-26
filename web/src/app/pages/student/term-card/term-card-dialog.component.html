@@ -1,0 +1,36 @@
+<div hlmDialogHeader>
+  <h2 hlmDialogTitle class="pe-8 text-lg">
+    {{ 'wrapUp.dialogTitle' | translate: { term: wrapUp()?.term?.name ?? '' } }}
+  </h2>
+  <p hlmDialogDescription class="text-muted-foreground">{{ 'wrapUp.help' | translate }}</p>
+</div>
+@if (image()) {
+  <img
+    [src]="image()"
+    [alt]="'wrapUp.alt' | translate: { term: wrapUp()?.term?.name ?? '' }"
+    class="mx-auto w-full max-w-sm rounded-2xl shadow-lg"
+    data-testid="term-card"
+  />
+} @else if (!failed()) {
+  <hlm-skeleton class="mx-auto aspect-[4/5] w-full max-w-sm rounded-2xl" />
+} @else {
+  <p class="text-muted-foreground text-sm">{{ 'wrapUp.failed' | translate }}</p>
+}
+<div hlmDialogFooter>
+  <button hlmBtn variant="outline" type="button" (click)="ref.close()">
+    {{ 'common.close' | translate }}
+  </button>
+  @if (image()) {
+    @if (canShare()) {
+      <button hlmBtn type="button" (click)="share()">
+        <ng-icon name="iconoirShareIos" aria-hidden="true" />
+        {{ 'wrapUp.share' | translate }}
+      </button>
+    } @else {
+      <button hlmBtn type="button" (click)="save()">
+        <ng-icon name="iconoirDownload" aria-hidden="true" />
+        {{ 'wrapUp.save' | translate }}
+      </button>
+    }
+  }
+</div>

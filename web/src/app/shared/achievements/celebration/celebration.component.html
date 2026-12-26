@@ -1,0 +1,42 @@
+@if (count() > 0) {
+  <section
+    class="bg-stage text-stage-foreground mb-5 flex flex-col items-center gap-4 rounded-panel px-5 py-6 text-center"
+    role="status"
+    data-testid="celebration"
+  >
+    <h2 class="font-display text-xl leading-tight font-bold">
+      {{ (count() === 1 ? 'badges.new.one' : 'badges.new.other') | translate: { n: count() } }}
+    </h2>
+    <ul class="flex flex-wrap justify-center gap-x-3 gap-y-4 sm:gap-x-5">
+      @for (m of medals(); track m.ref + m.chip; let i = $index) {
+        <li
+          class="pop flex w-20 flex-col items-center gap-3 sm:w-24"
+          [style.animation-delay.ms]="i * 90"
+        >
+          <app-badge
+            [icon]="m.icon"
+            [tone]="m.tone === 'stage' ? 'brand' : m.tone"
+            [chip]="m.chip"
+            [size]="count() === 1 ? 'lg' : 'md'"
+          />
+          <span class="text-sm leading-tight font-semibold">{{
+            m.literal ? m.name : (m.name | translate)
+          }}</span>
+        </li>
+      }
+    </ul>
+    @if (more() > 0) {
+      <p class="text-stage-muted text-sm" data-testid="more">
+        {{ 'badges.new.more' | translate: { n: more() } }}
+      </p>
+    }
+    <button
+      hlmBtn
+      type="button"
+      class="bg-glow text-stage hover:bg-glow/90 mt-1 rounded-full px-6"
+      (click)="badges.seen()"
+    >
+      {{ 'badges.new.ok' | translate }}
+    </button>
+  </section>
+}

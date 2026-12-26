@@ -1,0 +1,19 @@
+<div class="flex flex-col gap-1.5">
+  <label class="text-sm font-semibold" [for]="id()">{{ label() | translate }}</label>
+  @if (hint(); as text) {
+    <p class="text-muted-foreground text-sm" [id]="id() + '-hint'">{{ text | translate }}</p>
+  }
+  <app-select
+    class="sm:max-w-64"
+    [id]="id()"
+    [options]="options()"
+    [value]="way()"
+    [disabled]="busy()"
+    (valueChange)="choose($event)"
+  />
+  @if (nowhere()) {
+    <p class="text-muted-foreground text-sm" data-testid="nowhere">
+      {{ 'push.nowhere' | translate }}
+    </p>
+  }
+</div>

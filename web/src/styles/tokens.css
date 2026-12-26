@@ -1,0 +1,188 @@
+/*
+ * The design tokens, light (:root) and dark (:root.dark). See styles.css for
+ * what the colours are for. This is the default skin, "Escenario"; the other
+ * skins change some of these values (see docs/en/skins.md). A new colour here
+ * can be offered to skins in App\Support\Skins\SkinTokens.
+ */
+:root {
+  color-scheme: light;
+
+  --font-sans:
+    'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Big numbers, times and short uppercase titles only: it is wide. */
+  --font-display: 'Unbounded Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* A deeper violet than before, so current users still recognise the app. */
+  --brand: oklch(0.49 0.24 292);
+  --brand-foreground: oklch(0.99 0 0);
+
+  /*
+   * Shape. One value scales every corner: Tailwind's rounded-sm ... rounded-4xl
+   * follow --radius (spartan preset), and so do the named corners below.
+   */
+  --radius: 0.75rem;
+  /* Cards and tiles (1.375rem), panels such as the sign-in card (1.75rem), the stage (2rem). */
+  --radius-card: calc(var(--radius) * 11 / 6);
+  --radius-panel: calc(var(--radius) * 7 / 3);
+  --radius-stage: calc(var(--radius) * 8 / 3);
+  /* Buttons, tabs, badges and menu items: pills, unless a skin squares them. */
+  --radius-pill: 9999px;
+  /* A warm white page, so white cards and pastels stand out. */
+  --background: oklch(0.984 0.006 80);
+  --foreground: oklch(0.21 0.012 300);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  /* Links and other text in the accent: a pale school colour is darkened until it reads. */
+  --primary-text: oklch(from var(--primary) min(l, 0.53) c h);
+  --secondary: oklch(0.95 0.008 300);
+  --secondary-foreground: oklch(0.21 0.012 300);
+  --muted: oklch(0.95 0.008 300);
+  --muted-foreground: oklch(0.49 0.02 300);
+  /*
+   * A sunken area inside a card (an open class's students). Made from the
+   * skin's muted colour, a step darker, so it stands apart from both the card
+   * and the page background in every skin (muted alone is close to the page).
+   */
+  --inset: color-mix(in oklab, var(--muted), var(--foreground) 5%);
+  --accent: oklch(0.95 0.008 300);
+  --accent-foreground: oklch(0.21 0.012 300);
+  --destructive: oklch(0.52 0.2 15);
+  --success: oklch(0.45 0.11 155);
+  --warning: oklch(0.5 0.13 55);
+  --border: oklch(0.93 0.01 310);
+  --input: oklch(0.87 0.012 300);
+
+  /* The stage: the dark top of the main screens, in every theme. */
+  /*
+   * Built from the accent's own lightness, chroma and hue, capped so a pale
+   * school colour (yellow) still gives a dark stage. Never wrap a color-mix()
+   * in oklch(from ...): Chrome loses the hue of a greyish mix, so slate turned maroon.
+   */
+  --stage: oklch(from var(--brand) min(calc(l * 0.14 + 0.138), 0.2) calc(c * 0.16) h);
+  --stage-foreground: oklch(1 0 0);
+  --stage-muted: oklch(1 0 0 / 68%);
+  --stage-line: oklch(1 0 0 / 28%);
+  /*
+   * The phone bottom bar: the stage, a step lighter, so it stands apart when it
+   * floats over the stage or a stage-coloured card (both themes, every skin).
+   */
+  --bar: oklch(from var(--stage) calc(l + 0.09) c h);
+  --bar-active: var(--primary);
+  --bar-active-foreground: var(--primary-foreground);
+  --glow: color-mix(in oklch, var(--brand) 42%, white);
+  /* The big round date on the stage (app-spotlight). */
+  --disc: var(--primary);
+  --disc-foreground: var(--primary-foreground);
+
+  /* Soft fills of the accent, and a deep shade for text on them. */
+  --brand-soft: color-mix(in oklch, var(--brand) 14%, white);
+  --brand-strong: color-mix(in oklch, var(--brand) 26%, white);
+  --brand-ink: oklch(from var(--brand) min(calc(l * 0.62), 0.5) calc(c * 0.62) h);
+
+  /* Pastels: soft fill, stronger fill for icon circles, ink for text. */
+  --peach: oklch(0.95 0.05 80);
+  --peach-strong: oklch(0.88 0.11 78);
+  --peach-ink: oklch(0.38 0.09 60);
+  --pink: oklch(0.93 0.04 360);
+  --pink-strong: oklch(0.85 0.08 360);
+  --pink-ink: oklch(0.4 0.14 360);
+  --mint: oklch(0.95 0.04 160);
+  --mint-strong: oklch(0.88 0.08 160);
+  --mint-ink: oklch(0.37 0.08 160);
+  --sky: oklch(0.94 0.035 250);
+  --sky-strong: oklch(0.86 0.07 250);
+  --sky-ink: oklch(0.38 0.11 255);
+
+  --success-soft: var(--mint);
+  --warning-soft: var(--peach);
+  --destructive-soft: var(--pink);
+  /* What the keyboard is on: at least 3:1 on the page and on cards, whatever the school's colour. */
+  --ring: oklch(from var(--brand) min(l, 0.55) c h);
+  --popup-shadow: 0 10px 30px -10px oklch(0.2 0.03 300 / 35%);
+
+  /* The desktop sidebar is part of the stage. */
+  --sidebar: var(--stage);
+  --sidebar-foreground: var(--stage-foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(1 0 0 / 10%);
+  --sidebar-accent-foreground: var(--stage-foreground);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: var(--ring);
+
+  --chart-1: var(--brand);
+  --chart-2: oklch(0.6 0.118 184.7);
+  --chart-3: oklch(0.7 0.16 70);
+  --chart-4: oklch(0.55 0.2 330);
+  --chart-5: oklch(0.6 0.15 240);
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  /*
+   * Surfaces step up in lightness so each layer reads on the one below:
+   * page, then cards, then menus and dialogs, then hovered items.
+   * Colours from the accent are built with oklch(from var(--brand) ...) at a
+   * fixed lightness, so every school colour (dark slate, pale yellow, even
+   * black) gives the same contrast; only the hue and a capped chroma change.
+   */
+  --background: oklch(0.15 0.006 290);
+  --foreground: oklch(0.96 0.004 290);
+  --card: oklch(0.215 0.01 290);
+  --card-foreground: var(--foreground);
+  /* Menus, sheets and dialogs: the lightest surface, with a hint of the school colour. */
+  --popover: oklch(from var(--brand) 0.315 min(calc(c * 0.15), 0.035) h);
+  --popover-foreground: var(--foreground);
+  /* The accent, lightened so it reads on every dark surface (at least 7:1 under its text). */
+  --primary: oklch(from var(--brand) clamp(0.72, calc(l + 0.24), 0.86) min(c, 0.16) h);
+  --primary-foreground: oklch(0.18 0.01 286);
+  --primary-text: var(--primary);
+  --secondary: oklch(0.29 0.008 290);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.29 0.008 290);
+  --muted-foreground: oklch(0.74 0.012 286);
+  /* Sunken: between the card and the page background. */
+  --inset: color-mix(in oklab, var(--card), var(--background) 55%);
+  --accent: oklch(0.39 0.014 290);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.72 0.16 12);
+  --success: oklch(0.78 0.13 155);
+  --warning: oklch(0.82 0.12 75);
+  --border: oklch(1 0 0 / 13%);
+  --input: oklch(1 0 0 / 18%);
+  --ring: oklch(from var(--brand) 0.7 min(c, 0.15) h);
+  /* A dark halo and a deep shadow under menus, sheets and dialogs (dark:shadow-popup). */
+  --popup-shadow:
+    0 0 0 1px oklch(0 0 0 / 60%), 0 8px 20px -8px oklch(0 0 0 / 70%),
+    0 28px 60px -12px oklch(0 0 0 / 90%);
+
+  /* The stage, sidebar and bottom bar: clearly lighter and more coloured than the page. */
+  --stage: oklch(from var(--brand) 0.27 min(calc(c * 0.5), 0.1) h);
+  --stage-line: oklch(1 0 0 / 30%);
+  --glow: oklch(from var(--brand) 0.83 min(c, 0.13) h);
+
+  --brand-soft: oklch(from var(--brand) 0.33 min(calc(c * 0.35), 0.075) h);
+  --brand-strong: oklch(from var(--brand) 0.41 min(calc(c * 0.5), 0.1) h);
+  --brand-ink: oklch(from var(--brand) 0.89 min(calc(c * 0.45), 0.09) h);
+
+  --sidebar-accent: oklch(1 0 0 / 12%);
+  --sidebar-border: oklch(1 0 0 / 14%);
+
+  --peach: oklch(0.31 0.05 70);
+  --peach-strong: oklch(0.42 0.08 70);
+  --peach-ink: oklch(0.9 0.09 80);
+  --pink: oklch(0.31 0.05 360);
+  --pink-strong: oklch(0.42 0.08 360);
+  --pink-ink: oklch(0.89 0.07 360);
+  --mint: oklch(0.31 0.045 160);
+  --mint-strong: oklch(0.42 0.07 160);
+  --mint-ink: oklch(0.9 0.08 160);
+  --sky: oklch(0.31 0.045 250);
+  --sky-strong: oklch(0.42 0.07 250);
+  --sky-ink: oklch(0.9 0.06 250);
+}

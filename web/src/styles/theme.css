@@ -1,0 +1,138 @@
+/* The tokens as Tailwind theme values, and the base styles of plain elements. */
+@theme inline {
+  --text-color-primary: var(--primary-text);
+  --font-display: var(--font-display);
+  --shadow-popup: var(--popup-shadow);
+  --radius-card: var(--radius-card);
+  --radius-panel: var(--radius-panel);
+  --radius-stage: var(--radius-stage);
+  --radius-pill: var(--radius-pill);
+  --color-disc: var(--disc);
+  --color-disc-foreground: var(--disc-foreground);
+  --color-stage: var(--stage);
+  --color-stage-foreground: var(--stage-foreground);
+  --color-stage-muted: var(--stage-muted);
+  --color-stage-line: var(--stage-line);
+  --color-bar: var(--bar);
+  --color-bar-active: var(--bar-active);
+  --color-bar-active-foreground: var(--bar-active-foreground);
+  --color-glow: var(--glow);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-ink: var(--brand-ink);
+  --color-inset: var(--inset);
+  --color-peach: var(--peach);
+  --color-peach-strong: var(--peach-strong);
+  --color-peach-ink: var(--peach-ink);
+  --color-pink: var(--pink);
+  --color-pink-strong: var(--pink-strong);
+  --color-pink-ink: var(--pink-ink);
+  --color-mint: var(--mint);
+  --color-mint-strong: var(--mint-strong);
+  --color-mint-ink: var(--mint-ink);
+  --color-sky: var(--sky);
+  --color-sky-strong: var(--sky-strong);
+  --color-sky-ink: var(--sky-ink);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-destructive-soft: var(--destructive-soft);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  h1,
+  h2,
+  h3 {
+    @apply tracking-tight text-balance;
+  }
+  a:not([class]) {
+    @apply text-primary underline-offset-4 hover:underline;
+  }
+  /* The accent as an outline is too dark on the stage, the sidebar and the bottom bar. */
+  .bg-stage,
+  .bg-sidebar,
+  .bg-bar {
+    --ring: var(--glow);
+    --sidebar-ring: var(--glow);
+  }
+  [hidden] {
+    display: none !important;
+  }
+  /* Tailwind 4 leaves buttons with the default arrow; anything clickable gets the hand. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='menuitem']:not([aria-disabled='true']),
+  [role='menuitemradio']:not([aria-disabled='true']),
+  [role='menuitemcheckbox']:not([aria-disabled='true']),
+  [role='option']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [role='switch'],
+  [role='radio'],
+  [role='checkbox'],
+  select:not(:disabled),
+  summary,
+  label[for],
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  input[type='color'],
+  input[type='file'] {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
+/* Less movement for people who ask their device for it. Spinners keep turning: they say "working". */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+  .animate-pulse {
+    animation: none !important;
+  }
+  [class*='animate-in'],
+  [class*='animate-out'],
+  [class*='animate-accordion'] {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* On paper: the page without the menus, light, and with the colours of charts and calendars. */
+@media print {
+  :root {
+    --background: white !important;
+    --stage: white !important;
+    --stage-foreground: var(--foreground) !important;
+    --stage-muted: var(--muted-foreground) !important;
+    --stage-line: var(--border) !important;
+    --glow: var(--brand-ink) !important;
+  }
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  html,
+  body {
+    height: auto;
+  }
+  .bg-stage .text-peach-strong {
+    color: var(--peach-ink);
+  }
+}

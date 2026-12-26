@@ -1,0 +1,14 @@
+@if (usual(); as times) {
+  <span class="inline-flex items-start gap-1.5" data-testid="usual-times">
+    <ng-icon name="iconoirClock" class="mt-0.5 shrink-0" aria-hidden="true" />
+    <span>{{ 'session.onlyThisDay' | translate: { usual: times } }}</span>
+  </span>
+}
+@if (teacher(); as name) {
+  <span class="inline-flex items-start gap-1.5" data-testid="own-teacher">
+    <ng-icon name="iconoirUser" class="mt-0.5 shrink-0" aria-hidden="true" />
+    <span class="min-w-0 wrap-anywhere">{{
+      'session.teachers.onlyThisDay' | translate: { name }
+    }}</span>
+  </span>
+}

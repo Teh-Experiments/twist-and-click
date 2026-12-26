@@ -1,0 +1,26 @@
+@if (inline()) {
+  <p class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+    <span class="text-muted-foreground">{{ title() ?? ('common.loadFailed' | translate) }}</span>
+    <button hlmBtn variant="outline" size="sm" type="button" (click)="retry.emit()">
+      {{ 'common.tryAgain' | translate }}
+    </button>
+  </p>
+} @else if (gone()) {
+  <app-empty
+    icon="iconoirWarningCircle"
+    tone="peach"
+    [title]="'common.notFound' | translate"
+    [text]="'common.notFoundHelp' | translate"
+  />
+} @else {
+  <app-empty
+    icon="iconoirWarningCircle"
+    tone="peach"
+    [title]="title() ?? ('common.loadFailed' | translate)"
+    [text]="'common.loadFailedHelp' | translate"
+  >
+    <button hlmBtn variant="outline" type="button" (click)="retry.emit()">
+      {{ 'common.tryAgain' | translate }}
+    </button>
+  </app-empty>
+}

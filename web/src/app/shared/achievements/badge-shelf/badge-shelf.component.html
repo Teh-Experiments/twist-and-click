@@ -1,0 +1,46 @@
+@if (badges.on()) {
+  <section hlmCard data-testid="badge-shelf">
+    <div hlmCardHeader>
+      <h2 hlmCardTitle class="font-display text-lg font-bold">{{ 'badges.title' | translate }}</h2>
+      @if (view(); as v) {
+        <p hlmCardDescription>
+          {{ v.totalKey | translate: { n: v.total } }}
+          @if (v.since) {
+            · {{ 'badges.since' | translate: { date: v.since } }}
+          }
+        </p>
+      }
+    </div>
+    <div hlmCardContent class="flex flex-col gap-5">
+      @if (view(); as v) {
+        @if (v.medals.length) {
+          <ul class="flex flex-wrap gap-x-4 gap-y-4">
+            @for (m of v.medals; track m.ref) {
+              <li class="flex w-20 flex-col items-center gap-3 text-center" data-testid="medal">
+                <app-badge [icon]="m.icon" [tone]="m.tone" [chip]="m.chip" />
+                <span class="text-xs leading-tight font-semibold">{{
+                  m.literal ? m.name : (m.name | translate)
+                }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="text-muted-foreground text-sm">{{ 'badges.none' | translate }}</p>
+        }
+        <a
+          routerLink="/student/progress"
+          fragment="badges"
+          class="text-primary text-sm font-semibold hover:underline"
+          >{{ 'badges.seeAll' | translate }}</a
+        >
+      }
+      <label class="flex items-center justify-between gap-4">
+        <span class="flex flex-col">
+          <span class="text-sm font-semibold">{{ 'badges.show' | translate }}</span>
+          <span class="text-muted-foreground text-sm">{{ 'badges.showHelp' | translate }}</span>
+        </span>
+        <app-saved-switch [checked]="!badges.hidden()" [save]="show" data-testid="show-badges" />
+      </label>
+    </div>
+  </section>
+}

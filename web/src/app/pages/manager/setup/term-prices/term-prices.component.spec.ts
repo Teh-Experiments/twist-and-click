@@ -1,0 +1,311 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { SetupApiService } from '../../../../core/setup-api.service';
+import { termPrices } from '../../../../../testing/fixtures';
+import {
+  choose,
+  fill,
+  mockDialogs,
+  mockService,
+  provideDialog,
+  provideTestApp,
+  settle,
+  submit,
+  textOf,
+  StandIns,
+} from '../../../../../testing/providers';
+import { DialogService } from '../../../../shared/dialog.service';
+import { TermPricesComponent, openTermPrices } from './term-prices.component';
+
+describe('TermPricesComponent', () => {
+  async function render(
+    prices = termPrices(),
+    save: StandIns<SetupApiService>['saveTermPrices'] = termPrices(),
+    dialogs = mockDialogs(),
+  ) {
+    const api = mockService(SetupApiService, { saveTermPrices: save });
+    const dialog = provideDialog({ prices });
+    TestBed.configureTestingModule({
+      imports: [TermPricesComponent],
+      providers: [provideTestApp(), api.provider, dialogs.provider, ...dialog.providers],
+    });
+    const fixture = TestBed.createComponent(TermPricesComponent);
+    fixture.detectChanges();
+    await settle(fixture);
+    return { fixture, el: fixture.nativeElement as HTMLElement, api: api.mock, ref: dialog.ref };
+  }
+
+  it('shows a price per option, the default, and each class’s own prices', async () => {
+    const { el } = await render();
+    const value = (sel: string) => el.querySelector<HTMLInputElement>(sel)!.value;
+    expect(value('#tp-price-month')).toBe('35');
+    expect(value('#tp-price-quarter')).toBe('90');
+    expect(value('#tp-price-term')).toBe('');
+    expect(textOf(el.querySelector('#tp-default')!)).toContain('setup.term.units.quarter');
+    expect(textOf(el)).toContain('Lindy Hop Beginners');
+    expect(textOf(el)).toContain('19:00 · Big room');
+    // Two classes × the two options offered.
+    const inputs = el.querySelectorAll<HTMLInputElement>(
+      '[data-testid=class-prices] input:not([id^=tp-class-couple])',
+    );
+    expect(inputs).toHaveLength(4);
+    expect(value('#tp-class-10-quarter')).toBe('120');
+    expect(value('#tp-class-9-month')).toBe('');
+    expect(el.querySelector<HTMLInputElement>('#tp-class-9-month')!.placeholder).toContain('35');
+  });
+
+  it('saves the options offered, the default and the class prices, and closes with them', async () => {
+    const { el, fixture, api, ref } = await render();
+    fill(el, '#tp-price-month', '');
+    fill(el, '#tp-price-week', '8');
+    fixture.detectChanges();
+    choose(el, '#tp-default', 'setup.term.units.week');
+    fixture.detectChanges();
+    fill(el, '#tp-class-9-week', '10');
+    submit(el);
+    await settle(fixture);
+    expect(api.saveTermPrices).toHaveBeenCalledWith(7, {
+      options: [
+        { price_unit: 'quarter', price: 90, couple_price: null },
+        { price_unit: 'week', price: 8, couple_price: null },
+      ],
+      price_unit: 'week',
+      classes: [
+        {
+          dance_class_id: 10,
+          prices: [
+            { price_unit: 'quarter', price: 120, couple_price: null },
+            { price_unit: 'week', price: null, couple_price: null },
+          ],
+        },
+        {
+          dance_class_id: 9,
+          prices: [
+            { price_unit: 'quarter', price: null, couple_price: null },
+            { price_unit: 'week', price: 10, couple_price: null },
+          ],
+        },
+      ],
+      bundles: [],
+    });
+    expect(ref.close).toHaveBeenCalledWith(termPrices());
+  });
+
+  it('asks before students are moved from a price that goes, and stays open after a no', async () => {
+    const conflict = new HttpErrorResponse({
+      status: 409,
+      error: { message: '3 students pay that way', confirm_required: true, impact: {} },
+    });
+    const save = vi.fn().mockRejectedValue(conflict);
+    const dialogs = mockDialogs(false, true);
+    const { el, fixture, ref } = await render(termPrices(), save, dialogs);
+    fill(el, '#tp-price-month', '');
+    submit(el);
+    await settle(fixture);
+    expect(dialogs.mock.open.mock.calls[0][1]).toMatchObject({
+      title: 'setup.term.pricesMovedTitle',
+      message: '3 students pay that way',
+    });
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(ref.close).not.toHaveBeenCalled();
+
+    save.mockRejectedValueOnce(conflict).mockResolvedValueOnce(termPrices());
+    submit(el);
+    await settle(fixture);
+    expect(save).toHaveBeenLastCalledWith(7, expect.objectContaining({ confirm: true }));
+    expect(ref.close).toHaveBeenCalledWith(termPrices());
+  });
+
+  it('saves what a couple pays, for the term and for a class with its own price', async () => {
+    const { el, fixture, api } = await render(
+      termPrices({ options: [{ price_unit: 'month', price: 35, couple_price: 60 }] }),
+    );
+    expect(el.querySelector<HTMLInputElement>('#tp-couple-month')!.value).toBe('60');
+    fill(el, '#tp-couple-month', '64');
+    // Without its own price the class uses the term's, so there is nothing to type.
+    expect(el.querySelector('#tp-class-couple-9-month')).toBeNull();
+    fill(el, '#tp-class-9-month', '50');
+    fixture.detectChanges();
+    fill(el, '#tp-class-couple-9-month', '90');
+    submit(el);
+    await settle(fixture);
+    expect(api.saveTermPrices).toHaveBeenCalledWith(
+      7,
+      expect.objectContaining({
+        options: [{ price_unit: 'month', price: 35, couple_price: 64 }],
+        classes: [
+          expect.anything(),
+          {
+            dance_class_id: 9,
+            prices: [{ price_unit: 'month', price: 50, couple_price: 90 }],
+          },
+        ],
+      }),
+    );
+  });
+
+  it('shows the bundles, adds and removes them, and saves them per option', async () => {
+    const { el, fixture, api } = await render(
+      termPrices({
+        bundles: [
+          {
+            name: 'Regular',
+            classes: 2,
+            prices: [
+              { price_unit: 'month', price: 60 },
+              { price_unit: 'quarter', price: 160 },
+            ],
+          },
+        ],
+      }),
+    );
+    const value = (sel: string) => el.querySelector<HTMLInputElement>(sel)!.value;
+    expect(value('#tp-bundle-name-0')).toBe('Regular');
+    expect(value('#tp-bundle-classes-0')).toBe('2');
+    expect(value('#tp-bundle-0-quarter')).toBe('160');
+    // A new one is for one class more than the biggest.
+    el.querySelector<HTMLButtonElement>('[data-testid=add-bundle]')!.click();
+    fixture.detectChanges();
+    expect(value('#tp-bundle-classes-1')).toBe('3');
+    fill(el, '#tp-bundle-name-1', ' Pass ');
+    fill(el, '#tp-bundle-1-month', '80');
+    el.querySelector<HTMLButtonElement>('[data-testid=add-bundle]')!.click();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('[data-testid=bundle]')).toHaveLength(3);
+    el.querySelectorAll<HTMLButtonElement>(
+      '[data-testid=bundle] button[aria-label^="setup.term.removeBundle: "]',
+    )[2].click();
+    fixture.detectChanges();
+    submit(el);
+    await settle(fixture);
+    expect(api.saveTermPrices).toHaveBeenCalledWith(
+      7,
+      expect.objectContaining({
+        bundles: [
+          {
+            name: 'Regular',
+            classes: 2,
+            prices: [
+              { price_unit: 'quarter', price: 160 },
+              { price_unit: 'month', price: 60 },
+            ],
+          },
+          {
+            name: 'Pass',
+            classes: 3,
+            prices: [
+              { price_unit: 'quarter', price: null },
+              { price_unit: 'month', price: 80 },
+            ],
+          },
+        ],
+      }),
+    );
+  });
+
+  it('needs a name for each bundle', async () => {
+    const { el, fixture, api } = await render();
+    el.querySelector<HTMLButtonElement>('[data-testid=add-bundle]')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector<HTMLInputElement>('#tp-bundle-classes-0')!.value).toBe('2');
+    submit(el);
+    await settle(fixture);
+    expect(api.saveTermPrices).not.toHaveBeenCalled();
+  });
+
+  it('defaults to the first option when the default one is taken away', async () => {
+    const { el, fixture, api } = await render();
+    fill(el, '#tp-price-quarter', '');
+    fixture.detectChanges();
+    // A single option: nothing to pick.
+    expect(el.querySelector('#tp-default')).toBeNull();
+    submit(el);
+    await settle(fixture);
+    expect(api.saveTermPrices).toHaveBeenCalledWith(
+      7,
+      expect.objectContaining({
+        options: [{ price_unit: 'month', price: 35, couple_price: null }],
+        price_unit: 'month',
+      }),
+    );
+  });
+
+  it('shows the server’s answer under the field of that option', async () => {
+    const error = new HttpErrorResponse({
+      status: 422,
+      error: {
+        errors: {
+          'options.1.price': ['Too much.'],
+          'classes.1.prices.0.price': ['Must be at least 0.'],
+          'bundles.0.prices.1.price': ['Bundle too dear.'],
+        },
+      },
+    });
+    const { el, fixture, ref } = await render(
+      termPrices({
+        bundles: [{ name: 'Duo', classes: 2, prices: [{ price_unit: 'month', price: 60 }] }],
+      }),
+      vi.fn().mockRejectedValue(error),
+    );
+    submit(el);
+    await settle(fixture);
+    expect(textOf(el)).toContain('Too much.');
+    expect(textOf(el)).toContain('Bundle too dear.');
+    expect(textOf(el)).toContain('Must be at least 0.');
+    expect(el.querySelector('p.bg-destructive-soft')).toBeNull();
+    expect(ref.close).not.toHaveBeenCalled();
+  });
+
+  it('says anything else in one message', async () => {
+    const { el, fixture } = await render(
+      termPrices(),
+      vi.fn().mockRejectedValue(new Error('down')),
+    );
+    submit(el);
+    await settle(fixture);
+    expect(el.querySelector('p.bg-destructive-soft')).not.toBeNull();
+  });
+
+  it('asks for a price first, and says when the term has no classes', async () => {
+    const { el } = await render(termPrices({ options: [] }));
+    expect(textOf(el)).toContain('setup.term.noOptions');
+    expect(el.querySelector('[data-testid=class-prices]')).toBeNull();
+    TestBed.resetTestingModule();
+    const empty = await render(termPrices({ classes: [] }));
+    expect(textOf(empty.el)).toContain('setup.term.noClasses');
+  });
+
+  it('loads the prices before opening them', async () => {
+    const api = mockService(SetupApiService, { termPrices: termPrices() });
+    const dialogs = mockService(DialogService, { open: termPrices() });
+    TestBed.configureTestingModule({ providers: [api.provider, dialogs.provider] });
+    const saved = await openTermPrices(
+      TestBed.inject(DialogService),
+      TestBed.inject(SetupApiService),
+      { id: 7 },
+    );
+    expect(api.mock.termPrices).toHaveBeenCalledWith(7);
+    expect(dialogs.mock.open).toHaveBeenCalledWith(
+      TermPricesComponent,
+      { prices: termPrices() },
+      'lg',
+    );
+    expect(saved).toEqual(termPrices());
+  });
+
+  it('takes a comma for the cents in every price', async () => {
+    const { el, fixture, api } = await render();
+    const boxes = el.querySelectorAll<HTMLInputElement>('input[id^=tp-price], input[id^=tp-class]');
+    expect(boxes.length).toBeGreaterThan(4);
+    // A number box would drop the comma, depending on the browser's language.
+    for (const box of boxes) expect(box.type, box.id).toBe('text');
+    fill(el, '#tp-price-month', '35,50');
+    fill(el, '#tp-class-9-month', '41,25');
+    submit(el);
+    await settle(fixture);
+    const sent = api.saveTermPrices.mock.lastCall![1];
+    expect(sent.options).toContainEqual({ price_unit: 'month', price: 35.5, couple_price: null });
+    const own = sent.classes.find((c: { dance_class_id: number }) => c.dance_class_id === 9);
+    expect(own.prices).toContainEqual({ price_unit: 'month', price: 41.25, couple_price: null });
+  });
+});

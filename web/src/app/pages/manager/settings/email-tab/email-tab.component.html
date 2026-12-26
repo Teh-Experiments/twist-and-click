@@ -1,0 +1,148 @@
+@let sys = system();
+<div class="flex flex-col gap-6">
+  <div class="page-split">
+    <!-- The account the school sends from -->
+    <section hlmCard class="page-main">
+      <div hlmCardHeader>
+        <h2 hlmCardTitle class="font-display text-lg font-bold">
+          {{ 'settings.cards.mailAccount' | translate }}
+        </h2>
+      </div>
+      <form hlmCardContent [formRoot]="form" class="flex flex-col gap-5">
+        @if (session.demo()) {
+          <p class="bg-muted rounded-lg px-3 py-2 text-sm">{{ 'demo.noEmail' | translate }}</p>
+        }
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div hlmField>
+            <label hlmFieldLabel for="ml-host">{{ 'settings.system.mailHost' | translate }}</label>
+            <input
+              hlmInput
+              id="ml-host"
+              [formField]="form.mail_host"
+              [placeholder]="'settings.system.mailHostExample' | translate"
+            />
+            <app-field-error [field]="form.mail_host" />
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="ml-port">{{ 'settings.system.mailPort' | translate }}</label>
+            <input hlmInput id="ml-port" type="number" [formField]="form.mail_port" />
+            <app-field-error [field]="form.mail_port" />
+            <p hlmFieldDescription>{{ 'settings.system.mailPortHint' | translate }}</p>
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="ml-user">{{ 'settings.system.mailUser' | translate }}</label>
+            <input hlmInput id="ml-user" [formField]="form.mail_username" autocomplete="off" />
+            <app-field-error [field]="form.mail_username" />
+            <p hlmFieldDescription>{{ 'settings.system.mailUserHint' | translate }}</p>
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="ml-pass">{{
+              'settings.system.mailPassword' | translate
+            }}</label>
+            <input
+              hlmInput
+              id="ml-pass"
+              type="password"
+              [formField]="form.mail_password"
+              autocomplete="new-password"
+            />
+            <app-field-error [field]="form.mail_password" />
+            @if (sys.mail.account.has_password) {
+              <p hlmFieldDescription>
+                {{ 'settings.system.mailPasswordKept' | translate }}
+              </p>
+            }
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="ml-from">{{ 'settings.system.mailFrom' | translate }}</label>
+            <input hlmInput id="ml-from" type="email" [formField]="form.mail_from_address" />
+            <app-field-error [field]="form.mail_from_address" />
+            <p hlmFieldDescription>{{ 'settings.system.optional' | translate }}</p>
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="ml-name">{{
+              'settings.system.mailFromName' | translate
+            }}</label>
+            <input hlmInput id="ml-name" [formField]="form.mail_from_name" />
+            <app-field-error [field]="form.mail_from_name" />
+            <p hlmFieldDescription>{{ 'settings.system.optional' | translate }}</p>
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="ml-limit">{{ 'settings.outbox.limit' | translate }}</label>
+            <input hlmInput id="ml-limit" type="number" [formField]="form.mail_hourly_limit" />
+            <app-field-error [field]="form.mail_hourly_limit" />
+            <p hlmFieldDescription>{{ 'settings.outbox.limitHint' | translate }}</p>
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="ml-daily">{{ 'settings.outbox.daily' | translate }}</label>
+            <input hlmInput id="ml-daily" type="number" [formField]="form.mail_daily_limit" />
+            <app-field-error [field]="form.mail_daily_limit" />
+            <p hlmFieldDescription>{{ 'settings.outbox.dailyHint' | translate }}</p>
+          </div>
+          <app-suggested-limits
+            class="empty:hidden sm:col-span-2"
+            [server]="form.mail_host().value()"
+            (chosen)="useLimit($event)"
+          />
+          @if (form().dirty()) {
+            <div hlmField class="sm:col-span-2">
+              <label hlmFieldLabel for="ml-current">{{
+                'settings.system.mailSavePassword' | translate
+              }}</label>
+              <input
+                hlmInput
+                id="ml-current"
+                type="password"
+                class="sm:max-w-72"
+                [formField]="form.current_password"
+                autocomplete="current-password"
+              />
+              <app-field-error [field]="form.current_password" />
+            </div>
+          }
+        </div>
+        <div class="flex justify-end">
+          <button hlmBtn type="submit" [disabled]="form().submitting() || !form().dirty()">
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Whether it works, and a test email to check -->
+    <aside class="page-side">
+      <section hlmCard>
+        <div hlmCardHeader>
+          <h2 hlmCardTitle class="font-display text-lg font-bold">
+            {{ 'settings.cards.mailStatus' | translate }}
+          </h2>
+        </div>
+        <div hlmCardContent class="flex flex-col gap-3">
+          @if (sys.mail.configured) {
+            <app-status tone="success">{{ 'settings.system.emailOn' | translate }}</app-status>
+            <p class="text-sm">
+              {{ 'settings.system.emailConfigured' | translate: { from: sys.mail.from } }}
+            </p>
+          } @else {
+            <app-status tone="warning">{{ 'settings.system.emailOff' | translate }}</app-status>
+            <p class="text-sm">{{ 'settings.system.emailNotConfigured' | translate }}</p>
+          }
+          <p class="text-muted-foreground text-sm">
+            {{ 'settings.system.emailHint' | translate }}
+          </p>
+          <button
+            hlmBtn
+            variant="outline"
+            type="button"
+            (click)="testEmail()"
+            [disabled]="sending() || form().dirty() || session.demo()"
+          >
+            <ng-icon name="iconoirSendDiagonal" aria-hidden="true" />
+            {{ 'settings.system.sendTest' | translate }}
+          </button>
+        </div>
+      </section>
+    </aside>
+  </div>
+  <app-outbox-card />
+</div>

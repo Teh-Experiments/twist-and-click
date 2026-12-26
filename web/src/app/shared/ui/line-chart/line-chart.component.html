@@ -1,0 +1,194 @@
+@if (hasBars() && (lineLabel() || barLabel())) {
+  <p class="text-muted-foreground mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-hidden="true">
+    <span class="inline-flex items-center gap-1.5"
+      ><span class="bg-primary inline-block h-0.5 w-3.5 rounded-full"></span>{{ lineLabel() }}</span
+    >
+    <span class="inline-flex items-center gap-1.5"
+      ><span class="bg-peach-strong inline-block size-2.5 rounded-[3px]"></span
+      >{{ barLabel() }}</span
+    >
+  </p>
+}
+<div #box class="relative" (pointerleave)="active.set(null)">
+  <svg
+    [attr.width]="width()"
+    [attr.height]="svgHeight()"
+    [attr.viewBox]="'0 0 ' + width() + ' ' + svgHeight()"
+    class="block overflow-visible"
+    aria-hidden="true"
+  >
+    @for (t of ticks; track t) {
+      <line
+        [attr.x1]="pad.left"
+        [attr.x2]="width() - pad.right"
+        [attr.y1]="y(t)"
+        [attr.y2]="y(t)"
+        class="stroke-border"
+        [attr.stroke-dasharray]="t === 0 ? null : '2 4'"
+      />
+      <text
+        [attr.x]="pad.left - 8"
+        [attr.y]="y(t)"
+        text-anchor="end"
+        dominant-baseline="middle"
+        class="fill-muted-foreground text-[11px] tabular"
+      >
+        {{ percent(t) }}
+      </text>
+    }
+    @for (p of placed(); track $index) {
+      @if (p.showLabel) {
+        <text
+          [attr.x]="p.x"
+          [attr.y]="svgHeight() - 8"
+          text-anchor="middle"
+          class="text-[11px]"
+          [class]="p.marked ? 'fill-foreground font-semibold' : 'fill-muted-foreground'"
+        >
+          {{ p.label }}
+        </text>
+      }
+    }
+    @if (hasBars()) {
+      <line
+        [attr.x1]="pad.left"
+        [attr.x2]="width() - pad.right"
+        [attr.y1]="stripBottom()"
+        [attr.y2]="stripBottom()"
+        class="stroke-border"
+        data-testid="bar-strip"
+      />
+      <text
+        [attr.x]="pad.left - 8"
+        [attr.y]="stripBottom()"
+        text-anchor="end"
+        dominant-baseline="middle"
+        class="fill-muted-foreground text-[11px] tabular"
+      >
+        0
+      </text>
+      @for (p of placed(); track $index) {
+        @if (p.bar) {
+          <rect
+            [attr.x]="p.x - barWidth() / 2"
+            [attr.y]="bar(p).y"
+            [attr.width]="barWidth()"
+            [attr.height]="bar(p).h"
+            rx="3"
+            class="fill-peach-strong"
+          />
+          <text
+            [attr.x]="p.x"
+            [attr.y]="bar(p).y - 4"
+            text-anchor="middle"
+            class="fill-peach-ink text-[10px] font-semibold tabular"
+          >
+            {{ p.bar }}
+          </text>
+        }
+      }
+    }
+    @for (p of placed(); track $index) {
+      @if (p.marked) {
+        <line
+          [attr.x1]="p.x"
+          [attr.x2]="p.x"
+          [attr.y1]="pad.top"
+          [attr.y2]="stripBottom()"
+          class="stroke-primary/60"
+          stroke-dasharray="3 3"
+        />
+      }
+    }
+    @if (active(); as a) {
+      <line
+        [attr.x1]="a.x"
+        [attr.x2]="a.x"
+        [attr.y1]="pad.top"
+        [attr.y2]="stripBottom()"
+        class="stroke-muted-foreground/50"
+      />
+    }
+    <path
+      [attr.d]="path()"
+      fill="none"
+      class="stroke-primary"
+      stroke-width="2"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    />
+    @for (p of placed(); track $index) {
+      @if (p.value !== null) {
+        <circle
+          [attr.cx]="p.x"
+          [attr.cy]="p.y"
+          [attr.r]="active()?.index === $index || p.marked ? 5 : 4"
+          class="fill-primary stroke-card"
+          stroke-width="2"
+        />
+        @if (p.marked) {
+          <circle
+            [attr.cx]="p.x"
+            [attr.cy]="p.y"
+            r="9"
+            fill="none"
+            class="stroke-primary"
+            stroke-width="2"
+          />
+        }
+      }
+    }
+    @for (p of placed(); track $index) {
+      <rect
+        [attr.x]="p.x - step() / 2"
+        [attr.y]="0"
+        [attr.width]="step()"
+        [attr.height]="svgHeight()"
+        fill="transparent"
+        [class.cursor-pointer]="selectable() && !p.marked"
+        (pointerenter)="active.set(p)"
+        (pointermove)="active.set(p)"
+        (click)="choose(p)"
+      />
+    }
+  </svg>
+  @if (active(); as a) {
+    @if (a.value !== null || a.bar) {
+      <div
+        class="bg-popover text-popover-foreground pointer-events-none absolute z-10 min-w-28 -translate-x-1/2 rounded-md border px-2.5 py-1.5 text-xs shadow-md"
+        [style.left.px]="clampX(a.x)"
+        [style.top.px]="Math.max(0, a.y - 64)"
+      >
+        @if (a.value !== null) {
+          <p class="text-sm font-semibold tabular">{{ percent(a.value) }}</p>
+        }
+        <p class="text-muted-foreground">{{ a.label }}</p>
+        @if (a.detail) {
+          <p class="text-muted-foreground">{{ a.detail }}</p>
+        }
+      </div>
+    }
+  }
+</div>
+<!-- In a clipped box: a table grows to its content and would widen the page on a phone -->
+<div class="sr-only">
+  <table>
+    <caption>
+      {{
+        caption()
+      }}
+    </caption>
+    <tbody>
+      @for (p of points(); track $index) {
+        <tr>
+          <th scope="row">{{ p.label }}</th>
+          <td>{{ p.value === null ? '—' : percent(p.value) }}</td>
+          @if (hasBars()) {
+            <td>{{ barLabel() }}: {{ p.bar ?? 0 }}</td>
+          }
+          <td>{{ p.detail }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

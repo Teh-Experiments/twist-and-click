@@ -1,0 +1,78 @@
+@for (row of rows(); track row.r.id) {
+  @let r = row.r;
+  <section hlmCard class="mb-3 gap-3 px-5 py-4" data-testid="partner-ask">
+    <div class="flex items-start gap-3">
+      <ng-icon name="iconoirGroup" class="text-primary mt-0.5 text-xl" aria-hidden="true" />
+      <div class="min-w-0">
+        <h2 class="font-bold">{{ 'partners.asksYou' | translate: { name: r.from } }}</h2>
+        <p class="text-muted-foreground text-sm">
+          {{ r.class.discipline.name }} · {{ r.class.level.name }} · {{ row.when }}
+        </p>
+        <p class="text-muted-foreground mt-1 text-sm">{{ 'partners.asksHelp' | translate }}</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button hlmBtn size="sm" type="button" (click)="answer(r, true)" [disabled]="busy()">
+        {{ 'partners.accept' | translate }}
+      </button>
+      <button
+        hlmBtn
+        variant="outline"
+        size="sm"
+        type="button"
+        (click)="answer(r, false)"
+        [disabled]="busy()"
+      >
+        {{ 'partners.decline' | translate }}
+      </button>
+    </div>
+  </section>
+}
+@for (r of partners.accepted(); track r.id) {
+  <div class="mb-3 flex items-start gap-3 px-1 text-sm" data-testid="partner-waiting">
+    <ng-icon name="iconoirGroup" class="text-primary mt-0.5 shrink-0" aria-hidden="true" />
+    <span>
+      <strong class="font-semibold">{{
+        'partners.waitingSchool' | translate: { name: r.from, term: r.term.name }
+      }}</strong>
+      <span class="text-muted-foreground block">
+        {{ r.class.discipline.name }} · {{ r.class.level.name }}
+      </span>
+      <button
+        hlmBtn
+        variant="link"
+        size="sm"
+        type="button"
+        class="h-auto p-0"
+        (click)="takeBack(r)"
+        [disabled]="busy()"
+      >
+        {{ 'partners.unaccept' | translate }}
+      </button>
+    </span>
+  </div>
+}
+@for (r of expired(); track r.id) {
+  <div class="mb-3 flex items-start gap-3 px-1 text-sm" data-testid="partner-expired">
+    <ng-icon name="iconoirGroup" class="text-primary mt-0.5 shrink-0" aria-hidden="true" />
+    <span>
+      <span class="block">{{
+        'partners.sentExpired' | translate: { email: r.partner_email, term: r.term.name }
+      }}</span>
+      <span class="text-muted-foreground block">
+        {{ r.class.discipline.name }} · {{ r.class.level.name }}
+      </span>
+      <button
+        hlmBtn
+        variant="link"
+        size="sm"
+        type="button"
+        class="h-auto p-0"
+        (click)="hide(r)"
+        [disabled]="busy()"
+      >
+        {{ 'partners.hide' | translate }}
+      </button>
+    </span>
+  </div>
+}

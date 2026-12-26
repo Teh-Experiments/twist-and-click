@@ -1,0 +1,99 @@
+<fieldset class="flex flex-col gap-3" data-testid="event-dates">
+  <legend class="font-display mb-1 text-lg font-bold">{{ 'events.form.dates' | translate }}</legend>
+  <p class="text-muted-foreground text-sm">{{ 'events.form.datesHint' | translate }}</p>
+
+  @if (dates()().value().length) {
+    <ul class="divide-border flex flex-col divide-y">
+      @for (d of dates(); track $index; let i = $index) {
+        <li class="flex flex-col gap-2 py-3" data-testid="event-date">
+          <!-- On a phone the times go under the day: side by side they ran off the screen. -->
+          <div class="flex flex-wrap items-start gap-3 sm:flex-nowrap">
+            <div hlmField class="min-w-0 basis-full sm:flex-1 sm:basis-0">
+              <label hlmFieldLabel [for]="'ed-day-' + i">{{ 'events.form.day' | translate }}</label>
+              <input hlmInput type="date" [id]="'ed-day-' + i" [formField]="d.starts_on" />
+              <app-field-error [field]="d.starts_on" />
+            </div>
+            <div hlmField class="min-w-0 flex-1 sm:w-28 sm:flex-none">
+              <label hlmFieldLabel [for]="'ed-from-' + i">{{
+                'events.form.from' | translate
+              }}</label>
+              <input hlmInput type="time" [id]="'ed-from-' + i" [formField]="d.starts_at" />
+              <app-field-error [field]="d.starts_at" />
+            </div>
+            <div hlmField class="min-w-0 flex-1 sm:w-28 sm:flex-none">
+              <label hlmFieldLabel [for]="'ed-to-' + i">{{ 'events.form.to' | translate }}</label>
+              <input hlmInput type="time" [id]="'ed-to-' + i" [formField]="d.ends_at" />
+              <app-field-error [field]="d.ends_at" />
+            </div>
+            <button
+              hlmBtn
+              variant="ghost"
+              size="icon"
+              type="button"
+              class="mt-7 shrink-0"
+              [attr.aria-label]="'events.form.removeDate' | translate"
+              (click)="remove.emit(i)"
+            >
+              <ng-icon name="iconoirTrash" aria-hidden="true" />
+            </button>
+          </div>
+          <div class="flex flex-wrap items-start gap-3">
+            <div hlmField class="w-40">
+              <label hlmFieldLabel [for]="'ed-last-' + i">{{
+                'events.form.lastDay' | translate
+              }}</label>
+              <input hlmInput type="date" [id]="'ed-last-' + i" [formField]="d.ends_on" />
+              <app-field-error [field]="d.ends_on" />
+            </div>
+            <div hlmField class="min-w-40 flex-1">
+              <label hlmFieldLabel [for]="'ed-note-' + i">{{
+                'events.form.note' | translate
+              }}</label>
+              <input
+                hlmInput
+                [id]="'ed-note-' + i"
+                [placeholder]="'events.form.notePlaceholder' | translate"
+                [formField]="d.note"
+              />
+              <app-field-error [field]="d.note" />
+            </div>
+          </div>
+          <div hlmField orientation="horizontal">
+            <hlm-checkbox [inputId]="'ed-cancel-' + i" [formField]="d.cancelled" />
+            <label hlmFieldLabel [for]="'ed-cancel-' + i" class="font-normal">{{
+              'events.form.cancelDate' | translate
+            }}</label>
+          </div>
+          @for (w of warningsFor(d().value()); track $index) {
+            <p
+              class="bg-peach text-peach-ink flex items-start gap-2 rounded-lg px-3 py-2 text-sm"
+              data-testid="date-warning"
+            >
+              <ng-icon
+                [name]="w.kind === 'holiday' ? 'iconoirSeaAndSun' : 'iconoirWarningTriangle'"
+                class="mt-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              {{ warnings[w.kind] | translate: { name: w.name } }}
+            </p>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="rounded-lg border border-dashed px-3 py-3 text-sm">
+      {{ 'events.form.noDates' | translate }}
+    </p>
+  }
+
+  <div class="flex flex-wrap gap-2">
+    <button hlmBtn variant="outline" size="sm" type="button" (click)="add.emit()">
+      <ng-icon name="iconoirPlus" aria-hidden="true" />
+      {{ 'events.form.addDate' | translate }}
+    </button>
+    <button hlmBtn variant="outline" size="sm" type="button" (click)="repeat.emit()">
+      <ng-icon name="iconoirRepeat" aria-hidden="true" />
+      {{ 'events.form.repeat' | translate }}
+    </button>
+  </div>
+</fieldset>

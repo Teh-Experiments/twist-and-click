@@ -1,0 +1,30 @@
+<a
+  routerLink="/notices"
+  routerLinkActive="bg-stage-foreground/15"
+  ariaCurrentWhenActive="page"
+  class="hover:bg-stage-foreground/15 relative flex size-11 shrink-0 items-center justify-center rounded-full transition-colors"
+  data-testid="notices-bell"
+>
+  @if (push.lapsed()) {
+    <span
+      class="bg-peach text-peach-ink flex size-8 items-center justify-center rounded-full"
+      data-testid="bell-off"
+    >
+      <ng-icon name="iconoirBellOff" class="text-lg" aria-hidden="true" />
+    </span>
+  } @else {
+    <ng-icon name="iconoirBell" class="text-xl" aria-hidden="true" />
+  }
+  <span class="sr-only">{{ 'notices.title' | translate }}</span>
+  @if (push.lapsed()) {
+    <span class="sr-only">{{ 'push.lapsed.title' | translate }}</span>
+  }
+  @if (n()) {
+    <span
+      class="bg-peach-strong ring-stage absolute size-2.5 rounded-full ring-2"
+      [class]="push.lapsed() ? 'end-1 top-1' : 'end-2.5 top-2.5'"
+      data-testid="notices-dot"
+    ></span>
+    <span class="sr-only">{{ countKey('notices.newCount', n()) | translate: { n: n() } }}</span>
+  }
+</a>

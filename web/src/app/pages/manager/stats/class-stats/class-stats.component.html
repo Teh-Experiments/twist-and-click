@@ -1,0 +1,124 @@
+<div class="page">
+  <app-page-header
+    [title]="title() || ('stats.title' | translate)"
+    [subtitle]="detail()?.class?.room?.name"
+    back="/manager/stats"
+    backLabel="stats.title"
+    [backQuery]="termId() ? { term: termId()! } : null"
+  >
+    <label class="sr-only" for="cs-term">{{ 'stats.term' | translate }}</label>
+    <app-select
+      id="cs-term"
+      class="w-auto min-w-40"
+      [options]="termOptions()"
+      [value]="termId()"
+      (valueChange)="pick($event)"
+    />
+  </app-page-header>
+
+  @if (failed()) {
+    <app-load-failed [error]="error()" (retry)="retry()" />
+  } @else if (detail(); as d) {
+    <div class="transition-opacity" [class.opacity-60]="loading()">
+      <p class="text-muted-foreground mb-4 text-sm">
+        {{
+          'stats.classHeld' | translate: { held: d.totals.sessions, planned: d.sessions_planned }
+        }}
+        @if (d.sessions_cancelled) {
+          · {{ 'stats.cancelledCount' | translate: { n: d.sessions_cancelled } }}
+        }
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <app-number-tile
+          [value]="pct(d.totals.attendance)"
+          [label]="'stats.attendance' | translate"
+          icon="iconoirGroup"
+          tone="sky"
+          size="lg"
+        />
+        <app-number-tile
+          [value]="d.enrolled"
+          [label]="'stats.enrolled' | translate"
+          icon="iconoirUser"
+          tone="mint"
+          size="lg"
+          >{{ 'stats.inTerm' | translate: { n: d.students.length } }}</app-number-tile
+        >
+        <app-number-tile
+          [value]="d.totals.absences"
+          [label]="'stats.absences' | translate"
+          icon="iconoirCalendarXmark"
+          tone="pink"
+          size="lg"
+          >{{ 'stats.inTime' | translate }} {{ d.totals.in_time }} · {{ 'stats.late' | translate }}
+          {{ d.totals.late }}</app-number-tile
+        >
+        <app-number-tile
+          [value]="d.totals.spots_taken"
+          [label]="'stats.spots' | translate"
+          icon="iconoirFlash"
+          tone="peach"
+          size="lg"
+        >
+          @if (d.partnered) {
+            {{
+              'stats.spotsOf'
+                | translate: { taken: d.totals.spots_taken, offered: d.totals.spots_offered }
+            }}
+            @if (d.totals.unbalanced) {
+              · {{ 'stats.unbalanced' | translate: { n: d.totals.unbalanced } }}
+            }
+          }
+        </app-number-tile>
+      </div>
+
+      @if (!d.totals.sessions) {
+        <app-empty class="mt-6" icon="iconoirStatsReport" [title]="'stats.none' | translate" />
+      } @else {
+        <app-stats-table
+          class="mt-8 block"
+          heading="stats.bySession"
+          testId="class-sessions"
+          [footnote]="d.partnered ? 'stats.bySessionHelp' : undefined"
+          [columns]="sessionColumns()"
+          [rows]="d.sessions"
+          [rowKey]="sessionKey"
+          (download)="exportSessions(d)"
+        />
+      }
+
+      @if (d.students.length) {
+        <app-stats-table
+          class="mt-8 block"
+          heading="stats.classStudents"
+          help="stats.classStudentsHelp"
+          testId="class-students"
+          [columns]="studentColumns()"
+          [rows]="d.students"
+          [rowKey]="studentKey"
+          [ranked]="true"
+          [sort]="mostAbsences"
+          (download)="exportStudents(d)"
+        />
+      }
+
+      @if (d.coverers.length) {
+        <app-stats-table
+          class="mt-8 block"
+          heading="stats.coverers"
+          help="stats.coverersHelp"
+          testId="class-coverers"
+          [columns]="covererColumns()"
+          [rows]="d.coverers"
+          [rowKey]="studentKey"
+          [ranked]="true"
+          [sort]="mostSpots"
+          (download)="exportCoverers(d)"
+        />
+      }
+    </div>
+  } @else {
+    <app-list-skeleton [count]="4" />
+  }
+</div>

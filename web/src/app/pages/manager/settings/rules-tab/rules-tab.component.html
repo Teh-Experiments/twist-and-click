@@ -1,0 +1,289 @@
+<form [formRoot]="form" class="flex flex-col gap-6">
+  <div class="grid items-start gap-6 lg:grid-cols-2">
+    <div class="flex flex-col gap-6">
+      <!-- The school -->
+      <section hlmCard>
+        <div hlmCardHeader>
+          <h2 hlmCardTitle class="font-display text-lg font-bold">
+            {{ 'settings.cards.school' | translate }}
+          </h2>
+        </div>
+        <div hlmCardContent class="flex flex-col gap-5">
+          <div hlmField>
+            <label hlmFieldLabel for="st-name">{{ 'install.schoolName' | translate }}</label>
+            <input hlmInput id="st-name" [formField]="form.school_name" />
+            <app-field-error [field]="form.school_name" />
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="st-phone">{{ 'settings.contactPhone' | translate }}</label>
+            <input
+              hlmInput
+              id="st-phone"
+              type="tel"
+              autocomplete="off"
+              [formField]="form.contact_phone"
+            />
+            <app-field-error [field]="form.contact_phone" />
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="st-email">{{ 'settings.contactEmail' | translate }}</label>
+            <input
+              hlmInput
+              id="st-email"
+              type="email"
+              autocomplete="off"
+              [formField]="form.contact_email"
+            />
+            <app-field-error [field]="form.contact_email" />
+            <p hlmFieldDescription>
+              {{ 'settings.contactHint' | translate }}
+            </p>
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="st-tz">{{ 'install.timezone' | translate }}</label>
+            <app-time-zone-select id="st-tz" [formField]="form.timezone" />
+            <app-field-error [field]="form.timezone" />
+            <p hlmFieldDescription>{{ 'settings.timezoneHint' | translate }}</p>
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="st-locale">{{ 'install.schoolLanguage' | translate }}</label>
+            <app-select id="st-locale" [formField]="form.locale" [options]="languages" />
+            <app-field-error [field]="form.locale" />
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="st-currency">{{ 'settings.currency' | translate }}</label>
+            <app-select id="st-currency" [formField]="form.currency" [options]="currencies" />
+            <p hlmFieldDescription>{{ 'settings.currencyHint' | translate }}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Open spots -->
+      <section hlmCard>
+        <div hlmCardContent class="flex flex-col gap-5">
+          <label class="flex items-start gap-3" for="st-spots">
+            <hlm-switch inputId="st-spots" [formField]="form.open_spots_enabled" class="mt-1" />
+            <span class="flex flex-col gap-1">
+              <span class="font-display text-lg font-bold">{{
+                'settings.openSpots' | translate
+              }}</span>
+              <span class="text-muted-foreground text-sm">{{
+                'settings.openSpotsHint' | translate
+              }}</span>
+            </span>
+          </label>
+          @if (model().open_spots_enabled) {
+            <div hlmField class="border-t-[1.5px] pt-5">
+              <label hlmFieldLabel for="st-spots-from">{{
+                'settings.openSpotsFrom' | translate
+              }}</label>
+              <app-select
+                class="sm:max-w-64"
+                id="st-spots-from"
+                [formField]="form.open_spots_from"
+                [options]="spotsFrom"
+              />
+              <app-field-error [field]="form.open_spots_from" />
+              <p hlmFieldDescription>{{ 'settings.openSpotsFromHint' | translate }}</p>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Partners: whether students can ask for one -->
+      <section hlmCard>
+        <div hlmCardContent>
+          <label class="flex items-start gap-3" for="st-partners">
+            <hlm-switch
+              inputId="st-partners"
+              [formField]="form.partner_requests_enabled"
+              class="mt-1"
+            />
+            <span class="flex flex-col gap-1">
+              <span class="font-display text-lg font-bold">{{
+                'settings.partnerRequests' | translate
+              }}</span>
+              <span class="text-muted-foreground text-sm">{{
+                'settings.partnerRequestsHint' | translate
+              }}</span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Notifications on phones -->
+      <section hlmCard>
+        <div hlmCardContent>
+          <label class="flex items-start gap-3" for="st-push">
+            <hlm-switch inputId="st-push" [formField]="form.push_enabled" class="mt-1" />
+            <span class="flex flex-col gap-1">
+              <span class="font-display text-lg font-bold">{{ 'settings.push' | translate }}</span>
+              <span class="text-muted-foreground text-sm">{{
+                'settings.pushHint' | translate
+              }}</span>
+              @if (settings().push_enabled && settings().push_people; as people) {
+                <span class="text-sm" data-testid="push-people">{{
+                  countKey('settings.pushPeople', people.on) | translate: people
+                }}</span>
+              }
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Two-step login: who may turn it on -->
+      <section hlmCard data-testid="two-factor-rules">
+        <div hlmCardHeader>
+          <h2 hlmCardTitle class="font-display text-lg font-bold">
+            {{ 'settings.twoFactor.title' | translate }}
+          </h2>
+          <p hlmCardDescription>{{ 'settings.twoFactor.help' | translate }}</p>
+        </div>
+        <div hlmCardContent class="flex flex-col gap-5">
+          <label class="flex items-center gap-3" for="st-2fa-students">
+            <hlm-switch inputId="st-2fa-students" [formField]="form.two_factor_students" />
+            <span class="text-sm font-semibold">{{
+              'settings.twoFactor.students' | translate
+            }}</span>
+          </label>
+          <label class="flex items-center gap-3" for="st-2fa-teachers">
+            <hlm-switch inputId="st-2fa-teachers" [formField]="form.two_factor_teachers" />
+            <span class="text-sm font-semibold">{{
+              'settings.twoFactor.teachers' | translate
+            }}</span>
+          </label>
+          <p class="bg-peach text-peach-ink flex items-start gap-2 rounded-xl px-4 py-3 text-sm">
+            <ng-icon name="iconoirInfoCircle" class="mt-0.5 shrink-0" aria-hidden="true" />
+            <span>{{ 'settings.twoFactor.hassle' | translate }}</span>
+          </p>
+          <p class="text-muted-foreground text-sm">{{ 'settings.twoFactor.off' | translate }}</p>
+          <label class="flex items-start gap-3 border-t pt-5" for="st-2fa-managers">
+            <hlm-switch inputId="st-2fa-managers" [formField]="form.two_factor_managers" />
+            <span class="flex flex-col gap-0.5">
+              <span class="text-sm font-semibold">{{
+                'settings.twoFactor.managers' | translate
+              }}</span>
+              <span class="text-muted-foreground text-sm">{{
+                'settings.twoFactor.managersHint' | translate
+              }}</span>
+            </span>
+          </label>
+          <app-field-error [field]="form.two_factor_managers" />
+        </div>
+      </section>
+
+      <!-- Personal data: when what is kept about students who left is deleted -->
+      <section hlmCard data-testid="privacy-rules">
+        <div hlmCardHeader>
+          <h2 hlmCardTitle class="font-display text-lg font-bold">
+            {{ 'settings.privacy.title' | translate }}
+          </h2>
+          <p hlmCardDescription>{{ 'settings.privacy.help' | translate }}</p>
+        </div>
+        <div hlmCardContent class="flex flex-col gap-5">
+          <div hlmField>
+            <label hlmFieldLabel for="st-erase">{{
+              'settings.privacy.eraseAfter' | translate
+            }}</label>
+            <app-select
+              class="sm:max-w-48"
+              id="st-erase"
+              [formField]="form.erase_former_after_years"
+              [options]="eraseAfter"
+            />
+            <app-field-error [field]="form.erase_former_after_years" />
+            <p hlmFieldDescription>{{ 'settings.privacy.eraseHint' | translate }}</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="flex flex-col gap-6">
+      <!-- Absences and recoveries -->
+      <section hlmCard>
+        <div hlmCardHeader>
+          <h2 hlmCardTitle class="font-display text-lg font-bold">
+            {{ 'settings.cards.absences' | translate }}
+          </h2>
+        </div>
+        <div hlmCardContent class="flex flex-col gap-5">
+          <div hlmField>
+            <label hlmFieldLabel for="st-hours">{{ 'settings.noticeHours' | translate }}</label>
+            <app-select
+              class="sm:max-w-48"
+              id="st-hours"
+              [formField]="form.absence_notice_hours"
+              [options]="noticeHours"
+            />
+            <app-field-error [field]="form.absence_notice_hours" />
+            <p hlmFieldDescription>{{ 'settings.noticeHoursHint' | translate }}</p>
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="st-max">{{ 'settings.maxAbsences' | translate }}</label>
+            <app-select
+              class="sm:max-w-48"
+              id="st-max"
+              [formField]="form.max_absences_per_term"
+              [options]="absenceLimits"
+            />
+            <app-field-error [field]="form.max_absences_per_term" />
+            <p hlmFieldDescription>{{ 'settings.maxAbsencesHint' | translate }}</p>
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="st-recovery">{{ 'settings.recoveryDays' | translate }}</label>
+            <app-select
+              class="sm:max-w-48"
+              id="st-recovery"
+              [formField]="form.recovery_days"
+              [options]="recoveryDays"
+            />
+            <app-field-error [field]="form.recovery_days" />
+            <p hlmFieldDescription>{{ 'settings.recoveryDaysHint' | translate }}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Achievements: everything, or one family of badges at a time -->
+      <section hlmCard data-testid="achievements">
+        <div hlmCardContent class="flex flex-col gap-5">
+          <label class="flex items-start gap-3" for="st-badges">
+            <hlm-switch inputId="st-badges" [formField]="form.achievements_enabled" class="mt-1" />
+            <span class="flex flex-col gap-1">
+              <span class="font-display text-lg font-bold">{{
+                'settings.achievements' | translate
+              }}</span>
+              <span class="text-muted-foreground text-sm">{{
+                'settings.achievementsHint' | translate
+              }}</span>
+            </span>
+          </label>
+          @if (model().achievements_enabled) {
+            <ul class="flex flex-col gap-3.5 border-t-[1.5px] pt-5" data-testid="families">
+              @for (f of families; track f) {
+                <li>
+                  <label class="flex items-center gap-3" [for]="'st-family-' + f">
+                    <hlm-switch [inputId]="'st-family-' + f" [formField]="form.families[f]" />
+                    <span class="flex flex-col">
+                      <span class="text-sm font-semibold">{{
+                        'badges.families.' + f | translate
+                      }}</span>
+                      <span class="text-muted-foreground text-sm">{{
+                        'settings.families.' + f | translate
+                      }}</span>
+                    </span>
+                  </label>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="flex justify-end">
+    <button hlmBtn type="submit" [disabled]="form().submitting() || !form().dirty()">
+      {{ 'common.save' | translate }}
+    </button>
+  </div>
+</form>

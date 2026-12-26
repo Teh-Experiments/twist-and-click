@@ -1,0 +1,28 @@
+@for (o of items(); track o.date.id) {
+  <a
+    [routerLink]="['/manager/events', o.event.id]"
+    class="bg-peach text-peach-ink flex flex-col gap-0.5 rounded-lg px-2.5 py-2 text-sm transition-shadow hover:shadow-md"
+    [class.border]="o.event.state === 'draft'"
+    [class.border-dashed]="o.event.state === 'draft'"
+    [class.opacity-60]="o.date.cancelled"
+    data-testid="calendar-event"
+  >
+    <span class="flex items-center gap-1.5 text-[13px] font-semibold tabular">
+      <ng-icon [name]="icon(o)" aria-hidden="true" />
+      @if (o.date.starts_at) {
+        {{ o.date.starts_at }}{{ o.date.ends_at ? '–' + o.date.ends_at : '' }}
+      } @else {
+        {{ 'events.allDay' | translate }}
+      }
+    </span>
+    <span class="leading-snug font-medium wrap-anywhere" [class.line-through]="o.date.cancelled">{{
+      o.event.name
+    }}</span>
+    <span class="text-xs leading-snug wrap-anywhere opacity-80">
+      {{ o.event.room?.name ?? o.event.venue }}
+      @if (o.event.state === 'draft') {
+        · {{ 'events.states.draft' | translate }}
+      }
+    </span>
+  </a>
+}

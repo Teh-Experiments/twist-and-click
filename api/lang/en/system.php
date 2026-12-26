@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'update_required' => 'A new version has been uploaded and the database still needs updating.',
+    'update_running' => 'The update is already running. Wait a moment and reload the page.',
+    'update_failed' => 'The database could not be updated: :error',
+    'test_email_subject' => 'Test email from :school',
+    'test_email_title' => 'Email works',
+    'test_email_body' => 'If you are reading this, the :school app can send emails (invitations and password resets).',
+    'test_email_failed' => 'The email could not be sent: :error',
+    'backup_failed' => 'Could not save a copy of the database: :error',
+    'restore_failed' => 'Could not put the copy back: :error',
+    'https_needs_https' => 'Open the app with https:// first, to check that the certificate works.',
+    'https_not_writable' => 'The app cannot change its .htaccess file here. Ask your hosting to force HTTPS.',
+    'demo_locked' => 'Not available in the demo.',
+    'demo_resetting' => 'The demo is starting again. Try in a minute.',
+    'demo_full' => 'A lot of people are trying the demo right now. Try again in a while.',
+    'demo_many' => 'Many demos have been opened from your connection. Try again in a while.',
+    'mail_password_again' => 'Type the password again: the server or user changed, and the saved password only goes to the one it was typed for.',
+    'mail_error_connect' => 'the server did not answer. Check the server name and the port',
+    'mail_error_login' => 'the server did not accept the user or the password',
+    'mail_error_tls' => 'the secure connection failed. Try port 465 or 587',
+    'mail_error_other' => 'the server refused it. The details are in api/storage/logs',
+    'https_only' => 'This address only works with https. Open the app again with https:// in front.',
+];

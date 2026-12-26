@@ -1,0 +1,58 @@
+# Twist and Click: web server rules for Apache (most shared hosting).
+# The Angular app is served from this folder (the root of the site or a
+# subfolder such as /classes); /api is handled by api/.htaccess.
+
+Options -MultiViews -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # HTTPS redirect: turned on and off in Settings > System, which writes
+    # it between these two lines (and puts it back after an update).
+    # BEGIN Force HTTPS (Settings > System)
+    # END Force HTTPS
+
+    # Requests under /api are handled by api/.htaccess (they go to Laravel).
+
+    # The page itself always goes through index.php, which points it at
+    # this folder (<base href>).
+    RewriteRule ^index\.html$ index.php [L]
+
+    # Real files (scripts, styles, translations) are served as they are.
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+
+    # Any other address is a page of the Angular app.
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Browser protections. The Content-Security-Policy only lets the browser run
+# and load the app's own files, so injected code cannot run or send data away.
+# "setifempty" keeps the stricter headers Laravel already sets on /api answers.
+<IfModule mod_headers.c>
+    Header setifempty X-Content-Type-Options "nosniff"
+    Header setifempty X-Frame-Options "DENY"
+    Header setifempty Referrer-Policy "same-origin"
+    Header setifempty Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+</IfModule>
+
+# The page (index.php) is never cached, so a new version is picked up at once.
+# The translations keep their name between versions: the browser checks them
+# each time (a quick "not modified" when unchanged).
+# Scripts, styles and fonts carry a fingerprint in their name (main-AB12CD34.js)
+# that changes with their content, so a browser can keep them for a year and a
+# returning student downloads almost nothing.
+<IfModule mod_headers.c>
+    <FilesMatch "\.json$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+    <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css|woff2?)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+
+# Text is sent compressed where the hosting allows it (most do).
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain text/javascript application/javascript application/json image/svg+xml
+</IfModule>

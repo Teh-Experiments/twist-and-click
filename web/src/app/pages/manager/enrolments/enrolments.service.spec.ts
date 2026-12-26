@@ -1,0 +1,65 @@
+import { TestBed } from '@angular/core/testing';
+import { classSummary, classWithCounts } from '../../../../testing/fixtures';
+import { EnrolmentsService } from './enrolments.service';
+
+describe('EnrolmentsService', () => {
+  const service = () => TestBed.inject(EnrolmentsService);
+
+  it('finds the role that is short, counting both-role students as flexible', () => {
+    expect(service().gap(classWithCounts())).toEqual({ role: 'leader', count: 2 });
+    expect(
+      service().gap(classWithCounts({ counts: { leader: 7, follower: 4, both: 1, total: 12 } })),
+    ).toEqual({ role: 'follower', count: 2 });
+    expect(
+      service().gap(classWithCounts({ counts: { leader: 4, follower: 6, both: 2, total: 12 } })),
+    ).toBeNull();
+  });
+
+  it('has no gap for empty or unpartnered classes', () => {
+    expect(
+      service().gap(classWithCounts({ counts: { leader: 0, follower: 0, both: 0, total: 0 } })),
+    ).toBeNull();
+    const solo = classWithCounts({
+      ...classSummary({ discipline: { id: 2, name: 'Tango', partnered: false } }),
+      counts: { leader: 0, follower: 5, both: 0, total: 5 },
+    });
+    expect(service().gap(solo)).toBeNull();
+  });
+
+  it('groups classes by weekday, optionally only the unbalanced ones', () => {
+    const classes = [
+      classWithCounts({ id: 1, weekday: 2 }),
+      classWithCounts({
+        id: 2,
+        weekday: 2,
+        counts: { leader: 5, follower: 5, both: 0, total: 10 },
+      }),
+      classWithCounts({
+        id: 3,
+        weekday: 4,
+        counts: { leader: 5, follower: 5, both: 0, total: 10 },
+      }),
+    ];
+    const all = service().byWeekday(classes, false, 'en');
+    expect(all.map((d) => [d.name, d.classes.map((c) => c.id)])).toEqual([
+      ['Tuesday', [1, 2]],
+      ['Thursday', [3]],
+    ]);
+    const short = service().byWeekday(classes, true, 'en');
+    expect(short.map((d) => [d.id, d.classes.map((c) => c.id)])).toEqual([['day-2', [1]]]);
+  });
+
+  it('groups them by how well they suit a student, naming the role where it matters', () => {
+    const classes = [
+      classWithCounts({ id: 1 }),
+      classWithCounts({ id: 2, counts: { leader: 5, follower: 5, both: 0, total: 10 } }),
+      classWithCounts({ id: 3, capacity: 1 }),
+    ];
+    const found = service().byFit(classes, { levelId: null, role: 'leader' });
+    expect(found.map((g) => [g.id, g.key, g.classes.map((c) => c.id)])).toEqual([
+      ['needed', 'enrolments.finder.fit.needed.leader', [1]],
+      ['uneven', 'enrolments.finder.fit.uneven.leader', [2]],
+      ['full', 'enrolments.finder.fit.full', [3]],
+    ]);
+  });
+});

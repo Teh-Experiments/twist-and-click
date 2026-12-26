@@ -1,0 +1,146 @@
+<div class="page">
+  @if (data(); as d) {
+    @let e = d.enrolment;
+    <app-page-header
+      [title]="title()"
+      [subtitle]="line()"
+      back="/student/classes"
+      backLabel="student.myClasses"
+    >
+      @if (e.role) {
+        <app-role-chip
+          [role]="e.role"
+          look="bg-accent text-accent-foreground h-7 px-3 text-xs font-semibold"
+        />
+      }
+      @if (starts(); as day) {
+        <p sub class="mt-1 text-sm font-semibold" data-testid="starts">
+          {{ 'myClasses.starts' | translate: { day } }}
+        </p>
+      }
+      @if (change(); as c) {
+        <p sub class="mt-1 text-sm font-semibold" data-testid="change">
+          {{ 'myClasses.changes' | translate: c }}
+        </p>
+      }
+    </app-page-header>
+
+    @if (d.stats.held) {
+      <app-stage class="mt-0! mb-8 rounded-stage! pt-6! sm:pt-7!" data-testid="class-stats">
+        <div
+          class="relative flex flex-col gap-6 transition-opacity lg:flex-row lg:items-center lg:gap-10"
+          [class.opacity-60]="page.loading()"
+        >
+          <div class="flex items-center gap-5">
+            <app-ring
+              [value]="d.stats.danced"
+              [max]="d.stats.held"
+              [label]="'progress.ringLabel' | translate"
+            >
+              <span class="display-num text-[2rem]">{{ d.stats.danced }}</span>
+              <span class="text-stage-muted text-xs font-semibold">{{
+                'progress.of' | translate: { n: d.stats.held }
+              }}</span>
+            </app-ring>
+            <p class="max-w-56 text-lg leading-snug font-bold">
+              {{ 'myClasses.ring' | translate: { term: e.term?.name } }}
+            </p>
+          </div>
+          <dl
+            class="border-stage-line grid flex-1 grid-cols-2 gap-x-6 gap-y-4 border-t pt-5 sm:grid-cols-5 lg:grid-cols-2 lg:border-s lg:border-t-0 lg:ps-10 lg:pt-0 xl:grid-cols-5"
+            data-testid="figures"
+          >
+            @for (f of figures(); track f.label) {
+              <div class="flex flex-col-reverse justify-end gap-1">
+                <dt class="text-stage-muted text-xs leading-snug">{{ f.label | translate }}</dt>
+                <dd class="display-num text-2xl">{{ f.value }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
+      </app-stage>
+    }
+
+    <div class="page-split">
+      <div class="page-main">
+        <app-class-dates
+          [sessions]="d.sessions"
+          [busy]="actions.busy()"
+          [absenceMax]="d.absence_limit?.max ?? null"
+          (report)="report($event)"
+          (withdraw)="withdraw($event)"
+        />
+      </div>
+
+      <!-- On phones the columns dissolve, so the partner comes before the dates. -->
+      <div class="page-side max-lg:contents">
+        @if (partnerCard()) {
+          <section hlmCard class="gap-2 px-5 py-4 max-lg:order-first" data-testid="partner-card">
+            <h2 class="section-title">{{ 'myClasses.partner' | translate }}</h2>
+            @if (!e.partner && partners.canAsk()) {
+              <p class="text-muted-foreground text-sm">{{ 'myClasses.partnerHelp' | translate }}</p>
+            }
+            <app-class-partner [enrolment]="e" />
+          </section>
+        }
+
+        @if (limit(); as l) {
+          <p
+            class="flex items-start gap-2 rounded-xl border px-4 py-3 text-sm"
+            data-testid="absence-limit"
+          >
+            <ng-icon name="iconoirInfoCircle" class="mt-0.5 shrink-0" aria-hidden="true" />
+            <span>{{
+              (l.used >= l.max ? 'absences.limitReachedTerm' : 'absences.limitUsed') | translate: l
+            }}</span>
+          </p>
+        }
+
+        <section hlmCard class="gap-3 px-5 py-4" data-testid="class-terms">
+          <h2 class="section-title">{{ 'myClasses.terms' | translate }}</h2>
+          <ul class="-mx-2 flex flex-col gap-1">
+            @for (t of terms(); track t.id) {
+              <li>
+                <a
+                  class="hover:bg-muted flex items-center justify-between gap-3 rounded-xl px-2 py-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                  [class.bg-muted]="t.shown"
+                  [attr.aria-current]="t.shown ? 'true' : null"
+                  [routerLink]="[]"
+                  [queryParams]="{ term: t.id }"
+                >
+                  <span class="min-w-0">
+                    <span class="block font-semibold">{{ t.name }}</span>
+                    <span class="text-muted-foreground block">{{
+                      (t.held ? 'myClasses.danced' : 'myClasses.notStarted') | translate: t
+                    }}</span>
+                  </span>
+                  @if (t.held) {
+                    <span class="text-end">
+                      <span class="tabular block font-bold">{{ t.percent }}</span>
+                      <span class="text-muted-foreground tabular block">{{ t.time }}</span>
+                    </span>
+                  }
+                </a>
+              </li>
+            }
+          </ul>
+          @if (total(); as all) {
+            <p class="text-muted-foreground border-t pt-3 text-sm" data-testid="all-time">
+              {{ 'myClasses.total' | translate: all }}
+            </p>
+          }
+        </section>
+      </div>
+    </div>
+  } @else if (!page.failed()) {
+    <app-list-skeleton [count]="4" />
+  } @else if (!notFound()) {
+    <app-load-failed (retry)="page.reload()" />
+  } @else {
+    <app-page-header
+      [title]="'myClasses.notFound' | translate"
+      back="/student/classes"
+      backLabel="student.myClasses"
+    />
+  }
+</div>

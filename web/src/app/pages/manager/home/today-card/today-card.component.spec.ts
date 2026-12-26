@@ -1,0 +1,38 @@
+import { TestBed } from '@angular/core/testing';
+import { counts, dashboardSession } from '../../../../../testing/fixtures';
+import { provideTestApp, textOf } from '../../../../../testing/providers';
+import { TodayCardComponent } from './today-card.component';
+
+describe('TodayCardComponent', () => {
+  function render(session = dashboardSession()) {
+    TestBed.configureTestingModule({
+      imports: [TodayCardComponent],
+      providers: [provideTestApp()],
+    });
+    const fixture = TestBed.createComponent(TodayCardComponent);
+    fixture.componentRef.setInput('session', session);
+    fixture.componentRef.setInput('timezone', 'Europe/Madrid');
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('links to the date and shows who is coming and the quiet line', () => {
+    const el = render(dashboardSession({ id: 7 }));
+    expect(el.querySelector('a')!.getAttribute('href')).toBe('/manager/sessions/7');
+    expect(textOf(el)).toContain('dashboard.coming');
+    expect(textOf(el)).toContain('dashboard.noAbsences');
+  });
+
+  it('shows an open spot and leaves out the figures of a cancelled date', () => {
+    const open = render(
+      dashboardSession({
+        open_spots: { role: 'follower', count: 1 },
+        counts: counts({ missing: { role: 'follower', count: 1 } }),
+      }),
+    );
+    expect(textOf(open)).toContain('spots.openNow');
+    TestBed.resetTestingModule();
+    const cancelled = render(dashboardSession({ status: 'cancelled', cancel_reason: 'manual' }));
+    expect(textOf(cancelled)).not.toContain('dashboard.noAbsences');
+  });
+});

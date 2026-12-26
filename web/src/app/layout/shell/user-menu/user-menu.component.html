@@ -1,0 +1,51 @@
+<hlm-dropdown-menu class="w-60">
+  <hlm-dropdown-menu-label class="truncate">{{ session.user()?.name }}</hlm-dropdown-menu-label>
+  <hlm-dropdown-menu-separator />
+  <a hlmDropdownMenuItem routerLink="/profile">
+    <ng-icon name="iconoirUserCircle" aria-hidden="true" />
+    {{ 'nav.profile' | translate }}
+  </a>
+  @if (session.contact()) {
+    <a hlmDropdownMenuItem routerLink="/profile" fragment="contact">
+      <ng-icon name="iconoirPhone" aria-hidden="true" />
+      {{ 'contact.title' | translate }}
+    </a>
+  }
+  @if (!theme.lock()) {
+    <hlm-dropdown-menu-separator />
+    <hlm-dropdown-menu-label class="text-muted-foreground text-xs font-normal">{{
+      'nav.theme' | translate
+    }}</hlm-dropdown-menu-label>
+    @for (mode of themeModes; track mode.value) {
+      <button hlmDropdownMenuItem (click)="theme.setMode(mode.value)">
+        <ng-icon [name]="mode.icon" aria-hidden="true" />
+        <span class="flex-1">{{ mode.label | translate }}</span>
+        @if (theme.mode() === mode.value) {
+          <ng-icon name="iconoirCheck" aria-hidden="true" />
+        }
+      </button>
+    }
+  }
+  <hlm-dropdown-menu-separator />
+  <hlm-dropdown-menu-label class="text-muted-foreground text-xs font-normal">{{
+    'nav.language' | translate
+  }}</hlm-dropdown-menu-label>
+  @for (lang of language.available; track lang.code) {
+    <button hlmDropdownMenuItem (click)="pick(lang.code)">
+      <ng-icon [name]="lang.flag" aria-hidden="true" />
+      <span class="flex-1">{{ lang.label }}</span>
+      @if (language.current() === lang.code) {
+        <ng-icon name="iconoirCheck" aria-hidden="true" />
+      }
+    </button>
+  }
+  <hlm-dropdown-menu-separator />
+  <button
+    hlmDropdownMenuItem
+    class="bg-pink text-pink-ink hover:bg-pink-strong hover:text-pink-ink focus:bg-pink-strong focus:text-pink-ink not-data-[variant=destructive]:hover:**:text-pink-ink not-data-[variant=destructive]:focus:**:text-pink-ink"
+    (click)="leaving.logout()"
+  >
+    <ng-icon name="iconoirLogOut" aria-hidden="true" />
+    {{ 'nav.logout' | translate }}
+  </button>
+</hlm-dropdown-menu>

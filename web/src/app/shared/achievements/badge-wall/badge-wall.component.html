@@ -1,0 +1,144 @@
+<ng-template #pinButton let-ref>
+  @if (canPin()) {
+    <button
+      hlmBtn
+      [variant]="pinned().has(ref) ? 'default' : 'outline'"
+      size="icon"
+      type="button"
+      class="shrink-0 rounded-full"
+      [attr.aria-pressed]="pinned().has(ref)"
+      [attr.aria-label]="(pinned().has(ref) ? 'badges.unpin' : 'badges.pin') | translate"
+      [hlmTooltip]="
+        (pinned().has(ref) ? 'badges.unpin' : full() ? 'badges.pinFull' : 'badges.pin') | translate
+      "
+      [disabled]="full() && !pinned().has(ref)"
+      data-testid="pin"
+      (click)="pin.emit(ref)"
+    >
+      <ng-icon name="iconoirPin" />
+    </button>
+  }
+</ng-template>
+
+<ng-template #pinnedTag let-ref>
+  @if (canPin() && pinned().has(ref)) {
+    <span
+      class="bg-primary text-primary-foreground inline-flex items-center gap-1 self-center rounded-full px-2 py-0.5 text-[0.6875rem] leading-none font-bold"
+      data-testid="pinned-tag"
+      ><ng-icon name="iconoirPin" size="0.75rem" aria-hidden="true" />{{
+        'badges.pinned.tag' | translate
+      }}</span
+    >
+  }
+</ng-template>
+
+@if (school().length) {
+  <section class="mb-6 break-inside-avoid" data-testid="family">
+    <h3 class="section-label mb-2 ps-1">{{ 'badges.fromSchool' | translate }}</h3>
+    <ul class="bg-card divide-y-[1.5px] overflow-hidden rounded-card border-[1.5px]">
+      @for (s of school(); track s.award.id) {
+        <li
+          class="flex items-center gap-4 px-4 py-3.5"
+          [class]="rowClass(s.medal.ref)"
+          data-testid="badge"
+          data-earned="true"
+        >
+          <app-badge [icon]="s.medal.icon" [tone]="s.medal.tone" />
+          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span class="font-bold">{{ s.award.name }}</span>
+              <ng-container *ngTemplateOutlet="pinnedTag; context: { $implicit: s.medal.ref }" />
+            </span>
+            @if (s.award.description) {
+              <span class="text-muted-foreground text-sm">{{ s.award.description }}</span>
+            }
+            @if (s.award.note) {
+              <span class="text-sm italic">“{{ s.award.note }}”</span>
+            }
+            <span class="text-muted-foreground text-xs">{{ s.when }}</span>
+          </div>
+          <ng-container *ngTemplateOutlet="pinButton; context: { $implicit: s.medal.ref }" />
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@for (f of families(); track f.family) {
+  <section class="mb-6 break-inside-avoid" data-testid="family">
+    <h3 class="section-label mb-2 ps-1">{{ 'badges.families.' + f.family | translate }}</h3>
+    <ul class="bg-card divide-y-[1.5px] overflow-hidden rounded-card border-[1.5px]">
+      @for (row of f.rows; track row.badge.key) {
+        <li
+          class="flex items-center gap-4 px-4 py-3.5"
+          [class]="rowClass(row.medal.ref)"
+          data-testid="badge"
+          [attr.data-earned]="row.medal.earned"
+        >
+          <app-badge
+            [icon]="row.medal.icon"
+            [tone]="row.medal.tone"
+            [chip]="row.medal.chip"
+            [state]="row.medal.earned ? 'earned' : 'locked'"
+          />
+          <div class="flex min-w-0 flex-1 flex-col gap-1">
+            <span class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span class="font-bold">{{ row.medal.name | translate }}</span>
+              @if (row.when) {
+                <span class="text-muted-foreground text-xs">{{ row.when }}</span>
+              }
+              <ng-container *ngTemplateOutlet="pinnedTag; context: { $implicit: row.medal.ref }" />
+            </span>
+            <span class="text-muted-foreground text-sm">{{
+              'badges.how.' + row.badge.key | translate
+            }}</span>
+            @if (row.steps.length) {
+              <span class="mt-0.5 flex flex-wrap gap-1" data-testid="steps">
+                @for (s of row.steps; track s.n) {
+                  <span
+                    class="rounded-full px-2 py-0.5 text-[0.6875rem] leading-none font-bold tabular"
+                    [class]="
+                      s.done
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted text-muted-foreground'
+                    "
+                    >{{ s.n }}</span
+                  >
+                }
+              </span>
+            }
+            @if (row.badge.progress; as p) {
+              <span class="mt-1 flex items-center gap-2.5" data-testid="next">
+                <app-meter
+                  class="max-w-48 flex-1"
+                  [value]="p.value"
+                  [max]="p.target"
+                  [label]="'badges.next' | translate"
+                />
+                <span class="text-muted-foreground text-xs tabular">{{
+                  'badges.progress' | translate: { n: p.value, of: p.target }
+                }}</span>
+              </span>
+            }
+          </div>
+          @if (row.medal.earned) {
+            <ng-container *ngTemplateOutlet="pinButton; context: { $implicit: row.medal.ref }" />
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@if (board().secrets > 0) {
+  <p
+    class="text-muted-foreground flex break-inside-avoid items-center gap-3 px-1 text-sm"
+    data-testid="secrets"
+  >
+    <app-badge icon="iconoirHelpCircle" state="secret" size="sm" />
+    {{
+      (board().secrets === 1 ? 'badges.secrets.one' : 'badges.secrets.other')
+        | translate: { n: board().secrets }
+    }}
+  </p>
+}

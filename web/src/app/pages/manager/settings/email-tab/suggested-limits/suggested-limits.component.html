@@ -1,0 +1,24 @@
+@if (limits().length) {
+  <div class="flex flex-col gap-2" role="group" aria-labelledby="ml-suggested">
+    <p id="ml-suggested" class="text-muted-foreground text-sm">
+      {{ 'settings.outbox.suggested' | translate }}
+    </p>
+    <div class="flex flex-wrap gap-2">
+      @for (l of limits(); track l.key) {
+        <button
+          hlmBtn
+          variant="outline"
+          size="sm"
+          type="button"
+          class="h-auto! min-h-8 max-w-full py-1 whitespace-normal!"
+          (click)="chosen.emit(l)"
+        >
+          {{
+            (l.per === 'day' ? 'settings.outbox.perDay' : 'settings.outbox.perHour')
+              | translate: { plan: 'settings.outbox.plan.' + l.key | translate, emails: l.emails }
+          }}
+        </button>
+      }
+    </div>
+  </div>
+}

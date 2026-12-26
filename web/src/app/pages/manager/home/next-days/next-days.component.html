@@ -1,0 +1,63 @@
+<div hlmCard class="gap-0 overflow-hidden py-0">
+  @for (day of days(); track day.date) {
+    <div class="border-b last:border-b-0">
+      <p class="section-label px-4 pt-3.5 pb-1 capitalize-first">
+        {{ day.label }}
+      </p>
+      @if (day.holiday) {
+        <p
+          class="bg-pink text-pink-ink mx-4 mt-1 mb-3.5 flex w-fit items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold"
+        >
+          <ng-icon name="iconoirSeaAndSun" aria-hidden="true" />
+          {{
+            countKey('dashboard.holidayLine', day.sessions.length)
+              | translate: { name: day.holiday, n: day.sessions.length }
+          }}
+        </p>
+      } @else {
+        <ul class="pb-1.5">
+          @for (s of day.sessions; track s.id) {
+            <li>
+              <a
+                [routerLink]="['/manager/sessions', s.id]"
+                class="hover:bg-muted/60 grid grid-cols-[3.25rem_1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-2 text-sm sm:grid-cols-[3.5rem_1fr_7rem_auto] lg:grid-cols-[3.5rem_1fr_16rem_auto]"
+                [class.text-muted-foreground]="s.status === 'cancelled'"
+              >
+                <span class="font-semibold tabular">{{ s.start }}</span>
+                <span
+                  class="flex min-w-0 items-center gap-2"
+                  [class.line-through]="s.status === 'cancelled'"
+                >
+                  <span
+                    class="tint size-2.5 shrink-0 rounded-full bg-(--tint-fill)"
+                    [style.--tint]="tint(s.class.discipline)"
+                    aria-hidden="true"
+                  ></span>
+                  <span class="min-w-0 truncate"
+                    >{{ s.class.discipline.name }} · {{ s.class.level.name }}
+                    <span class="text-muted-foreground hidden sm:inline"
+                      >· {{ s.class.room.name }}</span
+                    ></span
+                  >
+                </span>
+                <span class="text-muted-foreground hidden tabular sm:block">
+                  @if (s.status === 'scheduled') {
+                    @let come = comingText(s.counts);
+                    {{ come.key | translate: come.params }}
+                  }
+                </span>
+                <span class="col-start-2 justify-self-start sm:col-start-auto sm:justify-self-end">
+                  @if (status(s); as st) {
+                    <app-status [tone]="st.tone" [icon]="st.icon">{{
+                      st.key | translate: st.params
+                    }}</app-status>
+                  }
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</div>

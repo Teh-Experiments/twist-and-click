@@ -1,0 +1,165 @@
+<div class="page">
+  <app-page-header
+    icon="iconoirTaskList"
+    tone="sky"
+    [title]="'enrolments.title' | translate"
+    [subtitle]="'enrolments.help' | translate"
+  >
+    <app-select
+      class="w-auto min-w-40"
+      [options]="termOptions()"
+      [value]="termId()"
+      (valueChange)="pickTerm($event)"
+      [aria-label]="'enrolments.term' | translate"
+    />
+    @if (terms().length) {
+      <a hlmBtn variant="outline" routerLink="/manager/enrolments/term-change">
+        <ng-icon name="iconoirRepeat" aria-hidden="true" />
+        {{ 'termChange.open' | translate }}
+      </a>
+    }
+    @if (terms().length > 1) {
+      <button hlmBtn variant="outline" (click)="renew()">
+        <ng-icon name="iconoirCopy" aria-hidden="true" />
+        {{ 'enrolments.renew' | translate }}
+      </button>
+    }
+  </app-page-header>
+
+  @if (failed()) {
+    <app-load-failed (retry)="retry()" />
+  } @else if (setup.value() && !terms().length) {
+    <app-empty icon="iconoirCalendar" [title]="'enrolments.noTerms' | translate">
+      <a hlmBtn variant="outline" routerLink="/manager/setup">{{ 'nav.setup' | translate }}</a>
+    </app-empty>
+  } @else if (!overview.value()) {
+    <app-list-skeleton [count]="4" />
+  } @else {
+    <app-partner-requests class="mb-6 empty:hidden" (answered)="refreshAll()" />
+    @if (classes().length) {
+      <app-room-finder class="mb-5" [classes]="classes()" [(search)]="search" />
+    }
+    @if (!searching()) {
+      <label class="mb-5 inline-flex items-center gap-2 text-sm">
+        <hlm-switch [checked]="onlyUnbalanced()" (checkedChange)="onlyUnbalanced.set($event)" />
+        {{ 'enrolments.onlyUnbalanced' | translate }}
+        <span class="text-muted-foreground tabular">({{ unbalancedCount() }})</span>
+      </label>
+    }
+
+    @for (group of groups(); track group.id) {
+      <h2 class="section-label mt-6 mb-2" [attr.data-testid]="'group-' + group.id">
+        {{ group.key ? (group.key | translate) : group.name }}
+      </h2>
+      <ul hlmCard class="gap-0 divide-y py-0">
+        @for (c of group.classes; track c.id) {
+          <li class="group/class scroll-mt-20" [id]="'class-' + c.id">
+            <button
+              type="button"
+              class="hover:bg-muted/50 grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 text-start sm:grid-cols-[1fr_12rem_auto_auto]"
+              [attr.aria-expanded]="isOpen(c.id)"
+              (click)="toggle(c.id)"
+            >
+              <span class="min-w-0">
+                <span class="block font-medium">
+                  @if (searching()) {
+                    {{ weekdays()[c.weekday - 1] }}
+                  }
+                  <span class="tabular">{{ c.starts_at }}–{{ end(c) }}</span> ·
+                  {{ c.discipline.name }}
+                  {{ c.level.name }}
+                </span>
+                <span class="text-muted-foreground flex flex-wrap items-center gap-x-1.5 text-sm">
+                  {{ c.room.name }} ·
+                  @if (c.capacity) {
+                    <span
+                      class="tabular"
+                      [class]="
+                        c.counts.total >= c.capacity
+                          ? 'bg-peach text-peach-ink rounded-full px-2 font-semibold'
+                          : ''
+                      "
+                      data-testid="capacity"
+                      >{{
+                        (c.counts.total > c.capacity
+                          ? 'enrolments.overCapacity'
+                          : c.counts.total === c.capacity
+                            ? 'enrolments.full'
+                            : 'enrolments.places'
+                        ) | translate: { n: c.counts.total, max: c.capacity }
+                      }}</span
+                    >
+                  } @else {
+                    {{
+                      countKey('enrolments.total', c.counts.total)
+                        | translate: { n: c.counts.total }
+                    }}
+                  }
+                  @if (c.couples) {
+                    <span data-testid="couples"
+                      >·
+                      {{
+                        countKey('partners.couples', c.couples) | translate: { n: c.couples }
+                      }}</span
+                    >
+                  }
+                </span>
+              </span>
+              <span class="order-last col-span-2 sm:order-none sm:col-span-1">
+                @if (c.discipline.partnered && c.counts.total) {
+                  <app-balance-bar
+                    [leaders]="c.counts.leader"
+                    [followers]="c.counts.follower"
+                    [both]="c.counts.both"
+                  />
+                }
+              </span>
+              <span class="justify-self-end">
+                @if (c.discipline.partnered && c.counts.total) {
+                  @if (gap(c); as g) {
+                    <app-status tone="warning">{{
+                      (g.role === 'leader'
+                        ? 'enrolments.missingLeader'
+                        : 'enrolments.missingFollower'
+                      ) | translate: { n: g.count }
+                    }}</app-status>
+                  } @else {
+                    <app-status tone="success">{{ 'dashboard.balanced' | translate }}</app-status>
+                  }
+                }
+              </span>
+              <span class="text-muted-foreground hidden sm:block"
+                ><ng-icon
+                  name="iconoirNavArrowDown"
+                  class="transition-transform"
+                  [class.rotate-180]="isOpen(c.id)"
+                  aria-hidden="true"
+              /></span>
+            </button>
+            @if (opened.has(c.id)) {
+              <!-- Shaded, so the students read as inside the class; the card's corners at the end. -->
+              <div
+                class="bg-inset border-t px-3 pt-3 pb-4 group-last/class:rounded-b-xl sm:px-4"
+                [hidden]="!isOpen(c.id)"
+              >
+                <app-roster
+                  [danceClass]="c"
+                  [termId]="termId()!"
+                  [term]="term()"
+                  [students]="students()"
+                  [version]="version()"
+                  (changed)="overview.reload()"
+                />
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    } @empty {
+      <app-empty
+        icon="iconoirCheckCircle"
+        [title]="(onlyUnbalanced() ? 'enrolments.allBalanced' : 'enrolments.noClasses') | translate"
+      />
+    }
+  }
+</div>

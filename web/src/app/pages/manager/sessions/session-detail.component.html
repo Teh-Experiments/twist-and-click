@@ -1,0 +1,172 @@
+<div class="page">
+  <app-session-head
+    #head
+    class="mb-6"
+    [session]="detail()"
+    [failed]="loaded.failed()"
+    home="/manager"
+  >
+    @if (detail(); as s) {
+      <!-- From 1280 px the two everyday actions sit beside the menu; below, they are in it -->
+      <div actions class="flex shrink-0 items-center gap-2">
+        <button
+          hlmBtn
+          variant="ghost"
+          size="sm"
+          data-testid="edit-class"
+          class="text-stage-foreground border-stage-line hover:text-stage-foreground! hidden border hover:bg-white/10! xl:inline-flex"
+          (click)="editClass()"
+          [disabled]="busy()"
+        >
+          <ng-icon name="iconoirEditPencil" aria-hidden="true" />
+          {{ 'calendar.editWeekly' | translate }}
+        </button>
+        @if (canBlockSpots()) {
+          <button
+            hlmBtn
+            variant="ghost"
+            size="sm"
+            data-testid="block-spots"
+            class="text-stage-foreground border-stage-line hover:text-stage-foreground! hidden border hover:bg-white/10! xl:inline-flex"
+            (click)="update({ open_spots_blocked: !s.open_spots_blocked })"
+            [disabled]="busy()"
+          >
+            <ng-icon name="iconoirFlash" aria-hidden="true" />
+            {{
+              (s.open_spots_blocked ? 'calendar.unblockSpots' : 'calendar.blockSpots') | translate
+            }}
+          </button>
+        }
+        <button
+          hlmBtn
+          variant="ghost"
+          size="icon"
+          class="text-stage-foreground border-stage-line hover:text-stage-foreground! shrink-0 border hover:bg-white/10!"
+          [hlmDropdownMenuTrigger]="more"
+          align="end"
+          [disabled]="busy()"
+          [attr.aria-label]="'nav.more' | translate"
+        >
+          <ng-icon name="iconoirMoreHoriz" aria-hidden="true" />
+        </button>
+        <ng-template #more>
+          <hlm-dropdown-menu class="w-72">
+            <button hlmDropdownMenuItem class="xl:hidden" (click)="editClass()">
+              <ng-icon name="iconoirEditPencil" aria-hidden="true" />
+              {{ 'calendar.editWeekly' | translate }}
+            </button>
+            @if (canBlockSpots()) {
+              <button
+                hlmDropdownMenuItem
+                class="xl:hidden"
+                (click)="update({ open_spots_blocked: !s.open_spots_blocked })"
+              >
+                <ng-icon name="iconoirFlash" aria-hidden="true" />
+                {{
+                  (s.open_spots_blocked ? 'calendar.unblockSpots' : 'calendar.blockSpots')
+                    | translate
+                }}
+              </button>
+            }
+            @if (split()) {
+              <button hlmDropdownMenuItem (click)="move()">
+                <ng-icon name="iconoirClock" aria-hidden="true" />
+                {{ 'session.move' | translate }}
+              </button>
+              <button hlmDropdownMenuItem (click)="teachers()">
+                <ng-icon name="iconoirUser" aria-hidden="true" />
+                {{ 'session.teachers.change' | translate }}
+              </button>
+            }
+            @if (s.status === 'scheduled') {
+              <button hlmDropdownMenuItem variant="destructive" (click)="cancel()">
+                <ng-icon name="iconoirProhibition" aria-hidden="true" />
+                {{ 'calendar.cancel' | translate }}
+              </button>
+            } @else if (s.cancel_reason === 'manual') {
+              <button hlmDropdownMenuItem (click)="restore()">
+                <ng-icon name="iconoirCalendarCheck" aria-hidden="true" />
+                {{ 'calendar.restore' | translate }}
+              </button>
+            }
+          </hlm-dropdown-menu>
+        </ng-template>
+      </div>
+    }
+    @if (spotsBlocked()) {
+      <span
+        chips
+        class="bg-pink-strong text-pink-ink inline-flex h-7 items-center gap-1.5 rounded-full px-2.5"
+        ><ng-icon name="iconoirLock" aria-hidden="true" />{{
+          'session.spotsBlockedChip' | translate
+        }}</span
+      >
+    }
+  </app-session-head>
+
+  @if (detail(); as s) {
+    <app-date-notices
+      class="mb-6 empty:hidden"
+      [session]="s"
+      [open]="split()"
+      [busy]="busy()"
+      (moveBack)="moveBack()"
+      (teachers)="teachers()"
+      (teachersBack)="teachersBack()"
+      (settle)="settle($event)"
+    />
+    <div [class.page-split]="split()">
+      @if (split()) {
+        <!-- Figures and the notice deadline, beside the roster from 1024 px -->
+        <app-session-figures
+          class="page-side"
+          [session]="s"
+          [coming]="coming()"
+          [tint]="tint()"
+          [spotsBlocked]="spotsBlocked()"
+          [busy]="busy()"
+          [deadline]="deadlineLabel()"
+          (unblock)="update({ open_spots_blocked: false })"
+        />
+      }
+
+      <div class="page-main flex flex-col gap-8">
+        @if (outcome(); as o) {
+          <app-how-it-went [session]="s" [outcome]="o" (pick)="head.go($event)" />
+        } @else if (wentLike.failed()) {
+          <app-load-failed inline (retry)="wentLike.reload()" />
+        }
+        @if (s.recap || s.can_add_recap) {
+          <app-session-recap
+            [session]="s"
+            [recap]="s.recap ?? null"
+            [canAdd]="!!s.can_add_recap"
+            (changed)="loaded.reload()"
+          />
+        }
+        <app-session-roster
+          [session]="s"
+          [held]="held()"
+          [split]="split()"
+          [busy]="busy()"
+          [missing]="missing()"
+          (cover)="cover()"
+          (markAbsent)="markAbsent($event)"
+          (removeAbsence)="removeAbsence($event)"
+          (release)="releaseSpot($event)"
+        />
+      </div>
+    </div>
+  } @else if (loaded.failed()) {
+    <app-load-failed [error]="loaded.error()" (retry)="loaded.reload()" />
+  } @else {
+    <div class="flex flex-col gap-4">
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <hlm-skeleton class="col-span-2 h-28 rounded-card sm:col-span-1" /><hlm-skeleton
+          class="h-28 rounded-card"
+        /><hlm-skeleton class="h-28 rounded-card" />
+      </div>
+      <app-list-skeleton [count]="3" />
+    </div>
+  }
+</div>

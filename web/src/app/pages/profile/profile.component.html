@@ -1,0 +1,214 @@
+<div class="page">
+  <app-page-header icon="iconoirUserCircle" tone="sky" [title]="'profile.title' | translate" />
+
+  @if (session.user()?.two_factor_required) {
+    <p
+      class="bg-peach text-peach-ink mb-6 flex items-start gap-2 rounded-xl px-4 py-3 text-sm"
+      role="alert"
+      data-testid="two-step-required"
+    >
+      <ng-icon name="iconoirLock" class="mt-0.5 shrink-0" aria-hidden="true" />
+      <span>{{ 'profile.twoFactor.required' | translate }}</span>
+    </p>
+  }
+
+  <!-- Who is signed in, and the way out -->
+  <section
+    hlmCard
+    class="mb-6 flex-row flex-wrap items-center gap-4 px-5 py-5 sm:px-6"
+    data-testid="identity"
+  >
+    <span
+      class="bg-sky-strong text-sky-ink font-display flex size-14 shrink-0 items-center justify-center rounded-full text-xl font-bold"
+      aria-hidden="true"
+      >{{ initials() }}</span
+    >
+    <div class="min-w-0 flex-1 basis-40">
+      <p class="font-display truncate text-xl leading-tight font-bold">
+        {{ session.user()?.name }}
+      </p>
+      <p class="text-muted-foreground truncate text-sm">{{ session.user()?.email }}</p>
+      <app-status
+        class="mt-1.5"
+        [tone]="session.isManager() ? 'accent' : 'muted'"
+        [icon]="session.isManager() ? 'iconoirUserBadgeCheck' : 'iconoirUser'"
+        >{{
+          (session.isManager()
+            ? 'profile.roleManager'
+            : session.user()?.role === 'teacher'
+              ? 'profile.roleTeacher'
+              : 'profile.roleStudent'
+          ) | translate
+        }}</app-status
+      >
+    </div>
+    <button
+      hlmBtn
+      variant="ghost"
+      class="w-full bg-pink text-pink-ink hover:bg-pink-strong hover:text-pink-ink dark:hover:bg-pink-strong sm:w-auto"
+      (click)="leaving.logout()"
+    >
+      <ng-icon name="iconoirLogOut" aria-hidden="true" />
+      {{ 'nav.logout' | translate }}
+    </button>
+  </section>
+
+  <!--
+    Two columns on wide screens, for everyone. On a phone the columns dissolve
+    and the cards follow their own order: what people come to change first, and a
+    student's levels and badges last.
+  -->
+  <div class="grid items-start gap-6 lg:grid-cols-2">
+    <div class="flex flex-col gap-6 max-lg:contents">
+      @if (session.user()?.role === 'student') {
+        <app-my-levels class="max-lg:order-6" [card]="true" />
+      }
+      <section hlmCard class="max-lg:order-1">
+        <div hlmCardHeader>
+          <h2 hlmCardTitle class="font-display text-lg font-bold">
+            {{ 'profile.details' | translate }}
+          </h2>
+        </div>
+        <form hlmCardContent [formRoot]="details" class="flex flex-col gap-5">
+          <div hlmField>
+            <label hlmFieldLabel for="p-name">{{ 'profile.name' | translate }}</label>
+            <input hlmInput id="p-name" [formField]="details.name" autocomplete="name" />
+            <app-field-error [field]="details.name" />
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="p-email">{{ 'auth.email' | translate }}</label>
+            <input
+              hlmInput
+              id="p-email"
+              type="email"
+              [formField]="details.email"
+              autocomplete="email"
+            />
+            <app-field-error [field]="details.email" />
+          </div>
+          @if (emailChanged()) {
+            <div hlmField>
+              <label hlmFieldLabel for="p-email-pass">{{
+                'profile.currentPassword' | translate
+              }}</label>
+              <input
+                hlmInput
+                id="p-email-pass"
+                type="password"
+                [formField]="details.current_password"
+                autocomplete="current-password"
+                aria-describedby="p-email-pass-help"
+              />
+              <app-field-error [field]="details.current_password" />
+              <p hlmFieldDescription id="p-email-pass-help">
+                {{ 'profile.emailPasswordHelp' | translate }}
+              </p>
+            </div>
+          }
+          <div hlmField>
+            <label hlmFieldLabel for="p-lang">{{ 'nav.language' | translate }}</label>
+            <app-select id="p-lang" [formField]="details.locale" [options]="languages" />
+            <app-field-error [field]="details.locale" />
+          </div>
+          <div class="flex justify-end">
+            <button hlmBtn type="submit" [disabled]="details().submitting()">
+              {{ 'common.save' | translate }}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      @if (session.user()?.role === 'student') {
+        <app-calendar-link class="max-lg:order-2" />
+      } @else if (session.user()?.role === 'teacher') {
+        <app-calendar-link class="max-lg:order-2" role="teacher" />
+      }
+      <app-notifications-card class="max-lg:order-3" />
+
+      @if (!session.isManager()) {
+        <app-school-contact class="max-lg:order-3" [card]="true" />
+      }
+
+      @if (!theme.lock()) {
+        <section hlmCard class="max-lg:order-5" data-testid="theme">
+          <div hlmCardHeader>
+            <h2 hlmCardTitle class="font-display text-lg font-bold">
+              {{ 'nav.theme' | translate }}
+            </h2>
+            <p hlmCardDescription>{{ 'theme.help' | translate }}</p>
+          </div>
+          <div hlmCardContent>
+            <app-theme-modes
+              [mode]="theme.mode()"
+              [label]="'nav.theme' | translate"
+              (picked)="theme.setMode($event)"
+            />
+          </div>
+        </section>
+      }
+    </div>
+
+    <div class="flex flex-col gap-6 max-lg:contents">
+      @if (session.user()?.role === 'student') {
+        <app-badge-shelf class="max-lg:order-7" />
+      }
+      <section hlmCard class="max-lg:order-4">
+        <div hlmCardHeader>
+          <h2 hlmCardTitle class="font-display text-lg font-bold">
+            {{ 'profile.changePassword' | translate }}
+          </h2>
+        </div>
+        <form hlmCardContent [formRoot]="password" class="flex flex-col gap-5">
+          <div hlmField>
+            <label hlmFieldLabel for="p-current">{{ 'profile.currentPassword' | translate }}</label>
+            <input
+              hlmInput
+              id="p-current"
+              type="password"
+              [formField]="password.current_password"
+              autocomplete="current-password"
+            />
+            <app-field-error [field]="password.current_password" />
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="p-new">{{ 'auth.newPassword' | translate }}</label>
+            <input
+              hlmInput
+              id="p-new"
+              type="password"
+              [formField]="password.password"
+              autocomplete="new-password"
+              aria-describedby="p-new-rules"
+            />
+            <app-password-rules
+              id="p-new-rules"
+              [value]="password.password().value()"
+              [showErrors]="password.password().touched()"
+            />
+            <app-field-error [field]="password.password" />
+          </div>
+          <div hlmField>
+            <label hlmFieldLabel for="p-confirm">{{ 'auth.confirmPassword' | translate }}</label>
+            <input
+              hlmInput
+              id="p-confirm"
+              type="password"
+              [formField]="password.password_confirmation"
+              autocomplete="new-password"
+            />
+            <app-field-error [field]="password.password_confirmation" />
+          </div>
+          <div class="flex justify-end">
+            <button hlmBtn type="submit" [disabled]="password().submitting()">
+              {{ 'auth.savePassword' | translate }}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      @if (twoFactor()) {
+        <app-two-factor class="max-lg:order-4" />
+      }
+    </div>
+  </div>
+</div>

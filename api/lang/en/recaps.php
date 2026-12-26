@@ -1,0 +1,9 @@
+<?php
+
+return [
+    'not_open' => 'A recap can be added once the class has ended, while recaps are still kept for that date.',
+    'no_space' => 'There is no space left for recaps. A manager can delete old ones or allow more space in Settings > Recaps.',
+    'too_big' => 'The video is too big: at most :mb MB.',
+    'too_long' => 'The video is too long: at most :minutes minutes.',
+    'not_a_video' => 'The video did not arrive complete, or it is not an MP4 or MOV with H.264 video.',
+];

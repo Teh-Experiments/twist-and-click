@@ -1,0 +1,162 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { EnrolmentsApiService } from '../../../../core/enrolments-api.service';
+import { Enrolment } from '../../../../core/school.model';
+import {
+  classSummary,
+  classWithCounts,
+  enrolment,
+  student,
+  term,
+} from '../../../../../testing/fixtures';
+import {
+  choose,
+  clickButton,
+  findButton,
+  mockService,
+  optionsOf,
+  provideDialog,
+  provideTestApp,
+  settle,
+  textOf,
+} from '../../../../../testing/providers';
+import { MoveDialogComponent } from './move-dialog.component';
+
+describe('MoveDialogComponent', () => {
+  const autumn = { id: 7, name: 'Autumn', starts_on: '2026-09-01', ends_on: '2026-12-31' };
+  const winter = { id: 8, name: 'Winter', starts_on: '2027-01-01', ends_on: '2027-03-31' };
+  const mine = enrolment({ id: 40, term_id: 7, term: autumn, class: classSummary() });
+  const tango = classSummary({
+    id: 12,
+    weekday: 3,
+    discipline: { id: 2, name: 'Tango', partnered: false },
+  });
+
+  const emails = { sent: 1, mail_configured: true };
+
+  async function render(from: Enrolment = mine, enrolments: Enrolment[] = [from]) {
+    const api = mockService(EnrolmentsApiService, {
+      termOverview: {
+        term: term(),
+        classes: [
+          classWithCounts(),
+          classWithCounts({ id: 11, weekday: 4, starts_at: '20:30' }),
+          classWithCounts({ ...tango }),
+          classWithCounts({ id: 13, weekday: 5, active: false }),
+          classWithCounts({ id: 14, weekday: 6 }),
+        ],
+      },
+      moveEnrolment: vi.fn().mockResolvedValue({ emails }),
+    });
+    const dialog = provideDialog({ enrolment: from, student: student({ enrolments }) });
+    TestBed.configureTestingModule({
+      imports: [MoveDialogComponent],
+      providers: [provideTestApp(), api.provider, dialog.providers],
+    });
+    const fixture = TestBed.createComponent(MoveDialogComponent);
+    fixture.detectChanges();
+    await settle(fixture);
+    return { fixture, el: fixture.nativeElement as HTMLElement, api: api.mock, ref: dialog.ref };
+  }
+
+  const move = (el: HTMLElement) => findButton(el, 'enrolments.move') as HTMLButtonElement;
+
+  it('offers the other active classes of the term, except the ones they are in', async () => {
+    const { el, api } = await render(mine, [
+      mine,
+      enrolment({ id: 41, term_id: 7, dance_class_id: 14, term: autumn }),
+    ]);
+    expect(api.termOverview).toHaveBeenCalledWith(7);
+    expect(optionsOf(el, '#mv-class')).toEqual([
+      expect.stringContaining('20:30'),
+      expect.stringContaining('Tango'),
+    ]);
+    expect(el.querySelector('#mv-later')).toBeNull();
+    expect(move(el).disabled).toBe(true);
+  });
+
+  it('moves them with the same role, in the later terms too unless unticked', async () => {
+    const { fixture, el, api, ref } = await render(mine, [
+      mine,
+      enrolment({ id: 42, term_id: 8, term: winter }),
+    ]);
+    choose(el, '#mv-class', '20:30');
+    await settle(fixture);
+    expect(textOf(el.querySelector('#mv-role')!)).toContain('roles.leader');
+    expect(textOf(el)).toContain('enrolments.moveLater');
+    move(el).click();
+    await settle(fixture);
+    expect(api.moveEnrolment).toHaveBeenCalledWith(40, {
+      dance_class_id: 11,
+      role: 'leader',
+      later_terms: true,
+      notify: true,
+    });
+    expect(ref.close).toHaveBeenCalledWith({ emails });
+    el.querySelector<HTMLElement>('#mv-later')!.click();
+    choose(el, '#mv-role', 'roles.both');
+    await settle(fixture);
+    move(el).click();
+    await settle(fixture);
+    expect(api.moveEnrolment).toHaveBeenLastCalledWith(40, {
+      dance_class_id: 11,
+      role: 'both',
+      later_terms: false,
+      notify: true,
+    });
+  });
+
+  it('asks for a role when the old class had none, and sends none to a class without them', async () => {
+    const solo = enrolment({ id: 43, role: null, dance_class_id: 99, term_id: 7, term: autumn });
+    const { fixture, el, api } = await render(solo);
+    choose(el, '#mv-class', '20:30');
+    await settle(fixture);
+    expect(textOf(el.querySelector('#mv-role')!)).toContain('enrolments.pickRole');
+    expect(move(el).disabled).toBe(true);
+    choose(el, '#mv-class', 'Tango');
+    await settle(fixture);
+    expect(el.querySelector('#mv-role')).toBeNull();
+    move(el).click();
+    await settle(fixture);
+    expect(api.moveEnrolment).toHaveBeenCalledWith(43, {
+      dance_class_id: 12,
+      role: null,
+      later_terms: false,
+      notify: true,
+    });
+  });
+
+  it('says that their partner stays, and shows why a move was refused', async () => {
+    const paired = { ...mine, partner: { couple_id: 5, user_id: 21, name: 'Iván' } };
+    const { fixture, el, api, ref } = await render(paired);
+    expect(el.querySelector('[data-testid=partner-stays]')).not.toBeNull();
+    api.moveEnrolment.mockRejectedValue(
+      new HttpErrorResponse({ status: 422, error: { message: 'Already in that class.' } }),
+    );
+    choose(el, '#mv-class', '20:30');
+    await settle(fixture);
+    move(el).click();
+    await settle(fixture);
+    expect(el.querySelector('[role=alert]')!.textContent).toContain('Already in that class');
+    clickButton(el, 'common.cancel');
+    expect(ref.close).toHaveBeenCalledWith();
+  });
+
+  it('says when the classes could not be loaded', async () => {
+    const { fixture, el, api } = await render();
+    api.termOverview.mockRejectedValue(new Error('x'));
+    await fixture.componentInstance.ngOnInit();
+    await settle(fixture);
+    expect(el.querySelector('[role=alert]')).not.toBeNull();
+  });
+
+  it('tells the student unless unticked', async () => {
+    const { fixture, el, api } = await render();
+    choose(el, '#mv-class', '20:30');
+    el.querySelector<HTMLElement>('#mv-notify')!.click();
+    await settle(fixture);
+    move(el).click();
+    await settle(fixture);
+    expect(api.moveEnrolment).toHaveBeenCalledWith(40, expect.objectContaining({ notify: false }));
+  });
+});

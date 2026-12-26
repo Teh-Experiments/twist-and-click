@@ -1,0 +1,28 @@
+# The public demo, for Coolify or plain Docker (docs/releasing.md,
+# "The demo on a server with Docker"). Paths start at the repository root,
+# because that is where Coolify runs it.
+# The value to give it:
+#   APP_URL                 the demo's address, https://...
+# And two it can do without:
+#   DEMO_PASSWORD           asks visitors for the user "demo" and this password
+#   DANCE_DEMO_MAX_COPIES   visitors at once, each with a copy of 1 or 2 MB (300)
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/demo/Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_URL: ${APP_URL}
+      DANCE_DEMO_SCHOOL: ${DANCE_DEMO_SCHOOL:-swingeando}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      DANCE_DEMO_MAX_COPIES: ${DANCE_DEMO_MAX_COPIES:-300}
+      # Only the server's own proxy can reach this container.
+      TRUSTED_PROXIES: "*"
+    expose:
+      - "80"
+    volumes:
+      - storage:/var/www/html/api/storage
+
+volumes:
+  storage:
