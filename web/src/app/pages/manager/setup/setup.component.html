@@ -1,0 +1,270 @@
+<div class="page">
+  <app-page-header icon="iconoirCity" tone="peach" [title]="'setup.title' | translate" />
+  <hlm-tabs [tab]="current()" (tabActivated)="select($event)" class="gap-5">
+    <div class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <hlm-tabs-list [attr.aria-label]="'setup.title' | translate">
+        @for (t of tabs; track t) {
+          <button [hlmTabsTrigger]="t" class="px-3">{{ 'setup.tabs.' + t | translate }}</button>
+        }
+      </hlm-tabs-list>
+    </div>
+    <!-- Only the open tab is drawn, so its figures are fresh each time it opens -->
+    <div hlmTabsContent="disciplines">
+      @if (current() === 'disciplines') {
+        <app-disciplines-tab />
+      }
+    </div>
+    <div hlmTabsContent="teachers">
+      @if (current() === 'teachers') {
+        <app-teachers-tab />
+      }
+    </div>
+    <div hlmTabsContent="badges">
+      @if (current() === 'badges') {
+        <app-badges-tab />
+      }
+    </div>
+    <div hlmTabsContent="challenges">
+      @if (current() === 'challenges') {
+        <app-challenges-tab />
+      }
+    </div>
+
+    <div hlmTabsContent="rooms">
+      @if (current() === 'rooms') {
+        <app-record-list [config]="rooms" layout="grid">
+          <ng-template #card let-r>
+            <div class="flex items-start justify-between gap-2">
+              <p class="font-display text-lg leading-tight font-bold">{{ r.name }}</p>
+              @if (!r.active) {
+                <app-status tone="muted">{{ 'setup.inactive' | translate }}</app-status>
+              }
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              @if (r.capacity) {
+                <span class="display-num text-[1.9rem]">{{ r.capacity }}</span>
+                <span class="text-muted-foreground text-sm">{{
+                  'setup.room.places' | translate
+                }}</span>
+              } @else {
+                <span class="text-muted-foreground text-sm">{{
+                  'setup.room.noCapacity' | translate
+                }}</span>
+              }
+            </div>
+            <p class="text-sm">
+              {{ count('setup.room.classes', r.classes_count) | translate: { n: r.classes_count } }}
+              @if (r.weekly_minutes) {
+                · {{ 'setup.room.hours' | translate: { hours: hours(r.weekly_minutes) } }}
+              }
+            </p>
+            @if (r.busiest; as b) {
+              <div
+                class="tint flex flex-col gap-1.5 rounded-xl bg-(--tint-bg) p-3"
+                [style.--tint]="tint(b.class.discipline)"
+              >
+                <p class="text-muted-foreground text-xs font-semibold">
+                  {{ 'setup.room.busiest' | translate }}
+                </p>
+                <p class="text-sm font-semibold">
+                  {{ classLabel(b.class) }} · {{ b.class.discipline.name }}
+                  {{ b.class.level.name }}
+                </p>
+                @if (r.capacity) {
+                  <app-meter
+                    [value]="b.enrolled"
+                    [max]="r.capacity"
+                    [tint]="tint(b.class.discipline)"
+                  />
+                  <p class="text-xs tabular" data-testid="room-fill">
+                    {{ 'setup.room.fill' | translate: { n: b.enrolled, max: r.capacity } }}
+                  </p>
+                } @else {
+                  <p class="text-xs tabular">
+                    {{ 'setup.room.enrolled' | translate: { n: b.enrolled } }}
+                  </p>
+                }
+              </div>
+            }
+            <a
+              class="stats-link pointer-events-auto relative z-10 inline-flex w-fit items-center gap-1 text-sm"
+              routerLink="/manager/calendar"
+              [queryParams]="{ room: r.id }"
+            >
+              {{ 'setup.room.calendar' | translate }}
+              <ng-icon name="iconoirNavArrowRight" aria-hidden="true" />
+            </a>
+          </ng-template>
+        </app-record-list>
+      }
+    </div>
+
+    <div hlmTabsContent="terms">
+      @if (current() === 'terms') {
+        <app-record-list #termCards [config]="terms()">
+          @if (termList().length) {
+            <a
+              hlmBtn
+              variant="outline"
+              size="sm"
+              class="mb-3"
+              routerLink="/manager/enrolments/term-change"
+            >
+              <ng-icon name="iconoirRepeat" aria-hidden="true" />
+              {{ 'termChange.open' | translate }}
+            </a>
+          }
+          @for (g of gaps(); track g.starts_on) {
+            <p
+              class="bg-peach text-peach-ink mb-3 flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium"
+              role="status"
+              data-testid="term-gap"
+            >
+              <ng-icon name="iconoirWarningTriangle" class="mt-0.5 shrink-0" aria-hidden="true" />
+              {{ 'setup.term.gap' | translate: { dates: span(g) } }}
+            </p>
+          }
+          <ng-template #card let-t>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-display text-lg leading-tight font-bold">{{ t.name }}</p>
+                <p class="text-muted-foreground text-sm">
+                  {{ span(t) }} · {{ 'setup.term.periods.' + t.period | translate }}
+                </p>
+              </div>
+              <app-status [tone]="tone(t)">{{
+                'setup.term.status.' + status(t) | translate
+              }}</app-status>
+            </div>
+            @if (status(t) === 'current') {
+              @let p = progress(t);
+              <div class="flex flex-col gap-1.5" data-testid="term-progress">
+                <app-meter [value]="p.daysGone" [max]="p.days" />
+                <p class="text-sm font-medium">
+                  {{
+                    count('setup.term.progress', p.daysLeft)
+                      | translate: { week: p.week, weeks: p.weeks, left: p.daysLeft }
+                  }}
+                </p>
+              </div>
+            } @else if (status(t) === 'upcoming') {
+              <p class="text-sm font-medium">
+                {{
+                  count('setup.term.startsIn', daysUntil(t.starts_on))
+                    | translate: { n: daysUntil(t.starts_on) }
+                }}
+              </p>
+            }
+            <dl class="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
+              <div>
+                <dt class="text-muted-foreground text-xs">{{ 'setup.term.weeks' | translate }}</dt>
+                <dd class="text-base font-semibold tabular">{{ weeks(t) }}</dd>
+              </div>
+              <div>
+                <dt class="text-muted-foreground text-xs">
+                  {{ 'setup.term.sessions' | translate }}
+                </dt>
+                <dd class="text-base font-semibold tabular">{{ t.sessions_count }}</dd>
+              </div>
+              <div>
+                <dt class="text-muted-foreground text-xs">
+                  {{ 'setup.term.holidayDates' | translate }}
+                </dt>
+                <dd class="text-base font-semibold tabular">{{ t.holiday_sessions_count ?? 0 }}</dd>
+              </div>
+              <div>
+                <dt class="text-muted-foreground text-xs">
+                  {{ 'setup.term.students' | translate }}
+                </dt>
+                <dd class="text-base font-semibold tabular">{{ t.students_count ?? 0 }}</dd>
+              </div>
+            </dl>
+            <div class="flex flex-wrap items-center justify-between gap-2" data-testid="term-price">
+              <p class="text-sm">
+                @if (t.prices?.length) {
+                  <span class="font-semibold">
+                    @for (p of options(t); track p.price_unit; let last = $last) {
+                      {{ 'setup.term.per.' + p.price_unit | translate: { price: money(p.price) } }}
+                      @if (!last) {
+                        <span class="text-muted-foreground font-normal">·</span>
+                      }
+                    }
+                  </span>
+                } @else {
+                  <span class="text-muted-foreground">{{ 'setup.term.noPrice' | translate }}</span>
+                }
+                @if (bundleCount(t); as n) {
+                  <span class="text-muted-foreground" data-testid="term-bundles">
+                    · {{ count('setup.term.bundleCount', n) | translate: { n } }}
+                  </span>
+                }
+                @if (t.class_prices_count) {
+                  <span class="text-muted-foreground">
+                    ·
+                    {{
+                      count('setup.term.ownPrices', t.class_prices_count)
+                        | translate: { n: t.class_prices_count }
+                    }}
+                  </span>
+                }
+              </p>
+              <button
+                hlmBtn
+                variant="outline"
+                size="sm"
+                type="button"
+                class="pointer-events-auto relative z-10"
+                data-testid="term-prices"
+                (click)="prices(t, termCards)"
+              >
+                <ng-icon name="iconoirCoins" aria-hidden="true" />
+                {{ 'setup.term.prices' | translate }}
+              </button>
+            </div>
+          </ng-template>
+        </app-record-list>
+      }
+    </div>
+
+    <div hlmTabsContent="holidays">
+      @if (current() === 'holidays') {
+        <app-record-list [config]="holidays">
+          <ng-template #card let-h>
+            <div class="flex items-center gap-3.5">
+              @let d = tile(h.starts_on);
+              <app-date-circle
+                [weekday]="d.weekday"
+                [day]="d.day"
+                [holiday]="status(h) !== 'past'"
+              />
+              <div class="min-w-0 flex-1">
+                <p class="font-semibold">{{ h.name }}</p>
+                <p class="text-muted-foreground text-sm">
+                  {{ span(h) }} ·
+                  {{ count('setup.holiday.days', days(h)) | translate: { n: days(h) } }}
+                  @if (termOf(h); as t) {
+                    · {{ t.name }}
+                  }
+                </p>
+              </div>
+              <span
+                class="rounded-full px-3 py-1 text-sm font-semibold whitespace-nowrap tabular"
+                [class]="
+                  status(h) !== 'past' && h.sessions_count
+                    ? 'bg-pink text-pink-ink'
+                    : 'text-muted-foreground'
+                "
+                data-testid="holiday-off"
+              >
+                {{
+                  count('setup.holiday.classesOff', h.sessions_count ?? 0)
+                    | translate: { n: h.sessions_count ?? 0 }
+                }}
+              </span>
+            </div>
+          </ng-template>
+        </app-record-list>
+      }
+    </div>
+  </hlm-tabs>
+</div>

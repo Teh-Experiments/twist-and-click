@@ -1,0 +1,126 @@
+<div hlmDialogHeader>
+  <h2 hlmDialogTitle class="pe-8 text-lg">{{ 'away.title' | translate }}</h2>
+  <p hlmDialogDescription class="text-muted-foreground">{{ 'away.help' | translate }}</p>
+</div>
+<form [formRoot]="form" class="flex min-w-0 flex-col gap-5">
+  <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+    <div hlmField>
+      <label hlmFieldLabel for="away-from">{{ 'away.from' | translate }}</label>
+      <input hlmInput id="away-from" type="date" [formField]="form.from" />
+      <app-field-error [field]="form.from" />
+    </div>
+    <div hlmField>
+      <label hlmFieldLabel for="away-until">{{ 'away.until' | translate }}</label>
+      <input hlmInput id="away-until" type="date" [formField]="form.until" />
+      <app-field-error [field]="form.until" />
+    </div>
+  </div>
+
+  @if (asked.failed()) {
+    <app-load-failed inline (retry)="asked.reload()" />
+  } @else if (loading()) {
+    <app-list-skeleton [count]="2" />
+  } @else if (dates(); as list) {
+    @if (list.length) {
+      <fieldset class="flex min-w-0 flex-col gap-2" data-testid="away-dates">
+        <legend class="mb-2 text-sm font-semibold">{{ 'away.classes' | translate }}</legend>
+        <ul class="divide-y rounded-card border-[1.5px]">
+          @for (d of list; track d.session.id) {
+            @let s = d.session;
+            <li class="flex items-start gap-3 px-4 py-3">
+              <hlm-checkbox
+                class="mt-1"
+                [inputId]="'away-' + s.id"
+                [checked]="picked().has(s.id)"
+                [disabled]="d.state !== 'open'"
+                (checkedChange)="toggle(s.id, $event)"
+              />
+              <label
+                class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1"
+                [for]="'away-' + s.id"
+              >
+                <span class="min-w-0">
+                  <span class="block font-semibold"
+                    >{{ s.class.discipline.name }} · {{ s.class.level.name }}</span
+                  >
+                  <span class="text-muted-foreground block text-sm">
+                    <span class="inline-block capitalize-first">{{ label(d) }}</span>,
+                    <span class="tabular">{{ s.start }}</span>
+                  </span>
+                </span>
+                @switch (d.state) {
+                  @case ('told') {
+                    <app-status tone="muted">{{ 'away.told' | translate }}</app-status>
+                  }
+                  @case ('spot') {
+                    <app-status tone="accent" icon="iconoirFlash">{{
+                      'away.spot' | translate
+                    }}</app-status>
+                  }
+                  @case ('limit') {
+                    <app-status tone="muted">{{ 'absences.limitShort' | translate }}</app-status>
+                  }
+                  @default {
+                    <app-status [tone]="d.inTime ? 'success' : 'warning'">{{
+                      (d.inTime ? 'away.inTime' : 'away.late') | translate
+                    }}</app-status>
+                  }
+                }
+              </label>
+            </li>
+          }
+        </ul>
+      </fieldset>
+
+      <div class="text-muted-foreground flex flex-col gap-2 text-sm">
+        @if (short()) {
+          <p class="text-foreground font-semibold" role="status" data-testid="away-limit">
+            {{ (over() ? 'away.over' : 'away.limit') | translate: { max: max() } }}
+          </p>
+        }
+        @if (late()) {
+          <p>{{ 'away.lateHelp' | translate }}</p>
+        }
+        @if (owed()) {
+          <p data-testid="away-owed">{{ 'away.owedHelp' | translate }}</p>
+        }
+        @if (partners(); as names) {
+          <p>{{ 'away.partners' | translate: { names } }}</p>
+        }
+      </div>
+    } @else {
+      <p class="text-muted-foreground text-sm" data-testid="away-none">
+        {{ (asked.value()?.paused ? 'away.onPause' : 'away.none') | translate }}
+      </p>
+    }
+    @if (long() || short()) {
+      <div class="bg-muted/60 flex flex-col gap-1.5 rounded-xl px-4 py-3 text-sm">
+        @if (long()) {
+          <p>{{ 'away.pause' | translate }}</p>
+        }
+        <app-school-contact />
+      </div>
+    }
+  }
+
+  @if (error()) {
+    <p class="text-destructive text-sm" role="alert">{{ error() }}</p>
+  }
+  <div hlmDialogFooter>
+    <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close(false)">
+      {{ 'common.cancel' | translate }}
+    </button>
+    <button
+      hlmBtn
+      type="submit"
+      [disabled]="
+        form().submitting() || asked.failed() || (dates() !== null && (!picked().size || over()))
+      "
+    >
+      {{
+        (picked().size && dates() ? countKey('away.submit', picked().size) : 'absences.confirm')
+          | translate: { n: picked().size }
+      }}
+    </button>
+  </div>
+</form>

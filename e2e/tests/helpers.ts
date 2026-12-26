@@ -1,0 +1,81 @@
+import { expect, Locator, Page } from '@playwright/test';
+
+/** The demo accounts made by the seeder (api/database/seeders/DatabaseSeeder.php). */
+export const DEMO = {
+  manager: { email: 'manager@example.com', password: 'password' },
+  teacher: { email: 'teacher@example.com', password: 'password' },
+  student: { email: 'student@example.com', password: 'password' },
+};
+
+/** Logs in through the login page and waits for the role's home. */
+export async function login(page: Page, role: keyof typeof DEMO): Promise<void> {
+  await loginAs(page, DEMO[role], role);
+}
+
+/**
+ * Forgets who is logged in. The screen is left first: an answer still on its
+ * way to it would bring the session cookie back.
+ */
+export async function logout(page: Page): Promise<void> {
+  await page.goto('about:blank');
+  await page.context().clearCookies();
+}
+
+/** A name nobody else in the demo school has, so reruns do not collide. */
+export function unique(prefix: string): string {
+  return `${prefix} ${Date.now().toString(36)}`;
+}
+
+/**
+ * Picks an option of an <app-select> (found by its label, for example): opens
+ * its list and clicks the option with that text, or the one at that place.
+ */
+export async function choose(page: Page, select: Locator, option: string | number): Promise<void> {
+  const list = page.getByRole('listbox');
+  // The list opened before may still be closing.
+  await expect(list).toHaveCount(0);
+  await select.click();
+  const item =
+    typeof option === 'number'
+      ? list.getByRole('option').nth(option)
+      : list.getByRole('option', { name: option, exact: true });
+  await item.click();
+  await expect(list).toBeHidden();
+}
+
+/** Logs in with an account the demo did not come with, and waits for the role's home. */
+export async function loginAs(
+  page: Page,
+  account: { email: string; password: string },
+  role: keyof typeof DEMO,
+): Promise<void> {
+  await page.goto('/login');
+  await page.getByLabel('Correo electrónico').fill(account.email);
+  await page.getByLabel('Contraseña', { exact: true }).fill(account.password);
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page).toHaveURL(new RegExp(`/${role}`));
+}
+
+/** Chooses a password on the page an emailed link opens. */
+export async function choosePassword(page: Page, password: string): Promise<void> {
+  await page.getByLabel('Contraseña nueva').fill(password);
+  await page.getByLabel('Repite la contraseña').fill(password);
+  await page.getByRole('button', { name: 'Guardar contraseña' }).click();
+}
+
+/** Logged in as a manager: adds a student, who gets an invitation, and stays on their page. */
+export async function addStudent(page: Page, name: string, email: string): Promise<void> {
+  await page.goto('/manager/students');
+  await page.getByRole('button', { name: 'Nuevo alumno' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Nombre').fill(name);
+  await dialog.getByLabel('Correo electrónico').fill(email);
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('heading', { name })).toBeVisible();
+}
+
+/** The day that many days from today, as 2026-12-31. */
+export function day(n: number): string {
+  return new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+}

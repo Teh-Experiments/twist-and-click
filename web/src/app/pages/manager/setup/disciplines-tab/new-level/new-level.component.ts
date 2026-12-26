@@ -1,0 +1,41 @@
+import { Component, inject, input, output, signal } from '@angular/core';
+import { form } from '@angular/forms/signals';
+import { TranslatePipe } from '@ngx-translate/core';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { NotifyService } from '../../../../../core/notify.service';
+import { SetupApiService } from '../../../../../core/setup-api.service';
+import { FORM } from '../../../../../shared/form.imports';
+import { sendFormOrNotify } from '../../../../../shared/forms/form-errors.utils';
+
+/**
+ * The box under a discipline's levels that adds a new one. Keeps the name
+ * when adding fails, and says when a level was added.
+ */
+@Component({
+  selector: 'app-new-level',
+  imports: [FORM, HlmButton, TranslatePipe],
+  templateUrl: './new-level.component.html',
+  styleUrl: './new-level.component.scss',
+})
+export class NewLevelComponent {
+  private readonly api = inject(SetupApiService);
+  private readonly notify = inject(NotifyService);
+
+  readonly disciplineId = input.required<number>();
+  /** A level was added: the list should reload. */
+  readonly added = output<void>();
+
+  private readonly model = signal({ name: '' });
+  protected readonly form = form(this.model, {
+    submission: {
+      action: (f) =>
+        sendFormOrNotify(f, this.notify, async () => {
+          const name = this.model().name.trim();
+          if (!name) return;
+          await this.api.createLevel(this.disciplineId(), name);
+          f().reset({ name: '' });
+          this.added.emit();
+        }),
+    },
+  });
+}

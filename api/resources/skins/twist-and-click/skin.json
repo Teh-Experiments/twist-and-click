@@ -1,0 +1,91 @@
+{
+  "format": 1,
+  "id": "twist-and-click",
+  "name": "Twist and Click",
+  "description": {
+    "es": "Los colores del logo: ciruela oscuro, rojo coral y amarillo sobre crema, con títulos en su misma letra.",
+    "en": "The logo's colours: dark plum, coral red and yellow on cream, with titles in its own lettering.",
+    "fr": "Les couleurs du logo : prune foncé, rouge corail et jaune sur crème, avec des titres dans son propre lettrage.",
+    "de": "Die Farben des Logos: dunkle Pflaume, Korallenrot und Gelb auf Creme, mit Titeln in seiner eigenen Schrift."
+  },
+  "fonts": {
+    "text": "Inter",
+    "titles": "Outfit",
+    "families": {
+      "Outfit": {
+        "files": [
+          { "file": "outfit-latin.woff2", "weight": "100 900", "range": "latin" },
+          { "file": "outfit-latin-ext.woff2", "weight": "100 900", "range": "latin-ext" }
+        ]
+      }
+    }
+  },
+  "titles": { "weight": 800, "spacing": "0" },
+  "labels": { "weight": 700 },
+  "corners": { "size": "0.5rem" },
+  "light": {
+    "brand": "#d3301b",
+    "brand-foreground": "#ffffff",
+    "background": "#fff9f3",
+    "foreground": "#260c17",
+    "card": "#ffffff",
+    "border": "oklch(0.92 0.02 40)",
+    "input": "oklch(0.85 0.03 35)",
+    "muted": "oklch(0.955 0.015 50)",
+    "muted-foreground": "oklch(0.46 0.035 5)",
+    "secondary": "muted",
+    "secondary-foreground": "foreground",
+    "accent": "muted",
+    "accent-foreground": "foreground",
+    "destructive": "#a3182f",
+    "stage": "#260c17",
+    "glow": "#ffb92e",
+    "disc": "#ffb92e",
+    "disc-foreground": "#260c17",
+    "bar-active": "#ff5a40",
+    "bar-active-foreground": "#260c17",
+    "peach": "oklch(0.95 0.05 80)",
+    "peach-strong": "oklch(0.86 0.125 80)",
+    "peach-ink": "oklch(0.39 0.09 65)",
+    "pink": "oklch(0.945 0.04 30)",
+    "pink-strong": "oklch(0.83 0.105 30)",
+    "pink-ink": "oklch(0.4 0.13 28)",
+    "mint": "oklch(0.945 0.045 150)",
+    "mint-strong": "oklch(0.86 0.09 150)",
+    "mint-ink": "oklch(0.38 0.09 150)",
+    "sky": "oklch(0.945 0.03 350)",
+    "sky-strong": "oklch(0.84 0.075 350)",
+    "sky-ink": "oklch(0.38 0.11 355)"
+  },
+  "dark": {
+    "primary": "#ff7a63",
+    "primary-foreground": "#260c17",
+    "background": "oklch(0.155 0.02 356)",
+    "foreground": "#fff4ea",
+    "card": "oklch(0.215 0.03 356)",
+    "border": "oklch(1 0 0 / 13%)",
+    "input": "oklch(1 0 0 / 19%)",
+    "muted": "oklch(0.29 0.03 356)",
+    "muted-foreground": "oklch(0.78 0.025 20)",
+    "secondary": "muted",
+    "accent": "oklch(0.37 0.04 356)",
+    "stage": "oklch(0.27 0.075 356)",
+    "glow": "#ffb92e",
+    "disc": "#ffb92e",
+    "disc-foreground": "#260c17",
+    "bar-active": "#ff5a40",
+    "bar-active-foreground": "#260c17",
+    "peach": "oklch(0.32 0.055 75)",
+    "peach-strong": "oklch(0.45 0.095 75)",
+    "peach-ink": "oklch(0.9 0.09 80)",
+    "pink": "oklch(0.32 0.07 28)",
+    "pink-strong": "oklch(0.45 0.12 28)",
+    "pink-ink": "oklch(0.89 0.07 35)",
+    "mint": "oklch(0.31 0.05 150)",
+    "mint-strong": "oklch(0.43 0.085 150)",
+    "mint-ink": "oklch(0.9 0.08 150)",
+    "sky": "oklch(0.32 0.06 345)",
+    "sky-strong": "oklch(0.45 0.1 345)",
+    "sky-ink": "oklch(0.89 0.06 350)"
+  }
+}

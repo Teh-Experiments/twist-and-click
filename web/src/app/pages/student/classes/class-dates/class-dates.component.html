@@ -1,0 +1,76 @@
+@for (g of groups(); track g.key) {
+  <section class="mb-8 last:mb-0" [attr.data-testid]="g.key + '-dates'">
+    <h2 class="section-title mb-3 ps-1">{{ 'myClasses.dates.' + g.key | translate }}</h2>
+    <ol class="bg-card flex flex-col divide-y-[1.5px] rounded-card border-[1.5px]">
+      @for (row of g.rows; track row.s.id) {
+        @let s = row.s;
+        <li class="flex gap-3.5 p-3.5 sm:gap-4 sm:p-4">
+          <app-date-circle
+            [weekday]="row.weekday"
+            [day]="row.day"
+            [tint]="s.status === 'cancelled' ? null : row.tint"
+            [today]="s.date === today()"
+            [holiday]="!!s.holiday"
+          />
+          <div
+            class="flex min-w-0 flex-1 flex-col justify-center gap-2 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div
+              class="min-w-0"
+              [class.text-muted-foreground]="s.status === 'cancelled'"
+              [class.line-through]="s.status === 'cancelled' && !s.holiday"
+            >
+              <p class="font-semibold">
+                <span class="inline-block capitalize-first">{{ row.label }}</span>
+              </p>
+              @if (s.holiday) {
+                <p class="text-sm">{{ s.holiday.name }} · {{ 'student.noClass' | translate }}</p>
+              } @else {
+                <p class="text-muted-foreground tabular text-sm">
+                  {{ s.start }}–{{ s.end }}
+                  @if (s.usual) {
+                    · {{ s.class.room.name }}
+                  }
+                </p>
+                <app-usual-times class="text-sky-ink text-sm" [session]="s" />
+              }
+              @if (s.partner && s.status !== 'cancelled') {
+                <app-partner-line
+                  class="text-sm"
+                  [name]="s.partner.name"
+                  [coming]="s.partner.coming"
+                />
+              }
+            </div>
+            <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+              @if (s.outcome; as o) {
+                <app-status [tone]="outcomes[o].tone" [icon]="outcomes[o].icon">{{
+                  'myClasses.outcome.' + o | translate
+                }}</app-status>
+              } @else {
+                <app-session-actions
+                  [session]="s"
+                  [busy]="busy()"
+                  [absenceMax]="absenceMax()"
+                  (report)="report.emit(s)"
+                  (withdraw)="withdraw.emit(s)"
+                />
+              }
+              @if (recaps().get(s.id); as recap) {
+                <a hlmBtn variant="outline" size="sm" [routerLink]="['/student/recaps', recap]">
+                  <ng-icon name="iconoirVideoCamera" aria-hidden="true" />
+                  {{ 'recaps.watch' | translate }}
+                </a>
+              }
+            </div>
+          </div>
+        </li>
+      }
+    </ol>
+    @if (g.long) {
+      <button hlmBtn variant="ghost" size="sm" class="mt-2" type="button" (click)="all.set(!all())">
+        {{ (all() ? 'myClasses.dates.fewer' : 'myClasses.dates.all') | translate: { n: g.total } }}
+      </button>
+    }
+  </section>
+}

@@ -1,0 +1,27 @@
+# Every request under /api goes to Laravel's front controller, so no file in
+# this folder (configuration, code, logs) can be downloaded directly.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Pass the CSRF header through to PHP.
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    RewriteRule ^ public/index.php [L]
+</IfModule>
+
+# A second lock, should the rule above ever be skipped: configuration, the
+# database file, logs, copies, recap videos and package lists are never served as files.
+<IfModule mod_authz_core.c>
+    <FilesMatch "(^\.|\.(sqlite|log|gz|json|lock|txt|xml|neon|md|mp4)$)">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+
+# Without mod_rewrite the app cannot work; at least keep the folder closed.
+<IfModule !mod_rewrite.c>
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</IfModule>

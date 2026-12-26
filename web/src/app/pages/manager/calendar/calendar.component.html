@@ -1,0 +1,174 @@
+<div class="page">
+  <app-page-header
+    icon="iconoirCalendar"
+    tone="brand"
+    [title]="'calendar.title' | translate"
+    [subtitle]="shown.label()"
+  >
+    <app-week-nav (move)="shown.move($event)" (today)="shown.goTo()" />
+    <a hlmBtn variant="outline" routerLink="/manager/events/new">
+      <ng-icon name="iconoirThreeStars" aria-hidden="true" />
+      {{ 'events.add' | translate }}
+    </a>
+    <button hlmBtn (click)="add()" [disabled]="!canAdd()">
+      <ng-icon name="iconoirPlus" aria-hidden="true" />
+      {{ 'timetable.addClass' | translate }}
+    </button>
+  </app-page-header>
+
+  @if (setup.value() && !canAdd()) {
+    <div hlmCard class="mb-5 flex-row items-center gap-3 px-4 py-3 text-sm">
+      <ng-icon name="iconoirInfoCircle" class="text-primary shrink-0" aria-hidden="true" />
+      <span>
+        {{ 'timetable.setupFirst' | translate }}
+        <a
+          routerLink="/manager/setup"
+          class="text-primary font-medium underline-offset-4 hover:underline"
+          >{{ 'nav.setup' | translate }}</a
+        >
+      </span>
+    </div>
+  }
+
+  @if (rooms().length > 1) {
+    <div class="-mx-4 mb-5 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+      <hlm-tabs [tab]="roomTab()" (tabActivated)="pickRoom($event)">
+        <hlm-tabs-list [attr.aria-label]="'timetable.room' | translate">
+          <button hlmTabsTrigger="all" class="px-3">
+            {{ 'timetable.allRooms' | translate }}
+          </button>
+          @for (r of rooms(); track r.id) {
+            <button [hlmTabsTrigger]="'room-' + r.id" class="px-3">{{ r.name }}</button>
+          }
+        </hlm-tabs-list>
+      </hlm-tabs>
+    </div>
+  }
+
+  @if (outsideTerm()) {
+    <p
+      class="text-muted-foreground mb-4 flex items-start gap-2 rounded-xl border border-dashed px-4 py-3 text-sm"
+      data-testid="no-term"
+    >
+      <ng-icon name="iconoirRepeat" class="mt-0.5 shrink-0" aria-hidden="true" />
+      @if (nextTerm(); as t) {
+        <span>
+          {{ 'calendar.beforeTerm' | translate: { term: t.name, date: t.day } }}
+          @if (t.elsewhere) {
+            <button
+              type="button"
+              class="text-primary font-medium underline-offset-4 hover:underline"
+              (click)="shown.goTo(t.starts_on)"
+            >
+              {{ 'calendar.goToTerm' | translate }}
+            </button>
+          }
+        </span>
+      } @else {
+        <span>
+          {{ 'calendar.noTerm' | translate }}
+          <a
+            routerLink="/manager/setup"
+            class="text-primary font-medium underline-offset-4 hover:underline"
+            >{{ 'nav.setup' | translate }}</a
+          >
+        </span>
+      }
+    </p>
+  }
+
+  @if (failed()) {
+    <app-load-failed (retry)="reload()" />
+  } @else {
+    <app-week-view
+      [days]="days()"
+      [waiting]="waiting()"
+      [alsoOn]="hasEvents"
+      [emptyNote]="!outsideTerm()"
+      [(selected)]="shown.selected"
+    >
+      <ng-template #action let-day>
+        @if (canAdd()) {
+          <button
+            hlmBtn
+            variant="ghost"
+            size="icon-sm"
+            class="text-muted-foreground"
+            (click)="add(day.weekday)"
+            [attr.aria-label]="('timetable.addClass' | translate) + ' · ' + day.label"
+          >
+            <ng-icon name="iconoirPlus" aria-hidden="true" />
+          </button>
+        }
+      </ng-template>
+      <ng-template #items let-day let-compact="compact">
+        @for (s of day.sessions; track s.id) {
+          <app-session-block [session]="s" [compact]="compact" (edit)="edit($event)" />
+        }
+        @for (c of day.planned; track c.id) {
+          <ng-container *ngTemplateOutlet="planned; context: { $implicit: c }" />
+        }
+        <app-calendar-events [items]="eventsOn(day.date)" />
+      </ng-template>
+    </app-week-view>
+  }
+
+  @if (inactive().length) {
+    <details class="group mt-8" data-testid="inactive-classes">
+      <summary
+        class="section-title text-muted-foreground hover:text-foreground flex cursor-pointer list-none items-center gap-2"
+      >
+        <ng-icon
+          name="iconoirNavArrowRight"
+          class="transition-transform group-open:rotate-90"
+          aria-hidden="true"
+        />
+        {{ 'calendar.inactive' | translate: { n: inactive().length } }}
+      </summary>
+      <p class="text-muted-foreground mt-2 mb-3 text-sm">
+        {{ 'calendar.inactiveHelp' | translate }}
+      </p>
+      <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        @for (c of inactive(); track c.id) {
+          <li>
+            <ng-container *ngTemplateOutlet="planned; context: { $implicit: c }" />
+          </li>
+        }
+      </ul>
+    </details>
+  }
+</div>
+
+<!-- A weekly class without a date: dashed, and a click edits it. -->
+<ng-template #planned let-c>
+  <button
+    type="button"
+    class="bg-card focus-visible:ring-ring flex w-full flex-col gap-0.5 rounded-lg border border-dashed border-s-[3px] px-2.5 py-2 text-start text-sm transition-shadow outline-none hover:shadow-md focus-visible:ring-3"
+    [style.border-inline-start-color]="tint(c.discipline)"
+    [style.border-inline-start-style]="'solid'"
+    [class.opacity-60]="!c.active"
+    (click)="edit(c.id)"
+    data-testid="weekly-class"
+  >
+    <span class="text-[13px] font-semibold whitespace-nowrap tabular">
+      @if (!c.active) {
+        {{ weekdayName(c.weekday) }}
+      }
+      {{ c.starts_at }}–{{ end(c) }}</span
+    >
+    <span class="leading-snug font-medium">{{ c.discipline.name }} · {{ c.level.name }}</span>
+    <span class="text-muted-foreground text-xs leading-snug">
+      {{ c.room.name }}
+      @if (teacherNames(c); as names) {
+        · {{ names }}
+      }
+    </span>
+    @if (c.open_spots_blocked) {
+      <span class="text-muted-foreground inline-flex items-center gap-1 text-xs"
+        ><ng-icon name="iconoirLock" aria-hidden="true" />{{
+          'calendar.spotsBlocked' | translate
+        }}</span
+      >
+    }
+  </button>
+</ng-template>

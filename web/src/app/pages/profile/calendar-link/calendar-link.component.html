@@ -1,0 +1,66 @@
+<!-- The margin keeps the title clear of the bar at the top of a phone. -->
+<section hlmCard class="scroll-mt-20">
+  <div hlmCardHeader>
+    <h2 hlmCardTitle class="font-display text-lg font-bold">
+      {{ 'calendarLink.title' | translate }}
+    </h2>
+    <p hlmCardDescription>
+      {{ (role() === 'teacher' ? 'calendarLink.helpTeacher' : 'calendarLink.help') | translate }}
+    </p>
+  </div>
+  <div hlmCardContent class="flex flex-col gap-4">
+    @if (url()) {
+      <p
+        class="bg-muted text-muted-foreground rounded-lg px-3 py-2 font-mono text-xs break-all"
+        data-testid="calendar-url"
+      >
+        {{ url() }}
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <a hlmBtn [href]="webcal()">
+          <ng-icon name="iconoirCalendar" aria-hidden="true" />
+          {{ 'calendarLink.open' | translate }}
+        </a>
+        <button hlmBtn variant="outline" (click)="copy()">
+          <ng-icon name="iconoirCopy" aria-hidden="true" />
+          {{ 'calendarLink.copy' | translate }}
+        </button>
+        <button hlmBtn variant="ghost" (click)="reset()" [disabled]="busy()">
+          <ng-icon name="iconoirRefresh" aria-hidden="true" />
+          {{ 'calendarLink.reset' | translate }}
+        </button>
+      </div>
+      <p class="text-muted-foreground text-sm">{{ 'calendarLink.private' | translate }}</p>
+    } @else if (link.failed()) {
+      <app-load-failed inline (retry)="link.reload()" />
+    } @else {
+      <hlm-skeleton class="h-9" />
+    }
+    <div class="border-t pt-4">
+      @if (events.loaded()) {
+        <label class="flex items-start gap-3" for="calendar-events">
+          <app-saved-switch
+            inputId="calendar-events"
+            class="mt-0.5"
+            [checked]="events.calendar()"
+            [save]="saveEvents"
+          />
+          <span class="flex flex-col gap-0.5">
+            <span class="font-semibold">{{ 'events.settings.calendar' | translate }}</span>
+            <span class="text-muted-foreground text-sm">{{
+              'events.settings.calendarHint' | translate
+            }}</span>
+          </span>
+        </label>
+      } @else if (eventsAsked.failed()) {
+        <app-load-failed
+          inline
+          [title]="'calendarLink.eventsFailed' | translate"
+          (retry)="eventsAsked.reload()"
+        />
+      } @else {
+        <hlm-skeleton class="h-9" />
+      }
+    </div>
+  </div>
+</section>

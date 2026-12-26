@@ -1,0 +1,43 @@
+@if (ways().length) {
+  @if (card()) {
+    <section hlmCard class="scroll-mt-20" data-testid="school-contact">
+      <div hlmCardHeader>
+        <h2 hlmCardTitle class="font-display text-lg font-bold">
+          {{ 'contact.title' | translate }}
+        </h2>
+        <p hlmCardDescription>{{ 'contact.help' | translate }}</p>
+      </div>
+      <ul hlmCardContent class="flex flex-col gap-2">
+        @for (w of ways(); track w.href) {
+          <li>
+            <a
+              [href]="w.href"
+              class="hover:bg-muted/60 -mx-2 flex items-center gap-3 rounded-xl px-2 py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+            >
+              <app-icon-circle [icon]="w.icon" tone="sky" size="sm" />
+              <span class="min-w-0">
+                <span class="text-muted-foreground block text-sm">{{ w.label | translate }}</span>
+                <span class="block font-semibold wrap-anywhere">{{ w.value }}</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  } @else {
+    <p
+      class="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+      data-testid="school-contact-line"
+    >
+      <span>{{ 'contact.line' | translate }}</span>
+      @for (w of ways(); track w.href) {
+        <a
+          [href]="w.href"
+          class="text-primary inline-flex items-center gap-1.5 font-medium underline-offset-4 wrap-anywhere hover:underline"
+        >
+          <ng-icon [name]="w.icon" class="shrink-0" aria-hidden="true" />{{ w.value }}
+        </a>
+      }
+    </p>
+  }
+}

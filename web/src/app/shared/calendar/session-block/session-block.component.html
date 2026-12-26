@@ -1,0 +1,118 @@
+@let s = session();
+<div
+  class="discipline-tone group relative rounded-lg text-sm transition-shadow hover:shadow-md"
+  [style.--tint]="tint(s.class.discipline)"
+  [class.opacity-50]="s.status === 'cancelled'"
+>
+  <a
+    [routerLink]="[link(), s.id]"
+    class="focus-visible:ring-ring flex flex-col gap-0.5 rounded-lg py-2 ps-2.5 outline-none focus-visible:ring-3"
+    [class]="compact() || !editable() ? 'pe-2' : 'pe-8'"
+  >
+    <span class="flex flex-wrap items-center gap-x-1">
+      <span class="text-[13px] font-semibold whitespace-nowrap tabular"
+        >{{ s.start }}–{{ s.end }}</span
+      >
+      @if (s.usual || s.own_teachers) {
+        <ng-icon
+          name="iconoirClock"
+          class="shrink-0"
+          role="img"
+          data-testid="moved"
+          [attr.aria-label]="'session.movedMark' | translate"
+          [hlmTooltip]="'session.movedMark' | translate"
+        />
+      }
+      @if (s.status === 'scheduled' && s.class.discipline.partnered && s.counts.missing) {
+        <ng-icon
+          name="iconoirWarningTriangle"
+          class="text-destructive shrink-0"
+          role="img"
+          data-testid="missing-role"
+          [attr.aria-label]="
+            (s.counts.missing.role === 'leader'
+              ? 'dashboard.missingLeader'
+              : 'dashboard.missingFollower'
+            ) | translate: { n: s.counts.missing.count }
+          "
+          [hlmTooltip]="
+            countKey('session.missingHint.' + s.counts.missing.role, s.counts.missing.count)
+              | translate: { n: s.counts.missing.count }
+          "
+        />
+      }
+    </span>
+    <span
+      class="block leading-snug font-medium hyphens-auto"
+      [class.line-through]="s.status === 'cancelled'"
+      data-testid="class-name"
+    >
+      {{ s.class.discipline.name }} · {{ s.class.level.name }}
+    </span>
+    <span class="text-muted-foreground text-xs leading-snug hyphens-auto">
+      {{ s.class.room.name }}
+      @if (s.class.teacher_name) {
+        · {{ s.class.teacher_name }}
+      }
+    </span>
+    <span class="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs">
+      @if (s.status === 'cancelled') {
+        <span>{{
+          (s.cancel_reason === 'holiday' ? 'calendar.cancelledHoliday' : 'calendar.cancelled')
+            | translate
+        }}</span>
+      } @else {
+        @let come = comingText(s.counts);
+        <span class="inline-flex items-center gap-1 tabular" data-testid="coming"
+          ><ng-icon name="iconoirGroup" class="shrink-0" aria-hidden="true" />
+          @if (compact()) {
+            <!-- A narrow column: the figures, with the words for screen readers and on hover -->
+            <span aria-hidden="true" [hlmTooltip]="come.key | translate: come.params"
+              >{{ come.params.coming }}/{{ come.params.enrolled
+              }}{{ come.params.spots ? ' +' + come.params.spots : '' }}</span
+            >
+            <span class="sr-only">{{ come.key | translate: come.params }}</span>
+          } @else {
+            <span>{{ come.key | translate: come.params }}</span>
+          }
+        </span>
+        @if (s.open_spots_blocked || s.class.open_spots_blocked) {
+          <span class="inline-flex items-center gap-1"
+            ><ng-icon name="iconoirLock" aria-hidden="true" />{{
+              'calendar.spotsBlocked' | translate
+            }}</span
+          >
+        }
+      }
+    </span>
+  </a>
+  @if (editable()) {
+    <span
+      class="absolute end-0.5 top-0.5 flex rounded-full"
+      [class]="
+        compact()
+          ? 'bg-inherit shadow-sm transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100'
+          : ''
+      "
+    >
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        class="text-muted-foreground hover:text-foreground size-7 hover:bg-current/10! dark:hover:bg-current/15!"
+        data-testid="edit-weekly"
+        (click)="edit.emit(s.class.id)"
+        [attr.aria-label]="
+          ('calendar.editWeekly' | translate) +
+          ': ' +
+          s.class.discipline.name +
+          ' · ' +
+          s.class.level.name
+        "
+        [hlmTooltip]="'calendar.editWeekly' | translate"
+      >
+        <ng-icon name="iconoirEditPencil" aria-hidden="true" />
+      </button>
+    </span>
+  }
+</div>

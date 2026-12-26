@@ -1,0 +1,25 @@
+<div hlmDialogHeader>
+  <!-- Focus starts here, so that a small phone opens the list at its top. -->
+  <h2 hlmDialogTitle class="pe-8 text-lg outline-none" tabindex="-1" cdkFocusInitial>
+    {{ 'push.guide.title' | translate }}
+  </h2>
+  <p hlmDialogDescription class="text-muted-foreground">{{ 'push.guide.why' | translate }}</p>
+</div>
+<ol class="flex flex-col gap-4">
+  @for (step of steps; track step.key; let i = $index) {
+    <li class="flex items-start gap-3">
+      <span
+        class="bg-primary/10 text-primary grid size-10 shrink-0 place-items-center rounded-full text-xl"
+      >
+        <ng-icon [name]="step.icon" aria-hidden="true" />
+      </span>
+      <span class="flex min-w-0 flex-col gap-0.5">
+        <span class="font-semibold">{{ i + 1 }}. {{ step.key + '.title' | translate }}</span>
+        <span class="text-muted-foreground text-sm">{{ step.key + '.text' | translate }}</span>
+      </span>
+    </li>
+  }
+</ol>
+<div hlmDialogFooter>
+  <button hlmBtn type="button" (click)="ref.close()">{{ 'push.guide.done' | translate }}</button>
+</div>

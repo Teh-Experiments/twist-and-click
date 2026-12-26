@@ -1,0 +1,77 @@
+<section hlmCard>
+  <div hlmCardHeader>
+    <h2 hlmCardTitle class="font-display text-lg font-bold">
+      {{ 'settings.backups.title' | translate }}
+    </h2>
+    <p hlmCardDescription>{{ 'settings.backups.help' | translate }}</p>
+  </div>
+  <div hlmCardContent class="flex flex-col gap-4">
+    @if (backups.value(); as list) {
+      @if (list.length) {
+        <ul class="divide-y rounded-xl border">
+          @for (b of list; track b.name) {
+            <li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
+              <div class="min-w-0 flex-1">
+                <p class="font-semibold">{{ when(b.created_at) }}</p>
+                <p class="text-muted-foreground text-sm">
+                  {{ ago(b.created_at) }} ·
+                  {{ 'settings.backups.reason.' + b.reason | translate }} ·
+                  {{ size(b.size) }}
+                </p>
+              </div>
+              <button
+                hlmBtn
+                variant="ghost"
+                size="icon"
+                (click)="download(b)"
+                [attr.aria-label]="
+                  ('settings.backups.download' | translate) + ': ' + when(b.created_at)
+                "
+                [hlmTooltip]="'settings.backups.download' | translate"
+              >
+                <ng-icon name="iconoirDownload" aria-hidden="true" />
+              </button>
+              <button
+                hlmBtn
+                variant="ghost"
+                size="icon"
+                (click)="restore(b)"
+                [disabled]="busy()"
+                [attr.aria-label]="
+                  ('settings.backups.restore' | translate) + ': ' + when(b.created_at)
+                "
+                [hlmTooltip]="'settings.backups.restore' | translate"
+              >
+                <ng-icon name="iconoirUndo" aria-hidden="true" />
+              </button>
+              <button
+                hlmBtn
+                variant="ghost"
+                size="icon"
+                class="text-destructive hover:text-destructive"
+                (click)="remove(b)"
+                [disabled]="busy()"
+                [attr.aria-label]="('common.delete' | translate) + ': ' + when(b.created_at)"
+                [hlmTooltip]="'common.delete' | translate"
+              >
+                <ng-icon name="iconoirTrash" aria-hidden="true" />
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="text-muted-foreground text-sm">{{ 'settings.backups.none' | translate }}</p>
+      }
+      <div>
+        <button hlmBtn variant="outline" (click)="create()" [disabled]="busy()">
+          <ng-icon name="iconoirDatabaseBackup" aria-hidden="true" />
+          {{ 'settings.backups.create' | translate }}
+        </button>
+      </div>
+    } @else if (backups.failed()) {
+      <app-load-failed inline (retry)="backups.reload()" />
+    } @else {
+      <app-list-skeleton [count]="2" />
+    }
+  </div>
+</section>

@@ -1,0 +1,14 @@
+@if (src(); as url) {
+  <img
+    [src]="url"
+    [alt]="alt()"
+    loading="lazy"
+    class="size-full"
+    [class.object-cover]="!contain()"
+    [class.object-contain]="contain()"
+  />
+} @else {
+  <div class="flex size-full items-center justify-center" [class]="fill()" aria-hidden="true">
+    <ng-icon [name]="info().icon" class="text-[2.2em] opacity-80" />
+  </div>
+}

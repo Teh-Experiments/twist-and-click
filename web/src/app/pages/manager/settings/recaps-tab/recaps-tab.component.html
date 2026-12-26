@@ -1,0 +1,122 @@
+<div class="grid items-start gap-6 lg:grid-cols-2">
+  <form [formRoot]="form">
+    <section hlmCard>
+      <div hlmCardContent class="flex flex-col gap-5">
+        <label class="flex items-start gap-3" for="rc-on">
+          <hlm-switch inputId="rc-on" [formField]="form.recaps_enabled" class="mt-1" />
+          <span class="flex flex-col gap-1">
+            <span class="font-display text-lg font-bold">{{
+              'settings.recaps.enabled' | translate
+            }}</span>
+            <span class="text-muted-foreground text-sm">{{
+              'settings.recaps.enabledHint' | translate
+            }}</span>
+          </span>
+        </label>
+        <div hlmField>
+          <label hlmFieldLabel for="rc-days">{{ 'settings.recaps.days' | translate }}</label>
+          <app-select
+            class="sm:max-w-64"
+            id="rc-days"
+            [formField]="form.recap_days"
+            [options]="days"
+          />
+          <app-field-error [field]="form.recap_days" />
+          <p hlmFieldDescription>
+            {{
+              (model().recap_days === null
+                ? 'settings.recaps.keepHint'
+                : 'settings.recaps.daysHint'
+              ) | translate
+            }}
+          </p>
+        </div>
+        <div hlmField>
+          <label hlmFieldLabel for="rc-space">{{ 'settings.recaps.space' | translate }}</label>
+          <app-select
+            class="sm:max-w-64"
+            id="rc-space"
+            [formField]="form.recap_space_mb"
+            [options]="spaces()"
+          />
+          <app-field-error [field]="form.recap_space_mb" />
+          <p hlmFieldDescription>{{ 'settings.recaps.spaceHint' | translate }}</p>
+        </div>
+        <p class="bg-peach text-peach-ink flex items-start gap-2 rounded-xl px-4 py-3 text-sm">
+          <ng-icon name="iconoirInfoCircle" class="mt-0.5 shrink-0" aria-hidden="true" />
+          <span>{{ 'settings.recaps.consent' | translate }}</span>
+        </p>
+        <div class="flex justify-end">
+          <button hlmBtn type="submit" [disabled]="form().submitting() || !form().dirty()">
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      </div>
+    </section>
+  </form>
+
+  <section hlmCard data-testid="recap-videos">
+    <div hlmCardHeader>
+      <h2 hlmCardTitle class="font-display text-lg font-bold">
+        {{ 'settings.recaps.videos' | translate }}
+      </h2>
+    </div>
+    <div hlmCardContent class="flex flex-col gap-4">
+      @if (list.value(); as l) {
+        @if (l.space; as space) {
+          <div class="flex flex-col gap-2">
+            <app-meter
+              [value]="space.used"
+              [max]="space.limit"
+              [label]="'settings.recaps.used' | translate"
+              [tone]="space.used > space.limit * 0.9 ? 'warning' : 'default'"
+            />
+            <p class="text-muted-foreground text-sm">
+              {{
+                'settings.recaps.usedOf'
+                  | translate
+                    : { used: space.used ? bytes(space.used) : '0 MB', limit: bytes(space.limit) }
+              }}
+            </p>
+          </div>
+        }
+        <ul class="flex flex-col divide-y">
+          @for (r of rows(); track r.id) {
+            <li class="flex items-center gap-3 py-2.5">
+              <a [routerLink]="['/manager/sessions', r.session_id]" class="group min-w-0 flex-1">
+                <span class="block truncate font-semibold group-hover:underline">{{ r.name }}</span>
+                <span class="text-muted-foreground block text-sm">
+                  {{ r.day }}
+                  @if (r.file_missing) {
+                    · {{ 'recaps.fileMissingShort' | translate }}
+                  }
+                </span>
+              </a>
+              <span class="tabular text-sm font-semibold">{{ r.weight }}</span>
+              <button
+                hlmBtn
+                variant="ghost"
+                size="icon-sm"
+                type="button"
+                [attr.aria-label]="
+                  'settings.recaps.deleteOf' | translate: { name: r.name, date: r.day }
+                "
+                (click)="remove(r)"
+              >
+                <ng-icon name="iconoirTrash" aria-hidden="true" />
+              </button>
+            </li>
+          } @empty {
+            <li class="text-muted-foreground text-sm">
+              {{ 'settings.recaps.noVideos' | translate }}
+            </li>
+          }
+        </ul>
+      } @else if (list.failed()) {
+        <app-load-failed inline (retry)="list.reload()" />
+      } @else {
+        <app-list-skeleton [count]="2" />
+      }
+    </div>
+  </section>
+</div>

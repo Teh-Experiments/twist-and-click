@@ -1,0 +1,51 @@
+@if (views().length) {
+  <section data-testid="student-levels">
+    <h2 class="section-title mb-3">{{ 'students.levels' | translate }}</h2>
+    <ul hlmCard class="gap-0 divide-y py-0">
+      @for (s of views(); track s.id) {
+        <li class="tint flex gap-4 px-4 py-3" [style.--tint]="s.tint" data-testid="style-levels">
+          <span
+            class="w-1.5 shrink-0 rounded-full bg-(--tint-fill)"
+            [class.opacity-40]="!s.active"
+            aria-hidden="true"
+          ></span>
+          <!-- The style's name beside its roles; over them on a phone. -->
+          <div class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <div class="min-w-0 shrink-0 sm:w-32">
+              <p class="font-semibold">{{ s.name }}</p>
+              @if (!s.active) {
+                <p class="text-muted-foreground text-xs">{{ 'students.notDancing' | translate }}</p>
+              }
+            </div>
+            <ul class="flex min-w-0 flex-1 flex-wrap gap-2">
+              @for (r of s.roles; track r.label) {
+                <li
+                  class="inline-flex items-center gap-3 rounded-2xl bg-(--tint-bg) py-2 ps-3 pe-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                  [class.opacity-60]="!r.active"
+                  tabindex="0"
+                  [hlmTooltip]="
+                    ('levels.stepOf' | translate: { n: r.step, of: r.of }) +
+                    ' · ' +
+                    (r.when.key | translate: { date: r.when.date })
+                  "
+                  data-testid="role-level"
+                >
+                  <app-level-stairs [steps]="r.of" [reached]="r.step" [small]="true" />
+                  <span class="flex flex-col leading-tight">
+                    @if (r.label) {
+                      <span class="section-label text-(--tint-ink)!">{{
+                        r.label | translate
+                      }}</span>
+                    }
+                    <span class="text-sm font-bold">{{ r.level }}</span>
+                  </span>
+                  <span class="text-muted-foreground text-xs tabular">{{ r.step }}/{{ r.of }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}

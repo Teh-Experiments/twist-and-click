@@ -1,0 +1,17 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app
+        - routes
+        - database
+    level: 7
+    # Read the casts() method of each model, so cast attributes get their types.
+    parseModelCastsMethod: true
+
+services:
+    # $collection->values()->all() is a list.
+    -
+        class: Tests\Support\ListOfValues
+        tags: [phpstan.broker.dynamicMethodReturnTypeExtension]

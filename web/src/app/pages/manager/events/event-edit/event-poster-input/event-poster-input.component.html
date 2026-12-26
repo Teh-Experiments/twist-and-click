@@ -1,0 +1,32 @@
+<div class="flex items-center gap-4">
+  <app-event-poster
+    class="size-28 shrink-0 rounded-2xl border-[1.5px]"
+    [src]="src()"
+    [kind]="kind()"
+  />
+  @if (demo()) {
+    <p class="text-muted-foreground text-sm">{{ 'demo.noUploads' | translate }}</p>
+  } @else {
+    <div class="flex flex-col items-start gap-2">
+      <button hlmBtn variant="outline" size="sm" type="button" (click)="file.click()">
+        <ng-icon name="iconoirMediaImage" aria-hidden="true" />
+        {{ (src() ? 'events.form.changePoster' : 'events.form.addPoster') | translate }}
+      </button>
+      <input
+        #file
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        class="hidden"
+        (change)="pick($event)"
+        data-testid="poster-file"
+      />
+      @if (src()) {
+        <button hlmBtn variant="ghost" size="sm" type="button" (click)="picked.emit(null)">
+          <ng-icon name="iconoirTrash" aria-hidden="true" />
+          {{ 'events.form.removePoster' | translate }}
+        </button>
+      }
+      <p class="text-muted-foreground text-xs">{{ 'events.form.posterHint' | translate }}</p>
+    </div>
+  }
+</div>

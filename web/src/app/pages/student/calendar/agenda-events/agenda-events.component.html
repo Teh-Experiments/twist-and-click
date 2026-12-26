@@ -1,0 +1,27 @@
+@for (o of items(); track o.date.id) {
+  <a
+    [routerLink]="['/student/events', o.event.id]"
+    class="group flex items-center gap-3"
+    [class.text-muted-foreground]="o.date.cancelled"
+    data-testid="agenda-event"
+  >
+    <ng-icon [name]="icon(o)" class="text-peach-ink shrink-0 text-lg" aria-hidden="true" />
+    <span class="min-w-0 flex-1" [class.line-through]="o.date.cancelled">
+      <span class="block font-bold wrap-anywhere group-hover:underline">{{ o.event.name }}</span>
+      <span class="text-muted-foreground block text-sm">
+        @if (o.date.starts_at) {
+          <span class="tabular"
+            >{{ o.date.starts_at }}{{ o.date.ends_at ? '–' + o.date.ends_at : '' }}</span
+          >
+          ·
+        }
+        {{ o.event.room?.name ?? o.event.venue ?? ('events.kinds.' + o.event.kind | translate) }}
+      </span>
+    </span>
+    @if (o.date.cancelled) {
+      <app-status tone="danger" icon="iconoirProhibition">{{
+        'events.cancelled' | translate
+      }}</app-status>
+    }
+  </a>
+}

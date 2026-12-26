@@ -1,0 +1,10 @@
+node_modules/
+build/
+.DS_Store
+Thumbs.db
+
+# End-to-end test output
+/test-results/
+/playwright-report/
+/e2e/test-results/
+/e2e/playwright-report/

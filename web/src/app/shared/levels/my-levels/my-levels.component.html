@@ -1,0 +1,128 @@
+<ng-template #tiles>
+  <ul class="flex flex-col gap-4">
+    @for (s of views(); track s.id) {
+      <li
+        class="tint @container/tile rounded-card bg-(--tint-bg) p-4 sm:p-5"
+        [style.--tint]="s.tint"
+        [attr.data-active]="s.active"
+        data-testid="style-levels"
+      >
+        <div class="mb-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <p class="font-display text-lg leading-tight font-bold text-(--tint-ink)">{{ s.name }}</p>
+          @if (!s.active) {
+            <span
+              class="bg-card text-muted-foreground rounded-full px-2.5 py-1 text-xs font-semibold"
+            >
+              {{ 'levels.notNow' | translate }}
+            </span>
+          }
+        </div>
+        <!-- Roles side by side where the tile is wide enough; one under the other in a narrow one. -->
+        <ul
+          class="grid gap-3"
+          [class]="s.roles.length > 1 ? '@min-[18.5rem]/tile:grid-cols-2' : ''"
+        >
+          @for (r of s.roles; track r.label) {
+            <li
+              class="bg-card @container/role flex min-w-0 flex-col rounded-2xl p-3.5 sm:p-4"
+              [class.opacity-70]="s.active && !r.active"
+              [attr.data-role]="r.label"
+              data-testid="role-level"
+            >
+              <div class="flex min-h-5 items-center justify-between gap-2">
+                @if (r.label) {
+                  <p class="section-label text-(--tint-ink)!">{{ r.label | translate }}</p>
+                }
+                @if (r.top) {
+                  <span
+                    class="ms-auto inline-flex rounded-full text-(--tint-ink) outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                    tabindex="0"
+                    [hlmTooltip]="'levels.top' | translate"
+                    data-testid="top"
+                  >
+                    <ng-icon name="iconoirCrown" class="text-lg" aria-hidden="true" />
+                    <span class="sr-only">{{ 'levels.top' | translate }}</span>
+                  </span>
+                }
+              </div>
+              <!-- The stairs over the level's name; beside it in a wide panel. -->
+              <div
+                class="mt-4 flex flex-col gap-3 @min-[15rem]/role:flex-row @min-[15rem]/role:items-end @min-[15rem]/role:gap-4"
+              >
+                <app-level-stairs
+                  class="@min-[15rem]/role:w-24 @min-[15rem]/role:shrink-0"
+                  [steps]="r.of"
+                  [reached]="r.step"
+                />
+                <div class="min-w-0">
+                  <p
+                    class="font-display text-base leading-tight font-bold wrap-anywhere hyphens-auto @min-[7.5rem]/role:text-lg @min-[10rem]/role:text-xl @min-[15rem]/role:text-lg @min-[19rem]/role:text-xl"
+                  >
+                    {{ r.level }}
+                  </p>
+                  <p class="text-muted-foreground mt-1 flex flex-col text-xs leading-snug">
+                    <span>{{ 'levels.stepOf' | translate: { n: r.step, of: r.of } }}</span>
+                    <span class="capitalize-first">{{
+                      r.when.key | translate: { date: r.when.date }
+                    }}</span>
+                  </p>
+                </div>
+              </div>
+              @if (!card() && r.path.length) {
+                <ol class="path mt-3.5 flex flex-col gap-2 border-t pt-3.5" data-testid="path">
+                  @for (p of r.path; track p.name) {
+                    <li
+                      class="flex gap-2 text-xs leading-snug"
+                      [attr.aria-current]="p.current ? 'step' : null"
+                    >
+                      <span
+                        class="mt-1 size-2 shrink-0 rounded-full"
+                        [class]="p.current ? 'bg-(--tint-fill)' : 'bg-border'"
+                        aria-hidden="true"
+                      ></span>
+                      <span class="min-w-0">
+                        <span class="font-semibold" [class.text-muted-foreground]="!p.current">{{
+                          p.name
+                        }}</span>
+                        <span class="text-muted-foreground block capitalize-first">{{
+                          p.current ? ('levels.since' | translate: { date: p.when }) : p.when
+                        }}</span>
+                      </span>
+                    </li>
+                  }
+                </ol>
+              }
+            </li>
+          }
+        </ul>
+      </li>
+    }
+  </ul>
+</ng-template>
+
+@if (views().length) {
+  @if (card()) {
+    <section hlmCard data-testid="my-levels">
+      <div hlmCardHeader>
+        <h2 hlmCardTitle class="font-display text-lg font-bold">
+          {{ 'levels.title' | translate }}
+        </h2>
+        <p hlmCardDescription>{{ 'levels.help' | translate }}</p>
+      </div>
+      <div hlmCardContent class="flex flex-col gap-5">
+        <ng-container [ngTemplateOutlet]="tiles" />
+        <a
+          routerLink="/student/progress"
+          class="text-primary text-sm font-semibold hover:underline"
+          >{{ 'levels.seeProgress' | translate }}</a
+        >
+      </div>
+    </section>
+  } @else {
+    <section data-testid="my-levels">
+      <h3 class="section-title mb-3 ps-1">{{ 'levels.title' | translate }}</h3>
+      <ng-container [ngTemplateOutlet]="tiles" />
+      <p class="text-muted-foreground mt-3 px-1 text-xs">{{ 'levels.how' | translate }}</p>
+    </section>
+  }
+}

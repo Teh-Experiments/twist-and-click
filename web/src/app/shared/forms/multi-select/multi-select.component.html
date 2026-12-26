@@ -1,0 +1,50 @@
+<hlm-select-multiple [value]="indexes()" (valueChange)="pick($event)" [itemToString]="textAt">
+  <button brnSelectTrigger [id]="id()" class="select-trigger" [attr.aria-label]="ariaLabel()">
+    @if (selected().length) {
+      <span class="flex min-w-0 items-center gap-2">
+        <span class="flex shrink-0 -space-x-1" aria-hidden="true">
+          @for (o of selected(); track $index) {
+            <ng-container [ngTemplateOutlet]="dot" [ngTemplateOutletContext]="{ $implicit: o }" />
+          }
+        </span>
+        <span class="truncate">{{ summary() }}</span>
+      </span>
+    } @else {
+      <span class="text-muted-foreground truncate">{{ placeholder() }}</span>
+    }
+    <ng-icon
+      name="iconoirNavArrowDown"
+      class="text-muted-foreground ms-auto shrink-0"
+      aria-hidden="true"
+    />
+  </button>
+  <ng-template hlmSelectPortal>
+    <hlm-select-content [showScroll]="scroll()" class="rounded-xl [&_[role=listbox]]:p-1">
+      @for (o of options(); track $index) {
+        <hlm-select-item class="rounded-lg" [value]="$index" [disabled]="o.disabled ?? false">
+          <ng-container [ngTemplateOutlet]="dot" [ngTemplateOutletContext]="{ $implicit: o }" />
+          <span class="min-w-0 truncate">{{
+            o.key ? (o.key | translate: o.params) : o.label
+          }}</span>
+        </hlm-select-item>
+      }
+    </hlm-select-content>
+  </ng-template>
+</hlm-select-multiple>
+
+<!-- The colour dot before a label, when the option has one. -->
+<ng-template #dot let-o>
+  @if (o.tone) {
+    <span
+      class="ring-card size-3 shrink-0 rounded-full ring-2"
+      [class]="dotClass(o)"
+      data-slot="option-dot"
+    ></span>
+  } @else if (o.tint) {
+    <span
+      class="tint ring-card size-3 shrink-0 rounded-full bg-(--tint-fill) ring-2"
+      [style.--tint]="o.tint"
+      data-slot="option-dot"
+    ></span>
+  }
+</ng-template>

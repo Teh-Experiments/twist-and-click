@@ -1,0 +1,79 @@
+<ng-template #body>
+  <app-event-poster
+    class="size-22 shrink-0 rounded-2xl sm:size-24"
+    [src]="event().poster_url"
+    [kind]="event().kind"
+  />
+  <div class="flex min-w-0 flex-1 flex-col gap-1">
+    <p
+      class="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold"
+    >
+      <span class="inline-flex items-center gap-1">
+        <ng-icon [name]="kind().icon" aria-hidden="true" />
+        {{ 'events.kinds.' + event().kind | translate }}
+      </span>
+      @if (fresh()) {
+        <app-status tone="accent">{{ 'events.new' | translate }}</app-status>
+      }
+      @if (event().state === 'cancelled') {
+        <app-status tone="danger" icon="iconoirProhibition">{{
+          'events.cancelled' | translate
+        }}</app-status>
+      } @else if (showState() && event().state === 'draft') {
+        <app-status tone="muted" icon="iconoirEditPencil">{{
+          'events.states.draft' | translate
+        }}</app-status>
+      }
+    </p>
+    <h3
+      class="font-display leading-snug font-bold wrap-anywhere"
+      [class.line-through]="event().state === 'cancelled'"
+    >
+      {{ event().name }}
+    </h3>
+    @if (event().tagline) {
+      <p class="text-muted-foreground line-clamp-2 text-sm wrap-anywhere">{{ event().tagline }}</p>
+    }
+    <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+      <span class="inline-flex items-center gap-1 font-semibold">
+        <ng-icon name="iconoirCalendar" class="text-muted-foreground" aria-hidden="true" />
+        @if (when(); as w) {
+          <span class="capitalize-first">{{ w }}</span>
+          @if (more()) {
+            <span class="text-muted-foreground font-normal">{{
+              'events.moreDates' | translate: { n: more() }
+            }}</span>
+          }
+        } @else {
+          {{ 'events.tba' | translate }}
+        }
+      </span>
+      @if (place(); as p) {
+        <span class="text-muted-foreground inline-flex min-w-0 items-center gap-1">
+          <ng-icon name="iconoirMapPin" aria-hidden="true" />
+          <span class="truncate">{{ p }}</span>
+        </span>
+      }
+    </p>
+  </div>
+</ng-template>
+
+@if (link(); as to) {
+  <a
+    [routerLink]="to"
+    class="bg-card hover:border-primary/40 flex gap-4 rounded-card border-[1.5px] p-3 transition-colors"
+    [class.border-dashed]="!event().dates.length"
+    [class.opacity-70]="event().past"
+    data-testid="event-card"
+  >
+    <ng-container [ngTemplateOutlet]="body" />
+  </a>
+} @else {
+  <div
+    class="bg-card flex gap-4 rounded-card border-[1.5px] p-3"
+    [class.border-dashed]="!event().dates.length"
+    data-testid="event-card"
+  >
+    <ng-container [ngTemplateOutlet]="body" />
+  </div>
+}

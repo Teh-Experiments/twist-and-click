@@ -1,0 +1,78 @@
+@for (a of away(); track a.id) {
+  @let settled = a.handled || a.replaced;
+  <section
+    class="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card border-[1.5px] px-4 py-3.5"
+    [class]="settled ? 'text-muted-foreground' : 'bg-peach text-peach-ink border-transparent'"
+    data-testid="teacher-away"
+  >
+    <ng-icon
+      [name]="settled ? 'iconoirCheckCircle' : 'iconoirUserXmark'"
+      class="shrink-0 text-xl"
+      aria-hidden="true"
+    />
+    <div class="min-w-0 flex-[1_1_14rem]">
+      <p class="font-semibold">
+        {{
+          (settled ? 'session.teacherAwaySettled' : 'session.teacherAway')
+            | translate: { name: a.name }
+        }}
+      </p>
+      @if (a.note) {
+        <p class="text-sm wrap-anywhere">«{{ a.note }}»</p>
+      }
+      @if (!settled) {
+        <p class="text-sm">{{ 'session.teacherAwayHelp' | translate }}</p>
+      }
+    </div>
+    @if (!a.replaced) {
+      <div class="flex flex-wrap gap-2">
+        @if (open() && !a.handled) {
+          <button hlmBtn size="sm" [disabled]="busy()" (click)="teachers.emit()">
+            {{ 'session.teachers.choose' | translate }}
+          </button>
+        }
+        <button hlmBtn variant="outline" size="sm" [disabled]="busy()" (click)="settle.emit(a)">
+          {{ (a.handled ? 'session.unsettle' : 'session.settle') | translate }}
+        </button>
+      </div>
+    }
+  </section>
+}
+@if (session().usual) {
+  <section
+    class="bg-sky text-sky-ink flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card px-4 py-3.5"
+    data-testid="moved"
+  >
+    <app-usual-times
+      class="min-w-0 flex-[1_1_14rem] font-semibold"
+      [session]="session()"
+      [who]="false"
+    />
+    @if (open()) {
+      <button hlmBtn variant="outline" size="sm" [disabled]="busy()" (click)="moveBack.emit()">
+        {{ 'session.moveBack' | translate }}
+      </button>
+    }
+  </section>
+}
+@if (session().own_teachers; as own) {
+  <section
+    class="bg-sky text-sky-ink flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card px-4 py-3.5"
+    data-testid="own-teachers"
+  >
+    <ng-icon name="iconoirUser" class="shrink-0 text-xl" aria-hidden="true" />
+    <div class="min-w-0 flex-[1_1_14rem]">
+      <p class="font-semibold">
+        {{ 'session.teachers.onlyThisDay' | translate: { name: session().class.teacher_name } }}
+      </p>
+      @if (own.usual) {
+        <p class="text-sm">{{ 'session.teachers.usual' | translate: { name: own.usual } }}</p>
+      }
+    </div>
+    @if (open()) {
+      <button hlmBtn variant="outline" size="sm" [disabled]="busy()" (click)="teachersBack.emit()">
+        {{ 'session.teachers.back' | translate }}
+      </button>
+    }
+  </section>
+}

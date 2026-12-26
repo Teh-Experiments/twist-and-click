@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'update_required' => 'Une nouvelle version a été installée et la base de données doit encore être mise à jour.',
+    'update_running' => 'La mise à jour est déjà en cours. Attendez un instant et rechargez la page.',
+    'update_failed' => 'La base de données n\'a pas pu être mise à jour : :error',
+    'test_email_subject' => 'E-mail de test de :school',
+    'test_email_title' => 'L\'e-mail fonctionne',
+    'test_email_body' => 'Si vous lisez ceci, l\'application de :school peut envoyer des e-mails (invitations et réinitialisations de mot de passe).',
+    'test_email_failed' => 'L\'e-mail n\'a pas pu être envoyé : :error',
+    'backup_failed' => 'Impossible d\'enregistrer une copie de la base de données : :error',
+    'restore_failed' => 'Impossible de restaurer la copie : :error',
+    'https_needs_https' => 'Ouvrez d\'abord l\'application en https://, pour vérifier que le certificat fonctionne.',
+    'https_not_writable' => 'L\'application ne peut pas modifier son fichier .htaccess ici. Demandez à votre hébergeur de forcer HTTPS.',
+    'demo_locked' => 'Non disponible dans la démo.',
+    'demo_resetting' => 'La démo redémarre. Réessayez dans une minute.',
+    'demo_full' => 'Beaucoup de personnes essaient la démo en ce moment. Réessayez un peu plus tard.',
+    'demo_many' => 'Beaucoup de démos ont été ouvertes depuis votre connexion. Réessayez un peu plus tard.',
+    'mail_password_again' => 'Saisissez à nouveau le mot de passe : le serveur ou l\'utilisateur a changé, et le mot de passe enregistré n\'est envoyé qu\'à celui pour lequel il a été saisi.',
+    'mail_error_connect' => 'le serveur n\'a pas répondu. Vérifiez le nom du serveur et le port',
+    'mail_error_login' => 'le serveur n\'a pas accepté l\'utilisateur ou le mot de passe',
+    'mail_error_tls' => 'la connexion sécurisée a échoué. Essayez le port 465 ou 587',
+    'mail_error_other' => 'le serveur l\'a refusé. Les détails sont dans api/storage/logs',
+    'https_only' => 'Cette adresse ne fonctionne qu\'en https. Rouvrez l\'application avec https:// devant.',
+];

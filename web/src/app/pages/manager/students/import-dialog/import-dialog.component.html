@@ -1,0 +1,159 @@
+<div hlmDialogHeader>
+  <h2 hlmDialogTitle class="pe-8 text-lg">{{ 'import.title' | translate }}</h2>
+  <p hlmDialogDescription>{{ 'import.help' | translate }}</p>
+</div>
+
+@if (result(); as r) {
+  <div class="flex flex-col gap-3" role="status">
+    <p class="font-semibold">
+      {{ countKey('import.created', r.created.length) | translate: { n: r.created.length } }}
+    </p>
+    @if (busy()) {
+      <p class="text-muted-foreground text-sm">
+        {{ 'import.inviting' | translate: { done: progress(), total: r.created.length } }}
+      </p>
+    }
+    @if (invited(); as inv) {
+      <p class="text-sm">{{ countKey('import.invited', inv.sent) | translate: { n: inv.sent } }}</p>
+      @if (inv.failed) {
+        <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+          {{ countKey('import.inviteFailed', inv.failed) | translate: { n: inv.failed } }}
+        </p>
+      }
+    }
+    @for (reason of ['exists', 'duplicate', 'invalid']; track reason) {
+      @if (leftOut(r, reason).length; as n) {
+        <details class="text-sm">
+          <summary class="cursor-pointer">
+            {{ countKey('import.skipped.' + reason, n) | translate: { n: n } }}
+          </summary>
+          <p class="text-muted-foreground mt-1 wrap-anywhere">
+            {{ leftOut(r, reason).join(', ') }}
+          </p>
+        </details>
+      }
+    }
+  </div>
+  <div hlmDialogFooter>
+    <button hlmBtn (click)="close()" [disabled]="busy()">{{ 'common.close' | translate }}</button>
+  </div>
+} @else {
+  <form [formRoot]="form" class="flex flex-col gap-6">
+    <div class="flex flex-col gap-5">
+      <div hlmField>
+        <label hlmFieldLabel for="im-file">{{ 'import.file' | translate }}</label>
+        <input
+          hlmInput
+          type="file"
+          id="im-file"
+          accept=".csv,.txt,text/csv"
+          (change)="pickFile($event)"
+        />
+        <p hlmFieldDescription>{{ 'import.fileHint' | translate }}</p>
+      </div>
+
+      @if (table().length) {
+        <label class="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            [checked]="hasHeaders()"
+            (change)="setHeaders($any($event.target).checked)"
+            id="im-headers"
+          />
+          {{ 'import.hasHeaders' | translate }}
+        </label>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          @for (f of fields; track f) {
+            <div hlmField>
+              <label hlmFieldLabel [for]="'im-' + f">{{ 'import.fields.' + f | translate }}</label>
+              <app-select
+                [id]="'im-' + f"
+                [formField]="form.columns[f]"
+                [options]="columnOptions()"
+              />
+            </div>
+          }
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border">
+          <table class="w-full text-sm">
+            <thead class="bg-muted/50 text-start">
+              <tr>
+                <th class="px-3 py-2 text-start">{{ 'import.fields.name' | translate }}</th>
+                <th class="px-3 py-2 text-start">{{ 'import.fields.email' | translate }}</th>
+                <th class="px-3 py-2 text-start">{{ 'import.fields.phone' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              @for (r of preview(); track $index) {
+                <tr>
+                  <td class="px-3 py-1.5">
+                    <span class="line-clamp-2 min-w-16 wrap-anywhere">{{ r.name }}</span>
+                  </td>
+                  <td class="px-3 py-1.5">
+                    <span class="line-clamp-2 min-w-16 wrap-anywhere">{{ r.email }}</span>
+                  </td>
+                  <td class="px-3 py-1.5">
+                    <span class="line-clamp-2 min-w-16 wrap-anywhere">{{ r.phone }}</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <!-- Once the server has said which rows it would skip -->
+        <p class="min-h-5 text-sm" role="status">
+          @if (!checked.loading()) {
+            {{ countKey('import.ready', ready()) | translate: { n: ready() } }}
+            @for (reason of ['exists', 'duplicate']; track reason) {
+              @if (skipped(checked.value(), reason).length; as n) {
+                ·
+                <span class="text-muted-foreground">{{
+                  countKey('import.skipped.' + reason, n) | translate: { n }
+                }}</span>
+              }
+            }
+            @if (incomplete()) {
+              ·
+              <span class="text-muted-foreground">{{
+                countKey('import.incomplete', incomplete()) | translate: { n: incomplete() }
+              }}</span>
+            }
+          }
+        </p>
+        @if (tooMany()) {
+          <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+            {{ 'import.tooMany' | translate }}
+          </p>
+        }
+
+        <label class="flex items-start gap-2 text-sm">
+          <input type="checkbox" class="mt-1" [formField]="form.invite" id="im-invite" />
+          <span>
+            {{ 'import.invite' | translate }}
+            <span class="text-muted-foreground block">{{ 'import.inviteHint' | translate }}</span>
+          </span>
+        </label>
+      }
+
+      @if (error()) {
+        <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+          {{ error() }}
+        </p>
+      }
+    </div>
+    <div hlmDialogFooter>
+      <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button
+        hlmBtn
+        type="submit"
+        [disabled]="busy() || checked.loading() || !ready() || tooMany()"
+      >
+        {{ 'import.action' | translate: { n: ready() } }}
+      </button>
+    </div>
+  </form>
+}

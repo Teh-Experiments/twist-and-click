@@ -1,0 +1,79 @@
+import { Component, booleanAttribute, computed, inject, input, output } from '@angular/core';
+import { LanguageService } from '../../../../../core/language.service';
+import { SchoolClockService } from '../../../../../core/school-clock.service';
+import { SessionService } from '../../../../../core/session.service';
+import { DanceRole, Enrolment, PriceUnit, Term } from '../../../../../core/school.model';
+import { weekdayNames } from '../../../../../shared/dates.utils';
+import { disciplineTint } from '../../../../../shared/discipline-colour.utils';
+import { changedRole, enrolmentSpan } from '../../../../../shared/enrolment.utils';
+import { SelectComponent } from '../../../../../shared/forms/select/select.component';
+import { keyedOptions } from '../../../../../shared/forms/select/select.utils';
+import { ROLES } from '../../../../../shared/labels.utils';
+import { formatMoney, priceUnitOf } from '../../../../../shared/money.utils';
+import { classPriceOptions, planChoices } from '../../../../../shared/plan-options.utils';
+import { UI } from '../../../../../shared/ui.imports';
+
+/**
+ * A student's classes of one term, for managers: style and level, day, time,
+ * room and role, the dates when they do not cover the whole term, and a
+ * button to take them out (or, for one that ended, to delete it). When
+ * `editable`, the role, the price option (if the term has several) and the
+ * dates can be changed in the row, as in Enrolments, and a button moves them
+ * to another class.
+ */
+@Component({
+  selector: 'app-student-classes',
+  imports: [UI, SelectComponent],
+  host: { class: 'block' },
+  templateUrl: './student-classes.component.html',
+  styleUrl: './student-classes.component.scss',
+})
+export class StudentClassesComponent {
+  private readonly language = inject(LanguageService);
+  private readonly today = inject(SchoolClockService).today;
+  private readonly session = inject(SessionService);
+
+  readonly items = input.required<Enrolment[]>();
+  readonly editable = input(false, { transform: booleanAttribute });
+  /** For their price options, when editable. */
+  readonly terms = input<Term[]>([]);
+  readonly remove = output<Enrolment>();
+  readonly editDates = output<Enrolment>();
+  readonly changeRole = output<{ e: Enrolment; role: DanceRole }>();
+  readonly changePlan = output<{ e: Enrolment; unit: PriceUnit }>();
+  /** To another class of the same term. */
+  readonly move = output<Enrolment>();
+  /** Choose, change or unlink their partner in the class. */
+  readonly editPartner = output<Enrolment>();
+
+  protected readonly money = (amount: number) =>
+    formatMoney(amount, this.session.school()?.currency ?? 'EUR', this.language.current());
+  protected readonly roleOptions = keyedOptions(ROLES, 'roles.');
+
+  private readonly weekdays = computed(() => weekdayNames(this.language.current(), 'short'));
+  protected readonly rows = computed(() =>
+    this.items().map((e) => {
+      const dates = enrolmentSpan(e, this.language.current(), this.today());
+      const term = this.terms().find((t) => t.id === e.term_id);
+      const prices = classPriceOptions(term, e.dance_class_id);
+      const open = this.editable() && !dates.ended;
+      return {
+        e,
+        tint: disciplineTint(e.class!.discipline),
+        weekday: this.weekdays()[e.class!.weekday - 1],
+        dates,
+        /** Out of the class, or still in it with another role. */
+        leftKey: changedRole(e, this.items(), this.today())
+          ? 'enrolments.changedRole'
+          : 'enrolments.leftOn',
+        pickRole: open && e.role !== null,
+        /** Partnered and still running: its partner shows, and can be chosen when editable. */
+        partner: !dates.ended ? (e.partner ?? null) : null,
+        plans: open && prices.length > 1 ? planChoices(prices, this.money) : null,
+        /** The only price there is, when there is nothing to choose. */
+        price: open && prices.length === 1 ? prices[0] : null,
+        plan: priceUnitOf(e, term),
+      };
+    }),
+  );
+}

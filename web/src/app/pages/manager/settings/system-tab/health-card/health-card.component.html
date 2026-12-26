@@ -1,0 +1,65 @@
+<section hlmCard>
+  <div hlmCardHeader class="flex flex-wrap items-start gap-3">
+    <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+      <h2 hlmCardTitle class="font-display text-lg font-bold">
+        {{ 'settings.health.title' | translate }}
+      </h2>
+      <p hlmCardDescription>{{ 'settings.health.help' | translate }}</p>
+    </div>
+    @if (health.value()) {
+      @if (toFix()) {
+        <app-status tone="warning" data-testid="summary">{{
+          'settings.health.toFix' | translate: { count: toFix() }
+        }}</app-status>
+      } @else {
+        <app-status tone="success" data-testid="summary">{{
+          'settings.health.allGood' | translate
+        }}</app-status>
+      }
+    }
+  </div>
+  <div hlmCardContent class="flex flex-col gap-4">
+    @if (health.value()) {
+      <ul class="grid gap-x-6 gap-y-4 md:grid-cols-2">
+        @for (c of checks(); track c.key) {
+          <li class="flex items-start gap-3" [attr.data-state]="c.state">
+            <span
+              class="grid size-8 shrink-0 place-items-center rounded-full"
+              [class]="circles[c.state]"
+            >
+              <ng-icon [name]="icons[c.state]" aria-hidden="true" />
+            </span>
+            <div class="min-w-0">
+              <p class="font-semibold">{{ 'settings.health.' + c.key + '.title' | translate }}</p>
+              <p class="text-muted-foreground text-sm break-words">
+                {{ sentence(c) | translate: params(c) }}
+              </p>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else if (health.failed()) {
+      <p class="text-muted-foreground text-sm" role="alert">
+        {{ 'common.loadFailed' | translate }}
+      </p>
+    } @else {
+      <p class="text-muted-foreground text-sm">{{ 'settings.health.checking' | translate }}</p>
+    }
+    <div class="flex flex-wrap gap-2 border-t pt-4">
+      <button hlmBtn variant="outline" (click)="health.reload()" [disabled]="health.loading()">
+        <ng-icon name="iconoirRefresh" aria-hidden="true" />
+        {{ 'settings.health.again' | translate }}
+      </button>
+      <button
+        hlmBtn
+        variant="ghost"
+        class="h-auto! min-h-9 max-w-full whitespace-normal!"
+        (click)="copy()"
+        [hlmTooltip]="'settings.health.copyHint' | translate"
+      >
+        <ng-icon name="iconoirCopy" aria-hidden="true" />
+        {{ 'settings.health.copy' | translate }}
+      </button>
+    </div>
+  </div>
+</section>

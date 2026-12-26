@@ -1,0 +1,38 @@
+{
+  "name": "twist-and-click",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Self-hosted management app for dance schools (Laravel API + Angular).",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=12"
+  },
+  "scripts": {
+    "start": "pnpm --filter web start",
+    "release": "node scripts/build-release.mjs",
+    "api:spec": "cd api && composer api-spec && cd .. && pnpm --filter web run api:types",
+    "test": "pnpm run test:scripts && pnpm run test:api && pnpm run test:web",
+    "test:scripts": "node --test 'scripts/*.test.mjs'",
+    "test:api": "cd api && php artisan test",
+    "test:api:coverage": "cd api && php -d pcov.enabled=1 -d memory_limit=1G artisan test --coverage --min=95",
+    "test:web": "pnpm --filter web exec ng test --watch=false",
+    "test:web:watch": "pnpm --filter web exec ng test --coverage=false",
+    "e2e": "pnpm --filter web exec ng build && playwright test -c e2e",
+    "random": "node e2e/random/run.mjs",
+    "random:night": "node e2e/random/night.mjs",
+    "lint": "pnpm run lint:lines && pnpm run lint:names && pnpm run lint:counts && pnpm run lint:api && pnpm run lint:web",
+    "lint:lines": "node scripts/check-file-lines.mjs",
+    "lint:names": "node scripts/check-file-names.mjs",
+    "lint:counts": "node scripts/check-count-texts.mjs",
+    "helm:names": "node scripts/helm-names.mjs",
+    "lint:api": "cd api && vendor/bin/pint --test && vendor/bin/phpstan analyse --memory-limit=1G",
+    "lint:web": "pnpm --filter web run lint"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "archiver": "7.0.1",
+    "marked": "18.4.2"
+  }
+}

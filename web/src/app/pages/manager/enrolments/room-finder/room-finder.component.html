@@ -1,0 +1,43 @@
+<section
+  hlmCard
+  class="gap-3 px-4 py-4 sm:flex-row sm:flex-wrap sm:items-end"
+  aria-labelledby="room-finder-title"
+  data-testid="room-finder"
+>
+  <div class="sm:me-auto sm:max-w-xs sm:self-center">
+    <h2 id="room-finder-title" class="font-semibold">
+      {{ 'enrolments.finder.title' | translate }}
+    </h2>
+    <p class="text-muted-foreground text-sm">{{ 'enrolments.finder.help' | translate }}</p>
+  </div>
+  <div class="flex flex-col gap-1.5 sm:w-60">
+    <label hlmFieldLabel for="finder-level">{{ 'enrolments.finder.level' | translate }}</label>
+    <app-select
+      id="finder-level"
+      [options]="levels()"
+      [value]="search().levelId"
+      (valueChange)="change({ levelId: $event })"
+    />
+  </div>
+  <div class="flex flex-col gap-1.5 sm:w-44">
+    <label hlmFieldLabel for="finder-role">{{ 'enrolments.role' | translate }}</label>
+    <app-select
+      id="finder-role"
+      [options]="roles"
+      [value]="search().role"
+      [disabled]="solo()"
+      (valueChange)="change({ role: $event })"
+    />
+  </div>
+  @if (active()) {
+    <button
+      hlmBtn
+      variant="ghost"
+      class="self-start sm:self-auto"
+      (click)="search.set({ levelId: null, role: null })"
+    >
+      <ng-icon name="iconoirXmark" aria-hidden="true" />
+      {{ 'enrolments.finder.clear' | translate }}
+    </button>
+  }
+</section>

@@ -1,0 +1,17 @@
+<div hlmDialogHeader>
+  <h2 hlmDialogTitle class="pe-8 text-lg">
+    {{ titleKey | translate: { n: skipped.length } }}
+  </h2>
+  <p class="text-muted-foreground text-sm">{{ 'enrolments.skipped.help' | translate }}</p>
+</div>
+<ul class="divide-y">
+  @for (s of skipped; track $index) {
+    <li class="py-2.5 text-sm">
+      <span class="block font-medium">{{ s.name }} · {{ s.class }}</span>
+      <span class="text-muted-foreground block">{{ s.reason }}</span>
+    </li>
+  }
+</ul>
+<div hlmDialogFooter>
+  <button hlmBtn type="button" (click)="ref.close()">{{ 'common.close' | translate }}</button>
+</div>

@@ -1,0 +1,7 @@
+// After the class, recording who didn't come is rare: the button shows on
+// the row's hover or keyboard focus where there is a mouse, always on touch.
+@media (hover: hover) {
+  li:not(:hover, :focus-within) .quiet-action {
+    opacity: 0;
+  }
+}

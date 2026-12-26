@@ -1,0 +1,77 @@
+<div hlmDialogHeader>
+  <h2 hlmDialogTitle class="pe-8 text-lg">{{ 'session.teachers.title' | translate }}</h2>
+  <p class="text-muted-foreground text-sm">
+    {{ session.class.discipline.name }} {{ session.class.level.name }}, {{ when() }},
+    <span class="tabular">{{ session.start }}</span>. {{ 'session.teachers.help' | translate }}
+  </p>
+</div>
+<form [formRoot]="form" class="flex min-w-0 flex-col gap-5">
+  @if (choices.value(); as teachers) {
+    @if (teachers.length) {
+      <fieldset class="min-w-0">
+        <legend class="mb-1 text-sm font-semibold">{{ 'timetable.teachers' | translate }}</legend>
+        <ul class="max-h-[32dvh] divide-y overflow-y-auto sm:max-h-[40dvh]">
+          @for (t of teachers; track t.id) {
+            <li>
+              <label
+                class="flex min-w-0 items-start gap-3 py-2.5 text-sm"
+                [attr.for]="'td-teacher-' + t.id"
+              >
+                <hlm-checkbox
+                  class="mt-0.5"
+                  [inputId]="'td-teacher-' + t.id"
+                  [checked]="ids().includes(t.id)"
+                  (checkedChange)="toggle(t.id, $event === true)"
+                />
+                <span class="min-w-0">
+                  <span class="block font-medium">{{ t.name }}</span>
+                  @if (about(t); as text) {
+                    <span class="text-muted-foreground block">{{ text }}</span>
+                  }
+                </span>
+              </label>
+            </li>
+          }
+        </ul>
+      </fieldset>
+    }
+  } @else if (choices.failed()) {
+    <app-load-failed inline (retry)="choices.reload()" />
+  } @else {
+    <app-list-skeleton [count]="3" />
+  }
+  <div hlmField>
+    <label hlmFieldLabel for="td-name">{{ 'session.teachers.name' | translate }}</label>
+    <input hlmInput id="td-name" [formField]="form.teacher_name" />
+    <p hlmFieldDescription>{{ 'session.teachers.nameHint' | translate }}</p>
+    <app-field-error [field]="form.teacher_name" />
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel for="td-note">{{ 'session.teachers.note' | translate }}</label>
+    <input hlmInput id="td-note" [formField]="form.note" />
+    <p hlmFieldDescription>{{ 'session.teachers.noteHint' | translate }}</p>
+    <app-field-error [field]="form.note" />
+  </div>
+  <label class="flex items-start gap-3 text-sm" for="td-notify">
+    <hlm-checkbox inputId="td-notify" class="mt-0.5" [formField]="form.notify" />
+    <span>
+      <span class="block font-medium">{{ 'session.teachers.notify' | translate }}</span>
+      <span class="text-muted-foreground block">{{
+        'session.teachers.notifyHint' | translate
+      }}</span>
+    </span>
+  </label>
+  @if (error()) {
+    <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+      {{ error() }}
+    </p>
+  }
+  <div hlmDialogFooter>
+    <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
+      {{ 'common.cancel' | translate }}
+    </button>
+    <button hlmBtn type="submit" [disabled]="empty() || !choices.value() || form().submitting()">
+      {{ (empty() ? 'session.teachers.pick' : 'session.moveSave') | translate }}
+    </button>
+  </div>
+</form>

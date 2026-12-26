@@ -1,0 +1,63 @@
+<ul hlmCard class="gap-0 divide-y overflow-hidden py-0">
+  @for (a of rows(); track a.id) {
+    <li class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+      <span
+        class="tint w-1.5 self-stretch rounded-full bg-(--tint-fill)"
+        [style.--tint]="a.tint"
+        aria-hidden="true"
+      ></span>
+      <div class="min-w-48 flex-1">
+        <p class="font-semibold">
+          <span class="inline-block capitalize-first">{{ a.date }}</span> ·
+          <span class="tabular">{{ a.session.start }}</span>
+        </p>
+        <p class="text-muted-foreground text-sm">
+          {{ a.session.class.discipline.name }} · {{ a.session.class.level.name }}
+          @if (a.by_manager) {
+            · {{ 'absences.byManager' | translate }}
+          }
+        </p>
+        @if (a.why; as why) {
+          <p class="text-muted-foreground mt-1 text-xs" data-testid="kept">
+            {{ 'absences.kept.' + why | translate }}
+          </p>
+        }
+      </div>
+      @if (a.off) {
+        <!-- The class was not held, so the notice gives and costs nothing. -->
+        <app-status tone="danger" icon="iconoirProhibition">{{
+          'calendar.cancelled' | translate
+        }}</app-status>
+      } @else {
+        <app-status [tone]="a.late ? 'warning' : 'success'">
+          {{ (a.late ? 'absences.lateShort' : 'absences.inTimeShort') | translate }}
+        </app-status>
+      }
+      @if (a.recap) {
+        <a
+          hlmBtn
+          variant="outline"
+          size="sm"
+          [routerLink]="['/student/recaps', a.recap]"
+          data-testid="watch-recap"
+        >
+          <ng-icon name="iconoirVideoCamera" aria-hidden="true" />
+          {{ 'recaps.watch' | translate }}
+        </a>
+      }
+      @if (canWithdraw() && a.can_withdraw && !a.off) {
+        <button
+          hlmBtn
+          variant="ghost"
+          size="sm"
+          type="button"
+          [disabled]="busy()"
+          (click)="withdraw.emit(a)"
+        >
+          <ng-icon name="iconoirUndo" aria-hidden="true" />
+          {{ 'absences.withdraw' | translate }}
+        </button>
+      }
+    </li>
+  }
+</ul>

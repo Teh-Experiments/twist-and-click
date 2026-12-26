@@ -1,0 +1,19 @@
+<ul
+  class="flex flex-wrap gap-x-4 gap-y-1.5 text-sm"
+  [attr.aria-label]="'progress.legend.styles' | translate"
+>
+  @for (s of styles(); track s.id) {
+    <li
+      class="tint inline-flex items-center gap-1.5"
+      [style.--tint]="s.tint"
+      data-testid="style-key"
+    >
+      <span
+        class="inline-block size-3 rounded-[4px]"
+        [class]="s.tint === null ? 'bg-primary' : 'bg-(--tint-fill)'"
+        aria-hidden="true"
+      ></span>
+      <span class="font-semibold">{{ s.name ?? ('progress.legend.recovery' | translate) }}</span>
+    </li>
+  }
+</ul>

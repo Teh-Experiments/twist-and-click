@@ -1,0 +1,67 @@
+<div hlmCard class="gap-0 overflow-hidden py-0">
+  <div class="flex flex-col gap-3 px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-6">
+    <div>
+      <h2 class="font-display text-lg font-bold">{{ 'challenges.title' | translate }}</h2>
+      <p class="text-muted-foreground text-sm">{{ 'challenges.help' | translate }}</p>
+    </div>
+    <button hlmBtn size="sm" class="shrink-0" [disabled]="!list.value()" (click)="add()">
+      <ng-icon name="iconoirPlus" aria-hidden="true" />
+      {{ 'challenges.add' | translate }}
+    </button>
+  </div>
+  @if (list.failed()) {
+    <app-load-failed class="px-5 pb-5 sm:px-6" (retry)="list.reload()" />
+  } @else if (!list.value()) {
+    <div class="px-5 pb-5 sm:px-6"><app-list-skeleton [count]="2" /></div>
+  } @else if (!rows().length) {
+    <p class="text-muted-foreground border-t px-5 py-4 text-sm sm:px-6">
+      {{ 'challenges.empty' | translate }}
+    </p>
+  } @else {
+    <ul class="divide-y border-t">
+      @for (r of rows(); track r.c.id) {
+        <li
+          class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 sm:px-6"
+          [class.opacity-70]="r.c.state === 'ended'"
+          data-testid="challenge"
+        >
+          <app-icon-circle
+            [icon]="r.done ? 'iconoirTrophy' : 'iconoirTriangleFlag'"
+            [tone]="r.done ? 'mint' : 'sky'"
+            size="sm"
+          />
+          <div class="flex min-w-0 flex-1 basis-60 flex-col gap-1.5">
+            <p class="flex flex-wrap items-center gap-2 font-bold">
+              {{ r.c.title }}
+              <app-status [tone]="r.c.state === 'running' ? 'accent' : 'muted'">{{
+                'challenges.state.' + r.c.state | translate
+              }}</app-status>
+            </p>
+            <p class="text-muted-foreground text-sm">
+              {{ r.dates }} · {{ r.c.class?.name ?? ('challenges.wholeSchool' | translate) }}
+            </p>
+            <app-meter
+              [value]="r.c.total"
+              [max]="r.c.target"
+              [label]="'challenges.progress' | translate: { n: r.c.total, target: r.c.target }"
+            />
+            <p class="text-sm tabular">
+              {{ 'challenges.progress' | translate: { n: r.c.total, target: r.c.target } }}
+              · {{ 'challenges.people' | translate: { n: r.c.people } }}
+            </p>
+          </div>
+          <button
+            hlmBtn
+            variant="ghost"
+            size="icon-sm"
+            (click)="edit(r.c)"
+            [attr.aria-label]="('challenges.edit' | translate) + ': ' + r.c.title"
+            [hlmTooltip]="'challenges.edit' | translate"
+          >
+            <ng-icon name="iconoirEditPencil" aria-hidden="true" />
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

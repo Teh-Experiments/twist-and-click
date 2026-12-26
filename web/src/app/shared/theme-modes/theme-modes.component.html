@@ -1,0 +1,20 @@
+<hlm-toggle-group
+  type="single"
+  variant="outline"
+  [nullable]="false"
+  [value]="mode()"
+  (valueChange)="pick($event)"
+  class="grid! w-full grid-cols-3 items-stretch sm:flex! sm:w-auto"
+  [attr.aria-label]="label()"
+>
+  @for (mode of modes; track mode.value) {
+    <button
+      hlmToggleGroupItem
+      [value]="mode.value"
+      class="h-auto min-w-0 flex-col gap-1 px-2 py-2.5 text-center text-xs leading-tight whitespace-normal sm:h-9 sm:flex-auto sm:flex-row sm:gap-2 sm:px-3 sm:py-0 sm:text-sm sm:whitespace-nowrap"
+    >
+      <ng-icon [name]="mode.icon" class="shrink-0 text-lg sm:text-base" aria-hidden="true" />
+      {{ mode.label | translate }}
+    </button>
+  }
+</hlm-toggle-group>

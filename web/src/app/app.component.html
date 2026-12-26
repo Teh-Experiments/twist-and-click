@@ -1,0 +1,11 @@
+<router-outlet />
+<!-- Out of the first download: toasts raised before it shows wait for it. -->
+@defer (on idle) {
+  <hlm-toaster
+    class="print:hidden"
+    position="top-center"
+    [closeButton]="true"
+    [label]="'common.messages' | translate"
+    [closeLabel]="'common.closeMessage' | translate"
+  />
+}

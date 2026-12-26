@@ -1,0 +1,74 @@
+<div class="page">
+  <app-page-header
+    icon="iconoirVideoCamera"
+    tone="sky"
+    [title]="'recaps.title' | translate"
+    [subtitle]="'recaps.subtitle' | translate"
+  />
+
+  <div class="page-main">
+    @if (opening.failed()) {
+      <app-load-failed (retry)="opening.reload()" />
+    } @else if (!store.loaded()) {
+      <app-list-skeleton [count]="3" />
+    } @else if (!store.recaps().length) {
+      <app-empty
+        icon="iconoirVideoCamera"
+        tone="sky"
+        [title]="'recaps.none' | translate"
+        [text]="'recaps.noneHelp' | translate"
+      >
+        @if (store.days(); as days) {
+          <p class="text-muted-foreground text-sm">
+            {{ countKey('recaps.keptFor', days) | translate: { days } }}
+          </p>
+        }
+      </app-empty>
+    } @else {
+      <div class="mb-5 flex flex-wrap items-center gap-2">
+        @if (classes().length > 2) {
+          <app-select
+            class="w-full sm:w-72"
+            id="recap-class"
+            [aria-label]="'recaps.filterClass' | translate"
+            [options]="classes()"
+            [value]="classId()"
+            (valueChange)="pickClass($event)"
+          />
+        }
+        @if (anyMissed()) {
+          <button
+            type="button"
+            hlmBtn
+            [variant]="onlyMissed() ? 'default' : 'outline'"
+            [attr.aria-pressed]="onlyMissed()"
+            (click)="toggleMissed()"
+          >
+            <ng-icon name="iconoirCalendarXmark" aria-hidden="true" />
+            {{ 'recaps.onlyMissed' | translate }}
+          </button>
+        }
+      </div>
+      <ul class="flex flex-col gap-3">
+        @for (r of shown(); track r.id) {
+          <li>
+            <app-recap-card
+              [recap]="r"
+              [link]="'/student/recaps/' + r.id"
+              [fresh]="isFresh(r.id)"
+            />
+          </li>
+        } @empty {
+          <li class="text-muted-foreground py-6 text-center text-sm">
+            {{ 'recaps.noneShown' | translate }}
+          </li>
+        }
+      </ul>
+      @if (store.days(); as days) {
+        <p class="text-muted-foreground mt-5 text-sm">
+          {{ countKey('recaps.keptFor', days) | translate: { days } }}
+        </p>
+      }
+    }
+  </div>
+</div>

@@ -1,0 +1,52 @@
+<p class="text-muted-foreground text-sm tabular" aria-live="polite">
+  {{ 'pagination.range' | translate: { from: from(), to: to(), total: total() } }}
+</p>
+@if (count() > 1) {
+  <nav class="flex items-center gap-1" [attr.aria-label]="'pagination.label' | translate">
+    <button
+      hlmBtn
+      variant="ghost"
+      size="icon"
+      type="button"
+      [disabled]="current() === 1"
+      [attr.aria-label]="'pagination.previous' | translate"
+      (click)="go(current() - 1)"
+    >
+      <ng-icon name="iconoirNavArrowLeft" aria-hidden="true" />
+    </button>
+    <span class="text-muted-foreground px-2 text-sm tabular sm:hidden">
+      {{ 'pagination.pageOf' | translate: { page: current(), count: count() } }}
+    </span>
+    <span class="hidden items-center gap-1 sm:flex">
+      @for (p of pages(); track $index) {
+        @if (p === null) {
+          <span class="text-muted-foreground w-6 text-center" aria-hidden="true">…</span>
+        } @else {
+          <button
+            hlmBtn
+            [variant]="p === current() ? 'outline' : 'ghost'"
+            size="icon"
+            type="button"
+            class="tabular"
+            [attr.aria-current]="p === current() ? 'page' : null"
+            [attr.aria-label]="'pagination.page' | translate: { page: p }"
+            (click)="go(p)"
+          >
+            {{ p }}
+          </button>
+        }
+      }
+    </span>
+    <button
+      hlmBtn
+      variant="ghost"
+      size="icon"
+      type="button"
+      [disabled]="current() === count()"
+      [attr.aria-label]="'pagination.next' | translate"
+      (click)="go(current() + 1)"
+    >
+      <ng-icon name="iconoirNavArrowRight" aria-hidden="true" />
+    </button>
+  </nav>
+}

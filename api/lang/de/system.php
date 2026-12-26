@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'update_required' => 'Eine neue Version wurde hochgeladen, und die Datenbank muss noch aktualisiert werden.',
+    'update_running' => 'Die Aktualisierung läuft schon. Warte einen Moment und lade die Seite neu.',
+    'update_failed' => 'Die Datenbank konnte nicht aktualisiert werden: :error',
+    'test_email_subject' => 'Test-E-Mail von :school',
+    'test_email_title' => 'Die E-Mail funktioniert',
+    'test_email_body' => 'Wenn du das liest, kann die App von :school E-Mails verschicken (Einladungen und Links zum Zurücksetzen des Passworts).',
+    'test_email_failed' => 'Die E-Mail konnte nicht gesendet werden: :error',
+    'backup_failed' => 'Es konnte keine Kopie der Datenbank gespeichert werden: :error',
+    'restore_failed' => 'Die Kopie konnte nicht zurückgespielt werden: :error',
+    'https_needs_https' => 'Öffne die App zuerst mit https://, um zu prüfen, ob das Zertifikat funktioniert.',
+    'https_not_writable' => 'Die App kann ihre .htaccess-Datei hier nicht ändern. Bitte deinen Hoster, HTTPS zu erzwingen.',
+    'demo_locked' => 'In der Demo nicht verfügbar.',
+    'demo_resetting' => 'Die Demo startet gerade neu. Versuche es in einer Minute.',
+    'demo_full' => 'Gerade probieren viele Leute die Demo aus. Versuche es später noch einmal.',
+    'demo_many' => 'Von deiner Verbindung aus wurden schon viele Demos geöffnet. Versuche es später noch einmal.',
+    'mail_password_again' => 'Gib das Passwort noch einmal ein: Server oder Benutzer haben sich geändert, und das gespeicherte Passwort geht nur an den, für den es eingegeben wurde.',
+    'mail_error_connect' => 'Der Server hat nicht geantwortet. Prüfe den Servernamen und den Port',
+    'mail_error_login' => 'Der Server hat Benutzer oder Passwort nicht akzeptiert',
+    'mail_error_tls' => 'Die sichere Verbindung ist fehlgeschlagen. Versuche Port 465 oder 587',
+    'mail_error_other' => 'Der Server hat sie abgelehnt. Die Einzelheiten stehen in api/storage/logs',
+    'https_only' => 'Diese Adresse funktioniert nur mit https. Öffne die App noch einmal mit https:// davor.',
+];

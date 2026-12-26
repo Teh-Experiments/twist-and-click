@@ -1,0 +1,187 @@
+@if (roster.failed()) {
+  <app-load-failed (retry)="roster.reload()" />
+} @else if (!roster.value()) {
+  <ul class="bg-card divide-y rounded-xl border" aria-busy="true">
+    @for (p of placeholders(); track $index) {
+      <li class="flex h-[3.25rem] items-center gap-3 px-3 py-2">
+        <hlm-skeleton class="hidden size-8 shrink-0 rounded-full sm:block" />
+        <hlm-skeleton class="h-4 flex-1 rounded-full" />
+        <hlm-skeleton class="h-9 w-36 rounded-xl sm:w-40" />
+      </li>
+    }
+  </ul>
+} @else {
+  <ul class="bg-card divide-y rounded-xl border">
+    @for (e of enrolments(); track e.id) {
+      @let dates = span(e);
+      <li
+        class="relative flex flex-wrap items-center gap-x-3 gap-y-1 py-2 ps-4 pe-2 sm:flex-nowrap"
+        [class.opacity-60]="dates.ended"
+      >
+        @if (partnered() && e.role) {
+          <span
+            class="absolute inset-y-2.5 start-1.5 w-1 rounded-full"
+            [class]="stripe[e.role]"
+            data-testid="role-stripe"
+            aria-hidden="true"
+          ></span>
+        }
+        <span
+          class="hidden size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold sm:flex"
+          [class]="avatar(e.user_id)"
+          aria-hidden="true"
+          >{{ initials(e.student?.name ?? '') }}</span
+        >
+        <div class="min-w-0 flex-1" [class]="partnered() ? 'basis-full sm:basis-0' : ''">
+          <a
+            [routerLink]="['/manager/students', e.user_id]"
+            class="block truncate font-medium hover:underline"
+            >{{ e.student?.name }}</a
+          >
+          @if (options().length > 1) {
+            <app-select
+              variant="inline"
+              class="me-1"
+              data-testid="plan"
+              [options]="planOptions()"
+              [value]="planOf(e)"
+              (valueChange)="changePlan(e, $event!)"
+              [disabled]="dates.ended"
+              [aria-label]="'enrolments.plan' | translate"
+            />
+          }
+          @if (e.partner && !dates.ended) {
+            <button
+              type="button"
+              class="text-primary me-2 max-w-full text-start text-xs font-medium hover:underline"
+              data-testid="partner"
+              (click)="editPartner(e)"
+            >
+              {{ 'partners.with' | translate: { name: e.partner.name } }}
+            </button>
+          }
+          @if (dates.from || dates.until) {
+            <button
+              type="button"
+              class="text-muted-foreground text-xs hover:underline"
+              (click)="editDates(e)"
+              [hlmTooltip]="'enrolments.datesTitle' | translate"
+            >
+              @if (dates.ended) {
+                {{ leftKey(e) | translate: { date: dates.until } }}
+              } @else {
+                @if (dates.from) {
+                  {{ 'enrolments.fromDate' | translate: { date: dates.from } }}
+                }
+                @if (dates.from && dates.until) {
+                  ·
+                }
+                @if (dates.until) {
+                  {{ 'enrolments.untilDate' | translate: { date: dates.until } }}
+                }
+              }
+            </button>
+          }
+        </div>
+        @if (partnered()) {
+          <app-select
+            class="me-auto w-40 sm:me-0"
+            [options]="roleOptions"
+            [value]="e.role"
+            (valueChange)="changeRole(e, $event!)"
+            [disabled]="dates.ended"
+            [aria-label]="'enrolments.role' | translate"
+          />
+        }
+        @if (partnered()) {
+          @let paired = !!e.partner && !dates.ended;
+          <button
+            hlmBtn
+            variant="ghost"
+            size="icon-sm"
+            data-testid="partner-button"
+            [class.text-primary]="paired"
+            (click)="editPartner(e)"
+            [disabled]="dates.ended || !e.role"
+            [attr.aria-label]="(paired ? 'partners.options' : 'partners.add') | translate"
+            [hlmTooltip]="(paired ? 'partners.options' : 'partners.add') | translate"
+          >
+            <ng-icon name="iconoirGroup" />
+          </button>
+        }
+        <button
+          hlmBtn
+          variant="ghost"
+          size="icon-sm"
+          (click)="editDates(e)"
+          [attr.aria-label]="'enrolments.datesTitle' | translate"
+          [hlmTooltip]="'enrolments.datesTitle' | translate"
+        >
+          <ng-icon name="iconoirCalendar" />
+        </button>
+        <button
+          hlmBtn
+          variant="ghost"
+          size="icon-sm"
+          (click)="remove(e)"
+          [attr.aria-label]="
+            (dates.over ? 'enrolments.deleteEnded' : 'enrolments.remove') | translate
+          "
+          [hlmTooltip]="(dates.over ? 'enrolments.deleteEnded' : 'enrolments.remove') | translate"
+        >
+          <ng-icon name="iconoirXmark" />
+        </button>
+      </li>
+    } @empty {
+      <li class="text-muted-foreground px-4 py-3 text-sm">
+        {{ 'enrolments.emptyClass' | translate }}
+      </li>
+    }
+  </ul>
+
+  <form class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start" [formRoot]="addForm">
+    <div class="flex flex-1 flex-col gap-2">
+      <app-student-search [students]="candidates()" [(value)]="chosen" />
+      @if (withPartner()) {
+        <app-student-search
+          label="partners.partner"
+          placeholder="partners.search"
+          noMatch="partners.noMatch"
+          [students]="partnerCandidates()"
+          [(value)]="partner"
+        />
+      }
+      @if (partnered()) {
+        <button
+          hlmBtn
+          variant="ghost"
+          size="sm"
+          type="button"
+          class="self-start"
+          [attr.aria-expanded]="withPartner()"
+          (click)="togglePartner()"
+        >
+          <ng-icon [name]="withPartner() ? 'iconoirXmark' : 'iconoirGroup'" aria-hidden="true" />
+          {{ (withPartner() ? 'partners.withoutPartner' : 'partners.withPartner') | translate }}
+        </button>
+      }
+    </div>
+    @if (partnered()) {
+      <app-select
+        class="sm:w-40"
+        [formField]="addForm.role"
+        [options]="roleOptions"
+        [placeholder]="'enrolments.pickRole' | translate"
+        [aria-label]="'enrolments.role' | translate"
+      />
+    }
+    <button
+      hlmBtn
+      variant="outline"
+      type="submit"
+      [disabled]="!chosen() || (withPartner() && !partner()) || (partnered() && !addModel().role)"
+    >
+      <ng-icon name="iconoirPlus" aria-hidden="true" /> {{ 'common.add' | translate }}
+    </button>
+  </form>
+}

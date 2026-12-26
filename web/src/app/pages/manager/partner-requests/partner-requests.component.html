@@ -1,0 +1,102 @@
+@if (requests.failed()) {
+  <section hlmCard class="gap-2 px-4 py-3" aria-labelledby="partner-requests-title">
+    <h2 id="partner-requests-title" class="font-bold">
+      {{ 'partners.requestsTitle' | translate }}
+    </h2>
+    <app-load-failed inline (retry)="requests.reload()" />
+  </section>
+} @else if (rows().length) {
+  <section hlmCard class="gap-0 overflow-hidden py-0" aria-labelledby="partner-requests-title">
+    <div class="border-b px-4 py-3">
+      <h2 id="partner-requests-title" class="flex items-center gap-2 font-bold">
+        <ng-icon name="iconoirGroup" class="text-primary" aria-hidden="true" />
+        {{ 'partners.requestsTitle' | translate }}
+        <span hlmBadge variant="accent" class="tabular">{{ rows().length }}</span>
+      </h2>
+      <p class="text-muted-foreground text-sm">{{ 'partners.requestsHelp' | translate }}</p>
+    </div>
+    <ul class="divide-y">
+      @for (row of shown(); track row.r.id) {
+        @let r = row.r;
+        <li
+          class="flex flex-col gap-3 px-4 py-3 @lg:flex-row @lg:items-center"
+          data-testid="partner-request"
+        >
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold">
+              {{
+                'partners.pair'
+                  | translate: { one: r.student.name, other: r.partner?.name ?? r.partner_email }
+              }}
+            </p>
+            <p class="text-muted-foreground text-sm">
+              {{ r.class.discipline.name }} {{ r.class.level.name }} · {{ row.when }}
+            </p>
+            <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              @if (!r.partner) {
+                <app-status tone="warning">{{ 'partners.unknown' | translate }}</app-status>
+              } @else if (r.status === 'accepted') {
+                <app-status tone="success">{{ 'partners.bothAgree' | translate }}</app-status>
+              } @else {
+                <app-status tone="muted" icon="iconoirClock">{{
+                  'partners.waitingFor' | translate: { name: r.partner.name }
+                }}</app-status>
+              }
+              @if (row.roles; as roles) {
+                <span class="flex flex-wrap items-center gap-x-1.5 text-sm">
+                  {{ 'partners.enrolAs' | translate: { name: r.partner!.name } }}
+                  <app-select
+                    variant="inline"
+                    [options]="roles"
+                    [value]="row.role"
+                    (valueChange)="pickRole(r.id, $event!)"
+                    [aria-label]="'partners.role' | translate"
+                  />
+                </span>
+              }
+            </div>
+          </div>
+          <div class="flex shrink-0 gap-2">
+            <button
+              hlmBtn
+              variant="ghost"
+              size="sm"
+              type="button"
+              (click)="reject(r)"
+              [disabled]="busy()"
+            >
+              {{ 'partners.decline' | translate }}
+            </button>
+            <button
+              hlmBtn
+              size="sm"
+              type="button"
+              [variant]="r.partner && r.status !== 'accepted' ? 'outline' : 'default'"
+              (click)="approve(r, row.roles ? row.role : null)"
+              [disabled]="busy() || !r.partner"
+            >
+              {{
+                (r.partner && r.status !== 'accepted'
+                  ? 'partners.approveEarly'
+                  : 'partners.approve'
+                ) | translate
+              }}
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+    @if (hidden(); as n) {
+      <button
+        type="button"
+        class="text-muted-foreground hover:bg-muted/60 flex w-full items-center gap-2 border-t px-4 py-3 text-sm font-semibold"
+        [attr.aria-expanded]="all()"
+        data-testid="more-requests"
+        (click)="all.set(!all())"
+      >
+        <ng-icon [name]="all() ? 'iconoirNavArrowUp' : 'iconoirNavArrowDown'" aria-hidden="true" />
+        {{ (all() ? 'dashboard.lessAttention' : 'dashboard.moreAttention') | translate: { n } }}
+      </button>
+    }
+  </section>
+}

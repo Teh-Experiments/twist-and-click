@@ -1,0 +1,2845 @@
+{
+  "common": {
+    "loadFailed": "This could not be loaded",
+    "loadFailedHelp": "Check your connection and try again.",
+    "notFound": "This is no longer here",
+    "notFoundHelp": "It may have been deleted.",
+    "tryAgain": "Try again",
+    "sourceCode": "Source code",
+    "next": "Next",
+    "back": "Back",
+    "save": "Save",
+    "send": "Send",
+    "saved": "Changes saved",
+    "close": "Close",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleted": "Deleted",
+    "edit": "Edit",
+    "add": "Add",
+    "clearField": "Clear “{{field}}”",
+    "closeMessage": "Close message",
+    "messages": "Messages",
+    "timezoneSearch": "Search for a city",
+    "timezoneNone": "No time zone has that name."
+  },
+  "errors": {
+    "network": "Cannot reach the server.",
+    "expired": "Your session has expired. Reload the page and try again.",
+    "forbidden": "You are not allowed to do this.",
+    "unknown": "Something went wrong. Please try again."
+  },
+  "nav": {
+    "menu": "Menu",
+    "dashboard": "Today",
+    "profile": "My profile",
+    "language": "Language",
+    "logout": "Log out",
+    "calendar": "Calendar",
+    "setup": "School",
+    "settings": "Settings",
+    "students": "Students",
+    "enrolments": "Enrolments",
+    "myAbsences": "My absences",
+    "absencesShort": "Absences",
+    "spotsShort": "Spots",
+    "openSpots": "Open spots",
+    "stats": "Statistics",
+    "home": "Home",
+    "profileShort": "Profile",
+    "more": "More",
+    "setupGroup": "Setup",
+    "skip": "Skip to content",
+    "account": "Your account",
+    "theme": "Appearance",
+    "progress": "Progress",
+    "progressShort": "Stats",
+    "events": "Events",
+    "recaps": "Recaps",
+    "myClasses": "My classes",
+    "classesShort": "Classes",
+    "spotCount": {
+      "one": "1 open spot",
+      "other": "{{n}} open spots"
+    }
+  },
+  "auth": {
+    "loginTitle": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "remember": "Keep me logged in",
+    "login": "Log in",
+    "forgot": "Forgot your password?",
+    "forgotTitle": "Reset your password",
+    "forgotHelp": "Enter your email and we will send you a link to create a new password.",
+    "forgotSent": "If that email is registered, you will receive a link in a few minutes.",
+    "sendLink": "Send link",
+    "backToLogin": "Back to login",
+    "resetTitle": "Create your password",
+    "newPassword": "New password",
+    "confirmPassword": "Repeat the password",
+    "passwordRulesTitle": "Your password needs",
+    "passwordRules": {
+      "length": "At least 8 characters",
+      "lowercase": "A lowercase letter",
+      "uppercase": "An uppercase letter",
+      "number": "A number",
+      "symbol": "A symbol, such as ! ? # - or a space"
+    },
+    "passwordRuleMet": "(done)",
+    "passwordRuleMissing": "(missing)",
+    "passwordMismatch": "The two passwords do not match.",
+    "savePassword": "Save password",
+    "passwordSaved": "Password saved",
+    "welcomeTitle": "Welcome! Create your password",
+    "welcomeHelp": "{{school}} has created an account for you. Choose a password to log in.",
+    "justInstalled": "Installation finished. Log in with the email and password you just chose.",
+    "demo": {
+      "intro": "This is a demo with an example school. You get a copy of your own when you go in: try it as a manager, a student or a teacher and change whatever you like, nobody else will see it. It is deleted once you leave it alone for two hours, and all of them every night. No email is sent.",
+      "manager": "Try as a manager",
+      "student": "Try as a student",
+      "teacher": "Try as a teacher"
+    },
+    "twoFactor": {
+      "code": "Code from your authenticator app",
+      "codeHelp": "The 6 digits the app shows now. Lost your phone? Type one of your recovery codes instead. If you are a student or teacher and don't have them, the school can turn this step off for you.",
+      "back": "Use another account"
+    },
+    "title": {
+      "login": "Log in",
+      "forgot": "Get a new password",
+      "reset": "Choose a password",
+      "install": "Set-up"
+    }
+  },
+  "install": {
+    "title": "Installation",
+    "intro": "This wizard sets the app up for your school. It is only shown once.",
+    "stepServer": "Check the server",
+    "stepDatabase": "Database",
+    "stepSchool": "School and first manager",
+    "recheck": "Check again",
+    "reqFailed": "Your hosting does not meet a requirement. Fix it in your hosting panel and check again.",
+    "privateFailed": "Your hosting serves files from the api folder, so once installed anyone could download the database password. It is ignoring the api/.htaccess file: upload it again, or ask your hosting to allow .htaccess files (see the install guide). Do not install until this is fixed.",
+    "setupCode": "Setup code",
+    "setupCodeHelp": "For safety, only someone with access to your hosting can install the app. In your hosting File Manager, open this folder, then the file whose name starts with install-code, and copy the code inside it:",
+    "req": {
+      "php": "PHP version",
+      "private": "Private files cannot be downloaded from the web",
+      "ext": "PHP extension",
+      "storage": "Folder api/storage is writable",
+      "cache": "Folder api/bootstrap/cache is writable",
+      "env": "Folder api is writable (to save the configuration)",
+      "api": "Connection to the API"
+    },
+    "dbHelp": "Create an empty MySQL database in your hosting panel and enter its details here.",
+    "dbHost": "Host",
+    "dbPort": "Port",
+    "dbName": "Database name",
+    "dbUser": "User",
+    "dbPassword": "Password",
+    "schoolName": "School name",
+    "timezone": "Time zone",
+    "schoolLanguage": "Default language",
+    "firstManager": "First manager",
+    "install": "Install",
+    "installing": "Installing…",
+    "demoData": "Add an example school",
+    "demoDataHint": "Creates disciplines, rooms, a timetable, example students and some absences so you can try the app. You can remove them later in Settings > System.",
+    "reqOk": "OK",
+    "reqBad": "Not met",
+    "demoSchool": "Example school",
+    "demoSchoolHint": "Each comes with its own timetable, prices and look. Your school keeps the name you typed.",
+    "demoSchools": {
+      "swingeando": "Swingeando: 24 students, monthly or quarterly price",
+      "bosque": "Bosque Swing: 50 students, price per term",
+      "cabaret": "Cabaret Swing: 100 students, bundles by classes a week"
+    },
+    "dbTrying": "Trying the connection…",
+    "noHttps": "This page is not on https, so the passwords you type here would travel unprotected. Turn on your hosting's free SSL certificate and open the address with https:// before installing."
+  },
+  "manager": {
+    "welcome": "Hello, {{name}}",
+    "gettingStarted": "Getting started",
+    "setup": {
+      "count": "{{done}} of {{total}} done",
+      "done": "Done",
+      "todo": "To do",
+      "optional": "Optional",
+      "disciplines": "Create the disciplines and their levels",
+      "disciplinesHint": "Ordered from easiest to hardest",
+      "rooms": "Add the rooms",
+      "roomsHint": "With how many people fit in each",
+      "term": "Add a term",
+      "termHint": "Monthly, bimonthly or quarterly, and its holidays",
+      "classes": "Add the weekly classes",
+      "classesHint": "In the Calendar, with their room and time",
+      "email": "Set up the school's email",
+      "emailHint": "Save an email account and send yourself a test email, so invitations and notices arrive",
+      "scheduled_task": "Set up the scheduled task",
+      "scheduled_taskHint": "Open spot emails go out on time",
+      "students": "Add your students",
+      "studentsHint": "One by one or from a spreadsheet",
+      "invitations": "Send the invitations",
+      "invitationsHint": "Each student gets a link to set their password",
+      "example_removed": "Remove the example school",
+      "example_removedHint": "Its classes and students are only for trying the app",
+      "showDone": "Show the {{n}} done",
+      "hideDone": "Hide the {{n}} done",
+      "readyTitle": "Your school is ready",
+      "readyHelp": "The students you invited can now sign in, see their classes and say when they can’t come.",
+      "optionalLeft": {
+        "one": "1 optional step left.",
+        "other": "{{n}} optional steps left."
+      },
+      "show": "Show the steps",
+      "hide": "Hide the steps",
+      "close": "Close",
+      "contact": "Add the school's phone or email",
+      "contactHint": "So students and teachers know who to ask"
+    }
+  },
+  "student": {
+    "welcome": "Hello, {{name}}",
+    "myClasses": "My classes",
+    "noClasses": "You are not enrolled in any class yet.",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "noClass": "no class",
+    "emptyMonth": "You have no classes this month.",
+    "nextClass": "Next class",
+    "inProgress": "happening now",
+    "until": "until {{time}}",
+    "spotHint": "You took an open spot in this class.",
+    "noClassesHelp": "When the school enrols you in a class, it will show up here.",
+    "nothingSoon": "No classes coming up",
+    "nothingSoonHelp": "You have no classes in the next {{days}} days.",
+    "spotBanner": "An open spot as {{role}} is waiting for you",
+    "moreSpots": "{{n}} more",
+    "nextDays": "Next {{days}} days",
+    "fullMonth": "Full month",
+    "backToUpcoming": "Coming up",
+    "emptyUpcoming": "No classes in the next two weeks."
+  },
+  "myClasses": {
+    "subtitle": "Your next dates, your partner and how each class is going",
+    "next": "Next date",
+    "noNext": "No more dates in this term.",
+    "danced": "{{danced}} of {{held}} danced",
+    "notStarted": "Not started yet",
+    "left": {
+      "one": "{{n}} to go",
+      "other": "{{n}} to go"
+    },
+    "open": "Dates and stats",
+    "past": "Earlier classes",
+    "strip": "Danced: {{danced}}. Missed: {{missed}}. To come: {{left}}.",
+    "marks": {
+      "danced": "Danced",
+      "missed": "Not there",
+      "cancelled": "No class",
+      "away": "Not going",
+      "ahead": "To come"
+    },
+    "more": "More about your classes",
+    "absences": "My absences and recoveries",
+    "calendar": "Add them to my calendar",
+    "failed": "Your classes could not be loaded.",
+    "notFound": "This is not one of your classes",
+    "ring": "of your classes danced in {{term}}",
+    "starts": "Starts on {{day}}",
+    "figures": {
+      "attendance": "Attendance",
+      "notices": "Missed with notice in time",
+      "late": "Other absences",
+      "left": "Dates to come"
+    },
+    "dates": {
+      "upcoming": "Coming dates",
+      "held": "Latest dates",
+      "all": "See all ({{n}})",
+      "fewer": "See fewer"
+    },
+    "outcome": {
+      "danced": "Danced",
+      "notice": "Notice in time",
+      "late": "Late notice",
+      "no_show": "No notice"
+    },
+    "partner": "Your partner in this class",
+    "partnerHelp": "Coming with someone? Ask them to be your partner and the school confirms it.",
+    "terms": "Term by term",
+    "total": "In all, {{n}} danced and {{time}} on the floor since {{since}}.",
+    "changes": "Changes on {{date}}: {{times}}"
+  },
+  "profile": {
+    "title": "My profile",
+    "details": "Personal details",
+    "name": "Name",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "emailPasswordHelp": "To change your email, type your password. We will tell your old address.",
+    "roleManager": "School manager",
+    "roleStudent": "Student",
+    "twoFactor": {
+      "title": "Two-step login",
+      "help": "After your password, a code from an app on your phone (Google Authenticator, Microsoft Authenticator, 1Password…). Someone who learns your password still cannot get in.",
+      "helpManager": "After your password, a code from an app on your phone (Google Authenticator, Microsoft Authenticator, 1Password…). Recommended for managers: you can see and copy the whole school's data, so a stolen password should not be enough.",
+      "on": "On",
+      "start": "Turn on",
+      "turnOn": "Check and turn on",
+      "turnOff": "Turn off",
+      "turnedOff": "Two-step login is off.",
+      "scan": "Scan this code with your authenticator app, then type the 6 digits it shows.",
+      "qrAlt": "QR code to add the school to your authenticator app",
+      "typeInstead": "No camera? Type this key in the app instead:",
+      "firstCode": "Code from the app",
+      "recoveryHelp": "Two-step login is on. Keep these recovery codes somewhere safe (a password manager, or printed): each one logs you in once if you lose your phone. They are not shown again.",
+      "copy": "Copy the codes",
+      "copied": "Recovery codes copied.",
+      "copyFailed": "Could not copy: select the codes and copy them by hand.",
+      "saved": "I have saved them",
+      "schoolOff": "Your school no longer offers it, but yours is still on. If you turn it off, you cannot turn it on again.",
+      "required": "Your school asks every manager to use two-step login. Turn it on below to get back to the rest of the app."
+    },
+    "roleTeacher": "Teacher"
+  },
+  "setup": {
+    "title": "School",
+    "name": "Name",
+    "active": "Active",
+    "inactive": "Inactive",
+    "from": "First day",
+    "to": "Last day",
+    "tabs": {
+      "disciplines": "Disciplines and levels",
+      "rooms": "Rooms",
+      "terms": "Terms",
+      "holidays": "Holidays",
+      "teachers": "Teachers",
+      "badges": "Badges",
+      "challenges": "Challenges"
+    },
+    "discipline": {
+      "help": "Partnered disciplines have leaders and followers; individual ones do not.",
+      "add": "New discipline",
+      "edit": "Edit discipline",
+      "empty": "No disciplines yet.",
+      "type": "Type",
+      "partnered": "Partnered",
+      "individual": "Individual",
+      "colour": "Colour",
+      "colourHint": "Tints its classes on the calendar, in statistics and on student pages. If your school already uses a colour for this style, pick it or type its code. Backgrounds and text use a soft shade so they stay readable.",
+      "deleteConfirm": "Delete this discipline and its levels?",
+      "classes": {
+        "one": "1 weekly class",
+        "other": "{{n}} weekly classes"
+      },
+      "students": {
+        "one": "1 student this term",
+        "other": "{{n}} students this term"
+      }
+    },
+    "level": {
+      "title": "Levels (drag to order, easiest first)",
+      "new": "New level",
+      "edit": "Edit level",
+      "deleteConfirm": "Delete this level?",
+      "reordered": "Level order saved",
+      "drag": "Drag to reorder",
+      "students": {
+        "one": "1 student",
+        "other": "{{n}} students"
+      },
+      "none": "No levels yet. Add one so that you can create classes."
+    },
+    "room": {
+      "help": "Two classes cannot use the same room at the same time.",
+      "add": "New room",
+      "edit": "Edit room",
+      "empty": "No rooms yet.",
+      "capacity": "Capacity",
+      "deleteConfirm": "Delete this room?",
+      "places": "places",
+      "noCapacity": "No capacity set",
+      "classes": {
+        "one": "1 weekly class",
+        "other": "{{n}} weekly classes"
+      },
+      "hours": "{{hours}} a week",
+      "busiest": "Busiest class this term",
+      "fill": "{{n}} of {{max}} places taken",
+      "enrolled": "{{n}} enrolled",
+      "calendar": "See in the calendar"
+    },
+    "term": {
+      "help": "Weekly classes create one dated session for every week of every term. Terms cannot overlap.",
+      "add": "New term",
+      "edit": "Edit term",
+      "empty": "No terms yet.",
+      "period": "Length",
+      "sessions": "Class dates",
+      "deleteConfirm": "Delete this term and its sessions?",
+      "periods": {
+        "monthly": "Monthly",
+        "bimonthly": "Bimonthly",
+        "quarterly": "Quarterly"
+      },
+      "past": "Past terms ({{n}})",
+      "gap": "No term covers {{dates}}. No classes will be scheduled then.",
+      "status": {
+        "current": "Current",
+        "upcoming": "Upcoming",
+        "past": "Past"
+      },
+      "progress": {
+        "one": "Week {{week}} of {{weeks}} · 1 day left",
+        "other": "Week {{week}} of {{weeks}} · {{left}} days left"
+      },
+      "startsIn": {
+        "one": "Starts tomorrow",
+        "other": "Starts in {{n}} days"
+      },
+      "weeks": "Weeks",
+      "holidayDates": "Off for holidays",
+      "students": "Students",
+      "noPrice": "No price",
+      "ownPrices": {
+        "one": "1 class with its own price",
+        "other": "{{n}} classes with their own price"
+      },
+      "prices": "Prices",
+      "pricesTitle": "Prices of {{term}}",
+      "pricesHelp": "Set what one weekly class costs for each way of paying you offer, for example 50 € a month or 140 € a quarter (cheaper for paying at once). Empty means not offered. A new term copies the prices of the one before.",
+      "pricesMovedTitle": "Change what they pay?",
+      "classPrice": "Class price",
+      "noClasses": "There are no classes in this term.",
+      "unitHint": "Per class counts each class date of the term; holidays and cancelled dates are not charged. Per month or quarter, someone in for part of it pays their share.",
+      "units": {
+        "term": "For the whole term",
+        "quarter": "Per quarter",
+        "month": "Per month",
+        "week": "Per week",
+        "class": "Per class (each date)"
+      },
+      "per": {
+        "term": "{{price}} per term",
+        "quarter": "{{price}} per quarter",
+        "month": "{{price}} per month",
+        "week": "{{price}} per week",
+        "class": "{{price}} per class"
+      },
+      "options": "Ways to pay",
+      "optionsHint": "Each student pays one of them: you pick it when enrolling them and can change it in the class list.",
+      "defaultOption": "For new enrolments",
+      "noOptions": "Set at least one price to give another one to the classes that cost something else.",
+      "classPrices": "Classes with another price (empty: the term’s)",
+      "each": {
+        "term": "per term",
+        "quarter": "per quarter",
+        "month": "per month",
+        "week": "per week",
+        "class": "per class"
+      },
+      "couples": "Couples: two partners together",
+      "couplesHint": "What the two partners pay together for one class, for example €72 a month instead of €40 each. Each one owes half. Leave it empty if they pay the same as everyone else. A class taken with a partner at this price doesn't count towards a bundle.",
+      "couplePrice": "Price for a couple",
+      "perCouple": "per couple",
+      "bundles": "Bundles: several classes a week",
+      "bundlesHint": "One price for taking several weekly classes together, for example 2 classes for €80 a month. Each student is charged the bundle for their number of classes (the biggest that fits, and another for any left over). Classes with their own price are charged apart.",
+      "bundleName": "Name",
+      "bundleClasses": "Classes",
+      "addBundle": "Add bundle",
+      "removeBundle": "Remove bundle",
+      "bundleCount": {
+        "one": "1 bundle",
+        "other": "{{n}} bundles"
+      }
+    },
+    "holiday": {
+      "help": "There are no classes on holidays. Sessions on those days are cancelled automatically, and come back if you remove the holiday.",
+      "add": "New holiday",
+      "edit": "Edit holiday",
+      "empty": "No holidays yet.",
+      "deleteConfirm": "Delete this holiday? The classes on those days will come back to the calendar.",
+      "oneDayHint": "A single day, unless you change it",
+      "past": "Past holidays ({{n}})",
+      "days": {
+        "one": "1 day",
+        "other": "{{n}} days"
+      },
+      "classesOff": {
+        "one": "1 class off",
+        "other": "{{n}} classes off"
+      },
+      "cancels": {
+        "one": "This cancels 1 class:",
+        "other": "This cancels {{n}} classes:"
+      },
+      "restores": {
+        "one": "This puts 1 class back on:",
+        "other": "This puts {{n}} classes back on:"
+      },
+      "cancelsNone": "There are no classes on those days.",
+      "cancelsNoMore": "It cancels no more classes.",
+      "savedUnseen": "You can still save the holiday, but nobody will be told.",
+      "more": "and {{n}} more",
+      "people": "People with a class on those days: {{students}} and {{teachers}}.",
+      "notify": "Tell them which classes are cancelled",
+      "notifyChanges": "Tell them which classes are cancelled or back on",
+      "notifyRestored": "Tell the students and teachers of those classes that they are back on",
+      "deletedTold": {
+        "one": "Holiday deleted. We are telling 1 person.",
+        "other": "Holiday deleted. We are telling {{n}} people."
+      },
+      "savedTold": {
+        "one": "Holiday saved. We are telling 1 person.",
+        "other": "Holiday saved. We are telling {{n}} people."
+      },
+      "students": {
+        "one": "1 student",
+        "other": "{{n}} students"
+      },
+      "teachers": {
+        "one": "1 teacher",
+        "other": "{{n}} teachers"
+      }
+    },
+    "accountInactive": "Inactive"
+  },
+  "timetable": {
+    "setupFirst": "Before creating classes, add at least one discipline with levels and one room in",
+    "addClass": "New class",
+    "editClass": "Edit class",
+    "discipline": "Discipline",
+    "level": "Level",
+    "room": "Room",
+    "weekday": "Weekday",
+    "start": "Start time",
+    "duration": "Length (minutes)",
+    "noLevels": "This discipline has no levels yet.",
+    "blockSpots": "Never open free spots in this class",
+    "activeHelp": "Active (deactivating removes its future sessions and takes its students out)",
+    "allRooms": "All rooms",
+    "deleteConfirm": "Delete this class?",
+    "deleteHelp": "Its future sessions will be removed. If it already has past sessions, deactivate it instead.",
+    "removesTitle": "Remove upcoming dates?",
+    "removesConfirm": "Save and remove them",
+    "busyTitle": "Save anyway?",
+    "busyConfirm": "Save anyway",
+    "everyWeek": "This changes the class every week. To move or cancel a single date, or block its open spots, open it from the calendar.",
+    "newEveryWeek": "The class repeats every week of the terms, from the date you choose.",
+    "teachers": "Teachers",
+    "noTeachers": "No teacher accounts yet. Add them in School > Teachers to give the class its teachers.",
+    "teacherName": "Or a name only, without an account",
+    "teacherNameHint": "Shown on the calendar. Ticking a teacher account replaces it.",
+    "chooseTeachers": "Choose teachers",
+    "from": "From which date",
+    "fromHint": "The day, time, length and room change from this date. Everything else changes today.",
+    "fromNewHint": "The class has no sessions before this date.",
+    "changePlanned": "This class changes on {{date}}: {{times}}.",
+    "changeReplaced": "If you save another day, time, length or room now, it replaces that change.",
+    "changeRemove": "Remove the change",
+    "changeKeep": "Keep it",
+    "changeRemoveTitle": "Remove the planned change?",
+    "changeRemoveNotify": "Tell the students and teachers of the class",
+    "changeRemoveHelp": "The class goes on with the day, time and room it has now.",
+    "reach": {
+      "zero": "No students are in the class from that date.",
+      "one": "The change affects 1 student.",
+      "other": "The change affects {{n}} students."
+    },
+    "notify": "Tell the students and teachers of the class about the change",
+    "notifyOff": "They can't be told by email: the school's email is not set up (Settings > Email).",
+    "notifyTeachers": "Tell the teachers who join or leave the class",
+    "savedTold": "Saved. We tell {{who}} about the change in the next few minutes.",
+    "todayStays": "Today's class stays at {{at}}. To move it, open it in the calendar.",
+    "savedMailOff": "Saved, but no email went out: the school's email is not set up (Settings > Email)."
+  },
+  "calendar": {
+    "title": "Calendar",
+    "previous": "Previous week",
+    "next": "Next week",
+    "today": "Today",
+    "empty": "No classes this week. Check that a term covers it.",
+    "emptyTeacher": "No classes this week.",
+    "cancelled": "Cancelled",
+    "cancelledHoliday": "Holiday",
+    "spotsBlocked": "Spots blocked",
+    "cancel": "Cancel this class",
+    "restore": "Undo the cancellation",
+    "restoreConfirm": "Put this class back on?",
+    "restoreConfirmHelp": "Students will see it on again, and their absence notices for it count again.",
+    "restoreNoteHint": "For example: the teacher can come after all. They read it with the news.",
+    "restoreYes": "Yes, put it back on",
+    "restoredTold": "Back on. We tell {{who}} in the next few minutes.",
+    "restoredMailOff": "Back on, but no email went out: the school's email is not set up (Settings > Email).",
+    "spotsFreed": {
+      "one": "1 student of this class had taken a spot in another one at the same time. That spot is open again.",
+      "other": "{{n}} students of this class had taken a spot in another one at the same time. Those spots are open again."
+    },
+    "blockSpots": "Block open spots",
+    "unblockSpots": "Allow open spots",
+    "cancelConfirm": "Cancel this class?",
+    "cancelConfirmHelp": "Students will see it as cancelled and their absence notices for it no longer count. You can restore it later.",
+    "cancelPastConfirm": "Mark this class as not held?",
+    "cancelPastHelp": "It is already over, so nobody is told. It will show as cancelled, and its absences and spots no longer count. You can restore it later.",
+    "noClasses": "No classes",
+    "cancelNote": "Note for the students and teachers (optional)",
+    "cancelNoteHint": "For example: the teacher is ill. They read it with the news.",
+    "cancelNotify": "Tell the students and teachers of this class",
+    "cancelledTold": "Cancelled. We tell {{who}} in the next few minutes.",
+    "cancelledMailOff": "Cancelled, but no email went out: the school's email is not set up (Settings > Email).",
+    "editWeekly": "Edit the weekly class",
+    "noTerm": "No term covers some days of this week, so their classes have no dates yet. The weekly classes are shown with a dashed outline: click one to edit it. Add a term in",
+    "inactive": "Inactive classes ({{n}})",
+    "inactiveHelp": "They have no dates. Click one to edit or reactivate it.",
+    "cancelYes": "Yes, cancel the class",
+    "cancelNo": "No, keep it",
+    "beforeTerm": "The term {{term}} starts on {{date}}. Until then, the weekly classes are shown with a dashed border and no dates.",
+    "goToTerm": "Go to that week"
+  },
+  "told": {
+    "students": {
+      "one": "1 student",
+      "other": "{{n}} students"
+    },
+    "teachers": {
+      "one": "1 teacher",
+      "other": "{{n}} teachers"
+    },
+    "both": "{{students}} and {{teachers}}",
+    "nobody": "Saved. There was nobody to tell."
+  },
+  "settings": {
+    "title": "School settings",
+    "timezoneHint": "Class times are always local time at the school.",
+    "timezoneChange": {
+      "title": "Change the time zone?",
+      "message": "Classes to come keep their hours. Those already held change on screen: one that started at {{before}} will show as {{after}}.",
+      "confirm": "Change it"
+    },
+    "noticeHours": "Notice hours for a recovery",
+    "noticeHoursHint": "An absence notice given at least this many hours before the class lets the student recover it (2 to 24). Changing it only affects new notices.",
+    "openSpots": "Open spots",
+    "openSpotsHint": "If a partnered class is unbalanced after the notice deadline, students from other classes at the same level or higher can fill the missing role.",
+    "openSpotsFrom": "Offer them when this many are missing",
+    "openSpotsFromCount": {
+      "one": "1 leader or follower",
+      "other": "{{n}} leaders or followers"
+    },
+    "openSpotsFromHint": "With fewer missing, students don't see the spot and aren't told about it. You still see who is missing and can add someone. Once the first is taken, the rest stay open.",
+    "partnerRequests": "Students can choose their partner",
+    "partnerRequestsHint": "In My classes they ask someone to be their partner, by email; that person accepts and the school approves it. Turn it off and only the school links partners, in Enrolments. Requests already sent carry on.",
+    "push": "Notifications on phones",
+    "pushHint": "Students, teachers and managers can get news on their phone or computer instead of by email, so your school sends fewer emails. They travel encrypted through the notification services of Google, Apple, Mozilla or Microsoft. Off, everything goes by email.",
+    "pushPeople": {
+      "one": "{{on}} of {{of}} people has turned them on.",
+      "other": "{{on}} of {{of}} people have turned them on."
+    },
+    "system": {
+      "version": "Version",
+      "dbUpToDate": "The database is up to date.",
+      "emailConfigured": "Sending email is set up. Sender: {{from}}",
+      "emailNotConfigured": "Email is not set up yet: invitations and password resets will not arrive.",
+      "emailHint": "Use an email account from your hosting (or your email provider). You find its details in the hosting panel, in the email section. Save, then click \"Send test email\": you will get an email at your address.",
+      "sendTest": "Send test email",
+      "testSent": "Test email sent to {{to}}.",
+      "demo": "Example data",
+      "demoLoaded": "The example school from the installation is still loaded. Remove it before you start using the app for real.",
+      "removeDemo": "Remove example data",
+      "removeDemoTitle": "Remove the example data?",
+      "removeDemoMessage": "This deletes the example students, disciplines, rooms, terms, classes and holidays, and everything that depends on them (enrolments, absences, or levels added to an example discipline). Anything you created separately stays. This cannot be undone.",
+      "demoRemoved": "Example data removed.",
+      "mailHost": "Outgoing mail server (SMTP)",
+      "mailHostExample": "mail.myschool.com",
+      "mailPort": "Port",
+      "mailPortHint": "Usually 465 or 587",
+      "mailUser": "Username",
+      "mailUserHint": "Usually the full email address",
+      "mailPassword": "Email account password",
+      "mailSavePassword": "Your password, to save the email account",
+      "mailPasswordKept": "Saved. Leave empty to keep it.",
+      "mailFrom": "Sender address",
+      "mailFromName": "Sender name",
+      "optional": "Optional",
+      "managerGuide": "Manager's guide",
+      "installGuide": "Install and update guide",
+      "emailOn": "Set up",
+      "emailOff": "Not set up"
+    },
+    "sections": {
+      "rules": "School rules",
+      "appearance": "Appearance",
+      "email": "Email",
+      "system": "System",
+      "managers": "Managers",
+      "recaps": "Recaps"
+    },
+    "appearance": {
+      "logo": "Logo",
+      "logoHelp": "Shown on the sign-in page and the menu. PNG, JPEG or WebP; it is shrunk to 512 px.",
+      "upload": "Upload logo",
+      "removeLogo": "Remove logo",
+      "badImage": "That image cannot be used. Try a PNG, JPEG or WebP file.",
+      "accent": "Accent colour",
+      "accentHelp": "Changes the colour of buttons, links and highlights on top of the skin. Text on it stays readable automatically.",
+      "custom": "Other colour",
+      "sample": "Button",
+      "sampleBadge": "Highlight",
+      "sampleLink": "Link",
+      "skin": "Skin",
+      "skinHelp": "Colours, fonts and corners of the whole app. Screens and what they do stay the same. Try one: it shows at once.",
+      "defaultSkin": "The usual look: dark stage, pastel cards and big figures.",
+      "addSkin": "Add a skin (ZIP)",
+      "skinAdded": "{{name}} is ready. Save to wear it.",
+      "skinGuide": "How to make a skin",
+      "removeSkin": "Remove this skin?",
+      "removeSkinNamed": "Remove {{name}}",
+      "removeSkinHelp": "Its files are deleted from the server. If the school is wearing it, everyone goes back to the usual look. You can add it again from its ZIP.",
+      "skinProblem": "The folder \"{{folder}}\" cannot be used as a skin. {{problem}}",
+      "noZip": "This hosting cannot open ZIP files. To add a skin, copy its folder to api/storage/app/skins.",
+      "skinColours": "Skin's colours",
+      "themeFree": "Each person chooses light or dark",
+      "themeFreeHint": "Students, teachers and managers switch it in their profile or their menu.",
+      "themeLock": "Mode for everyone",
+      "themeLockHint": "The whole school sees the app this way, the sign-in page too, and nobody can change it.",
+      "unsaved": "Preview, not saved"
+    },
+    "maxAbsences": "Maximum absences per term",
+    "noLimit": "No limit",
+    "maxAbsencesHint": "How many absences a student can report in one term, across all their classes. Managers can still record more.",
+    "recoveryDays": "Time to use a recovery",
+    "noExpiry": "No limit",
+    "oneWeek": "1 week",
+    "weeks": "{{n}} weeks",
+    "recoveryDaysHint": "Counted from the missed class. A recovery not used in that time is lost. Students see the deadline and a warning two days before.",
+    "cards": {
+      "school": "The school",
+      "absences": "Absences and recoveries",
+      "mailAccount": "Email account",
+      "mailStatus": "Sending email"
+    },
+    "outbox": {
+      "title": "Outbox",
+      "help": "Emails to many people go out a few at a time: at most {{limit}} an hour. {{room}} more can go out this hour.",
+      "helpDay": "Emails to many people go out a few at a time: at most {{limit}} an hour and {{daily}} in 24 hours. {{room}} more can go out now.",
+      "retry": "Retry failed ones",
+      "retried": {
+        "one": "1 email is back in the queue.",
+        "other": "{{n}} emails are back in the queue."
+      },
+      "reload": "Refresh",
+      "filter": "Show",
+      "empty": "No emails here.",
+      "nobody": "No longer in the app",
+      "limit": "Emails per hour, at most",
+      "limitHint": "Your hosting limits emails per hour (often 100 to 500). Any above the limit wait for the next hour.",
+      "daily": "Emails per day, at most",
+      "dailyHint": "In any 24 hours, for providers that count by day, such as Gmail. Leave it empty for no daily limit.",
+      "suggested": "Suggested for this provider, leaving some room for the emails you send by hand:",
+      "perDay": "{{plan}}: {{emails}} a day",
+      "perHour": "{{plan}}: {{emails}} an hour",
+      "plan": {
+        "gmail": "Free Gmail",
+        "workspace": "Google Workspace",
+        "hostinger_starter": "Hostinger Business Starter",
+        "hostinger": "Hostinger Business Standard or Premium",
+        "ionos_new": "IONOS, first two weeks",
+        "ionos": "IONOS, after a month",
+        "ovh": "OVHcloud",
+        "brevo": "Brevo, free plan"
+      },
+      "paused": "Your email provider says its sending limit is reached, so the outbox is paused. It tries again {{when}}, and the waiting emails keep their place. If this happens often, lower the limits above.",
+      "tryNow": "Try now",
+      "trying": "Trying again now.",
+      "status": {
+        "all": "All",
+        "waiting": "Waiting",
+        "sent": "Sent",
+        "failed": "Failed",
+        "expired": "Too late"
+      },
+      "kind": {
+        "invitation": "Invitation",
+        "cancellation": "Class cancelled",
+        "back_on": "Class back on",
+        "open_spot": "Open spot",
+        "test": "Test",
+        "password_reset": "Password reset",
+        "security": "Security notice",
+        "event": "Event news",
+        "renewal": "Reminder to sign up",
+        "partner": "Partner news",
+        "schedule_change": "Change of class times",
+        "date_change": "One-day change",
+        "teacher_away": "Teacher who can't come",
+        "covering": "Student added to a day",
+        "class_move": "Student moved to another class",
+        "spot_freed": "Open spot taken back by the school"
+      },
+      "state": {
+        "waiting": "Waiting",
+        "sent": "Sent",
+        "failed": "Failed",
+        "expired": "Too late"
+      }
+    },
+    "backups": {
+      "title": "Database copies",
+      "help": "One is saved every day and before every update. Download one now and then to keep it off the server, or put one back if something went wrong. Downloading, putting back and deleting ask for your password. A week of daily copies is kept, the last five of the others, and always the one from before the last update.",
+      "create": "Make a copy now",
+      "created": "Copy saved.",
+      "download": "Download",
+      "restore": "Put this copy back",
+      "restoreTitle": "Put this copy back?",
+      "restoreMessage": "The data now is replaced with the copy’s (a copy of how it is now is saved first). Passwords, two-step login and who is active stay as they are now, so a copy never lets an old password back in. The page will reload.",
+      "deleteTitle": "Delete this copy?",
+      "none": "No copies yet.",
+      "reason": {
+        "update": "Before an update",
+        "manual": "Made by hand",
+        "restore": "Before putting another back",
+        "daily": "Daily copy"
+      },
+      "downloadTitle": "Download this copy?",
+      "downloadHint": "The file holds the whole school's data: names, emails, phones and attendance. Keep it where only managers can reach it.",
+      "deleteHint": "The copy is removed from the server. This cannot be undone."
+    },
+    "https": {
+      "title": "Force HTTPS",
+      "help": "Anyone opening the app with http:// is sent to https://, the secure version. The app writes this into its .htaccess file and puts it back after every update.",
+      "unavailable": "Here the app cannot change its .htaccess (on an nginx server, for example). Ask your hosting to force HTTPS.",
+      "openWithHttps": "To turn it on, open the app with https:// and check that it loads."
+    },
+    "source": {
+      "help": "Twist and Click is open source: the people who use it can see its code. If your school changes the code and wants to share its version, link to it here.",
+      "address": "Address of your code",
+      "empty": "Leave it empty to link to the original code. The link is shown here and on the login page."
+    },
+    "updates": {
+      "newer": "Version {{version}} is out",
+      "how": "Download it and follow \"Updating to a new version\" in the install guide.",
+      "download": "Download",
+      "check": "Check once a day whether a new version is out (only this version number is sent)."
+    },
+    "health": {
+      "title": "Health",
+      "help": "The app checks its own install against the install guide's safety list.",
+      "allGood": "All good",
+      "toFix": "{{count}} to look at",
+      "checking": "Checking…",
+      "again": "Check again",
+      "copy": "Copy diagnostic info",
+      "copyHint": "Versions, settings and the latest errors, without student data, to paste in an email to whoever helps you.",
+      "copied": "Diagnostic info copied. Paste it in your email.",
+      "copyFailed": "Could not copy the diagnostic info.",
+      "https": {
+        "title": "HTTPS",
+        "ok": "This page is open with https.",
+        "fail": "This page is open without https. Turn on the certificate in your hosting panel, then Force HTTPS below."
+      },
+      "debug": {
+        "title": "Error details hidden",
+        "ok": "Visitors never see the app's internal error details.",
+        "fail": "APP_DEBUG is on in api/.env, so errors show internal details to anyone. Set APP_DEBUG=false."
+      },
+      "env_private": {
+        "title": "Private files",
+        "ok": "api/.env, the database file, the logs and the copies cannot be downloaded from the web.",
+        "fail": "Files under api/ can be downloaded from the web, including the database password. Your hosting is not applying api/.htaccess: upload it again, or ask your hosting to allow .htaccess files (see the install guide).",
+        "unknown": "The app could not reach its own address to check. Open {{url}} yourself: it must not show the file."
+      },
+      "cron": {
+        "title": "Scheduled task",
+        "ok": "Last ran {{when}}.",
+        "warn": "Not seen in the last 15 minutes. Emails still go out when someone uses the app, only later. Set it up as the install guide says."
+      },
+      "mail": {
+        "title": "Email",
+        "ok": "Test email sent {{when}}.",
+        "warn": "Email is set up but not tested yet. Send a test email from the Email tab.",
+        "fail": "Email is not set up, so invitations and password resets cannot be sent. Set it up in the Email tab."
+      },
+      "sender": {
+        "title": "The school's domain vouches for its emails",
+        "both": "{{domain}} has SPF and DKIM, so email providers can tell that your emails are genuine.",
+        "provider": "Your address is from {{domain}}, sent through its own server, which vouches for it.",
+        "only_spf": "{{domain}} has SPF. The app found no DKIM under the usual names: check in your email provider's panel that it is on.",
+        "only_dkim": "{{domain}} has DKIM but no SPF. Add the SPF record your email provider gives you, in the DNS section of your domain.",
+        "none": "{{domain}} has no SPF, and no DKIM under the usual names, so your emails may be refused or land in spam. Turn both on in your email provider's panel (see the install guide).",
+        "two_spf": "{{domain}} has more than one SPF record, which counts as none. Join them into one in the DNS section of your domain.",
+        "borrowed": "Your emails come from a {{domain}} address but leave through another server, so they may be refused or land in spam. Use an address of your own domain, or the server of {{domain}}.",
+        "no_answer": "The app could not look up the records of {{domain}}. Try again later, or check SPF and DKIM in your email provider's panel."
+      },
+      "writable": {
+        "title": "Folders the app writes to",
+        "ok": "The app can write to api/storage and api/bootstrap/cache.",
+        "fail": "The app cannot write to {{folders}}. Give them 755 (or 775) permissions in your hosting's file manager."
+      },
+      "disk": {
+        "title": "Disk space",
+        "ok": "{{free}} free.",
+        "warn": "Only {{free}} free. Delete old database copies or ask your hosting for more space.",
+        "fail": "Only {{free}} free: the app may stop working. Free up space now.",
+        "unknown": "Your hosting does not let the app see the free space."
+      },
+      "php": {
+        "title": "PHP version",
+        "ok": "PHP {{version}}, with security fixes until {{date}}.",
+        "latest": "PHP {{version}}.",
+        "warn": "PHP {{version}} gets security fixes only until {{date}}. Choose a newer PHP in your hosting panel soon.",
+        "fail": "PHP {{version}} no longer gets security fixes (since {{date}}). Choose a newer PHP in your hosting panel.",
+        "unknown": "PHP {{version}}. The app does not know until when it gets security fixes."
+      },
+      "zip": {
+        "title": "PHP's zip extension",
+        "ok": "On: skins can be added from a ZIP.",
+        "warn": "Off, so skins can't be added from a ZIP. Turn on the zip extension in your hosting panel, where you choose the PHP version. Everything else works without it."
+      },
+      "two_factor": {
+        "title": "Two-step login for managers",
+        "ok": "Every manager logs in with a code from an authenticator app too.",
+        "warn": "Without two-step login: {{managers}}. A stolen password would be enough to see and copy the school's data. Each manager can turn it on in My profile."
+      },
+      "recaps": {
+        "title": "Recap videos",
+        "ok": "{{used}} of {{limit}} used.",
+        "warn": "Almost full: {{used}} of {{limit}} used. Delete videos or allow more space in Settings > Recaps.",
+        "fail": "The app cannot write to the folder of the videos (api/storage/app/private/recaps, or the one in DANCE_RECAP_PATH in api/.env). Give it 755 (or 775) permissions."
+      },
+      "own_files": {
+        "title": "Secret files on the server",
+        "ok": "Only your hosting account can read the configuration, the logs and the database copies.",
+        "warn": "Other accounts on the same server could read {{files}}. The app could not close them itself: give them 600 permissions (700 for folders) in your hosting's file manager.",
+        "unknown": "PHP runs here as a user that every site on the server shares, so the app cannot keep {{files}} to itself. On a shared hosting, ask your provider whether other customers' sites can read your files."
+      },
+      "copies": {
+        "title": "Database copies",
+        "ok": "The newest copy was saved {{when}}, and one was downloaded {{downloaded}}.",
+        "warn": "The last copy was downloaded {{downloaded}}. The copies are on the same hosting as the app, so losing it would take them too: download one in Database copies, below, and keep it somewhere else.",
+        "never": "No copy has been downloaded yet. The copies are on the same hosting as the app, so losing it would take them too: download one in Database copies, below, and keep it somewhere else.",
+        "fail": "No copy of the database was saved in the last two days. Check that the app can write to api/storage and that the disk is not full, or make one now in Database copies, below."
+      },
+      "push": {
+        "title": "Notifications on phones",
+        "ok": "Your hosting lets the app reach the notification services.",
+        "warn": "Your hosting doesn't let the app reach the notifications of {{services}}, so that news goes by email. Ask your hosting to allow outgoing HTTPS connections."
+      }
+    },
+    "activity": {
+      "title": "Activity",
+      "help": "Logins, failed logins and changes that could hand the school's data to someone else, with the address they came from. Red lines deserve a look. Kept for a year.",
+      "none": "Nothing yet.",
+      "someone": "Someone",
+      "more": "Show {{n}} more",
+      "withTwoFactor": "with a code",
+      "action": {
+        "login": "logged in",
+        "login_failed": "typed a wrong password",
+        "two_factor_failed": "typed a wrong two-step code",
+        "password_changed": "changed their password",
+        "password_reset": "set a new password from an email link",
+        "email_changed": "changed their email",
+        "two_factor_on": "turned on two-step login",
+        "two_factor_off": "turned off two-step login",
+        "two_factor_reset": "turned off two-step login for someone else",
+        "backup_created": "made a copy of the database",
+        "backup_downloaded": "downloaded a copy of the database",
+        "backup_restored": "put a copy of the database back",
+        "backup_deleted": "deleted a copy of the database",
+        "mail_changed": "changed the email account",
+        "https_on": "turned on Force HTTPS",
+        "https_off": "turned off Force HTTPS",
+        "update": "updated the database to a new version",
+        "manager_added": "added a manager",
+        "manager_activated": "reactivated a manager",
+        "manager_deactivated": "deactivated a manager",
+        "teacher_added": "added a teacher",
+        "teacher_activated": "reactivated a teacher",
+        "teacher_deactivated": "deactivated a teacher",
+        "event_published": "published an event",
+        "event_cancelled": "cancelled an event",
+        "event_deleted": "deleted an event",
+        "skin_added": "added a skin",
+        "skin_removed": "removed a skin",
+        "personal_data_deleted": "deleted someone's personal data",
+        "former_students_deleted": "deleted the data of students who left long ago"
+      },
+      "app": "The app",
+      "erased": {
+        "student": "a student",
+        "teacher": "a teacher",
+        "manager": "a manager"
+      }
+    },
+    "currency": "Currency",
+    "currencyHint": "The one term prices are in.",
+    "achievements": "Achievements and badges",
+    "achievementsHint": "Students earn badges for coming to class, giving notice in time and covering spots. Only each student and the school see them. Switching this off removes everything about achievements; their progress page stays.",
+    "families": {
+      "showing_up": "Classes danced and solid terms",
+      "steady": "Weeks in a row and full months",
+      "team_player": "Covering spots, notice in time and making up classes",
+      "exploring": "Trying styles, roles and other classes",
+      "growing": "Moving up a level",
+      "loyalty": "Terms and years at the school"
+    },
+    "recaps": {
+      "enabled": "Class recap videos",
+      "enabledHint": "Teachers and managers can add a short video once a class has ended, and the students of that class watch it in Recaps. Switching this off hides the videos; it does not delete them.",
+      "days": "How long they stay",
+      "daysOption": "{{n}} days",
+      "keep": "No expiration date",
+      "daysHint": "Counted from the day of the class. After that they are deleted, also the ones already there.",
+      "keepHint": "They stay until someone deletes them. When the space below is full, delete some to add more.",
+      "space": "Space for the videos",
+      "spaceHint": "A 3-minute video takes about 60 MB. When there is no space left, no more can be added; nothing is deleted early. Do not choose more than your hosting has free.",
+      "consent": "The school is responsible for having permission from the people in the videos, especially minors.",
+      "videos": "Stored videos",
+      "used": "Space used",
+      "usedOf": "{{used}} of {{limit}} used",
+      "noVideos": "No videos yet.",
+      "deleteOf": "Delete the recap of {{name}}, {{date}}"
+    },
+    "contactPhone": "School phone (optional)",
+    "contactEmail": "Email for questions (optional)",
+    "contactHint": "Students and teachers see them in their profile and where they may need them. They are not shown to anyone who is not logged in.",
+    "twoFactor": {
+      "title": "Two-step login",
+      "help": "Whoever wants it can turn it on in My profile: after the password, a code from an app on their phone. Nobody has to. Managers can always use it.",
+      "students": "Allow it for students",
+      "teachers": "Allow it for teachers",
+      "hassle": "Think twice before allowing it, because it is a bit of a hassle: each person has to install an app and have it at hand to log in. When someone changes phone and gets locked out, you will have to turn it off for them, on the student's page or in School > Teachers.",
+      "off": "If you stop allowing it, whoever already has it on keeps it until they turn it off.",
+      "managers": "Require it for managers",
+      "managersHint": "Turn it on in My profile first. A manager who has not turned it on yet only reaches their profile until they do."
+    },
+    "privacy": {
+      "title": "Personal data",
+      "help": "To delete one person's data when they ask, deactivate them and press \"Delete personal data\" on their page. This rule does it by itself for students who left long ago.",
+      "eraseAfter": "Delete the data of students who left after",
+      "eraseHint": "Counted from their last term and from when they were deactivated. Their name, email, phone and notes are deleted for good; their classes and attendance stay in the statistics without a name. Teachers and managers are never deleted by this rule.",
+      "never": "Never",
+      "years": {
+        "one": "{{n}} year",
+        "other": "{{n}} years"
+      }
+    }
+  },
+  "roles": {
+    "leader": "Leader",
+    "follower": "Follower",
+    "both": "Both roles",
+    "short": {
+      "leader": "L",
+      "follower": "F",
+      "both": "Both"
+    },
+    "balanceLabel": "{{leaders}} leaders and {{followers}} followers",
+    "is": "Role: {{role}}",
+    "help": {
+      "leader": "You suggest the moves and your partner follows them. If this isn't your role, tell the school.",
+      "follower": "You follow the moves the leader suggests. If this isn't your role, tell the school.",
+      "both": "Sometimes you suggest the moves and sometimes you follow them. If that's not right, tell the school."
+    }
+  },
+  "students": {
+    "title": "Students",
+    "add": "New student",
+    "edit": "Edit student",
+    "search": "Search by name, email or phone",
+    "noMatch": "No student matches the search or the filters.",
+    "empty": "No students yet.",
+    "pending": "Invitation pending",
+    "phone": "Phone",
+    "classesIn": "Classes in {{term}}",
+    "figuresIn": "Classes and absences in {{term}}",
+    "sendInvite": "Email an invitation to create a password",
+    "inviteSent": "Invitation sent",
+    "inviteFailed": "The student was created, but the email could not be sent. Check the email settings and send it again.",
+    "schoolLanguage": "School language",
+    "inactiveHelp": "Deactivated: cannot log in or be enrolled. They were taken out of their classes from the next date; past classes keep them.",
+    "pendingHelp": "Invitation sent on {{date}}. No password created yet.",
+    "resendInvite": "Resend invitation",
+    "sendAccess": "Send a link to create a password",
+    "classes": "Classes",
+    "noClasses": "Not enrolled in any class.",
+    "absences": "Absences",
+    "recoveriesCount": "Recoveries left: {{n}}",
+    "noAbsences": "No absences reported.",
+    "filter": "Show",
+    "filters": {
+      "all": "All",
+      "enrolled": "Enrolled",
+      "noClasses": "No classes",
+      "notRenewed": "Not renewed",
+      "pending": "Pending invitation",
+      "inactive": "Inactive",
+      "notInvited": "Not invited"
+    },
+    "columns": {
+      "name": "Name",
+      "status": "Status",
+      "disciplines": "Disciplines"
+    },
+    "activeAccount": "Active account",
+    "accessHelp": "The student creates their own password from the invitation email.",
+    "tabs": {
+      "details": "Details",
+      "stats": "Statistics",
+      "badges": "Badges",
+      "history": "History"
+    },
+    "levels": "Levels",
+    "notDancing": "Not dancing it now",
+    "termStarts": "starts {{date}}",
+    "earlierTerms": {
+      "one": "1 earlier term, in History",
+      "other": "{{n}} earlier terms, in History"
+    },
+    "noAbsencesNow": "No absence notices this term. The earlier ones are in History.",
+    "history": {
+      "levels": "Levels they have been through",
+      "terms": "Earlier terms",
+      "stats": "Term statistics",
+      "absences": {
+        "one": "1 absence",
+        "other": "{{n}} absences"
+      },
+      "late": "{{n}} late",
+      "noAbsences": "No absences",
+      "empty": "No earlier terms yet",
+      "emptyHelp": "When a term ends, its classes and absences move here."
+    },
+    "term": "Term",
+    "currentTerm": "{{name}} (current)",
+    "disciplines": "Disciplines",
+    "allDisciplines": "All disciplines",
+    "clearFilters": "Clear filters",
+    "classCount": {
+      "one": "1 class",
+      "other": "{{n}} classes"
+    },
+    "badgeBefore": "{{name}}, in {{term}}",
+    "selectedCount": {
+      "one": "1 selected",
+      "other": "{{n}} selected"
+    },
+    "clearSelection": "Clear selection",
+    "select": "Select {{name}}",
+    "selectPage": "Select everyone on this page",
+    "exportCsv": "Export CSV",
+    "csvBefore": "Disciplines in {{term}}",
+    "remind": {
+      "button": "Remind to sign up",
+      "title": "Remind to sign up for {{term}}",
+      "note": "Your message (optional)",
+      "hint": {
+        "one": "1 student will get a reminder to tell the school if they want to keep dancing. Only active students with no class in this term get it.",
+        "other": "{{n}} students will get a reminder to tell the school if they want to keep dancing. Only active students with no class in this term get it."
+      },
+      "sent": {
+        "one": "The reminder is on its way to 1 student",
+        "other": "The reminder is on its way to {{n}} students"
+      }
+    },
+    "resend": {
+      "title": {
+        "one": "Send the invitation again to 1 student?",
+        "other": "Send the invitation again to {{n}} students?"
+      },
+      "message": "Each one gets an email with a link to create their password.",
+      "sent": {
+        "one": "Invitation on its way to 1 student",
+        "other": "Invitations on their way to {{n}} students"
+      }
+    },
+    "neverInvited": "Not invited",
+    "neverInvitedHelp": "No invitation has been sent yet, so they can't log in to the app.",
+    "sendInvitation": "Send invitation",
+    "inviteAll": {
+      "button": "Invite",
+      "title": {
+        "one": "Send an invitation to 1 student?",
+        "other": "Send an invitation to {{n}} students?"
+      }
+    },
+    "deactivate": "Mark as left",
+    "deactivateConfirm": "Mark {{name}} as left?",
+    "deactivateHelp": "They leave all their classes from the next date, their places are free again and they can no longer sign in. Their history is kept, and you can reactivate the account when they come back.",
+    "deactivated": "Marked as left. Their history is kept.",
+    "reactivate": "Reactivate",
+    "reactivated": "Account reactivated. Enrol this person in their classes again."
+  },
+  "enrolments": {
+    "title": "Enrolments",
+    "term": "Term",
+    "renew": "Copy from another term",
+    "help": "Open a class to see who is enrolled and with which role. Classes with different numbers of leaders and followers are marked.",
+    "noTerms": "First create a term in",
+    "total": {
+      "one": "1 student",
+      "other": "{{n}} students"
+    },
+    "renewTitle": "Copy enrolments to {{term}}",
+    "renewFrom": "Copy from",
+    "addFor": "Enrol {{name}}",
+    "class": "Class",
+    "role": "Role",
+    "add": "Enrol in a class",
+    "remove": "Remove from class",
+    "removeConfirm": "Take {{name}} out of this class?",
+    "emptyClass": "Nobody enrolled yet.",
+    "addStudent": "Add student",
+    "pickClass": "Choose a class",
+    "onlyUnbalanced": "Only unbalanced",
+    "allBalanced": "Every class is balanced.",
+    "noClasses": "No classes in this term.",
+    "searchStudent": "Type a name or email",
+    "pickOne": "Pick a student from the list.",
+    "noMatch": "No active student matches, or they are already in this class.",
+    "removeHelp": "From the class's next date. The classes already held keep them; if none has been held yet, the enrolment is deleted.",
+    "endedToast": "Taken out from the next class. Past classes keep them.",
+    "deleteEnded": "Delete this past enrolment",
+    "deleteEndedConfirm": "Delete this past enrolment?",
+    "deleteEndedHelp": "The student also disappears from the classes they were in, and from the statistics. Do this only to correct a mistake.",
+    "datesTitle": "Dates in the class",
+    "firstDay": "First day",
+    "firstDayHint": "Leave empty to start with the term, or with the class's next date if the term has already started.",
+    "lastDay": "Last day",
+    "lastDayHint": "Leave empty to stay until the end of the term.",
+    "fromDate": "From {{date}}",
+    "untilDate": "Until {{date}}",
+    "leftOn": "Left after {{date}}",
+    "changedRole": "Changed role after {{date}}",
+    "places": "{{n}} of {{max}} places",
+    "full": "Full: {{n}} of {{max}} places",
+    "overCapacity": "{{n}} students, room holds {{max}}",
+    "plan": "Pays",
+    "renewHelp": "These are the active students who were still in a class at the end of that term. Only the ones you tick are enrolled, in the same classes and role. Couples stay together if you copy both.",
+    "renewWarning": "There are already students in {{term}}. Those who are not start unticked: if you tick them, they are enrolled even if they haven't confirmed.",
+    "renewGroup": {
+      "missing": "Not in {{term}} yet ({{n}})",
+      "renewed": "Already in {{term}}, with other classes to copy ({{n}})"
+    },
+    "renewNone": "There are no enrolments left to copy from that term.",
+    "renewDo": {
+      "zero": "Copy enrolments",
+      "one": "Copy 1 enrolment",
+      "other": "Copy {{n}} enrolments"
+    },
+    "renewed": {
+      "one": "1 enrolment copied",
+      "other": "{{n}} enrolments copied"
+    },
+    "skipped": {
+      "title": {
+        "one": "1 enrolment could not be made",
+        "other": "{{n}} enrolments could not be made"
+      },
+      "help": "The rest are done. You can enrol these students in another class from their page."
+    },
+    "missingLeader": "Enrolled leaders short: {{n}}",
+    "missingFollower": "Enrolled followers short: {{n}}",
+    "pickRole": "Choose a role",
+    "price": "Price:",
+    "priceHint": "What this class costs for each way of paying.",
+    "priceHintBundles": "What this class costs on its own. With several classes a week, the term's bundles apply.",
+    "move": "Move to another class",
+    "moveTitle": "Move {{name}} to another class",
+    "moveHelp": "Now in {{from}}. They leave that class and join the new one from the next date of each. Classes already held stay as they were, and they keep paying the same way.",
+    "moveTo": "New class",
+    "moveLater": "Move them in {{terms}} too, where they are in the same class",
+    "movePartner": "Their partner, {{name}}, stays in the current class. If they are moving too, do it from their page.",
+    "moveNotify": "Tell the student",
+    "moveNotifyHint": "We tell them the new class, its day, time and room, and when they start.",
+    "moved": "Moved to the new class",
+    "movedTold": "Moved to the new class. We are telling them.",
+    "movedMailOff": "Moved to the new class, but no email was sent: the school's email is not set up (Settings > Email).",
+    "finder": {
+      "title": "Find a place in a class",
+      "help": "For someone who asks: choose their level and role.",
+      "level": "Level",
+      "anyLevel": "Any level",
+      "anyRole": "Any role",
+      "clear": "Show all",
+      "fit": {
+        "needed": {
+          "leader": "Room, and short of leaders",
+          "follower": "Room, and short of followers"
+        },
+        "room": "With room",
+        "uneven": {
+          "leader": "Room, but there would be too many leaders",
+          "follower": "Room, but there would be too many followers"
+        },
+        "full": "Full"
+      }
+    },
+    "picked": "Chosen: {{name}}",
+    "matches": {
+      "one": "1 match",
+      "other": "{{n}} matches"
+    }
+  },
+  "partners": {
+    "title": "{{name}}'s partner",
+    "together": "{{one}} and {{other}} are partners in this class.",
+    "fromNext": "Changes count from the class's next date. The classes already held stay as they were, and both stay in the class.",
+    "swap": "Swap their roles",
+    "swapTitle": "Swap roles with {{name}}?",
+    "swapHelp": "Two partners can't have the same role. Swapping changes both, from the class's next date.",
+    "unlink": "Unlink",
+    "link": "Link",
+    "add": "Add a partner",
+    "options": "Partner options",
+    "partner": "Partner",
+    "search": "Partner's name or email",
+    "role": "Partner's role",
+    "noMatch": "No active student matches, or they already have a partner in this class.",
+    "sameRole": "{{name}} is already in this class with the same role ({{role}}). Change one of the two roles first.",
+    "alreadyIn": "{{name}} is already in this class ({{role}}). They will be linked.",
+    "willEnrol": "{{name}} is not in this class yet: they will be enrolled too.",
+    "with": "With {{name}}",
+    "notComing": "{{name}} isn't coming",
+    "didNotCome": "{{name}} didn't come",
+    "paused": "{{name}} is on a pause",
+    "withPartner": "With a partner",
+    "withoutPartner": "Without a partner",
+    "optional": "Partner (optional)",
+    "optionalHint": "Whoever is not in the class yet is enrolled too, in the role that goes with this one.",
+    "removeBoth": "Take {{name}}, their partner, out too",
+    "removeHint": "If you leave it unticked, the partner stays in the class on their own.",
+    "couples": {
+      "one": "{{n}} couple",
+      "other": "{{n}} couples"
+    },
+    "requestsTitle": "Partner requests",
+    "requestsHelp": "Students who want to be partners in a class. Approving links them and enrols whoever is not in the class yet.",
+    "pair": "{{one}} with {{other}}",
+    "unknown": "No active student has this email",
+    "bothAgree": "Both agree",
+    "waitingFor": "{{name}} hasn't answered yet",
+    "enrolAs": "{{name}} will be enrolled as",
+    "approve": "Approve",
+    "decline": "Decline",
+    "approved": "They are now partners. We are telling both.",
+    "rejected": "Request declined. We are telling them.",
+    "asksYou": "{{name}} wants to be your partner",
+    "asksHelp": "If you accept, the school confirms it. If you are not in the class yet, the school enrols you.",
+    "accept": "Accept",
+    "youAccepted": "Accepted. Now the school has to confirm it.",
+    "youDeclined": "Declined",
+    "ask": "Add my partner",
+    "askTitle": "Who is your partner in {{class}} ({{term}})?",
+    "askEmail": "Their email",
+    "askHint": "The email they use at the school. They have to accept, and then the school confirms it.",
+    "askSend": "Send request",
+    "askSent": "If that email belongs to someone at the school, they will get your request. Check that it is spelled right.",
+    "sentPending": "You asked {{email}}. It only arrives if the address belongs to someone at the school: check that it is spelled right.",
+    "sentAccepted": "{{email}} accepted. Waiting for the school.",
+    "sentDeclined": "{{email}} declined.",
+    "sentRejected": "The school didn't approve your request with {{email}}.",
+    "sentExpired": "{{term}} ended and your request to {{email}} was never confirmed.",
+    "takeBack": "Take it back",
+    "hide": "Hide",
+    "stillExpected": "You are still expected. If you would rather not come, let the school know.",
+    "waitingSchool": "With {{name}} in {{term}}: waiting for the school to confirm",
+    "unaccept": "Change to no",
+    "unacceptTitle": "Change your answer?",
+    "unacceptConfirm": "You'll say no to {{name}}, and the school won't link you as partners.",
+    "approveEarly": "Approve without their answer",
+    "approveEarlyTitle": "{{name}} has not answered yet. Approve anyway?",
+    "approveEarlyHelp": "The two become partners without waiting for the answer. Do it if you have already spoken with this person.",
+    "rejectTitle": "Decline {{one}} and {{other}}?",
+    "rejectHelp": "We tell them that the school has not approved the pair.",
+    "rejectHelpOne": "We tell {{name}} that the school has not approved the pair."
+  },
+  "absences": {
+    "cantAttend": "I can't attend",
+    "inTime": "Absence noted · can be recovered",
+    "late": "Absence noted after the deadline",
+    "withdraw": "Withdraw notice",
+    "kept": {
+      "school": "The school noted this: if you can come after all, tell them.",
+      "deadline": "You can't withdraw it any more: the deadline has passed. If you can come after all, tell the school.",
+      "recovery": "You can't withdraw it yourself: you have already used the recovery it gave you. If you can come after all, tell the school."
+    },
+    "withdrawn": "Notice withdrawn",
+    "reported": "The school has been told",
+    "deadlineHint": "To recover it, let the school know before {{deadline}} ({{left}}).",
+    "deadlinePassed": "The deadline to recover it was {{deadline}}.",
+    "confirmTitle": "Not coming to {{class}} on {{day}} at {{time}}?",
+    "confirmInTime": "You're in time, so you can recover this class. You can withdraw the notice until {{deadline}}.",
+    "confirmOwed": "You're in time. You have already recovered a class in advance and this notice makes up for it, so you won't be able to withdraw it yourself: if you change your mind, tell the school.",
+    "confirmLate": "The deadline to recover this class was {{deadline}}, so you won't be able to recover it. You can't withdraw this notice either: if you change your mind, tell the school.",
+    "confirm": "Send notice",
+    "title": "My absences",
+    "recoveries": "Recoveries left",
+    "recoveriesHelp": "You earn one for each notice given at least {{hours}} hours before the class. To use it, agree with the school which class you'll go to; they mark it as used. Taking an open spot doesn't use one.",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "none": "You haven't reported any absences.",
+    "byManager": "noted by the school",
+    "byYou": "noted by you",
+    "inTimeShort": "Reported in time",
+    "lateShort": "Reported late",
+    "noneHelp": "When you can't come to a class, tell the school from Home or My classes with \"I can't attend\". For several days, use \"I'll be away\".",
+    "limitReached": "You've used the {{max}} absences the school allows this term.",
+    "limitShort": "Limit reached",
+    "limitUsed": "{{used}} of {{max}} absences used in {{term}}.",
+    "limitReachedTerm": "You've used all {{max}} absences allowed in {{term}}. Talk to the school if you can't come.",
+    "older": "Earlier absences ({{n}})",
+    "noShowShort": "Didn't come, no notice",
+    "confirmPartner": "We'll tell {{name}}, who can still come.",
+    "notGoing": "Not going · recoverable",
+    "notGoingLate": "Not going · late notice"
+  },
+  "dashboard": {
+    "today": "Today",
+    "nextDays": "Next few days",
+    "noSessions": "There are no classes in the next 7 days.",
+    "coming": {
+      "one": "{{coming}} of {{enrolled}} coming",
+      "other": "{{coming}} of {{enrolled}} coming"
+    },
+    "absences": "{{n}} absences",
+    "lateCount": "{{n}} late",
+    "balanced": "Balanced",
+    "missingLeader": "Leaders short: {{n}}",
+    "missingFollower": "Followers short: {{n}}",
+    "deadlineOpen": "In-time notices until {{time}}",
+    "deadlineClosed": "Notice deadline passed",
+    "absenceOne": "1 absence",
+    "attention": "Needs attention",
+    "allGood": "All good: nothing needs you in the next 7 days.",
+    "noneToday": "No classes today.",
+    "nextClass": "Next class",
+    "holidayLine": {
+      "one": "{{name}}: 1 class off",
+      "other": "{{name}}: {{n}} classes off"
+    },
+    "spotsUntaken": "{{role}} spots nobody has taken: {{n}}",
+    "lateNotices": "Late absence notices: {{n}}",
+    "pendingInvitations": {
+      "one": "1 student has not accepted their invitation",
+      "other": "{{n}} students have not accepted their invitation"
+    },
+    "pendingInvitationsHelp": {
+      "one": "They can't log in yet. You can send the invitation again.",
+      "other": "They can't log in yet. You can send the invitation again."
+    },
+    "mailMissing": "Email isn't set up",
+    "mailMissingHelp": "Invitations and password links are not being sent.",
+    "noAbsences": "No absences",
+    "comingToday": "coming today",
+    "ofEnrolled": "of {{n}} enrolled",
+    "classesShort": {
+      "one": "class",
+      "other": "classes"
+    },
+    "openSpotsCount": "{{n}} open spots",
+    "openSpotOne": "1 open spot",
+    "comingWithSpots": {
+      "one": "{{total}} coming ({{coming}} of {{enrolled}}, plus {{spots}} in an open spot)",
+      "other": "{{total}} coming ({{coming}} of {{enrolled}}, plus {{spots}} in an open spot)"
+    },
+    "missingLeaderToday": "Leaders short today: {{n}}",
+    "missingFollowerToday": "Followers short today: {{n}}",
+    "moreAttention": "Show {{n}} more",
+    "lessAttention": "Show fewer",
+    "teacherAway": "{{name}} can't teach it",
+    "termChange": {
+      "ends": "Change of term: {{term}} ends on {{date}}",
+      "ended": "Change of term: {{term}} ended on {{date}}",
+      "noNext": "The new term does not exist yet",
+      "unanswered": {
+        "one": "1 student without an answer",
+        "other": "{{n}} students without an answer"
+      },
+      "toEnrol": {
+        "one": "1 to enrol",
+        "other": "{{n}} to enrol"
+      }
+    }
+  },
+  "session": {
+    "roster": "Attendees",
+    "deadline": "Deadline for in-time notices: {{deadline}} ({{hours}} h before)",
+    "coming": "Coming",
+    "expected": "Expected",
+    "absentInTime": "Reported in time",
+    "absentLate": "Reported late",
+    "markAbsent": "Note absence",
+    "removeAbsence": "Remove absence",
+    "removeConfirm": "Remove {{name}}'s absence? If it was in time, they lose that recovery.",
+    "noStudents": "Nobody is enrolled in this class for {{term}}.",
+    "comingFigure": "Coming",
+    "balanceFigure": "Leaders / followers",
+    "spotsFigure": "Open spots",
+    "spotsOpenFor": "Open for a {{role}}",
+    "noSpots": "None open",
+    "leaders": "Leaders",
+    "followers": "Followers",
+    "bothRoles": "Either role",
+    "noRole": "No role",
+    "nobody": "Nobody",
+    "notComing": "Not coming",
+    "hadTold": "Had said they weren't coming",
+    "spotsBlockedTitle": "Blocked",
+    "spotsBlockedClass": "Blocked for this class in the weekly timetable.",
+    "spotsBlockedSession": "Blocked for this day only.",
+    "spotsBlockedChip": "Open spots blocked",
+    "spotsOpened": {
+      "one": "1 opened",
+      "other": "{{n}} opened"
+    },
+    "spotsTaken": {
+      "one": "1 taken",
+      "other": "{{n}} taken"
+    },
+    "spotsEmpty": {
+      "one": "1 left empty",
+      "other": "{{n}} left empty"
+    },
+    "previousDate": "Previous date",
+    "nextDate": "Next date",
+    "howItWent": "How it went",
+    "classStats": "Class statistics",
+    "cameOf": "{{came}} of {{expected}} came",
+    "average": "class average {{pct}}",
+    "lowest": "The lowest of the term's {{n}} dates",
+    "position": "Number {{pos}} of {{n}} dates, from the lowest",
+    "balanceCame": "Leaders · followers",
+    "balanced": "Balanced",
+    "termDates": "Attendance date by date in {{term}}, this date marked",
+    "pickDate": "click a date to open it",
+    "missingHint": {
+      "leader": {
+        "one": "More followers than leaders are coming: 1 more leader would balance the class.",
+        "other": "More followers than leaders are coming: {{n}} more leaders would balance the class."
+      },
+      "follower": {
+        "one": "More leaders than followers are coming: 1 more follower would balance the class.",
+        "other": "More leaders than followers are coming: {{n}} more followers would balance the class."
+      }
+    },
+    "balancedHint": "Leaders and followers coming are balanced, counting those who dance both roles.",
+    "came": "Came",
+    "didNotCome": "Didn't come",
+    "markNoShow": "Didn't come",
+    "undoNoShow": "Undo",
+    "onlyThisDay": "Changed for this day only. Usually: {{usual}}",
+    "movedMark": "Another time, room or teacher on this day only",
+    "move": "Change time or room, this day only",
+    "moveTitle": "Change the time or room for this day only",
+    "moveTime": "Start time",
+    "moveLength": "Length (minutes)",
+    "moveRoom": "Room",
+    "moveHint": "The other weeks stay as they are. This day keeps what you set here even if you later change the time or room of the weekly class. If you move the class to another weekday, this day goes with the rest.",
+    "moveNoteHint": "For example: the big room is being painted. They read it with the news.",
+    "moveNotifyHint": "They get the old time and room and the new ones.",
+    "moveSave": "Change this day",
+    "moveBackTitle": "Go back to the usual time and room?",
+    "moveBack": "Back to the usual",
+    "movedTold": "Saved. We tell {{who}} in the next few minutes.",
+    "movedMailOff": "Saved, but no email was sent: the school's email is not set up (Settings > Email).",
+    "teacherAway": "{{name}} can't teach this class",
+    "teacherAwaySettled": "{{name}} can't teach this class · Sorted out",
+    "teacherAwayHelp": "Students don't see this. Choose who teaches it that day, or cancel the class.",
+    "settle": "Mark as sorted out",
+    "unsettle": "Not sorted out yet",
+    "teachers": {
+      "change": "Change who teaches it, this day only",
+      "choose": "Choose who teaches it",
+      "title": "Who teaches it, this day only",
+      "help": "The other weeks stay as they are.",
+      "away": "Said they can't teach it",
+      "busy": "Teaches {{class}} at that time",
+      "name": "Someone without an account (optional)",
+      "nameHint": "Their name, as the students will see it.",
+      "note": "Note for the teachers (optional)",
+      "noteHint": "For example: the playlist is in the shared folder. They read it with the news.",
+      "notify": "Tell the teachers it changes for",
+      "notifyHint": "Whoever teaches it now and whoever no longer does. The students are not told: they see the new name in the app.",
+      "pick": "Choose someone",
+      "told": {
+        "one": "Saved. 1 teacher will be told in the next few minutes.",
+        "other": "Saved. {{n}} teachers will be told in the next few minutes."
+      },
+      "onlyThisDay": "Only this day, with {{name}}",
+      "usual": "Every other week: {{name}}",
+      "back": "Back to the usual",
+      "backTitle": "Go back to the usual teachers?"
+    }
+  },
+  "spots": {
+    "title": "Open spots",
+    "help": "When, after the notice deadline, a class in your discipline at your level or below has fewer leaders than followers (or the other way round), you can take the missing spot here. First come, first served.",
+    "disabled": "The school doesn't use open spots.",
+    "none": "There are no open spots for you right now.",
+    "open": "{{n}} {{role}} spots",
+    "take": "Take {{role}} spot",
+    "taken": "Spot taken. See you there!",
+    "mine": "My spots",
+    "release": "Give spot back",
+    "released": "Spot given back",
+    "releaseConfirm": "Give your spot back? Another student will be able to take it.",
+    "inCalendar": "Your spot, as {{role}}",
+    "openNow": "Open spots now: {{n}} {{role}}",
+    "claimedCount": "{{n}} in open spots",
+    "managerRelease": "Free spot",
+    "managerReleaseConfirm": "Free {{name}}'s spot?",
+    "managerReleaseTell": "Free {{name}}'s spot? We'll tell them that they no longer have it.",
+    "openOne": "1 {{role}} spot",
+    "coverBadge": "Open spot",
+    "levelOf": "Level {{level}}",
+    "higherLevel": "higher level",
+    "sameLevel": "same level",
+    "availableNow": "Available now",
+    "noneHelp": "When a class at your level is short of your role, it shows up here and on Home.",
+    "paused": {
+      "title": "You are on a pause",
+      "until": "You are not offered open spots from {{from}} to {{to}}. If you can come back sooner, tell the school.",
+      "open": "You are not offered open spots from {{from}} on. When you can come back, tell the school."
+    },
+    "howItWorks": "How open spots work",
+    "alertsTitle": "Tell me when a spot opens",
+    "alertsHelp": "Choose the classes you'd like to hear about. When a spot you can take opens in one of them, we tell you. All are off until you turn them on.",
+    "alertOn": "We'll tell you when a spot opens in this class.",
+    "alertOff": "You won't hear about this class any more.",
+    "alertAllOn": "We'll tell you when a spot opens in any of these classes.",
+    "alertAllOff": "You won't hear about any of these classes any more.",
+    "alertsAll": "Turn them all on",
+    "alertsNone": "Turn them all off",
+    "alertsHow": "How we tell you",
+    "gone": "The spot in your notification is not free any more: someone else was faster, or the class is balanced again.",
+    "noRecovery": "Taking an open spot doesn't use up a recovery. To recover a class, agree with the school which class you'll go to.",
+    "takeTitle": "Take the spot in {{class}} on {{day}} at {{time}}?",
+    "takeHelp": "The school will count on you. It doesn't use up a recovery, and you can give it back if you can't go after all.",
+    "takeIt": "Take the spot",
+    "hand": {
+      "missing": {
+        "leader": {
+          "one": "1 leader missing",
+          "other": "{{n}} leaders missing"
+        },
+        "follower": {
+          "one": "1 follower missing",
+          "other": "{{n}} followers missing"
+        }
+      },
+      "open": "Add someone",
+      "badge": "Added by the school",
+      "help": "They are added to this day only, at once and without waiting for an answer. Talk to them first.",
+      "none": "This class is not missing anyone any more.",
+      "search": "Search by name",
+      "noMatch": "No active student with that name, or they are on this class's list already.",
+      "group": {
+        "good": "With the level and role you need",
+        "other": "Other students",
+        "unavailable": "Not free that day"
+      },
+      "reason": {
+        "new_style": "has never danced this style here",
+        "not_now": "not in classes of this style now",
+        "lower_level": "lower level",
+        "other_role": "other role",
+        "busy": "has another class at that time",
+        "paused": "on a pause"
+      },
+      "more": {
+        "one": "Show 1 more student too",
+        "other": "Show the other {{n}} students too"
+      },
+      "call": "Call {{name}}",
+      "notify": "Tell them",
+      "notifyHint": "We tell them the class, day, room and role, and to give the spot back in the app if they can't go.",
+      "pick": "Choose someone",
+      "save": "Add {{name}}",
+      "addedTold": "Added. We are telling them.",
+      "addedMailOff": "Added, but no email was sent: the school's email is not set up (Settings > Email).",
+      "mine": "The school added you, just for this day."
+    }
+  },
+  "stats": {
+    "title": "Statistics",
+    "term": "Term",
+    "held": {
+      "one": "1 class held so far this term. Attendance is worked out from absence notices.",
+      "other": "{{n}} classes held so far this term. Attendance is worked out from absence notices."
+    },
+    "none": "No classes have been held in this term yet.",
+    "attendance": "Attendance",
+    "absences": "Absences",
+    "inTime": "In time",
+    "late": "Late",
+    "spots": "Open spots taken",
+    "spotsOf": "{{taken}} of {{offered}} opened",
+    "byClass": "Attendance by class",
+    "byClassHelp": "Lowest attendance first.",
+    "class": "Class",
+    "sessions": "Classes held",
+    "enrolled": "Enrolled",
+    "unbalanced": "{{n}} unbalanced",
+    "covered": "Spots covered",
+    "time": "Time",
+    "students": "Student attendance",
+    "student": "Student",
+    "enrolments": "Students enrolled by term",
+    "csv": "Download CSV",
+    "byWeek": "Attendance by week",
+    "byWeekHelp": "Share of enrolled students who came, week by week.",
+    "balanceShort": "L / F",
+    "balanceAvg": "Avg. L/F",
+    "weekDetail": "{{sessions}} classes · {{absences}} absences",
+    "allTerms": "All terms",
+    "spotsTaken": "Spots taken",
+    "spotsOffered": "Spots offered",
+    "date": "Date",
+    "expected": "Expected",
+    "coming": "Came",
+    "both": "Both roles",
+    "role": "Role",
+    "joined": "Joined",
+    "left": "Left",
+    "classHeld": "{{held}} of {{planned}} classes held so far",
+    "cancelledCount": "Cancelled: {{n}}",
+    "inTerm": "{{n}} in the term in all",
+    "bySession": "Class by class",
+    "bySessionHelp": "Balance is leaders / followers who came, plus those who dance both roles. Open spots are taken / offered.",
+    "missing": {
+      "leader": "Leaders short: {{n}}",
+      "follower": "Followers short: {{n}}"
+    },
+    "classStudents": "Students",
+    "classStudentsHelp": "Everyone enrolled in this class in the term, most absences first.",
+    "joinedOn": "Joined {{date}}",
+    "leftOn": "Left after {{date}}",
+    "coverers": "Came to cover open spots",
+    "coverersHelp": "Students from other classes who filled a gap here.",
+    "unbalancedDates": "Unbalanced dates",
+    "showAll": "Show all ({{n}})",
+    "showFewer": "Show fewer",
+    "asLeader": "As leader",
+    "asFollower": "As follower",
+    "studentsHelp": "Most absences first. Spots taken: open spots in other classes already held; spots given back don't count.",
+    "weekSpots": {
+      "one": "1 open spot taken",
+      "other": "{{n}} open spots taken"
+    },
+    "spotsLegend": "Open spots taken",
+    "enrolledRole": {
+      "leader": "Leaders",
+      "follower": "Followers",
+      "both": "Both roles"
+    },
+    "tabs": {
+      "attendance": "Attendance",
+      "income": "Income"
+    }
+  },
+  "update": {
+    "title": "A new version is here",
+    "managerIntro": "A new version of the app has been uploaded and the database needs updating. Until then, nobody can use the app.",
+    "backupHint": "A copy of the database is saved first. If something goes wrong, you can put it back in Settings > System.",
+    "run": "Update now",
+    "running": "Updating…",
+    "studentIntro": "The school is updating the app. Please try again in a few minutes.",
+    "retry": "Try again",
+    "studentTitle": "The app is being updated"
+  },
+  "theme": {
+    "system": "Same as device",
+    "light": "Light",
+    "dark": "Dark",
+    "help": "Light, dark, or the same as your device. Only on this device."
+  },
+  "import": {
+    "button": "Import",
+    "title": "Import students from a spreadsheet",
+    "help": "Save your list as CSV (in Excel: File > Save As > CSV UTF-8; in Google Sheets: File > Download > CSV), then pick the file here. Students already in the app are skipped.",
+    "file": "CSV file",
+    "fileHint": "One student per row, with at least a name and an email.",
+    "empty": "The file has no rows.",
+    "hasHeaders": "The first row has the column names",
+    "column": "Column {{n}}",
+    "none": "(none)",
+    "fields": {
+      "name": "Name",
+      "surname": "Surname (added to the name)",
+      "email": "Email",
+      "phone": "Phone"
+    },
+    "ready": {
+      "one": "1 student ready to import",
+      "other": "{{n}} students ready to import"
+    },
+    "incomplete": {
+      "one": "1 row with a missing or invalid name or email will be left out",
+      "other": "{{n}} rows with a missing or invalid name or email will be left out"
+    },
+    "tooMany": "At most 500 students at a time. Split the file in two.",
+    "invite": "Email each new student an invitation to create a password",
+    "inviteHint": "You can also invite them later, one by one, from their page.",
+    "action": "Import {{n}}",
+    "created": {
+      "one": "1 student created.",
+      "other": "{{n}} students created."
+    },
+    "inviting": "Sending invitations: {{done}} of {{total}}…",
+    "invited": {
+      "one": "1 invitation on its way.",
+      "other": "{{n}} invitations on their way."
+    },
+    "inviteFailed": {
+      "one": "1 invitation could not be sent. Check the email settings and send it from the student's page.",
+      "other": "{{n}} invitations could not be sent. Check the email settings and send them from each student's page."
+    },
+    "skipped": {
+      "exists": {
+        "one": "1 already in the app",
+        "other": "{{n}} already in the app"
+      },
+      "duplicate": {
+        "one": "1 repeated in the file",
+        "other": "{{n}} repeated in the file"
+      },
+      "invalid": {
+        "one": "1 with a missing or invalid name or email",
+        "other": "{{n}} with a missing or invalid name or email"
+      }
+    }
+  },
+  "managers": {
+    "title": "Managers",
+    "help": "People who run the school in the app: timetable, students, enrolments and settings.",
+    "add": "Invite a manager",
+    "addHint": "They get an email with a link to create their password.",
+    "yourPassword": "Your password",
+    "passwordHint": "To check that it is you. We will email the other managers about it.",
+    "invited": "Invitation sent",
+    "inviteFailed": "The manager was added, but the email could not be sent. Check the email settings and send it again.",
+    "you": "you",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivateConfirm": "Deactivate {{name}}?",
+    "deactivateHelp": "They are logged out and cannot log in again until a manager reactivates them."
+  },
+  "teachers": {
+    "title": "Teachers",
+    "help": "Teachers log in to see the class calendar and mark students who didn't come. Choose for each one whether they see the whole calendar or only their classes. Give a class its teachers in the class form.",
+    "add": "Add a teacher",
+    "edit": "Edit teacher",
+    "emailHint": "They get an email with a link to create their password.",
+    "inviteFailed": "The teacher was added, but the email could not be sent. Check the email settings and send it again.",
+    "scope": "Calendar they see",
+    "scopeAssigned": "Only their classes",
+    "scopeAll": "The whole calendar",
+    "scopeHint": "Either way they can mark who didn't come on any date they see.",
+    "seesAll": "Sees the whole calendar",
+    "seesOwn": "Sees only their classes",
+    "seesAllHint": "This teacher sees every class in the calendar and can mark who didn't come in any of them. Change it with Edit.",
+    "seesOwnHint": "This teacher sees only the classes they are assigned to. Change it with Edit.",
+    "classes": "Their classes",
+    "noClasses": "No classes yet: tick them as a teacher in the class form.",
+    "none": "No teachers yet.",
+    "deactivateConfirm": "Deactivate {{name}}?",
+    "deactivateHelp": "They are logged out and cannot log in again until a manager reactivates them. They stay on their classes.",
+    "deactivateCovers": "On these days they were going to teach for someone else, and the class goes back to its usual teachers: {{days}}. We tell them, except whoever said they can't teach it.",
+    "oldNames": "Teacher names without an account",
+    "oldNamesHelp": "Names typed on classes before there were teacher accounts. Make one an account and it takes over those classes.",
+    "classCount": {
+      "one": "{{n}} class",
+      "other": "{{n}} classes"
+    },
+    "makeAccount": "Make an account",
+    "fromName": "Teacher account from a name"
+  },
+  "teacher": {
+    "hello": "Hello, {{name}}",
+    "today": "Today",
+    "noneToday": "No classes today.",
+    "upcoming": "Next 7 days",
+    "recent": "Last 7 days",
+    "recentHelp": "Open a class to mark anyone who didn't come and gave no notice.",
+    "markWho": "Mark who didn't come",
+    "noShowHelp": "The class has started: mark anyone who didn't come and gave no notice. It counts as a late absence (no recovery). Undo it if you made a mistake.",
+    "noShowLater": "Has a student told you they won't come? Record it next to their name: it counts as if they gave notice now, and in time they can recover the class.",
+    "seesAll": "You see every class of the school. Yours are outlined.",
+    "seesOwn": "You see the classes you teach.",
+    "came": "{{total}} came",
+    "calendarLink": "Add them to your calendar",
+    "notOnList": "Did someone come who isn’t on the list? They can’t be added from here: tell the school.",
+    "noticeByStudent": "Once the class starts, you can mark here who didn't come.",
+    "awayShort": "You can't",
+    "cannot": "I can't teach this class",
+    "cannotTitle": "You can't teach this class?",
+    "cannotNote": "Note for the school (optional)",
+    "cannotHelp": "The managers are told and see it when they open the app. Students see nothing: the school decides whether someone stands in or the class is cancelled.",
+    "cannotSend": "Tell the school",
+    "cannotSent": "The school has been told",
+    "cannotTold": "You told the school you can't teach this class",
+    "cannotWaiting": "The school has not sorted it out yet.",
+    "cannotSettled": "The school has sorted it out.",
+    "can": "I can teach it after all",
+    "canTitle": "You can teach it after all?",
+    "canHelp": "We will tell the school. If it had already found someone else, talk to them.",
+    "canSent": "The school knows you can",
+    "notTheirs": "The student gave this notice: only they or the school can take it back.",
+    "cannotReplaced": "{{name}} teaches it. If you can after all, talk to the school."
+  },
+  "recoveries": {
+    "tally": "Earned {{earned}}, used {{used}}",
+    "markUsed": "Mark one as used",
+    "useTitle": "Mark a recovery as used",
+    "usedOn": "Date",
+    "note": "Note",
+    "noteHint": "Optional, e.g. which class they came to.",
+    "marked": "Recovery marked as used",
+    "undo": "Undo",
+    "undone": "Recovery given back",
+    "lost": "lost {{n}}",
+    "rule": {
+      "one": "A recovery lasts {{days}} day from the missed class. If it isn't used by then, it's lost.",
+      "other": "A recovery lasts {{days}} days from the missed class. If it isn't used by then, it's lost."
+    },
+    "available": "Available",
+    "used": "Used",
+    "cancelled": "Cancelled by the school",
+    "cancelledHoliday": "The class was cancelled ({{holiday}}): there is nothing to make up.",
+    "cancelledClass": "The class was cancelled: there is nothing to make up.",
+    "until": "Use by {{date}}",
+    "soonOne": "A recovery expires {{when}}.",
+    "soonMany": "{{n}} recoveries expire {{when}}.",
+    "soonStudent": "Talk to the school to make up the class before then.",
+    "soonManager": "Unused recoveries are lost after that.",
+    "when": {
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "date": "on {{date}}"
+    }
+  },
+  "calendarLink": {
+    "title": "Calendar link",
+    "help": "Add your classes to your phone or computer calendar. It updates by itself when classes change.",
+    "open": "Add to calendar",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "Couldn't copy. Select the link and copy it by hand.",
+    "reset": "New link",
+    "resetTitle": "Make a new link?",
+    "resetConfirm": "The old link stops working, so calendars that use it stop updating. Add the new one instead.",
+    "resetDone": "New link ready",
+    "private": "Anyone with this link can see your classes. Don't share it.",
+    "helpTeacher": "Add the classes you teach to your phone or computer calendar. It updates by itself when classes change or are cancelled.",
+    "eventsFailed": "The setting for events could not be loaded"
+  },
+  "studentStats": {
+    "help": "Worked out from absence notices, over the classes already held while the student was enrolled.",
+    "ofDates": {
+      "one": "of 1 class held",
+      "other": "of {{n}} classes held"
+    },
+    "spotsCovered": "Open spots covered",
+    "recoveries": "Recoveries available",
+    "limit": "Absence limit",
+    "limitUsed": "{{used}} of {{max}}",
+    "limitHelp": "Absences reported in {{term}}, including those for classes still to come.",
+    "byClass": "By class",
+    "noClasses": "No classes in this term.",
+    "byWeekHelp": "Share of their classes they came to, week by week.",
+    "spots": "Open spots covered",
+    "noSpots": "No open spots covered."
+  },
+  "validation": {
+    "required": "Fill this in.",
+    "email": "Write a valid email address.",
+    "invalid": "Check this value.",
+    "min": "The lowest allowed is {{limit}}.",
+    "max": "The highest allowed is {{limit}}.",
+    "endsThatNight": "It ends before it starts. Correct the end time or, if it ends on another day, fill in the last day.",
+    "order": "It can't be before the first date."
+  },
+  "income": {
+    "help": "What students should pay, from each term's prices and who is enrolled. The app takes no payments: this is a forecast for planning.",
+    "year": "Year",
+    "yearTotal": "Expected in {{year}}",
+    "split": "{{enrolled}} confirmed · {{projected}} not confirmed yet",
+    "perMonth": "Monthly average",
+    "perMonthHelp": "Of the months with classes",
+    "thisMonth": "This month",
+    "studentsCount": {
+      "one": "1 student",
+      "other": "{{n}} students"
+    },
+    "byMonth": "Income by month",
+    "byMonthHelp": "Each price counts in the month it covers: a price for the term or a quarter is spread over its days, a price per class counts in the month of each date.",
+    "projectedHelp": "Not confirmed yet (hatched): the students of the term before who haven't renewed in {{terms}}, counted as if they did, at the new term's prices (or the earlier ones if it has none). Whoever is marked \"Not going on\" is left out.",
+    "byQuarter": "Income by quarter",
+    "quarter": "Quarter",
+    "quarterName": "Q{{n}}",
+    "byTerm": "By term",
+    "byTermHelp": "What each term brings into this year.",
+    "termPrice": "Price",
+    "enrolments": "Enrolments",
+    "unpricedNote": "{{n}} without a price",
+    "byClass": "By class",
+    "byClassHelp": "The one that brings in most first.",
+    "students": "Students",
+    "enrolled": "Confirmed",
+    "projected": "Not confirmed yet",
+    "total": "Total",
+    "month": "Month",
+    "currency": "Currency",
+    "noTerms": "No term falls in this year.",
+    "noClasses": "No priced income in this year yet.",
+    "unpriced": {
+      "one": "{{term}}: 1 enrolment in a class without a price is left out.",
+      "other": "{{term}}: {{n}} enrolments in classes without a price are left out."
+    },
+    "setPrices": "Set prices",
+    "plans": {
+      "term": "Per term: {{n}}",
+      "quarter": "Quarterly: {{n}}",
+      "month": "Monthly: {{n}}",
+      "week": "Weekly: {{n}}",
+      "class": "Per class: {{n}}"
+    },
+    "byDiscipline": "By discipline",
+    "byDisciplineHelp": "The discipline that brings in most this year first.",
+    "discipline": "Discipline",
+    "otherDisciplines": "Other disciplines",
+    "bundleStudents": "{{name}}: {{n}}",
+    "couples": {
+      "one": "{{n}} couple",
+      "other": "{{n}} couples"
+    },
+    "studentsConfirmed": "Students enrolled",
+    "studentsExpected": "With those who haven't renewed yet",
+    "toRenew": {
+      "one": "1 not renewed yet",
+      "other": "{{n}} not renewed yet"
+    }
+  },
+  "progress": {
+    "title": "Your progress",
+    "period": "Period",
+    "periods": {
+      "term": "This term",
+      "year": "This year",
+      "all": "All time"
+    },
+    "ringLabel": "Your classes danced, of those held",
+    "of": "of {{n}}",
+    "ringTerm": "of your classes danced in {{term}}",
+    "ring": {
+      "term": "of your classes danced this term",
+      "year": "of your classes danced this year",
+      "all": "of your classes danced so far"
+    },
+    "hoursDanced": "{{time}} on the floor",
+    "extras": "Plus {{n}} from open spots and recoveries",
+    "danced": "Classes danced",
+    "time": "Time danced",
+    "spots": "Open spots covered",
+    "notices": "Notices given in time",
+    "ofYours": "Of your own classes",
+    "lastWeeks": "The last 12 weeks",
+    "perWeek": "Classes per week",
+    "weekOf": "Week of {{date}}",
+    "classes": {
+      "one": "{{n}} class",
+      "other": "{{n}} classes"
+    },
+    "mix": "What you danced",
+    "roles": "Your roles",
+    "compare": "Against the term before",
+    "empty": "Your progress starts with your first class",
+    "emptyHelp": "After each class you dance, this page fills in: classes, hours, your weeks and your levels.",
+    "how": "A class counts as danced unless you or the school recorded an absence. Open spots you cover and recoveries you use count too.",
+    "legend": {
+      "danced": "Danced",
+      "several": "Several classes in a day",
+      "missed": "Not there",
+      "holiday": "Holiday",
+      "recovery": "Recovery",
+      "styles": "Which colour is which style"
+    },
+    "kind": {
+      "spot": "open spot covered",
+      "recovery": "Recovery used"
+    },
+    "outcome": {
+      "danced": "danced",
+      "notice": "notice given in time",
+      "late": "late notice",
+      "no_show": "no notice"
+    },
+    "bests": {
+      "title": "Your marks",
+      "since": "Dancing since",
+      "total": "In total",
+      "busiestWeek": "Busiest week",
+      "bestTerm": "Best term",
+      "ofClasses": "{{percent}} of your classes",
+      "longestRun": "Your longest run",
+      "run": "Your run now",
+      "paused": "paused"
+    },
+    "always": "Your journey",
+    "alwaysHelp": "The last weeks and everything you have danced so far. It does not change with the period you pick above."
+  },
+  "badges": {
+    "title": "Badges",
+    "total": {
+      "one": "{{n}} badge",
+      "other": "{{n}} badges"
+    },
+    "weeks": {
+      "one": "{{n}} week",
+      "other": "{{n}} weeks"
+    },
+    "run": {
+      "one": "{{n}} week in a row",
+      "other": "{{n}} weeks in a row"
+    },
+    "runPaused": "Paused: you gave notice in time, your run is waiting",
+    "seeProgress": "See your progress",
+    "since": "dancing since {{date}}",
+    "none": "No badges yet. The first one comes with your first class.",
+    "seeAll": "See all and choose which to show",
+    "show": "Show achievements",
+    "showHelp": "Your badges and your run. Only you and the school see them.",
+    "fromSchool": "From the school",
+    "next": "Towards the next step",
+    "progress": "{{n}} of {{of}}",
+    "pin": "Show first on your profile",
+    "unpin": "Stop showing first",
+    "pinFull": "You have already chosen 5",
+    "pinned": {
+      "title": "Pinned to your profile",
+      "help": "These show first on your profile. Pin or unpin any badge with the pin beside it.",
+      "empty": "None pinned yet, so your profile shows your latest ones. Tap the pin beside a badge to choose which to show.",
+      "tag": "Pinned"
+    },
+    "secrets": {
+      "one": "{{n}} surprise badge left to find.",
+      "other": "{{n}} surprise badges left to find."
+    },
+    "new": {
+      "one": "New badge!",
+      "other": "{{n}} new badges!",
+      "more": "and {{n}} more",
+      "ok": "Nice!"
+    },
+    "families": {
+      "showing_up": "Showing up",
+      "steady": "Steady",
+      "team_player": "Team player",
+      "exploring": "Exploring",
+      "growing": "Growing",
+      "loyalty": "Loyalty"
+    },
+    "names": {
+      "classes": "Classes danced",
+      "solid_term": "Solid term",
+      "weeks": "Weeks in a row",
+      "full_month": "Full month",
+      "spot_saver": "Spot saver",
+      "rescue": "Last-minute rescue",
+      "reliable": "Reliable",
+      "made_up": "Made it up",
+      "new_style": "New style",
+      "both_roles": "Both roles",
+      "double_bill": "Double bill",
+      "guest": "Guest",
+      "all_set": "All set",
+      "level_up": "Level up",
+      "terms": "Terms at the school",
+      "anniversary": "Anniversary"
+    },
+    "how": {
+      "classes": "Every class you dance counts.",
+      "solid_term": "Dance 9 in 10 of your classes in a term of 8 or more.",
+      "weeks": "Dance every week you have class. A notice in time does not break the run.",
+      "full_month": "Dance all your classes in a month of 4 or more. A class missed with notice in time and made up counts.",
+      "spot_saver": "Cover open spots in other classes.",
+      "rescue": "Take an open spot less than 3 hours before the class.",
+      "reliable": "A term of 4 classes or more with no late notice and no no-show.",
+      "made_up": "Use a recovery to dance the class you missed.",
+      "new_style": "Dance a second and a third style.",
+      "both_roles": "Dance as a leader and as a follower.",
+      "double_bill": "Dance two classes on the same day.",
+      "guest": "Cover spots in 3 different classes.",
+      "all_set": "Add your classes to your calendar and turn on an open-spot alert.",
+      "level_up": "Start a higher level in a style.",
+      "terms": "Terms with classes at the school.",
+      "anniversary": "Still dancing 1, 2, 3 and 5 years after your first class."
+    },
+    "icons": {
+      "star": "Star",
+      "heart": "Heart",
+      "trophy": "Trophy",
+      "crown": "Crown",
+      "rocket": "Rocket",
+      "spark": "Sparks",
+      "gift": "Gift",
+      "cake": "Cake",
+      "thumbs-up": "Thumbs up",
+      "flag": "Flag",
+      "leaf": "Leaf",
+      "shield": "Shield"
+    },
+    "tones": {
+      "brand": "School colour",
+      "peach": "Peach",
+      "pink": "Pink",
+      "mint": "Mint",
+      "sky": "Sky blue"
+    },
+    "manage": {
+      "title": "The school's badges",
+      "help": "Badges of your own that you hand out: student of the month, festival crew... Whoever gets one sees it on their progress page and their profile.",
+      "add": "New badge",
+      "edit": "Edit badge",
+      "empty": "The school has no badges of its own yet.",
+      "description": "Description",
+      "descriptionHint": "What it is given for. Students see it.",
+      "icon": "Picture",
+      "tone": "Colour",
+      "times": {
+        "one": "Given {{n}} time",
+        "other": "Given {{n}} times"
+      },
+      "toClass": "Give to a class",
+      "toStudent": "Give to a student",
+      "giveTo": {
+        "class": "Give to a whole class",
+        "student": "Give to a student"
+      },
+      "class": "Class",
+      "student": "Student",
+      "give": "Give a badge",
+      "badge": "Badge",
+      "note": "Note",
+      "noteHint": "Optional. A few words they will see with the badge.",
+      "given": "Badge given",
+      "nobody": "That class has no students right now.",
+      "none": {
+        "class": "There are no active classes.",
+        "student": "There are no active students."
+      },
+      "noneYet": "Make a badge first in School > Badges.",
+      "takeBack": "Take back",
+      "takeBackFrom": "Take back from {{name}}",
+      "takeBackConfirm": "Take this badge back?",
+      "takeBackHelp": "{{name}} will no longer have \"{{badge}}\".",
+      "deleteConfirm": "Delete this badge?",
+      "deleteHelp": "It is also taken from everyone who has it.",
+      "off": "Achievements are off in Settings > School rules: students see no badges.",
+      "earnedLately": "Students with a new badge in 30 days",
+      "onARun": "Students on 4 weeks in a row or more",
+      "hiddenByStudent": "chose not to see their achievements"
+    }
+  },
+  "drifting": {
+    "title": "Drifting away",
+    "help": "Students who may be about to quit. A message from the school now can keep them dancing.",
+    "reasons": {
+      "missed_row": "Missed their last {{n}} classes",
+      "falling": "Came to {{now}}% of their classes lately, {{before}}% before",
+      "not_renewed": "Not in {{term}} yet",
+      "not_back": "Was in {{term}}, not in this term"
+    },
+    "lastDanced": "Last danced on {{date}}",
+    "noClassLately": "No class danced in the last 8 weeks",
+    "email": "Email {{name}}",
+    "call": "Call {{name}}",
+    "reachedOut": "I got in touch",
+    "done": "{{name}} is off the list for a month.",
+    "showAll": "Show all {{n}}",
+    "hidden": {
+      "one": "{{n}} more you got in touch with lately is not shown.",
+      "other": "{{n}} more you got in touch with lately are not shown."
+    }
+  },
+  "pauses": {
+    "title": "Pauses",
+    "addShort": "Add",
+    "add": "Pause for {{name}}",
+    "edit": "Change the pause",
+    "from": "First day",
+    "until": "Last day",
+    "untilHint": "Leave it empty if nobody knows yet.",
+    "reason": "Reason",
+    "reasonHint": "Only managers see it. One or two words are enough, for example \"Injury\" or \"Trip\": write no medical details.",
+    "range": "{{from}} to {{to}}",
+    "openEnded": "From {{from}}, no end date yet",
+    "now": "Now",
+    "help": "For an injury or a long trip. On those dates the student is off their class lists, their spot opens for others, and nothing counts for or against them. No recovery is earned for those classes.",
+    "deleteConfirm": "Delete this pause?",
+    "deleteHelp": "The student counts as coming to their classes on those dates again.",
+    "onPause": "On a pause",
+    "listTitle": "On a pause"
+  },
+  "challenges": {
+    "title": "Challenges",
+    "help": "A goal the whole school, or one class, reaches together, such as \"1,000 classes in January\". Students see the total and their own part on their Home. Nobody is ranked.",
+    "add": "New challenge",
+    "edit": "Change the challenge",
+    "empty": "No challenges yet.",
+    "name": "Name",
+    "nameHint": "For example: 1,000 classes together in January",
+    "target": "Classes to dance together",
+    "targetHint": "Classes, open spots and recoveries of everyone in it count.",
+    "who": "Who takes part",
+    "wholeSchool": "The whole school",
+    "state": {
+      "upcoming": "Soon",
+      "running": "On now",
+      "ended": "Ended"
+    },
+    "progress": "{{n}} of {{target}} classes",
+    "people": "{{n}} dancing",
+    "deleteConfirm": "Delete this challenge?",
+    "deleteHelp": "Students stop seeing it. Nothing they danced is lost.",
+    "mine": "You've danced {{n}} of them",
+    "reached": "Done! Thanks to everyone who danced.",
+    "daysLeft": {
+      "one": "{{n}} day left",
+      "other": "{{n}} days left"
+    },
+    "startsOn": "Starts on {{date}}",
+    "endedOn": "Ended on {{date}}",
+    "ofTarget": "of {{target}} classes",
+    "ofSchool": "A challenge for the whole school",
+    "ofClass": "A challenge for the class {{class}}",
+    "how": "Everyone together, up to {{n}} classes. Each class you go to adds one."
+  },
+  "wrapUp": {
+    "make": "My term in a picture",
+    "dialogTitle": "Your {{term}}",
+    "help": "Your term in one picture, in your school's colours. Share it or keep it.",
+    "alt": "Your {{term}} at the school: classes, hours, style and run of weeks",
+    "failed": "The picture could not be made.",
+    "share": "Share",
+    "save": "Save picture",
+    "eyebrow": "My term",
+    "eyebrowSoFar": "My term so far",
+    "title": "{{name}}'s {{term}}",
+    "danced": {
+      "one": "class danced",
+      "other": "classes danced"
+    },
+    "time": "on the floor",
+    "topStyle": "most danced style",
+    "spots": "open spots covered",
+    "run": "longest run",
+    "weeks": {
+      "one": "{{n}} week",
+      "other": "{{n}} weeks"
+    },
+    "badges": {
+      "one": "badge earned",
+      "other": "badges earned"
+    },
+    "goal": "Goal: {{n}} classes",
+    "goalReached": "Goal of {{n}} classes: reached!",
+    "offer": "Your {{term}} in one picture",
+    "offerHelp": {
+      "one": "{{n}} class danced. Share it or keep it.",
+      "other": "{{n}} classes danced. Share it or keep it."
+    }
+  },
+  "goal": {
+    "set": "Set a goal for this term",
+    "change": "Change my goal",
+    "reached": "Goal reached! Change it",
+    "ringLabel": "Classes danced, of your goal",
+    "ring": "of your goal for {{term}}",
+    "title": "Your goal for {{term}}",
+    "classes": "Classes to dance",
+    "hint": {
+      "one": "You have {{n}} class in this term. Open spots and recoveries count too.",
+      "other": "You have {{n}} classes in this term. Open spots and recoveries count too."
+    },
+    "remove": "Remove the goal",
+    "saved": "Goal saved. You can do it!",
+    "removed": "Goal removed"
+  },
+  "levels": {
+    "title": "My levels",
+    "help": "Your level in each style and, where you dance with a partner, in each role.",
+    "how": "For each role, the highest level of the classes you are in now.",
+    "stepOf": "Level {{n}} of {{of}}",
+    "since": "since {{date}}",
+    "until": "until {{date}}",
+    "top": "The style's top level",
+    "notNow": "Not dancing it now",
+    "seeProgress": "See your progress"
+  },
+  "colours": {
+    "auto": "Automatic",
+    "autoHelp": "The app picks the colour and always uses the same one.",
+    "custom": "Other colour",
+    "customName": "Your own colour",
+    "sample": "How it looks",
+    "code": "Colour code (#RRGGBB)",
+    "red": "Red",
+    "orange": "Orange",
+    "amber": "Amber",
+    "olive": "Olive",
+    "green": "Green",
+    "emerald": "Emerald",
+    "turquoise": "Turquoise",
+    "blue": "Blue",
+    "indigo": "Indigo",
+    "violet": "Violet",
+    "magenta": "Magenta",
+    "pink": "Pink",
+    "grey": "Grey"
+  },
+  "events": {
+    "title": "Events",
+    "subtitle": "Socials, parties, practices and workshops of the school",
+    "managerSubtitle": "Socials, parties, workshops and other events students see in the app",
+    "add": "Add event",
+    "back": "Events",
+    "next": "Next events",
+    "seeAll": "See all",
+    "upcoming": "Coming up",
+    "tbaTitle": "Dates to be announced",
+    "drafts": "Drafts",
+    "pastTitle": "Past events ({{n}})",
+    "tba": "Dates to be announced",
+    "moreDates": "and {{n}} more",
+    "new": "New",
+    "newCount": "New events: {{n}}",
+    "cancelled": "Cancelled",
+    "cancelledWhole": "This event is cancelled",
+    "over": "It has ended",
+    "allDay": "All day",
+    "filter": "Filter by kind",
+    "none": "No events yet",
+    "noneHelp": "When the school publishes socials, parties or workshops, they show up here.",
+    "noneAhead": "No events coming up right now.",
+    "managerNone": "No events yet",
+    "managerNoneHelp": "Add socials, parties, practices or workshops: students see them in the app and in their calendar.",
+    "notFound": "This event is not available",
+    "posterOf": "Poster of {{name}}",
+    "when": "When",
+    "where": "Where",
+    "price": "Price",
+    "audience": "For whom",
+    "hosts": "With",
+    "map": "See on a map",
+    "addToCalendar": "Add to my calendar",
+    "kinds": {
+      "social": "Social dance",
+      "party": "Party",
+      "practice": "Practice",
+      "workshop": "Workshop",
+      "festival": "Festival",
+      "open_class": "Open class",
+      "talk": "Talk",
+      "show": "Show",
+      "other": "Other"
+    },
+    "states": {
+      "draft": "Draft",
+      "published": "Published",
+      "cancelled": "Cancelled"
+    },
+    "link": {
+      "sign_up": "Sign up",
+      "tickets": "Tickets",
+      "info": "More info"
+    },
+    "settings": {
+      "calendar": "Events in my calendar link",
+      "calendarHint": "The school's events also appear in the calendar you subscribe to."
+    },
+    "repeat": {
+      "title": "Repeat the event",
+      "every": "How often",
+      "week": "Every week",
+      "fortnight": "Every two weeks",
+      "month": "Every month, same weekday",
+      "monthHint": "Monthly takes the weekday of the first date: the first Friday, the last Sunday…",
+      "from": "From",
+      "until": "Until",
+      "none": "The event already has all those dates: none was added."
+    },
+    "form": {
+      "new": "New event",
+      "name": "Name",
+      "kind": "Kind",
+      "tagline": "Short line",
+      "description": "Description",
+      "descriptionHint": "Plain text. Web addresses become links.",
+      "addPoster": "Add a poster",
+      "changePoster": "Change the poster",
+      "removePoster": "Remove the poster",
+      "posterHint": "PNG, JPEG or WebP. A photo from a phone works: it is made smaller before it is sent.",
+      "badPoster": "That image cannot be used. Try a PNG, JPEG or WebP file.",
+      "dates": "Dates",
+      "datesHint": "One date, several, or a run of days. Leave it empty while the dates are to be announced.",
+      "day": "Day",
+      "lastDay": "Last day",
+      "from": "From",
+      "to": "To",
+      "note": "Note",
+      "notePlaceholder": "e.g. \"Guest DJ\"",
+      "removeDate": "Remove this date",
+      "cancelDate": "This date is cancelled",
+      "noDates": "No dates yet: students see “Dates to be announced”.",
+      "addDate": "Add a date",
+      "repeat": "Repeat…",
+      "onHoliday": "On a school holiday: {{name}}",
+      "roomBusy": "The room has a class then: {{name}}",
+      "roomTaken": "Another event is in the room at that time: {{name}}",
+      "place": {
+        "room": "In the school",
+        "outside": "Somewhere else"
+      },
+      "room": "Room",
+      "venue": "Place",
+      "address": "Address",
+      "map": "Map link",
+      "priceHint": "As you want it shown: “5 € in advance, 8 € at the door”.",
+      "link": "Sign-up or ticket link",
+      "linkHint": "Your form or ticket page. Students sign up there.",
+      "linkLabel": "Button",
+      "extra": "Another link",
+      "extraLabel": "Its name",
+      "preview": "What students see",
+      "notify": "Tell students about it",
+      "notifyHint": "When you publish it, cancel it or change its dates. Students can turn these notices off.",
+      "publish": "Publish",
+      "publishAgain": "Publish again",
+      "saveDraft": "Save as draft",
+      "cancelEvent": "Cancel the event",
+      "cancelConfirm": "Cancel this event?",
+      "cancelHelp": "Students will see it as cancelled. You can publish it again later.",
+      "cancelHelpTold": "Students will see it as cancelled and be told about it. You can publish it again later.",
+      "duplicate": "Duplicate",
+      "duplicated": "Copy made as a draft, without dates",
+      "deleteConfirm": "Delete this event?",
+      "deleteHelp": "Students will not see it any more. To keep it visible as cancelled, cancel it instead.",
+      "deleteDraftHelp": "It is a draft: students have not seen it. This cannot be undone.",
+      "savedTold": "Saved. Students told: {{n}}",
+      "published": "Event published: students can see it now",
+      "publishedTold": "Event published. Students told: {{n}}"
+    },
+    "pastDates": "Past dates"
+  },
+  "recaps": {
+    "interrupted": "The video was not published: you left before it finished uploading.",
+    "title": "Recaps",
+    "one": "Recap video",
+    "subtitle": "Videos of your classes, to review or catch up",
+    "latest": "Latest recaps",
+    "seeAll": "See all",
+    "new": "New",
+    "newCount": "New recaps: {{n}}",
+    "missed": "You missed this one",
+    "onlyMissed": "Classes I missed",
+    "allClasses": "All classes",
+    "filterClass": "Filter by class",
+    "none": "No recaps right now",
+    "noneHelp": "When your teachers add the recap video of one of your classes, it appears here.",
+    "noneShown": "No recaps match this filter.",
+    "keptFor": {
+      "one": "Each video can be watched for a day after the class.",
+      "other": "Each video can be watched for {{days}} days after the class."
+    },
+    "watch": "Watch the recap",
+    "notFound": "This recap is not available",
+    "notFoundHelp": "It may have been deleted, or its last day has passed.",
+    "videoOf": "Recap video of {{name}}",
+    "cannotPlay": "The video cannot be played. Check your connection and reload the page.",
+    "has": "with recap video",
+    "add": "Add the recap",
+    "addHelp": "Add a short video of what you covered. The students of this class can watch it, including those who missed it.",
+    "demoLocked": "Videos cannot be added in the demo. In your school, this is where the recap video of the class goes.",
+    "addedBy": "Added by {{name}}.",
+    "until": "It can be watched until {{date}}.",
+    "replace": "Replace the video",
+    "replaceTitle": "Replace the recap video",
+    "editNote": "Edit the note",
+    "deleteTitle": "Delete this recap?",
+    "deleteHelp": "The video is deleted and students can no longer watch it. This cannot be undone.",
+    "fileMissing": "The video file is no longer on the server, perhaps because a copy was restored. Students do not see this recap: replace the video or delete it.",
+    "fileMissingShort": "file missing",
+    "published": "Recap published",
+    "choose": "Choose a video",
+    "chooseOther": "Choose another video",
+    "chooseHelp": "Up to 5 minutes. The app makes it smaller before sending it.",
+    "preview": "Video preview",
+    "onCamera": "Film only the teachers, or people who have agreed to appear.",
+    "note": "Note (optional)",
+    "notePlaceholder": "Swingout from closed, then the new turn",
+    "publish": "Publish",
+    "steps": {
+      "shrinking": "Making the video smaller…",
+      "sending": "Sending the video…",
+      "finishing": "Checking the video…"
+    },
+    "keepOpen": "Keep this page open and the phone awake until it finishes.",
+    "problems": {
+      "unreadable": "This file is not a video, or this browser cannot open it.",
+      "too_long": "The video is longer than 5 minutes. Trim it and try again.",
+      "too_big": "This browser cannot make the video smaller, and it is over 200 MB. Trim it, or try an up-to-date Chrome or Safari.",
+      "browser": "This browser cannot convert this video. Try an up-to-date Chrome, Edge or Safari, or film in the “Most Compatible” format."
+    }
+  },
+  "pagination": {
+    "label": "Pages",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}",
+    "pageOf": "Page {{page}} of {{count}}"
+  },
+  "welcome": {
+    "title": "How the app works",
+    "nothing": "There is nothing to confirm each week: we count on you in your classes.",
+    "absence": "If you can't go one day, press “I can't attend” on that class. If you say so in time, you can recover it.",
+    "calendar": "In My profile you can add your classes to your phone's calendar.",
+    "close": "Close this explanation",
+    "ok": "Got it"
+  },
+  "push": {
+    "title": "Notifications",
+    "help": "News from the school on your phone or computer, even with the app closed.",
+    "here": {
+      "on": "Notifications are on in this browser.",
+      "off": "Notifications are off in this browser.",
+      "blocked": "Notifications are blocked for this app. Allow them in your browser's settings for this site, or in your phone's settings if the app is on your home screen, and open this page again.",
+      "install": "On an iPhone or iPad, notifications work once the app is on your home screen. It takes a minute.",
+      "none": "This browser can't show notifications. Update it, or open the app in another one, such as Chrome, Firefox or Safari."
+    },
+    "turnOn": "Turn on notifications",
+    "turnOff": "Turn off here",
+    "turnedOn": "Notifications are on",
+    "turnedOff": "Notifications are off in this browser",
+    "dismissed": "Your browser asked for permission and got no answer. Press the button again and choose Allow.",
+    "seeHow": "See how",
+    "devices": "Your devices",
+    "thisOne": "This one",
+    "since": "On since {{date}}",
+    "remove": "Remove",
+    "removeOne": "Remove {{name}}",
+    "removed": "That device gets no more notifications",
+    "test": "Send a test",
+    "testSent": "Test sent. It should arrive in a few seconds.",
+    "testFailed": "The test didn't reach any device. Turn notifications off and on again, and try once more.",
+    "groups": {
+      "spots": "News of open spots",
+      "classes": "Changes to your classes",
+      "classesHint": "Cancelled, back on, moved or with other teachers, and holidays.",
+      "spotsHint": "When one opens in a class you asked about. You choose the classes in Open spots.",
+      "partner": "News of your partners",
+      "partnerHint": "When a partner of yours can't come to a class, or someone asks to be your partner. You always see it in the app.",
+      "partnerBySchoolHint": "When a partner of yours can't come to a class. You always see it in the app.",
+      "events": "News about events",
+      "eventsHint": "When the school publishes, cancels or moves one.",
+      "reminders": "Reminders to sign up",
+      "remindersHint": "When the next term is coming and you have no class yet.",
+      "teachers": "Teachers who can't come",
+      "teachersHint": "When one says they can't teach a class, or that they can after all."
+    },
+    "ways": {
+      "push": "Notification",
+      "email": "Email",
+      "both": "Notification and email",
+      "off": "Nothing"
+    },
+    "nowhere": "Until you turn on notifications on a device, you get an email.",
+    "guide": {
+      "title": "Put the app on your home screen",
+      "why": "Apple only allows notifications from apps on the home screen. Nothing is downloaded from the App Store.",
+      "share": {
+        "title": "Tap Share",
+        "text": "The square with an arrow pointing up. If you don't see it, tap the three dots first."
+      },
+      "add": {
+        "title": "Choose \"Add to Home Screen\"",
+        "text": "It is further down the list. If it asks, leave \"Open as Web App\" on, and tap Add."
+      },
+      "open": {
+        "title": "Open the app from your home screen",
+        "text": "Log in again: the app on your home screen starts without your account."
+      },
+      "turnOn": {
+        "title": "Turn on notifications",
+        "text": "In Open spots or My profile, press \"Turn on notifications\" and then Allow."
+      },
+      "done": "Got it"
+    },
+    "helpEmails": "This school sends its news by email. Choose what you don't need.",
+    "choices": "How we tell you",
+    "offer": {
+      "title": "News on your phone",
+      "student": "If a class is cancelled or a spot opens for you, you know at once, without checking your email.",
+      "teacher": "If a class is cancelled or changes, you know at once, without checking your email.",
+      "manager": "If a teacher can't come, you know at once, without checking your email.",
+      "later": "Not now"
+    },
+    "lapsed": {
+      "title": "Notifications are off on this device",
+      "why": "They turn off when you log out, change your password or take this device off from another one. Turn them on again to know at once.",
+      "leaveOff": "Leave them off"
+    }
+  },
+  "contact": {
+    "title": "Contact the school",
+    "help": "For what you can't do in the app.",
+    "line": "Any questions? Talk to the school:",
+    "call": "Call",
+    "write": "Write"
+  },
+  "away": {
+    "open": "I'll be away",
+    "title": "When will you be away?",
+    "help": "Tell the school about all the classes you'll miss in one go.",
+    "from": "First day",
+    "until": "Last day",
+    "order": "It has to be today or later, and not before the first day.",
+    "tooLong": "Two months at most in one go.",
+    "classes": "Your classes on those days",
+    "none": "You have no classes on those days, so there is nothing to tell.",
+    "onPause": "You are on a pause on those days: the school already knows you are not coming, so there is nothing to tell.",
+    "told": "Already told",
+    "spot": "Open spot: give it back in Open spots",
+    "inTime": "In time",
+    "late": "Late",
+    "lateHelp": "Late ones can't be recovered, and you can't take the notice back.",
+    "owedHelp": "You have already recovered a class in advance. Notices in time make up for it, and you can't take back the ones that do.",
+    "partners": "We will tell {{names}}.",
+    "over": "The school allows {{max}} absences per term and you ticked more than you have left. Untick some and talk to the school.",
+    "limit": "The school allows {{max}} absences per term, so you can't tell it about all of them here. For the rest, talk to the school.",
+    "pause": "An injury or a long trip? The school can pause you: those classes don't count as absences.",
+    "submit": {
+      "one": "Tell about 1 class",
+      "other": "Tell about {{n}} classes"
+    },
+    "sent": {
+      "one": "The school knows: 1 class",
+      "other": "The school knows: {{n}} classes"
+    }
+  },
+  "termChange": {
+    "open": "Change of term",
+    "title": "Change of term",
+    "fromTo": "From {{from}} to {{to}}",
+    "endsOn": "{{from}} ends on {{date}}",
+    "endedOn": "{{from}} ended on {{date}}",
+    "done": "Done:",
+    "needsTerm": "Create the new term first.",
+    "term": {
+      "title": "The new term",
+      "help": "The term after {{term}} does not exist yet. It starts with the same prices, and you can change them later.",
+      "create": "Create the new term",
+      "prices": "Prices of {{term}}"
+    },
+    "who": {
+      "title": "Who goes on?",
+      "help": "Mark what each student tells you; press again to take the mark back. Students see none of this.",
+      "summary": "Going on: {{yes}} · Not going on: {{no}}",
+      "group": {
+        "unanswered": "No answer yet",
+        "stays": "Going on",
+        "leaves": "Not going on"
+      },
+      "nobody": "Nobody.",
+      "label": "Is {{name}} going on?",
+      "yes": "Going on",
+      "no": "Not going on",
+      "enrolled": "Already in a class in {{term}}",
+      "closed": "Their class is not taught any more: if they go on, enrol them in another from their page.",
+      "reminded": "Last reminder: {{date}}",
+      "search": "Search by name",
+      "remind": {
+        "one": "Send a reminder to 1 student",
+        "other": "Send a reminder to {{n}} students"
+      },
+      "remindNoTerm": "To send reminders, create the new term first.",
+      "remindNoMail": "The school's email is not set up.",
+      "setUpMail": "Set it up",
+      "remindHint": "It goes to those without an answer yet."
+    },
+    "enrol": {
+      "title": "Enrol those going on",
+      "help": "In {{to}}, in the same classes as in {{term}}, with their role, partner and way to pay. Nobody else is enrolled.",
+      "over": "{{class}} would have {{n}} students, and its room holds {{max}}.",
+      "do": {
+        "one": "Enrol 1 student",
+        "other": "Enrol {{n}} students"
+      },
+      "nobody": "Nobody marked as \"Going on\" is left to enrol.",
+      "enrolled": {
+        "one": "1 student enrolled",
+        "other": "{{n}} students enrolled"
+      },
+      "summary": {
+        "one": "1 student is in {{term}} already",
+        "other": "{{n}} students are in {{term}} already"
+      }
+    },
+    "check": {
+      "title": "Check the classes",
+      "early": "This may still change: some students have not answered or are not enrolled yet.",
+      "fine": "Every class has students and balanced roles.",
+      "nobody": "No students",
+      "addedLater": "{{name}} joined after being enrolled in {{term}}, and is not in this class there",
+      "few": {
+        "one": "Only 1 student",
+        "other": "Only {{n}} students"
+      },
+      "requests": {
+        "one": "1 partner request to answer",
+        "other": "{{n}} partner requests to answer"
+      }
+    }
+  },
+  "twoFactorOff": {
+    "help": "Logs in with a code from their phone as well as the password.",
+    "button": "Turn off two-step login",
+    "title": "Turn off two-step login for {{name}}?",
+    "message": "They will log in with their password alone. Make sure it is really them asking: someone who stole their password would ask for the same. If the school allows it, they can turn it on again with the new phone.",
+    "confirm": "Turn off",
+    "done": "They can now log in with their password alone."
+  },
+  "erasePerson": {
+    "help": "If they ask the school to delete what it keeps about them, you can do it here.",
+    "button": "Delete personal data",
+    "title": "Delete the personal data of {{name}}?",
+    "message": "Their name, email, phone, notes and requests are deleted for good, and the account can never be used again. Their classes and attendance stay in the statistics as \"Deleted person\". This cannot be undone, not even by you.",
+    "teacherMessage": "Their name, email, phone and notes are deleted for good, and the account can never be used again. They are taken off the classes they taught: choose who teaches those in the calendar. This cannot be undone, not even by you.",
+    "confirm": "Delete for good",
+    "done": "Their personal data has been deleted."
+  },
+  "demo": {
+    "noUploads": "Files cannot be uploaded in the demo.",
+    "noNewPeople": "Students, teachers and managers cannot be added in the demo. In your school, they can.",
+    "noEmail": "The email account cannot be changed in the demo, and no email is sent.",
+    "notSent": "No email is sent in the demo. In your school, it is.",
+    "expired": "Your copy of the demo has been deleted: it happens after two hours without use, and every night. Go in again to start with a new one."
+  },
+  "notices": {
+    "title": "Notices",
+    "subtitle": "What the school told you in the last 30 days",
+    "none": "No notices",
+    "noneHelp": "What the school tells you, on your phone or by email, also stays here for 30 days.",
+    "new": "New",
+    "newCount": {
+      "one": "1 new",
+      "other": "{{n}} new"
+    },
+    "open": "See it",
+    "openOne": "See: {{title}}"
+  }
+}

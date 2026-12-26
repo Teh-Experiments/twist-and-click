@@ -1,0 +1,24 @@
+<div class="flex items-center justify-between gap-2 text-xs tabular">
+  <span
+    ><span class="font-semibold">{{ leaders() }}</span>
+    <span class="text-muted-foreground"> {{ 'roles.short.leader' | translate }}</span></span
+  >
+  @if (both()) {
+    <span class="text-muted-foreground">+{{ both() }} {{ 'roles.short.both' | translate }}</span>
+  }
+  <span
+    ><span class="text-muted-foreground">{{ 'roles.short.follower' | translate }} </span>
+    <span class="font-semibold">{{ followers() }}</span></span
+  >
+</div>
+<div
+  class="bg-muted mt-1 flex h-2 overflow-hidden rounded-full"
+  role="img"
+  [attr.aria-label]="
+    'roles.balanceLabel' | translate: { leaders: leaders(), followers: followers() }
+  "
+>
+  <div class="bg-chart-5 h-full" [style.width.%]="share().leaders"></div>
+  <div class="bg-muted-foreground/30 h-full" [style.width.%]="share().both"></div>
+  <div class="bg-chart-4 h-full" [style.width.%]="share().followers"></div>
+</div>

@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Models\ClassSession;
+use App\Support\Schedule\DateChanges;
+use App\Support\Schedule\SessionScheduler;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * A dated session with its class. Times are given both in UTC and as local
+ * wall-clock times in the school's time zone, ready to display.
+ *
+ * @mixin ClassSession
+ */
+class SessionResource extends JsonResource
+{
+    /** @return array<string, mixed> */
+    public function toArray(Request $request): array
+    {
+        $timezone = app(SessionScheduler::class)->timezone();
+
+        return [
+            'id' => $this->id,
+            'term_id' => $this->term_id,
+            'date' => $this->date->toDateString(),
+            'start' => $this->starts_at->setTimezone($timezone)->format('H:i'),
+            'end' => $this->ends_at->setTimezone($timezone)->format('H:i'),
+            'starts_at' => $this->starts_at->toIso8601ZuluString(),
+            'ends_at' => $this->ends_at->toIso8601ZuluString(),
+            'status' => $this->status->value,
+            'cancel_reason' => $this->cancel_reason?->value,
+            'holiday' => $this->holiday ? ['id' => $this->holiday->id, 'name' => $this->holiday->name] : null,
+            'open_spots_blocked' => $this->open_spots_blocked,
+            /**
+             * What it is every other week, when only this date has another time or room.
+             *
+             * @var array{start: string, end: string, duration_minutes: int, room: array{id: int, name: string}}|null
+             */
+            'usual' => app(DateChanges::class)->usual($this->resource),
+            /**
+             * When someone else teaches this date alone: who does every other week,
+             * and the name of whoever teaches it without an account.
+             *
+             * @var array{usual: string|null, guest: string|null}|null
+             */
+            'own_teachers' => $this->hasOwnTeachers() ? ['usual' => $this->danceClass->teacherLabel(), 'guest' => $this->own_teacher_name] : null,
+            'class' => ClassSummary::on($this->resource),
+        ];
+    }
+}

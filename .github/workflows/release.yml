@@ -1,0 +1,91 @@
+name: Release
+
+# Pushing a version tag (git tag v1.1.0 && git push origin v1.1.0) builds the
+# release zip, tests it on Apache + MariaDB and leaves a DRAFT GitHub release
+# with the zip, its checksum, latest.json and the notes from CHANGELOG.md.
+# Nothing reaches schools until the maintainer signs and publishes the draft
+# on their own computer: node scripts/publish-release.mjs v1.1.0
+#
+# Repository settings this relies on (see docs/releasing.md, "Publishing a version"):
+#   - environment "release" with the maintainer as required reviewer
+#   - a tag ruleset so only the maintainer can push v* tags
+#   vars.UPDATE_URL    public address of latest.json, written into the zip
+#   vars.DOWNLOAD_URL  where schools get new versions, written into the zip
+#   vars.SOURCE_URL    public repository, the app's "Source code" link
+#
+# Every action is pinned to a full commit SHA (Renovate keeps them current).
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+# Nothing by default; each job asks for what it needs.
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          tools: composer
+          coverage: none
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          # No cache: what goes into a release is not taken from what another run left there.
+      - name: The tag matches package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - name: Build the zip (notes from CHANGELOG.md)
+        run: pnpm release
+        env:
+          UPDATE_URL: ${{ vars.UPDATE_URL }}
+          DOWNLOAD_URL: ${{ vars.DOWNLOAD_URL }}
+          SOURCE_URL: ${{ vars.SOURCE_URL }}
+      - name: Test the zip on Apache + MariaDB, at the root and in a subfolder
+        run: |
+          bash scripts/test-release.sh build/twist-and-click-*.zip
+          bash scripts/test-release.sh build/twist-and-click-*.zip classes
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release
+          path: |
+            build/twist-and-click-*.zip
+            build/twist-and-click-*.zip.sha256
+            build/latest.json
+            build/notes.md
+          if-no-files-found: error
+          retention-days: 7
+
+  # The only job that can write to the repository, and only once the
+  # maintainer approves it in the "release" environment. It runs no code from
+  # the repository or its packages: it only uploads what build made.
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release
+          path: build
+      - name: Draft GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" build/twist-and-click-*.zip build/twist-and-click-*.zip.sha256 build/latest.json
+          --repo "$GITHUB_REPOSITORY" --draft --verify-tag
+          --title "Twist and Click ${GITHUB_REF_NAME#v}" --notes-file build/notes.md

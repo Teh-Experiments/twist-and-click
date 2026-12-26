@@ -1,0 +1,142 @@
+<ul hlmCard class="gap-0 divide-y py-0">
+  @for (row of rows(); track row.e.id) {
+    @let e = row.e;
+    @let dates = row.dates;
+    <li
+      class="flex items-center gap-3 px-4 py-3"
+      [class.opacity-60]="dates.ended"
+      data-testid="student-class"
+    >
+      <span
+        class="tint w-1.5 self-stretch rounded-full bg-(--tint-fill)"
+        [style.--tint]="row.tint"
+        aria-hidden="true"
+      ></span>
+      <!-- On a phone the buttons go under the text, so four of them do not squeeze it. -->
+      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+        <div class="min-w-0 flex-1 max-sm:basis-full">
+          <p class="font-semibold">{{ e.class!.discipline.name }} · {{ e.class!.level.name }}</p>
+          <p class="text-muted-foreground text-sm">
+            {{ row.weekday }} {{ e.class!.starts_at }} ·
+            {{ e.class!.room.name }}
+            @if (e.role && !row.pickRole) {
+              · {{ 'roles.' + e.role | translate }}
+            }
+          </p>
+          @if (row.partner; as p) {
+            @if (editable()) {
+              <button
+                type="button"
+                class="text-primary text-start text-sm hover:underline"
+                data-testid="partner"
+                (click)="editPartner.emit(e)"
+              >
+                {{ 'partners.with' | translate: { name: p.name } }}
+              </button>
+            } @else {
+              <p class="text-muted-foreground text-sm">
+                {{ 'partners.with' | translate: { name: p.name } }}
+              </p>
+            }
+          }
+          @if (row.pickRole || row.plans) {
+            <div class="flex flex-wrap items-center gap-x-3">
+              @if (row.pickRole) {
+                <app-select
+                  variant="inline"
+                  data-testid="role"
+                  [options]="roleOptions"
+                  [value]="e.role"
+                  (valueChange)="changeRole.emit({ e, role: $event! })"
+                  [aria-label]="'enrolments.role' | translate"
+                />
+              }
+              @if (row.plans; as plans) {
+                <app-select
+                  variant="inline"
+                  data-testid="plan"
+                  [options]="plans"
+                  [value]="row.plan ?? null"
+                  (valueChange)="changePlan.emit({ e, unit: $event! })"
+                  [aria-label]="'enrolments.plan' | translate"
+                />
+              }
+            </div>
+          }
+          @if (row.price; as only) {
+            <p class="text-muted-foreground text-sm" data-testid="price">
+              {{ 'setup.term.per.' + only.price_unit | translate: { price: money(only.price) } }}
+            </p>
+          }
+          @if (dates.ended) {
+            <p class="text-muted-foreground text-xs">
+              {{ row.leftKey | translate: { date: dates.until } }}
+            </p>
+          } @else if (dates.from || dates.until) {
+            <p class="text-muted-foreground text-xs">
+              @if (dates.from) {
+                {{ 'enrolments.fromDate' | translate: { date: dates.from } }}
+              }
+              @if (dates.from && dates.until) {
+                ·
+              }
+              @if (dates.until) {
+                {{ 'enrolments.untilDate' | translate: { date: dates.until } }}
+              }
+            </p>
+          }
+        </div>
+        <div class="flex shrink-0 gap-3 max-sm:-ms-2 max-sm:gap-1">
+          @if (row.pickRole) {
+            <button
+              hlmBtn
+              variant="ghost"
+              size="icon-sm"
+              [class.text-primary]="!!row.partner"
+              (click)="editPartner.emit(e)"
+              [attr.aria-label]="(row.partner ? 'partners.options' : 'partners.add') | translate"
+              [hlmTooltip]="(row.partner ? 'partners.options' : 'partners.add') | translate"
+            >
+              <ng-icon name="iconoirGroup" />
+            </button>
+          }
+          @if (editable()) {
+            <button
+              hlmBtn
+              variant="ghost"
+              size="icon-sm"
+              (click)="move.emit(e)"
+              [disabled]="dates.ended"
+              [attr.aria-label]="'enrolments.move' | translate"
+              [hlmTooltip]="'enrolments.move' | translate"
+            >
+              <ng-icon name="iconoirDataTransferBoth" />
+            </button>
+            <button
+              hlmBtn
+              variant="ghost"
+              size="icon-sm"
+              (click)="editDates.emit(e)"
+              [attr.aria-label]="'enrolments.datesTitle' | translate"
+              [hlmTooltip]="'enrolments.datesTitle' | translate"
+            >
+              <ng-icon name="iconoirCalendar" />
+            </button>
+          }
+          <button
+            hlmBtn
+            variant="ghost"
+            size="icon-sm"
+            (click)="remove.emit(e)"
+            [attr.aria-label]="
+              (dates.over ? 'enrolments.deleteEnded' : 'enrolments.remove') | translate
+            "
+            [hlmTooltip]="(dates.over ? 'enrolments.deleteEnded' : 'enrolments.remove') | translate"
+          >
+            <ng-icon name="iconoirXmark" />
+          </button>
+        </div>
+      </div>
+    </li>
+  }
+</ul>

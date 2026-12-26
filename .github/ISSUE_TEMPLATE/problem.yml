@@ -1,0 +1,33 @@
+name: Something doesn't work
+description: Report a problem in the app, the installer or the guides
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please don't include students' names, emails or other personal data. For a security problem, use **Security > Report a vulnerability** instead. Puedes escribir en español.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it happen
+      placeholder: |
+        1. Log in as a manager
+        2. Open ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown in Settings > System.
+  - type: textarea
+    id: details
+    attributes:
+      label: Technical details
+      description: Optional. Settings > System > Copy diagnostic info, plus your hosting company or browser if it matters. Read it before you paste it.

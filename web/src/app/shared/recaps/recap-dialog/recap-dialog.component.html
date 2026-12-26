@@ -1,0 +1,100 @@
+<div hlmDialogHeader>
+  <h2 hlmDialogTitle class="text-lg">
+    {{ (data.replacing ? 'recaps.replaceTitle' : 'recaps.add') | translate }}
+  </h2>
+  <p hlmDialogDescription class="text-muted-foreground">{{ data.label }}</p>
+</div>
+
+<div class="flex flex-col gap-5">
+  @if (file(); as f) {
+    @if (preview(); as src) {
+      <video
+        class="max-h-[28dvh] sm:max-h-[40dvh] w-full rounded-2xl bg-black"
+        controls
+        muted
+        playsinline
+        preload="metadata"
+        [src]="src"
+        [attr.aria-label]="'recaps.preview' | translate"
+        data-testid="recap-preview"
+        (error)="preview.set(null)"
+      ></video>
+    } @else {
+      <p class="bg-muted flex items-center gap-2 rounded-2xl p-4 text-sm font-semibold break-all">
+        <ng-icon name="iconoirVideoCamera" aria-hidden="true" />{{ f.name }}
+      </p>
+    }
+  }
+
+  @if (publishing.step(); as step) {
+    @if (step === 'idle') {
+      <label
+        class="border-primary/40 hover:bg-muted/40 focus-within:ring-ring flex cursor-pointer items-center justify-center gap-3 rounded-2xl border-[1.5px] border-dashed p-4 text-center font-semibold focus-within:ring-3"
+        [class.py-10]="!file()"
+      >
+        <ng-icon name="iconoirVideoCamera" class="text-xl" aria-hidden="true" />
+        {{ (file() ? 'recaps.chooseOther' : 'recaps.choose') | translate }}
+        <input
+          type="file"
+          accept="video/*,.mp4,.mov,.m4v,.webm,.mkv"
+          class="sr-only"
+          data-testid="recap-file"
+          (change)="pick($event)"
+        />
+      </label>
+      @if (!file()) {
+        <p class="text-muted-foreground -mt-2 text-sm">{{ 'recaps.chooseHelp' | translate }}</p>
+      }
+      <p class="bg-peach text-peach-ink flex items-start gap-2 rounded-xl px-4 py-3 text-sm">
+        <ng-icon name="iconoirInfoCircle" class="mt-0.5 shrink-0" aria-hidden="true" />
+        <span>{{ 'recaps.onCamera' | translate }}</span>
+      </p>
+      @if (file()) {
+        <div hlmField>
+          <label hlmFieldLabel for="recap-note">{{ 'recaps.note' | translate }}</label>
+          <textarea
+            hlmTextarea
+            id="recap-note"
+            rows="2"
+            [formField]="form.note"
+            [placeholder]="'recaps.notePlaceholder' | translate"
+          ></textarea>
+          <app-field-error [field]="form.note" />
+        </div>
+      }
+    } @else {
+      <div class="flex flex-col gap-2" role="status" data-testid="recap-progress">
+        <p class="flex justify-between gap-3 font-semibold">
+          {{ 'recaps.steps.' + step | translate }}
+          <span class="tabular">{{ publishing.percent() }} %</span>
+        </p>
+        <app-meter
+          [value]="publishing.percent()"
+          [max]="100"
+          [label]="'recaps.steps.' + step | translate"
+        />
+        <p class="text-muted-foreground text-sm">{{ 'recaps.keepOpen' | translate }}</p>
+      </div>
+    }
+  }
+
+  @if (error()) {
+    <p class="text-destructive text-sm font-semibold" role="alert">{{ error() }}</p>
+  }
+</div>
+
+<div hlmDialogFooter>
+  <button hlmBtn variant="outline" type="button" (click)="cancel()">
+    {{ 'common.cancel' | translate }}
+  </button>
+  @if (file()) {
+    <button
+      hlmBtn
+      type="button"
+      [disabled]="publishing.step() !== 'idle' || !form().valid()"
+      (click)="publish()"
+    >
+      {{ 'recaps.publish' | translate }}
+    </button>
+  }
+</div>

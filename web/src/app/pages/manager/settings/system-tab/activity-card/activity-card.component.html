@@ -1,0 +1,47 @@
+<section hlmCard>
+  <div hlmCardHeader>
+    <h2 hlmCardTitle class="font-display text-lg font-bold">
+      {{ 'settings.activity.title' | translate }}
+    </h2>
+    <p hlmCardDescription>{{ 'settings.activity.help' | translate }}</p>
+  </div>
+  <div hlmCardContent class="flex flex-col gap-3">
+    @if (events.value(); as list) {
+      @if (list.length) {
+        <ul class="divide-y rounded-xl border" data-testid="activity">
+          @for (e of showAll() ? list : list.slice(0, first); track e.id) {
+            <li class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-2.5 text-sm">
+              <span class="text-muted-foreground w-36 shrink-0 tabular">{{ when(e.at) }}</span>
+              <span
+                class="min-w-0 flex-1 basis-full wrap-anywhere sm:basis-0"
+                [class.text-destructive]="watch(e)"
+              >
+                <span class="font-semibold">{{ actor(e) }}</span>
+                · {{ 'settings.activity.action.' + e.action | translate }}
+                @if (e.detail) {
+                  <span class="text-muted-foreground">({{ detail(e) }})</span>
+                }
+              </span>
+              @if (e.ip) {
+                <span class="text-muted-foreground tabular">{{ e.ip }}</span>
+              }
+            </li>
+          }
+        </ul>
+        @if (!showAll() && list.length > first) {
+          <div>
+            <button hlmBtn variant="ghost" size="sm" type="button" (click)="showAll.set(true)">
+              {{ 'settings.activity.more' | translate: { n: list.length - first } }}
+            </button>
+          </div>
+        }
+      } @else {
+        <p class="text-muted-foreground text-sm">{{ 'settings.activity.none' | translate }}</p>
+      }
+    } @else if (events.failed()) {
+      <app-load-failed inline (retry)="events.reload()" />
+    } @else {
+      <app-list-skeleton [count]="3" />
+    }
+  </div>
+</section>

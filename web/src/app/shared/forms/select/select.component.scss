@@ -1,0 +1,6 @@
+// The inline variant's list is as wide as its longest option (up to 20rem),
+// since its trigger is only a few words; a field's list keeps the field's width.
+hlm-select-content[data-inline] {
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 2rem));
+}

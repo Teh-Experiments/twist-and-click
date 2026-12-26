@@ -1,0 +1,54 @@
+<div class="page">
+  <app-page-header
+    icon="iconoirCalendar"
+    tone="brand"
+    [title]="'calendar.title' | translate"
+    [subtitle]="shown.label()"
+  >
+    <app-week-nav (move)="shown.move($event)" (today)="shown.goTo()" />
+  </app-page-header>
+
+  <p class="text-muted-foreground mb-4 flex items-start gap-2 text-sm" data-testid="scope">
+    <ng-icon
+      [name]="scope() === 'all' ? 'iconoirCalendar' : 'iconoirUser'"
+      class="mt-0.5 shrink-0"
+      aria-hidden="true"
+    />
+    <span>
+      {{ (scope() === 'all' ? 'teacher.seesAll' : 'teacher.seesOwn') | translate }}
+      <a
+        routerLink="/profile"
+        fragment="calendar"
+        class="text-primary font-medium underline underline-offset-4"
+        data-testid="calendar-link"
+        >{{ 'teacher.calendarLink' | translate }}</a
+      >
+    </span>
+  </p>
+
+  @if (week.failed()) {
+    <app-load-failed (retry)="week.reload()" />
+  } @else {
+    <app-week-view
+      emptyText="calendar.emptyTeacher"
+      [days]="days()"
+      [waiting]="waiting()"
+      [(selected)]="shown.selected"
+    >
+      <ng-template #items let-day let-compact="compact">
+        @for (s of day.sessions; track s.id) {
+          <app-session-block
+            [session]="s"
+            [compact]="compact"
+            link="/teacher/sessions"
+            [editable]="false"
+            class="block rounded-lg"
+            [class.ring-2]="mine(s)"
+            [class.ring-primary]="mine(s)"
+            [attr.data-mine]="mine(s) ? '' : null"
+          />
+        }
+      </ng-template>
+    </app-week-view>
+  }
+</div>

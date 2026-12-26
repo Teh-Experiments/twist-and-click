@@ -1,0 +1,6 @@
+{
+  "version": "9.9.9",
+  "url": "https://example.com/download",
+  "notes": "Signed notes",
+  "sha256": "abc"
+}

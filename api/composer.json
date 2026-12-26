@@ -1,0 +1,77 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "twist-and-click/api",
+    "type": "project",
+    "description": "Twist and Click's API (Laravel).",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "laravel/framework": "13.48.0",
+        "minishlink/web-push": "11.0.1"
+    },
+    "require-dev": {
+        "dedoc/scramble": "0.13.55",
+        "fakerphp/faker": "1.24.1",
+        "larastan/larastan": "3.16.0",
+        "laravel/pao": "1.1.6",
+        "laravel/pint": "1.33.0",
+        "laravel/tinker": "3.2.0",
+        "mockery/mockery": "1.6.15",
+        "nunomaduro/collision": "8.9.6",
+        "phpunit/phpunit": "12.5.50"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": [
+            "@php artisan config:clear --ansi @no_additional_args",
+            "@php artisan test"
+        ],
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "pre-package-uninstall": [
+            "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
+        ],
+        "api-spec": [
+            "@putenv APP_URL=http://localhost",
+            "@putenv APP_LOCALE=en",
+            "@putenv DB_CONNECTION=sqlite",
+            "@putenv DB_DATABASE=storage/framework/openapi.sqlite",
+            "@php -r \"@unlink('storage/framework/openapi.sqlite'); touch('storage/framework/openapi.sqlite');\"",
+            "@php artisan migrate --force --quiet",
+            "@php artisan scramble:export",
+            "@php -r \"unlink('storage/framework/openapi.sqlite');\""
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": []
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true
+        },
+        "platform": {
+            "php": "8.3.0"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

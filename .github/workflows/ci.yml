@@ -1,0 +1,259 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+# A new push to a pull request stops the run of the one before.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Read-only token: CI never writes to the repository. Actions are pinned to
+# full commit SHAs (Renovate keeps them current).
+permissions:
+  contents: read
+
+# GitHub bills each job by the started minute, so `plan` picks the jobs a
+# change needs (the rules are in scripts/ci-plan.mjs) and the time limits stop
+# a job that hangs.
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read # which pull request a push to main comes from
+      actions: read # whether its checks passed
+    outputs:
+      api: ${{ steps.plan.outputs.api }}
+      web: ${{ steps.plan.outputs.web }}
+      zip: ${{ steps.plan.outputs.zip }}
+      demo: ${{ steps.plan.outputs.demo }}
+      e2e: ${{ steps.plan.outputs.e2e }}
+      audit: ${{ steps.plan.outputs.audit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: plan
+        run: node scripts/ci-plan.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # The API on every database schools' hosting offers, on the oldest PHP the
+  # app supports and the newest one. MariaDB twice: 10.6, the oldest the
+  # install guide allows, and 10.11, the long-term release hosts move to.
+  # Pull requests usually run two of the four combinations, the night the rest.
+  api:
+    needs: plan
+    if: needs.plan.outputs.api != '[]'
+    timeout-minutes: 15
+    name: api (PHP ${{ matrix.php }}, ${{ matrix.db }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.api) }}
+    services:
+      mysql:
+        image: ${{ matrix.db == 'mysql' && 'mysql:8.0' || matrix.db == 'mariadb' && 'mariadb:10.6' || matrix.db == 'mariadb-10.11' && 'mariadb:10.11' || '' }}
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: dance
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: dance
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot || healthcheck.sh --connect"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_CONNECTION: ${{ startsWith(matrix.db, 'mariadb') && 'mariadb' || matrix.db }}
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: ${{ matrix.db == 'sqlite' && ':memory:' || 'dance' }}
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_sqlite, pdo_mysql
+          # Measured once, where the other checks of the code run.
+          coverage: ${{ matrix.php == '8.3' && matrix.db == 'sqlite' && 'pcov' || 'none' }}
+      - run: composer install --no-interaction --no-progress
+      - run: vendor/bin/pint --test
+        if: matrix.php == '8.3' && matrix.db == 'sqlite'
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+        if: matrix.php == '8.3' && matrix.db == 'sqlite'
+      - name: OpenAPI description is up to date (run `pnpm api:spec`)
+        if: matrix.php == '8.3' && matrix.db == 'sqlite'
+        run: composer api-spec && git diff --exit-code openapi.json
+      # The web job checks this too, but API changes don't start it.
+      - name: No hand-written source file over 300 lines
+        if: matrix.php == '8.3' && matrix.db == 'sqlite'
+        run: node scripts/check-file-lines.mjs
+        working-directory: .
+      - run: php artisan test
+        if: matrix.php != '8.3' || matrix.db != 'sqlite'
+      - name: Tests, with at least 95% of the lines of api/app run by them
+        if: matrix.php == '8.3' && matrix.db == 'sqlite'
+        run: php -d memory_limit=1G artisan test --coverage --min=95
+
+  # No `ng build` here: whatever changes the app also starts e2e, which builds it.
+  web:
+    needs: plan
+    if: needs.plan.outputs.web == 'true'
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec prettier --check "src/**/*.{ts,scss}"
+      - run: pnpm run lint
+      - name: API types are up to date (run `pnpm api:spec`)
+        run: pnpm run api:types && git diff --exit-code src/app/core/api/openapi.d.ts
+      - name: No hand-written source file over 300 lines
+        run: node scripts/check-file-lines.mjs
+        working-directory: .
+      - name: Frontend file names follow CLAUDE.md
+        run: node scripts/check-file-names.mjs
+        working-directory: .
+      - name: Texts that count have both forms, in every language
+        run: node scripts/check-count-texts.mjs
+        working-directory: .
+      - run: pnpm exec ng test --watch=false
+
+  # The release zip itself, as a school installs it: Apache + MariaDB, at the
+  # root of a site and in a subfolder (scripts/test-release.sh).
+  release-zip:
+    needs: plan
+    if: needs.plan.outputs.zip == 'true'
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          tools: composer
+          coverage: none
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm test:scripts
+      - run: pnpm release
+      - run: bash scripts/test-release.sh build/twist-and-click-*.zip
+      - run: bash scripts/test-release.sh build/twist-and-click-*.zip classes
+
+  # The public demo's container: built and started (docker/demo).
+  demo:
+    needs: plan
+    if: needs.plan.outputs.demo == 'true'
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash scripts/test-demo.sh
+
+  # The built app with the real API on MariaDB, in a browser (e2e/).
+  e2e:
+    needs: plan
+    if: needs.plan.outputs.e2e == 'true'
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.6@sha256:75079c0fb96894284d00d035bc4bef94234814f6f6c28b79877bc69d3285d760
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: dance
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_CONNECTION: mariadb
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: dance
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+        working-directory: api
+      - run: cp .env.example .env && php artisan key:generate
+        working-directory: api
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm e2e
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          retention-days: 7
+
+  # Known security advisories in the packages that ship to schools.
+  audit:
+    needs: plan
+    if: needs.plan.outputs.audit == 'true'
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: composer audit --no-dev --locked
+        working-directory: api
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      # No pnpm cache: this job installs nothing, so after a lockfile change
+      # there is no store to save and the cache step fails the job.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: pnpm audit --prod

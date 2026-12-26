@@ -1,0 +1,23 @@
+@let h = https();
+<section hlmCard>
+  <div hlmCardContent class="flex items-start gap-3">
+    <app-saved-switch
+      inputId="st-https"
+      class="mt-1"
+      [checked]="h.enabled"
+      [disabled]="!h.available || (!h.enabled && !h.secure)"
+      [save]="save"
+    />
+    <div class="flex flex-col gap-1">
+      <label for="st-https" class="font-display text-lg font-bold">
+        {{ 'settings.https.title' | translate }}
+      </label>
+      <p class="text-muted-foreground text-sm">{{ 'settings.https.help' | translate }}</p>
+      @if (!h.available) {
+        <p class="text-sm">{{ 'settings.https.unavailable' | translate }}</p>
+      } @else if (!h.enabled && !h.secure) {
+        <p class="text-sm">{{ 'settings.https.openWithHttps' | translate }}</p>
+      }
+    </div>
+  </div>
+</section>

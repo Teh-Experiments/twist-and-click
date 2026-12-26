@@ -1,0 +1,4 @@
+<span class="face" [attr.data-icon]="shown()"><ng-icon [name]="shown()" /></span>
+@if (chip() && state() === 'earned') {
+  <b class="chip">{{ chip() }}</b>
+}

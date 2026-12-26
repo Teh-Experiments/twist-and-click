@@ -1,0 +1,151 @@
+@if (loaded.failed()) {
+  <app-load-failed (retry)="loaded.reload()" />
+} @else if (!stats()) {
+  <app-list-skeleton [count]="4" />
+}
+@if (stats(); as st) {
+  <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <p class="text-muted-foreground max-w-prose text-sm">{{ 'income.help' | translate }}</p>
+    <div class="shrink-0">
+      <label class="sr-only" for="income-year">{{ 'income.year' | translate }}</label>
+      <app-select
+        id="income-year"
+        class="w-auto min-w-28"
+        [options]="yearOptions()"
+        [value]="st.year"
+        (valueChange)="pick($event)"
+      />
+    </div>
+  </div>
+
+  @for (t of unpriced(); track t.term.id) {
+    <p
+      class="bg-peach text-peach-ink mb-3 flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium"
+      role="status"
+      data-testid="income-unpriced"
+    >
+      <ng-icon name="iconoirWarningTriangle" class="mt-0.5 shrink-0" aria-hidden="true" />
+      <span>
+        {{
+          countKey('income.unpriced', t.unpriced) | translate: { term: t.term.name, n: t.unpriced }
+        }}
+        <a class="stats-link" routerLink="/manager/setup" [queryParams]="{ tab: 'terms' }">{{
+          'income.setPrices' | translate
+        }}</a>
+      </span>
+    </p>
+  }
+
+  @let tot = totals()!;
+  <div class="grid gap-3 sm:grid-cols-3">
+    <app-number-tile
+      data-testid="income-year-total"
+      [value]="format(tot.all)"
+      [label]="'income.yearTotal' | translate: { year: st.year }"
+      icon="iconoirCoins"
+      tone="mint"
+      size="md"
+    >
+      @if (tot.projected) {
+        {{
+          'income.split'
+            | translate: { enrolled: format(tot.enrolled), projected: format(tot.projected) }
+        }}
+      }
+    </app-number-tile>
+    <app-number-tile
+      [value]="format(tot.perMonth)"
+      [label]="'income.perMonth' | translate"
+      icon="iconoirGraphUp"
+      tone="sky"
+      size="md"
+      >{{ 'income.perMonthHelp' | translate }}</app-number-tile
+    >
+    @if (month(); as m) {
+      <app-number-tile
+        data-testid="income-this-month"
+        [value]="format(m.enrolled + m.projected)"
+        [label]="'income.thisMonth' | translate"
+        icon="iconoirCash"
+        tone="peach"
+        size="md"
+        >{{
+          countKey('income.studentsCount', m.students) | translate: { n: m.students }
+        }}</app-number-tile
+      >
+    }
+  </div>
+
+  <section hlmCard class="mt-6 gap-3 px-5 py-4">
+    <div>
+      <h2 class="section-title">{{ 'income.byMonth' | translate }}</h2>
+      <p class="text-muted-foreground text-sm">{{ 'income.byMonthHelp' | translate }}</p>
+    </div>
+    <app-bar-chart
+      [points]="points()"
+      [caption]="'income.byMonth' | translate"
+      [valueLabel]="'income.enrolled' | translate"
+      [extraLabel]="'income.projected' | translate"
+      [totalLabel]="'income.total' | translate"
+      [countLabel]="(projected() ? 'income.studentsConfirmed' : 'income.students') | translate"
+      [countExtraLabel]="'income.studentsExpected' | translate"
+      [series]="series()"
+      [format]="format"
+    />
+    @if (toRenew(); as terms) {
+      <p class="text-muted-foreground text-xs" data-testid="income-projected">
+        {{ 'income.projectedHelp' | translate: { terms } }}
+      </p>
+    }
+  </section>
+
+  <app-stats-table
+    class="mt-8 block"
+    heading="income.byQuarter"
+    testId="income-quarters"
+    [columns]="quarterColumns()"
+    [rows]="quarters()"
+    [rowKey]="quarterKey"
+    (download)="exportYear(st)"
+  />
+
+  <app-stats-table
+    class="mt-8 block"
+    heading="income.byTerm"
+    help="income.byTermHelp"
+    testId="income-terms"
+    empty="income.noTerms"
+    [csv]="false"
+    [columns]="termColumns()"
+    [rows]="st.terms"
+    [rowKey]="termKey"
+  />
+
+  <app-stats-table
+    class="mt-8 block"
+    heading="income.byDiscipline"
+    help="income.byDisciplineHelp"
+    testId="income-disciplines"
+    empty="income.noClasses"
+    [csv]="false"
+    [columns]="disciplineColumns()"
+    [rows]="disciplines()"
+    [rowKey]="disciplineKey"
+    [ranked]="true"
+    [sort]="mostFirst"
+  />
+
+  <app-stats-table
+    class="mt-8 block"
+    heading="income.byClass"
+    help="income.byClassHelp"
+    testId="income-classes"
+    empty="income.noClasses"
+    [columns]="classColumns()"
+    [rows]="st.classes"
+    [rowKey]="classKey"
+    [ranked]="true"
+    [sort]="mostFirst"
+    (download)="exportYear(st)"
+  />
+}

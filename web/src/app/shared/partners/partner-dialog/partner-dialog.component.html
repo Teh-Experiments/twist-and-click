@@ -1,0 +1,88 @@
+<div hlmDialogHeader>
+  <h2 hlmDialogTitle class="pe-8 text-lg">
+    {{ 'partners.title' | translate: { name: data.name } }}
+  </h2>
+  <p hlmDialogDescription>{{ className }}</p>
+</div>
+
+@if (current; as partner) {
+  <p class="flex items-center gap-3">
+    <ng-icon name="iconoirGroup" class="text-primary shrink-0 text-xl" aria-hidden="true" />
+    <span>{{ 'partners.together' | translate: { one: data.name, other: partner.name } }}</span>
+  </p>
+  <p class="text-muted-foreground text-sm">{{ 'partners.fromNext' | translate }}</p>
+  @if (error()) {
+    <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+      {{ error() }}
+    </p>
+  }
+  <div hlmDialogFooter class="flex-wrap">
+    <button hlmBtn variant="outline" type="button" (click)="swap()" [disabled]="busy()">
+      <ng-icon name="iconoirDataTransferBoth" aria-hidden="true" />
+      {{ 'partners.swap' | translate }}
+    </button>
+    <button hlmBtn variant="destructive" type="button" (click)="unlink()" [disabled]="busy()">
+      {{ 'partners.unlink' | translate }}
+    </button>
+  </div>
+} @else {
+  <form [formRoot]="form" class="flex flex-col gap-6">
+    <div class="flex flex-col gap-5">
+      <div hlmField>
+        <label hlmFieldLabel for="partner-search">{{ 'partners.partner' | translate }}</label>
+        <app-student-search
+          inputId="partner-search"
+          label="partners.partner"
+          noMatch="partners.noMatch"
+          [students]="choices()"
+          [(value)]="picked"
+        />
+      </div>
+      @if (picked(); as p) {
+        @if (inClass(); as theirs) {
+          @if (clash()) {
+            <p
+              class="bg-peach text-peach-ink rounded-lg px-3 py-2 text-sm"
+              data-testid="partner-clash"
+            >
+              {{
+                'partners.sameRole'
+                  | translate: { name: p.name, role: ('roles.' + theirs.role | translate) }
+              }}
+            </p>
+          } @else {
+            <p class="text-muted-foreground text-sm">
+              {{
+                'partners.alreadyIn'
+                  | translate: { name: p.name, role: ('roles.' + theirs.role | translate) }
+              }}
+            </p>
+          }
+        } @else {
+          <div hlmField>
+            <label hlmFieldLabel for="partner-role">{{ 'partners.role' | translate }}</label>
+            <app-select id="partner-role" [formField]="form.role" [options]="roleOptions" />
+            <p hlmFieldDescription>{{ 'partners.willEnrol' | translate: { name: p.name } }}</p>
+          </div>
+        }
+      }
+      @if (error()) {
+        <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+          {{ error() }}
+        </p>
+      }
+    </div>
+    <div hlmDialogFooter>
+      <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button
+        hlmBtn
+        type="submit"
+        [disabled]="!loaded() || !picked() || clash() || form().submitting()"
+      >
+        {{ 'partners.link' | translate }}
+      </button>
+    </div>
+  </form>
+}

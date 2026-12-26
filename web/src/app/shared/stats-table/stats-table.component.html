@@ -1,0 +1,225 @@
+<section [attr.data-testid]="testId()">
+  <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
+    <div class="min-w-0">
+      <h2 class="section-title">{{ heading() | translate }}</h2>
+      @if (help(); as h) {
+        <p class="text-muted-foreground text-sm">{{ h | translate }}</p>
+      }
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <ng-content select="[actions]" />
+      @if (csv()) {
+        <button hlmBtn variant="outline" size="sm" (click)="download.emit()">
+          <ng-icon name="iconoirDownload" aria-hidden="true" />
+          {{ 'stats.csv' | translate }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (!rows().length) {
+    <p class="text-muted-foreground rounded-xl border border-dashed p-5 text-center text-sm">
+      {{ empty() | translate }}
+    </p>
+  } @else {
+    <div hlmCard class="gap-0 overflow-hidden py-0">
+      <!-- From 768 px: one table, fixed column widths -->
+      <div class="hidden overflow-x-auto md:block">
+        <table class="w-full table-fixed text-sm" [style.min-width.rem]="minWidth()">
+          <colgroup>
+            @if (ranked()) {
+              <col [style.width.rem]="3" />
+            }
+            @for (c of columns(); track c.key) {
+              <col [style.width.rem]="width(c)" />
+            }
+          </colgroup>
+          <thead class="text-muted-foreground">
+            <tr class="border-b">
+              @if (ranked()) {
+                <th scope="col" class="py-2.5 ps-4 text-start align-bottom font-medium">#</th>
+              }
+              @for (c of columns(); track c.key) {
+                <th
+                  scope="col"
+                  class="px-3 py-2 align-bottom font-medium first:ps-4 last:pe-4"
+                  [class.text-start]="isText(c)"
+                  [class.text-end]="!isText(c)"
+                  [attr.aria-sort]="ariaSort(c)"
+                >
+                  @if (c.sortable === false) {
+                    {{ c.label | translate }}
+                  } @else {
+                    <button
+                      type="button"
+                      class="hover:text-foreground focus-visible:ring-ring inline-flex max-w-full items-end gap-1 rounded-sm text-inherit outline-none focus-visible:ring-3"
+                      [class.flex-row-reverse]="!isText(c)"
+                      [class.text-foreground]="current()?.key === c.key"
+                      (click)="sortBy(c)"
+                    >
+                      <span class="leading-snug">{{ c.label | translate }}</span>
+                      <ng-icon
+                        [name]="sortIcon(c)"
+                        class="mb-0.5 shrink-0 text-xs"
+                        [class.opacity-40]="current()?.key !== c.key"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  }
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody class="divide-y tabular">
+            @for (r of shown(); track rowKey()(r.row)) {
+              <tr>
+                @if (ranked()) {
+                  <td class="text-muted-foreground py-2.5 ps-4">{{ r.rank }}</td>
+                }
+                @for (c of columns(); track c.key) {
+                  <td class="px-3 py-2.5 first:ps-4 last:pe-4" [class.text-end]="!isText(c)">
+                    <ng-container
+                      [ngTemplateOutlet]="cell"
+                      [ngTemplateOutletContext]="{ $implicit: c, row: r.row }"
+                    />
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Phones: the name and its main figure, the rest on a second line -->
+      <ul class="divide-y md:hidden">
+        @for (r of shown(); track rowKey()(r.row)) {
+          <li class="flex flex-col gap-1.5 px-4 py-3">
+            <div class="flex items-start gap-3">
+              @if (ranked()) {
+                <span class="text-muted-foreground w-6 shrink-0 text-sm tabular">{{ r.rank }}</span>
+              }
+              <div class="min-w-0 flex-1">
+                @if (nameColumn(); as n) {
+                  <ng-container
+                    [ngTemplateOutlet]="cell"
+                    [ngTemplateOutletContext]="{ $implicit: n, row: r.row }"
+                  />
+                }
+              </div>
+              @if (mainColumn(); as m) {
+                <span class="shrink-0 text-sm font-semibold tabular">
+                  {{ m.translate ? (show(m, r.row) | translate) : show(m, r.row) }}
+                  @if (m.muted?.(r.row); as muted) {
+                    <span class="text-muted-foreground font-normal">{{ muted }}</span>
+                  }
+                </span>
+              }
+            </div>
+            @if (otherColumns().length) {
+              <p
+                class="text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-sm"
+                [class.ps-9]="ranked()"
+              >
+                @for (c of otherColumns(); track c.key) {
+                  <span>
+                    {{ c.label | translate }}
+                    <span class="text-foreground tabular">{{
+                      c.translate ? (show(c, r.row) | translate) : show(c, r.row)
+                    }}</span>
+                    @if (c.muted?.(r.row); as muted) {
+                      {{ muted }}
+                    }
+                    @if (c.note?.(r.row); as note) {
+                      <app-status [tone]="note.tone" class="ms-1">{{
+                        note.key | translate: note.params
+                      }}</app-status>
+                    }
+                  </span>
+                }
+              </p>
+            }
+          </li>
+        }
+      </ul>
+
+      @if (hasMore()) {
+        <div class="border-t px-4 py-2">
+          <button hlmBtn variant="ghost" size="sm" (click)="toggle()">
+            <ng-icon
+              [name]="expanded() ? 'iconoirNavArrowUp' : 'iconoirNavArrowDown'"
+              aria-hidden="true"
+            />
+            {{
+              (expanded() ? 'stats.showFewer' : 'stats.showAll') | translate: { n: rows().length }
+            }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (footnote(); as f) {
+    <p class="text-muted-foreground mt-2 text-xs">{{ f | translate }}</p>
+  }
+</section>
+
+<ng-template #cell let-c let-row="row">
+  @switch (c.type) {
+    @case ('name') {
+      @let link = c.link?.(row);
+      <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        @if (link) {
+          <a
+            class="stats-link min-w-0 break-words capitalize-first"
+            [routerLink]="link.path"
+            [queryParams]="link.query"
+            >{{ show(c, row) }}</a
+          >
+        } @else {
+          <span class="min-w-0 break-words font-medium capitalize-first">{{ show(c, row) }}</span>
+        }
+        @if (c.note?.(row); as note) {
+          <app-status [tone]="note.tone">{{ note.key | translate: note.params }}</app-status>
+        }
+      </span>
+      @if (c.detail?.(row); as detail) {
+        <span class="text-muted-foreground block text-xs">{{ detail }}</span>
+      }
+    }
+    @case ('percent') {
+      @let v = percent(c, row);
+      <span class="flex items-center justify-end gap-3">
+        @if (v !== null) {
+          <app-meter
+            class="flex-1"
+            [value]="v * 100"
+            [max]="100"
+            [tone]="v < 0.75 ? 'warning' : 'default'"
+            [label]="c.label | translate"
+          />
+        }
+        <span class="w-11 shrink-0 text-end font-semibold">{{ show(c, row) }}</span>
+      </span>
+    }
+    @default {
+      @let link = c.link?.(row);
+      @if (link) {
+        <a class="stats-link" [routerLink]="link.path" [queryParams]="link.query">{{
+          show(c, row)
+        }}</a>
+      } @else {
+        <span [class.font-semibold]="c.main">{{
+          c.translate ? (show(c, row) | translate) : show(c, row)
+        }}</span>
+      }
+      @if (c.muted?.(row); as muted) {
+        <span class="text-muted-foreground"> {{ muted }}</span>
+      }
+      @if (c.note?.(row); as note) {
+        <app-status [tone]="note.tone" class="ms-1">{{
+          note.key | translate: note.params
+        }}</app-status>
+      }
+    }
+  }
+</ng-template>

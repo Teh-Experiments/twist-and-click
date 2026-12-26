@@ -1,0 +1,44 @@
+<div class="flex h-36 items-stretch justify-between gap-1.5" aria-hidden="true">
+  @for (bar of bars(); track bar.week; let i = $index) {
+    <div
+      class="flex min-w-0 flex-1 flex-col items-center justify-end gap-1"
+      data-testid="week-bar"
+      [hlmTooltip]="bar.tip"
+    >
+      @if (bar.danced) {
+        <span class="text-xs font-bold tabular">{{ bar.danced }}</span>
+      }
+      <div
+        class="flex w-full max-w-7 flex-col-reverse gap-0.5 overflow-hidden rounded-md"
+        [class.bg-muted]="!bar.danced"
+        [style.height.%]="bar.danced ? bar.height * 0.82 : 3"
+      >
+        @for (piece of bar.pieces; track piece.id) {
+          <span
+            class="tint w-full"
+            [class]="piece.tint === null ? 'bg-primary' : 'bg-(--tint-fill)'"
+            [style.--tint]="piece.tint"
+            [style.height.%]="piece.share"
+          ></span>
+        }
+      </div>
+    </div>
+  }
+</div>
+<div
+  class="text-muted-foreground mt-1.5 flex justify-between gap-1.5 text-[0.65rem]"
+  aria-hidden="true"
+>
+  @for (bar of bars(); track bar.week; let i = $index) {
+    <span class="min-w-0 flex-1 text-center whitespace-nowrap">
+      @if (i % 3 === 0) {
+        {{ bar.label }}
+      }
+    </span>
+  }
+</div>
+<ul class="sr-only">
+  @for (bar of bars(); track bar.week) {
+    <li>{{ bar.tip }}</li>
+  }
+</ul>

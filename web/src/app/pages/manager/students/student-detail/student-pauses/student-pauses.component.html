@@ -1,0 +1,44 @@
+<section hlmCard class="gap-3 p-5" data-testid="pauses">
+  <div class="flex items-center justify-between gap-2">
+    <h2 class="font-display flex items-center gap-2 font-bold">
+      <ng-icon name="iconoirPause" class="text-muted-foreground" aria-hidden="true" />
+      {{ 'pauses.title' | translate }}
+    </h2>
+    <button hlmBtn variant="outline" size="sm" (click)="add()">
+      <ng-icon name="iconoirPlus" aria-hidden="true" />
+      {{ 'pauses.addShort' | translate }}
+    </button>
+  </div>
+  @if (rows().length) {
+    <ul class="flex flex-col divide-y">
+      @for (r of rows(); track r.pause.id) {
+        <li class="flex items-center gap-3 py-2.5" [class.opacity-60]="r.ended">
+          <div class="min-w-0 flex-1">
+            <p class="flex flex-wrap items-center gap-2 text-sm font-semibold">
+              {{ r.dates }}
+              @if (r.now) {
+                <app-status tone="warning" icon="iconoirPause">{{
+                  'pauses.now' | translate
+                }}</app-status>
+              }
+            </p>
+            @if (r.pause.reason) {
+              <p class="text-muted-foreground text-sm">{{ r.pause.reason }}</p>
+            }
+          </div>
+          <button
+            hlmBtn
+            variant="ghost"
+            size="icon-sm"
+            (click)="edit(r.pause)"
+            [attr.aria-label]="('pauses.edit' | translate) + ': ' + r.dates"
+            [hlmTooltip]="'pauses.edit' | translate"
+          >
+            <ng-icon name="iconoirEditPencil" aria-hidden="true" />
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  <p class="text-muted-foreground text-sm">{{ 'pauses.help' | translate }}</p>
+</section>

@@ -1,0 +1,45 @@
+<section
+  class="bg-brand-soft/70 border-primary/35 rounded-card flex flex-col gap-4 border-[1.5px] px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:gap-8"
+  data-testid="badge-pins"
+>
+  <div class="flex flex-col gap-2 lg:max-w-md lg:flex-1">
+    <div class="flex items-center justify-between gap-3">
+      <h4 class="flex items-center gap-2 font-bold">
+        <span
+          class="bg-primary text-primary-foreground grid size-7 place-items-center rounded-full"
+        >
+          <ng-icon name="iconoirPin" size="1rem" aria-hidden="true" />
+        </span>
+        {{ 'badges.pinned.title' | translate }}
+      </h4>
+      <span class="text-muted-foreground text-xs font-semibold tabular" data-testid="pins-count">{{
+        'badges.progress' | translate: { n: medals().length, of: max }
+      }}</span>
+    </div>
+    <p class="text-muted-foreground text-sm">
+      {{ (medals().length ? 'badges.pinned.help' : 'badges.pinned.empty') | translate }}
+    </p>
+  </div>
+  @if (medals().length) {
+    <ul class="flex flex-wrap gap-x-2 gap-y-4">
+      @for (m of medals(); track m.ref) {
+        <li class="relative flex w-20 flex-col items-center gap-2 text-center" data-testid="pinned">
+          <app-badge [icon]="m.icon" [tone]="m.tone" [chip]="m.chip" size="sm" />
+          <span class="text-xs leading-tight font-semibold">{{
+            m.literal ? m.name : (m.name | translate)
+          }}</span>
+          <button
+            type="button"
+            class="bg-card text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute -top-1 end-2 grid size-6 place-items-center rounded-full border shadow-sm outline-none focus-visible:ring-3"
+            [attr.aria-label]="'badges.unpin' | translate"
+            [hlmTooltip]="'badges.unpin' | translate"
+            data-testid="unpin"
+            (click)="unpin.emit(m.ref)"
+          >
+            <ng-icon name="iconoirXmark" size="0.875rem" aria-hidden="true" />
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>

@@ -1,0 +1,21 @@
+<?php
+
+return [
+    'cancelled' => 'Esta clase está cancelada, no hace falta avisar.',
+    'started' => 'Esta clase ya ha empezado.',
+    'not_enrolled' => 'El alumno no está inscrito en esta clase en este periodo.',
+    'already' => 'La ausencia ya está avisada.',
+    'too_late_to_withdraw' => 'El plazo ha terminado y ya no se puede retirar el aviso. Si al final puedes venir, díselo a la escuela.',
+    'limit_reached' => 'Has llegado al límite de :max ausencias por periodo de la escuela. Ponte en contacto con la escuela.',
+    'recovery_used' => 'La escuela ya ha marcado como usada la recuperación de este aviso, así que solo la escuela puede retirarlo. Si al final puedes venir, díselo.',
+    'no_recoveries' => 'No quedan recuperaciones por usar.',
+    'recovery_day' => 'Como muy tarde, el :date: es cuando acaba el último periodo.',
+    'not_started' => 'Esta clase aún no ha empezado. Cuando empiece podrás marcar quién no ha venido.',
+    'not_a_no_show' => 'Aquí solo se puede quitar una marca de «no vino» o un aviso que apuntaste tú, antes de la clase. Los demás los quita la escuela.',
+    'has_spot' => 'Hay una plaza cogida en :class a la misma hora. Devuélvela primero.',
+    'paused' => 'Esta fecha está dentro de una pausa (lesión, viaje...): no hace falta avisar.',
+    'dates_changed' => 'La escuela ha cambiado alguna de estas clases mientras tanto. Revisa la lista y vuelve a enviarlo.',
+    'some_started' => 'Alguna de estas clases ya ha empezado, y desde la app no se puede avisar de ella. Revisa la lista y vuelve a enviarlo.',
+    'remove_used' => ':name ya ha usado la recuperación que ganó con este aviso. Si lo quitas, le queda una recuperación usada sin aviso, y su próximo aviso a tiempo servirá para compensarla.',
+    'remove_covered' => 'Otra persona ya ha cogido la plaza que dejó :name. Si quitas el aviso, habrá una persona de más en ese rol.',
+];

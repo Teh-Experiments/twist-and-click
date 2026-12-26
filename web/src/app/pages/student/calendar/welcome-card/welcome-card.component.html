@@ -1,0 +1,35 @@
+@if (shown()) {
+  <section hlmCard class="mb-5 gap-3 px-5 py-4" data-testid="welcome">
+    <div class="flex items-start justify-between gap-3">
+      <h2 class="font-display text-lg leading-snug font-bold">{{ 'welcome.title' | translate }}</h2>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        type="button"
+        class="-me-2 -mt-1 shrink-0"
+        [attr.aria-label]="'welcome.close' | translate"
+        (click)="close()"
+      >
+        <ng-icon name="iconoirXmark" aria-hidden="true" />
+      </button>
+    </div>
+    <ul class="flex flex-col gap-2.5 text-sm">
+      @for (tip of tips; track tip.text) {
+        <li class="flex items-start gap-3">
+          <ng-icon
+            [name]="tip.icon"
+            class="text-primary mt-0.5 shrink-0 text-lg"
+            aria-hidden="true"
+          />
+          <span>{{ tip.text | translate }}</span>
+        </li>
+      }
+    </ul>
+    <button hlmBtn size="sm" type="button" class="self-start" (click)="close()">
+      {{ 'welcome.ok' | translate }}
+    </button>
+  </section>
+} @else {
+  <app-push-offer class="mb-5 empty:hidden" />
+}

@@ -1,0 +1,115 @@
+<div class="flex gap-2">
+  <div
+    class="text-muted-foreground grid shrink-0 grid-rows-7 gap-1 pt-5 text-[0.65rem] font-semibold"
+    aria-hidden="true"
+  >
+    @for (d of weekdays(); track $index) {
+      <span class="flex h-4 items-center sm:h-5">{{ d }}</span>
+    }
+  </div>
+  <div class="flex min-w-0 flex-1 justify-between gap-1" role="list" (keydown)="move($event)">
+    @for (w of weeks(); track w.week) {
+      <div class="flex flex-col gap-1" role="listitem">
+        <span
+          class="text-muted-foreground h-4 text-[0.65rem] font-semibold whitespace-nowrap capitalize-first"
+          aria-hidden="true"
+          >{{ w.month }}</span
+        >
+        @for (day of w.days; track day.date) {
+          @if (day.future) {
+            <span class="size-4 sm:size-5"></span>
+          } @else if (day.state === 'empty') {
+            <span
+              class="border-border size-4 rounded-[5px] border sm:size-5"
+              [class.ring-2]="day.today"
+              [class.ring-foreground]="day.today"
+              [attr.data-day]="day.date"
+            ></span>
+          } @else {
+            <button
+              type="button"
+              class="tint flex size-4 rounded-[5px] outline-none focus-visible:ring-3 focus-visible:ring-ring sm:size-5"
+              [class]="cellClass(day)"
+              [class.ring-2]="day.today || picked()?.date === day.date"
+              [class.ring-foreground]="day.today || picked()?.date === day.date"
+              [class.ring-offset-1]="picked()?.date === day.date"
+              [style.--tint]="day.tint"
+              [tabindex]="day.date === stop() ? 0 : -1"
+              [attr.data-day]="day.date"
+              [attr.data-state]="day.state"
+              [attr.aria-label]="describe(day)"
+              [attr.aria-pressed]="picked()?.date === day.date"
+              (click)="pick(day)"
+            >
+              @for (s of day.slices; track $index) {
+                <span
+                  class="tint min-h-0 flex-1 rounded-[2px]"
+                  [class]="sliceClass(s)"
+                  [style.--tint]="s.tint"
+                  data-testid="slice"
+                ></span>
+              }
+            </button>
+          }
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<p
+  class="text-muted-foreground mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs"
+  aria-hidden="true"
+  data-testid="grid-legend"
+>
+  <span class="inline-flex items-center gap-1.5"
+    ><span class="bg-foreground/70 inline-block size-3 rounded-[4px]"></span
+    >{{ 'progress.legend.danced' | translate }}</span
+  >
+  <span class="inline-flex items-center gap-1.5"
+    ><span class="inline-flex size-3 flex-col gap-px"
+      ><span class="bg-foreground/70 flex-1 rounded-[1.5px]"></span
+      ><span class="bg-foreground/70 flex-1 rounded-[1.5px]"></span></span
+    >{{ 'progress.legend.several' | translate }}</span
+  >
+  <span class="inline-flex items-center gap-1.5"
+    ><span class="border-foreground/70 inline-block size-3 rounded-[4px] border-2"></span
+    >{{ 'progress.legend.missed' | translate }}</span
+  >
+  <span class="inline-flex items-center gap-1.5"
+    ><span class="bg-muted-foreground/25 inline-block size-3 rounded-[4px]"></span
+    >{{ 'progress.legend.holiday' | translate }}</span
+  >
+</p>
+
+@if (picked(); as day) {
+  <div
+    class="bg-muted mt-3 rounded-xl px-4 py-3 text-sm"
+    data-testid="picked-day"
+    aria-live="polite"
+  >
+    <p class="font-semibold capitalize-first">{{ dayLabel(day.date) }}</p>
+    <ul class="mt-1 flex flex-col gap-0.5">
+      @for (item of day.items; track $index) {
+        <li class="flex flex-wrap gap-x-1.5">
+          @if (item.discipline) {
+            <span>{{ item.discipline.name }} · {{ item.level }}</span>
+            <span class="tabular">{{ item.start }}</span>
+          } @else {
+            <span>{{ 'progress.kind.recovery' | translate }}</span>
+          }
+          <span class="text-muted-foreground"
+            >·
+            {{
+              (item.kind === 'spot' ? 'progress.kind.spot' : 'progress.outcome.' + item.outcome)
+                | translate
+            }}</span
+          >
+        </li>
+      }
+      @if (day.holiday) {
+        <li class="text-muted-foreground">{{ day.holiday }}</li>
+      }
+    </ul>
+  </div>
+}

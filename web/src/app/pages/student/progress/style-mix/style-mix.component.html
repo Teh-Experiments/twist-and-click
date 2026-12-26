@@ -1,0 +1,44 @@
+<ul class="flex flex-col gap-3">
+  @for (s of rows(); track s.id) {
+    <li class="tint" [style.--tint]="s.tint" data-testid="style-row">
+      <div class="mb-1.5 flex items-baseline justify-between gap-3">
+        <span class="font-semibold">{{ s.name }}</span>
+        <span class="text-sm tabular" [class]="muted()">
+          {{ countKey('progress.classes', s.danced) | translate: { n: s.danced } }} · {{ s.time }}
+        </span>
+      </div>
+      <div
+        class="h-2.5 overflow-hidden rounded-full"
+        [class]="onStage() ? 'bg-white/15' : 'bg-muted'"
+      >
+        <div class="h-full rounded-full bg-(--tint-fill)" [style.width.%]="s.width"></div>
+      </div>
+    </li>
+  }
+</ul>
+
+@if (split().length) {
+  <div data-testid="roles">
+    <p class="section-label mb-2" [class]="onStage() ? 'text-stage-muted!' : ''">
+      {{ 'progress.roles' | translate }}
+    </p>
+    <div class="flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+      @for (r of split(); track r.role; let i = $index) {
+        <span class="h-full" [class]="roleColours()[i]" [style.width.%]="r.share"></span>
+      }
+    </div>
+    <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      @for (r of split(); track r.role; let i = $index) {
+        <span class="inline-flex items-center gap-1.5">
+          <span
+            class="inline-block size-2.5 rounded-full"
+            [class]="roleColours()[i]"
+            aria-hidden="true"
+          ></span>
+          {{ 'roles.' + r.role | translate }}
+          <span class="tabular" [class]="muted()">{{ r.danced }}</span>
+        </span>
+      }
+    </p>
+  </div>
+}

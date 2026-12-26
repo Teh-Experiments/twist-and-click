@@ -1,0 +1,18 @@
+<form class="mt-3 flex gap-2" [formRoot]="form">
+  <input
+    hlmInput
+    class="flex-1"
+    [formField]="form.name"
+    [placeholder]="'setup.level.new' | translate"
+    [attr.aria-label]="'setup.level.new' | translate"
+  />
+  <button
+    hlmBtn
+    variant="outline"
+    type="submit"
+    [disabled]="!form.name().value().trim() || form().submitting()"
+  >
+    {{ 'common.add' | translate }}
+  </button>
+</form>
+<app-field-error [field]="form.name" />

@@ -1,0 +1,24 @@
+@if (shown()) {
+  <section
+    hlmCard
+    class="flex-row items-start gap-4 px-5 py-4"
+    aria-labelledby="push-offer-title"
+    data-testid="push-offer"
+  >
+    <app-icon-circle icon="iconoirBellNotification" tone="sky" class="max-sm:hidden" />
+    <div class="flex min-w-0 flex-1 flex-col gap-3">
+      <div class="flex flex-col gap-1">
+        <h2 id="push-offer-title" class="font-display text-lg leading-snug font-bold">
+          {{ 'push.offer.title' | translate }}
+        </h2>
+        <p class="text-sm">{{ text() | translate }}</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <app-push-here [bare]="true" [quiet]="true" />
+        <button hlmBtn variant="ghost" type="button" (click)="close()">
+          {{ 'push.offer.later' | translate }}
+        </button>
+      </div>
+    </div>
+  </section>
+}

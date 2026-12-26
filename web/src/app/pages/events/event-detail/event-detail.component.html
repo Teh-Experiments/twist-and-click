@@ -1,0 +1,172 @@
+<div class="page">
+  @if (found.failed()) {
+    <app-page-header [title]="'events.title' | translate" [back]="back()" backLabel="events.back" />
+    <app-load-failed (retry)="found.reload()" />
+  } @else if (found.value() === undefined) {
+    <app-list-skeleton [count]="3" />
+  } @else if (event(); as e) {
+    <app-page-header
+      [title]="e.name"
+      [subtitle]="e.tagline"
+      [back]="back()"
+      backLabel="events.back"
+    />
+
+    <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      <app-event-poster
+        class="rounded-card w-full max-w-md border-[1.5px]"
+        [class]="e.poster_url ? 'aspect-square' : 'aspect-[16/9] max-lg:max-h-40 lg:aspect-square'"
+        [src]="e.poster_url"
+        [kind]="e.kind"
+        [alt]="'events.posterOf' | translate: { name: e.name }"
+        [contain]="!!e.poster_url"
+      />
+
+      <div class="flex min-w-0 flex-col gap-5 wrap-anywhere">
+        <p class="flex flex-wrap items-center gap-2 text-sm font-semibold">
+          <span class="text-muted-foreground inline-flex items-center gap-1.5">
+            <ng-icon [name]="kind().icon" aria-hidden="true" />
+            {{ 'events.kinds.' + e.kind | translate }}
+          </span>
+          @if (e.state === 'cancelled') {
+            <app-status tone="danger" icon="iconoirProhibition">{{
+              'events.cancelledWhole' | translate
+            }}</app-status>
+          } @else if (e.past) {
+            <app-status tone="muted">{{ 'events.over' | translate }}</app-status>
+          }
+        </p>
+
+        @if (e.link || e.extra || canAdd()) {
+          <div class="flex flex-wrap gap-2">
+            @if (e.link && e.state !== 'cancelled' && !e.past) {
+              <a
+                hlmBtn
+                [href]="e.link.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="event-link"
+              >
+                <ng-icon name="iconoirLink" aria-hidden="true" />
+                {{ 'events.link.' + e.link.label | translate }}
+              </a>
+            }
+            @if (e.extra) {
+              <a
+                hlmBtn
+                variant="outline"
+                [href]="e.extra.url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {{ e.extra.label }}
+              </a>
+            }
+            @if (canAdd()) {
+              <button hlmBtn variant="outline" type="button" (click)="addToCalendar()">
+                <ng-icon name="iconoirCalendarPlus" aria-hidden="true" />
+                {{ 'events.addToCalendar' | translate }}
+              </button>
+            }
+          </div>
+        }
+
+        <section class="bg-card rounded-card border-[1.5px] p-4 sm:p-5">
+          <h2 class="section-label mb-2">{{ 'events.when' | translate }}</h2>
+          @if (dates().length) {
+            <ul class="flex flex-col gap-2" data-testid="dates">
+              @for (d of dates(); track d.id) {
+                @if (d.over && !dates()[0].over && !dates()[$index - 1].over) {
+                  <li class="section-label mt-2">{{ 'events.pastDates' | translate }}</li>
+                }
+                <li class="flex flex-wrap items-baseline gap-x-2" [class.opacity-60]="d.over">
+                  <span
+                    class="capitalize-first font-semibold"
+                    [class.line-through]="d.cancelled || e.state === 'cancelled'"
+                    >{{ d.label }}</span
+                  >
+                  @if (d.note) {
+                    <span class="text-muted-foreground text-sm">{{ d.note }}</span>
+                  }
+                  @if (d.cancelled) {
+                    <app-status tone="danger" icon="iconoirProhibition">{{
+                      'events.cancelled' | translate
+                    }}</app-status>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="font-semibold">{{ 'events.tba' | translate }}</p>
+          }
+        </section>
+
+        <dl class="grid gap-4 sm:grid-cols-2">
+          @if (place(); as p) {
+            <div>
+              <dt class="section-label mb-1">{{ 'events.where' | translate }}</dt>
+              <dd>
+                <span class="font-semibold">{{ p.name }}</span>
+                @if (p.address) {
+                  <span class="text-muted-foreground block text-sm">{{ p.address }}</span>
+                }
+                @if (p.map) {
+                  <a
+                    class="text-sm font-semibold underline underline-offset-4"
+                    [href]="p.map"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {{ 'events.map' | translate }}
+                  </a>
+                }
+              </dd>
+            </div>
+          }
+          @if (e.price) {
+            <div>
+              <dt class="section-label mb-1">{{ 'events.price' | translate }}</dt>
+              <dd class="font-semibold">{{ e.price }}</dd>
+            </div>
+          }
+          @if (e.audience) {
+            <div>
+              <dt class="section-label mb-1">{{ 'events.audience' | translate }}</dt>
+              <dd>{{ e.audience }}</dd>
+            </div>
+          }
+          @if (e.hosts) {
+            <div>
+              <dt class="section-label mb-1">{{ 'events.hosts' | translate }}</dt>
+              <dd>{{ e.hosts }}</dd>
+            </div>
+          }
+        </dl>
+
+        @if (text().length) {
+          <p class="whitespace-pre-line" data-testid="event-description">
+            @for (part of text(); track $index) {
+              @if (part.url) {
+                <a
+                  class="font-semibold underline underline-offset-4 break-all"
+                  [href]="part.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >{{ part.text }}</a
+                >
+              } @else {
+                {{ part.text }}
+              }
+            }
+          </p>
+        }
+      </div>
+    </div>
+  } @else {
+    <app-page-header
+      [title]="'events.notFound' | translate"
+      [back]="back()"
+      backLabel="events.back"
+    />
+  }
+</div>

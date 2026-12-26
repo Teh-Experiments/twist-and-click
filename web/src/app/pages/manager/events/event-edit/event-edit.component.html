@@ -1,0 +1,257 @@
+<div class="page">
+  <app-page-header
+    [title]="saved()?.name || ((id() ? 'nav.events' : 'events.form.new') | translate)"
+    back="/manager/events"
+    backLabel="events.back"
+  >
+    @if (saved()) {
+      <app-status
+        [tone]="state() === 'published' ? 'success' : state() === 'cancelled' ? 'danger' : 'muted'"
+        >{{ 'events.states.' + state() | translate }}</app-status
+      >
+    }
+  </app-page-header>
+
+  @if (data.failed()) {
+    <app-load-failed [error]="data.error()" (retry)="data.reload()" />
+  } @else if (!data.value()) {
+    <app-list-skeleton [count]="4" />
+  } @else {
+    <form #page [formRoot]="form" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div class="flex min-w-0 flex-col gap-6">
+        <!-- What it is -->
+        <section hlmCard>
+          <div hlmCardContent class="flex flex-col gap-5">
+            <div class="grid gap-5 sm:grid-cols-[minmax(0,1fr)_14rem]">
+              <div hlmField>
+                <label hlmFieldLabel for="ev-name">{{ 'events.form.name' | translate }}</label>
+                <input hlmInput id="ev-name" [formField]="form.name" />
+                <app-field-error [field]="form.name" />
+              </div>
+              <div hlmField>
+                <label hlmFieldLabel for="ev-kind">{{ 'events.form.kind' | translate }}</label>
+                <app-select id="ev-kind" [formField]="form.kind" [options]="kinds" />
+              </div>
+            </div>
+            <div hlmField>
+              <label hlmFieldLabel for="ev-tagline">{{ 'events.form.tagline' | translate }}</label>
+              <input hlmInput id="ev-tagline" [formField]="form.tagline" />
+              <app-field-error [field]="form.tagline" />
+            </div>
+            <div hlmField>
+              <label hlmFieldLabel for="ev-description">{{
+                'events.form.description' | translate
+              }}</label>
+              <textarea
+                hlmTextarea
+                id="ev-description"
+                rows="5"
+                [formField]="form.description"
+              ></textarea>
+              <p hlmFieldDescription>{{ 'events.form.descriptionHint' | translate }}</p>
+              <app-field-error [field]="form.description" />
+            </div>
+            <app-event-poster-input
+              [src]="poster()"
+              [kind]="model().kind"
+              (picked)="setPoster($event)"
+            />
+          </div>
+        </section>
+
+        <!-- When -->
+        <section hlmCard>
+          <div hlmCardContent>
+            <app-event-dates-editor
+              [dates]="form.dates"
+              [conflicts]="conflicts()"
+              (add)="addDate()"
+              (repeat)="repeat()"
+              (remove)="removeDate($event)"
+            />
+          </div>
+        </section>
+
+        <!-- Where, price and sign-up -->
+        <section hlmCard>
+          <div hlmCardContent class="flex flex-col gap-5">
+            <div
+              class="flex flex-wrap gap-2"
+              role="radiogroup"
+              [attr.aria-label]="'events.where' | translate"
+            >
+              @for (p of ['room', 'outside']; track p) {
+                <button
+                  hlmBtn
+                  type="button"
+                  size="sm"
+                  role="radio"
+                  [variant]="model().place === p ? 'default' : 'outline'"
+                  [attr.aria-checked]="model().place === p"
+                  [disabled]="p === 'room' && !rooms().length"
+                  (click)="form.place().value.set($any(p))"
+                >
+                  {{ 'events.form.place.' + p | translate }}
+                </button>
+              }
+            </div>
+            @if (model().place === 'room') {
+              <div hlmField class="sm:max-w-72">
+                <label hlmFieldLabel for="ev-room">{{ 'events.form.room' | translate }}</label>
+                <app-select id="ev-room" [formField]="form.room_id" [options]="roomOptions()" />
+                <app-field-error [field]="form.room_id" />
+              </div>
+            } @else {
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div hlmField>
+                  <label hlmFieldLabel for="ev-venue">{{ 'events.form.venue' | translate }}</label>
+                  <input hlmInput id="ev-venue" [formField]="form.venue" />
+                  <app-field-error [field]="form.venue" />
+                </div>
+                <div hlmField>
+                  <label hlmFieldLabel for="ev-address">{{
+                    'events.form.address' | translate
+                  }}</label>
+                  <input hlmInput id="ev-address" [formField]="form.address" />
+                  <app-field-error [field]="form.address" />
+                </div>
+                <div hlmField class="sm:col-span-2">
+                  <label hlmFieldLabel for="ev-map">{{ 'events.form.map' | translate }}</label>
+                  <input hlmInput id="ev-map" type="url" [formField]="form.map_url" />
+                  <app-field-error [field]="form.map_url" />
+                </div>
+              </div>
+            }
+            <div class="grid gap-5 sm:grid-cols-3">
+              <div hlmField>
+                <label hlmFieldLabel for="ev-price">{{ 'events.price' | translate }}</label>
+                <input hlmInput id="ev-price" [formField]="form.price" />
+                <p hlmFieldDescription>{{ 'events.form.priceHint' | translate }}</p>
+                <app-field-error [field]="form.price" />
+              </div>
+              <div hlmField>
+                <label hlmFieldLabel for="ev-audience">{{ 'events.audience' | translate }}</label>
+                <input hlmInput id="ev-audience" [formField]="form.audience" />
+                <app-field-error [field]="form.audience" />
+              </div>
+              <div hlmField>
+                <label hlmFieldLabel for="ev-hosts">{{ 'events.hosts' | translate }}</label>
+                <input hlmInput id="ev-hosts" [formField]="form.hosts" />
+                <app-field-error [field]="form.hosts" />
+              </div>
+            </div>
+            <div class="grid gap-5 sm:grid-cols-[minmax(0,1fr)_12rem]">
+              <div hlmField>
+                <label hlmFieldLabel for="ev-link">{{ 'events.form.link' | translate }}</label>
+                <input hlmInput id="ev-link" type="url" [formField]="form.link_url" />
+                <p hlmFieldDescription>{{ 'events.form.linkHint' | translate }}</p>
+                <app-field-error [field]="form.link_url" />
+              </div>
+              <div hlmField>
+                <label hlmFieldLabel for="ev-link-label">{{
+                  'events.form.linkLabel' | translate
+                }}</label>
+                <app-select id="ev-link-label" [formField]="form.link_label" [options]="labels" />
+              </div>
+              <div hlmField>
+                <label hlmFieldLabel for="ev-extra">{{ 'events.form.extra' | translate }}</label>
+                <input hlmInput id="ev-extra" type="url" [formField]="form.extra_url" />
+                <app-field-error [field]="form.extra_url" />
+              </div>
+              <div hlmField>
+                <label hlmFieldLabel for="ev-extra-label">{{
+                  'events.form.extraLabel' | translate
+                }}</label>
+                <input hlmInput id="ev-extra-label" [formField]="form.extra_label" />
+                <app-field-error [field]="form.extra_label" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- What students will see, and the actions -->
+      <aside class="flex flex-col gap-4 lg:sticky lg:top-6">
+        <h2 class="section-label">{{ 'events.form.preview' | translate }}</h2>
+        <app-event-card [event]="preview()" [today]="today()" />
+
+        <div class="bg-card flex flex-col gap-3 rounded-card border-[1.5px] p-4">
+          <div hlmField orientation="horizontal">
+            <hlm-checkbox inputId="ev-notify" [formField]="form.notify" />
+            <label hlmFieldLabel for="ev-notify" class="font-normal">{{
+              'events.form.notify' | translate
+            }}</label>
+          </div>
+          <p class="text-muted-foreground -mt-1 text-xs">
+            {{ 'events.form.notifyHint' | translate }}
+          </p>
+          @if (state() === 'published') {
+            <button hlmBtn type="submit" [disabled]="busy()" (click)="target.set('published')">
+              {{ 'common.save' | translate }}
+            </button>
+            <button
+              hlmBtn
+              variant="outline"
+              type="button"
+              [disabled]="busy()"
+              (click)="cancelEvent()"
+            >
+              <ng-icon name="iconoirProhibition" aria-hidden="true" />
+              {{ 'events.form.cancelEvent' | translate }}
+            </button>
+          } @else {
+            <!-- Not a submit button: Enter in a field saves the draft, it never publishes. -->
+            <button
+              hlmBtn
+              type="button"
+              [disabled]="busy()"
+              (click)="target.set('published'); page.requestSubmit()"
+            >
+              <ng-icon name="iconoirSendDiagonal" aria-hidden="true" />
+              {{
+                (state() === 'cancelled' ? 'events.form.publishAgain' : 'events.form.publish')
+                  | translate
+              }}
+            </button>
+            <button
+              hlmBtn
+              variant="outline"
+              type="submit"
+              [disabled]="busy()"
+              (click)="target.set(state())"
+            >
+              {{ (state() === 'cancelled' ? 'common.save' : 'events.form.saveDraft') | translate }}
+            </button>
+          }
+          @if (saved()) {
+            <div class="flex flex-wrap gap-2 border-t pt-3">
+              <button
+                hlmBtn
+                variant="ghost"
+                size="sm"
+                type="button"
+                [disabled]="busy()"
+                (click)="duplicate()"
+              >
+                <ng-icon name="iconoirCopy" aria-hidden="true" />
+                {{ 'events.form.duplicate' | translate }}
+              </button>
+              <button
+                hlmBtn
+                variant="ghost"
+                size="sm"
+                type="button"
+                class="text-destructive"
+                [disabled]="busy()"
+                (click)="remove()"
+              >
+                <ng-icon name="iconoirTrash" aria-hidden="true" />
+                {{ 'common.delete' | translate }}
+              </button>
+            </div>
+          }
+        </div>
+      </aside>
+    </form>
+  }
+</div>

@@ -1,0 +1,52 @@
+@let e = enrolment();
+@if (e.partner; as p) {
+  <span class="text-primary inline-flex items-center gap-1.5 font-semibold">
+    <ng-icon name="iconoirGroup" aria-hidden="true" />
+    {{ 'partners.with' | translate: { name: p.name } }}
+  </span>
+} @else if (e.role && ready()) {
+  @if (accepted(); as r) {
+    <div class="flex flex-wrap items-center gap-x-2">
+      <span data-testid="waiting">{{
+        'partners.waitingSchool' | translate: { name: r.from, term: r.term.name }
+      }}</span>
+      <button
+        hlmBtn
+        variant="link"
+        size="sm"
+        type="button"
+        class="h-auto p-0"
+        (click)="takeBack(r)"
+        [disabled]="busy()"
+      >
+        {{ 'partners.unaccept' | translate }}
+      </button>
+    </div>
+  } @else if (request(); as r) {
+    <div class="flex flex-wrap items-center gap-x-2">
+      <span class="text-muted-foreground">{{
+        states[r.status] | translate: { email: r.partner_email, term: r.term.name }
+      }}</span>
+      <button hlmBtn variant="link" size="sm" type="button" (click)="clear(r)" [disabled]="busy()">
+        {{
+          (r.status === 'pending' || r.status === 'accepted'
+            ? 'partners.takeBack'
+            : 'partners.hide'
+          ) | translate
+        }}
+      </button>
+    </div>
+  } @else if (canAsk()) {
+    <button
+      hlmBtn
+      variant="link"
+      size="sm"
+      type="button"
+      class="h-auto gap-1.5 p-0"
+      (click)="ask()"
+    >
+      <ng-icon name="iconoirGroup" aria-hidden="true" />
+      {{ 'partners.ask' | translate }}
+    </button>
+  }
+}

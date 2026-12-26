@@ -1,0 +1,2845 @@
+{
+  "common": {
+    "loadFailed": "Chargement impossible",
+    "loadFailedHelp": "Vérifiez votre connexion et réessayez.",
+    "notFound": "Cette page n'existe plus",
+    "notFoundHelp": "Elle a peut-être été supprimée.",
+    "tryAgain": "Réessayer",
+    "sourceCode": "Code source",
+    "next": "Suivant",
+    "back": "Retour",
+    "save": "Enregistrer",
+    "send": "Envoyer",
+    "saved": "Modifications enregistrées",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "deleted": "Supprimé",
+    "edit": "Modifier",
+    "add": "Ajouter",
+    "clearField": "Vider « {{field}} »",
+    "closeMessage": "Fermer le message",
+    "messages": "Messages",
+    "timezoneSearch": "Cherchez une ville",
+    "timezoneNone": "Aucun fuseau horaire ne porte ce nom."
+  },
+  "errors": {
+    "network": "Impossible de joindre le serveur.",
+    "expired": "Votre session a expiré. Rechargez la page et réessayez.",
+    "forbidden": "Vous n'avez pas l'autorisation de faire cela.",
+    "unknown": "Un problème est survenu. Veuillez réessayer."
+  },
+  "nav": {
+    "menu": "Menu",
+    "dashboard": "Aujourd'hui",
+    "profile": "Mon profil",
+    "language": "Langue",
+    "logout": "Se déconnecter",
+    "calendar": "Calendrier",
+    "setup": "École",
+    "settings": "Paramètres",
+    "students": "Élèves",
+    "enrolments": "Inscriptions",
+    "myAbsences": "Mes absences",
+    "absencesShort": "Absences",
+    "spotsShort": "Places",
+    "openSpots": "Places libres",
+    "stats": "Statistiques",
+    "home": "Accueil",
+    "profileShort": "Profil",
+    "more": "Plus",
+    "setupGroup": "Configuration",
+    "skip": "Aller au contenu",
+    "account": "Votre compte",
+    "theme": "Apparence",
+    "progress": "Progrès",
+    "progressShort": "Progrès",
+    "events": "Événements",
+    "recaps": "Récaps",
+    "myClasses": "Mes cours",
+    "classesShort": "Cours",
+    "spotCount": {
+      "one": "{{n}} place libre",
+      "other": "{{n}} places libres"
+    }
+  },
+  "auth": {
+    "loginTitle": "Connexion",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "remember": "Rester connecté",
+    "login": "Se connecter",
+    "forgot": "Mot de passe oublié ?",
+    "forgotTitle": "Réinitialiser le mot de passe",
+    "forgotHelp": "Saisissez votre e-mail et nous vous enverrons un lien pour créer un nouveau mot de passe.",
+    "forgotSent": "Si cet e-mail est enregistré, vous recevrez un lien dans quelques minutes.",
+    "sendLink": "Envoyer le lien",
+    "backToLogin": "Retour à la connexion",
+    "resetTitle": "Créez votre mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Répétez le mot de passe",
+    "passwordRulesTitle": "Votre mot de passe doit contenir",
+    "passwordRules": {
+      "length": "Au moins 8 caractères",
+      "lowercase": "Une lettre minuscule",
+      "uppercase": "Une lettre majuscule",
+      "number": "Un chiffre",
+      "symbol": "Un symbole, comme ! ? # - ou une espace"
+    },
+    "passwordRuleMet": "(fait)",
+    "passwordRuleMissing": "(manquant)",
+    "passwordMismatch": "Les deux mots de passe ne correspondent pas.",
+    "savePassword": "Enregistrer le mot de passe",
+    "passwordSaved": "Mot de passe enregistré",
+    "welcomeTitle": "Bienvenue ! Créez votre mot de passe",
+    "welcomeHelp": "{{school}} vous a créé un compte. Choisissez un mot de passe pour vous connecter.",
+    "justInstalled": "L'installation est terminée. Connectez-vous avec l'e-mail et le mot de passe que vous venez de choisir.",
+    "demo": {
+      "intro": "Ceci est une démo avec une école d'exemple. En entrant, vous recevez votre propre copie : essayez-la comme responsable, élève ou professeur et modifiez ce que vous voulez, personne d'autre ne le verra. Elle est effacée après deux heures sans utilisation, et toutes le sont chaque nuit. Aucun e-mail n'est envoyé.",
+      "manager": "Essayer comme responsable",
+      "student": "Essayer comme élève",
+      "teacher": "Essayer comme professeur"
+    },
+    "twoFactor": {
+      "code": "Code de votre application d'authentification",
+      "codeHelp": "Les 6 chiffres que l'application affiche en ce moment. Téléphone perdu ? Saisissez plutôt un de vos codes de récupération. Si vous êtes élève ou professeur et que vous ne les avez pas, l'école peut désactiver cette étape pour vous.",
+      "back": "Utiliser un autre compte"
+    },
+    "title": {
+      "login": "Connexion",
+      "forgot": "Nouveau mot de passe",
+      "reset": "Choisir un mot de passe",
+      "install": "Installation"
+    }
+  },
+  "install": {
+    "title": "Installation",
+    "intro": "Cet assistant prépare l'application pour votre école. Il ne s'affiche qu'une seule fois.",
+    "stepServer": "Vérifier le serveur",
+    "stepDatabase": "Base de données",
+    "stepSchool": "École et premier responsable",
+    "recheck": "Vérifier à nouveau",
+    "reqFailed": "Votre hébergement ne remplit pas une condition. Corrigez-la dans le panneau de votre hébergeur et vérifiez à nouveau.",
+    "privateFailed": "Votre hébergement sert les fichiers du dossier api : une fois l'application installée, n'importe qui pourrait télécharger le mot de passe de la base de données. Il ignore le fichier api/.htaccess : envoyez-le à nouveau ou demandez à votre hébergeur d'autoriser les fichiers .htaccess (voir le guide d'installation). N'installez rien tant que ce n'est pas réglé.",
+    "setupCode": "Code d'installation",
+    "setupCodeHelp": "Par sécurité, seule une personne ayant accès à votre hébergement peut installer l'application. Dans le gestionnaire de fichiers de votre hébergement, ouvrez ce dossier, puis le fichier dont le nom commence par install-code, et copiez le code qu'il contient :",
+    "req": {
+      "php": "Version de PHP",
+      "private": "Les fichiers privés ne peuvent pas être téléchargés depuis le web",
+      "ext": "Extension PHP",
+      "storage": "Dossier api/storage accessible en écriture",
+      "cache": "Dossier api/bootstrap/cache accessible en écriture",
+      "env": "Dossier api accessible en écriture (pour enregistrer la configuration)",
+      "api": "Connexion à l'API"
+    },
+    "dbHelp": "Créez une base de données MySQL vide dans le panneau de votre hébergeur et saisissez ses informations ici.",
+    "dbHost": "Serveur",
+    "dbPort": "Port",
+    "dbName": "Nom de la base de données",
+    "dbUser": "Utilisateur",
+    "dbPassword": "Mot de passe",
+    "schoolName": "Nom de l'école",
+    "timezone": "Fuseau horaire",
+    "schoolLanguage": "Langue par défaut",
+    "firstManager": "Premier responsable",
+    "install": "Installer",
+    "installing": "Installation en cours…",
+    "demoData": "Ajouter une école d'exemple",
+    "demoDataHint": "Crée des disciplines, des salles, un planning, des élèves d'exemple et quelques absences pour essayer l'application. Vous pourrez les supprimer plus tard dans Paramètres > Système.",
+    "reqOk": "OK",
+    "reqBad": "Non remplie",
+    "demoSchool": "École d'exemple",
+    "demoSchoolHint": "Chacune a son planning, ses prix et son apparence. Votre école garde le nom que vous avez saisi.",
+    "demoSchools": {
+      "swingeando": "Swingeando : 24 élèves, prix au mois ou au trimestre",
+      "bosque": "Bosque Swing : 50 élèves, prix par période",
+      "cabaret": "Cabaret Swing : 100 élèves, forfaits selon le nombre de cours par semaine"
+    },
+    "dbTrying": "Test de la connexion…",
+    "noHttps": "Cette page n'est pas en https : les mots de passe saisis ici circuleraient sans protection. Activez le certificat SSL gratuit de votre hébergeur et ouvrez l'adresse avec https:// avant d'installer."
+  },
+  "manager": {
+    "welcome": "Bonjour {{name}}",
+    "gettingStarted": "Premiers pas",
+    "setup": {
+      "count": "{{done}} sur {{total}} terminées",
+      "done": "Fait",
+      "todo": "À faire",
+      "optional": "Facultatif",
+      "disciplines": "Créez les disciplines et leurs niveaux",
+      "disciplinesHint": "Classés du plus facile au plus difficile",
+      "rooms": "Ajoutez les salles",
+      "roomsHint": "Avec le nombre de personnes que chacune peut accueillir",
+      "term": "Ajoutez une période",
+      "termHint": "Mensuelle, bimestrielle ou trimestrielle, avec ses congés",
+      "classes": "Ajoutez les cours hebdomadaires",
+      "classesHint": "Dans le Calendrier, avec leur salle et leur horaire",
+      "email": "Configurez l'e-mail de l'école",
+      "emailHint": "Enregistrez un compte e-mail et envoyez-vous un e-mail de test, pour que les invitations et les avis arrivent",
+      "scheduled_task": "Configurez la tâche planifiée",
+      "scheduled_taskHint": "Les e-mails de places libres partent à l'heure",
+      "students": "Ajoutez vos élèves",
+      "studentsHint": "Un par un ou depuis un tableur",
+      "invitations": "Envoyez les invitations",
+      "invitationsHint": "Chaque élève reçoit un lien pour créer son mot de passe",
+      "example_removed": "Supprimez l'école d'exemple",
+      "example_removedHint": "Ses cours et ses élèves ne servent qu'à essayer l'application",
+      "showDone": "Afficher les {{n}} terminées",
+      "hideDone": "Masquer les {{n}} terminées",
+      "readyTitle": "Votre école est prête",
+      "readyHelp": "Les élèves invités peuvent maintenant se connecter, voir leurs cours et signaler quand ils ne peuvent pas venir.",
+      "optionalLeft": {
+        "one": "Il reste {{n}} étape facultative.",
+        "other": "Il reste {{n}} étapes facultatives."
+      },
+      "show": "Afficher les étapes",
+      "hide": "Masquer les étapes",
+      "close": "Fermer",
+      "contact": "Ajoutez le téléphone ou l'e-mail de l'école",
+      "contactHint": "Pour que les élèves et les professeurs sachent à qui s'adresser"
+    }
+  },
+  "student": {
+    "welcome": "Bonjour {{name}}",
+    "myClasses": "Mes cours",
+    "noClasses": "Vous n'êtes encore inscrit à aucun cours.",
+    "prevMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "noClass": "pas de cours",
+    "emptyMonth": "Vous n'avez pas de cours ce mois-ci.",
+    "nextClass": "Prochain cours",
+    "inProgress": "en cours",
+    "until": "jusqu'à {{time}}",
+    "spotHint": "Vous avez pris une place libre dans ce cours.",
+    "noClassesHelp": "Quand l'école vous inscrira à un cours, il apparaîtra ici.",
+    "nothingSoon": "Aucun cours à venir",
+    "nothingSoonHelp": "Vous n'avez pas de cours dans les {{days}} prochains jours.",
+    "spotBanner": "Une place libre de {{role}} vous attend",
+    "moreSpots": "{{n}} de plus",
+    "nextDays": "{{days}} prochains jours",
+    "fullMonth": "Mois complet",
+    "backToUpcoming": "À venir",
+    "emptyUpcoming": "Pas de cours dans les deux prochaines semaines."
+  },
+  "myClasses": {
+    "subtitle": "Vos prochaines dates, votre partenaire et où vous en êtes dans chaque cours",
+    "next": "Prochaine date",
+    "noNext": "Plus aucune date dans cette période.",
+    "danced": "{{danced}} sur {{held}} dansés",
+    "notStarted": "Pas encore commencé",
+    "left": {
+      "one": "encore {{n}}",
+      "other": "encore {{n}}"
+    },
+    "open": "Dates et statistiques",
+    "past": "Cours précédents",
+    "strip": "Dansés : {{danced}}. Manqués : {{missed}}. À venir : {{left}}.",
+    "marks": {
+      "danced": "Dansé",
+      "missed": "Absent",
+      "cancelled": "Pas de cours",
+      "away": "Vous n'y allez pas",
+      "ahead": "À venir"
+    },
+    "more": "En savoir plus sur vos cours",
+    "absences": "Mes absences et rattrapages",
+    "calendar": "Les ajouter à mon calendrier",
+    "failed": "Impossible de charger vos cours.",
+    "notFound": "Ce cours ne fait pas partie des vôtres",
+    "ring": "de vos cours dansés ({{term}})",
+    "starts": "Commence le {{day}}",
+    "figures": {
+      "attendance": "Présence",
+      "notices": "Absences signalées à temps",
+      "late": "Autres absences",
+      "left": "Dates à venir"
+    },
+    "dates": {
+      "upcoming": "Prochaines dates",
+      "held": "Dernières dates",
+      "all": "Tout voir ({{n}})",
+      "fewer": "Voir moins"
+    },
+    "outcome": {
+      "danced": "Dansé",
+      "notice": "Signalé à temps",
+      "late": "Signalé trop tard",
+      "no_show": "Non signalé"
+    },
+    "partner": "Votre partenaire dans ce cours",
+    "partnerHelp": "Vous venez avec quelqu'un ? Proposez-lui d'être votre partenaire et l'école confirmera.",
+    "terms": "Période par période",
+    "total": "En tout, {{n}} cours dansés et {{time}} sur la piste depuis {{since}}.",
+    "changes": "Change le {{date}} : {{times}}"
+  },
+  "profile": {
+    "title": "Mon profil",
+    "details": "Informations personnelles",
+    "name": "Nom",
+    "changePassword": "Changer de mot de passe",
+    "currentPassword": "Mot de passe actuel",
+    "emailPasswordHelp": "Pour changer d'e-mail, saisissez votre mot de passe. Nous préviendrons votre ancienne adresse.",
+    "roleManager": "Responsable de l'école",
+    "roleStudent": "Élève",
+    "twoFactor": {
+      "title": "Connexion en deux étapes",
+      "help": "Après votre mot de passe, un code d'une application de votre téléphone (Google Authenticator, Microsoft Authenticator, 1Password…). Même si quelqu'un découvre votre mot de passe, il ne pourra pas se connecter.",
+      "helpManager": "Après votre mot de passe, un code d'une application de votre téléphone (Google Authenticator, Microsoft Authenticator, 1Password…). Recommandé pour les responsables : vous pouvez voir et copier toutes les données de l'école, un mot de passe volé ne doit donc pas suffire.",
+      "on": "Activée",
+      "start": "Activer",
+      "turnOn": "Vérifier et activer",
+      "turnOff": "Désactiver",
+      "turnedOff": "La connexion en deux étapes est désactivée.",
+      "scan": "Scannez ce code avec votre application d'authentification, puis saisissez les 6 chiffres qu'elle affiche.",
+      "qrAlt": "Code QR pour ajouter l'école à votre application d'authentification",
+      "typeInstead": "Pas d'appareil photo ? Saisissez plutôt cette clé dans l'application :",
+      "firstCode": "Code de l'application",
+      "recoveryHelp": "La connexion en deux étapes est activée. Gardez ces codes de récupération en lieu sûr (un gestionnaire de mots de passe, ou imprimés) : chacun vous permet de vous connecter une fois si vous perdez votre téléphone. Ils ne seront plus affichés.",
+      "copy": "Copier les codes",
+      "copied": "Codes de récupération copiés.",
+      "copyFailed": "Copie impossible : sélectionnez les codes et copiez-les à la main.",
+      "saved": "Je les ai enregistrés",
+      "schoolOff": "Votre école ne la propose plus, mais la vôtre reste activée. Si vous la désactivez, vous ne pourrez plus la réactiver.",
+      "required": "Votre école demande à tous les responsables d'utiliser la connexion en deux étapes. Activez-la ci-dessous pour retrouver le reste de l'application."
+    },
+    "roleTeacher": "Professeur"
+  },
+  "setup": {
+    "title": "École",
+    "name": "Nom",
+    "active": "Active",
+    "inactive": "Inactive",
+    "from": "Premier jour",
+    "to": "Dernier jour",
+    "tabs": {
+      "disciplines": "Disciplines et niveaux",
+      "rooms": "Salles",
+      "terms": "Périodes",
+      "holidays": "Congés",
+      "teachers": "Professeurs",
+      "badges": "Badges",
+      "challenges": "Défis"
+    },
+    "discipline": {
+      "help": "Les disciplines à deux ont des leaders et des followers ; les individuelles non.",
+      "add": "Nouvelle discipline",
+      "edit": "Modifier la discipline",
+      "empty": "Aucune discipline pour l'instant.",
+      "type": "Type",
+      "partnered": "À deux",
+      "individual": "Individuelle",
+      "colour": "Couleur",
+      "colourHint": "Colore ses cours dans le calendrier, les statistiques et les pages des élèves. Si votre école utilise déjà une couleur pour ce style, choisissez-la ou saisissez son code. Les fonds et les textes utilisent une teinte douce pour rester lisibles.",
+      "deleteConfirm": "Supprimer cette discipline et ses niveaux ?",
+      "classes": {
+        "one": "{{n}} cours hebdomadaire",
+        "other": "{{n}} cours hebdomadaires"
+      },
+      "students": {
+        "one": "{{n}} élève cette période",
+        "other": "{{n}} élèves cette période"
+      }
+    },
+    "level": {
+      "title": "Niveaux (glissez pour les classer, du plus facile au plus difficile)",
+      "new": "Nouveau niveau",
+      "edit": "Modifier le niveau",
+      "deleteConfirm": "Supprimer ce niveau ?",
+      "reordered": "Ordre des niveaux enregistré",
+      "drag": "Glisser pour réordonner",
+      "students": {
+        "one": "{{n}} élève",
+        "other": "{{n}} élèves"
+      },
+      "none": "Pas encore de niveau. Ajoutez-en un pour pouvoir créer des cours."
+    },
+    "room": {
+      "help": "Deux cours ne peuvent pas avoir lieu dans la même salle en même temps.",
+      "add": "Nouvelle salle",
+      "edit": "Modifier la salle",
+      "empty": "Aucune salle pour l'instant.",
+      "capacity": "Capacité",
+      "deleteConfirm": "Supprimer cette salle ?",
+      "places": "places",
+      "noCapacity": "Capacité non indiquée",
+      "classes": {
+        "one": "{{n}} cours hebdomadaire",
+        "other": "{{n}} cours hebdomadaires"
+      },
+      "hours": "{{hours}} par semaine",
+      "busiest": "Cours le plus rempli de la période",
+      "fill": "{{n}} places prises sur {{max}}",
+      "enrolled": "Inscrits : {{n}}",
+      "calendar": "Voir dans le calendrier"
+    },
+    "term": {
+      "help": "Les cours hebdomadaires créent une séance datée pour chaque semaine de chaque période. Les périodes ne peuvent pas se chevaucher.",
+      "add": "Nouvelle période",
+      "edit": "Modifier la période",
+      "empty": "Aucune période pour l'instant.",
+      "period": "Durée",
+      "sessions": "Dates de cours",
+      "deleteConfirm": "Supprimer cette période et ses séances ?",
+      "periods": {
+        "monthly": "Mensuelle",
+        "bimonthly": "Bimestrielle",
+        "quarterly": "Trimestrielle"
+      },
+      "past": "Périodes passées ({{n}})",
+      "gap": "Aucune période ne couvre {{dates}}. Il n'y aura pas de cours ces jours-là.",
+      "status": {
+        "current": "En cours",
+        "upcoming": "À venir",
+        "past": "Passée"
+      },
+      "progress": {
+        "one": "Semaine {{week}} sur {{weeks}} · {{left}} jour restant",
+        "other": "Semaine {{week}} sur {{weeks}} · {{left}} jours restants"
+      },
+      "startsIn": {
+        "one": "Commence demain",
+        "other": "Commence dans {{n}} jours"
+      },
+      "weeks": "Semaines",
+      "holidayDates": "Sans cours (congés)",
+      "students": "Élèves",
+      "noPrice": "Pas de prix",
+      "ownPrices": {
+        "one": "{{n}} cours avec son propre prix",
+        "other": "{{n}} cours avec leur propre prix"
+      },
+      "prices": "Prix",
+      "pricesTitle": "Prix de {{term}}",
+      "pricesHelp": "Indiquez ce que coûte un cours hebdomadaire pour chaque mode de paiement proposé, par exemple 50 € par mois ou 140 € par trimestre (moins cher si l'on paie en une fois). Vide : non proposé. Une nouvelle période reprend les prix de la précédente.",
+      "pricesMovedTitle": "Modifier ce qu'ils paient ?",
+      "classPrice": "Prix du cours",
+      "noClasses": "Il n'y a pas de cours dans cette période.",
+      "unitHint": "Au cours, chaque date de la période compte ; les congés et les dates annulées ne sont pas facturés. Au mois ou au trimestre, un élève présent une partie du temps paie sa part.",
+      "units": {
+        "term": "Pour toute la période",
+        "quarter": "Par trimestre",
+        "month": "Par mois",
+        "week": "Par semaine",
+        "class": "Par cours (chaque date)"
+      },
+      "per": {
+        "term": "{{price}} par période",
+        "quarter": "{{price}} par trimestre",
+        "month": "{{price}} par mois",
+        "week": "{{price}} par semaine",
+        "class": "{{price}} par cours"
+      },
+      "options": "Modes de paiement",
+      "optionsHint": "Chaque élève en paie un : vous le choisissez à l'inscription et pouvez le changer dans la liste du cours.",
+      "defaultOption": "Pour les nouvelles inscriptions",
+      "noOptions": "Indiquez au moins un prix pour pouvoir en donner un autre aux cours qui coûtent autre chose.",
+      "classPrices": "Cours avec un autre prix (vide : celui de la période)",
+      "each": {
+        "term": "par période",
+        "quarter": "par trimestre",
+        "month": "par mois",
+        "week": "par semaine",
+        "class": "par cours"
+      },
+      "couples": "Couples : deux partenaires ensemble",
+      "couplesHint": "Ce que les deux partenaires paient ensemble pour un cours, par exemple 72 € par mois au lieu de 40 € chacun. Chacun en doit la moitié. Laissez vide s'ils paient comme tout le monde. Un cours suivi à deux à ce prix ne compte pas dans un forfait.",
+      "couplePrice": "Prix pour un couple",
+      "perCouple": "par couple",
+      "bundles": "Forfaits : plusieurs cours par semaine",
+      "bundlesHint": "Un seul prix pour plusieurs cours hebdomadaires, par exemple 2 cours pour 80 € par mois. Chaque élève paie le forfait correspondant à son nombre de cours (le plus grand possible, puis un autre pour le reste). Les cours avec leur propre prix sont comptés à part.",
+      "bundleName": "Nom",
+      "bundleClasses": "Cours",
+      "addBundle": "Ajouter un forfait",
+      "removeBundle": "Supprimer le forfait",
+      "bundleCount": {
+        "one": "{{n}} forfait",
+        "other": "{{n}} forfaits"
+      }
+    },
+    "holiday": {
+      "help": "Il n'y a pas de cours les jours de congé. Les séances de ces jours sont annulées automatiquement, et reviennent si vous supprimez le congé.",
+      "add": "Nouveau congé",
+      "edit": "Modifier le congé",
+      "empty": "Aucun congé pour l'instant.",
+      "deleteConfirm": "Supprimer ce congé ? Les cours de ces jours reviendront au calendrier.",
+      "oneDayHint": "Un seul jour, sauf si vous le changez",
+      "past": "Congés passés ({{n}})",
+      "days": {
+        "one": "{{n}} jour",
+        "other": "{{n}} jours"
+      },
+      "classesOff": {
+        "one": "{{n}} cours supprimé",
+        "other": "{{n}} cours supprimés"
+      },
+      "cancels": {
+        "one": "Cela annule {{n}} cours :",
+        "other": "Cela annule {{n}} cours :"
+      },
+      "restores": {
+        "one": "Cela rétablit {{n}} cours :",
+        "other": "Cela rétablit {{n}} cours :"
+      },
+      "cancelsNone": "Il n'y a pas de cours ces jours-là.",
+      "cancelsNoMore": "Aucun autre cours n'est annulé.",
+      "savedUnseen": "Vous pouvez quand même enregistrer le congé, mais personne ne sera prévenu.",
+      "more": "et {{n}} de plus",
+      "people": "Personnes ayant cours ces jours-là : {{students}} et {{teachers}}.",
+      "notify": "Les prévenir des cours annulés",
+      "notifyChanges": "Les prévenir des cours annulés ou rétablis",
+      "notifyRestored": "Prévenir les élèves et les professeurs de ces cours qu'ils ont bien lieu",
+      "deletedTold": {
+        "one": "Congé supprimé. Nous prévenons {{n}} personne.",
+        "other": "Congé supprimé. Nous prévenons {{n}} personnes."
+      },
+      "savedTold": {
+        "one": "Congé enregistré. Nous prévenons {{n}} personne.",
+        "other": "Congé enregistré. Nous prévenons {{n}} personnes."
+      },
+      "students": {
+        "one": "{{n}} élève",
+        "other": "{{n}} élèves"
+      },
+      "teachers": {
+        "one": "{{n}} professeur",
+        "other": "{{n}} professeurs"
+      }
+    },
+    "accountInactive": "Compte inactif"
+  },
+  "timetable": {
+    "setupFirst": "Avant de créer des cours, ajoutez au moins une discipline avec des niveaux et une salle dans",
+    "addClass": "Nouveau cours",
+    "editClass": "Modifier le cours",
+    "discipline": "Discipline",
+    "level": "Niveau",
+    "room": "Salle",
+    "weekday": "Jour de la semaine",
+    "start": "Heure de début",
+    "duration": "Durée (minutes)",
+    "noLevels": "Cette discipline n'a pas encore de niveaux.",
+    "blockSpots": "Ne jamais ouvrir de places libres dans ce cours",
+    "activeHelp": "Actif (le désactiver supprime ses séances futures et en retire ses élèves)",
+    "allRooms": "Toutes les salles",
+    "deleteConfirm": "Supprimer ce cours ?",
+    "deleteHelp": "Ses séances futures seront supprimées. S'il a déjà des séances passées, désactivez-le plutôt.",
+    "removesTitle": "Supprimer des dates à venir ?",
+    "removesConfirm": "Enregistrer et les supprimer",
+    "busyTitle": "Enregistrer quand même ?",
+    "busyConfirm": "Enregistrer quand même",
+    "everyWeek": "Ceci modifie le cours chaque semaine. Pour déplacer ou annuler une seule date, ou bloquer ses places libres, ouvrez-la depuis le calendrier.",
+    "newEveryWeek": "Le cours se répète chaque semaine des périodes, à partir de la date choisie.",
+    "teachers": "Professeurs",
+    "noTeachers": "Aucun compte de professeur pour l'instant. Ajoutez-les dans École > Professeurs pour les associer au cours.",
+    "teacherName": "Ou seulement un nom, sans compte",
+    "teacherNameHint": "Affiché dans le calendrier. Cocher un compte de professeur le remplace.",
+    "chooseTeachers": "Choisir les professeurs",
+    "from": "À partir de quelle date",
+    "fromHint": "Le jour, l'heure, la durée et la salle changent à partir de cette date. Tout le reste change aujourd'hui.",
+    "fromNewHint": "Le cours n'a pas de séance avant cette date.",
+    "changePlanned": "Ce cours change le {{date}} : {{times}}.",
+    "changeReplaced": "Si vous enregistrez maintenant un autre jour, une autre heure, durée ou salle, cela remplace ce changement.",
+    "changeRemove": "Supprimer le changement",
+    "changeKeep": "Le garder",
+    "changeRemoveTitle": "Supprimer le changement prévu ?",
+    "changeRemoveNotify": "Prévenir les élèves et les professeurs du cours",
+    "changeRemoveHelp": "Le cours garde le jour, l'heure et la salle qu'il a maintenant.",
+    "reach": {
+      "zero": "Aucun élève n'est dans ce cours à partir de cette date.",
+      "one": "Le changement concerne {{n}} élève.",
+      "other": "Le changement concerne {{n}} élèves."
+    },
+    "notify": "Prévenir du changement les élèves et les professeurs du cours",
+    "notifyOff": "Impossible de les prévenir par e-mail : l'e-mail de l'école n'est pas configuré (Paramètres > E-mail).",
+    "notifyTeachers": "Prévenir les professeurs qui rejoignent ou quittent le cours",
+    "savedTold": "Enregistré. Nous prévenons {{who}} du changement dans les prochaines minutes.",
+    "todayStays": "Le cours d'aujourd'hui reste à {{at}}. Pour le déplacer, ouvrez-le dans le calendrier.",
+    "savedMailOff": "Enregistré, mais aucun e-mail n'est parti : l'e-mail de l'école n'est pas configuré (Paramètres > E-mail)."
+  },
+  "calendar": {
+    "title": "Calendrier",
+    "previous": "Semaine précédente",
+    "next": "Semaine suivante",
+    "today": "Aujourd'hui",
+    "empty": "Pas de cours cette semaine. Vérifiez qu'une période la couvre.",
+    "emptyTeacher": "Pas de cours cette semaine.",
+    "cancelled": "Annulé",
+    "cancelledHoliday": "Congé",
+    "spotsBlocked": "Places bloquées",
+    "cancel": "Annuler ce cours",
+    "restore": "Revenir sur l'annulation",
+    "restoreConfirm": "Rétablir ce cours ?",
+    "restoreConfirmHelp": "Les élèves verront de nouveau qu'il a lieu, et leurs absences signalées pour ce cours compteront à nouveau.",
+    "restoreNoteHint": "Par exemple : le professeur peut finalement venir. Les personnes prévenues le liront.",
+    "restoreYes": "Oui, le rétablir",
+    "restoredTold": "Rétabli. Nous prévenons {{who}} dans les prochaines minutes.",
+    "restoredMailOff": "Rétabli, mais aucun e-mail n'est parti : l'e-mail de l'école n'est pas configuré (Paramètres > E-mail).",
+    "spotsFreed": {
+      "one": "{{n}} élève de ce cours avait pris une place dans un autre à la même heure. Cette place est de nouveau libre.",
+      "other": "{{n}} élèves de ce cours avaient pris une place dans un autre à la même heure. Ces places sont de nouveau libres."
+    },
+    "blockSpots": "Bloquer les places libres",
+    "unblockSpots": "Autoriser les places libres",
+    "cancelConfirm": "Annuler ce cours ?",
+    "cancelConfirmHelp": "Les élèves le verront annulé et leurs absences signalées pour ce cours ne compteront plus. Vous pourrez le rétablir plus tard.",
+    "cancelPastConfirm": "Indiquer que ce cours n'a pas eu lieu ?",
+    "cancelPastHelp": "Il est déjà passé, donc personne n'est prévenu. Il apparaîtra annulé, et ses absences et ses places ne compteront plus. Vous pourrez le rétablir plus tard.",
+    "noClasses": "Pas de cours",
+    "cancelNote": "Message pour les élèves et les professeurs (facultatif)",
+    "cancelNoteHint": "Par exemple : le professeur est malade. Les personnes prévenues le liront.",
+    "cancelNotify": "Prévenir les élèves et les professeurs de ce cours",
+    "cancelledTold": "Annulé. Nous prévenons {{who}} dans les prochaines minutes.",
+    "cancelledMailOff": "Annulé, mais aucun e-mail n'est parti : l'e-mail de l'école n'est pas configuré (Paramètres > E-mail).",
+    "editWeekly": "Modifier le cours hebdomadaire",
+    "noTerm": "Aucune période ne couvre certains jours de cette semaine : leurs cours n'ont donc pas encore de date. Les cours hebdomadaires sont affichés avec un contour en pointillé : cliquez sur l'un d'eux pour le modifier. Ajoutez une période dans",
+    "inactive": "Cours inactifs ({{n}})",
+    "inactiveHelp": "Ils n'ont pas de date. Cliquez sur l'un d'eux pour le modifier ou le réactiver.",
+    "cancelYes": "Oui, annuler le cours",
+    "cancelNo": "Non, le garder",
+    "beforeTerm": "La période {{term}} commence le {{date}}. D'ici là, les cours hebdomadaires sont affichés avec un contour en pointillé et sans date.",
+    "goToTerm": "Aller à cette semaine"
+  },
+  "told": {
+    "students": {
+      "one": "{{n}} élève",
+      "other": "{{n}} élèves"
+    },
+    "teachers": {
+      "one": "{{n}} professeur",
+      "other": "{{n}} professeurs"
+    },
+    "both": "{{students}} et {{teachers}}",
+    "nobody": "Enregistré. Il n'y avait personne à prévenir."
+  },
+  "settings": {
+    "title": "Paramètres de l'école",
+    "timezoneHint": "Les horaires des cours sont toujours à l'heure locale de l'école.",
+    "timezoneChange": {
+      "title": "Changer le fuseau horaire ?",
+      "message": "Les cours à venir gardent leur heure. Ceux déjà donnés changent à l'écran : un cours commencé à {{before}} s'affichera à {{after}}.",
+      "confirm": "Le changer"
+    },
+    "noticeHours": "Délai pour avoir un rattrapage (heures)",
+    "noticeHoursHint": "Une absence signalée au moins ce nombre d'heures avant le cours permet à l'élève de le rattraper (2 à 24). Une modification ne concerne que les nouvelles absences.",
+    "openSpots": "Places libres",
+    "openSpotsHint": "Si un cours à deux est déséquilibré une fois le délai passé, des élèves d'autres cours du même niveau ou d'un niveau supérieur peuvent prendre le rôle qui manque.",
+    "openSpotsFrom": "Les proposer quand il manque",
+    "openSpotsFromCount": {
+      "one": "{{n}} leader ou follower",
+      "other": "{{n}} leaders ou followers"
+    },
+    "openSpotsFromHint": "S'il en manque moins, les élèves ne voient pas la place et ne sont pas prévenus. Vous voyez toujours qui manque et pouvez ajouter quelqu'un. Une fois la première prise, les autres restent ouvertes.",
+    "partnerRequests": "Les élèves peuvent choisir leur partenaire",
+    "partnerRequestsHint": "Dans Mes cours, ils demandent à quelqu'un d'être leur partenaire, par son e-mail ; cette personne accepte et l'école approuve. Si vous désactivez l'option, seule l'école associe les partenaires, dans Inscriptions. Les demandes déjà envoyées suivent leur cours.",
+    "push": "Notifications sur le téléphone",
+    "pushHint": "Les élèves, les professeurs et les responsables peuvent recevoir les nouvelles sur leur téléphone ou leur ordinateur au lieu d'un e-mail : votre école envoie ainsi moins d'e-mails. Elles passent, chiffrées, par les services de notifications de Google, Apple, Mozilla ou Microsoft. Si vous désactivez cette option, tout part par e-mail.",
+    "pushPeople": {
+      "one": "{{on}} personne sur {{of}} les a activées.",
+      "other": "{{on}} personnes sur {{of}} les ont activées."
+    },
+    "system": {
+      "version": "Version",
+      "dbUpToDate": "La base de données est à jour.",
+      "emailConfigured": "L'envoi d'e-mails est configuré. Expéditeur : {{from}}",
+      "emailNotConfigured": "L'e-mail n'est pas encore configuré : les invitations et les réinitialisations de mot de passe n'arriveront pas.",
+      "emailHint": "Utilisez un compte e-mail de votre hébergement (ou de votre fournisseur de messagerie). Ses informations se trouvent dans le panneau de l'hébergeur, dans la partie e-mail. Enregistrez, puis cliquez sur « Envoyer un e-mail de test » : vous recevrez un e-mail à votre adresse.",
+      "sendTest": "Envoyer un e-mail de test",
+      "testSent": "E-mail de test envoyé à {{to}}.",
+      "demo": "Données d'exemple",
+      "demoLoaded": "L'école d'exemple de l'installation est toujours là. Supprimez-la avant d'utiliser l'application pour de vrai.",
+      "removeDemo": "Supprimer les données d'exemple",
+      "removeDemoTitle": "Supprimer les données d'exemple ?",
+      "removeDemoMessage": "Cela supprime les élèves, disciplines, salles, périodes, cours et congés d'exemple, et tout ce qui en dépend (inscriptions, absences ou niveaux ajoutés à une discipline d'exemple). Ce que vous avez créé à part est conservé. Cette action est irréversible.",
+      "demoRemoved": "Données d'exemple supprimées.",
+      "mailHost": "Serveur d'envoi (SMTP)",
+      "mailHostExample": "mail.monecole.com",
+      "mailPort": "Port",
+      "mailPortHint": "Généralement 465 ou 587",
+      "mailUser": "Nom d'utilisateur",
+      "mailUserHint": "Généralement l'adresse e-mail complète",
+      "mailPassword": "Mot de passe du compte e-mail",
+      "mailSavePassword": "Votre mot de passe, pour enregistrer le compte e-mail",
+      "mailPasswordKept": "Enregistré. Laissez vide pour le garder.",
+      "mailFrom": "Adresse de l'expéditeur",
+      "mailFromName": "Nom de l'expéditeur",
+      "optional": "Facultatif",
+      "managerGuide": "Guide du responsable",
+      "installGuide": "Guide d'installation et de mise à jour",
+      "emailOn": "Configuré",
+      "emailOff": "Non configuré"
+    },
+    "sections": {
+      "rules": "Règles de l'école",
+      "appearance": "Apparence",
+      "email": "E-mail",
+      "system": "Système",
+      "managers": "Responsables",
+      "recaps": "Récaps"
+    },
+    "appearance": {
+      "logo": "Logo",
+      "logoHelp": "Affiché sur la page de connexion et dans le menu. PNG, JPEG ou WebP ; il est réduit à 512 px.",
+      "upload": "Envoyer un logo",
+      "removeLogo": "Supprimer le logo",
+      "badImage": "Cette image ne peut pas être utilisée. Essayez avec un fichier PNG, JPEG ou WebP.",
+      "accent": "Couleur d'accent",
+      "accentHelp": "Change la couleur des boutons, des liens et des éléments mis en avant, par-dessus l'habillage. Le texte reste toujours lisible.",
+      "custom": "Autre couleur",
+      "sample": "Bouton",
+      "sampleBadge": "Mise en avant",
+      "sampleLink": "Lien",
+      "skin": "Habillage",
+      "skinHelp": "Couleurs, polices et angles de toute l'application. Les écrans et leurs fonctions ne changent pas. Essayez-en un : il s'affiche aussitôt.",
+      "defaultSkin": "L'apparence habituelle : scène sombre, cartes pastel et grands chiffres.",
+      "addSkin": "Ajouter un habillage (ZIP)",
+      "skinAdded": "{{name}} est prêt. Enregistrez pour l'utiliser.",
+      "skinGuide": "Comment créer un habillage",
+      "removeSkin": "Supprimer cet habillage ?",
+      "removeSkinNamed": "Supprimer {{name}}",
+      "removeSkinHelp": "Ses fichiers sont supprimés du serveur. Si l'école l'utilise, tout le monde revient à l'apparence habituelle. Vous pourrez l'ajouter à nouveau avec son ZIP.",
+      "skinProblem": "Le dossier « {{folder}} » ne peut pas servir d'habillage. {{problem}}",
+      "noZip": "Cet hébergement ne peut pas ouvrir les fichiers ZIP. Pour ajouter un habillage, copiez son dossier dans api/storage/app/skins.",
+      "skinColours": "Couleurs de l'habillage",
+      "themeFree": "Chacun choisit clair ou sombre",
+      "themeFreeHint": "Les élèves, les professeurs et les responsables le changent dans leur profil ou leur menu.",
+      "themeLock": "Mode pour tout le monde",
+      "themeLockHint": "Toute l'école voit l'application ainsi, page de connexion comprise, et personne ne peut le changer.",
+      "unsaved": "Aperçu, non enregistré"
+    },
+    "maxAbsences": "Nombre maximum d'absences par période",
+    "noLimit": "Sans limite",
+    "maxAbsencesHint": "Combien d'absences un élève peut signaler dans une période, tous cours confondus. Les responsables peuvent en ajouter davantage.",
+    "recoveryDays": "Délai pour utiliser un rattrapage",
+    "noExpiry": "Sans limite",
+    "oneWeek": "1 semaine",
+    "weeks": "{{n}} semaines",
+    "recoveryDaysHint": "Compté à partir du cours manqué. Un rattrapage non utilisé dans ce délai est perdu. Les élèves voient la date limite et un rappel deux jours avant.",
+    "cards": {
+      "school": "L'école",
+      "absences": "Absences et rattrapages",
+      "mailAccount": "Compte e-mail",
+      "mailStatus": "Envoi d'e-mails"
+    },
+    "outbox": {
+      "title": "Boîte d'envoi",
+      "help": "Les e-mails adressés à beaucoup de monde partent petit à petit : au plus {{limit}} par heure. {{room}} peuvent encore partir pendant cette heure.",
+      "helpDay": "Les e-mails adressés à beaucoup de monde partent petit à petit : au plus {{limit}} par heure et {{daily}} en 24 heures. {{room}} peuvent encore partir maintenant.",
+      "retry": "Relancer les échecs",
+      "retried": {
+        "one": "{{n}} e-mail est de retour dans la file.",
+        "other": "{{n}} e-mails sont de retour dans la file."
+      },
+      "reload": "Actualiser",
+      "filter": "Afficher",
+      "empty": "Aucun e-mail ici.",
+      "nobody": "N'est plus dans l'application",
+      "limit": "E-mails par heure, au maximum",
+      "limitHint": "Votre hébergeur limite les e-mails par heure (souvent de 100 à 500). Ceux qui dépassent la limite attendent l'heure suivante.",
+      "daily": "E-mails par jour, au maximum",
+      "dailyHint": "Sur 24 heures, pour les fournisseurs qui comptent par jour, comme Gmail. Laissez vide pour ne pas fixer de limite par jour.",
+      "suggested": "Conseillé pour ce fournisseur, en gardant une marge pour les e-mails que vous envoyez vous-même :",
+      "perDay": "{{plan}} : {{emails}} par jour",
+      "perHour": "{{plan}} : {{emails}} par heure",
+      "plan": {
+        "gmail": "Gmail gratuit",
+        "workspace": "Google Workspace",
+        "hostinger_starter": "Hostinger Business Starter",
+        "hostinger": "Hostinger Business Standard ou Premium",
+        "ionos_new": "IONOS, les deux premières semaines",
+        "ionos": "IONOS, après un mois",
+        "ovh": "OVHcloud",
+        "brevo": "Brevo, offre gratuite"
+      },
+      "paused": "Votre fournisseur de messagerie indique que sa limite d'envoi est atteinte : la boîte d'envoi est en pause. Elle réessaiera {{when}} et les e-mails en attente gardent leur place. Si cela arrive souvent, baissez les limites ci-dessus.",
+      "tryNow": "Essayer maintenant",
+      "trying": "Nouvel essai en cours.",
+      "status": {
+        "all": "Tous",
+        "waiting": "En attente",
+        "sent": "Envoyés",
+        "failed": "En échec",
+        "expired": "Trop tard"
+      },
+      "kind": {
+        "invitation": "Invitation",
+        "cancellation": "Cours annulé",
+        "back_on": "Cours rétabli",
+        "open_spot": "Place libre",
+        "test": "Test",
+        "password_reset": "Réinitialisation du mot de passe",
+        "security": "Alerte de sécurité",
+        "event": "Actualité d'un événement",
+        "renewal": "Rappel d'inscription",
+        "partner": "Nouvelles du partenaire",
+        "schedule_change": "Changement d'horaire",
+        "date_change": "Changement d'un seul jour",
+        "teacher_away": "Professeur indisponible",
+        "covering": "Élève ajouté pour un jour",
+        "class_move": "Changement de cours d'un élève",
+        "spot_freed": "Place libre retirée par l'école"
+      },
+      "state": {
+        "waiting": "En attente",
+        "sent": "Envoyé",
+        "failed": "En échec",
+        "expired": "Trop tard"
+      }
+    },
+    "backups": {
+      "title": "Copies de la base de données",
+      "help": "Une copie est enregistrée chaque jour et avant chaque mise à jour. Téléchargez-en une de temps en temps pour la garder hors du serveur, ou restaurez-en une en cas de problème. Télécharger, restaurer ou supprimer une copie demande votre mot de passe. Les copies quotidiennes d'une semaine sont conservées, les cinq dernières des autres, ainsi que, toujours, celle d'avant la dernière mise à jour.",
+      "create": "Faire une copie maintenant",
+      "created": "Copie enregistrée.",
+      "download": "Télécharger",
+      "restore": "Restaurer cette copie",
+      "restoreTitle": "Restaurer cette copie ?",
+      "restoreMessage": "Les données actuelles sont remplacées par celles de la copie (une copie de l'état actuel est d'abord enregistrée). Les mots de passe, la connexion en deux étapes et les comptes actifs restent tels quels : une copie ne rétablit donc jamais un ancien mot de passe. La page va se recharger.",
+      "deleteTitle": "Supprimer cette copie ?",
+      "none": "Aucune copie pour l'instant.",
+      "reason": {
+        "update": "Avant une mise à jour",
+        "manual": "Faite à la main",
+        "restore": "Avant d'en restaurer une autre",
+        "daily": "Copie quotidienne"
+      },
+      "downloadTitle": "Télécharger cette copie ?",
+      "downloadHint": "Le fichier contient toutes les données de l'école : noms, e-mails, téléphones et présences. Gardez-le là où seuls les responsables ont accès.",
+      "deleteHint": "La copie est supprimée du serveur. Cette action est irréversible."
+    },
+    "https": {
+      "title": "Forcer HTTPS",
+      "help": "Toute personne qui ouvre l'application en http:// est envoyée vers https://, la version sécurisée. L'application l'écrit dans son fichier .htaccess et le remet après chaque mise à jour.",
+      "unavailable": "Ici, l'application ne peut pas modifier son .htaccess (sur un serveur nginx, par exemple). Demandez à votre hébergeur de forcer HTTPS.",
+      "openWithHttps": "Pour l'activer, ouvrez l'application en https:// et vérifiez qu'elle se charge."
+    },
+    "source": {
+      "help": "Twist and Click est un logiciel libre : les personnes qui l'utilisent peuvent voir son code. Si votre école modifie le code et souhaite partager sa version, indiquez le lien ici.",
+      "address": "Adresse de votre code",
+      "empty": "Laissez vide pour renvoyer au code d'origine. Le lien s'affiche ici et sur la page de connexion."
+    },
+    "updates": {
+      "newer": "La version {{version}} est sortie",
+      "how": "Téléchargez-la et suivez « Passer à une nouvelle version » dans le guide d'installation.",
+      "download": "Télécharger",
+      "check": "Vérifier une fois par jour si une nouvelle version est sortie (seul le numéro de cette version est envoyé)."
+    },
+    "health": {
+      "title": "État de l'installation",
+      "help": "L'application vérifie sa propre installation avec la liste de sécurité du guide d'installation.",
+      "allGood": "Tout va bien",
+      "toFix": "{{count}} à vérifier",
+      "checking": "Vérification…",
+      "again": "Vérifier à nouveau",
+      "copy": "Copier les informations de diagnostic",
+      "copyHint": "Versions, paramètres et dernières erreurs, sans données d'élèves, à coller dans un e-mail à la personne qui vous aide.",
+      "copied": "Informations de diagnostic copiées. Collez-les dans votre e-mail.",
+      "copyFailed": "Impossible de copier les informations de diagnostic.",
+      "https": {
+        "title": "HTTPS",
+        "ok": "Cette page est ouverte en https.",
+        "fail": "Cette page est ouverte sans https. Activez le certificat dans le panneau de votre hébergeur, puis « Forcer HTTPS » ci-dessous."
+      },
+      "debug": {
+        "title": "Détails des erreurs masqués",
+        "ok": "Les visiteurs ne voient jamais les détails internes des erreurs.",
+        "fail": "APP_DEBUG est activé dans api/.env : les erreurs montrent des détails internes à tout le monde. Mettez APP_DEBUG=false."
+      },
+      "env_private": {
+        "title": "Fichiers privés",
+        "ok": "api/.env, le fichier de la base de données, les journaux et les copies ne peuvent pas être téléchargés depuis le web.",
+        "fail": "Des fichiers de api/ peuvent être téléchargés depuis le web, y compris le mot de passe de la base de données. Votre hébergement n'applique pas api/.htaccess : envoyez-le à nouveau ou demandez à votre hébergeur d'autoriser les fichiers .htaccess (voir le guide d'installation).",
+        "unknown": "L'application n'a pas pu joindre sa propre adresse pour vérifier. Ouvrez vous-même {{url}} : le fichier ne doit pas s'afficher."
+      },
+      "cron": {
+        "title": "Tâche planifiée",
+        "ok": "Dernière exécution : {{when}}.",
+        "warn": "Non détectée ces 15 dernières minutes. Les e-mails partent quand même lorsque quelqu'un utilise l'application, mais plus tard. Configurez-la comme l'indique le guide d'installation."
+      },
+      "mail": {
+        "title": "E-mail",
+        "ok": "E-mail de test envoyé {{when}}.",
+        "warn": "L'e-mail est configuré mais pas encore testé. Envoyez un e-mail de test depuis l'onglet E-mail.",
+        "fail": "L'e-mail n'est pas configuré : impossible d'envoyer les invitations et les réinitialisations de mot de passe. Configurez-le dans l'onglet E-mail."
+      },
+      "sender": {
+        "title": "Le domaine de l'école se porte garant de ses e-mails",
+        "both": "{{domain}} a SPF et DKIM : les messageries peuvent vérifier que vos e-mails sont authentiques.",
+        "provider": "Votre adresse est chez {{domain}} et part par son propre serveur, qui s'en porte garant.",
+        "only_spf": "{{domain}} a SPF. L'application n'a pas trouvé DKIM sous les noms habituels : vérifiez dans le panneau de votre fournisseur de messagerie qu'il est activé.",
+        "only_dkim": "{{domain}} a DKIM mais pas SPF. Ajoutez l'enregistrement SPF donné par votre fournisseur de messagerie, dans la partie DNS de votre domaine.",
+        "none": "{{domain}} n'a pas SPF, ni DKIM sous les noms habituels : vos e-mails risquent d'être refusés ou d'arriver dans les spams. Activez les deux dans le panneau de votre fournisseur de messagerie (voir le guide d'installation).",
+        "two_spf": "{{domain}} a plusieurs enregistrements SPF, ce qui revient à n'en avoir aucun. Réunissez-les en un seul dans la partie DNS de votre domaine.",
+        "borrowed": "Vos e-mails portent une adresse {{domain}} mais partent par un autre serveur : ils risquent d'être refusés ou d'arriver dans les spams. Utilisez une adresse de votre propre domaine, ou le serveur de {{domain}}.",
+        "no_answer": "L'application n'a pas pu consulter les enregistrements de {{domain}}. Réessayez plus tard ou vérifiez SPF et DKIM dans le panneau de votre fournisseur de messagerie."
+      },
+      "writable": {
+        "title": "Dossiers dans lesquels l'application écrit",
+        "ok": "L'application peut écrire dans api/storage et api/bootstrap/cache.",
+        "fail": "L'application ne peut pas écrire dans {{folders}}. Donnez-leur les droits 755 (ou 775) dans le gestionnaire de fichiers de votre hébergeur."
+      },
+      "disk": {
+        "title": "Espace disque",
+        "ok": "{{free}} libres.",
+        "warn": "Plus que {{free}} libres. Supprimez d'anciennes copies de la base de données ou demandez plus d'espace à votre hébergeur.",
+        "fail": "Plus que {{free}} libres : l'application risque de ne plus fonctionner. Libérez de l'espace maintenant.",
+        "unknown": "Votre hébergement ne permet pas à l'application de voir l'espace libre."
+      },
+      "php": {
+        "title": "Version de PHP",
+        "ok": "PHP {{version}}, avec des correctifs de sécurité jusqu'au {{date}}.",
+        "latest": "PHP {{version}}.",
+        "warn": "PHP {{version}} ne reçoit des correctifs de sécurité que jusqu'au {{date}}. Choisissez bientôt un PHP plus récent dans le panneau de votre hébergeur.",
+        "fail": "PHP {{version}} ne reçoit plus de correctifs de sécurité (depuis le {{date}}). Choisissez un PHP plus récent dans le panneau de votre hébergeur.",
+        "unknown": "PHP {{version}}. L'application ne sait pas jusqu'à quand il reçoit des correctifs de sécurité."
+      },
+      "zip": {
+        "title": "Extension zip de PHP",
+        "ok": "Activée : des habillages peuvent être ajoutés depuis un ZIP.",
+        "warn": "Désactivée : impossible d'ajouter des habillages depuis un ZIP. Activez l'extension zip dans le panneau de votre hébergeur, là où l'on choisit la version de PHP. Tout le reste fonctionne sans elle."
+      },
+      "two_factor": {
+        "title": "Connexion en deux étapes des responsables",
+        "ok": "Tous les responsables se connectent aussi avec un code d'une application d'authentification.",
+        "warn": "Sans connexion en deux étapes : {{managers}}. Un mot de passe volé suffirait pour voir et copier les données de l'école. Chaque responsable peut l'activer dans Mon profil."
+      },
+      "recaps": {
+        "title": "Vidéos récap",
+        "ok": "{{used}} utilisés sur {{limit}}.",
+        "warn": "Presque plein : {{used}} utilisés sur {{limit}}. Supprimez des vidéos ou autorisez plus d'espace dans Paramètres > Récaps.",
+        "fail": "L'application ne peut pas écrire dans le dossier des vidéos (api/storage/app/private/recaps, ou celui de DANCE_RECAP_PATH dans api/.env). Donnez-lui les droits 755 (ou 775)."
+      },
+      "own_files": {
+        "title": "Fichiers secrets sur le serveur",
+        "ok": "Seul votre compte d'hébergement peut lire la configuration, les journaux et les copies de la base de données.",
+        "warn": "D'autres comptes du même serveur pourraient lire {{files}}. L'application n'a pas pu les fermer elle-même : donnez-leur les droits 600 (700 pour les dossiers) dans le gestionnaire de fichiers de votre hébergeur.",
+        "unknown": "Ici, PHP fonctionne avec un utilisateur que tous les sites du serveur partagent : l'application ne peut donc pas se réserver {{files}}. Sur un hébergement mutualisé, demandez à votre hébergeur si les sites d'autres clients peuvent lire vos fichiers."
+      },
+      "copies": {
+        "title": "Copies de la base de données",
+        "ok": "La copie la plus récente a été enregistrée {{when}}, et une copie a été téléchargée {{downloaded}}.",
+        "warn": "La dernière copie a été téléchargée {{downloaded}}. Les copies sont sur le même hébergement que l'application : le perdre les emporterait aussi. Téléchargez-en une dans Copies de la base de données, plus bas, et gardez-la ailleurs.",
+        "never": "Aucune copie n'a encore été téléchargée. Les copies sont sur le même hébergement que l'application : le perdre les emporterait aussi. Téléchargez-en une dans Copies de la base de données, plus bas, et gardez-la ailleurs.",
+        "fail": "Aucune copie de la base de données n'a été enregistrée ces deux derniers jours. Vérifiez que l'application peut écrire dans api/storage et que le disque n'est pas plein, ou faites-en une maintenant dans Copies de la base de données, plus bas."
+      },
+      "push": {
+        "title": "Notifications sur le téléphone",
+        "ok": "Votre hébergement laisse l'application joindre les services de notifications.",
+        "warn": "Votre hébergement empêche l'application de joindre les notifications de {{services}} : ces nouvelles partent donc par e-mail. Demandez à votre hébergeur d'autoriser les connexions HTTPS sortantes."
+      }
+    },
+    "activity": {
+      "title": "Activité",
+      "help": "Connexions, tentatives échouées et changements qui pourraient donner les données de l'école à quelqu'un d'autre, avec l'adresse d'où ils viennent. Les lignes en rouge méritent un coup d'œil. Conservé pendant un an.",
+      "none": "Rien pour l'instant.",
+      "someone": "Quelqu'un",
+      "more": "Afficher {{n}} de plus",
+      "withTwoFactor": "avec un code",
+      "action": {
+        "login": "s'est connecté",
+        "login_failed": "a saisi un mauvais mot de passe",
+        "two_factor_failed": "a saisi un mauvais code de connexion en deux étapes",
+        "password_changed": "a changé son mot de passe",
+        "password_reset": "a créé un nouveau mot de passe depuis un lien reçu par e-mail",
+        "email_changed": "a changé son e-mail",
+        "two_factor_on": "a activé la connexion en deux étapes",
+        "two_factor_off": "a désactivé la connexion en deux étapes",
+        "two_factor_reset": "a désactivé la connexion en deux étapes de quelqu'un d'autre",
+        "backup_created": "a fait une copie de la base de données",
+        "backup_downloaded": "a téléchargé une copie de la base de données",
+        "backup_restored": "a restauré une copie de la base de données",
+        "backup_deleted": "a supprimé une copie de la base de données",
+        "mail_changed": "a changé le compte e-mail",
+        "https_on": "a activé Forcer HTTPS",
+        "https_off": "a désactivé Forcer HTTPS",
+        "update": "a mis à jour la base de données vers une nouvelle version",
+        "manager_added": "a ajouté un responsable",
+        "manager_activated": "a réactivé un responsable",
+        "manager_deactivated": "a désactivé un responsable",
+        "teacher_added": "a ajouté un professeur",
+        "teacher_activated": "a réactivé un professeur",
+        "teacher_deactivated": "a désactivé un professeur",
+        "event_published": "a publié un événement",
+        "event_cancelled": "a annulé un événement",
+        "event_deleted": "a supprimé un événement",
+        "skin_added": "a ajouté un habillage",
+        "skin_removed": "a supprimé un habillage",
+        "personal_data_deleted": "a supprimé les données personnelles de quelqu'un",
+        "former_students_deleted": "a supprimé les données d'élèves partis depuis longtemps"
+      },
+      "app": "L'application",
+      "erased": {
+        "student": "un élève",
+        "teacher": "un professeur",
+        "manager": "un responsable"
+      }
+    },
+    "currency": "Devise",
+    "currencyHint": "Celle des prix des périodes.",
+    "achievements": "Réussites et badges",
+    "achievementsHint": "Les élèves gagnent des badges en venant en cours, en signalant leurs absences à temps et en prenant des places libres. Seuls l'élève et l'école les voient. Désactiver cette option retire tout ce qui concerne les réussites ; la page de progrès reste.",
+    "families": {
+      "showing_up": "Cours dansés et périodes bien suivies",
+      "steady": "Semaines d'affilée et mois complets",
+      "team_player": "Places libres prises, absences signalées à temps et cours rattrapés",
+      "exploring": "Essayer des styles, des rôles et d'autres cours",
+      "growing": "Passer au niveau supérieur",
+      "loyalty": "Périodes et années à l'école"
+    },
+    "recaps": {
+      "enabled": "Vidéos récap des cours",
+      "enabledHint": "Les professeurs et les responsables peuvent ajouter une courte vidéo une fois le cours terminé, et les élèves de ce cours la regardent dans Récaps. Désactiver l'option masque les vidéos sans les supprimer.",
+      "days": "Durée de conservation",
+      "daysOption": "{{n}} jours",
+      "keep": "Sans date d'expiration",
+      "daysHint": "Compté à partir du jour du cours. Ensuite, elles sont supprimées, y compris celles déjà en ligne.",
+      "keepHint": "Elles restent jusqu'à ce que quelqu'un les supprime. Quand l'espace ci-dessous est plein, supprimez-en pour en ajouter d'autres.",
+      "space": "Espace pour les vidéos",
+      "spaceHint": "Une vidéo de 3 minutes prend environ 60 Mo. Quand il n'y a plus d'espace, on ne peut plus en ajouter ; rien n'est supprimé en avance. Ne choisissez pas plus que l'espace libre de votre hébergement.",
+      "consent": "L'école est responsable d'obtenir l'accord des personnes filmées, en particulier des mineurs.",
+      "videos": "Vidéos enregistrées",
+      "used": "Espace utilisé",
+      "usedOf": "{{used}} utilisés sur {{limit}}",
+      "noVideos": "Aucune vidéo pour l'instant.",
+      "deleteOf": "Supprimer le récap de {{name}}, {{date}}"
+    },
+    "contactPhone": "Téléphone de l'école (facultatif)",
+    "contactEmail": "E-mail pour les questions (facultatif)",
+    "contactHint": "Les élèves et les professeurs les voient dans leur profil et là où ils peuvent en avoir besoin. Ils ne sont pas montrés aux personnes non connectées.",
+    "twoFactor": {
+      "title": "Connexion en deux étapes",
+      "help": "Chacun peut l'activer dans Mon profil : après le mot de passe, un code d'une application de son téléphone. Personne n'y est obligé. Les responsables peuvent toujours l'utiliser.",
+      "students": "L'autoriser pour les élèves",
+      "teachers": "L'autoriser pour les professeurs",
+      "hassle": "Réfléchissez avant de l'autoriser, car c'est un peu contraignant : chacun doit installer une application et l'avoir sous la main pour se connecter. Si quelqu'un change de téléphone et se retrouve bloqué, vous devrez la désactiver pour lui, sur la page de l'élève ou dans École > Professeurs.",
+      "off": "Si vous cessez de l'autoriser, ceux qui l'ont déjà activée la gardent jusqu'à ce qu'ils la désactivent.",
+      "managers": "L'exiger des responsables",
+      "managersHint": "Activez-la d'abord dans Mon profil. Un responsable qui ne l'a pas encore activée n'accède qu'à son profil tant qu'il ne l'a pas fait."
+    },
+    "privacy": {
+      "title": "Données personnelles",
+      "help": "Pour supprimer les données d'une personne qui le demande, désactivez-la puis appuyez sur « Supprimer les données personnelles » sur sa page. Cette règle le fait d'elle-même pour les élèves partis depuis longtemps.",
+      "eraseAfter": "Supprimer les données des élèves partis après",
+      "eraseHint": "Compté à partir de leur dernière période et de leur désactivation. Leur nom, e-mail, téléphone et notes sont supprimés définitivement ; leurs cours et leurs présences restent dans les statistiques, sans nom. Cette règle ne supprime jamais les professeurs ni les responsables.",
+      "never": "Jamais",
+      "years": {
+        "one": "{{n}} an",
+        "other": "{{n}} ans"
+      }
+    }
+  },
+  "roles": {
+    "leader": "Leader",
+    "follower": "Follower",
+    "both": "Les deux rôles",
+    "short": {
+      "leader": "L",
+      "follower": "F",
+      "both": "Les deux"
+    },
+    "balanceLabel": "{{leaders}} leaders et {{followers}} followers",
+    "is": "Rôle : {{role}}",
+    "help": {
+      "leader": "Vous proposez les mouvements et votre partenaire les suit. Si ce n'est pas votre rôle, dites-le à l'école.",
+      "follower": "Vous suivez les mouvements proposés par le leader. Si ce n'est pas votre rôle, dites-le à l'école.",
+      "both": "Tantôt vous proposez les mouvements, tantôt vous les suivez. Si ce n'est pas le cas, dites-le à l'école."
+    }
+  },
+  "students": {
+    "title": "Élèves",
+    "add": "Nouvel élève",
+    "edit": "Modifier l'élève",
+    "search": "Rechercher par nom, e-mail ou téléphone",
+    "noMatch": "Aucun élève ne correspond à la recherche ou aux filtres.",
+    "empty": "Aucun élève pour l'instant.",
+    "pending": "Invitation en attente",
+    "phone": "Téléphone",
+    "classesIn": "Cours de {{term}}",
+    "figuresIn": "Cours et absences de {{term}}",
+    "sendInvite": "Envoyer par e-mail une invitation à créer un mot de passe",
+    "inviteSent": "Invitation envoyée",
+    "inviteFailed": "L'élève a été créé, mais l'e-mail n'a pas pu être envoyé. Vérifiez la configuration de l'e-mail et renvoyez-le.",
+    "schoolLanguage": "Langue de l'école",
+    "inactiveHelp": "Désactivé : ne peut ni se connecter ni être inscrit. L'élève a été retiré de ses cours à partir de la date suivante ; les cours passés le conservent.",
+    "pendingHelp": "Invitation envoyée le {{date}}. Aucun mot de passe créé pour l'instant.",
+    "resendInvite": "Renvoyer l'invitation",
+    "sendAccess": "Envoyer un lien pour créer un mot de passe",
+    "classes": "Cours",
+    "noClasses": "Inscrit à aucun cours.",
+    "absences": "Absences",
+    "recoveriesCount": "Rattrapages restants : {{n}}",
+    "noAbsences": "Aucune absence signalée.",
+    "filter": "Afficher",
+    "filters": {
+      "all": "Tous",
+      "enrolled": "Inscrits",
+      "noClasses": "Sans cours",
+      "notRenewed": "Non réinscrits",
+      "pending": "Invitation en attente",
+      "inactive": "Inactifs",
+      "notInvited": "Non invités"
+    },
+    "columns": {
+      "name": "Nom",
+      "status": "Statut",
+      "disciplines": "Disciplines"
+    },
+    "activeAccount": "Compte actif",
+    "accessHelp": "L'élève crée son mot de passe depuis l'e-mail d'invitation.",
+    "tabs": {
+      "details": "Informations",
+      "stats": "Statistiques",
+      "badges": "Badges",
+      "history": "Historique"
+    },
+    "levels": "Niveaux",
+    "notDancing": "Ne le danse pas en ce moment",
+    "termStarts": "commence le {{date}}",
+    "earlierTerms": {
+      "one": "{{n}} période précédente, dans Historique",
+      "other": "{{n}} périodes précédentes, dans Historique"
+    },
+    "noAbsencesNow": "Aucune absence signalée cette période. Les précédentes sont dans Historique.",
+    "history": {
+      "levels": "Niveaux par lesquels l'élève est passé",
+      "terms": "Périodes précédentes",
+      "stats": "Statistiques de la période",
+      "absences": {
+        "one": "{{n}} absence",
+        "other": "{{n}} absences"
+      },
+      "late": "{{n}} hors délai",
+      "noAbsences": "Aucune absence",
+      "empty": "Aucune période précédente pour l'instant",
+      "emptyHelp": "Quand une période se termine, ses cours et ses absences passent ici."
+    },
+    "term": "Période",
+    "currentTerm": "{{name}} (en cours)",
+    "disciplines": "Disciplines",
+    "allDisciplines": "Toutes les disciplines",
+    "clearFilters": "Effacer les filtres",
+    "classCount": {
+      "one": "{{n}} cours",
+      "other": "{{n}} cours"
+    },
+    "badgeBefore": "{{name}} : {{term}}",
+    "selectedCount": {
+      "one": "{{n}} sélectionné",
+      "other": "{{n}} sélectionnés"
+    },
+    "clearSelection": "Effacer la sélection",
+    "select": "Sélectionner {{name}}",
+    "selectPage": "Sélectionner toute cette page",
+    "exportCsv": "Exporter en CSV",
+    "csvBefore": "Disciplines de {{term}}",
+    "remind": {
+      "button": "Rappeler l'inscription",
+      "title": "Rappeler l'inscription à {{term}}",
+      "note": "Votre message (facultatif)",
+      "hint": {
+        "one": "{{n}} élève recevra un rappel pour dire à l'école s'il souhaite continuer à danser. Seuls les élèves actifs sans cours dans cette période sont prévenus.",
+        "other": "{{n}} élèves recevront un rappel pour dire à l'école s'ils souhaitent continuer à danser. Seuls les élèves actifs sans cours dans cette période sont prévenus."
+      },
+      "sent": {
+        "one": "Le rappel est en route pour {{n}} élève",
+        "other": "Le rappel est en route pour {{n}} élèves"
+      }
+    },
+    "resend": {
+      "title": {
+        "one": "Renvoyer l'invitation à {{n}} élève ?",
+        "other": "Renvoyer l'invitation à {{n}} élèves ?"
+      },
+      "message": "Chacun reçoit un e-mail avec un lien pour créer son mot de passe.",
+      "sent": {
+        "one": "Invitation en route pour {{n}} élève",
+        "other": "Invitations en route pour {{n}} élèves"
+      }
+    },
+    "neverInvited": "Non invité",
+    "neverInvitedHelp": "Aucune invitation n'a encore été envoyée : l'élève ne peut pas se connecter à l'application.",
+    "sendInvitation": "Envoyer l'invitation",
+    "inviteAll": {
+      "button": "Inviter",
+      "title": {
+        "one": "Envoyer une invitation à {{n}} élève ?",
+        "other": "Envoyer une invitation à {{n}} élèves ?"
+      }
+    },
+    "deactivate": "Marquer comme parti",
+    "deactivateConfirm": "Marquer {{name}} comme parti ?",
+    "deactivateHelp": "L'élève quitte tous ses cours à partir de la date suivante, ses places se libèrent et il ne peut plus se connecter. Son historique est conservé, et vous pourrez réactiver le compte à son retour.",
+    "deactivated": "Départ enregistré. L'historique est conservé.",
+    "reactivate": "Réactiver",
+    "reactivated": "Compte réactivé. Réinscrivez cette personne à ses cours."
+  },
+  "enrolments": {
+    "title": "Inscriptions",
+    "term": "Période",
+    "renew": "Copier d'une autre période",
+    "help": "Ouvrez un cours pour voir qui est inscrit et avec quel rôle. Les cours qui n'ont pas autant de leaders que de followers sont signalés.",
+    "noTerms": "Créez d'abord une période dans",
+    "total": {
+      "one": "{{n}} élève",
+      "other": "{{n}} élèves"
+    },
+    "renewTitle": "Copier les inscriptions vers {{term}}",
+    "renewFrom": "Copier depuis",
+    "addFor": "Inscrire {{name}}",
+    "class": "Cours",
+    "role": "Rôle",
+    "add": "Inscrire à un cours",
+    "remove": "Retirer du cours",
+    "removeConfirm": "Retirer {{name}} de ce cours ?",
+    "emptyClass": "Personne n'est encore inscrit.",
+    "addStudent": "Ajouter un élève",
+    "pickClass": "Choisissez un cours",
+    "onlyUnbalanced": "Seulement les déséquilibrés",
+    "allBalanced": "Tous les cours sont équilibrés.",
+    "noClasses": "Aucun cours dans cette période.",
+    "searchStudent": "Saisissez un nom ou un e-mail",
+    "pickOne": "Choisissez un élève dans la liste.",
+    "noMatch": "Aucun élève actif ne correspond, ou il est déjà dans ce cours.",
+    "removeHelp": "À partir de la prochaine date du cours. Les cours déjà donnés le conservent ; si aucun n'a encore eu lieu, l'inscription est supprimée.",
+    "endedToast": "Retiré à partir du prochain cours. Les cours passés le conservent.",
+    "deleteEnded": "Supprimer cette ancienne inscription",
+    "deleteEndedConfirm": "Supprimer cette ancienne inscription ?",
+    "deleteEndedHelp": "L'élève disparaît aussi des cours auxquels il a participé et des statistiques. À faire uniquement pour corriger une erreur.",
+    "datesTitle": "Dates dans le cours",
+    "firstDay": "Premier jour",
+    "firstDayHint": "Laissez vide pour commencer avec la période, ou à la prochaine date du cours si la période a déjà commencé.",
+    "lastDay": "Dernier jour",
+    "lastDayHint": "Laissez vide pour rester jusqu'à la fin de la période.",
+    "fromDate": "À partir du {{date}}",
+    "untilDate": "Jusqu'au {{date}}",
+    "leftOn": "Parti après le {{date}}",
+    "changedRole": "A changé de rôle après le {{date}}",
+    "places": "{{n}} places sur {{max}}",
+    "full": "Complet : {{n}} places sur {{max}}",
+    "overCapacity": "{{n}} élèves, la salle en accueille {{max}}",
+    "plan": "Paiement",
+    "renewHelp": "Voici les élèves actifs encore inscrits à un cours à la fin de cette période. Seuls ceux que vous cochez sont inscrits, dans les mêmes cours et avec le même rôle. Les couples restent ensemble si vous copiez les deux.",
+    "renewWarning": "Il y a déjà des élèves dans {{term}}. Ceux qui n'y sont pas encore ne sont pas cochés : si vous les cochez, ils sont inscrits même s'ils n'ont pas confirmé.",
+    "renewGroup": {
+      "missing": "Pas encore dans {{term}} ({{n}})",
+      "renewed": "Déjà dans {{term}}, avec d'autres cours à copier ({{n}})"
+    },
+    "renewNone": "Il ne reste aucune inscription à copier de cette période.",
+    "renewDo": {
+      "zero": "Copier les inscriptions",
+      "one": "Copier {{n}} inscription",
+      "other": "Copier {{n}} inscriptions"
+    },
+    "renewed": {
+      "one": "{{n}} inscription copiée",
+      "other": "{{n}} inscriptions copiées"
+    },
+    "skipped": {
+      "title": {
+        "one": "{{n}} inscription n'a pas pu être faite",
+        "other": "{{n}} inscriptions n'ont pas pu être faites"
+      },
+      "help": "Les autres sont faites. Vous pouvez inscrire ces élèves à un autre cours depuis leur page."
+    },
+    "missingLeader": "Leaders manquants parmi les inscrits : {{n}}",
+    "missingFollower": "Followers manquants parmi les inscrits : {{n}}",
+    "pickRole": "Choisissez un rôle",
+    "price": "Prix :",
+    "priceHint": "Ce que coûte ce cours pour chaque mode de paiement.",
+    "priceHintBundles": "Ce que coûte ce cours seul. Avec plusieurs cours par semaine, les forfaits de la période s'appliquent.",
+    "move": "Changer de cours",
+    "moveTitle": "Changer {{name}} de cours",
+    "moveHelp": "Actuellement dans {{from}}. L'élève quitte ce cours et rejoint le nouveau à partir de la prochaine date de chacun. Les cours déjà donnés ne changent pas, et le mode de paiement reste le même.",
+    "moveTo": "Nouveau cours",
+    "moveLater": "Changer aussi dans {{terms}}, où l'élève est dans le même cours",
+    "movePartner": "{{name}}, son partenaire, reste dans le cours actuel. Si cette personne change aussi, faites-le depuis sa page.",
+    "moveNotify": "Prévenir l'élève",
+    "moveNotifyHint": "Nous indiquons le nouveau cours, le jour, l'heure, la salle et la date du premier cours.",
+    "moved": "Changement de cours effectué",
+    "movedTold": "Changement de cours effectué. Nous prévenons cette personne.",
+    "movedMailOff": "Changement de cours effectué, mais aucun e-mail n'est parti : l'e-mail de l'école n'est pas configuré (Paramètres > E-mail).",
+    "finder": {
+      "title": "Trouver une place dans un cours",
+      "help": "Pour quelqu'un qui demande : choisissez son niveau et son rôle.",
+      "level": "Niveau",
+      "anyLevel": "Tous les niveaux",
+      "anyRole": "Tous les rôles",
+      "clear": "Tout afficher",
+      "fit": {
+        "needed": {
+          "leader": "Avec de la place et des leaders manquants",
+          "follower": "Avec de la place et des followers manquants"
+        },
+        "room": "Avec de la place",
+        "uneven": {
+          "leader": "Avec de la place, mais il y aurait trop de leaders",
+          "follower": "Avec de la place, mais il y aurait trop de followers"
+        },
+        "full": "Complets"
+      }
+    },
+    "picked": "Choix : {{name}}",
+    "matches": {
+      "one": "{{n}} résultat",
+      "other": "{{n}} résultats"
+    }
+  },
+  "partners": {
+    "title": "Partenaire de {{name}}",
+    "together": "{{one}} et {{other}} sont partenaires dans ce cours.",
+    "fromNext": "Les changements comptent à partir de la prochaine date du cours. Les cours déjà donnés ne changent pas, et les deux restent dans le cours.",
+    "swap": "Échanger leurs rôles",
+    "swapTitle": "Échanger les rôles avec {{name}} ?",
+    "swapHelp": "Deux partenaires ne peuvent pas avoir le même rôle. L'échange change les deux, à partir de la prochaine date du cours.",
+    "unlink": "Séparer",
+    "link": "Associer",
+    "add": "Ajouter un partenaire",
+    "options": "Options du partenaire",
+    "partner": "Partenaire",
+    "search": "Nom ou e-mail du partenaire",
+    "role": "Rôle du partenaire",
+    "noMatch": "Aucun élève actif ne correspond, ou il a déjà un partenaire dans ce cours.",
+    "sameRole": "{{name}} est déjà dans ce cours avec le même rôle ({{role}}). Changez d'abord l'un des deux rôles.",
+    "alreadyIn": "{{name}} est déjà dans ce cours ({{role}}). Les deux seront associés.",
+    "willEnrol": "{{name}} n'est pas encore dans ce cours : l'inscription se fera aussi.",
+    "with": "Avec {{name}}",
+    "notComing": "{{name}} ne vient pas",
+    "didNotCome": "{{name}} n'est pas venu(e)",
+    "paused": "{{name}} en pause",
+    "withPartner": "Avec partenaire",
+    "withoutPartner": "Sans partenaire",
+    "optional": "Partenaire (facultatif)",
+    "optionalHint": "Si cette personne n'est pas encore dans le cours, elle y est aussi inscrite, dans le rôle qui va avec celui-ci.",
+    "removeBoth": "Retirer aussi {{name}}, son partenaire",
+    "removeHint": "Si vous ne cochez pas la case, le partenaire reste seul dans le cours.",
+    "couples": {
+      "one": "{{n}} couple",
+      "other": "{{n}} couples"
+    },
+    "requestsTitle": "Demandes de partenaire",
+    "requestsHelp": "Des élèves qui veulent être partenaires dans un cours. Approuver les associe et inscrit ceux qui ne sont pas encore dans le cours.",
+    "pair": "{{one}} avec {{other}}",
+    "unknown": "Aucun élève actif n'a cet e-mail",
+    "bothAgree": "Les deux sont d'accord",
+    "waitingFor": "{{name}} n'a pas encore répondu",
+    "enrolAs": "{{name}} sera inscrit(e) comme",
+    "approve": "Approuver",
+    "decline": "Refuser",
+    "approved": "Les deux sont maintenant partenaires. Nous les prévenons.",
+    "rejected": "Demande refusée. Nous les prévenons.",
+    "asksYou": "{{name}} souhaite être votre partenaire",
+    "asksHelp": "Si vous acceptez, l'école confirme. Si vous n'êtes pas encore dans le cours, l'école vous y inscrit.",
+    "accept": "Accepter",
+    "youAccepted": "Accepté. L'école doit maintenant confirmer.",
+    "youDeclined": "Refusé",
+    "ask": "Ajouter mon partenaire",
+    "askTitle": "Qui est votre partenaire en {{class}} ({{term}}) ?",
+    "askEmail": "Son e-mail",
+    "askHint": "L'e-mail utilisé auprès de l'école. Cette personne doit accepter, puis l'école confirme.",
+    "askSend": "Envoyer la demande",
+    "askSent": "Si cet e-mail est celui de quelqu'un de l'école, cette personne recevra votre demande. Vérifiez qu'il est bien écrit.",
+    "sentPending": "Vous avez envoyé une demande à {{email}}. Elle n'arrive que si l'adresse est celle de quelqu'un de l'école : vérifiez qu'elle est bien écrite.",
+    "sentAccepted": "{{email}} a accepté. En attente de l'école.",
+    "sentDeclined": "{{email}} a refusé.",
+    "sentRejected": "L'école n'a pas approuvé votre demande avec {{email}}.",
+    "sentExpired": "La période {{term}} est terminée et votre demande à {{email}} n'a jamais été confirmée.",
+    "takeBack": "Retirer la demande",
+    "hide": "Masquer",
+    "stillExpected": "Nous comptons toujours sur vous. Si vous préférez ne pas venir, prévenez l'école.",
+    "waitingSchool": "Avec {{name}} ({{term}}) : en attente de la confirmation de l'école",
+    "unaccept": "Changer pour non",
+    "unacceptTitle": "Changer votre réponse ?",
+    "unacceptConfirm": "Vous direz non à {{name}}, et l'école ne vous associera pas comme partenaires.",
+    "approveEarly": "Approuver sans sa réponse",
+    "approveEarlyTitle": "{{name}} n'a pas encore répondu. Approuver quand même ?",
+    "approveEarlyHelp": "Les deux deviennent partenaires sans attendre la réponse. Faites-le si vous en avez déjà parlé avec cette personne.",
+    "rejectTitle": "Refuser {{one}} et {{other}} ?",
+    "rejectHelp": "Nous leur dirons que l'école n'a pas approuvé le couple.",
+    "rejectHelpOne": "Nous dirons à {{name}} que l'école n'a pas approuvé le couple."
+  },
+  "absences": {
+    "cantAttend": "Je ne peux pas venir",
+    "inTime": "Absence signalée · rattrapable",
+    "late": "Absence signalée hors délai",
+    "withdraw": "Retirer l'absence",
+    "kept": {
+      "school": "C'est l'école qui l'a notée : si vous pouvez finalement venir, dites-le-lui.",
+      "deadline": "Vous ne pouvez plus la retirer : le délai est passé. Si vous pouvez finalement venir, dites-le à l'école.",
+      "recovery": "Vous ne pouvez pas la retirer vous-même : vous avez déjà utilisé le rattrapage qu'elle vous a donné. Si vous pouvez finalement venir, dites-le à l'école."
+    },
+    "withdrawn": "Absence retirée",
+    "reported": "L'école est prévenue",
+    "deadlineHint": "Pour pouvoir le rattraper, prévenez l'école avant le {{deadline}} ({{left}}).",
+    "deadlinePassed": "La date limite pour le rattraper était le {{deadline}}.",
+    "confirmTitle": "Vous n'irez pas à {{class}} le {{day}} à {{time}} ?",
+    "confirmInTime": "Vous êtes dans les temps : vous pourrez rattraper ce cours. Vous pouvez retirer l'absence jusqu'au {{deadline}}.",
+    "confirmOwed": "Vous êtes dans les temps. Vous avez déjà rattrapé un cours à l'avance et cette absence le compense : vous ne pourrez donc pas la retirer vous-même. Si vous changez d'avis, dites-le à l'école.",
+    "confirmLate": "La date limite pour rattraper ce cours était le {{deadline}} : vous ne pourrez donc pas le rattraper. Vous ne pourrez pas non plus retirer l'absence : si vous changez d'avis, dites-le à l'école.",
+    "confirm": "Prévenir l'école",
+    "title": "Mes absences",
+    "recoveries": "Rattrapages restants",
+    "recoveriesHelp": "Vous en gagnez un pour chaque absence signalée au moins {{hours}} heures avant le cours. Pour l'utiliser, convenez avec l'école du cours où vous irez ; elle le marque comme utilisé. Prendre une place libre n'en consomme pas.",
+    "upcoming": "À venir",
+    "past": "Passées",
+    "none": "Vous n'avez signalé aucune absence.",
+    "byManager": "notée par l'école",
+    "byYou": "notée par vous",
+    "inTimeShort": "Signalée à temps",
+    "lateShort": "Signalée trop tard",
+    "noneHelp": "Quand vous ne pouvez pas venir à un cours, prévenez l'école depuis Accueil ou Mes cours avec « Je ne peux pas venir ». Pour plusieurs jours, utilisez « Je serai absent ».",
+    "limitReached": "Vous avez utilisé les {{max}} absences que l'école autorise cette période.",
+    "limitShort": "Limite atteinte",
+    "limitUsed": "Absences utilisées pour {{term}} : {{used}} sur {{max}}.",
+    "limitReachedTerm": "Vous avez utilisé les {{max}} absences autorisées pour {{term}}. Parlez à l'école si vous ne pouvez pas venir.",
+    "older": "Absences précédentes ({{n}})",
+    "noShowShort": "N'est pas venu, sans prévenir",
+    "confirmPartner": "Nous préviendrons {{name}}, qui peut venir quand même.",
+    "notGoing": "Absent · rattrapable",
+    "notGoingLate": "Absent · signalé trop tard"
+  },
+  "dashboard": {
+    "today": "Aujourd'hui",
+    "nextDays": "Prochains jours",
+    "noSessions": "Il n'y a pas de cours dans les 7 prochains jours.",
+    "coming": {
+      "one": "Attendus : {{coming}} sur {{enrolled}}",
+      "other": "Attendus : {{coming}} sur {{enrolled}}"
+    },
+    "absences": "{{n}} absences",
+    "lateCount": "{{n}} hors délai",
+    "balanced": "Équilibré",
+    "missingLeader": "Leaders manquants : {{n}}",
+    "missingFollower": "Followers manquants : {{n}}",
+    "deadlineOpen": "Absences à temps jusqu'à {{time}}",
+    "deadlineClosed": "Délai de signalement passé",
+    "absenceOne": "1 absence",
+    "attention": "À surveiller",
+    "allGood": "Tout va bien : rien ne vous attend dans les 7 prochains jours.",
+    "noneToday": "Pas de cours aujourd'hui.",
+    "nextClass": "Prochain cours",
+    "holidayLine": {
+      "one": "{{name}} : {{n}} cours supprimé",
+      "other": "{{name}} : {{n}} cours supprimés"
+    },
+    "spotsUntaken": "Places de {{role}} que personne n'a prises : {{n}}",
+    "lateNotices": "Absences signalées hors délai : {{n}}",
+    "pendingInvitations": {
+      "one": "{{n}} élève n'a pas accepté son invitation",
+      "other": "{{n}} élèves n'ont pas accepté leur invitation"
+    },
+    "pendingInvitationsHelp": {
+      "one": "Cette personne ne peut pas encore se connecter. Vous pouvez renvoyer l'invitation.",
+      "other": "Ils ne peuvent pas encore se connecter. Vous pouvez renvoyer l'invitation."
+    },
+    "mailMissing": "L'e-mail n'est pas configuré",
+    "mailMissingHelp": "Les invitations et les liens de mot de passe ne sont pas envoyés.",
+    "noAbsences": "Aucune absence",
+    "comingToday": "présents aujourd'hui",
+    "ofEnrolled": "sur {{n}} inscrits",
+    "classesShort": {
+      "one": "cours",
+      "other": "cours"
+    },
+    "openSpotsCount": "{{n}} places libres",
+    "openSpotOne": "1 place libre",
+    "comingWithSpots": {
+      "one": "Attendus : {{total}} ({{coming}} sur {{enrolled}}, plus {{spots}} sur une place libre)",
+      "other": "Attendus : {{total}} ({{coming}} sur {{enrolled}}, plus {{spots}} sur une place libre)"
+    },
+    "missingLeaderToday": "Leaders manquants aujourd'hui : {{n}}",
+    "missingFollowerToday": "Followers manquants aujourd'hui : {{n}}",
+    "moreAttention": "Afficher {{n}} de plus",
+    "lessAttention": "Afficher moins",
+    "teacherAway": "{{name}} ne peut pas donner le cours",
+    "termChange": {
+      "ends": "Changement de période : {{term}} se termine le {{date}}",
+      "ended": "Changement de période : {{term}} s'est terminée le {{date}}",
+      "noNext": "La nouvelle période n'existe pas encore",
+      "unanswered": {
+        "one": "{{n}} élève sans réponse",
+        "other": "{{n}} élèves sans réponse"
+      },
+      "toEnrol": {
+        "one": "{{n}} à inscrire",
+        "other": "{{n}} à inscrire"
+      }
+    }
+  },
+  "session": {
+    "roster": "Participants",
+    "deadline": "Date limite pour signaler à temps : {{deadline}} ({{hours}} h avant)",
+    "coming": "Vient",
+    "expected": "Attendus",
+    "absentInTime": "Signalé à temps",
+    "absentLate": "Signalé trop tard",
+    "markAbsent": "Noter une absence",
+    "removeAbsence": "Supprimer l'absence",
+    "removeConfirm": "Supprimer l'absence de {{name}} ? Si elle était à temps, le rattrapage est perdu.",
+    "noStudents": "Personne n'est inscrit à ce cours pour {{term}}.",
+    "comingFigure": "Présents",
+    "balanceFigure": "Leaders / followers",
+    "spotsFigure": "Places libres",
+    "spotsOpenFor": "Ouverte pour un {{role}}",
+    "noSpots": "Aucune ouverte",
+    "leaders": "Leaders",
+    "followers": "Followers",
+    "bothRoles": "L'un ou l'autre rôle",
+    "noRole": "Sans rôle",
+    "nobody": "Personne",
+    "notComing": "Absents",
+    "hadTold": "Avaient prévenu de leur absence",
+    "spotsBlockedTitle": "Bloquées",
+    "spotsBlockedClass": "Bloquées pour ce cours dans le planning hebdomadaire.",
+    "spotsBlockedSession": "Bloquées pour ce jour uniquement.",
+    "spotsBlockedChip": "Places libres bloquées",
+    "spotsOpened": {
+      "one": "{{n}} ouverte",
+      "other": "{{n}} ouvertes"
+    },
+    "spotsTaken": {
+      "one": "{{n}} prise",
+      "other": "{{n}} prises"
+    },
+    "spotsEmpty": {
+      "one": "{{n}} restée vide",
+      "other": "{{n}} restées vides"
+    },
+    "previousDate": "Date précédente",
+    "nextDate": "Date suivante",
+    "howItWent": "Bilan du cours",
+    "classStats": "Statistiques du cours",
+    "cameOf": "{{came}} venus sur {{expected}}",
+    "average": "moyenne du cours {{pct}}",
+    "lowest": "La plus basse des {{n}} dates de la période",
+    "position": "Numéro {{pos}} sur {{n}} dates, en partant de la plus basse",
+    "balanceCame": "Leaders · followers",
+    "balanced": "Équilibré",
+    "termDates": "Présence date par date pour {{term}}, cette date étant marquée",
+    "pickDate": "cliquez sur une date pour l'ouvrir",
+    "missingHint": {
+      "leader": {
+        "one": "Il vient plus de followers que de leaders : {{n}} leader de plus équilibrerait le cours.",
+        "other": "Il vient plus de followers que de leaders : {{n}} leaders de plus équilibreraient le cours."
+      },
+      "follower": {
+        "one": "Il vient plus de leaders que de followers : {{n}} follower de plus équilibrerait le cours.",
+        "other": "Il vient plus de leaders que de followers : {{n}} followers de plus équilibreraient le cours."
+      }
+    },
+    "balancedHint": "Les leaders et les followers présents sont équilibrés, en comptant ceux qui dansent les deux rôles.",
+    "came": "Venus",
+    "didNotCome": "Pas venus",
+    "markNoShow": "Pas venu",
+    "undoNoShow": "Annuler",
+    "onlyThisDay": "Changé pour ce jour uniquement. D'habitude : {{usual}}",
+    "movedMark": "Autre horaire, salle ou professeur ce jour-là uniquement",
+    "move": "Changer l'horaire ou la salle, ce jour uniquement",
+    "moveTitle": "Changer l'horaire ou la salle pour ce jour uniquement",
+    "moveTime": "Heure de début",
+    "moveLength": "Durée (minutes)",
+    "moveRoom": "Salle",
+    "moveHint": "Les autres semaines ne changent pas. Ce jour garde ce que vous indiquez ici, même si vous modifiez plus tard l'horaire ou la salle du cours hebdomadaire. Si vous passez le cours à un autre jour de la semaine, ce jour est supprimé avec les autres.",
+    "moveNoteHint": "Par exemple : la grande salle est en travaux. Les personnes prévenues le liront.",
+    "moveNotifyHint": "Le message indique l'ancien horaire et l'ancienne salle, ainsi que les nouveaux.",
+    "moveSave": "Changer ce jour",
+    "moveBackTitle": "Revenir à l'horaire et à la salle habituels ?",
+    "moveBack": "Revenir à l'habitude",
+    "movedTold": "Enregistré. Nous prévenons {{who}} dans les prochaines minutes.",
+    "movedMailOff": "Enregistré, mais aucun e-mail n'est parti : l'e-mail de l'école n'est pas configuré (Paramètres > E-mail).",
+    "teacherAway": "{{name}} ne peut pas donner ce cours",
+    "teacherAwaySettled": "{{name}} ne peut pas donner ce cours · Réglé",
+    "teacherAwayHelp": "Les élèves ne voient pas ceci. Choisissez qui donne le cours ce jour-là ou annulez-le.",
+    "settle": "Marquer comme réglé",
+    "unsettle": "Pas encore réglé",
+    "teachers": {
+      "change": "Changer qui donne le cours, ce jour-là uniquement",
+      "choose": "Choisir qui donne le cours",
+      "title": "Qui donne le cours, ce jour-là uniquement",
+      "help": "Les autres semaines restent les mêmes.",
+      "away": "A prévenu qu'il lui est impossible de venir",
+      "busy": "Donne le cours {{class}} à cette heure-là",
+      "name": "Quelqu'un sans compte (facultatif)",
+      "nameHint": "Son nom, tel que les élèves le verront.",
+      "note": "Message pour les professeurs (facultatif)",
+      "noteHint": "Par exemple : la musique est dans le dossier partagé. Les personnes prévenues le liront.",
+      "notify": "Prévenir les professeurs concernés",
+      "notifyHint": "La personne qui donne maintenant le cours et celle qui ne le donne plus. Les élèves ne sont pas prévenus : ils voient le nouveau nom dans l'application.",
+      "pick": "Choisissez quelqu'un",
+      "told": {
+        "one": "Enregistré. {{n}} professeur sera prévenu dans les prochaines minutes.",
+        "other": "Enregistré. {{n}} professeurs seront prévenus dans les prochaines minutes."
+      },
+      "onlyThisDay": "Ce jour-là uniquement, avec {{name}}",
+      "usual": "Les autres semaines : {{name}}",
+      "back": "Revenir à l'habitude",
+      "backTitle": "Revenir aux professeurs habituels ?"
+    }
+  },
+  "spots": {
+    "title": "Places libres",
+    "help": "Quand, une fois le délai passé, un cours de votre discipline, de votre niveau ou d'un niveau inférieur, a moins de leaders que de followers (ou l'inverse), vous pouvez prendre ici la place qui manque. Premier arrivé, premier servi.",
+    "disabled": "L'école n'utilise pas les places libres.",
+    "none": "Aucune place libre pour vous en ce moment.",
+    "open": "{{n}} places de {{role}}",
+    "take": "Prendre la place de {{role}}",
+    "taken": "Place prise. À bientôt !",
+    "mine": "Mes places",
+    "release": "Rendre la place",
+    "released": "Place rendue",
+    "releaseConfirm": "Rendre votre place ? Un autre élève pourra la prendre.",
+    "inCalendar": "Votre place, comme {{role}}",
+    "openNow": "Places libres en ce moment : {{n}} de {{role}}",
+    "claimedCount": "{{n}} sur une place libre",
+    "managerRelease": "Libérer la place",
+    "managerReleaseConfirm": "Libérer la place de {{name}} ?",
+    "managerReleaseTell": "Libérer la place de {{name}} ? Nous préviendrons cette personne qu'elle ne l'a plus.",
+    "openOne": "1 place de {{role}}",
+    "coverBadge": "Place libre",
+    "levelOf": "Niveau {{level}}",
+    "higherLevel": "niveau supérieur",
+    "sameLevel": "même niveau",
+    "availableNow": "Disponibles maintenant",
+    "noneHelp": "Quand votre rôle manque dans un cours de votre niveau, il apparaît ici et sur l'Accueil.",
+    "paused": {
+      "title": "Vous êtes en pause",
+      "until": "Aucune place libre ne vous est proposée du {{from}} au {{to}}. Si vous pouvez revenir plus tôt, dites-le à l'école.",
+      "open": "Aucune place libre ne vous est proposée depuis le {{from}}. Quand vous pourrez revenir, dites-le à l'école."
+    },
+    "howItWorks": "Comment fonctionnent les places libres",
+    "alertsTitle": "Me prévenir quand une place se libère",
+    "alertsHelp": "Choisissez les cours qui vous intéressent. Quand une place que vous pouvez prendre s'ouvre dans l'un d'eux, nous vous prévenons. Tous sont désactivés tant que vous ne les activez pas.",
+    "alertOn": "Nous vous préviendrons quand une place s'ouvrira dans ce cours.",
+    "alertOff": "Vous ne recevrez plus de nouvelles de ce cours.",
+    "alertAllOn": "Nous vous préviendrons quand une place s'ouvrira dans l'un de ces cours.",
+    "alertAllOff": "Vous ne recevrez plus de nouvelles d'aucun de ces cours.",
+    "alertsAll": "Tous les activer",
+    "alertsNone": "Tous les désactiver",
+    "alertsHow": "Comment vous prévenir",
+    "gone": "La place de votre notification n'est plus libre : quelqu'un a été plus rapide, ou le cours est de nouveau équilibré.",
+    "noRecovery": "Prendre une place libre ne consomme pas de rattrapage. Pour rattraper un cours, convenez avec l'école du cours où vous irez.",
+    "takeTitle": "Prendre la place à {{class}} le {{day}} à {{time}} ?",
+    "takeHelp": "L'école comptera sur vous. Cela ne consomme pas de rattrapage, et vous pouvez rendre la place si finalement vous ne pouvez pas y aller.",
+    "takeIt": "Prendre la place",
+    "hand": {
+      "missing": {
+        "leader": {
+          "one": "{{n}} leader manquant",
+          "other": "{{n}} leaders manquants"
+        },
+        "follower": {
+          "one": "{{n}} follower manquant",
+          "other": "{{n}} followers manquants"
+        }
+      },
+      "open": "Ajouter quelqu'un",
+      "badge": "Ajouté par l'école",
+      "help": "La personne est ajoutée à ce jour uniquement, tout de suite et sans attendre sa réponse. Parlez-lui d'abord.",
+      "none": "Il ne manque plus personne dans ce cours.",
+      "search": "Rechercher par nom",
+      "noMatch": "Aucun élève actif de ce nom, ou il est déjà sur la liste de ce cours.",
+      "group": {
+        "good": "Avec le niveau et le rôle qu'il vous faut",
+        "other": "Autres élèves",
+        "unavailable": "Indisponibles ce jour-là"
+      },
+      "reason": {
+        "new_style": "n'a jamais dansé ce style ici",
+        "not_now": "n'est pas en cours de ce style en ce moment",
+        "lower_level": "niveau inférieur",
+        "other_role": "autre rôle",
+        "busy": "a un autre cours à cette heure-là",
+        "paused": "en pause"
+      },
+      "more": {
+        "one": "Afficher aussi {{n}} élève de plus",
+        "other": "Afficher aussi les {{n}} autres élèves"
+      },
+      "call": "Appeler {{name}}",
+      "notify": "Prévenir la personne",
+      "notifyHint": "Nous indiquons le cours, le jour, la salle et le rôle, et demandons de rendre la place dans l'application en cas d'empêchement.",
+      "pick": "Choisissez quelqu'un",
+      "save": "Ajouter {{name}}",
+      "addedTold": "Ajouté. Nous prévenons cette personne.",
+      "addedMailOff": "Ajouté, mais aucun e-mail n'est parti : l'e-mail de l'école n'est pas configuré (Paramètres > E-mail).",
+      "mine": "L'école vous a ajouté, pour ce jour uniquement."
+    }
+  },
+  "stats": {
+    "title": "Statistiques",
+    "term": "Période",
+    "held": {
+      "one": "{{n}} cours donné jusqu'ici dans cette période. La présence est calculée à partir des absences signalées.",
+      "other": "{{n}} cours donnés jusqu'ici dans cette période. La présence est calculée à partir des absences signalées."
+    },
+    "none": "Aucun cours n'a encore été donné dans cette période.",
+    "attendance": "Présence",
+    "absences": "Absences",
+    "inTime": "À temps",
+    "late": "Hors délai",
+    "spots": "Places libres prises",
+    "spotsOf": "{{taken}} sur {{offered}} ouvertes",
+    "byClass": "Présence par cours",
+    "byClassHelp": "La présence la plus basse d'abord.",
+    "class": "Cours",
+    "sessions": "Cours donnés",
+    "enrolled": "Inscrits",
+    "unbalanced": "{{n}} déséquilibrés",
+    "covered": "Places prises",
+    "time": "Heure",
+    "students": "Présence des élèves",
+    "student": "Élève",
+    "enrolments": "Élèves inscrits par période",
+    "csv": "Télécharger en CSV",
+    "byWeek": "Présence par semaine",
+    "byWeekHelp": "Part des élèves inscrits qui sont venus, semaine par semaine.",
+    "balanceShort": "L / F",
+    "balanceAvg": "L/F moy.",
+    "weekDetail": "{{sessions}} cours · {{absences}} absences",
+    "allTerms": "Toutes les périodes",
+    "spotsTaken": "Places prises",
+    "spotsOffered": "Places proposées",
+    "date": "Date",
+    "expected": "Attendus",
+    "coming": "Venus",
+    "both": "Les deux rôles",
+    "role": "Rôle",
+    "joined": "Arrivée",
+    "left": "Départ",
+    "classHeld": "{{held}} cours donnés sur {{planned}} jusqu'ici",
+    "cancelledCount": "Annulés : {{n}}",
+    "inTerm": "{{n}} en tout dans la période",
+    "bySession": "Cours par cours",
+    "bySessionHelp": "L'équilibre indique les leaders / followers venus, plus ceux qui dansent les deux rôles. Les places libres sont indiquées en prises / proposées.",
+    "missing": {
+      "leader": "Leaders manquants : {{n}}",
+      "follower": "Followers manquants : {{n}}"
+    },
+    "classStudents": "Élèves",
+    "classStudentsHelp": "Tous les inscrits à ce cours dans la période, ceux qui ont le plus d'absences d'abord.",
+    "joinedOn": "Arrivé le {{date}}",
+    "leftOn": "Parti après le {{date}}",
+    "coverers": "Venus prendre des places libres",
+    "coverersHelp": "Des élèves d'autres cours qui ont comblé un manque ici.",
+    "unbalancedDates": "Dates déséquilibrées",
+    "showAll": "Tout afficher ({{n}})",
+    "showFewer": "Afficher moins",
+    "asLeader": "Comme leader",
+    "asFollower": "Comme follower",
+    "studentsHelp": "Ceux qui ont le plus d'absences d'abord. Places prises : places libres dans d'autres cours déjà donnés ; les places rendues ne comptent pas.",
+    "weekSpots": {
+      "one": "{{n}} place libre prise",
+      "other": "{{n}} places libres prises"
+    },
+    "spotsLegend": "Places libres prises",
+    "enrolledRole": {
+      "leader": "Leaders",
+      "follower": "Followers",
+      "both": "Les deux rôles"
+    },
+    "tabs": {
+      "attendance": "Présence",
+      "income": "Revenus"
+    }
+  },
+  "update": {
+    "title": "Une nouvelle version est là",
+    "managerIntro": "Une nouvelle version de l'application a été installée et la base de données doit être mise à jour. D'ici là, personne ne peut utiliser l'application.",
+    "backupHint": "Une copie de la base de données est d'abord enregistrée. En cas de problème, vous pourrez la restaurer dans Paramètres > Système.",
+    "run": "Mettre à jour maintenant",
+    "running": "Mise à jour…",
+    "studentIntro": "L'école met l'application à jour. Réessayez dans quelques minutes.",
+    "retry": "Réessayer",
+    "studentTitle": "L'application est en cours de mise à jour"
+  },
+  "theme": {
+    "system": "Comme l'appareil",
+    "light": "Clair",
+    "dark": "Sombre",
+    "help": "Clair, sombre ou comme votre appareil. Uniquement sur cet appareil."
+  },
+  "import": {
+    "button": "Importer",
+    "title": "Importer des élèves depuis un tableur",
+    "help": "Enregistrez votre liste au format CSV (dans Excel : Fichier > Enregistrer sous > CSV UTF-8 ; dans Google Sheets : Fichier > Télécharger > CSV), puis choisissez le fichier ici. Les élèves déjà présents dans l'application sont ignorés.",
+    "file": "Fichier CSV",
+    "fileHint": "Un élève par ligne, avec au moins un nom et un e-mail.",
+    "empty": "Le fichier n'a aucune ligne.",
+    "hasHeaders": "La première ligne contient les noms des colonnes",
+    "column": "Colonne {{n}}",
+    "none": "(aucune)",
+    "fields": {
+      "name": "Nom",
+      "surname": "Nom de famille (ajouté au nom)",
+      "email": "E-mail",
+      "phone": "Téléphone"
+    },
+    "ready": {
+      "one": "{{n}} élève prêt à être importé",
+      "other": "{{n}} élèves prêts à être importés"
+    },
+    "incomplete": {
+      "one": "{{n}} ligne dont le nom ou l'e-mail manque ou n'est pas valide sera laissée de côté",
+      "other": "{{n}} lignes dont le nom ou l'e-mail manque ou n'est pas valide seront laissées de côté"
+    },
+    "tooMany": "500 élèves maximum à la fois. Divisez le fichier en deux.",
+    "invite": "Envoyer par e-mail à chaque nouvel élève une invitation à créer son mot de passe",
+    "inviteHint": "Vous pouvez aussi les inviter plus tard, un par un, depuis leur page.",
+    "action": "Importer {{n}}",
+    "created": {
+      "one": "{{n}} élève créé.",
+      "other": "{{n}} élèves créés."
+    },
+    "inviting": "Envoi des invitations : {{done}} sur {{total}}…",
+    "invited": {
+      "one": "{{n}} invitation en route.",
+      "other": "{{n}} invitations en route."
+    },
+    "inviteFailed": {
+      "one": "{{n}} invitation n'a pas pu être envoyée. Vérifiez la configuration de l'e-mail et envoyez-la depuis la page de l'élève.",
+      "other": "{{n}} invitations n'ont pas pu être envoyées. Vérifiez la configuration de l'e-mail et envoyez-les depuis la page de chaque élève."
+    },
+    "skipped": {
+      "exists": {
+        "one": "{{n}} déjà dans l'application",
+        "other": "{{n}} déjà dans l'application"
+      },
+      "duplicate": {
+        "one": "{{n}} en double dans le fichier",
+        "other": "{{n}} en double dans le fichier"
+      },
+      "invalid": {
+        "one": "{{n}} dont le nom ou l'e-mail manque ou n'est pas valide",
+        "other": "{{n}} dont le nom ou l'e-mail manque ou n'est pas valide"
+      }
+    }
+  },
+  "managers": {
+    "title": "Responsables",
+    "help": "Les personnes qui gèrent l'école dans l'application : planning, élèves, inscriptions et paramètres.",
+    "add": "Inviter un responsable",
+    "addHint": "Cette personne reçoit un e-mail avec un lien pour créer son mot de passe.",
+    "yourPassword": "Votre mot de passe",
+    "passwordHint": "Pour vérifier que c'est bien vous. Nous préviendrons les autres responsables par e-mail.",
+    "invited": "Invitation envoyée",
+    "inviteFailed": "Le responsable a été ajouté, mais l'e-mail n'a pas pu être envoyé. Vérifiez la configuration de l'e-mail et renvoyez-le.",
+    "you": "vous",
+    "deactivate": "Désactiver",
+    "reactivate": "Réactiver",
+    "deactivateConfirm": "Désactiver {{name}} ?",
+    "deactivateHelp": "Cette personne est déconnectée et ne peut plus se connecter tant qu'un responsable ne la réactive pas."
+  },
+  "teachers": {
+    "title": "Professeurs",
+    "help": "Les professeurs se connectent pour voir le calendrier des cours et marquer les élèves qui ne sont pas venus. Choisissez pour chacun s'il voit tout le calendrier ou seulement ses cours. Associez les professeurs à un cours dans le formulaire du cours.",
+    "add": "Ajouter un professeur",
+    "edit": "Modifier le professeur",
+    "emailHint": "Cette personne reçoit un e-mail avec un lien pour créer son mot de passe.",
+    "inviteFailed": "Le professeur a été ajouté, mais l'e-mail n'a pas pu être envoyé. Vérifiez la configuration de l'e-mail et renvoyez-le.",
+    "scope": "Calendrier visible",
+    "scopeAssigned": "Seulement ses cours",
+    "scopeAll": "Tout le calendrier",
+    "scopeHint": "Dans les deux cas, il peut marquer les absents à toutes les dates qu'il voit.",
+    "seesAll": "Voit tout le calendrier",
+    "seesOwn": "Ne voit que ses cours",
+    "seesAllHint": "Ce professeur voit tous les cours du calendrier et peut marquer les absents dans chacun d'eux. Changez cela avec Modifier.",
+    "seesOwnHint": "Ce professeur ne voit que les cours qui lui sont attribués. Changez cela avec Modifier.",
+    "classes": "Ses cours",
+    "noClasses": "Aucun cours pour l'instant : cochez cette personne comme professeur dans le formulaire du cours.",
+    "none": "Aucun professeur pour l'instant.",
+    "deactivateConfirm": "Désactiver {{name}} ?",
+    "deactivateHelp": "Cette personne est déconnectée et ne peut plus se connecter tant qu'un responsable ne la réactive pas. Elle reste associée à ses cours.",
+    "deactivateCovers": "Ces jours-là, cette personne devait donner le cours de quelqu'un d'autre, et il revient à ses professeurs habituels : {{days}}. Nous les prévenons, sauf ceux qui ont dit qu'il leur est impossible de venir.",
+    "oldNames": "Noms de professeurs sans compte",
+    "oldNamesHelp": "Des noms saisis dans les cours avant l'arrivée des comptes de professeur. Transformez-en un en compte et il reprend ces cours.",
+    "classCount": {
+      "one": "{{n}} cours",
+      "other": "{{n}} cours"
+    },
+    "makeAccount": "Créer un compte",
+    "fromName": "Compte de professeur à partir d'un nom"
+  },
+  "teacher": {
+    "hello": "Bonjour {{name}}",
+    "today": "Aujourd'hui",
+    "noneToday": "Pas de cours aujourd'hui.",
+    "upcoming": "7 prochains jours",
+    "recent": "7 derniers jours",
+    "recentHelp": "Ouvrez un cours pour marquer les personnes qui ne sont pas venues sans prévenir.",
+    "markWho": "Marquer les absents",
+    "noShowHelp": "Le cours a commencé : marquez les personnes qui ne sont pas venues sans prévenir. Cela compte comme une absence hors délai (sans rattrapage). En cas d'erreur, annulez.",
+    "noShowLater": "Un élève vous a dit qu'il ne viendrait pas ? Notez-le à côté de son nom : cela compte comme s'il prévenait maintenant et, dans les délais, il peut rattraper le cours.",
+    "seesAll": "Vous voyez tous les cours de l'école. Les vôtres sont encadrés.",
+    "seesOwn": "Vous voyez les cours que vous donnez.",
+    "came": "Présents : {{total}}",
+    "calendarLink": "Ajoutez-les à votre calendrier",
+    "notOnList": "Quelqu'un est venu sans être sur la liste ? Impossible de l'ajouter d'ici : dites-le à l'école.",
+    "noticeByStudent": "Une fois le cours commencé, vous pourrez marquer ici les absents.",
+    "awayShort": "Vous ne pouvez pas",
+    "cannot": "Je ne peux pas donner ce cours",
+    "cannotTitle": "Vous ne pouvez pas donner ce cours ?",
+    "cannotNote": "Message pour l'école (facultatif)",
+    "cannotHelp": "Les responsables sont prévenus et le voient en ouvrant l'application. Les élèves ne voient rien : l'école décide si quelqu'un vous remplace ou si le cours est annulé.",
+    "cannotSend": "Prévenir l'école",
+    "cannotSent": "L'école est prévenue",
+    "cannotTold": "Vous avez dit à l'école que vous ne pouvez pas donner ce cours",
+    "cannotWaiting": "L'école ne l'a pas encore réglé.",
+    "cannotSettled": "L'école l'a réglé.",
+    "can": "Je peux finalement le donner",
+    "canTitle": "Vous pouvez finalement le donner ?",
+    "canHelp": "Nous préviendrons l'école. Si elle avait déjà trouvé quelqu'un d'autre, voyez avec elle.",
+    "canSent": "L'école sait que vous pouvez",
+    "notTheirs": "C'est l'élève qui a signalé cette absence : seuls lui ou l'école peuvent la retirer.",
+    "cannotReplaced": "C'est {{name}} qui le donne. Si finalement vous pouvez, parlez-en à l'école."
+  },
+  "recoveries": {
+    "tally": "Gagnés : {{earned}}, utilisés : {{used}}",
+    "markUsed": "En marquer un comme utilisé",
+    "useTitle": "Marquer un rattrapage comme utilisé",
+    "usedOn": "Date",
+    "note": "Note",
+    "noteHint": "Facultatif, par exemple le cours auquel l'élève est venu.",
+    "marked": "Rattrapage marqué comme utilisé",
+    "undo": "Annuler",
+    "undone": "Rattrapage rendu",
+    "lost": "perdus : {{n}}",
+    "rule": {
+      "one": "Un rattrapage est valable {{days}} jour à partir du cours manqué. S'il n'est pas utilisé d'ici là, il est perdu.",
+      "other": "Un rattrapage est valable {{days}} jours à partir du cours manqué. S'il n'est pas utilisé d'ici là, il est perdu."
+    },
+    "available": "Disponibles",
+    "used": "Utilisés",
+    "cancelled": "Annulés par l'école",
+    "cancelledHoliday": "Le cours a été annulé ({{holiday}}) : il n'y a rien à rattraper.",
+    "cancelledClass": "Le cours a été annulé : il n'y a rien à rattraper.",
+    "until": "À utiliser jusqu'au {{date}}",
+    "soonOne": "Un rattrapage expire {{when}}.",
+    "soonMany": "{{n}} rattrapages expirent {{when}}.",
+    "soonStudent": "Voyez avec l'école pour rattraper le cours avant.",
+    "soonManager": "Ensuite, les rattrapages non utilisés sont perdus.",
+    "when": {
+      "today": "aujourd'hui",
+      "tomorrow": "demain",
+      "date": "le {{date}}"
+    }
+  },
+  "calendarLink": {
+    "title": "Lien du calendrier",
+    "help": "Ajoutez vos cours au calendrier de votre téléphone ou de votre ordinateur. Il se met à jour tout seul quand les cours changent.",
+    "open": "Ajouter au calendrier",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "copyFailed": "Copie impossible. Sélectionnez le lien et copiez-le à la main.",
+    "reset": "Nouveau lien",
+    "resetTitle": "Créer un nouveau lien ?",
+    "resetConfirm": "L'ancien lien cesse de fonctionner : les calendriers qui l'utilisent ne se mettent plus à jour. Ajoutez le nouveau à la place.",
+    "resetDone": "Nouveau lien prêt",
+    "private": "Toute personne ayant ce lien peut voir vos cours. Ne le partagez pas.",
+    "helpTeacher": "Ajoutez les cours que vous donnez au calendrier de votre téléphone ou de votre ordinateur. Il se met à jour tout seul quand les cours changent ou sont annulés.",
+    "eventsFailed": "Le réglage des événements n'a pas pu être chargé"
+  },
+  "studentStats": {
+    "help": "Calculé à partir des absences signalées, sur les cours déjà donnés pendant que l'élève était inscrit.",
+    "ofDates": {
+      "one": "sur {{n}} cours donné",
+      "other": "sur {{n}} cours donnés"
+    },
+    "spotsCovered": "Places libres prises",
+    "recoveries": "Rattrapages disponibles",
+    "limit": "Limite d'absences",
+    "limitUsed": "{{used}} sur {{max}}",
+    "limitHelp": "Absences signalées pour {{term}}, y compris celles des cours à venir.",
+    "byClass": "Par cours",
+    "noClasses": "Aucun cours dans cette période.",
+    "byWeekHelp": "Part de ses cours auxquels l'élève est venu, semaine par semaine.",
+    "spots": "Places libres prises",
+    "noSpots": "Aucune place libre prise."
+  },
+  "validation": {
+    "required": "Remplissez ce champ.",
+    "email": "Saisissez une adresse e-mail valide.",
+    "invalid": "Vérifiez cette valeur.",
+    "min": "Le minimum est {{limit}}.",
+    "max": "Le maximum est {{limit}}.",
+    "endsThatNight": "L'événement finit avant de commencer. Corrigez l'heure de fin ou, s'il finit un autre jour, indiquez le dernier jour.",
+    "order": "Ne peut pas être avant la première date."
+  },
+  "income": {
+    "help": "Ce que les élèves devraient payer, d'après les prix de chaque période et les inscriptions. L'application n'encaisse rien : c'est une prévision pour planifier.",
+    "year": "Année",
+    "yearTotal": "Prévu en {{year}}",
+    "split": "{{enrolled}} confirmés · {{projected}} pas encore confirmés",
+    "perMonth": "Moyenne mensuelle",
+    "perMonthHelp": "Sur les mois avec des cours",
+    "thisMonth": "Ce mois-ci",
+    "studentsCount": {
+      "one": "{{n}} élève",
+      "other": "{{n}} élèves"
+    },
+    "byMonth": "Revenus par mois",
+    "byMonthHelp": "Chaque prix compte dans le mois qu'il couvre : un prix par période ou par trimestre est réparti sur ses jours, un prix par cours compte dans le mois de chaque date.",
+    "projectedHelp": "Pas encore confirmé (hachuré) : les élèves de la période précédente qui ne se sont pas encore réinscrits en {{terms}}, comptés comme s'ils le faisaient, aux prix de la nouvelle période (ou aux précédents si elle n'en a pas). Les élèves marqués « Arrête » ne comptent pas.",
+    "byQuarter": "Revenus par trimestre",
+    "quarter": "Trimestre",
+    "quarterName": "T{{n}}",
+    "byTerm": "Par période",
+    "byTermHelp": "Ce que chaque période rapporte cette année.",
+    "termPrice": "Prix",
+    "enrolments": "Inscriptions",
+    "unpricedNote": "{{n}} sans prix",
+    "byClass": "Par cours",
+    "byClassHelp": "Celui qui rapporte le plus d'abord.",
+    "students": "Élèves",
+    "enrolled": "Confirmé",
+    "projected": "Pas encore confirmé",
+    "total": "Total",
+    "month": "Mois",
+    "currency": "Devise",
+    "noTerms": "Aucune période ne tombe dans cette année.",
+    "noClasses": "Aucun revenu avec un prix cette année pour l'instant.",
+    "unpriced": {
+      "one": "{{term}} : {{n}} inscription à un cours sans prix n'est pas comptée.",
+      "other": "{{term}} : {{n}} inscriptions à des cours sans prix ne sont pas comptées."
+    },
+    "setPrices": "Définir les prix",
+    "plans": {
+      "term": "Par période : {{n}}",
+      "quarter": "Au trimestre : {{n}}",
+      "month": "Au mois : {{n}}",
+      "week": "À la semaine : {{n}}",
+      "class": "Au cours : {{n}}"
+    },
+    "byDiscipline": "Par discipline",
+    "byDisciplineHelp": "La discipline qui rapporte le plus cette année d'abord.",
+    "discipline": "Discipline",
+    "otherDisciplines": "Autres disciplines",
+    "bundleStudents": "{{name}} : {{n}}",
+    "couples": {
+      "one": "{{n}} couple",
+      "other": "{{n}} couples"
+    },
+    "studentsConfirmed": "Élèves inscrits",
+    "studentsExpected": "Avec ceux qui ne se sont pas encore réinscrits",
+    "toRenew": {
+      "one": "{{n}} pas encore réinscrit",
+      "other": "{{n}} pas encore réinscrits"
+    }
+  },
+  "progress": {
+    "title": "Vos progrès",
+    "period": "Période",
+    "periods": {
+      "term": "Cette période",
+      "year": "Cette année",
+      "all": "Depuis le début"
+    },
+    "ringLabel": "Vos cours dansés, parmi ceux qui ont eu lieu",
+    "of": "sur {{n}}",
+    "ringTerm": "de vos cours dansés ({{term}})",
+    "ring": {
+      "term": "de vos cours dansés cette période",
+      "year": "de vos cours dansés cette année",
+      "all": "de vos cours dansés jusqu'ici"
+    },
+    "hoursDanced": "{{time}} sur la piste",
+    "extras": "Et {{n}} de plus grâce aux places libres et aux rattrapages",
+    "danced": "Cours dansés",
+    "time": "Temps dansé",
+    "spots": "Places libres prises",
+    "notices": "Absences signalées à temps",
+    "ofYours": "Parmi vos propres cours",
+    "lastWeeks": "Les 12 dernières semaines",
+    "perWeek": "Cours par semaine",
+    "weekOf": "Semaine du {{date}}",
+    "classes": {
+      "one": "{{n}} cours",
+      "other": "{{n}} cours"
+    },
+    "mix": "Ce que vous avez dansé",
+    "roles": "Vos rôles",
+    "compare": "Par rapport à la période précédente",
+    "empty": "Vos progrès commencent avec votre premier cours",
+    "emptyHelp": "Après chaque cours dansé, cette page se remplit : cours, heures, vos semaines et vos niveaux.",
+    "how": "Un cours compte comme dansé sauf si vous ou l'école avez noté une absence. Les places libres que vous prenez et les rattrapages que vous utilisez comptent aussi.",
+    "legend": {
+      "danced": "Dansé",
+      "several": "Plusieurs cours le même jour",
+      "missed": "Absent",
+      "holiday": "Congé",
+      "recovery": "Rattrapage",
+      "styles": "La couleur de chaque style"
+    },
+    "kind": {
+      "spot": "place libre prise",
+      "recovery": "Rattrapage utilisé"
+    },
+    "outcome": {
+      "danced": "dansé",
+      "notice": "absence signalée à temps",
+      "late": "absence signalée trop tard",
+      "no_show": "absence non signalée"
+    },
+    "bests": {
+      "title": "Vos records",
+      "since": "Vous dansez depuis",
+      "total": "En tout",
+      "busiestWeek": "Semaine la plus chargée",
+      "bestTerm": "Meilleure période",
+      "ofClasses": "{{percent}} de vos cours",
+      "longestRun": "Votre plus longue série",
+      "run": "Votre série en cours",
+      "paused": "en pause"
+    },
+    "always": "Votre parcours",
+    "alwaysHelp": "Les dernières semaines et tout ce que vous avez dansé jusqu'ici. Cela ne change pas avec la période choisie en haut."
+  },
+  "badges": {
+    "title": "Badges",
+    "total": {
+      "one": "{{n}} badge",
+      "other": "{{n}} badges"
+    },
+    "weeks": {
+      "one": "{{n}} semaine",
+      "other": "{{n}} semaines"
+    },
+    "run": {
+      "one": "{{n}} semaine d'affilée",
+      "other": "{{n}} semaines d'affilée"
+    },
+    "runPaused": "En pause : vous avez prévenu à temps, votre série vous attend",
+    "seeProgress": "Voir vos progrès",
+    "since": "danse depuis {{date}}",
+    "none": "Aucun badge pour l'instant. Le premier arrive avec votre premier cours.",
+    "seeAll": "Tout voir et choisir lesquels afficher",
+    "show": "Afficher les réussites",
+    "showHelp": "Vos badges et votre série. Seuls vous et l'école les voyez.",
+    "fromSchool": "De l'école",
+    "next": "Vers la prochaine étape",
+    "progress": "{{n}} sur {{of}}",
+    "pin": "Afficher en premier sur votre profil",
+    "unpin": "Ne plus afficher en premier",
+    "pinFull": "Vous en avez déjà choisi 5",
+    "pinned": {
+      "title": "Épinglés sur votre profil",
+      "help": "Ils s'affichent en premier sur votre profil. Épinglez ou retirez n'importe quel badge avec la punaise à côté.",
+      "empty": "Aucun badge épinglé pour l'instant : votre profil affiche les plus récents. Touchez la punaise à côté d'un badge pour choisir lesquels afficher.",
+      "tag": "Épinglé"
+    },
+    "secrets": {
+      "one": "Encore {{n}} badge surprise à découvrir.",
+      "other": "Encore {{n}} badges surprises à découvrir."
+    },
+    "new": {
+      "one": "Nouveau badge !",
+      "other": "{{n}} nouveaux badges !",
+      "more": "et {{n}} de plus",
+      "ok": "Super !"
+    },
+    "families": {
+      "showing_up": "Assiduité",
+      "steady": "Régularité",
+      "team_player": "Esprit d'équipe",
+      "exploring": "Découverte",
+      "growing": "Progression",
+      "loyalty": "Fidélité"
+    },
+    "names": {
+      "classes": "Cours dansés",
+      "solid_term": "Période bien suivie",
+      "weeks": "Semaines d'affilée",
+      "full_month": "Mois complet",
+      "spot_saver": "Sauveur de places",
+      "rescue": "Secours de dernière minute",
+      "reliable": "Fiable",
+      "made_up": "Cours rattrapé",
+      "new_style": "Nouveau style",
+      "both_roles": "Les deux rôles",
+      "double_bill": "Double séance",
+      "guest": "En visite",
+      "all_set": "Tout est prêt",
+      "level_up": "Niveau supérieur",
+      "terms": "Périodes à l'école",
+      "anniversary": "Anniversaire"
+    },
+    "how": {
+      "classes": "Chaque cours dansé compte.",
+      "solid_term": "Dansez 9 cours sur 10 dans une période d'au moins 8 cours.",
+      "weeks": "Dansez chaque semaine où vous avez cours. Une absence signalée à temps n'interrompt pas la série.",
+      "full_month": "Dansez tous vos cours d'un mois d'au moins 4 cours. Un cours manqué, signalé à temps et rattrapé, compte.",
+      "spot_saver": "Prenez des places libres dans d'autres cours.",
+      "rescue": "Prenez une place libre moins de 3 heures avant le cours.",
+      "reliable": "Une période d'au moins 4 cours sans absence signalée trop tard ni oubliée.",
+      "made_up": "Utilisez un rattrapage pour danser le cours manqué.",
+      "new_style": "Dansez un deuxième et un troisième style.",
+      "both_roles": "Dansez comme leader et comme follower.",
+      "double_bill": "Dansez deux cours le même jour.",
+      "guest": "Prenez des places dans 3 cours différents.",
+      "all_set": "Ajoutez vos cours à votre calendrier et activez une alerte de places libres.",
+      "level_up": "Commencez un niveau supérieur dans un style.",
+      "terms": "Périodes avec des cours à l'école.",
+      "anniversary": "Danser encore 1, 2, 3 et 5 ans après votre premier cours."
+    },
+    "icons": {
+      "star": "Étoile",
+      "heart": "Cœur",
+      "trophy": "Trophée",
+      "crown": "Couronne",
+      "rocket": "Fusée",
+      "spark": "Étincelles",
+      "gift": "Cadeau",
+      "cake": "Gâteau",
+      "thumbs-up": "Pouce levé",
+      "flag": "Drapeau",
+      "leaf": "Feuille",
+      "shield": "Bouclier"
+    },
+    "tones": {
+      "brand": "Couleur de l'école",
+      "peach": "Pêche",
+      "pink": "Rose",
+      "mint": "Menthe",
+      "sky": "Bleu ciel"
+    },
+    "manage": {
+      "title": "Les badges de l'école",
+      "help": "Vos propres badges, que vous remettez vous-même : élève du mois, équipe du festival... Qui en reçoit un le voit sur sa page de progrès et son profil.",
+      "add": "Nouveau badge",
+      "edit": "Modifier le badge",
+      "empty": "L'école n'a pas encore ses propres badges.",
+      "description": "Description",
+      "descriptionHint": "Pourquoi il est remis. Les élèves la voient.",
+      "icon": "Image",
+      "tone": "Couleur",
+      "times": {
+        "one": "Remis {{n}} fois",
+        "other": "Remis {{n}} fois"
+      },
+      "toClass": "Donner à un cours",
+      "toStudent": "Donner à un élève",
+      "giveTo": {
+        "class": "Donner à tout un cours",
+        "student": "Donner à un élève"
+      },
+      "class": "Cours",
+      "student": "Élève",
+      "give": "Donner un badge",
+      "badge": "Badge",
+      "note": "Message",
+      "noteHint": "Facultatif. Quelques mots visibles avec le badge.",
+      "given": "Badge remis",
+      "nobody": "Ce cours n'a pas d'élèves en ce moment.",
+      "none": {
+        "class": "Il n'y a pas de cours actif.",
+        "student": "Il n'y a pas d'élève actif."
+      },
+      "noneYet": "Créez d'abord un badge dans École > Badges.",
+      "takeBack": "Retirer",
+      "takeBackFrom": "Retirer à {{name}}",
+      "takeBackConfirm": "Retirer ce badge ?",
+      "takeBackHelp": "{{name}} n'aura plus « {{badge}} ».",
+      "deleteConfirm": "Supprimer ce badge ?",
+      "deleteHelp": "Il est aussi retiré à toutes les personnes qui l'ont.",
+      "off": "Les réussites sont désactivées dans Paramètres > Règles de l'école : les élèves ne voient aucun badge.",
+      "earnedLately": "Élèves avec un nouveau badge en 30 jours",
+      "onARun": "Élèves à 4 semaines d'affilée ou plus",
+      "hiddenByStudent": "a choisi de ne pas voir ses réussites"
+    }
+  },
+  "drifting": {
+    "title": "En train de décrocher",
+    "help": "Des élèves sur le point d'arrêter, peut-être. Un message de l'école maintenant peut leur donner envie de continuer.",
+    "reasons": {
+      "missed_row": "A manqué ses {{n}} derniers cours",
+      "falling": "Venu à {{now}} % de ses cours récemment, {{before}} % auparavant",
+      "not_renewed": "Pas encore dans {{term}}",
+      "not_back": "Était dans {{term}}, pas dans cette période"
+    },
+    "lastDanced": "Dernier cours le {{date}}",
+    "noClassLately": "Aucun cours dansé ces 8 dernières semaines",
+    "email": "Écrire à {{name}}",
+    "call": "Appeler {{name}}",
+    "reachedOut": "J'ai pris contact",
+    "done": "{{name}} disparaît de la liste pour un mois.",
+    "showAll": "Afficher les {{n}}",
+    "hidden": {
+      "one": "{{n}} autre personne contactée récemment n'est pas affichée.",
+      "other": "{{n}} autres personnes contactées récemment ne sont pas affichées."
+    }
+  },
+  "pauses": {
+    "title": "Pauses",
+    "addShort": "Ajouter",
+    "add": "Pause pour {{name}}",
+    "edit": "Modifier la pause",
+    "from": "Premier jour",
+    "until": "Dernier jour",
+    "untilHint": "Laissez vide si on ne le sait pas encore.",
+    "reason": "Motif",
+    "reasonHint": "Seuls les responsables le voient. Un ou deux mots suffisent, par exemple « Blessure » ou « Voyage » : n'écrivez aucun détail médical.",
+    "range": "Du {{from}} au {{to}}",
+    "openEnded": "À partir du {{from}}, sans date de retour pour l'instant",
+    "now": "En ce moment",
+    "help": "Pour une blessure ou un long voyage. À ces dates, l'élève n'apparaît pas sur les listes de ses cours, sa place s'ouvre aux autres et rien ne compte pour ou contre lui. Ces cours ne donnent pas de rattrapage.",
+    "deleteConfirm": "Supprimer cette pause ?",
+    "deleteHelp": "L'élève compte de nouveau comme présent à ses cours à ces dates.",
+    "onPause": "En pause",
+    "listTitle": "En pause"
+  },
+  "challenges": {
+    "title": "Défis",
+    "help": "Un objectif que toute l'école, ou un cours, atteint ensemble, comme « 1 000 cours en janvier ». Les élèves voient le total et leur propre part sur leur Accueil. Il n'y a pas de classement.",
+    "add": "Nouveau défi",
+    "edit": "Modifier le défi",
+    "empty": "Aucun défi pour l'instant.",
+    "name": "Nom",
+    "nameHint": "Par exemple : 1 000 cours ensemble en janvier",
+    "target": "Cours à danser ensemble",
+    "targetHint": "Les cours, places libres et rattrapages de tous les participants comptent.",
+    "who": "Qui participe",
+    "wholeSchool": "Toute l'école",
+    "state": {
+      "upcoming": "Bientôt",
+      "running": "En cours",
+      "ended": "Terminé"
+    },
+    "progress": "{{n}} cours sur {{target}}",
+    "people": "{{n}} qui dansent",
+    "deleteConfirm": "Supprimer ce défi ?",
+    "deleteHelp": "Les élèves ne le voient plus. Rien de ce qu'ils ont dansé n'est perdu.",
+    "mine": "Vous en avez dansé {{n}}",
+    "reached": "C'est fait ! Merci à toutes les personnes qui ont dansé.",
+    "daysLeft": {
+      "one": "Encore {{n}} jour",
+      "other": "Encore {{n}} jours"
+    },
+    "startsOn": "Commence le {{date}}",
+    "endedOn": "Terminé le {{date}}",
+    "ofTarget": "sur {{target}} cours",
+    "ofSchool": "Un défi pour toute l'école",
+    "ofClass": "Un défi pour le cours {{class}}",
+    "how": "Tous ensemble, jusqu'à {{n}} cours. Chaque cours auquel vous allez en ajoute un."
+  },
+  "wrapUp": {
+    "make": "Mon bilan en image",
+    "dialogTitle": "Votre bilan : {{term}}",
+    "help": "Votre période en une image, aux couleurs de votre école. Partagez-la ou gardez-la.",
+    "alt": "Votre bilan à l'école, {{term}} : cours, heures, style et semaines d'affilée",
+    "failed": "Impossible de créer l'image.",
+    "share": "Partager",
+    "save": "Enregistrer l'image",
+    "eyebrow": "Mon bilan",
+    "eyebrowSoFar": "Mon bilan jusqu'ici",
+    "title": "{{name}} · {{term}}",
+    "danced": {
+      "one": "cours dansé",
+      "other": "cours dansés"
+    },
+    "time": "sur la piste",
+    "topStyle": "style le plus dansé",
+    "spots": "places libres prises",
+    "run": "plus longue série",
+    "weeks": {
+      "one": "{{n}} semaine",
+      "other": "{{n}} semaines"
+    },
+    "badges": {
+      "one": "badge gagné",
+      "other": "badges gagnés"
+    },
+    "goal": "Objectif : {{n}} cours",
+    "goalReached": "Objectif de {{n}} cours : atteint !",
+    "offer": "Votre bilan en image : {{term}}",
+    "offerHelp": {
+      "one": "{{n}} cours dansé. Partagez-la ou gardez-la.",
+      "other": "{{n}} cours dansés. Partagez-la ou gardez-la."
+    }
+  },
+  "goal": {
+    "set": "Se fixer un objectif",
+    "change": "Changer mon objectif",
+    "reached": "Objectif atteint ! Le changer",
+    "ringLabel": "Cours dansés, par rapport à votre objectif",
+    "ring": "de votre objectif ({{term}})",
+    "title": "Votre objectif pour {{term}}",
+    "classes": "Cours à danser",
+    "hint": {
+      "one": "Vous avez {{n}} cours dans cette période. Les places libres et les rattrapages comptent aussi.",
+      "other": "Vous avez {{n}} cours dans cette période. Les places libres et les rattrapages comptent aussi."
+    },
+    "remove": "Supprimer l'objectif",
+    "saved": "Objectif enregistré. Vous allez y arriver !",
+    "removed": "Objectif supprimé"
+  },
+  "levels": {
+    "title": "Mes niveaux",
+    "help": "Votre niveau dans chaque style et, là où l'on danse à deux, dans chaque rôle.",
+    "how": "Pour chaque rôle, le niveau le plus élevé des cours que vous suivez en ce moment.",
+    "stepOf": "Niveau {{n}} sur {{of}}",
+    "since": "depuis {{date}}",
+    "until": "jusqu'à {{date}}",
+    "top": "Le plus haut niveau du style",
+    "notNow": "Pas dansé en ce moment",
+    "seeProgress": "Voir vos progrès"
+  },
+  "colours": {
+    "auto": "Automatique",
+    "autoHelp": "L'application choisit la couleur et utilise toujours la même.",
+    "custom": "Autre couleur",
+    "customName": "Votre propre couleur",
+    "sample": "Aperçu",
+    "code": "Code couleur (#RRGGBB)",
+    "red": "Rouge",
+    "orange": "Orange",
+    "amber": "Ambre",
+    "olive": "Olive",
+    "green": "Vert",
+    "emerald": "Émeraude",
+    "turquoise": "Turquoise",
+    "blue": "Bleu",
+    "indigo": "Indigo",
+    "violet": "Violet",
+    "magenta": "Magenta",
+    "pink": "Rose",
+    "grey": "Gris"
+  },
+  "events": {
+    "title": "Événements",
+    "subtitle": "Soirées dansantes, fêtes, pratiques et stages de l'école",
+    "managerSubtitle": "Soirées dansantes, fêtes, stages et autres événements que les élèves voient dans l'application",
+    "add": "Ajouter un événement",
+    "back": "Événements",
+    "next": "Prochains événements",
+    "seeAll": "Tout voir",
+    "upcoming": "À venir",
+    "tbaTitle": "Dates à annoncer",
+    "drafts": "Brouillons",
+    "pastTitle": "Événements passés ({{n}})",
+    "tba": "Dates à annoncer",
+    "moreDates": "et {{n}} de plus",
+    "new": "Nouveau",
+    "newCount": "Nouveaux événements : {{n}}",
+    "cancelled": "Annulé",
+    "cancelledWhole": "Cet événement est annulé",
+    "over": "Il est terminé",
+    "allDay": "Toute la journée",
+    "filter": "Filtrer par type",
+    "none": "Aucun événement pour l'instant",
+    "noneHelp": "Quand l'école publiera des soirées, des fêtes ou des stages, ils apparaîtront ici.",
+    "noneAhead": "Aucun événement à venir pour l'instant.",
+    "managerNone": "Aucun événement pour l'instant",
+    "managerNoneHelp": "Ajoutez des soirées dansantes, des fêtes, des pratiques ou des stages : les élèves les voient dans l'application et dans leur calendrier.",
+    "notFound": "Cet événement n'est pas disponible",
+    "posterOf": "Affiche de {{name}}",
+    "when": "Quand",
+    "where": "Où",
+    "price": "Prix",
+    "audience": "Pour qui",
+    "hosts": "Avec",
+    "map": "Voir sur une carte",
+    "addToCalendar": "Ajouter à mon calendrier",
+    "kinds": {
+      "social": "Soirée dansante",
+      "party": "Fête",
+      "practice": "Pratique",
+      "workshop": "Stage",
+      "festival": "Festival",
+      "open_class": "Cours ouvert",
+      "talk": "Conférence",
+      "show": "Spectacle",
+      "other": "Autre"
+    },
+    "states": {
+      "draft": "Brouillon",
+      "published": "Publié",
+      "cancelled": "Annulé"
+    },
+    "link": {
+      "sign_up": "S'inscrire",
+      "tickets": "Billets",
+      "info": "Plus d'infos"
+    },
+    "settings": {
+      "calendar": "Événements dans mon lien de calendrier",
+      "calendarHint": "Les événements de l'école apparaissent aussi dans le calendrier auquel vous êtes abonné."
+    },
+    "repeat": {
+      "title": "Répéter l'événement",
+      "every": "Fréquence",
+      "week": "Chaque semaine",
+      "fortnight": "Toutes les deux semaines",
+      "month": "Chaque mois, le même jour de la semaine",
+      "monthHint": "Chaque mois reprend le jour de la première date : le premier vendredi, le dernier dimanche…",
+      "from": "Du",
+      "until": "Au",
+      "none": "L'événement a déjà toutes ces dates : aucune n'a été ajoutée."
+    },
+    "form": {
+      "new": "Nouvel événement",
+      "name": "Nom",
+      "kind": "Type",
+      "tagline": "Phrase courte",
+      "description": "Description",
+      "descriptionHint": "Texte simple. Les adresses web deviennent des liens.",
+      "addPoster": "Ajouter une affiche",
+      "changePoster": "Changer l'affiche",
+      "removePoster": "Supprimer l'affiche",
+      "posterHint": "PNG, JPEG ou WebP. Une photo de téléphone convient : elle est réduite avant l'envoi.",
+      "badPoster": "Cette image ne peut pas être utilisée. Essayez avec un fichier PNG, JPEG ou WebP.",
+      "dates": "Dates",
+      "datesHint": "Une date, plusieurs, ou plusieurs jours de suite. Laissez vide tant que les dates ne sont pas annoncées.",
+      "day": "Jour",
+      "lastDay": "Dernier jour",
+      "from": "De",
+      "to": "À",
+      "note": "Note",
+      "notePlaceholder": "p. ex. « DJ invité »",
+      "removeDate": "Supprimer cette date",
+      "cancelDate": "Cette date est annulée",
+      "noDates": "Pas encore de date : les élèves voient « Dates à annoncer ».",
+      "addDate": "Ajouter une date",
+      "repeat": "Répéter…",
+      "onHoliday": "Pendant un congé de l'école : {{name}}",
+      "roomBusy": "La salle est occupée par un cours : {{name}}",
+      "roomTaken": "Un autre événement a lieu dans la salle à cette heure : {{name}}",
+      "place": {
+        "room": "À l'école",
+        "outside": "Ailleurs"
+      },
+      "room": "Salle",
+      "venue": "Lieu",
+      "address": "Adresse",
+      "map": "Lien vers une carte",
+      "priceHint": "Comme vous voulez l'afficher : « 5 € en prévente, 8 € sur place ».",
+      "link": "Lien d'inscription ou de billetterie",
+      "linkHint": "Votre formulaire ou votre billetterie. Les élèves s'y inscrivent.",
+      "linkLabel": "Bouton",
+      "extra": "Autre lien",
+      "extraLabel": "Son nom",
+      "preview": "Ce que voient les élèves",
+      "notify": "Prévenir les élèves",
+      "notifyHint": "Quand vous le publiez, l'annulez ou changez ses dates. Les élèves peuvent désactiver ces messages.",
+      "publish": "Publier",
+      "publishAgain": "Publier à nouveau",
+      "saveDraft": "Enregistrer comme brouillon",
+      "cancelEvent": "Annuler l'événement",
+      "cancelConfirm": "Annuler cet événement ?",
+      "cancelHelp": "Les élèves le verront comme annulé. Vous pourrez le publier à nouveau plus tard.",
+      "cancelHelpTold": "Les élèves le verront comme annulé et seront prévenus. Vous pourrez le publier à nouveau plus tard.",
+      "duplicate": "Dupliquer",
+      "duplicated": "Copie créée comme brouillon, sans dates",
+      "deleteConfirm": "Supprimer cet événement ?",
+      "deleteHelp": "Les élèves ne le verront plus. Pour qu'il reste visible comme annulé, annulez-le plutôt.",
+      "deleteDraftHelp": "C'est un brouillon : les élèves ne l'ont pas vu. Cette action est irréversible.",
+      "savedTold": "Enregistré. Élèves prévenus : {{n}}",
+      "published": "Événement publié : les élèves le voient maintenant",
+      "publishedTold": "Événement publié. Élèves prévenus : {{n}}"
+    },
+    "pastDates": "Dates passées"
+  },
+  "recaps": {
+    "interrupted": "La vidéo n'a pas été publiée : vous avez quitté la page avant la fin de l'envoi.",
+    "title": "Récaps",
+    "one": "Vidéo récap",
+    "subtitle": "Les vidéos de vos cours, pour réviser ou se mettre à jour",
+    "latest": "Derniers récaps",
+    "seeAll": "Tout voir",
+    "new": "Nouveau",
+    "newCount": "Nouveaux récaps : {{n}}",
+    "missed": "Vous avez manqué ce cours",
+    "onlyMissed": "Cours que j'ai manqués",
+    "allClasses": "Tous les cours",
+    "filterClass": "Filtrer par cours",
+    "none": "Pas de récap pour le moment",
+    "noneHelp": "Quand vos professeurs ajoutent la vidéo récap d'un de vos cours, elle apparaît ici.",
+    "noneShown": "Aucun récap ne correspond à ce filtre.",
+    "keptFor": {
+      "one": "Chaque vidéo reste visible pendant un jour après le cours.",
+      "other": "Chaque vidéo reste visible pendant {{days}} jours après le cours."
+    },
+    "watch": "Regarder le récap",
+    "notFound": "Ce récap n'est pas disponible",
+    "notFoundHelp": "Il a peut-être été supprimé, ou son dernier jour est passé.",
+    "videoOf": "Vidéo récap de {{name}}",
+    "cannotPlay": "Impossible de lire la vidéo. Vérifiez votre connexion et rechargez la page.",
+    "has": "avec vidéo récap",
+    "add": "Ajouter le récap",
+    "addHelp": "Ajoutez une courte vidéo de ce que vous avez vu. Les élèves de ce cours peuvent la regarder, y compris les absents.",
+    "demoLocked": "On ne peut pas ajouter de vidéos dans la démo. Dans votre école, c'est ici que se trouve la vidéo récap du cours.",
+    "addedBy": "Ajouté par {{name}}.",
+    "until": "Visible jusqu'au {{date}}.",
+    "replace": "Remplacer la vidéo",
+    "replaceTitle": "Remplacer la vidéo récap",
+    "editNote": "Modifier la note",
+    "deleteTitle": "Supprimer ce récap ?",
+    "deleteHelp": "La vidéo est supprimée et les élèves ne peuvent plus la regarder. Cette action est irréversible.",
+    "fileMissing": "Le fichier de la vidéo n'est plus sur le serveur, peut-être parce qu'une copie a été restaurée. Les élèves ne voient pas ce récap : remplacez la vidéo ou supprimez-le.",
+    "fileMissingShort": "fichier manquant",
+    "published": "Récap publié",
+    "choose": "Choisir une vidéo",
+    "chooseOther": "Choisir une autre vidéo",
+    "chooseHelp": "5 minutes maximum. L'application l'allège avant de l'envoyer.",
+    "preview": "Aperçu de la vidéo",
+    "onCamera": "Ne filmez que les professeurs, ou des personnes qui ont accepté d'apparaître.",
+    "note": "Note (facultatif)",
+    "notePlaceholder": "Swingout depuis la position fermée, puis le nouveau tour",
+    "publish": "Publier",
+    "steps": {
+      "shrinking": "Allègement de la vidéo…",
+      "sending": "Envoi de la vidéo…",
+      "finishing": "Vérification de la vidéo…"
+    },
+    "keepOpen": "Gardez cette page ouverte et le téléphone allumé jusqu'à la fin.",
+    "problems": {
+      "unreadable": "Ce fichier n'est pas une vidéo, ou ce navigateur ne peut pas l'ouvrir.",
+      "too_long": "La vidéo dure plus de 5 minutes. Raccourcissez-la et réessayez.",
+      "too_big": "Ce navigateur ne peut pas alléger la vidéo, et elle dépasse 200 Mo. Raccourcissez-la, ou essayez avec Chrome ou Safari à jour.",
+      "browser": "Ce navigateur ne peut pas convertir cette vidéo. Essayez avec Chrome, Edge ou Safari à jour, ou filmez au format « Le plus compatible »."
+    }
+  },
+  "pagination": {
+    "label": "Pages",
+    "range": "{{from}}–{{to}} sur {{total}}",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "page": "Page {{page}}",
+    "pageOf": "Page {{page}} sur {{count}}"
+  },
+  "welcome": {
+    "title": "Comment fonctionne l'application",
+    "nothing": "Rien à confirmer chaque semaine : nous comptons sur vous dans vos cours.",
+    "absence": "Si un jour vous ne pouvez pas venir, appuyez sur « Je ne peux pas venir » dans ce cours. Si vous prévenez à temps, vous pourrez le rattraper.",
+    "calendar": "Dans Mon profil, vous pouvez ajouter vos cours au calendrier de votre téléphone.",
+    "close": "Fermer cette explication",
+    "ok": "Compris"
+  },
+  "push": {
+    "title": "Notifications",
+    "help": "Les nouvelles de l'école sur votre téléphone ou votre ordinateur, même quand l'application est fermée.",
+    "here": {
+      "on": "Les notifications sont activées dans ce navigateur.",
+      "off": "Les notifications sont désactivées dans ce navigateur.",
+      "blocked": "Les notifications de cette application sont bloquées. Autorisez-les dans les réglages de votre navigateur pour ce site, ou dans ceux de votre téléphone si l'application est sur votre écran d'accueil, puis rouvrez cette page.",
+      "install": "Sur un iPhone ou un iPad, les notifications fonctionnent une fois l'application sur votre écran d'accueil. Cela prend une minute.",
+      "none": "Ce navigateur ne peut pas afficher de notifications. Mettez-le à jour ou ouvrez l'application dans un autre, comme Chrome, Firefox ou Safari."
+    },
+    "turnOn": "Activer les notifications",
+    "turnOff": "Désactiver ici",
+    "turnedOn": "Notifications activées",
+    "turnedOff": "Notifications désactivées dans ce navigateur",
+    "dismissed": "Votre navigateur a demandé l'autorisation et n'a pas eu de réponse. Appuyez de nouveau sur le bouton et choisissez Autoriser.",
+    "seeHow": "Voir comment",
+    "devices": "Vos appareils",
+    "thisOne": "Celui-ci",
+    "since": "Activées depuis le {{date}}",
+    "remove": "Retirer",
+    "removeOne": "Retirer {{name}}",
+    "removed": "Cet appareil ne recevra plus de notifications",
+    "test": "Envoyer un test",
+    "testSent": "Test envoyé. Il devrait arriver dans quelques secondes.",
+    "testFailed": "Le test n'est arrivé sur aucun appareil. Désactivez puis réactivez les notifications, et réessayez.",
+    "groups": {
+      "spots": "Nouvelles des places libres",
+      "classes": "Changements dans vos cours",
+      "classesHint": "Annulés, rétablis, déplacés ou avec d'autres professeurs, et les congés.",
+      "spotsHint": "Quand il s'en ouvre une dans un cours qui vous intéresse. Les cours se choisissent dans Places libres.",
+      "partner": "Nouvelles de vos partenaires",
+      "partnerHint": "Quand un de vos partenaires ne peut pas venir à un cours, ou quand quelqu'un vous demande d'être son partenaire. Vous le voyez toujours dans l'application.",
+      "partnerBySchoolHint": "Quand un de vos partenaires ne peut pas venir à un cours. Vous le voyez toujours dans l'application.",
+      "events": "Actualité des événements",
+      "eventsHint": "Quand l'école en publie, annule ou déplace un.",
+      "reminders": "Rappels d'inscription",
+      "remindersHint": "Quand la prochaine période approche et que vous n'avez encore aucun cours.",
+      "teachers": "Professeurs absents",
+      "teachersHint": "Quand l'un d'eux dit qu'il ne peut pas donner un cours, ou qu'il peut finalement."
+    },
+    "ways": {
+      "push": "Notification",
+      "email": "E-mail",
+      "both": "Notification et e-mail",
+      "off": "Rien"
+    },
+    "nowhere": "Tant que vous n'activez les notifications sur aucun appareil, vous recevez un e-mail.",
+    "guide": {
+      "title": "Mettez l'application sur votre écran d'accueil",
+      "why": "Apple n'autorise les notifications que pour les applications de l'écran d'accueil. Rien n'est téléchargé depuis l'App Store.",
+      "share": {
+        "title": "Touchez Partager",
+        "text": "C'est le carré avec une flèche vers le haut. Si vous ne le voyez pas, touchez d'abord les trois points."
+      },
+      "add": {
+        "title": "Choisissez « Sur l'écran d'accueil »",
+        "text": "C'est plus bas dans la liste. Si on vous le demande, laissez activé « Ouvrir comme app web », puis touchez Ajouter."
+      },
+      "open": {
+        "title": "Ouvrez l'application depuis l'écran d'accueil",
+        "text": "Connectez-vous de nouveau : l'application de l'écran d'accueil démarre sans votre compte."
+      },
+      "turnOn": {
+        "title": "Activez les notifications",
+        "text": "Dans Places libres ou Mon profil, appuyez sur « Activer les notifications », puis sur Autoriser."
+      },
+      "done": "J'ai compris"
+    },
+    "helpEmails": "Cette école envoie ses nouvelles par e-mail. Choisissez celles dont vous n'avez pas besoin.",
+    "choices": "Comment vous prévenir",
+    "offer": {
+      "title": "Les nouvelles sur votre téléphone",
+      "student": "Si un cours est annulé ou qu'une place s'ouvre pour vous, vous le savez tout de suite, sans regarder vos e-mails.",
+      "teacher": "Si un cours est annulé ou change, vous le savez tout de suite, sans regarder vos e-mails.",
+      "manager": "Si un professeur ne peut pas venir, vous le savez tout de suite, sans regarder vos e-mails.",
+      "later": "Pas maintenant"
+    },
+    "lapsed": {
+      "title": "Notifications désactivées sur cet appareil",
+      "why": "Elles se désactivent quand vous vous déconnectez, changez de mot de passe ou retirez cet appareil depuis un autre. Réactivez-les pour tout savoir tout de suite.",
+      "leaveOff": "Les laisser désactivées"
+    }
+  },
+  "contact": {
+    "title": "Contacter l'école",
+    "help": "Pour ce que vous ne pouvez pas faire dans l'application.",
+    "line": "Des questions ? Parlez à l'école :",
+    "call": "Appeler",
+    "write": "Écrire"
+  },
+  "away": {
+    "open": "Je serai absent",
+    "title": "Quand serez-vous absent ?",
+    "help": "Prévenez l'école en une fois pour tous les cours que vous allez manquer.",
+    "from": "Premier jour",
+    "until": "Dernier jour",
+    "order": "Ce doit être aujourd'hui ou plus tard, et pas avant le premier jour.",
+    "tooLong": "Deux mois au maximum en une fois.",
+    "classes": "Vos cours ces jours-là",
+    "none": "Vous n'avez pas de cours ces jours-là : rien à signaler.",
+    "onPause": "Vous êtes en pause ces jours-là : l'école sait déjà que vous ne venez pas, rien à signaler.",
+    "told": "Déjà signalé",
+    "spot": "Place libre : rendez-la dans Places libres",
+    "inTime": "À temps",
+    "late": "Hors délai",
+    "lateHelp": "Les cours hors délai ne peuvent pas être rattrapés, et vous ne pourrez pas retirer l'absence.",
+    "owedHelp": "Vous avez déjà rattrapé un cours à l'avance. Les absences signalées à temps le compensent, et vous ne pourrez pas retirer celles qui le compensent.",
+    "partners": "Nous préviendrons {{names}}.",
+    "over": "L'école autorise {{max}} absences par période et vous en avez coché plus qu'il ne vous en reste. Décochez-en et parlez à l'école.",
+    "limit": "L'école autorise {{max}} absences par période : vous ne pouvez donc pas toutes les signaler ici. Pour le reste, parlez à l'école.",
+    "pause": "Une blessure ou un long voyage ? L'école peut vous mettre en pause : ces cours ne comptent pas comme des absences.",
+    "submit": {
+      "one": "Prévenir pour {{n}} cours",
+      "other": "Prévenir pour {{n}} cours"
+    },
+    "sent": {
+      "one": "L'école est prévenue : {{n}} cours",
+      "other": "L'école est prévenue : {{n}} cours"
+    }
+  },
+  "termChange": {
+    "open": "Changement de période",
+    "title": "Changement de période",
+    "fromTo": "De {{from}} à {{to}}",
+    "endsOn": "{{from}} se termine le {{date}}",
+    "endedOn": "{{from}} s'est terminée le {{date}}",
+    "done": "Fait :",
+    "needsTerm": "Créez d'abord la nouvelle période.",
+    "term": {
+      "title": "La nouvelle période",
+      "help": "La période qui suit {{term}} n'existe pas encore. Elle commence avec les mêmes prix, que vous pourrez changer plus tard.",
+      "create": "Créer la nouvelle période",
+      "prices": "Prix de {{term}}"
+    },
+    "who": {
+      "title": "Qui continue ?",
+      "help": "Marquez ce que chaque élève vous dit ; appuyez à nouveau pour enlever la marque. Les élèves ne voient rien de tout cela.",
+      "summary": "Continuent : {{yes}} · Arrêtent : {{no}}",
+      "group": {
+        "unanswered": "Pas encore de réponse",
+        "stays": "Continuent",
+        "leaves": "Arrêtent"
+      },
+      "nobody": "Personne.",
+      "label": "{{name}} continue ?",
+      "yes": "Continue",
+      "no": "Arrête",
+      "enrolled": "A déjà un cours dans {{term}}",
+      "closed": "Son cours n'est plus donné : si cette personne continue, inscrivez-la à un autre depuis sa page.",
+      "reminded": "Dernier rappel : {{date}}",
+      "search": "Rechercher par nom",
+      "remind": {
+        "one": "Envoyer un rappel à {{n}} élève",
+        "other": "Envoyer un rappel à {{n}} élèves"
+      },
+      "remindNoTerm": "Pour envoyer des rappels, créez d'abord la nouvelle période.",
+      "remindNoMail": "L'e-mail de l'école n'est pas configuré.",
+      "setUpMail": "Le configurer",
+      "remindHint": "Il est envoyé à ceux qui n'ont pas encore répondu."
+    },
+    "enrol": {
+      "title": "Inscrire ceux qui continuent",
+      "help": "Dans {{to}}, aux mêmes cours que dans {{term}}, avec leur rôle, leur partenaire et leur mode de paiement. Personne d'autre n'est inscrit.",
+      "over": "{{class}} aurait {{n}} élèves, et sa salle en accueille {{max}}.",
+      "do": {
+        "one": "Inscrire {{n}} élève",
+        "other": "Inscrire {{n}} élèves"
+      },
+      "nobody": "Il ne reste personne marqué « Continue » à inscrire.",
+      "enrolled": {
+        "one": "{{n}} élève inscrit",
+        "other": "{{n}} élèves inscrits"
+      },
+      "summary": {
+        "one": "{{n}} élève est déjà dans {{term}}",
+        "other": "{{n}} élèves sont déjà dans {{term}}"
+      }
+    },
+    "check": {
+      "title": "Vérifier les cours",
+      "early": "Cela peut encore changer : des élèves n'ont pas répondu ou ne sont pas encore inscrits.",
+      "fine": "Tous les cours ont des élèves et des rôles équilibrés.",
+      "nobody": "Aucun élève",
+      "addedLater": "{{name}} a rejoint ce cours après son inscription en {{term}}, et n'y est pas inscrit pour cette période",
+      "few": {
+        "one": "Seulement {{n}} élève",
+        "other": "Seulement {{n}} élèves"
+      },
+      "requests": {
+        "one": "{{n}} demande de partenaire à traiter",
+        "other": "{{n}} demandes de partenaire à traiter"
+      }
+    }
+  },
+  "twoFactorOff": {
+    "help": "Se connecte avec un code de son téléphone en plus du mot de passe.",
+    "button": "Désactiver la connexion en deux étapes",
+    "title": "Désactiver la connexion en deux étapes de {{name}} ?",
+    "message": "Cette personne se connectera avec son seul mot de passe. Assurez-vous que c'est bien elle qui le demande : quelqu'un qui lui aurait volé son mot de passe demanderait la même chose. Si l'école l'autorise, elle pourra la réactiver avec son nouveau téléphone.",
+    "confirm": "Désactiver",
+    "done": "Cette personne peut maintenant se connecter avec son seul mot de passe."
+  },
+  "erasePerson": {
+    "help": "Si cette personne demande à l'école de supprimer ce qu'elle conserve à son sujet, vous pouvez le faire ici.",
+    "button": "Supprimer les données personnelles",
+    "title": "Supprimer les données personnelles de {{name}} ?",
+    "message": "Son nom, son e-mail, son téléphone, ses notes et ses demandes sont supprimés définitivement, et le compte ne pourra plus jamais servir. Ses cours et ses présences restent dans les statistiques sous « Personne supprimée ». Cette action est irréversible, même pour vous.",
+    "teacherMessage": "Son nom, son e-mail, son téléphone et ses notes sont supprimés définitivement, et le compte ne pourra plus jamais servir. Cette personne est retirée des cours qu'elle donnait : choisissez qui les donne dans le calendrier. Cette action est irréversible, même pour vous.",
+    "confirm": "Supprimer définitivement",
+    "done": "Ses données personnelles ont été supprimées."
+  },
+  "demo": {
+    "noUploads": "On ne peut pas envoyer de fichiers dans la démo.",
+    "noNewPeople": "On ne peut pas ajouter d'élèves, de professeurs ni de responsables dans la démo. Dans votre école, si.",
+    "noEmail": "On ne peut pas modifier le compte e-mail dans la démo, et aucun e-mail n'est envoyé.",
+    "notSent": "Aucun e-mail n'est envoyé dans la démo. Dans votre école, si.",
+    "expired": "Votre copie de la démo a été effacée : cela arrive après deux heures sans utilisation, et chaque nuit. Entrez à nouveau pour en commencer une autre."
+  },
+  "notices": {
+    "title": "Messages",
+    "subtitle": "Ce que l'école vous a annoncé ces 30 derniers jours",
+    "none": "Aucun message",
+    "noneHelp": "Ce que l'école vous annonce, sur votre téléphone ou par e-mail, reste aussi ici 30 jours.",
+    "new": "Nouveau",
+    "newCount": {
+      "one": "{{n}} nouveau",
+      "other": "{{n}} nouveaux"
+    },
+    "open": "Voir",
+    "openOne": "Voir : {{title}}"
+  }
+}

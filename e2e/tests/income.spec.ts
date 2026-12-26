@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test';
+import { login } from './helpers';
+
+test('a manager changes a price, and the expected income follows', async ({ page }) => {
+  await login(page, 'manager');
+  const total = page.getByTestId('income-year-total').locator('.display-num');
+  /** The year's total as a number: "12.345,50 €" is 12345.5. */
+  const euros = async () =>
+    Number((await total.innerText()).replace(/[^\d,]/g, '').replace(',', '.'));
+  const openIncome = async () => {
+    await page.goto('/manager/stats');
+    await page.getByRole('tab', { name: 'Ingresos' }).click();
+    await expect(total).toBeVisible();
+  };
+  /** Sets the month's price of the running term, and says what it was. */
+  const setPrice = async (price: (now: string) => string) => {
+    await page.goto('/manager/setup?tab=terms');
+    await page.getByTestId('term-prices').first().click();
+    const dialog = page.getByRole('dialog');
+    const month = dialog.getByTestId('price-options').getByLabel('Por mes');
+    await expect(month).not.toHaveValue('');
+    const before = await month.inputValue();
+    await month.fill(price(before));
+    await dialog.getByRole('button', { name: 'Guardar' }).click();
+    await expect(dialog).toBeHidden();
+    return before;
+  };
+
+  await openIncome();
+  const before = await euros();
+  expect(before).toBeGreaterThan(0);
+  await expect(page.getByTestId('income-classes').getByRole('row').nth(1)).toBeVisible();
+  await expect(page.getByTestId('income-terms')).toContainText('€');
+
+  const price = await setPrice((now) => String(Number(now) + 10));
+  await expect(page.getByTestId('term-price').first()).toContainText(
+    `${Number(price) + 10} € al mes`,
+  );
+  await openIncome();
+  await expect.poll(euros).toBeGreaterThan(before);
+
+  await setPrice(() => price);
+  await openIncome();
+  await expect.poll(euros).toBe(before);
+});

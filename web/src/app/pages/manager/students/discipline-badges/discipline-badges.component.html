@@ -1,0 +1,18 @@
+@for (b of badges(); track b.id) {
+  <span
+    class="tint flex size-7 shrink-0 cursor-default items-center justify-center rounded-full bg-(--tint-tile) text-[0.625rem] leading-none font-bold tracking-tight text-(--tint-ink)"
+    [class.opacity-50]="b.before"
+    [style.--tint]="b.tint"
+    [hlmTooltip]="
+      b.before ? ('students.badgeBefore' | translate: { name: b.name, term: b.before }) : label(b)
+    "
+    data-slot="discipline-badge"
+  >
+    <span aria-hidden="true">{{ b.short }}</span>
+    <span class="sr-only">{{
+      b.before ? ('students.badgeBefore' | translate: { name: b.name, term: b.before }) : label(b)
+    }}</span>
+  </span>
+} @empty {
+  <span class="text-muted-foreground">—</span>
+}

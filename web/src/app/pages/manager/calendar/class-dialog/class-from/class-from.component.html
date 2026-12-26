@@ -1,0 +1,39 @@
+<div class="bg-inset flex flex-col gap-4 rounded-lg p-4" data-testid="class-from">
+  @if (planned(); as p) {
+    <div class="flex flex-col items-start gap-2 text-sm" data-testid="planned-change">
+      <p class="font-medium">{{ 'timetable.changePlanned' | translate: p }}</p>
+      <p class="text-muted-foreground">{{ 'timetable.changeReplaced' | translate }}</p>
+      <button hlmBtn variant="outline" size="sm" type="button" (click)="cancelChange.emit()">
+        {{ 'timetable.changeRemove' | translate }}
+      </button>
+    </div>
+  }
+  <div hlmField>
+    <label hlmFieldLabel for="cd-from">{{ 'timetable.from' | translate }}</label>
+    <input hlmInput id="cd-from" type="date" class="bg-card sm:w-1/2" [formField]="field()" />
+    <p hlmFieldDescription>
+      {{
+        (danceClass() && !starting() ? 'timetable.fromHint' : 'timetable.fromNewHint') | translate
+      }}
+    </p>
+    <app-field-error [field]="field()" />
+  </div>
+  @if (reach(); as r) {
+    <div class="flex flex-col gap-3 text-sm" data-testid="reach">
+      <p class="font-medium">{{ reachKey() | translate: { n: r.students } }}</p>
+      @if (r.mail_configured) {
+        <label class="flex items-start gap-3" for="cd-notify">
+          <hlm-checkbox
+            inputId="cd-notify"
+            class="mt-0.5"
+            [checked]="notify()"
+            (checkedChange)="notify.set($event === true)"
+          />
+          {{ 'timetable.notify' | translate }}
+        </label>
+      } @else {
+        <p class="text-muted-foreground">{{ 'timetable.notifyOff' | translate }}</p>
+      }
+    </div>
+  }
+</div>

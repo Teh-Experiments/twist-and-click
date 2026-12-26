@@ -1,0 +1,5 @@
+@if (error(); as e) {
+  <p class="text-destructive text-sm" role="alert" [id]="errorId">
+    {{ e.key ? (e.key | translate: e.params) : e.text }}
+  </p>
+}

@@ -1,0 +1,82 @@
+@if (enabled() || choices().length) {
+  <section hlmCard data-testid="notifications">
+    <div hlmCardHeader>
+      <h2 hlmCardTitle class="font-display text-lg font-bold">{{ 'push.title' | translate }}</h2>
+      <p hlmCardDescription>{{ (enabled() ? 'push.help' : 'push.helpEmails') | translate }}</p>
+    </div>
+    <div hlmCardContent class="flex flex-col gap-5">
+      @if (push.status()) {
+        @if (enabled()) {
+          <app-push-here />
+        }
+        @if (enabled() && devices().length) {
+          <div class="flex flex-col gap-3 border-t pt-4">
+            <h3 class="font-semibold">{{ 'push.devices' | translate }}</h3>
+            <ul class="flex flex-col gap-3">
+              @for (d of devices(); track d.id) {
+                <li class="flex items-center gap-3">
+                  <span class="flex min-w-0 flex-1 flex-col">
+                    <span class="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
+                      {{ d.name }}
+                      @if (d.id === push.device()) {
+                        <app-status tone="success">{{ 'push.thisOne' | translate }}</app-status>
+                      }
+                    </span>
+                    @if (since(d); as date) {
+                      <span class="text-muted-foreground text-sm">{{
+                        'push.since' | translate: { date }
+                      }}</span>
+                    }
+                  </span>
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    [attr.aria-label]="'push.removeOne' | translate: { name: d.name }"
+                    [disabled]="busy()"
+                    (click)="remove(d)"
+                  >
+                    {{ 'push.remove' | translate }}
+                  </button>
+                </li>
+              }
+            </ul>
+            <button
+              hlmBtn
+              variant="outline"
+              class="self-start"
+              type="button"
+              [disabled]="busy()"
+              (click)="test()"
+            >
+              <ng-icon name="iconoirSendDiagonal" aria-hidden="true" />
+              {{ 'push.test' | translate }}
+            </button>
+          </div>
+        }
+        <div class="flex flex-col gap-5 border-t pt-4" data-testid="choices">
+          @if (enabled()) {
+            <div class="flex flex-col gap-1">
+              <h3 class="font-semibold">{{ 'push.choices' | translate }}</h3>
+              @if (!devices().length) {
+                <p class="text-muted-foreground text-sm">{{ 'push.nowhere' | translate }}</p>
+              }
+            </div>
+          }
+          @for (c of choices(); track c.group) {
+            <app-notice-ways
+              [group]="c.group"
+              [label]="'push.groups.' + c.group"
+              [hint]="hint(c.group)"
+            />
+          }
+        </div>
+      } @else if (asked.failed()) {
+        <app-load-failed inline (retry)="asked.reload()" />
+      } @else {
+        <hlm-skeleton class="h-9" />
+      }
+    </div>
+  </section>
+}

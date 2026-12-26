@@ -1,0 +1,38 @@
+<svg
+  [attr.width]="size"
+  [attr.height]="size"
+  [attr.viewBox]="'0 0 ' + size + ' ' + size"
+  class="block -rotate-90"
+  role="meter"
+  [attr.aria-valuenow]="value()"
+  [attr.aria-valuemin]="0"
+  [attr.aria-valuemax]="max()"
+  [attr.aria-label]="label()"
+>
+  <circle
+    [attr.cx]="size / 2"
+    [attr.cy]="size / 2"
+    [attr.r]="radius"
+    [attr.stroke-width]="stroke"
+    fill="none"
+    stroke="currentColor"
+    class="opacity-15"
+  />
+  @if (filled() > 0) {
+    <circle
+      [attr.cx]="size / 2"
+      [attr.cy]="size / 2"
+      [attr.r]="radius"
+      [attr.stroke-width]="stroke"
+      [attr.stroke-dasharray]="filled() + ' ' + around"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      class="text-glow"
+      data-testid="ring-arc"
+    />
+  }
+</svg>
+<span class="absolute inset-0 flex flex-col items-center justify-center text-center">
+  <ng-content />
+</span>

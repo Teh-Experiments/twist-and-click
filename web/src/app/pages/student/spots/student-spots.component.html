@@ -1,0 +1,141 @@
+<div class="page">
+  <app-page-header [title]="'spots.title' | translate" icon="iconoirFlash" tone="peach" />
+
+  <div class="page-split">
+    <div class="page-main">
+      @if (loaded.failed()) {
+        <app-load-failed (retry)="loaded.reload()" />
+      } @else if (!loaded.value()) {
+        <app-list-skeleton [count]="2" />
+      } @else if (!enabled()) {
+        <app-empty icon="iconoirFlash" [title]="'spots.disabled' | translate" />
+      } @else {
+        <section class="mb-8">
+          <h2 class="section-title mb-3">{{ 'spots.availableNow' | translate }}</h2>
+          @if (gone()) {
+            <p
+              class="bg-peach text-peach-ink mb-3 flex items-start gap-2 rounded-xl px-4 py-3 text-sm"
+              role="status"
+              data-testid="spot-gone"
+            >
+              <ng-icon name="iconoirInfoCircle" class="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>{{ 'spots.gone' | translate }}</span>
+            </p>
+          }
+          @for (s of available(); track s.id) {
+            <app-ticket
+              class="mb-3"
+              [weekday]="weekday(s.date)"
+              [day]="dayNumber(s.date)"
+              [time]="s.start"
+            >
+              <div class="min-w-0 flex-1">
+                <p class="font-bold leading-snug">
+                  {{ s.class.discipline.name }} · {{ s.class.level.name }}
+                </p>
+                <p class="text-sm opacity-90">
+                  <span class="capitalize-first inline-block">{{ day(s) }}</span> ·
+                  <span class="tabular">{{ s.start }}–{{ s.end }}</span> · {{ s.class.room.name }}
+                </p>
+                <p class="mt-1.5 flex items-center gap-1.5 text-sm font-semibold">
+                  <ng-icon name="iconoirFlash" aria-hidden="true" />{{ openLabel(s.open) }}
+                </p>
+              </div>
+              <button
+                hlmBtn
+                class="bg-peach-ink! text-peach! h-auto min-h-11 max-w-full self-start py-1.5 whitespace-normal sm:min-h-9 sm:shrink-0 sm:self-center"
+                (click)="take(s)"
+                [disabled]="actions.busy()"
+              >
+                {{ 'spots.take' | translate: { role: roleName(s.open.role) } }}
+              </button>
+            </app-ticket>
+          } @empty {
+            @if (pause(); as p) {
+              <app-empty
+                icon="iconoirPause"
+                tone="peach"
+                data-testid="spots-paused"
+                [title]="'spots.paused.title' | translate"
+                [text]="p.key | translate: p"
+              />
+            } @else {
+              <app-empty
+                icon="iconoirFlash"
+                tone="peach"
+                [title]="'spots.none' | translate"
+                [text]="'spots.noneHelp' | translate"
+              />
+            }
+          }
+        </section>
+      }
+
+      @if (mine().length) {
+        <section class="mb-8">
+          <h2 class="section-title mb-3">{{ 'spots.mine' | translate }}</h2>
+          <ul hlmCard class="gap-0 divide-y overflow-hidden py-0">
+            @for (m of mine(); track m.id) {
+              <li class="flex flex-wrap items-center gap-3 px-4 py-3">
+                <app-date-circle
+                  [weekday]="weekday(m.session.date)"
+                  [day]="dayNumber(m.session.date)"
+                  [tint]="tint(m.session)"
+                />
+                <div class="min-w-0 flex-1">
+                  <p class="font-bold">
+                    {{ m.session.class.discipline.name }} · {{ m.session.class.level.name }}
+                  </p>
+                  <p class="text-muted-foreground text-sm">
+                    <span class="tabular">{{ m.session.start }}–{{ m.session.end }}</span> ·
+                    {{ m.session.class.room.name }} · {{ 'roles.' + m.role | translate }}
+                  </p>
+                  @if (m.by_school) {
+                    <p class="text-sm font-medium">{{ 'spots.hand.mine' | translate }}</p>
+                  }
+                </div>
+                @if (started(m.session)) {
+                  <app-status tone="accent">{{ 'student.inProgress' | translate }}</app-status>
+                } @else {
+                  <button
+                    hlmBtn
+                    variant="outline"
+                    size="sm"
+                    (click)="release(m)"
+                    [disabled]="actions.busy()"
+                  >
+                    {{ 'spots.release' | translate }}
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+
+    @if (loaded.value() && enabled()) {
+      <!-- Beside the spots from 1024 px: the news of open spots and how it works -->
+      <div class="page-side">
+        <app-spot-alerts />
+
+        <div hlmCard class="gap-0 px-5 py-1">
+          <hlm-accordion>
+            <hlm-accordion-item>
+              <hlm-accordion-trigger triggerClass="text-base">
+                <span class="flex items-center gap-2">
+                  <ng-icon name="iconoirInfoCircle" aria-hidden="true" />
+                  {{ 'spots.howItWorks' | translate }}
+                </span>
+              </hlm-accordion-trigger>
+              <hlm-accordion-content>
+                <p class="text-muted-foreground pb-3">{{ 'spots.help' | translate }}</p>
+                <p class="text-muted-foreground pb-3">{{ 'spots.noRecovery' | translate }}</p>
+              </hlm-accordion-content>
+            </hlm-accordion-item>
+          </hlm-accordion>
+        </div>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,27 @@
+<hlm-autocomplete
+  [disabled]="disabled()"
+  [value]="value()"
+  (valueChange)="pick($event)"
+  [(search)]="search"
+  [itemToString]="label"
+  (closed)="closed()"
+>
+  <hlm-autocomplete-input
+    class="w-full rounded-xl"
+    [inputId]="id()"
+    [placeholder]="'common.timezoneSearch' | translate"
+    [aria-invalid]="invalid() && touched()"
+    (click)="open($event)"
+    (keydown.escape)="restore()"
+  />
+  <hlm-autocomplete-content *hlmAutocompletePortal class="rounded-xl">
+    <hlm-autocomplete-empty>{{ 'common.timezoneNone' | translate }}</hlm-autocomplete-empty>
+    <div hlmAutocompleteList [aria-label]="'install.timezone' | translate">
+      @for (zone of matches(); track zone) {
+        <hlm-autocomplete-item class="rounded-lg" [value]="zone">{{
+          label(zone)
+        }}</hlm-autocomplete-item>
+      }
+    </div>
+  </hlm-autocomplete-content>
+</hlm-autocomplete>

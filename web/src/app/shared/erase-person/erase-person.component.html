@@ -1,0 +1,9 @@
+<div class="flex flex-col items-start gap-3">
+  @if (help()) {
+    <p class="text-muted-foreground text-sm">{{ 'erasePerson.help' | translate }}</p>
+  }
+  <button hlmBtn variant="ghost" size="sm" type="button" class="text-destructive" (click)="erase()">
+    <ng-icon name="iconoirTrash" aria-hidden="true" />
+    {{ 'erasePerson.button' | translate }}
+  </button>
+</div>

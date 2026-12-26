@@ -1,0 +1,124 @@
+<div hlmCard class="gap-0 overflow-hidden py-0">
+  <div class="flex flex-col gap-3 px-5 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-6">
+    <div>
+      <h2 class="font-display text-lg font-bold">{{ 'teachers.title' | translate }}</h2>
+      <p class="text-muted-foreground text-sm">{{ 'teachers.help' | translate }}</p>
+    </div>
+    <button hlmBtn size="sm" class="shrink-0" (click)="add()">
+      <ng-icon name="iconoirUserPlus" aria-hidden="true" />
+      {{ 'teachers.add' | translate }}
+    </button>
+  </div>
+  @if (teachers.failed()) {
+    <app-load-failed class="px-5 pb-5 sm:px-6" (retry)="teachers.reload()" />
+  } @else if (!teachers.value()) {
+    <div class="px-5 pb-5 sm:px-6"><app-list-skeleton [count]="2" /></div>
+  } @else if (!list().data.length) {
+    <p class="text-muted-foreground border-t px-5 py-4 text-sm sm:px-6">
+      {{ 'teachers.none' | translate }}
+    </p>
+  } @else {
+    <ul class="divide-y border-t">
+      @for (t of list().data; track t.id) {
+        <li
+          class="flex flex-wrap items-start gap-3 px-5 py-3 sm:px-6"
+          [class.opacity-60]="!t.active"
+          data-testid="teacher"
+        >
+          <!-- On a phone the buttons go below, and the name keeps the whole width. -->
+          <div class="min-w-0 flex-1 basis-full sm:basis-0">
+            <p class="flex flex-wrap items-center gap-2 font-semibold">
+              {{ t.name }}
+              <app-status
+                tabindex="0"
+                data-testid="teacher-scope"
+                [tone]="t.teacher_scope === 'all' ? 'accent' : 'muted'"
+                icon="iconoirEye"
+                [hlmTooltip]="
+                  (t.teacher_scope === 'all' ? 'teachers.seesAllHint' : 'teachers.seesOwnHint')
+                    | translate
+                "
+                >{{
+                  (t.teacher_scope === 'all' ? 'teachers.seesAll' : 'teachers.seesOwn') | translate
+                }}</app-status
+              >
+            </p>
+            <p class="text-muted-foreground truncate text-sm">{{ t.email }}</p>
+            @if (t.classes.length) {
+              <ul
+                class="mt-2 flex flex-wrap gap-1.5"
+                [attr.aria-label]="'teachers.classes' | translate"
+              >
+                @for (c of t.classes; track c.id) {
+                  <li
+                    class="bg-muted rounded-full px-2.5 py-0.5 text-xs tabular"
+                    [class.opacity-60]="!c.active"
+                  >
+                    {{ classLabel(c) }}
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="text-muted-foreground mt-1 text-xs">
+                {{ 'teachers.noClasses' | translate }}
+              </p>
+            }
+          </div>
+          <app-account-status [account]="t" />
+          <div class="flex flex-wrap gap-2">
+            <button hlmBtn variant="outline" size="sm" (click)="edit(t)">
+              {{ 'common.edit' | translate }}
+            </button>
+            @if (t.active && (t.invitation_pending || t.never_invited)) {
+              <button hlmBtn variant="outline" size="sm" (click)="invite(t)">
+                {{
+                  (t.never_invited ? 'students.sendInvitation' : 'students.resendInvite')
+                    | translate
+                }}
+              </button>
+            }
+            @if (t.active && t.two_factor) {
+              <app-two-factor-off [user]="t" (done)="teachers.reload()" />
+            }
+            @if (t.active) {
+              <button hlmBtn variant="ghost" size="sm" (click)="setActive(t, false)">
+                {{ 'managers.deactivate' | translate }}
+              </button>
+            } @else {
+              <button hlmBtn variant="outline" size="sm" (click)="setActive(t, true)">
+                {{ 'managers.reactivate' | translate }}
+              </button>
+              <app-erase-person teaches [user]="t" (done)="teachers.reload()" />
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+<!-- Names typed on classes before there were teacher accounts -->
+@if (list().old_names.length) {
+  <section hlmCard class="gap-0 overflow-hidden py-0" data-testid="old-names">
+    <div class="px-5 py-5 sm:px-6">
+      <h2 class="font-display text-lg font-bold">{{ 'teachers.oldNames' | translate }}</h2>
+      <p class="text-muted-foreground text-sm">{{ 'teachers.oldNamesHelp' | translate }}</p>
+    </div>
+    <ul class="divide-y border-t">
+      @for (n of list().old_names; track n.name) {
+        <li class="flex flex-wrap items-center gap-3 px-5 py-3 sm:px-6">
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold">{{ n.name }}</p>
+            <p class="text-muted-foreground text-sm">
+              {{ countKey('teachers.classCount', n.classes) | translate: { n: n.classes } }}
+            </p>
+          </div>
+          <button hlmBtn variant="outline" size="sm" (click)="add(n.name)">
+            <ng-icon name="iconoirUserPlus" aria-hidden="true" />
+            {{ 'teachers.makeAccount' | translate }}
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}

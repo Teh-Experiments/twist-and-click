@@ -1,0 +1,18 @@
+@if (session.school()?.logo_url; as url) {
+  <img
+    [src]="url"
+    alt=""
+    class="object-contain"
+    [style.height.px]="size()"
+    [style.max-width.px]="size() * 3"
+  />
+} @else {
+  <span
+    class="bg-primary text-primary-foreground font-display flex items-center justify-center rounded-[30%] font-bold"
+    [style.width.px]="size()"
+    [style.height.px]="size()"
+    [style.font-size.px]="size() * 0.42"
+    aria-hidden="true"
+    >{{ initials() }}</span
+  >
+}

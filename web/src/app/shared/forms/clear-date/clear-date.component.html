@@ -1,0 +1,15 @@
+@if (filled()) {
+  @let text = 'common.clearField' | translate: { field: (label() | translate) };
+  <button
+    hlmBtn
+    type="button"
+    variant="ghost"
+    size="icon-sm"
+    class="shrink-0"
+    (click)="clear()"
+    [attr.aria-label]="text"
+    [hlmTooltip]="text"
+  >
+    <ng-icon name="iconoirXmark" />
+  </button>
+}

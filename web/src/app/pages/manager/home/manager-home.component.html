@@ -1,0 +1,172 @@
+<div class="page">
+  <app-stage class="mb-6">
+    <header class="relative">
+      <h1 class="font-display text-[1.6rem] leading-tight font-bold tracking-tight sm:text-3xl">
+        {{ 'manager.welcome' | translate: { name: firstName() } }}
+      </h1>
+      <p class="text-stage-muted mt-1 capitalize-first">{{ todayLabel() }}</p>
+    </header>
+
+    @if (!board.value()) {
+      @if (board.loading()) {
+        <div class="mt-6 flex flex-col gap-3" aria-busy="true">
+          <hlm-skeleton class="h-12 w-32 bg-white/15" />
+          <hlm-skeleton class="h-4 w-3/5 bg-white/15" />
+        </div>
+      }
+    } @else if (todayTotals(); as t) {
+      @if (t.classes) {
+        <section
+          class="relative mt-6 flex flex-col gap-4"
+          [attr.aria-label]="'dashboard.today' | translate"
+        >
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex min-w-0 flex-col gap-1.5">
+              <p
+                class="font-display text-glow text-[0.68rem] font-semibold tracking-[0.1em] uppercase"
+              >
+                {{ 'dashboard.comingToday' | translate }}
+              </p>
+              <p class="display-num text-[3.4rem] sm:text-7xl">{{ t.coming }}</p>
+              <p class="text-stage-muted">
+                {{ 'dashboard.ofEnrolled' | translate: { n: t.enrolled } }}
+              </p>
+            </div>
+            <app-spotlight [size]="104" class="me-2 sm:size-[128px]!" aria-hidden="true">
+              <span class="display-num text-[2.6rem]">{{ t.classes }}</span>
+              <span class="font-display text-[0.62rem] font-semibold tracking-[0.12em] uppercase">{{
+                countKey('dashboard.classesShort', t.classes) | translate
+              }}</span>
+            </app-spotlight>
+          </div>
+          @if (t.open || t.absent) {
+            <p class="flex flex-wrap gap-2 text-sm font-semibold">
+              @if (t.open) {
+                <span
+                  class="bg-peach-strong text-peach-ink inline-flex h-8 items-center gap-1.5 rounded-full px-3"
+                  ><ng-icon name="iconoirFlash" aria-hidden="true" />{{
+                    (t.open === 1 ? 'dashboard.openSpotOne' : 'dashboard.openSpotsCount')
+                      | translate: { n: t.open }
+                  }}</span
+                >
+              }
+              @if (t.absent) {
+                <span
+                  class="bg-pink-strong text-pink-ink inline-flex h-8 items-center gap-1.5 rounded-full px-3"
+                  ><ng-icon name="iconoirCalendarXmark" aria-hidden="true" />{{
+                    (t.absent === 1 ? 'dashboard.absenceOne' : 'dashboard.absences')
+                      | translate: { n: t.absent }
+                  }}</span
+                >
+              }
+            </p>
+          }
+        </section>
+      } @else {
+        <p class="text-stage-muted relative mt-3 flex items-center gap-2 text-sm">
+          <ng-icon name="iconoirCoffeeCup" aria-hidden="true" />
+          {{ 'dashboard.noneToday' | translate }}
+        </p>
+        @if (nextClass(); as n) {
+          <a
+            [routerLink]="['/manager/sessions', n.session.id]"
+            class="group relative mt-5 flex flex-col gap-1 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-white/40"
+            data-testid="next-class"
+          >
+            <span
+              class="font-display text-glow text-[0.68rem] font-semibold tracking-[0.1em] uppercase"
+              >{{ 'dashboard.nextClass' | translate }}</span
+            >
+            <span class="flex flex-wrap items-baseline gap-x-3">
+              <span class="display-num text-[2.6rem] sm:text-5xl">{{ n.session.start }}</span>
+              <span class="text-stage-muted capitalize-first">{{ n.when }}</span>
+            </span>
+            <span class="text-lg font-semibold group-hover:underline">
+              {{ n.session.class.discipline.name }} · {{ n.session.class.level.name }}
+            </span>
+            <span class="text-stage-muted text-sm">
+              {{ n.session.class.room.name }} ·
+              {{ n.coming.key | translate: n.coming.params }}
+            </span>
+          </a>
+        }
+      }
+    }
+  </app-stage>
+
+  @if (setupState() !== 'todo') {
+    <app-push-offer class="mb-6 empty:hidden" />
+  }
+
+  @if (board.failed()) {
+    <app-load-failed (retry)="board.reload()" />
+  } @else if (!board.value()) {
+    <div class="grid gap-4 lg:grid-cols-2">
+      <app-list-skeleton [count]="2" />
+      <app-list-skeleton [count]="2" />
+    </div>
+  } @else if (!sessions().length) {
+    @if (setupState()) {
+      <app-getting-started class="mx-auto mb-8 block max-w-2xl" [setup]="setup()!" />
+    }
+    @if (setupState() !== 'todo') {
+      <!-- Between terms there are no classes, but there may be a term to prepare. -->
+      @if (attention().length) {
+        <app-attention-list class="mb-8 block" [items]="attention()" />
+      }
+      <app-partner-requests class="mb-8 empty:hidden" [rowsShown]="2" (answered)="board.reload()" />
+      <app-empty icon="iconoirCalendar" tone="sky" [title]="'dashboard.noSessions' | translate" />
+    }
+  } @else {
+    @if (setupState() === 'todo') {
+      <app-getting-started class="mb-8 block" [setup]="setup()!" />
+    }
+    <div
+      class="grid grid-cols-1 gap-x-6"
+      [class]="todaySessions().length ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]' : ''"
+    >
+      <!-- 1. Needs attention, and students who want to be partners -->
+      <div>
+        @if (attention().length || !couplesWaiting()) {
+          <app-attention-list class="mb-8 block" [items]="attention()" />
+        }
+        <app-partner-requests
+          class="mb-8 empty:hidden"
+          [rowsShown]="2"
+          (answered)="board.reload()"
+        />
+      </div>
+
+      <!-- 2. Today's classes, on days that have them -->
+      @if (todaySessions().length) {
+        <section class="mb-8" aria-labelledby="today-title">
+          <h2 id="today-title" class="section-title mb-3">
+            {{ 'dashboard.today' | translate }}
+          </h2>
+          <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-1">
+            @for (s of todaySessions(); track s.id) {
+              <app-today-card [session]="s" [timezone]="timezone()" />
+            }
+          </div>
+        </section>
+      }
+    </div>
+
+    <!-- Everything needed is set up: one line, under today's work -->
+    @if (setupState() === 'ready') {
+      <app-getting-started class="mb-8 block" [setup]="setup()!" />
+    }
+
+    <!-- 3. Students who may be drifting away, the next school events, and the next days -->
+    <app-drifting-card />
+    <app-next-events [events]="events()" [today]="today()" link="/manager/events" />
+    @if (upcoming().length) {
+      <section aria-labelledby="next-title">
+        <h2 id="next-title" class="section-title mb-3">
+          {{ 'dashboard.nextDays' | translate }}
+        </h2>
+        <app-next-days [days]="upcoming()" />
+      </section>
+    }
+  }
+</div>

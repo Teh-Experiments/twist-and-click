@@ -1,0 +1,40 @@
+<section
+  hlmCard
+  class="gap-0 py-0"
+  [attr.aria-labelledby]="'change-step-' + number()"
+  [attr.data-testid]="'step-' + number()"
+>
+  <h2>
+    <button
+      type="button"
+      class="flex w-full items-center gap-3 px-4 py-3.5 text-start"
+      [attr.aria-expanded]="open()"
+      (click)="open.set(!open())"
+    >
+      <span
+        class="font-display flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold"
+        [class]="done() ? 'bg-mint-strong text-mint-ink' : 'bg-primary text-primary-foreground'"
+      >
+        @if (done()) {
+          <ng-icon name="iconoirCheck" aria-hidden="true" />
+          <span class="sr-only">{{ 'termChange.done' | translate }}</span>
+        } @else {
+          {{ number() }}
+        }
+      </span>
+      <span class="min-w-0 flex-1">
+        <span [id]="'change-step-' + number()" class="block font-semibold">{{ heading() }}</span>
+        @if (done() && summary()) {
+          <span class="text-muted-foreground block text-sm font-normal">{{ summary() }}</span>
+        }
+      </span>
+      <ng-icon
+        name="iconoirNavArrowDown"
+        class="text-muted-foreground shrink-0 transition-transform"
+        [class.rotate-180]="open()"
+        aria-hidden="true"
+      />
+    </button>
+  </h2>
+  <div class="border-t px-4 py-4" [hidden]="!open()"><ng-content /></div>
+</section>

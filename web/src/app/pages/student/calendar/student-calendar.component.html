@@ -1,0 +1,232 @@
+<div class="page page-weave">
+  <!-- The main column; on a phone its items and the side column's line up by their order. -->
+  <div class="page-weave-col">
+    <app-stage class="mb-5 max-xl:order-1">
+      <header class="relative">
+        <h1 class="font-display text-[1.6rem] leading-tight font-bold tracking-tight sm:text-3xl">
+          {{ 'student.welcome' | translate: { name: firstName() } }}
+        </h1>
+        <p class="text-stage-muted mt-1 capitalize-first">{{ todayLabel() }}</p>
+      </header>
+
+      @if (failed()) {
+        <!-- Said below. -->
+      } @else if (!loaded()) {
+        <div class="mt-6 flex flex-col gap-3" aria-busy="true">
+          <hlm-skeleton class="h-3 w-24 bg-white/15" />
+          <hlm-skeleton class="h-12 w-40 bg-white/15" />
+          <hlm-skeleton class="h-4 w-3/5 bg-white/15" />
+        </div>
+      } @else if (next(); as s) {
+        <!-- 1. The next class -->
+        <app-next-class
+          [session]="s"
+          [busy]="actions.busy()"
+          [timezone]="timezone()"
+          [absenceMax]="absenceMax()"
+          (report)="report(s)"
+          (withdraw)="withdraw(s)"
+          (release)="releaseSpot(s)"
+        />
+      }
+    </app-stage>
+
+    <app-welcome-card class="max-xl:order-1 empty:hidden" />
+
+    @if (failed()) {
+      <app-load-failed class="mb-5 max-xl:order-3" (retry)="retry()" />
+    } @else if (!loaded()) {
+      <app-list-skeleton class="max-xl:order-4" [count]="3" />
+    } @else {
+      @if (!next()) {
+        @if (!classes().length) {
+          <app-empty
+            class="mb-5 max-xl:order-3"
+            icon="iconoirMusicDoubleNote"
+            [title]="'student.noClasses' | translate"
+            [text]="'student.noClassesHelp' | translate"
+          />
+        } @else {
+          <app-empty
+            class="mb-5 max-xl:order-3"
+            icon="iconoirCalendar"
+            tone="sky"
+            [title]="'student.nothingSoon' | translate"
+            [text]="'student.nothingSoonHelp' | translate: { days: upcomingDays }"
+          />
+        }
+      }
+
+      <!-- 2. Someone asking to be their partner -->
+      <app-partner-asks class="max-xl:order-2" />
+
+      <!-- 3. An open spot this student can take -->
+      @if (spot(); as o) {
+        <app-spot-banner
+          class="mb-3 max-xl:order-3 max-xl:mb-5"
+          [spot]="o"
+          [total]="spots.available().length"
+          [busy]="actions.busy()"
+          (take)="takeSpot(o)"
+        />
+      }
+
+      <!-- 4. The next two weeks, which can be folded, or the full month -->
+      <section class="mb-8 max-xl:order-4" data-testid="agenda">
+        <app-agenda-header
+          [class.mb-3]="!folded()"
+          [view]="view()"
+          [folded]="folded()"
+          [classes]="classesAhead()"
+          [month]="month()"
+          (fold)="toggleFold()"
+          (showMonth)="show('month')"
+          (showUpcoming)="show('upcoming')"
+          (move)="move($event)"
+        />
+
+        @if (view() === 'month' && monthDates.failed()) {
+          <app-load-failed (retry)="monthDates.reload()" />
+        } @else if (listLoading()) {
+          <app-list-skeleton [count]="3" />
+        } @else if (view() === 'month' || !folded()) {
+          <ol class="bg-card flex flex-col divide-y-[1.5px] rounded-card border-[1.5px]">
+            @for (day of agenda(); track day.date) {
+              <li
+                class="flex gap-3.5 p-3.5 sm:gap-4 sm:p-4"
+                [class.opacity-60]="day.date < today()"
+              >
+                <app-date-circle
+                  [weekday]="weekday(day.date)"
+                  [day]="dayNumber(day.date)"
+                  [tint]="day.sessions.length && !day.holiday ? tint(day.sessions[0]) : null"
+                  [today]="day.date === today()"
+                  [holiday]="!!day.holiday"
+                />
+                <div class="flex min-w-0 flex-1 flex-col justify-center gap-3">
+                  <app-agenda-events [items]="eventsOn(day.date)" />
+                  @if (day.holiday) {
+                    <p class="flex items-center gap-2 text-sm font-semibold">
+                      <ng-icon
+                        name="iconoirSeaAndSun"
+                        class="text-pink-ink text-lg"
+                        aria-hidden="true"
+                      />
+                      {{ day.holiday }} · {{ 'student.noClass' | translate }}
+                    </p>
+                  }
+                  @for (s of day.sessions; track s.id) {
+                    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <div
+                        class="min-w-0"
+                        [class.line-through]="s.status === 'cancelled'"
+                        [class.text-muted-foreground]="s.status === 'cancelled'"
+                      >
+                        <p class="font-bold">
+                          @if (s.my_spot) {
+                            {{ s.class.discipline.name }} · {{ s.class.level.name }}
+                          } @else {
+                            <a
+                              class="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+                              [routerLink]="['/student/classes', s.class.id]"
+                              [queryParams]="{ term: s.term_id }"
+                              >{{ s.class.discipline.name }} · {{ s.class.level.name }}</a
+                            >
+                          }
+                        </p>
+                        <p class="text-muted-foreground text-sm">
+                          <span class="tabular">{{ s.start }}–{{ s.end }}</span> ·
+                          {{ s.class.room.name }}
+                        </p>
+                        <app-usual-times class="text-sky-ink text-sm" [session]="s" />
+                        @if (s.partner && s.status !== 'cancelled') {
+                          <app-partner-line
+                            class="text-sm"
+                            [name]="s.partner.name"
+                            [coming]="s.partner.coming"
+                          />
+                        }
+                      </div>
+                      <app-session-actions
+                        [session]="s"
+                        [busy]="actions.busy()"
+                        [absenceMax]="absenceMax()"
+                        [readonly]="s.id === next()?.id"
+                        (report)="report(s)"
+                        (withdraw)="withdraw(s)"
+                        (release)="releaseSpot(s)"
+                      />
+                    </div>
+                  }
+                </div>
+              </li>
+            } @empty {
+              <li class="text-muted-foreground p-6 text-center text-sm">
+                {{
+                  (view() === 'month' ? 'student.emptyMonth' : 'student.emptyUpcoming') | translate
+                }}
+              </li>
+            }
+          </ol>
+          @if (classesAhead()) {
+            <button
+              hlmBtn
+              variant="ghost"
+              size="sm"
+              type="button"
+              class="mt-2 h-auto! min-h-9 max-w-full whitespace-normal!"
+              data-testid="away"
+              (click)="goAway()"
+            >
+              <ng-icon name="iconoirSeaAndSun" aria-hidden="true" />
+              {{ 'away.open' | translate }}
+            </button>
+          }
+        }
+      </section>
+    }
+  </div>
+
+  <!-- The side column: on a phone, 5. events, 6. recaps, 7. badges and challenges -->
+  <div class="page-weave-col">
+    <app-new-recaps class="max-xl:order-6" [recaps]="recaps.recaps()" />
+    <app-badge-strip class="max-xl:order-7" />
+    <app-term-offer class="max-xl:order-7" />
+    <app-challenge-cards class="max-xl:order-7" />
+    <app-next-events
+      class="max-xl:order-5"
+      [events]="events.events()"
+      [today]="today()"
+      link="/student/events"
+    />
+    @if (loaded()) {
+      <!-- 8. Recoveries and classes at a glance -->
+      <div class="mb-7 grid grid-cols-2 gap-3 max-xl:order-8">
+        <a
+          routerLink="/student/absences"
+          class="rounded-card transition-transform active:scale-[0.98]"
+        >
+          <app-number-tile
+            class="h-full"
+            [value]="recoveries()"
+            [label]="'absences.recoveries' | translate"
+            icon="iconoirUndo"
+            tone="mint"
+          />
+        </a>
+        <a
+          routerLink="/student/classes"
+          class="rounded-card transition-transform active:scale-[0.98]"
+        >
+          <app-number-tile
+            class="h-full"
+            [value]="classCount()"
+            [label]="'student.myClasses' | translate"
+            icon="iconoirMusicDoubleNote"
+            tone="sky"
+          />
+        </a>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,95 @@
+<div hlmDialogHeader>
+  <h2 hlmDialogTitle class="pe-8 text-lg">
+    {{ 'enrolments.addFor' | translate: { name: student.name } }}
+  </h2>
+</div>
+<form [formRoot]="form" class="flex flex-col gap-6">
+  <div class="flex flex-col gap-5">
+    @if (allTerms.failed()) {
+      <app-load-failed (retry)="allTerms.reload()" />
+    }
+    <div hlmField>
+      <label hlmFieldLabel for="en-term">{{ 'enrolments.term' | translate }}</label>
+      <app-select
+        id="en-term"
+        [options]="termOptions()"
+        [value]="termId()"
+        (valueChange)="$event && selectTerm($event)"
+      />
+    </div>
+    <div hlmField>
+      <label hlmFieldLabel for="en-class">{{ 'enrolments.class' | translate }}</label>
+      <app-select
+        id="en-class"
+        [formField]="form.class_id"
+        [options]="classOptions()"
+        [placeholder]="'enrolments.pickClass' | translate"
+      />
+      <app-field-error [field]="form.class_id" />
+    </div>
+    @if (overview.failed()) {
+      <app-load-failed (retry)="overview.reload()" />
+    }
+    @if (selected()?.discipline?.partnered) {
+      <div hlmField>
+        <label hlmFieldLabel for="en-role">{{ 'enrolments.role' | translate }}</label>
+        <app-select
+          id="en-role"
+          [formField]="form.role"
+          [options]="roleOptions"
+          [placeholder]="'enrolments.pickRole' | translate"
+        />
+      </div>
+      <div hlmField>
+        <label hlmFieldLabel for="en-partner">{{ 'partners.optional' | translate }}</label>
+        <app-student-search
+          inputId="en-partner"
+          label="partners.partner"
+          noMatch="partners.noMatch"
+          [students]="partners()"
+          [(value)]="partner"
+        />
+        <p hlmFieldDescription>{{ 'partners.optionalHint' | translate }}</p>
+      </div>
+    }
+    @if (options().length > 1) {
+      <div hlmField>
+        <label hlmFieldLabel for="en-plan">{{ 'enrolments.plan' | translate }}</label>
+        <app-select id="en-plan" [formField]="form.price_unit" [options]="planOptions()" />
+        <p hlmFieldDescription>
+          {{
+            (term()?.bundles?.length ? 'enrolments.priceHintBundles' : 'enrolments.priceHint')
+              | translate
+          }}
+        </p>
+      </div>
+    } @else if (options()[0]; as only) {
+      <p class="text-sm" data-testid="price">
+        <span class="font-medium">{{ 'enrolments.price' | translate }}</span>
+        {{ 'setup.term.per.' + only.price_unit | translate: { price: money(only.price) } }}
+      </p>
+    }
+    <div hlmField>
+      <label hlmFieldLabel for="en-from">{{ 'enrolments.firstDay' | translate }}</label>
+      <div class="flex items-center gap-1">
+        <input #from hlmInput type="date" id="en-from" [formField]="form.starts_on" />
+        <app-clear-date [field]="form.starts_on" [target]="from" label="enrolments.firstDay" />
+      </div>
+      <app-field-error [field]="form.starts_on" />
+      <p hlmFieldDescription>{{ 'enrolments.firstDayHint' | translate }}</p>
+    </div>
+    @if (error()) {
+      <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+        {{ error() }}
+      </p>
+    }
+  </div>
+  <div hlmDialogFooter>
+    <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
+      {{ 'common.cancel' | translate }}
+    </button>
+    <button hlmBtn type="submit" [disabled]="form().submitting() || !selected() || needsRole()">
+      {{ 'common.add' | translate }}
+    </button>
+  </div>
+</form>

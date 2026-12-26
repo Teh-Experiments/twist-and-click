@@ -1,0 +1,9 @@
+<?php
+
+return [
+    'not_open' => 'Un récap peut être ajouté une fois le cours terminé, tant que les récaps de cette date sont conservés.',
+    'no_space' => 'Il n\'y a plus d\'espace pour les récaps. Un responsable peut supprimer les anciens ou autoriser plus d\'espace dans Paramètres > Récaps.',
+    'too_big' => 'La vidéo est trop lourde : :mb Mo au maximum.',
+    'too_long' => 'La vidéo est trop longue : :minutes minutes au maximum.',
+    'not_a_video' => 'La vidéo n\'est pas arrivée complète, ou ce n\'est pas un MP4 ou un MOV avec de la vidéo H.264.',
+];

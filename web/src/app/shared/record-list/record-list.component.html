@@ -1,0 +1,59 @@
+<div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+  <p class="text-muted-foreground max-w-prose text-sm">{{ config().help | translate }}</p>
+  <button hlmBtn (click)="add()" class="shrink-0">
+    <ng-icon name="iconoirPlus" aria-hidden="true" />
+    {{ config().addTitle | translate }}
+  </button>
+</div>
+<ng-content />
+@if (records.failed()) {
+  <app-load-failed (retry)="records.reload()" />
+} @else if (!records.value()) {
+  <app-list-skeleton [count]="3" />
+} @else if (!rows().length) {
+  <app-empty icon="iconoirListSelect" [title]="config().empty | translate" />
+} @else {
+  <ng-container *ngTemplateOutlet="cards; context: { $implicit: shown() }" />
+  @if (hidden().length) {
+    <details class="group mt-6" data-testid="folded">
+      <summary
+        class="text-muted-foreground hover:text-foreground flex cursor-pointer list-none items-center gap-1.5 text-sm font-semibold"
+      >
+        <ng-icon
+          name="iconoirNavArrowRight"
+          class="transition-transform group-open:rotate-90"
+          aria-hidden="true"
+        />
+        {{ config().foldedLabel! | translate: { n: hidden().length } }}
+      </summary>
+      <div class="mt-3 opacity-80">
+        <ng-container *ngTemplateOutlet="cards; context: { $implicit: hidden() }" />
+      </div>
+    </details>
+  }
+}
+
+<ng-template #cards let-list>
+  <ul
+    class="grid gap-3"
+    [class.sm:grid-cols-2]="layout() === 'grid'"
+    [class.xl:grid-cols-3]="layout() === 'grid'"
+  >
+    @for (row of list; track row.id) {
+      <li
+        class="bg-card hover:border-primary/40 relative flex min-w-0 flex-col gap-3 rounded-card border-[1.5px] p-4 transition-[box-shadow,border-color] hover:shadow-md"
+      >
+        <!-- The whole card opens the record; links inside stay clickable above it -->
+        <button
+          type="button"
+          class="focus-visible:ring-ring absolute inset-0 rounded-[inherit] outline-none focus-visible:ring-3"
+          (click)="edit(row)"
+          [attr.aria-label]="('common.edit' | translate) + ': ' + config().name(row)"
+        ></button>
+        <div class="pointer-events-none relative flex min-w-0 flex-col gap-3">
+          <ng-container *ngTemplateOutlet="card(); context: { $implicit: row }" />
+        </div>
+      </li>
+    }
+  </ul>
+</ng-template>

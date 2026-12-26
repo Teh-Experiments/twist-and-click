@@ -1,0 +1,94 @@
+<hlm-select
+  [value]="index()"
+  (valueChange)="pick($event)"
+  [disabled]="disabled()"
+  [itemToString]="textAt"
+>
+  <button
+    brnSelectTrigger
+    [id]="id()"
+    [class]="variant() === 'inline' ? 'select-inline' : 'select-trigger'"
+    [aria-invalid]="showError()"
+    [attr.aria-label]="ariaLabel()"
+  >
+    @if (selected(); as o) {
+      <span class="flex min-w-0 items-center gap-2">
+        <ng-container
+          [ngTemplateOutlet]="mark"
+          [ngTemplateOutletContext]="{ $implicit: o, small: true }"
+        />
+        <span class="truncate"
+          >{{ o.key ? (o.key | translate: o.params) : o.label
+          }}{{ o.detail ? ' · ' + o.detail : '' }}</span
+        >
+      </span>
+    } @else {
+      <span class="text-muted-foreground truncate">{{ placeholder() }}</span>
+    }
+    <ng-icon
+      name="iconoirNavArrowDown"
+      class="text-muted-foreground ms-auto shrink-0"
+      aria-hidden="true"
+    />
+  </button>
+  <ng-template hlmSelectPortal>
+    <!-- Inline: as wide as its longest option, since the trigger is only a few words. -->
+    <hlm-select-content
+      [showScroll]="scroll()"
+      class="rounded-xl [&_[role=listbox]]:p-1"
+      [attr.data-inline]="variant() === 'inline' ? '' : null"
+    >
+      @for (o of options(); track $index) {
+        <hlm-select-item class="rounded-lg" [value]="$index" [disabled]="o.disabled ?? false">
+          <ng-container
+            [ngTemplateOutlet]="mark"
+            [ngTemplateOutletContext]="{ $implicit: o, small: false }"
+          />
+          <!-- A flex box (as helm makes the last span) with the text inside, so a long label ends in "…". -->
+          <span class="flex min-w-0"
+            ><span class="truncate" data-slot="option-label"
+              >{{ o.key ? (o.key | translate: o.params) : o.label
+              }}{{ o.detail ? ' · ' + o.detail : '' }}</span
+            ></span
+          >
+        </hlm-select-item>
+      }
+    </hlm-select-content>
+  </ng-template>
+</hlm-select>
+
+<!-- The icon tile, flag or colour dot before a label. -->
+<ng-template #mark let-o let-small="small">
+  @if (o.icon) {
+    <span
+      class="flex shrink-0 items-center justify-center rounded-lg"
+      [class]="tileClass(o, small)"
+      data-slot="option-icon"
+      aria-hidden="true"
+    >
+      <ng-icon [name]="o.icon" [class]="small ? 'text-sm' : 'text-lg'" />
+    </span>
+  } @else if (o.flag) {
+    <ng-icon
+      [name]="o.flag"
+      class="shrink-0"
+      [class]="small ? 'text-base' : 'text-lg'"
+      data-slot="option-flag"
+      aria-hidden="true"
+    />
+  } @else if (o.tone) {
+    <span
+      class="size-3 shrink-0 rounded-full"
+      [class]="dotClass(o)"
+      data-slot="option-dot"
+      aria-hidden="true"
+    ></span>
+  } @else if (o.tint) {
+    <span
+      class="tint size-3 shrink-0 rounded-full bg-(--tint-fill)"
+      [style.--tint]="o.tint"
+      data-slot="option-dot"
+      aria-hidden="true"
+    ></span>
+  }
+</ng-template>

@@ -1,0 +1,32 @@
+<input
+  brnAutocompleteInput
+  #autocompleteInput="brnAutocompleteInput"
+  hlmInputGroupInput
+  [id]="inputId()"
+  [placeholder]="placeholder()"
+  [autocomplete]="autocomplete()"
+  [aria-invalid]="ariaInvalidInput()"
+  [forceInvalid]="forceInvalid()"
+/>
+
+@if (showSearch()) {
+  <hlm-input-group-addon>
+    <ng-icon name="iconoirSearch" [class.opacity-50]="autocompleteInput.disabled()" />
+  </hlm-input-group-addon>
+}
+
+@if (showClear()) {
+  <hlm-input-group-addon align="inline-end">
+    <button
+      *brnAutocompleteClear
+      hlmInputGroupButton
+      data-slot="autocomplete-clear"
+      [disabled]="autocompleteInput.disabled()"
+      size="icon-xs"
+      variant="ghost"
+    >
+      <ng-icon name="iconoirXmark" />
+    </button>
+  </hlm-input-group-addon>
+}
+<ng-content />

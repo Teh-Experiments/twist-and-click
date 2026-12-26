@@ -1,0 +1,27 @@
+@for (day of days(); track day.date) {
+  <button
+    type="button"
+    role="tab"
+    [attr.aria-selected]="day.date === selected()"
+    (click)="selected.set(day.date)"
+    class="flex h-16 flex-col items-center justify-center rounded-xl border text-xs transition-colors"
+    [class]="
+      day.date === selected()
+        ? 'bg-primary text-primary-foreground border-primary'
+        : day.date === today()
+          ? 'border-primary/40 bg-card'
+          : 'bg-card'
+    "
+  >
+    <span class="font-medium uppercase">{{ day.weekdayLabel }}</span>
+    <span class="text-lg leading-tight font-semibold tabular">{{ day.day }}</span>
+    <span class="flex h-1.5 gap-0.5">
+      @for (s of day.sessions.slice(0, 3); track s.id) {
+        <span
+          class="size-1 rounded-full"
+          [class]="day.date === selected() ? 'bg-primary-foreground/80' : 'bg-muted-foreground/50'"
+        ></span>
+      }
+    </span>
+  </button>
+}

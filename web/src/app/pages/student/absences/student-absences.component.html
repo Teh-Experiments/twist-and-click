@@ -1,0 +1,104 @@
+<div class="page">
+  <app-page-header icon="iconoirCalendarXmark" tone="pink" [title]="'absences.title' | translate">
+    <button hlmBtn variant="outline" type="button" data-testid="away" (click)="goAway()">
+      <ng-icon name="iconoirSeaAndSun" aria-hidden="true" />
+      {{ 'away.open' | translate }}
+    </button>
+  </app-page-header>
+
+  <div class="page-split">
+    <!-- The recoveries and the limit: above the notices on a phone, beside them from 1024 px -->
+    <div class="page-side">
+      <div class="bg-mint text-mint-ink flex items-center gap-4 rounded-card p-5">
+        <app-icon-circle icon="iconoirRefreshDouble" tone="mint" size="lg" />
+        <div class="min-w-0">
+          <p class="text-sm font-semibold">{{ 'absences.recoveries' | translate }}</p>
+          @if (loaded.value(); as l) {
+            <p class="display-num mt-1 text-[2.4rem]">{{ l.recoveries }}</p>
+          } @else if (loaded.failed()) {
+            <p class="display-num mt-1 text-[2.4rem]">–</p>
+          } @else {
+            <hlm-skeleton class="mt-1 h-9 w-10" />
+          }
+          <p class="mt-1 text-sm opacity-85">
+            {{ 'absences.recoveriesHelp' | translate: { hours: hours() } }}
+          </p>
+        </div>
+      </div>
+
+      @if (loaded.value(); as l) {
+        <app-recoveries class="block" [summary]="l" [forStudent]="true" />
+      }
+
+      @if (limit(); as l) {
+        <p
+          class="flex items-start gap-2 rounded-xl border px-4 py-3 text-sm"
+          [class.bg-peach]="l.used >= l.max"
+          [class.text-peach-ink]="l.used >= l.max"
+          [class.border-transparent]="l.used >= l.max"
+          [class.font-semibold]="l.used >= l.max"
+          data-testid="absence-limit"
+        >
+          <ng-icon name="iconoirInfoCircle" class="mt-0.5 shrink-0" aria-hidden="true" />
+          <span>{{
+            (l.used >= l.max ? 'absences.limitReachedTerm' : 'absences.limitUsed')
+              | translate: { used: l.used, max: l.max, term: l.term }
+          }}</span>
+        </p>
+      }
+
+      <app-school-contact class="px-1" />
+    </div>
+
+    <div class="page-main">
+      @if (loaded.failed()) {
+        <app-load-failed (retry)="loaded.reload()" />
+      } @else if (!loaded.value()) {
+        <app-list-skeleton [count]="3" />
+      } @else if (!absences().length) {
+        <app-empty
+          icon="iconoirCalendarCheck"
+          tone="mint"
+          [title]="'absences.none' | translate"
+          [text]="'absences.noneHelp' | translate"
+        />
+      } @else {
+        @if (upcoming().length) {
+          <h2 class="section-title mb-3">{{ 'absences.upcoming' | translate }}</h2>
+          <app-absence-list
+            class="mb-8 block"
+            [absences]="upcoming()"
+            [canWithdraw]="true"
+            [busy]="busy()"
+            (withdraw)="withdraw($event)"
+          />
+        }
+        @if (pastByMonth().length) {
+          <h2 class="section-title mb-3">{{ 'absences.past' | translate }}</h2>
+          @for (group of pastByMonth().slice(0, 1); track group.month) {
+            <p class="section-label mb-2 capitalize-first">{{ group.label }}</p>
+            <app-absence-list class="mb-6 block" [absences]="group.items" [recaps]="recaps()" />
+          }
+          @if (olderCount(); as n) {
+            <details class="group" data-testid="older-absences">
+              <summary
+                class="text-muted-foreground mb-3 flex cursor-pointer list-none items-center gap-1.5 text-sm font-semibold"
+              >
+                <ng-icon
+                  name="iconoirNavArrowRight"
+                  class="transition-transform group-open:rotate-90"
+                  aria-hidden="true"
+                />
+                {{ 'absences.older' | translate: { n } }}
+              </summary>
+              @for (group of pastByMonth().slice(1); track group.month) {
+                <p class="section-label mb-2 capitalize-first">{{ group.label }}</p>
+                <app-absence-list class="mb-6 block" [absences]="group.items" [recaps]="recaps()" />
+              }
+            </details>
+          }
+        }
+      }
+    </div>
+  </div>
+</div>

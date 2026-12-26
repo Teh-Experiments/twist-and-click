@@ -1,0 +1,81 @@
+import {
+  DestroyRef,
+  Signal,
+  WritableSignal,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
+import { NotifyService } from '../core/notify.service';
+
+/** What a page loads, and how it is going. */
+export interface Loader<T> {
+  /** The last answer; undefined until there is one. Pages can correct it after a change of theirs. */
+  readonly value: WritableSignal<T | undefined>;
+  readonly loading: Signal<boolean>;
+  /** Nothing to show, because it could not be loaded: offer to try again. */
+  readonly failed: Signal<boolean>;
+  /** Why, when `failed`. */
+  readonly error: Signal<unknown>;
+  /** Loads the same again, leaving what is on screen until the answer comes. */
+  reload(): Promise<void>;
+}
+
+/**
+ * Loads something for a page, and again whenever what it depends on (`params`)
+ * changes. Only the answer to the last request counts: one that comes late,
+ * after moving on to another week or term, or leaving the page, is dropped.
+ *
+ * What was on screen goes when `params` changes, since it is about something
+ * else; with `keep` it stays until the new answer comes. `params` should give a
+ * plain value (an id, a date), since any new object loads again.
+ */
+export function loader<P, T>(
+  params: () => P,
+  load: (params: P) => Promise<T>,
+  options: { keep?: boolean } = {},
+): Loader<T> {
+  const notify = inject(NotifyService);
+  const wanted = computed(params);
+  const value = signal<T | undefined>(undefined);
+  const loading = signal(true);
+  const error = signal<unknown>(null);
+  let last = 0;
+
+  async function run(again: boolean): Promise<void> {
+    const turn = ++last;
+    loading.set(true);
+    error.set(null);
+    if (!again && !options.keep) value.set(undefined);
+    try {
+      const answer = await load(wanted());
+      if (turn === last) value.set(answer);
+    } catch (err) {
+      if (turn !== last) return;
+      // What is on screen is still about the right thing, only not the latest.
+      if (again && value() !== undefined) notify.error(err);
+      else {
+        value.set(undefined);
+        error.set(err);
+      }
+    } finally {
+      if (turn === last) loading.set(false);
+    }
+  }
+
+  effect(() => {
+    wanted();
+    untracked(() => void run(false));
+  });
+  inject(DestroyRef).onDestroy(() => last++);
+
+  return {
+    value,
+    loading: loading.asReadonly(),
+    failed: computed(() => error() !== null),
+    error: error.asReadonly(),
+    reload: () => untracked(() => run(true)),
+  };
+}

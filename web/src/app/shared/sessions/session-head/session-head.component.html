@@ -1,0 +1,95 @@
+<app-stage>
+  <div class="relative mb-3 flex items-center justify-between gap-2">
+    <button
+      type="button"
+      (click)="back()"
+      class="text-stage-muted hover:text-stage-foreground inline-flex items-center gap-1 text-sm font-semibold"
+    >
+      <ng-icon name="iconoirArrowLeft" aria-hidden="true" />
+      {{ 'common.back' | translate }}
+    </button>
+    @if (session(); as s) {
+      <!-- Step through the dates of this class -->
+      <div class="flex items-center gap-1">
+        <button
+          type="button"
+          class="text-stage-muted hover:text-stage-foreground border-stage-line inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold disabled:opacity-40"
+          [disabled]="!s.previous_id"
+          (click)="go(s.previous_id!)"
+        >
+          <ng-icon name="iconoirNavArrowLeft" aria-hidden="true" />
+          {{ 'session.previousDate' | translate }}
+        </button>
+        <button
+          type="button"
+          class="text-stage-muted hover:text-stage-foreground border-stage-line inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold disabled:opacity-40"
+          [disabled]="!s.next_id"
+          (click)="go(s.next_id!)"
+        >
+          {{ 'session.nextDate' | translate }}
+          <ng-icon name="iconoirNavArrowRight" aria-hidden="true" />
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (session(); as s) {
+    <header class="relative flex flex-col gap-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex min-w-0 flex-col gap-1.5">
+          <p
+            class="font-display text-glow text-[0.68rem] font-semibold tracking-[0.1em] uppercase capitalize-first"
+          >
+            {{ dateLabel() }}
+          </p>
+          <h1 class="font-display text-[1.5rem] leading-tight font-bold tracking-tight sm:text-3xl">
+            {{ s.class.discipline.name }} · {{ s.class.level.name }}
+          </h1>
+          <p class="text-stage-muted">
+            <span class="tabular">{{ s.start }}–{{ s.end }}</span> · {{ s.term.name }}
+          </p>
+        </div>
+        <ng-content select="[actions]" />
+      </div>
+      <p class="flex flex-wrap gap-2 text-sm font-semibold">
+        @if (status(); as st) {
+          <span
+            class="inline-flex rounded-full outline-none focus-visible:ring-3 focus-visible:ring-white/40"
+            data-testid="status-hint"
+            [attr.tabindex]="st.hint ? 0 : null"
+            [hlmTooltip]="st.hint ? (st.hint | translate: st.params) : null"
+            position="bottom"
+          >
+            <app-status [tone]="st.tone" [icon]="st.icon">{{
+              st.key | translate: st.params
+            }}</app-status>
+          </span>
+        }
+        <ng-content select="[chips]" />
+        <span
+          class="border-stage-line inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5"
+          ><ng-icon name="iconoirMapPin" aria-hidden="true" />{{ s.class.room.name }}</span
+        >
+        @if (s.class.teacher_name) {
+          <span
+            class="border-stage-line inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-2xl border px-2.5 py-0.5"
+            ><ng-icon name="iconoirUser" class="shrink-0" aria-hidden="true" /><span
+              class="min-w-0 wrap-anywhere"
+              >{{ s.class.teacher_name }}</span
+            ></span
+          >
+        }
+      </p>
+      @if (s.holiday) {
+        <p class="text-stage-muted text-sm">{{ s.holiday.name }}</p>
+      }
+      <ng-content />
+    </header>
+  } @else if (!failed()) {
+    <div class="relative flex flex-col gap-3" aria-busy="true">
+      <hlm-skeleton class="h-3 w-32 bg-white/15" />
+      <hlm-skeleton class="h-8 w-2/3 bg-white/15" />
+      <hlm-skeleton class="h-4 w-1/2 bg-white/15" />
+    </div>
+  }
+</app-stage>

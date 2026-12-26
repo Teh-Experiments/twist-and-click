@@ -1,0 +1,48 @@
+@if (choices.failed()) {
+  <section class="mb-8">
+    <h2 class="section-title mb-2">{{ 'spots.alertsTitle' | translate }}</h2>
+    <app-load-failed inline (retry)="choices.reload()" />
+  </section>
+} @else if (choices.value()?.length) {
+  <section class="mb-8">
+    <h2 class="section-title mb-1">{{ 'spots.alertsTitle' | translate }}</h2>
+    <p class="text-muted-foreground mb-3 text-sm">{{ 'spots.alertsHelp' | translate }}</p>
+    @if (push.status()?.enabled) {
+      <div hlmCard class="mb-3 gap-4 px-4 py-4" data-testid="how">
+        <app-push-here [quiet]="true" />
+        <app-notice-ways group="spots" label="spots.alertsHow" />
+      </div>
+    }
+    @if (choices.value()!.length > 1) {
+      <button
+        hlmBtn
+        variant="outline"
+        size="sm"
+        class="mb-3"
+        type="button"
+        [disabled]="busy()"
+        (click)="flipAll()"
+      >
+        {{ (allOn() ? 'spots.alertsNone' : 'spots.alertsAll') | translate }}
+      </button>
+    }
+    <ul hlmCard class="gap-0 divide-y py-0">
+      @for (c of choices.value(); track c.class.id) {
+        <li>
+          <label class="flex cursor-pointer items-center gap-3 px-4 py-3">
+            <span class="min-w-0 flex-1">
+              <span class="block font-semibold">
+                {{ c.class.discipline.name }} · {{ c.class.level.name }}
+              </span>
+              <span class="text-muted-foreground block text-sm">
+                {{ weekdays()[c.class.weekday - 1] }}
+                <span class="tabular">{{ c.class.starts_at }}</span> · {{ c.class.room.name }}
+              </span>
+            </span>
+            <app-saved-switch [checked]="c.enabled" [save]="saving(c)" />
+          </label>
+        </li>
+      }
+    </ul>
+  </section>
+}

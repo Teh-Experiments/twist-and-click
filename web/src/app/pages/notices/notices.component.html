@@ -1,0 +1,67 @@
+<div class="page">
+  <app-page-header
+    [title]="'notices.title' | translate"
+    [subtitle]="'notices.subtitle' | translate"
+    icon="iconoirBell"
+    tone="sky"
+  />
+
+  <div class="page-main">
+    <app-push-lapsed />
+    @if (opening.failed()) {
+      <app-load-failed (retry)="opening.reload()" />
+    } @else if (!store.loaded()) {
+      <app-list-skeleton [count]="3" />
+    } @else if (!items().length) {
+      <app-empty
+        icon="iconoirBell"
+        tone="sky"
+        [title]="'notices.none' | translate"
+        [text]="'notices.noneHelp' | translate"
+      />
+    } @else {
+      <ul class="flex flex-col gap-3">
+        @for (n of items(); track n.id) {
+          <li hlmCard class="flex-row items-start gap-4 px-5 py-5" data-testid="notice">
+            <app-icon-circle [icon]="n.icon" tone="sky" />
+            <div class="flex min-w-0 flex-1 flex-col gap-2">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h2 class="font-semibold">{{ n.title }}</h2>
+                @if (n.fresh) {
+                  <app-status tone="accent">{{ 'notices.new' | translate }}</app-status>
+                }
+              </div>
+              <p class="wrap-anywhere">{{ n.body }}</p>
+              @if (n.lines.length) {
+                <ul class="flex list-disc flex-col gap-1 ps-5">
+                  @for (line of n.lines; track $index) {
+                    <li class="wrap-anywhere">{{ line }}</li>
+                  }
+                </ul>
+              }
+              @if (n.note) {
+                <blockquote
+                  class="bg-muted rounded-lg px-4 py-3 whitespace-pre-line wrap-anywhere"
+                  data-testid="note"
+                >
+                  {{ n.note }}
+                </blockquote>
+              }
+              <div class="-mt-1 -mb-3 flex flex-wrap items-center justify-between gap-x-4">
+                <time class="text-muted-foreground text-sm" [attr.datetime]="n.at">{{
+                  n.when
+                }}</time>
+                <a
+                  class="text-primary inline-flex min-h-11 items-center font-semibold hover:underline"
+                  [routerLink]="n.page"
+                  [attr.aria-label]="'notices.openOne' | translate: { title: n.title }"
+                  >{{ 'notices.open' | translate }}</a
+                >
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</div>

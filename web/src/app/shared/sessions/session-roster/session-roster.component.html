@@ -1,0 +1,223 @@
+@let s = session();
+<section>
+  <h2 class="section-title mb-3">
+    {{
+      (cancelled() ? 'session.expected' : held() ? 'session.came' : 'session.roster') | translate
+    }}
+  </h2>
+  @if (!s.students.length && !s.covering.length) {
+    <app-empty
+      icon="iconoirGroup"
+      [title]="'session.noStudents' | translate: { term: s.term.name }"
+    />
+  } @else {
+    <!-- Two roles side by side; beside the figures (1024 px) that waits for 1280 px -->
+    <div
+      class="grid items-start gap-4"
+      [class.md:grid-cols-2]="columns().length > 1"
+      [class.lg:grid-cols-1]="columns().length > 1 && split()"
+      [class.xl:grid-cols-2]="columns().length > 1"
+    >
+      @for (col of columns(); track col.label) {
+        <div hlmCard class="gap-0 overflow-hidden py-0">
+          <div class="flex items-center justify-between border-b px-4 py-3">
+            <h3 class="font-bold">{{ col.label | translate }}</h3>
+            <span hlmBadge variant="accent" class="tabular">{{
+              col.students.length + col.covering.length
+            }}</span>
+          </div>
+          <ul class="divide-y">
+            @for (st of col.students; track st.user_id) {
+              <li class="flex items-center gap-3 px-4 py-2.5">
+                <div class="min-w-0 flex-1">
+                  <ng-container
+                    *ngTemplateOutlet="studentName; context: { $implicit: st, extra: 'block' }"
+                  />
+                  @if (!cancelled() && st.partner; as p) {
+                    <app-partner-line
+                      class="text-xs"
+                      [name]="p.name"
+                      [coming]="p.coming"
+                      [held]="held()"
+                      [paused]="onPause().has(p.user_id)"
+                    />
+                  }
+                </div>
+                @if (s.status === 'scheduled') {
+                  <!-- After the class, "Didn't come" waits for the row's hover or focus -->
+                  <span [class.quiet-action]="held() && !teacher()">
+                    <button
+                      hlmBtn
+                      [variant]="teacher() ? 'outline' : 'ghost'"
+                      size="sm"
+                      (click)="markAbsent.emit(st)"
+                      [disabled]="busy()"
+                      [attr.aria-label]="
+                        ((held() ? 'session.markNoShow' : 'session.markAbsent') | translate) +
+                        ': ' +
+                        st.name
+                      "
+                    >
+                      {{ (held() ? 'session.markNoShow' : 'session.markAbsent') | translate }}
+                    </button>
+                  </span>
+                }
+              </li>
+            }
+            @for (c of col.covering; track c.id) {
+              <li
+                class="bg-brand-soft/60 flex items-center gap-3 border-s-4 border-s-primary px-4 py-2.5"
+              >
+                <div class="min-w-0 flex-1">
+                  <ng-container *ngTemplateOutlet="studentName; context: { $implicit: c }" />
+                  <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                    <app-status tone="accent" icon="iconoirFlash">{{
+                      (c.by_school ? 'spots.hand.badge' : 'spots.coverBadge') | translate
+                    }}</app-status>
+                    @if (c.level) {
+                      <span class="text-muted-foreground inline-flex items-center gap-1 text-xs">
+                        @if (c.higher_level) {
+                          <ng-icon name="iconoirArrowUp" class="text-primary" aria-hidden="true" />
+                        }
+                        {{ 'spots.levelOf' | translate: { level: c.level } }} ·
+                        {{ (c.higher_level ? 'spots.higherLevel' : 'spots.sameLevel') | translate }}
+                      </span>
+                    }
+                  </div>
+                </div>
+                @if (!teacher()) {
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="sm"
+                    class="hover:bg-current/10! dark:hover:bg-current/15!"
+                    (click)="release.emit(c)"
+                    [disabled]="busy()"
+                    [attr.aria-label]="('spots.managerRelease' | translate) + ': ' + c.name"
+                  >
+                    {{ 'spots.managerRelease' | translate }}
+                  </button>
+                }
+              </li>
+            }
+            @if (!col.students.length && !col.covering.length) {
+              <li class="text-muted-foreground px-4 py-3 text-sm">
+                {{ 'session.nobody' | translate }}
+              </li>
+            }
+            @if (missing(); as m) {
+              @if (m.role === col.role) {
+                <li
+                  class="bg-peach text-peach-ink flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5"
+                  data-testid="cover-row"
+                >
+                  <span class="text-sm font-semibold">{{
+                    countKey('spots.hand.missing.' + m.role, m.count) | translate: { n: m.count }
+                  }}</span>
+                  <button
+                    hlmBtn
+                    size="sm"
+                    class="bg-peach-ink! text-peach!"
+                    (click)="cover.emit()"
+                    [disabled]="busy()"
+                  >
+                    <ng-icon name="iconoirUserPlus" aria-hidden="true" />
+                    {{ 'spots.hand.open' | translate }}
+                  </button>
+                </li>
+              }
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  }
+</section>
+
+<!-- Not coming -->
+@if (absent().length) {
+  <section>
+    <h2 class="section-title mb-3 flex items-center gap-2">
+      {{
+        (cancelled() ? 'session.hadTold' : held() ? 'session.didNotCome' : 'session.notComing')
+          | translate
+      }}
+      <span hlmBadge variant="danger" class="font-sans tracking-normal tabular">{{
+        absent().length
+      }}</span>
+    </h2>
+    <ul hlmCard class="gap-0 divide-y overflow-hidden py-0">
+      @for (st of absent(); track st.user_id) {
+        <li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
+          <ng-container
+            *ngTemplateOutlet="
+              studentName;
+              context: { $implicit: st, extra: 'text-muted-foreground min-w-[9rem] flex-1' }
+            "
+          />
+          @if (st.role) {
+            <span class="text-muted-foreground text-sm">{{ 'roles.' + st.role | translate }}</span>
+          }
+          @if (st.absence!.no_show) {
+            <app-status tone="warning" icon="iconoirUserXmark">
+              {{ 'absences.noShowShort' | translate }}
+            </app-status>
+          } @else if (!cancelled()) {
+            <app-status [tone]="st.absence!.late ? 'warning' : 'success'">
+              {{ (st.absence!.late ? 'session.absentLate' : 'session.absentInTime') | translate }}
+              @if (teacher() && st.absence!.mine) {
+                · {{ 'absences.byYou' | translate }}
+              } @else if (st.absence!.by_manager) {
+                · {{ 'absences.byManager' | translate }}
+              }
+            </app-status>
+          }
+          <button
+            hlmBtn
+            variant="ghost"
+            size="sm"
+            (click)="removeAbsence.emit(st)"
+            [disabled]="busy() || !canRemove(st)"
+            [title]="canRemove(st) ? '' : ('teacher.notTheirs' | translate)"
+            [attr.aria-label]="
+              ((teacher() ? 'session.undoNoShow' : 'session.removeAbsence') | translate) +
+              ': ' +
+              st.name
+            "
+          >
+            {{ (teacher() ? 'session.undoNoShow' : 'session.removeAbsence') | translate }}
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<!-- On a pause (an injury, a trip): not expected, said once, quietly -->
+@if (session().paused?.length) {
+  <section data-testid="paused">
+    <h2 class="section-title mb-2 flex items-center gap-2">
+      <ng-icon name="iconoirPause" aria-hidden="true" />
+      {{ 'pauses.listTitle' | translate }}
+    </h2>
+    <p class="text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-sm">
+      @for (st of session().paused; track st.user_id) {
+        <ng-container *ngTemplateOutlet="studentName; context: { $implicit: st }" />
+      }
+    </p>
+  </section>
+}
+
+<!-- A name: a link to the student for managers, plain text for teachers -->
+<ng-template #studentName let-st let-extra="extra">
+  @if (teacher()) {
+    <span class="truncate" [class]="extra ?? ''">{{ st.name }}</span>
+  } @else {
+    <a
+      [routerLink]="['/manager/students', st.user_id]"
+      class="truncate hover:underline"
+      [class]="extra ?? ''"
+      >{{ st.name }}</a
+    >
+  }
+</ng-template>

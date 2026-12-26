@@ -1,0 +1,187 @@
+<div class="page">
+  <app-page-header
+    icon="iconoirRepeat"
+    tone="sky"
+    back="/manager/enrolments"
+    [title]="'termChange.title' | translate"
+    [subtitle]="
+      change()?.term
+        ? ((change()!.next
+            ? 'termChange.fromTo'
+            : ended()
+              ? 'termChange.endedOn'
+              : 'termChange.endsOn'
+          )
+          | translate
+            : {
+                from: change()!.term!.name,
+                to: change()!.next?.name,
+                date: date(change()!.term!.ends_on),
+              })
+        : null
+    "
+  />
+
+  @if (loaded.failed()) {
+    <app-load-failed (retry)="loaded.reload()" />
+  } @else if (!loaded.value()) {
+    <app-list-skeleton [count]="4" />
+  } @else if (change()?.term; as term) {
+    @let next = change()!.next;
+    <div class="flex max-w-3xl flex-col gap-4">
+      <!-- 1. The new term -->
+      <app-change-step
+        [number]="1"
+        [heading]="'termChange.term.title' | translate"
+        [done]="done().term"
+        [summary]="next ? next.name + ' · ' + span(next) : ''"
+      >
+        @if (next) {
+          <button hlmBtn variant="outline" size="sm" (click)="prices(next)">
+            <ng-icon name="iconoirCoins" aria-hidden="true" />
+            {{ 'termChange.term.prices' | translate: { term: next.name } }}
+          </button>
+        } @else {
+          <p class="text-muted-foreground mb-4 text-sm">
+            {{ 'termChange.term.help' | translate: { term: term.name } }}
+          </p>
+          <button hlmBtn (click)="createTerm(term)">
+            <ng-icon name="iconoirPlus" aria-hidden="true" />
+            {{ 'termChange.term.create' | translate }}
+          </button>
+        }
+      </app-change-step>
+
+      <!-- 2. Who goes on -->
+      <app-change-step
+        [number]="2"
+        [heading]="'termChange.who.title' | translate"
+        [done]="done().who"
+        [keepOpen]="!!loaded.value()"
+        [summary]="'termChange.who.summary' | translate: { yes: stays(), no: leaves() }"
+      >
+        <p class="text-muted-foreground mb-4 text-sm">{{ 'termChange.who.help' | translate }}</p>
+        @if (unanswered(); as n) {
+          <div class="mb-4 flex flex-col items-start gap-2">
+            <button
+              hlmBtn
+              variant="outline"
+              size="sm"
+              [disabled]="!next || !change()!.mail_configured"
+              (click)="next && remind(next)"
+            >
+              <ng-icon name="iconoirSendDiagonal" aria-hidden="true" />
+              {{ countKey('termChange.who.remind', n) | translate: { n } }}
+            </button>
+            @if (!next) {
+              <p class="text-muted-foreground text-sm">
+                {{ 'termChange.who.remindNoTerm' | translate }}
+              </p>
+            } @else if (!change()!.mail_configured) {
+              <p class="text-muted-foreground text-sm">
+                {{ 'termChange.who.remindNoMail' | translate }}
+                <a
+                  class="text-foreground font-medium underline underline-offset-4"
+                  routerLink="/manager/settings"
+                  [queryParams]="{ section: 'email' }"
+                  >{{ 'termChange.who.setUpMail' | translate }}</a
+                >
+              </p>
+            } @else {
+              <p class="text-muted-foreground text-sm">
+                {{ 'termChange.who.remindHint' | translate }}
+              </p>
+            }
+          </div>
+        }
+        <app-answer-list
+          [students]="change()!.students"
+          [next]="next?.name ?? null"
+          (marked)="mark($event)"
+        />
+      </app-change-step>
+
+      <!-- 3. Enrol them -->
+      <app-change-step
+        [number]="3"
+        [heading]="'termChange.enrol.title' | translate"
+        [done]="done().enrol"
+        [summary]="
+          countKey('termChange.enrol.summary', enrolled())
+            | translate: { n: enrolled(), term: next?.name }
+        "
+      >
+        @if (!next) {
+          <p class="text-muted-foreground text-sm">{{ 'termChange.needsTerm' | translate }}</p>
+        } @else {
+          <p class="text-muted-foreground mb-4 text-sm">
+            {{ 'termChange.enrol.help' | translate: { term: term.name, to: next.name } }}
+          </p>
+          @if (waiting().length; as n) {
+            @if (tooMany().length) {
+              <ul
+                class="bg-peach text-peach-ink mb-4 flex flex-col gap-1 rounded-xl px-3.5 py-2.5 text-sm font-medium"
+                data-testid="too-many"
+              >
+                @for (x of tooMany(); track x.c.id) {
+                  <li>
+                    {{
+                      'termChange.enrol.over'
+                        | translate
+                          : {
+                              class: x.c.discipline.name + ' ' + x.c.level.name,
+                              n: x.total,
+                              max: x.c.capacity,
+                            }
+                    }}
+                  </li>
+                }
+              </ul>
+            }
+            <button hlmBtn [disabled]="busy()" (click)="enrol(term)">
+              <ng-icon name="iconoirUserPlus" aria-hidden="true" />
+              {{ countKey('termChange.enrol.do', n) | translate: { n } }}
+            </button>
+          } @else {
+            <p class="text-sm font-medium">{{ 'termChange.enrol.nobody' | translate }}</p>
+          }
+        }
+      </app-change-step>
+
+      <!-- 4. Check the classes -->
+      <app-change-step
+        [number]="4"
+        [heading]="'termChange.check.title' | translate"
+        [done]="done().check"
+        [summary]="'termChange.check.fine' | translate"
+      >
+        @if (!next) {
+          <p class="text-muted-foreground text-sm">{{ 'termChange.needsTerm' | translate }}</p>
+        } @else {
+          @if (unanswered() || waiting().length) {
+            <p class="text-muted-foreground mb-2 text-sm">
+              {{ 'termChange.check.early' | translate }}
+            </p>
+          }
+          @if (checks().length || requests() || later().length) {
+            <app-class-checks
+              [termId]="next.id"
+              [term]="next.name"
+              [checks]="checks()"
+              [requests]="requests()"
+              [later]="later()"
+            />
+          } @else {
+            <p class="text-sm font-medium">{{ 'termChange.check.fine' | translate }}</p>
+          }
+        }
+      </app-change-step>
+    </div>
+  } @else if (change()) {
+    <app-empty icon="iconoirCalendar" [title]="'enrolments.noTerms' | translate">
+      <a hlmBtn variant="outline" routerLink="/manager/setup" [queryParams]="{ tab: 'terms' }">{{
+        'nav.setup' | translate
+      }}</a>
+    </app-empty>
+  }
+</div>

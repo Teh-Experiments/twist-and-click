@@ -1,0 +1,73 @@
+@if (recap() || canAdd()) {
+  <section data-testid="session-recap" [attr.aria-label]="'recaps.one' | translate">
+    <h2 class="section-title mb-3">{{ 'recaps.one' | translate }}</h2>
+    @if (recap(); as r) {
+      <div class="bg-card rounded-card flex flex-col gap-4 border-[1.5px] p-4 sm:p-5">
+        <div class="grid items-start gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          @if (r.file_missing) {
+            <p
+              class="bg-peach text-peach-ink flex items-start gap-2 rounded-xl px-4 py-3 text-sm"
+              data-testid="file-missing"
+            >
+              <ng-icon name="iconoirWarningTriangle" class="mt-0.5 shrink-0" aria-hidden="true" />
+              {{ 'recaps.fileMissing' | translate }}
+            </p>
+          } @else {
+            <app-recap-player [recap]="r" />
+          }
+          <div class="flex min-w-0 flex-col gap-3">
+            @if (r.note) {
+              <p class="font-semibold break-words whitespace-pre-line">{{ r.note }}</p>
+            }
+            <p class="text-muted-foreground text-sm">
+              @if (r.author) {
+                {{ 'recaps.addedBy' | translate: { name: r.author } }}
+              }
+              @if (lastDay(); as day) {
+                {{ 'recaps.until' | translate: { date: day } }}
+              }
+            </p>
+            <div class="flex flex-wrap gap-2">
+              @if (canAdd() && !demo()) {
+                <button hlmBtn variant="outline" size="sm" (click)="add()" [disabled]="busy()">
+                  <ng-icon name="iconoirRefreshDouble" aria-hidden="true" />
+                  {{ 'recaps.replace' | translate }}
+                </button>
+              }
+              <button hlmBtn variant="outline" size="sm" (click)="editNote(r)" [disabled]="busy()">
+                <ng-icon name="iconoirEditPencil" aria-hidden="true" />
+                {{ 'recaps.editNote' | translate }}
+              </button>
+              <button
+                hlmBtn
+                variant="ghost"
+                size="sm"
+                class="text-destructive"
+                (click)="remove(r)"
+                [disabled]="busy()"
+              >
+                <ng-icon name="iconoirTrash" aria-hidden="true" />
+                {{ 'common.delete' | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div
+        class="bg-card rounded-card flex flex-wrap items-center gap-4 border-[1.5px] border-dashed p-4 sm:p-5"
+      >
+        <app-icon-circle icon="iconoirVideoCamera" tone="sky" />
+        <p class="text-muted-foreground min-w-48 flex-1 text-sm">
+          {{ (demo() ? 'recaps.demoLocked' : 'recaps.addHelp') | translate }}
+        </p>
+        @if (!demo()) {
+          <button hlmBtn (click)="add()" data-testid="add-recap">
+            <ng-icon name="iconoirPlus" aria-hidden="true" />
+            {{ 'recaps.add' | translate }}
+          </button>
+        }
+      </div>
+    }
+  </section>
+}

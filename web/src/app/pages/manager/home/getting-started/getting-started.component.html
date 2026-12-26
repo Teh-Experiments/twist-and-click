@@ -1,0 +1,138 @@
+@if (visible()) {
+  <section
+    hlmCard
+    class="gap-0 overflow-hidden py-0"
+    aria-labelledby="getting-started-title"
+    data-testid="getting-started"
+  >
+    @if (ready()) {
+      <div class="flex items-start gap-3 px-4 py-3.5">
+        <app-icon-circle icon="iconoirCheckCircle" tone="mint" size="sm" />
+        <div class="min-w-0 flex-1">
+          <h2 id="getting-started-title" class="font-semibold">
+            {{ 'manager.setup.readyTitle' | translate }}
+          </h2>
+          <p class="text-muted-foreground text-sm">
+            {{ 'manager.setup.readyHelp' | translate }}
+            @if (left(); as n) {
+              {{ countKey('manager.setup.optionalLeft', n) | translate: { n } }}
+            }
+          </p>
+          <button
+            type="button"
+            class="text-primary mt-1 text-sm font-medium underline underline-offset-4"
+            [attr.aria-expanded]="open()"
+            data-testid="toggle-steps"
+            (click)="open.set(!open())"
+          >
+            {{ (open() ? 'manager.setup.hide' : 'manager.setup.show') | translate }}
+          </button>
+        </div>
+        <button
+          hlmBtn
+          variant="ghost"
+          size="icon-sm"
+          type="button"
+          class="-me-2 -mt-1 shrink-0"
+          [attr.aria-label]="'manager.setup.close' | translate"
+          (click)="close()"
+        >
+          <ng-icon name="iconoirXmark" aria-hidden="true" />
+        </button>
+      </div>
+    } @else {
+      <div class="flex items-center gap-3 px-4 pt-4 pb-3">
+        <app-icon-circle icon="iconoirRocket" tone="sky" size="sm" />
+        <div class="min-w-0 flex-1">
+          <h2 id="getting-started-title" class="section-title">
+            {{ 'manager.gettingStarted' | translate }}
+          </h2>
+          <p class="text-muted-foreground text-sm" data-testid="setup-count">
+            {{ 'manager.setup.count' | translate: { done: done(), total: steps().length } }}
+          </p>
+        </div>
+      </div>
+      <div
+        class="bg-muted mx-4 mb-2 h-2 overflow-hidden rounded-full"
+        role="progressbar"
+        aria-labelledby="getting-started-title"
+        [attr.aria-valuenow]="done()"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="steps().length"
+      >
+        <div
+          class="bg-sky-strong h-full rounded-full transition-all"
+          [style.width.%]="percent()"
+        ></div>
+      </div>
+    }
+    @if (!ready() || open()) {
+      <ol class="divide-y" [class.border-t]="ready()">
+        @for (s of shown(); track s.key) {
+          <li [attr.data-step]="s.key" [attr.data-done]="s.done">
+            <a
+              [routerLink]="s.link"
+              [queryParams]="s.query"
+              class="hover:bg-muted/60 flex items-center gap-3 px-4 py-3 transition-colors"
+            >
+              @if (s.done) {
+                <span
+                  class="bg-mint-strong text-mint-ink inline-flex size-6 shrink-0 items-center justify-center rounded-full"
+                >
+                  <ng-icon name="iconoirCheck" aria-hidden="true" />
+                </span>
+              } @else {
+                <span
+                  class="border-muted-foreground/40 inline-block size-6 shrink-0 rounded-full border-2 border-dashed"
+                  aria-hidden="true"
+                ></span>
+              }
+              <span class="min-w-0 flex-1">
+                <span
+                  class="block text-sm font-semibold"
+                  [class.text-muted-foreground]="s.done"
+                  [class.line-through]="s.done"
+                  >{{ 'manager.setup.' + s.key | translate }}</span
+                >
+                @if (!s.done) {
+                  <span class="text-muted-foreground block text-sm">{{
+                    'manager.setup.' + s.key + 'Hint' | translate
+                  }}</span>
+                }
+              </span>
+              <span class="sr-only">{{
+                (s.done ? 'manager.setup.done' : 'manager.setup.todo') | translate
+              }}</span>
+              @if (s.optional && !s.done) {
+                <span hlmBadge variant="outline">{{ 'manager.setup.optional' | translate }}</span>
+              }
+              <ng-icon
+                name="iconoirNavArrowRight"
+                class="text-muted-foreground"
+                aria-hidden="true"
+              />
+            </a>
+          </li>
+        }
+      </ol>
+      @if (done()) {
+        <button
+          type="button"
+          class="text-muted-foreground hover:bg-muted/60 flex w-full items-center gap-2 border-t px-4 py-3 text-sm font-semibold"
+          [attr.aria-expanded]="showDone()"
+          data-testid="toggle-done"
+          (click)="showDone.set(!showDone())"
+        >
+          <ng-icon
+            [name]="showDone() ? 'iconoirNavArrowUp' : 'iconoirNavArrowDown'"
+            aria-hidden="true"
+          />
+          {{
+            (showDone() ? 'manager.setup.hideDone' : 'manager.setup.showDone')
+              | translate: { n: done() }
+          }}
+        </button>
+      }
+    }
+  </section>
+}

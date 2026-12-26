@@ -1,0 +1,133 @@
+<section hlmCard data-testid="skins">
+  <div hlmCardHeader>
+    <h2 hlmCardTitle class="font-display text-lg font-bold">
+      {{ 'settings.appearance.skin' | translate }}
+    </h2>
+    <p hlmCardDescription>{{ 'settings.appearance.skinHelp' | translate }}</p>
+  </div>
+  <div hlmCardContent class="flex flex-col gap-4">
+    <div
+      class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
+      role="radiogroup"
+      [attr.aria-label]="'settings.appearance.skin' | translate"
+    >
+      @for (s of skins.skins(); track s.id) {
+        <div class="relative flex">
+          <button
+            type="button"
+            role="radio"
+            class="bg-card hover:bg-muted/40 flex flex-1 flex-col gap-3 rounded-xl border-2 p-3 text-start transition-colors"
+            [class.border-primary]="skin() === s.id"
+            [class.border-border]="skin() !== s.id"
+            [attr.aria-checked]="skin() === s.id"
+            [attr.data-skin-id]="s.id"
+            (click)="picked.emit(s.id)"
+          >
+            <!-- A small picture of the skin: its stage with a button, the page with its pastels, and dark mode. -->
+            <span class="flex h-24 w-full overflow-hidden rounded-lg border" aria-hidden="true">
+              <span class="flex flex-[3] flex-col" [style.background]="s.preview.page">
+                <span
+                  class="flex flex-1 flex-col justify-between p-2"
+                  [style.background]="s.preview.stage"
+                >
+                  <span
+                    class="text-sm leading-none text-white"
+                    [style.font-family]="s.preview.font"
+                    [style.text-transform]="s.preview.upper ? 'uppercase' : null"
+                    >Aa 19:00</span
+                  >
+                  <span
+                    class="h-4 w-12"
+                    [style.background]="s.preview.brand"
+                    [style.border-radius]="s.preview.corner"
+                  ></span>
+                </span>
+                <span class="flex gap-1.5 p-2">
+                  @for (p of s.preview.pastels; track $index) {
+                    <span class="h-3 flex-1 rounded-sm" [style.background]="p"></span>
+                  }
+                </span>
+              </span>
+              <span class="flex flex-1 flex-col" [style.background]="s.preview.dark_page">
+                <span class="flex flex-1 items-end p-2" [style.background]="s.preview.dark_stage">
+                  <span
+                    class="h-4 w-full"
+                    [style.background]="s.preview.dark_brand"
+                    [style.border-radius]="s.preview.corner"
+                  ></span>
+                </span>
+                <span class="h-7"></span>
+              </span>
+            </span>
+            <span class="flex w-full items-center justify-between gap-2">
+              <span class="text-sm font-semibold">{{ s.name }}</span>
+              @if (skin() === s.id) {
+                <ng-icon name="iconoirCheck" class="text-primary" aria-hidden="true" />
+              }
+            </span>
+            <span class="text-muted-foreground text-xs" [class.pe-9]="s.removable">{{
+              s.id === defaultId ? ('settings.appearance.defaultSkin' | translate) : s.description
+            }}</span>
+          </button>
+          @if (s.removable && !session.demo()) {
+            <button
+              hlmBtn
+              variant="ghost"
+              size="icon-sm"
+              type="button"
+              class="absolute end-2 bottom-2"
+              [disabled]="busy()"
+              [attr.aria-label]="
+                'settings.appearance.removeSkinNamed' | translate: { name: s.name }
+              "
+              (click)="remove(s)"
+            >
+              <ng-icon name="iconoirTrash" aria-hidden="true" />
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    @for (p of skins.problems(); track p.folder) {
+      <p class="text-warning flex items-start gap-2 text-sm" role="status">
+        <ng-icon name="iconoirWarningTriangle" class="mt-0.5 shrink-0" aria-hidden="true" />
+        {{ 'settings.appearance.skinProblem' | translate: p }}
+      </p>
+    }
+
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      @if (session.demo()) {
+        <p class="text-muted-foreground text-sm">{{ 'demo.noUploads' | translate }}</p>
+      } @else if (skins.canImport()) {
+        <button
+          hlmBtn
+          variant="outline"
+          type="button"
+          [disabled]="busy()"
+          (click)="skinInput.click()"
+        >
+          <ng-icon name="iconoirUpload" aria-hidden="true" />
+          {{ 'settings.appearance.addSkin' | translate }}
+        </button>
+        <input
+          #skinInput
+          type="file"
+          accept=".zip,application/zip"
+          class="hidden"
+          data-testid="skin-zip"
+          (change)="add($event)"
+        />
+      } @else {
+        <p class="text-muted-foreground text-sm">{{ 'settings.appearance.noZip' | translate }}</p>
+      }
+      <a
+        class="text-primary text-sm font-medium underline-offset-4 hover:underline"
+        [href]="guide()"
+        target="_blank"
+        rel="noopener"
+        >{{ 'settings.appearance.skinGuide' | translate }}</a
+      >
+    </div>
+  </div>
+</section>

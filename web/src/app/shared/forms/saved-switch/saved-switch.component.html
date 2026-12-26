@@ -1,0 +1,6 @@
+<hlm-switch
+  [inputId]="inputId()"
+  [checked]="checked()"
+  [disabled]="disabled() || saving()"
+  (checkedChange)="flip($event)"
+/>

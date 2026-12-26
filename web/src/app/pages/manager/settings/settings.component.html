@@ -1,0 +1,59 @@
+<div class="page">
+  <app-page-header icon="iconoirSettings" tone="brand" [title]="'settings.title' | translate" />
+  <hlm-tabs [tab]="current()" (tabActivated)="select($event)" class="gap-5">
+    <div class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <hlm-tabs-list [attr.aria-label]="'settings.title' | translate">
+        @for (s of sections; track s) {
+          <button [hlmTabsTrigger]="s" class="px-3">
+            {{ 'settings.sections.' + s | translate }}
+          </button>
+        }
+      </hlm-tabs-list>
+    </div>
+
+    @if (settings.value(); as s) {
+      <div hlmTabsContent="rules">
+        <app-rules-tab [settings]="s" (saved)="settings.value.set($event)" />
+      </div>
+      <div hlmTabsContent="recaps">
+        <app-recaps-tab [settings]="s" (saved)="settings.value.set($event)" />
+      </div>
+      <div hlmTabsContent="appearance">
+        <app-appearance-tab [settings]="s" (saved)="settings.value.set($event)" />
+      </div>
+    } @else if (settings.failed()) {
+      @if (current() === 'rules' || current() === 'recaps' || current() === 'appearance') {
+        <app-load-failed (retry)="settings.reload()" />
+      }
+    } @else {
+      <div hlmTabsContent="rules"><app-list-skeleton [count]="3" /></div>
+      <div hlmTabsContent="recaps"><app-list-skeleton [count]="2" /></div>
+      <div hlmTabsContent="appearance"><app-list-skeleton [count]="2" /></div>
+    }
+    <div hlmTabsContent="email">
+      @if (system.value(); as sys) {
+        <app-email-tab [system]="sys" (saved)="system.value.set($event)" />
+      } @else if (system.failed()) {
+        <app-load-failed (retry)="system.reload()" />
+      } @else {
+        <app-list-skeleton [count]="3" />
+      }
+    </div>
+    <div hlmTabsContent="managers">
+      <app-managers-tab />
+    </div>
+    <div hlmTabsContent="system">
+      @if (system.value(); as sys) {
+        <app-system-tab
+          [system]="sys"
+          [open]="current() === 'system'"
+          (changed)="system.value.set($event)"
+        />
+      } @else if (system.failed()) {
+        <app-load-failed (retry)="system.reload()" />
+      } @else {
+        <app-list-skeleton [count]="2" />
+      }
+    </div>
+  </hlm-tabs>
+</div>

@@ -1,0 +1,35 @@
+<section hlmCard data-testid="theme-lock">
+  <div hlmCardContent class="flex flex-col gap-5">
+    <label class="flex items-start gap-3" for="st-theme-free">
+      <hlm-switch
+        inputId="st-theme-free"
+        class="mt-1"
+        [checked]="lock() === null"
+        (checkedChange)="setFree($event)"
+      />
+      <span class="flex flex-col gap-1">
+        <span class="font-display text-lg font-bold">{{
+          'settings.appearance.themeFree' | translate
+        }}</span>
+        <span class="text-muted-foreground text-sm">{{
+          'settings.appearance.themeFreeHint' | translate
+        }}</span>
+      </span>
+    </label>
+    @if (lock(); as mode) {
+      <div #modes class="flex scroll-mb-48 flex-col gap-3 border-t-[1.5px] pt-5 md:scroll-mb-28">
+        <div class="flex flex-col gap-1">
+          <p class="text-sm font-semibold">{{ 'settings.appearance.themeLock' | translate }}</p>
+          <p class="text-muted-foreground text-sm">
+            {{ 'settings.appearance.themeLockHint' | translate }}
+          </p>
+        </div>
+        <app-theme-modes
+          [mode]="mode"
+          [label]="'settings.appearance.themeLock' | translate"
+          (picked)="picked.emit($event)"
+        />
+      </div>
+    }
+  </div>
+</section>

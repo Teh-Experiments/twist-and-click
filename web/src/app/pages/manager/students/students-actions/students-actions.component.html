@@ -1,0 +1,35 @@
+@if (selected().length) {
+  <span class="text-sm font-medium">{{
+    countKey('students.selectedCount', selected().length) | translate: { n: selected().length }
+  }}</span>
+  <button hlmBtn variant="ghost" size="sm" (click)="cleared.emit()">
+    {{ 'students.clearSelection' | translate }}
+  </button>
+}
+<div class="flex flex-wrap gap-2">
+  @if (remind().length) {
+    <button hlmBtn variant="outline" size="sm" (click)="sendReminders()">
+      <ng-icon name="iconoirSendDiagonal" aria-hidden="true" />
+      {{ 'students.remind.button' | translate }}
+      <span class="tabular opacity-60">{{ remind().length }}</span>
+    </button>
+  }
+  @if (invite().length) {
+    <button hlmBtn size="sm" (click)="sendInvitations(false)">
+      <ng-icon name="iconoirMail" aria-hidden="true" />
+      {{ 'students.inviteAll.button' | translate }}
+      <span class="tabular opacity-60">{{ invite().length }}</span>
+    </button>
+  }
+  @if (reinvite().length) {
+    <button hlmBtn variant="outline" size="sm" (click)="sendInvitations(true)">
+      <ng-icon name="iconoirMail" aria-hidden="true" />
+      {{ 'students.resendInvite' | translate }}
+      <span class="tabular opacity-60">{{ reinvite().length }}</span>
+    </button>
+  }
+  <button hlmBtn variant="outline" size="sm" (click)="exportCsv()">
+    <ng-icon name="iconoirDownload" aria-hidden="true" />
+    {{ 'students.exportCsv' | translate }}
+  </button>
+</div>
