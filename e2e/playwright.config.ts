@@ -11,9 +11,15 @@ import { PORTS } from './ports';
  * The whole Chromium, not the lighter one Playwright prefers when no window is
  * shown: that one refuses notifications even when a test allows them.
  */
-const chrome = process.env.CHROME_PATH
-  ? { launchOptions: { executablePath: process.env.CHROME_PATH } }
-  : { channel: 'chromium' };
+const chrome = {
+  ...(process.env.CHROME_PATH ? {} : { channel: 'chromium' }),
+  launchOptions: {
+    executablePath: process.env.CHROME_PATH || undefined,
+    // Linux only: the browser shows notifications itself. Through the desktop,
+    // none appears on a machine where nothing answers for it.
+    env: { ...process.env, DBUS_SESSION_BUS_ADDRESS: 'disabled:' },
+  },
+};
 
 export default defineConfig({
   testDir: './tests',

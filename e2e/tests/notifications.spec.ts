@@ -67,6 +67,12 @@ test('a student turns on notifications, gets one with the app open, and logs out
 }) => {
   await withAddress(context);
   await login(page, 'student');
+  // Turned off everywhere, also when a try before this one left them on.
+  await page.evaluate(async () => {
+    const { devices } = await (await fetch('/api/push')).json();
+    for (const { id } of devices) await fetch(`/api/push/devices/${id}`, { method: 'DELETE' });
+  });
+  await page.reload();
   // Home offers them once the first explanation is read.
   const offer = page.getByTestId('push-offer');
   await page.getByTestId('welcome').getByRole('button', { name: 'Entendido' }).click();
@@ -119,9 +125,7 @@ test('a student turns on notifications, gets one with the app open, and logs out
 
   // The same person finds the bell crossed out, and turns them on where it leads.
   await page.goto('/student');
-  await page
-    .getByRole('link', { name: 'Notificaciones desactivadas en este dispositivo' })
-    .click();
+  await page.getByRole('link', { name: 'Notificaciones desactivadas en este dispositivo' }).click();
   await expect(page).toHaveURL(/\/notices$/);
   const lapsed = page.getByTestId('push-lapsed');
   await lapsed.getByRole('button', { name: 'Activar notificaciones' }).click();
