@@ -9,7 +9,7 @@ import { SessionService } from '../../../core/session.service';
 import { formatDate } from '../../../shared/dates.utils';
 import { countKey } from '../../../shared/labels.utils';
 import { STAGE, UI } from '../../../shared/ui.imports';
-import { comingFromClass, comingText } from '../../../shared/sessions/session-status.utils';
+import { comingText } from '../../../shared/sessions/session-status.utils';
 import { AttentionItem, ManagerHomeService, UpcomingDay } from './manager-home.service';
 import { AttentionListComponent } from './attention-list/attention-list.component';
 import { GettingStartedComponent } from './getting-started/getting-started.component';
@@ -97,15 +97,17 @@ export class ManagerHomeComponent {
     const live = this.todaySessions().filter((s) => s.status === 'scheduled');
     let coming = 0;
     let enrolled = 0;
+    let spots = 0;
     let open = 0;
     let absent = 0;
     for (const s of live) {
-      coming += comingFromClass(s.counts);
+      coming += s.counts.coming.total;
       enrolled += s.counts.enrolled.total;
+      spots += s.counts.claimed.total;
       open += s.open_spots?.count ?? 0;
       absent += s.counts.absent.total;
     }
-    return { classes: live.length, coming, enrolled, open, absent };
+    return { classes: live.length, coming, enrolled, spots, open, absent };
   });
 
   /** On a day without classes, the stage shows the next class that goes ahead instead. */

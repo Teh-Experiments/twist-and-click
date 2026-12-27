@@ -1401,8 +1401,8 @@
     "nextDays": "Next few days",
     "noSessions": "There are no classes in the next 7 days.",
     "coming": {
-      "one": "{{coming}} of {{enrolled}} coming",
-      "other": "{{coming}} of {{enrolled}} coming"
+      "one": "{{total}} of {{enrolled}} coming",
+      "other": "{{total}} of {{enrolled}} coming"
     },
     "absences": "{{n}} absences",
     "lateCount": "{{n}} late",
@@ -1442,8 +1442,12 @@
     "openSpotsCount": "{{n}} open spots",
     "openSpotOne": "1 open spot",
     "comingWithSpots": {
-      "one": "{{total}} coming ({{coming}} of {{enrolled}}, plus {{spots}} in an open spot)",
-      "other": "{{total}} coming ({{coming}} of {{enrolled}}, plus {{spots}} in an open spot)"
+      "one": "{{total}} of {{enrolled}} coming (including {{spots}} from open spots)",
+      "other": "{{total}} of {{enrolled}} coming (including {{spots}} from open spots)"
+    },
+    "comingBeyond": {
+      "one": "{{total}} coming (including {{spots}} from open spots)",
+      "other": "{{total}} coming (including {{spots}} from open spots)"
     },
     "missingLeaderToday": "Leaders short today: {{n}}",
     "missingFollowerToday": "Followers short today: {{n}}",
@@ -1588,7 +1592,10 @@
     "releaseConfirm": "Give your spot back? Another student will be able to take it.",
     "inCalendar": "Your spot, as {{role}}",
     "openNow": "Open spots now: {{n}} {{role}}",
-    "claimedCount": "{{n}} in open spots",
+    "claimedCount": {
+      "one": "including {{n}} from an open spot",
+      "other": "including {{n}} from open spots"
+    },
     "managerRelease": "Free spot",
     "managerReleaseConfirm": "Free {{name}}'s spot?",
     "managerReleaseTell": "Free {{name}}'s spot? We'll tell them that they no longer have it.",

@@ -1401,8 +1401,8 @@
     "nextDays": "Nächste Tage",
     "noSessions": "In den nächsten 7 Tagen gibt es keine Kurse.",
     "coming": {
-      "one": "{{coming}} von {{enrolled}} kommt",
-      "other": "{{coming}} von {{enrolled}} kommen"
+      "one": "{{total}} von {{enrolled}} kommt",
+      "other": "{{total}} von {{enrolled}} kommen"
     },
     "absences": "{{n}} Abwesenheiten",
     "lateCount": "{{n}} zu spät",
@@ -1442,8 +1442,12 @@
     "openSpotsCount": "{{n}} freie Plätze",
     "openSpotOne": "1 freier Platz",
     "comingWithSpots": {
-      "one": "{{total}} kommt ({{coming}} von {{enrolled}}, dazu {{spots}} auf freien Plätzen)",
-      "other": "{{total}} kommen ({{coming}} von {{enrolled}}, dazu {{spots}} auf freien Plätzen)"
+      "one": "{{total}} von {{enrolled}} kommt (davon {{spots}} auf freien Plätzen)",
+      "other": "{{total}} von {{enrolled}} kommen (davon {{spots}} auf freien Plätzen)"
+    },
+    "comingBeyond": {
+      "one": "{{total}} kommt (davon {{spots}} auf freien Plätzen)",
+      "other": "{{total}} kommen (davon {{spots}} auf freien Plätzen)"
     },
     "missingLeaderToday": "Heute fehlende Leader: {{n}}",
     "missingFollowerToday": "Heute fehlende Follower: {{n}}",
@@ -1588,7 +1592,10 @@
     "releaseConfirm": "Deinen Platz zurückgeben? Dann kann ihn jemand anderes übernehmen.",
     "inCalendar": "Dein Platz, als {{role}}",
     "openNow": "Jetzt freie Plätze: {{n}} als {{role}}",
-    "claimedCount": "{{n}} auf freien Plätzen",
+    "claimedCount": {
+      "one": "davon {{n}} auf einem freien Platz",
+      "other": "davon {{n}} auf freien Plätzen"
+    },
     "managerRelease": "Platz freigeben",
     "managerReleaseConfirm": "Platz von {{name}} freigeben?",
     "managerReleaseTell": "Platz von {{name}} freigeben? Wir teilen der Person mit, dass sie ihn nicht mehr hat.",

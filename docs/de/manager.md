@@ -518,6 +518,11 @@ dazwischenkommt.
   **Freier Platz** gekennzeichnet neben den anderen derselben Rolle, mit dem
   eigenen Level (und ob es über dem des Kurses liegt). Dort kannst du den Platz
   freigeben. **Heute** zeigt sie ebenfalls auf der Karte jedes Kurses.
+- Wer einen freien Platz übernimmt, zählt zu denen, die kommen: Bei 12
+  Angemeldeten, einer Absage und einem übernommenen Platz steht dort **12/12**
+  und dass eine Person davon auf einem freien Platz kommt. Im Wochenkalender
+  zeigt das ein Blitz neben der Zahl. Kommen durch freie Plätze mehr Leute, als
+  angemeldet sind, siehst du nur, wie viele kommen.
 - Die Teilnehmenden können sich für einzelne Kurse oder für alle auf einmal
   **Bescheid sagen lassen, wenn ein Platz frei wird**, den sie übernehmen könnten
   (unter **Freie Plätze**; am Anfang ausgeschaltet): mit einer Mitteilung auf dem

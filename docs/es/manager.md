@@ -470,6 +470,10 @@ de idea.
   etiqueta **Plaza libre**, junto a los alumnos de su mismo rol, con su nivel
   (y si es un nivel superior al de la clase). Desde ahí puedes liberar su
   plaza. **Hoy** también los muestra en la tarjeta de cada clase.
+- Quien cubre una plaza cuenta como que viene: con 12 inscritos, uno que no
+  puede ir y otro que cubre, verás **12/12**, y que uno de ellos es de plaza
+  libre. En el calendario semanal lo dice un rayo junto a la cifra. Si con las
+  plazas libres viene más gente de la inscrita, verás solo cuántos vienen.
 - Los alumnos pueden pedir, clase por clase o para todas a la vez, que se les
   **avise cuando haya plaza** en una clase que podrían cubrir (en **Plazas
   libres**; desactivado por defecto): con una notificación en el móvil, por correo

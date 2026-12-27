@@ -527,6 +527,11 @@ et peut la libérer si ses plans changent.
   avec l'étiquette **Place libre** à côté des élèves du même rôle, avec son
   niveau (et s'il est supérieur à celui du cours). Vous pouvez y libérer sa
   place. **Aujourd'hui** la montre aussi sur la carte de chaque cours.
+- La personne qui prend une place compte parmi les présents : avec 12 inscrits,
+  un absent et une place prise, vous lisez **12/12**, et que l'un d'eux est sur
+  une place libre. Dans le calendrier de la semaine, un éclair à côté du chiffre
+  le signale. Si les places libres amènent plus de monde qu'il n'y a d'inscrits,
+  vous voyez seulement combien de personnes viennent.
 - Les élèves peuvent demander, cours par cours ou pour tous à la fois, à être
   **prévenus quand une place s'ouvre** dans un cours où ils pourraient aller (sous
   **Places libres** ; désactivé par défaut) : par une notification sur leur

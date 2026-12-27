@@ -455,6 +455,10 @@ The first to take a spot gets it, and can release it if their plans change.
   spot** tag next to the students of the same role, with their level (and
   whether it is above the class's level). You can release their spot there.
   **Today** also shows them on each class card.
+- Whoever covers a spot counts as coming: with 12 enrolled, one who can't come
+  and one covering, you read **12/12**, and that one of them is from an open
+  spot. In the week calendar a lightning bolt beside the figure says so. When
+  open spots bring more people than are enrolled, you see only how many come.
 - Students can ask, class by class or for all at once, to be **told when a spot
   opens** in a class they could cover (under **Open spots**; off by default):
   with a notification on their phone, by email or both. These need the scheduled

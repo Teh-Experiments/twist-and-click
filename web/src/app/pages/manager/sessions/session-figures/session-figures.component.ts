@@ -1,12 +1,15 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { SessionDetail } from '../../../../core/school.model';
+import { countKey } from '../../../../shared/labels.utils';
+import { comingText } from '../../../../shared/sessions/session-status.utils';
 import { UI } from '../../../../shared/ui.imports';
 import { BalanceBarComponent } from '../../../../shared/ui/balance-bar/balance-bar.component';
 import { MeterComponent } from '../../../../shared/ui/meter/meter.component';
 
 /**
- * Before a class date: three figures (coming, the role balance, open spots or
- * why they are blocked) and the deadline for in-time notices.
+ * Before a class date: three figures (coming, with those covering open spots,
+ * the role balance, open spots or why they are blocked) and the deadline for
+ * in-time notices.
  */
 @Component({
   selector: 'app-session-figures',
@@ -16,7 +19,6 @@ import { MeterComponent } from '../../../../shared/ui/meter/meter.component';
 })
 export class SessionFiguresComponent {
   readonly session = input.required<SessionDetail>();
-  readonly coming = input.required<number>();
   readonly tint = input.required<string>();
   readonly spotsBlocked = input(false);
   readonly busy = input(false);
@@ -25,4 +27,7 @@ export class SessionFiguresComponent {
 
   /** Open spots again for this date. */
   readonly unblock = output<void>();
+
+  protected readonly countKey = countKey;
+  protected readonly coming = computed(() => comingText(this.session().counts));
 }

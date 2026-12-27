@@ -68,9 +68,16 @@
           @if (compact()) {
             <!-- A narrow column: the figures, with the words for screen readers and on hover -->
             <span aria-hidden="true" [hlmTooltip]="come.key | translate: come.params"
-              >{{ come.params.coming }}/{{ come.params.enrolled
-              }}{{ come.params.spots ? ' +' + come.params.spots : '' }}</span
+              >{{ come.params.total }}{{ come.beyond ? '' : '/' + come.params.enrolled }}</span
             >
+            @if (come.params.spots) {
+              <ng-icon
+                name="iconoirFlash"
+                class="shrink-0"
+                aria-hidden="true"
+                data-testid="has-spots"
+              />
+            }
             <span class="sr-only">{{ come.key | translate: come.params }}</span>
           } @else {
             <span>{{ come.key | translate: come.params }}</span>
