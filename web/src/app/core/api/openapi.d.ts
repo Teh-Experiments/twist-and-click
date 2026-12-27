@@ -431,7 +431,7 @@ export interface paths {
       cookie?: never;
     };
     /** The student's link, created the first time it is asked for */
-    get: operations['calendarFeed.link_181'];
+    get: operations['calendarFeed.link_182'];
     put?: never;
     post?: never;
     delete?: never;
@@ -450,7 +450,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** A new link: the old one stops working */
-    post: operations['calendarFeed.reset_182'];
+    post: operations['calendarFeed.reset_183'];
     delete?: never;
     options?: never;
     head?: never;
@@ -465,7 +465,7 @@ export interface paths {
       cookie?: never;
     };
     /** The student's link, created the first time it is asked for */
-    get: operations['calendarFeed.link_198'];
+    get: operations['calendarFeed.link_199'];
     put?: never;
     post?: never;
     delete?: never;
@@ -484,7 +484,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** A new link: the old one stops working */
-    post: operations['calendarFeed.reset_199'];
+    post: operations['calendarFeed.reset_200'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2936,6 +2936,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/manager/stats/top-students': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['topStudents.index'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/profile/two-factor': {
     parameters: {
       query?: never;
@@ -4976,7 +4992,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.link_181': {
+  'calendarFeed.link_182': {
     parameters: {
       query?: never;
       header?: never;
@@ -5010,7 +5026,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.reset_182': {
+  'calendarFeed.reset_183': {
     parameters: {
       query?: never;
       header?: never;
@@ -5044,7 +5060,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.link_198': {
+  'calendarFeed.link_199': {
     parameters: {
       query?: never;
       header?: never;
@@ -5078,7 +5094,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.reset_199': {
+  'calendarFeed.reset_200': {
     parameters: {
       query?: never;
       header?: never;
@@ -14539,6 +14555,77 @@ export interface operations {
       };
       401: components['responses']['AuthenticationException'];
       404: components['responses']['ModelNotFoundException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'topStudents.index': {
+    parameters: {
+      query?: {
+        year?: number;
+        term_id?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            currency: string;
+            data: {
+              user_id: number;
+              name: string;
+              active: boolean;
+              enrolled: number;
+              projected: number;
+              enrolments: number;
+              attendance: number | null;
+              drifting:
+                | {
+                    /** @constant */
+                    kind: 'missed_row';
+                    count: number;
+                  }
+                | {
+                    /** @constant */
+                    kind: 'falling';
+                    before: number;
+                    now: number;
+                  }
+                | {
+                    /** @constant */
+                    kind: 'not_renewed';
+                    term: string;
+                  }
+                | {
+                    /** @constant */
+                    kind: 'not_back';
+                    term: string;
+                  }
+                | null;
+            }[];
+            tied: number;
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
       422: components['responses']['ValidationException'];
       /** @description Too many requests */
       429: {

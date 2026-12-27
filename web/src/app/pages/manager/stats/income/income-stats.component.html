@@ -138,4 +138,6 @@
     [sort]="mostFirst"
     (download)="exportYear(st)"
   />
+
+  <app-top-students class="mt-8" [year]="st.year" [terms]="st.terms" [term]="top()" />
 }

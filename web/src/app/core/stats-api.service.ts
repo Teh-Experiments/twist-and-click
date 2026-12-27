@@ -3,6 +3,7 @@ import { ManagerHttpService } from './manager-http.service';
 import {
   TermStats,
   IncomeStats,
+  TopStudents,
   ClassStatsDetail,
   StudentStats,
   DashboardAttention,
@@ -42,4 +43,10 @@ export class StatsApiService {
   /** Expected income month by month in a year (this year by default). */
   income = (year?: number) =>
     this.http.get<IncomeStats>('stats/income', year ? { year: String(year) } : undefined);
+  /** The students who bring in the most in a year, or in a whole term. */
+  topStudents = (of: { year: number } | { term_id: number }) =>
+    this.http.get<TopStudents>(
+      'stats/top-students',
+      Object.fromEntries(Object.entries(of).map(([key, value]) => [key, String(value)])),
+    );
 }

@@ -164,7 +164,7 @@ export class IncomeService {
   }
 
   /** Confirmed, not confirmed yet, and both together (the main figure). */
-  private moneyColumns<T extends Omit<IncomeFigures, 'students'>>(
+  moneyColumns<T extends Omit<IncomeFigures, 'students'>>(
     currency: string,
     sortable: boolean,
     projected: boolean,

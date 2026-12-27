@@ -1,4 +1,5 @@
 /** Statistics: per term, per class and per student. */
+import { DriftReason } from './engagement.model';
 import type { ClassSummary, DanceRole } from './enrolments.model';
 import type { BundleOffer, PriceOption, PriceUnit } from './school-setup.model';
 
@@ -203,4 +204,28 @@ export interface IncomeStats {
   classes: (IncomeFigures & { class: ClassSummary })[];
   /** Every discipline, by id (so each keeps its colour), with its year. */
   disciplines: (IncomeFigures & { id: number; name: string; colour?: string | null })[];
+}
+
+/** A student among those who bring in the most: what they should pay in a year or a term. */
+export interface TopStudent {
+  user_id: number;
+  name: string;
+  /** Not any more a student of the school when false. */
+  active: boolean;
+  enrolled: number;
+  projected: number;
+  /** Their places in classes, term by term. */
+  enrolments: number;
+  /** Of their classes held in that time; null before any. */
+  attendance: number | null;
+  /** The strongest sign that they may be about to leave, today. */
+  drifting: DriftReason | null;
+}
+
+/** The ten students who bring in the most. */
+export interface TopStudents {
+  currency: string;
+  data: TopStudent[];
+  /** How many more bring in as much as the last one. */
+  tied: number;
 }

@@ -1,0 +1,38 @@
+@if (loaded.failed()) {
+  <h2 class="section-title mb-1">{{ 'income.top.title' | translate }}</h2>
+  <app-load-failed inline (retry)="loaded.reload()" />
+}
+@if (loaded.value(); as list) {
+  <app-stats-table
+    class="block transition-opacity"
+    [class.opacity-60]="loaded.loading()"
+    heading="income.top.title"
+    help="income.top.help"
+    testId="income-students"
+    empty="income.top.none"
+    [csv]="false"
+    [columns]="columns()"
+    [rows]="list.data"
+    [rowKey]="key"
+    [ranked]="true"
+    [sort]="mostFirst"
+    [action]="action()"
+    (act)="give($event)"
+  >
+    <div actions>
+      <label class="sr-only" for="top-period">{{ 'income.top.period' | translate }}</label>
+      <app-select
+        id="top-period"
+        class="w-auto min-w-40"
+        [options]="periods()"
+        [value]="termId()"
+        (valueChange)="pick($event)"
+      />
+    </div>
+  </app-stats-table>
+  @if (list.tied) {
+    <p class="text-muted-foreground mt-2 text-xs" data-testid="income-students-tied">
+      {{ countKey('income.top.tied', list.tied) | translate: { n: list.tied } }}
+    </p>
+  }
+}

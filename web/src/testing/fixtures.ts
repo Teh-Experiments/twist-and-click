@@ -30,6 +30,7 @@ import {
   Term,
   TermStats,
   IncomeStats,
+  TopStudents,
   TermPrices,
   AbsenceList,
   StudentList,
@@ -720,6 +721,44 @@ export function incomeStats(over: Partial<IncomeStats> = {}): IncomeStats {
       { id: 2, name: 'Balboa', enrolled: 300, projected: 0, students: 2 },
       { id: 3, name: 'Shag', enrolled: 0, projected: 0, students: 0 },
     ],
+    ...over,
+  };
+}
+
+/** Three students who bring in the most: one going on, one drifting away and one who left. */
+export function topStudents(over: Partial<TopStudents> = {}): TopStudents {
+  const rest = { active: true, projected: 0, enrolments: 1, attendance: 1, drifting: null };
+  return {
+    currency: 'EUR',
+    data: [
+      {
+        ...rest,
+        user_id: 1,
+        name: 'Ana',
+        enrolled: 900,
+        projected: 300,
+        enrolments: 4,
+        attendance: 0.95,
+      },
+      {
+        ...rest,
+        user_id: 2,
+        name: 'Bea',
+        enrolled: 800,
+        attendance: 0.6,
+        drifting: { kind: 'missed_row', count: 3 },
+      },
+      {
+        ...rest,
+        user_id: 3,
+        name: 'Carla',
+        active: false,
+        enrolled: 700,
+        attendance: null,
+        drifting: { kind: 'not_back', term: 'Q1 2027' },
+      },
+    ],
+    tied: 2,
     ...over,
   };
 }

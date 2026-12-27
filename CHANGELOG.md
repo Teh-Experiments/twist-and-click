@@ -36,8 +36,8 @@ The wizard can load a made-up example school, to look around first.
 - **Prices and expected income.** Per term, quarter, month, week or class, with
   prices for couples and bundles by number of classes a week. The app takes no
   payments and makes no invoices.
-- **Statistics.** Attendance, leaders and followers in balance, open spots, and a
-  list of students who may be about to quit.
+- **Statistics.** Attendance, leaders and followers in balance, open spots, a
+  list of students who may be about to quit, and the ten who bring in the most.
 - **Events and recap videos.** Socials, workshops and parties, and a short video
   of each class for its students, kept on your own hosting.
 - **Your school's look.** Your logo and colour, light or dark mode, four skins,

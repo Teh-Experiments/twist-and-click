@@ -29,6 +29,16 @@ export interface StatsNote {
   tone: StatusTone;
 }
 
+/** A button at the end of every row, such as "Give a badge". */
+export interface StatsAction<T> {
+  /** Translation key of its text. */
+  label: string;
+  icon: string;
+  /** Whose row it is, for screen readers. */
+  about: (row: T) => string;
+  disabled?: (row: T) => boolean;
+}
+
 export interface StatsColumn<T> {
   key: string;
   /** Translation key of the heading. */

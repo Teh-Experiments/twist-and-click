@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { login } from './helpers';
+import { choose, login, unique } from './helpers';
 
 test('a manager changes a price, and the expected income follows', async ({ page }) => {
   await login(page, 'manager');
@@ -42,4 +42,41 @@ test('a manager changes a price, and the expected income follows', async ({ page
   await setPrice(() => price);
   await openIncome();
   await expect.poll(euros).toBe(before);
+});
+
+test('a manager gives a badge to a student who brings in a lot', async ({ page }) => {
+  await login(page, 'manager');
+  const name = unique('Corazón de la escuela');
+  await page.goto('/manager/setup?tab=badges');
+  await page.getByRole('button', { name: 'Nueva insignia' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Nombre').fill(name);
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.goto('/manager/stats?view=income');
+  const list = page.getByTestId('income-students');
+  const rows = list.locator('tbody tr');
+  await expect(rows).toHaveCount(10);
+
+  // One term instead of the year, kept in the address.
+  await list.locator('#top-period').click();
+  const answer = page.waitForResponse(/top-students\?term_id=/);
+  await page.getByRole('option').nth(1).click();
+  await answer;
+  await expect(page).toHaveURL(/top=\d+/);
+  await expect(rows.first()).toContainText('€');
+
+  await rows.nth(1).getByRole('button', { name: 'Dar una insignia' }).click();
+  // The dialog says whose badge it is.
+  const title = await dialog.getByRole('heading').innerText();
+  const student = title.replace('Dar una insignia a ', '');
+  await choose(page, dialog.getByLabel('Insignia'), name);
+  await dialog.getByLabel('Nota').fill('Gracias por estar siempre');
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Insignia entregada')).toBeVisible();
+
+  await list.locator('tbody').getByRole('link', { name: student }).click();
+  await page.getByRole('tab', { name: 'Insignias' }).click();
+  await expect(page.getByTestId('student-badges').getByText(name)).toBeVisible();
 });

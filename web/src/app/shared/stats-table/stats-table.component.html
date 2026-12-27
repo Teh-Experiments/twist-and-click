@@ -33,6 +33,9 @@
             @for (c of columns(); track c.key) {
               <col [style.width.rem]="width(c)" />
             }
+            @if (action()) {
+              <col [style.width.rem]="actionWidth" />
+            }
           </colgroup>
           <thead class="text-muted-foreground">
             <tr class="border-b">
@@ -68,6 +71,11 @@
                   }
                 </th>
               }
+              @if (action(); as a) {
+                <th scope="col" class="bg-card sticky end-0 py-2 pe-4">
+                  <span class="sr-only">{{ a.label | translate }}</span>
+                </th>
+              }
             </tr>
           </thead>
           <tbody class="divide-y tabular">
@@ -81,6 +89,14 @@
                     <ng-container
                       [ngTemplateOutlet]="cell"
                       [ngTemplateOutletContext]="{ $implicit: c, row: r.row }"
+                    />
+                  </td>
+                }
+                @if (action()) {
+                  <td class="bg-card sticky end-0 py-1.5 pe-4 text-end">
+                    <ng-container
+                      [ngTemplateOutlet]="button"
+                      [ngTemplateOutletContext]="{ $implicit: r.row, small: true }"
                     />
                   </td>
                 }
@@ -138,6 +154,14 @@
                 }
               </p>
             }
+            @if (action()) {
+              <div class="mt-1" [class.ps-9]="ranked()">
+                <ng-container
+                  [ngTemplateOutlet]="button"
+                  [ngTemplateOutletContext]="{ $implicit: r.row }"
+                />
+              </div>
+            }
           </li>
         }
       </ul>
@@ -162,6 +186,37 @@
     <p class="text-muted-foreground mt-2 text-xs">{{ f | translate }}</p>
   }
 </section>
+
+<!-- In the table only its icon, so the figures have room -->
+<ng-template #button let-row let-small="small">
+  @if (action(); as a) {
+    @if (small) {
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        [disabled]="a.disabled?.(row) ?? false"
+        [hlmTooltip]="a.label | translate"
+        (click)="act.emit(row)"
+      >
+        <ng-icon [name]="a.icon" aria-hidden="true" />
+        <span class="sr-only">{{ a.label | translate }} {{ a.about(row) }}</span>
+      </button>
+    } @else {
+      <button
+        hlmBtn
+        variant="outline"
+        size="sm"
+        [disabled]="a.disabled?.(row) ?? false"
+        (click)="act.emit(row)"
+      >
+        <ng-icon [name]="a.icon" aria-hidden="true" />
+        {{ a.label | translate }}
+        <span class="sr-only">{{ a.about(row) }}</span>
+      </button>
+    }
+  }
+</ng-template>
 
 <ng-template #cell let-c let-row="row">
   @switch (c.type) {

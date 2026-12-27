@@ -630,6 +630,13 @@ entgegen: Das ist eine Prognose zum Planen, keine Buchhaltung.
   in Kursblöcken ohne Preis, die nicht mitgezählt werden.
 - Alle zählen mit ihrer Zahlungsweise: Wer das Quartal auf einmal zahlt, zählt
   mit diesem Preis, verteilt auf die Monate des Quartals.
+- **Wer am meisten einbringt**: die zehn Personen, die im Jahr oder im gewählten
+  Kursblock am meisten zahlen sollten (ein Kursblock zählt ganz, auch seine Tage
+  in einem anderen Jahr), mit Anmeldungen und Anwesenheit. Bei Paaren zählt für
+  jede Person die Hälfte. **Könnte aufhören** zeigt, wer gerade abzuspringen
+  droht, und warum. Mit **Abzeichen vergeben** (dem Stern) gibst du ein Abzeichen der Schule;
+  die Person sieht das Abzeichen und deine Notiz, nie diese Liste oder ihren
+  Betrag. Das sieht nur die Verwaltung, nicht die Lehrkräfte.
 - **CSV herunterladen** gibt dir die Monate und Kurse des Jahres.
 
 ## Fortschritt und Abzeichen

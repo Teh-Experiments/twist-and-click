@@ -2018,6 +2018,19 @@
     "toRenew": {
       "one": "1 sin renovar",
       "other": "{{n}} sin renovar"
+    },
+    "top": {
+      "title": "Alumnos que más aportan",
+      "help": "Los diez que más deberían pagar, para que los cuides. Solo lo ven los gestores.",
+      "period": "Periodo de la lista",
+      "allYear": "Todo {{year}}",
+      "none": "Todavía no hay ingresos con precio en estas fechas.",
+      "drifting": "Podría dejarlo",
+      "left": "Ya no está activo",
+      "tied": {
+        "one": "{{n}} alumno más aporta lo mismo que el último de la lista.",
+        "other": "{{n}} alumnos más aportan lo mismo que el último de la lista."
+      }
     }
   },
   "progress": {
@@ -2219,6 +2232,7 @@
       "class": "Clase",
       "student": "Alumno",
       "give": "Dar una insignia",
+      "giveName": "Dar una insignia a {{name}}",
       "badge": "Insignia",
       "note": "Nota",
       "noteHint": "Opcional. Unas palabras que verá con la insignia.",

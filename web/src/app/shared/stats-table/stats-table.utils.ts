@@ -77,6 +77,9 @@ export function columnWidth(
   return Math.max(COLUMN_WIDTH[type], ...words, ...amounts.map(room));
 }
 
+/** The column of a button on every row. */
+export const ACTION_WIDTH = 3.5;
+
 /** The rank column, and the least room the name keeps before the table scrolls sideways. */
 export const RANK_WIDTH = 3;
 export const NAME_MIN_WIDTH = 12;

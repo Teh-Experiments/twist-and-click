@@ -2018,6 +2018,19 @@
     "toRenew": {
       "one": "{{n}} pas encore réinscrit",
       "other": "{{n}} pas encore réinscrits"
+    },
+    "top": {
+      "title": "Élèves qui rapportent le plus",
+      "help": "Les dix élèves qui devraient payer le plus, pour en prendre soin. Seuls les responsables voient cette liste.",
+      "period": "Période de la liste",
+      "allYear": "Toute l'année {{year}}",
+      "none": "Pas encore de revenus avec un prix à ces dates.",
+      "drifting": "Pourrait arrêter",
+      "left": "N'est plus actif",
+      "tied": {
+        "one": "{{n}} autre élève rapporte autant que le dernier de la liste.",
+        "other": "{{n}} autres élèves rapportent autant que le dernier de la liste."
+      }
     }
   },
   "progress": {
@@ -2219,6 +2232,7 @@
       "class": "Cours",
       "student": "Élève",
       "give": "Donner un badge",
+      "giveName": "Donner un badge à {{name}}",
       "badge": "Badge",
       "note": "Message",
       "noteHint": "Facultatif. Quelques mots visibles avec le badge.",

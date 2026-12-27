@@ -2018,6 +2018,19 @@
     "toRenew": {
       "one": "1 noch nicht verlängert",
       "other": "{{n}} noch nicht verlängert"
+    },
+    "top": {
+      "title": "Wer am meisten einbringt",
+      "help": "Die zehn Personen, die am meisten zahlen sollten, damit du dich um sie kümmern kannst. Das sieht nur die Verwaltung.",
+      "period": "Zeitraum der Liste",
+      "allYear": "Ganzes Jahr {{year}}",
+      "none": "In diesem Zeitraum gibt es noch keine Einnahmen mit Preis.",
+      "drifting": "Könnte aufhören",
+      "left": "Nicht mehr aktiv",
+      "tied": {
+        "one": "{{n}} weitere Person bringt so viel ein wie die letzte in der Liste.",
+        "other": "{{n}} weitere Personen bringen so viel ein wie die letzte in der Liste."
+      }
     }
   },
   "progress": {
@@ -2219,6 +2232,7 @@
       "class": "Kurs",
       "student": "Person",
       "give": "Abzeichen vergeben",
+      "giveName": "Abzeichen an {{name}} vergeben",
       "badge": "Abzeichen",
       "note": "Nachricht",
       "noteHint": "Optional. Ein paar Worte, die beim Abzeichen stehen.",

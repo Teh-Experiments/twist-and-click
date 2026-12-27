@@ -576,6 +576,13 @@ previsión para planificar, no una contabilidad.
   con 3 inscripciones. Mientras solo uno de una pareja ha renovado, los dos
   cuentan al precio para dos, hasta que marques que el otro no sigue. Un aviso
   indica las inscripciones en periodos sin precio, que no cuentan.
+- **Alumnos que más aportan**: los diez que más deberían pagar en el año o en el
+  periodo que elijas (un periodo cuenta entero, también sus días de otro año),
+  con sus inscripciones y su asistencia. Las parejas cuentan la mitad cada uno.
+  **Podría dejarlo** marca a quien quizá se esté alejando ahora, con el motivo.
+  Con **Dar una insignia** (la estrella) le das una de las de la escuela; ve la insignia y tu
+  nota, nunca esta lista ni lo que aporta. Solo la ven los gestores, no los
+  profesores.
 - **Descargar CSV** da los meses y las clases del año.
 
 ## Progreso e insignias

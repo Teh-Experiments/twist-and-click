@@ -51,6 +51,7 @@ export class StatsComponent {
   /** The tab (?view=): attendance, or income with its year (?year=). */
   readonly view = input<string>();
   readonly year = input<string>();
+  readonly top = input<string>();
   protected readonly tab = computed(() => (this.view() === 'income' ? 'income' : 'attendance'));
   protected readonly language = inject(LanguageService);
 

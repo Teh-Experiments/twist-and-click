@@ -47,6 +47,7 @@ use App\Http\Controllers\Manager\TeacherController;
 use App\Http\Controllers\Manager\TermChangeController;
 use App\Http\Controllers\Manager\TermController;
 use App\Http\Controllers\Manager\TermPriceController;
+use App\Http\Controllers\Manager\TopStudentsController;
 use App\Http\Controllers\Manager\TwoFactorController as ManagerTwoFactorController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\ProfileController;
@@ -228,6 +229,7 @@ Route::middleware('web')->group(function () {
                     Route::get('stats/classes/{class}', [ClassStatsController::class, 'show']);
                     Route::get('stats/students/{student}', [StudentStatsController::class, 'show']);
                     Route::get('stats/income', [IncomeController::class, 'show']);
+                    Route::get('stats/top-students', [TopStudentsController::class, 'index']);
                     Route::get('students/{student}/achievements', [StudentStatsController::class, 'achievements']);
                     Route::get('students/{student}/levels', [StudentStatsController::class, 'levels']);
 

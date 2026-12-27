@@ -11,6 +11,7 @@ import { StatsSort } from '../../../../shared/stats-table/stats-table.model';
 import { BarChartComponent } from '../../../../shared/ui/bar-chart/bar-chart.component';
 import { countKey } from '../../../../shared/labels.utils';
 import { UI } from '../../../../shared/ui.imports';
+import { TopStudentsComponent } from './top-students/top-students.component';
 import { ClassIncome, DisciplineIncome, IncomeService, TermIncome } from './income.service';
 import { optionsFrom } from '../../../../shared/forms/select/select.utils';
 
@@ -20,11 +21,11 @@ import { optionsFrom } from '../../../../shared/forms/select/select.utils';
  * what is confirmed (who is enrolled) and what is only expected (who has not
  * renewed yet, hatched in the chart) are always apart. The app takes no
  * payments: these are the amounts students should pay, for planning. The year
- * is kept in ?year=.
+ * is kept in ?year=. At the end, the students who bring in the most.
  */
 @Component({
   selector: 'app-income-stats',
-  imports: [UI, FORM, RouterLink, BarChartComponent, StatsTableComponent],
+  imports: [UI, FORM, RouterLink, BarChartComponent, StatsTableComponent, TopStudentsComponent],
   templateUrl: './income-stats.component.html',
   styleUrl: './income-stats.component.scss',
 })
@@ -38,6 +39,8 @@ export class IncomeStatsComponent {
 
   /** From the address (?year=); this year when empty. */
   readonly year = input<string>();
+  /** The term whose top students are listed (?top=); the whole year when empty. */
+  readonly top = input<string>();
   protected readonly loaded = loader(
     () => Number(this.year()) || undefined,
     (year) => this.api.income(year),
@@ -106,7 +109,7 @@ export class IncomeStatsComponent {
 
   protected pick(year: number | null): void {
     this.router.navigate([], {
-      queryParams: { year },
+      queryParams: { year, top: null },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
