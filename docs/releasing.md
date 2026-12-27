@@ -143,6 +143,12 @@ needs no database server. Schools don't need any of this. In Coolify, add the re
 - the demo's `https://` address, as the domain of the `app` service and as the
   variable `APP_URL`
 
+The demo can only use part of the server, so a flood of visits doesn't slow down
+the other sites on it. Three variables set how much: `DEMO_CPUS` (cores, 1),
+`DEMO_MEMORY` (`1g`) and `DEMO_WORKERS` (requests answered at once, 50; allow
+about 10 MB of memory for each). Set them in Coolify, not here: this repository is
+public.
+
 To keep the demo to the people you choose, also set the variable
 `DEMO_PASSWORD` (letters and numbers) and deploy again: the browser then asks
 for the user `demo` and that password. To open the demo to everyone, empty the
