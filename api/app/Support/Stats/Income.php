@@ -167,12 +167,6 @@ class Income
             $termRows[] = $row;
         }
 
-        // Quarters and the year are summed before rounding, so cents do not drift.
-        $sum = fn (array $rows) => [
-            'enrolled' => round(array_sum(array_column($rows, 'enrolled')), 2),
-            'projected' => round(array_sum(array_column($rows, 'projected')), 2),
-        ];
-
         $byDiscipline = IncomeDisciplines::of($classes);
 
         return [
@@ -188,11 +182,13 @@ class Income
                 // Its income per discipline, only those with any.
                 'disciplines' => $byDiscipline['months'][$m] ?? [],
             ])->values(),
-            'quarters' => collect(array_chunk($months, 3))->map(fn ($rows, $i) => ['quarter' => $i + 1] + $sum($rows) + [
+            // Summed before rounding, so cents do not drift.
+            'totals' => [
+                'enrolled' => round(array_sum(array_column($months, 'enrolled')), 2),
+                'projected' => round(array_sum(array_column($months, 'projected')), 2),
                 // Students who owe something in any of its months.
-                'students' => count(array_replace(...array_column($rows, 'students'))),
-            ])->values(),
-            'totals' => $sum($months) + ['students' => count(array_replace(...array_column($months, 'students')))],
+                'students' => count(array_replace(...array_column($months, 'students'))),
+            ],
             'terms' => $termRows,
             'classes' => $this->classRows($classes),
             // Every discipline, in a fixed order (so each keeps its colour), with its year.

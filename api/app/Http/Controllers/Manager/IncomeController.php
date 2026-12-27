@@ -26,7 +26,6 @@ class IncomeController extends Controller
      *     month: string,
      *     disciplines: list<array{id: int, enrolled: float, projected: float}>
      *   }>,
-     *   quarters: list<array{enrolled: float, projected: float, students: int, quarter: int}>,
      *   totals: array{enrolled: float, projected: float, students: int},
      *   terms: list<array{
      *     term: array{

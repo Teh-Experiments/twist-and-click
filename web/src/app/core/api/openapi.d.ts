@@ -8675,12 +8675,6 @@ export interface operations {
                 projected: number;
               }[];
             }[];
-            quarters: {
-              enrolled: number;
-              projected: number;
-              students: number;
-              quarter: number;
-            }[];
             totals: {
               enrolled: number;
               projected: number;

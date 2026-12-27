@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslateService } from '@ngx-translate/core';
 import { incomeStats } from '../../../../../testing/fixtures';
 import { provideTestApp } from '../../../../../testing/providers';
 import { IncomeService } from './income.service';
@@ -97,16 +96,6 @@ describe('IncomeService', () => {
   it('writes money in the school currency in its tables', () => {
     const s = setup();
     const st = incomeStats();
-    const quarter = s.quarterColumns('EUR', true);
-    expect(quarter.map((c) => c.key)).toEqual([
-      'quarter',
-      'students',
-      'enrolled',
-      'projected',
-      'total',
-    ]);
-    expect(quarter[0].text!(st.quarters[0])).toBe('income.quarterName');
-    expect(quarter[4].text!(st.quarters[1])).toContain('900');
     const terms = s.termColumns('EUR', true);
     expect(terms.slice(2).map((c) => c.key)).toEqual([
       'students',
@@ -173,19 +162,6 @@ describe('IncomeService', () => {
     expect(students(false).value(first)).toBe(7);
     expect(students(false).label).toBe('income.students');
     expect(students(true).label).toBe('income.studentsConfirmed');
-  });
-
-  it('starts a term’s name with its quarter when the terms are the quarters', () => {
-    const s = setup();
-    const instant = vi.spyOn(TestBed.inject(TranslateService), 'instant');
-    const [first] = incomeStats().terms;
-    const named = (name: string) => ({ ...first, term: { ...first.term, name } });
-    const name = s.termColumns('EUR', false, 2027)[0];
-    expect(name.text!(named('ene – mar 2027'))).toBe('income.quarterTerm');
-    expect(instant).toHaveBeenCalledWith('income.quarterTerm', { n: 1, term: 'Ene – mar 2027' });
-    // A name that says it already, and terms that are not the quarters.
-    expect(name.text!(named('Q1 2027'))).toBe('Q1 2027');
-    expect(s.termColumns('EUR', false)[0].text!(named('ene – mar 2027'))).toBe('ene – mar 2027');
   });
 
   it('downloads the months and the classes as one spreadsheet', async () => {

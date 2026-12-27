@@ -551,9 +551,7 @@ planning, not bookkeeping.
 - Below: income by term and by class (the one that brings in most first). Each
   term shows its prices, how many pay each way, how many couples there are, its
   students and their enrolments: a student in three classes is 1 student with 3
-  enrolments. When each term is a quarter of the year, its name starts with it
-  (**Q1: Jan – Mar**); with other terms, such as monthly ones, there is also a
-  list by quarter. While only one of a couple has renewed, both count at the
+  enrolments. While only one of a couple has renewed, both count at the
   price for two, until you mark the other as not going on. A notice
   points out enrolments in terms without a price, which are left out.
 - Each student counts at their way to pay: someone paying the quarter at once

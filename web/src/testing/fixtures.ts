@@ -668,12 +668,6 @@ export function incomeStats(over: Partial<IncomeStats> = {}): IncomeStats {
     year: 2027,
     years: [2026, 2027],
     months,
-    quarters: [
-      { quarter: 1, enrolled: 1200, projected: 0, students: 10 },
-      { quarter: 2, enrolled: 0, projected: 900, students: 10 },
-      { quarter: 3, enrolled: 0, projected: 0, students: 0 },
-      { quarter: 4, enrolled: 0, projected: 0, students: 0 },
-    ],
     totals: { enrolled: 1200, projected: 900, students: 12 },
     terms: [
       {

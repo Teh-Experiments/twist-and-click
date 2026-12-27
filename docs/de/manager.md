@@ -624,10 +624,7 @@ entgegen: Das ist eine Prognose zum Planen, keine Buchhaltung.
 - Darunter: Einnahmen nach Kursblock und nach Kurs (der mit den höchsten
   zuerst). Bei jedem Kursblock stehen seine Preise, wie viele auf welche Weise
   zahlen, wie viele Paare es gibt, die Teilnehmenden und ihre Anmeldungen: Wer
-  drei Kurse besucht, zählt als 1 Person mit 3 Anmeldungen. Ist jeder Kursblock
-  ein Quartal des Jahres, beginnt sein Name damit (**Q1: Jan. – März**); bei
-  anderen Kursblöcken, etwa monatlichen, gibt es außerdem eine Liste nach
-  Quartal. Solange nur eine
+  drei Kurse besucht, zählt als 1 Person mit 3 Anmeldungen. Solange nur eine
   Person eines Paares verlängert hat, zählen beide mit dem Preis zu zweit, bis du
   die andere als nicht dabei markierst. Ein Hinweis nennt Anmeldungen
   in Kursblöcken ohne Preis, die nicht mitgezählt werden.

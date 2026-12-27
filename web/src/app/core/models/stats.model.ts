@@ -168,8 +168,7 @@ export interface IncomeStats {
     confirmed: number;
     disciplines: { id: number; enrolled: number; projected: number }[];
   })[];
-  /** The four quarters, and the whole year (summed before rounding). */
-  quarters: (IncomeFigures & { quarter: number })[];
+  /** The whole year (summed before rounding). */
   totals: IncomeFigures;
   terms: {
     term: {

@@ -104,9 +104,6 @@ class IncomeTest extends TestCase
         $this->assertEqualsWithDelta(420, $months->only(['2027-07', '2027-08', '2027-09'])->sum('projected'), 0.03);
         $this->assertSame(0.0, (float) $months['2027-12']['projected']);
 
-        $this->assertEqualsWithDelta(406, $res->json('quarters.0.enrolled'), 0.001);
-        $this->assertEqualsWithDelta(400, $res->json('quarters.1.projected'), 0.001);
-        $this->assertSame(5, $res->json('quarters.0.students'));
         $this->assertEqualsWithDelta(406, $res->json('totals.enrolled'), 0.001);
         $this->assertEqualsWithDelta(820, $res->json('totals.projected'), 0.001);
         $this->assertSame(5, $res->json('totals.students'));

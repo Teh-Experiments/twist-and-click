@@ -573,11 +573,9 @@ previsión para planificar, no una contabilidad.
 - Debajo, los ingresos por periodo y por clase (primero la que más trae). Cada
   periodo muestra sus precios, cuántos pagan de cada forma, cuántas parejas hay,
   sus alumnos y sus inscripciones: un alumno que va a tres clases es 1 alumno
-  con 3 inscripciones. Si cada periodo es un trimestre del año, su nombre
-  empieza por él (**T1: Ene – mar**); con otros periodos, como los mensuales,
-  hay además una lista por trimestre. Mientras solo uno de una pareja ha renovado, los dos cuentan al precio
-  para dos, hasta que marques que el otro no sigue. Un aviso indica las
-  inscripciones en periodos sin precio, que no cuentan.
+  con 3 inscripciones. Mientras solo uno de una pareja ha renovado, los dos
+  cuentan al precio para dos, hasta que marques que el otro no sigue. Un aviso
+  indica las inscripciones en periodos sin precio, que no cuentan.
 - **Descargar CSV** da los meses y las clases del año.
 
 ## Progreso e insignias

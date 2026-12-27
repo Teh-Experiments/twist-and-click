@@ -13368,32 +13368,6 @@
                                                 ]
                                             }
                                         },
-                                        "quarters": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "enrolled": {
-                                                        "type": "number"
-                                                    },
-                                                    "projected": {
-                                                        "type": "number"
-                                                    },
-                                                    "students": {
-                                                        "type": "integer"
-                                                    },
-                                                    "quarter": {
-                                                        "type": "integer"
-                                                    }
-                                                },
-                                                "required": [
-                                                    "enrolled",
-                                                    "projected",
-                                                    "students",
-                                                    "quarter"
-                                                ]
-                                            }
-                                        },
                                         "totals": {
                                             "type": "object",
                                             "properties": {
@@ -13678,7 +13652,6 @@
                                         "year",
                                         "years",
                                         "months",
-                                        "quarters",
                                         "totals",
                                         "terms",
                                         "classes",
