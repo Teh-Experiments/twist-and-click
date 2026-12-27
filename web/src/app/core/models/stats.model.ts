@@ -168,8 +168,7 @@ export interface IncomeStats {
     confirmed: number;
     disciplines: { id: number; enrolled: number; projected: number }[];
   })[];
-  /** The four quarters, and the whole year (summed before rounding). */
-  quarters: (IncomeFigures & { quarter: number })[];
+  /** The whole year (summed before rounding). */
   totals: IncomeFigures;
   terms: {
     term: {
@@ -182,6 +181,9 @@ export interface IncomeStats {
       prices: PriceOption[];
       bundles?: BundleOffer[];
     };
+    /** Students enrolled in it, each once however many classes they go to. */
+    students: number;
+    /** Their places in classes: three for a student in three classes. */
     enrolments: number;
     /** Before it starts: enrolments of the term before whose student has not renewed yet. */
     to_renew: number;

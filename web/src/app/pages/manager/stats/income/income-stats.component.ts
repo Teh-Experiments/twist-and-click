@@ -11,22 +11,16 @@ import { StatsSort } from '../../../../shared/stats-table/stats-table.model';
 import { BarChartComponent } from '../../../../shared/ui/bar-chart/bar-chart.component';
 import { countKey } from '../../../../shared/labels.utils';
 import { UI } from '../../../../shared/ui.imports';
-import {
-  ClassIncome,
-  DisciplineIncome,
-  IncomeService,
-  QuarterIncome,
-  TermIncome,
-} from './income.service';
+import { ClassIncome, DisciplineIncome, IncomeService, TermIncome } from './income.service';
 import { optionsFrom } from '../../../../shared/forms/select/select.utils';
 
 /**
  * Statistics > Income: what the school can expect in a year from its prices
- * and enrolments, month by month and quarter by quarter, per term and per
- * class. In terms to come, what is confirmed (who is enrolled) and what is only
- * expected (who has not renewed yet, hatched in the chart) are always apart.
- * The app takes no payments: these are the amounts students should pay, for
- * planning. The year is kept in ?year=.
+ * and enrolments, month by month, per term and per class. In terms to come,
+ * what is confirmed (who is enrolled) and what is only expected (who has not
+ * renewed yet, hatched in the chart) are always apart. The app takes no
+ * payments: these are the amounts students should pay, for planning. The year
+ * is kept in ?year=.
  */
 @Component({
   selector: 'app-income-stats',
@@ -77,7 +71,6 @@ export class IncomeStatsComponent {
   protected readonly disciplineColumns = computed(() =>
     this.income.disciplineColumns(this.currency(), this.projected()),
   );
-  protected readonly quarters = computed(() => this.stats()?.quarters ?? []);
   /** Whether any income is only expected, for its own columns and lines. */
   protected readonly projected = computed(() => (this.stats()?.totals.projected ?? 0) > 0);
   protected readonly unpriced = computed(() => this.stats()?.terms.filter((t) => t.unpriced) ?? []);
@@ -89,10 +82,6 @@ export class IncomeStatsComponent {
       .join(', '),
   );
 
-  protected readonly quarterColumns = computed(() => {
-    this.language.current();
-    return this.income.quarterColumns(this.currency(), this.projected());
-  });
   protected readonly termColumns = computed(() => {
     this.language.current();
     return this.income.termColumns(this.currency(), this.projected());
@@ -109,7 +98,6 @@ export class IncomeStatsComponent {
       (y) => String(y),
     ),
   );
-  protected readonly quarterKey = (q: QuarterIncome) => q.quarter;
   protected readonly termKey = (t: TermIncome) => t.term.id;
   protected readonly classKey = (c: ClassIncome) => c.class.id;
   protected readonly disciplineKey = (d: DisciplineIncome) => d.id;

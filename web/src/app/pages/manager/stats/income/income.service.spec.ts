@@ -96,18 +96,14 @@ describe('IncomeService', () => {
   it('writes money in the school currency in its tables', () => {
     const s = setup();
     const st = incomeStats();
-    const quarter = s.quarterColumns('EUR', true);
-    expect(quarter.map((c) => c.key)).toEqual([
-      'quarter',
+    const terms = s.termColumns('EUR', true);
+    expect(terms.slice(2).map((c) => c.key)).toEqual([
       'students',
+      'enrolments',
       'enrolled',
       'projected',
       'total',
     ]);
-    expect(quarter[0].text!(st.quarters[0])).toBe('income.quarterName');
-    expect(quarter[4].text!(st.quarters[1])).toContain('900');
-    const terms = s.termColumns('EUR', true);
-    expect(terms.slice(3).map((c) => c.key)).toEqual(['enrolled', 'projected', 'total']);
     expect(terms[0].detail!(st.terms[1])).toBe('income.toRenew.other');
     // Who pays which way, when there is more than one.
     expect(terms[0].detail!(st.terms[0])).toBe('income.plans.month · income.plans.quarter');
@@ -136,14 +132,14 @@ describe('IncomeService', () => {
     expect(terms[1].text!(st.terms[0])).toBe('setup.term.per.quarter · setup.term.per.month');
     expect(terms[1].value(st.terms[0])).toBe(110);
     expect(terms[1].value(st.terms[1])).toBeNull();
-    expect(terms[3].text!(st.terms[0])).toContain('1200');
-    expect(terms[3].text!(st.terms[1])).not.toContain('900');
-    expect(terms[4].text!(st.terms[1])).toContain('900');
+    expect(terms[4].text!(st.terms[0])).toContain('1200');
+    expect(terms[4].text!(st.terms[1])).not.toContain('900');
+    expect(terms[5].text!(st.terms[1])).toContain('900');
     // With nothing left to confirm, one money column: the total.
     expect(
       s
         .termColumns('EUR', false)
-        .slice(3)
+        .slice(4)
         .map((c) => c.key),
     ).toEqual(['total']);
     expect(s.classColumns('EUR', false).map((c) => c.key)).toEqual(['class', 'students', 'total']);
@@ -156,6 +152,16 @@ describe('IncomeService', () => {
     });
     expect(classes[4].value(st.classes[0])).toBe(2100);
     expect(classes[4].text!(st.classes[1])).toContain('0,50');
+  });
+
+  it('counts students and enrolments apart, and says who is in when others may renew', () => {
+    const s = setup();
+    const [first] = incomeStats().terms;
+    const students = (projected: boolean) =>
+      s.termColumns('EUR', projected).find((c) => c.key === 'students')!;
+    expect(students(false).value(first)).toBe(7);
+    expect(students(false).label).toBe('income.students');
+    expect(students(true).label).toBe('income.studentsConfirmed');
   });
 
   it('downloads the months and the classes as one spreadsheet', async () => {

@@ -109,6 +109,14 @@ describe('StatsTableComponent', () => {
     return { fixture, el, host: fixture.componentInstance, rows, heading };
   }
 
+  it('widens a column of money for its longest amount', async () => {
+    const money = COLUMNS.map((c) =>
+      c.key === 'absences' ? { ...c, type: 'money' as const, text: () => '12.345.678,00 COP' } : c,
+    );
+    const { el } = await render((host) => host.columns.set(money));
+    expect(el.querySelectorAll('col')[3].style.width).toBe('10rem');
+  });
+
   it('widens a column for a long heading, and the table with it', async () => {
     const long = COLUMNS.map((c) => (c.key === 'absences' ? { ...c, label: 'Abwesenheiten' } : c));
     const sizes = ({ el }: { el: HTMLElement }) => ({

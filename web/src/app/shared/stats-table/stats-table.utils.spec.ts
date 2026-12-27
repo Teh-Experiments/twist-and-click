@@ -61,6 +61,13 @@ describe('stats table utils', () => {
     expect(columnWidth('count', 'Waren da')).toBe(6.5);
     expect(columnWidth('count', 'Abwesenheiten')).toBe(9);
     expect(columnWidth('percent', 'Anwesenheit')).toBe(10);
+    // Without the arrow to sort by it, it needs less.
+    expect(columnWidth('count', 'Abwesenheiten', { sortable: false })).toBe(8);
+  });
+
+  it('widens a column of money for a long amount', () => {
+    expect(columnWidth('money', 'Total', { amounts: ['9.928,50 €', '0 €'] })).toBe(7.75);
+    expect(columnWidth('money', 'Total', { amounts: ['12.345.678,00 COP'] })).toBe(10);
   });
 
   it('sorts names A to Z first and figures from the highest', () => {

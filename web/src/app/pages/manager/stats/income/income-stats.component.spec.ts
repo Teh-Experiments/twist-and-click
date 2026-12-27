@@ -54,7 +54,6 @@ describe('IncomeStatsComponent', () => {
     const text = textOf(el);
     expect(text).toContain('income.split');
     expect(text).toContain('350');
-    expect(el.querySelector('[data-testid="income-quarters"]')).not.toBeNull();
     expect(textOf(el.querySelector('[data-testid="income-classes"]')!)).toContain('Lindy Hop');
     // Disciplines that bring something in, most first; the chart is split by them.
     const disciplines = textOf(el.querySelector('[data-testid="income-disciplines"]')!);
@@ -105,10 +104,10 @@ describe('IncomeStatsComponent', () => {
     );
   });
 
-  it('downloads the year', async () => {
+  it('downloads the year from the list of terms', async () => {
     const { el } = await render();
     const exp = vi.spyOn(TestBed.inject(IncomeService), 'export').mockImplementation(() => {});
-    clickButton(el.querySelector('[data-testid="income-quarters"]')!, 'stats.csv');
+    clickButton(el.querySelector('[data-testid="income-terms"]')!, 'stats.csv');
     expect(exp).toHaveBeenCalled();
   });
 

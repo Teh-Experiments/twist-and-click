@@ -104,16 +104,13 @@ class IncomeTest extends TestCase
         $this->assertEqualsWithDelta(420, $months->only(['2027-07', '2027-08', '2027-09'])->sum('projected'), 0.03);
         $this->assertSame(0.0, (float) $months['2027-12']['projected']);
 
-        $this->assertEqualsWithDelta(406, $res->json('quarters.0.enrolled'), 0.001);
-        $this->assertEqualsWithDelta(400, $res->json('quarters.1.projected'), 0.001);
-        $this->assertSame(5, $res->json('quarters.0.students'));
         $this->assertEqualsWithDelta(406, $res->json('totals.enrolled'), 0.001);
         $this->assertEqualsWithDelta(820, $res->json('totals.projected'), 0.001);
         $this->assertSame(5, $res->json('totals.students'));
 
         $terms = collect($res->json('terms'))->keyBy('term.name');
         $this->assertEqualsWithDelta(406, $terms['Q1']['enrolled'], 0.01);
-        $this->assertSame([5, 0], [$terms['Q1']['enrolments'], $terms['Q1']['to_renew']]);
+        $this->assertSame([5, 5, 0], [$terms['Q1']['students'], $terms['Q1']['enrolments'], $terms['Q1']['to_renew']]);
         $this->assertSame([0, 4], [$terms['Q2']['enrolments'], $terms['Q2']['to_renew']]);
         $this->assertEqualsWithDelta(400, $terms['Q2']['projected'], 0.01);
         // Eva's two enrolments are one student paying the term.
@@ -155,7 +152,7 @@ class IncomeTest extends TestCase
         $res = $this->getJson('/api/manager/stats/income?year=2027')->assertOk();
         $terms = collect($res->json('terms'))->keyBy('term.name');
         // Ana and Eva are in; Ben and Cris are expected.
-        $this->assertSame([2, 2], [$terms['Q2']['enrolments'], $terms['Q2']['to_renew']]);
+        $this->assertSame([2, 2, 2], [$terms['Q2']['students'], $terms['Q2']['enrolments'], $terms['Q2']['to_renew']]);
         $this->assertEqualsWithDelta(200, $terms['Q2']['enrolled'], 0.01);
         $this->assertEqualsWithDelta(200, $terms['Q2']['projected'], 0.01);
         $may = collect($res->json('months'))->firstWhere('month', '2027-05');
@@ -217,11 +214,14 @@ class IncomeTest extends TestCase
         $this->enrol($this->lindy, $jan, 'Ana');
         $feb = $this->term('Feb', '2027-02-01', '2027-02-28', 'monthly');
         $this->enrol($this->solo, $feb, 'Ben');
+        // Ana goes to two classes: one student with two enrolments.
         $this->enrol($this->lindy, $feb, 'Ana');
+        $this->enrol($this->solo, $feb, 'Ana');
 
         $res = $this->actingAs($this->manager)->getJson('/api/manager/stats/income')->assertOk()
-            ->assertJsonPath('terms.1.unpriced', 2)
-            ->assertJsonPath('terms.1.enrolments', 2)
+            ->assertJsonPath('terms.1.unpriced', 3)
+            ->assertJsonPath('terms.1.enrolments', 3)
+            ->assertJsonPath('terms.1.students', 2)
             ->assertJsonPath('terms.1.plans', [])
             ->assertJsonPath('terms.0.unpriced', 0)
             ->assertJsonPath('months.1.month', '2027-02');

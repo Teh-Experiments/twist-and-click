@@ -570,11 +570,12 @@ previsión para planificar, no una contabilidad.
   cuenta a su precio, repartido entre los meses del trimestre.
 - **Por disciplina** ordena las disciplinas por lo que traen en el año, para
   ver cuál es más rentable.
-- Debajo, los ingresos por trimestre, por periodo (con sus precios, cuántos
-  pagan de cada forma y cuántas parejas hay) y por clase (primero la que más
-  trae). Mientras solo uno de una pareja ha renovado, los dos cuentan al precio
-  para dos, hasta que marques que el otro no sigue. Un aviso indica las
-  inscripciones en periodos sin precio, que no cuentan.
+- Debajo, los ingresos por periodo y por clase (primero la que más trae). Cada
+  periodo muestra sus precios, cuántos pagan de cada forma, cuántas parejas hay,
+  sus alumnos y sus inscripciones: un alumno que va a tres clases es 1 alumno
+  con 3 inscripciones. Mientras solo uno de una pareja ha renovado, los dos
+  cuentan al precio para dos, hasta que marques que el otro no sigue. Un aviso
+  indica las inscripciones en periodos sin precio, que no cuentan.
 - **Descargar CSV** da los meses y las clases del año.
 
 ## Progreso e insignias

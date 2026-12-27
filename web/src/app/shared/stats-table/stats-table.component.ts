@@ -107,7 +107,10 @@ export class StatsTableComponent<T> {
   private headed(c: StatsColumn<T>): number {
     // Read, so that the widths follow a change of language.
     this.language.current();
-    return columnWidth(c.type, this.translate.instant(c.label));
+    return columnWidth(c.type, this.translate.instant(c.label), {
+      sortable: c.sortable,
+      amounts: c.type === 'money' ? this.rows().map((row) => this.show(c, row)) : [],
+    });
   }
 
   protected sortBy(c: StatsColumn<T>): void {

@@ -10,7 +10,6 @@ import { StatsColumn } from '../../../../shared/stats-table/stats-table.model';
 import { BarPoint, BarSeries } from '../../../../shared/ui/bar-chart/bar-chart.component';
 import { classLink, StatsService } from '../stats.service';
 
-export type QuarterIncome = IncomeStats['quarters'][number];
 export type ClassIncome = IncomeStats['classes'][number];
 export type TermIncome = IncomeStats['terms'][number];
 export type DisciplineIncome = IncomeStats['disciplines'][number];
@@ -71,27 +70,6 @@ export class IncomeService {
   }
 
   /** `projected`: whether any income is only expected; without any its column is left out. */
-  quarterColumns(currency: string, projected: boolean): StatsColumn<QuarterIncome>[] {
-    return [
-      {
-        key: 'quarter',
-        label: 'income.quarter',
-        type: 'name',
-        value: (q) => q.quarter,
-        text: (q) => this.translate.instant('income.quarterName', { n: q.quarter }),
-        sortable: false,
-      },
-      {
-        key: 'students',
-        label: 'income.students',
-        type: 'count',
-        value: (q) => q.students,
-        sortable: false,
-      },
-      ...this.moneyColumns<QuarterIncome>(currency, false, projected),
-    ];
-  }
-
   termColumns(currency: string, projected: boolean): StatsColumn<TermIncome>[] {
     return [
       {
@@ -145,6 +123,14 @@ export class IncomeService {
         sortable: false,
       },
       {
+        key: 'students',
+        // Those yet to renew are not in it: they are under the name.
+        label: projected ? 'income.studentsConfirmed' : 'income.students',
+        type: 'count',
+        value: (t) => t.students,
+        sortable: false,
+      },
+      {
         key: 'enrolments',
         label: 'income.enrolments',
         type: 'count',
@@ -191,7 +177,7 @@ export class IncomeService {
     ): StatsColumn<T> => ({
       key,
       label,
-      type: 'wide',
+      type: 'money',
       value,
       text: (r) => this.money(value(r), currency),
       main,

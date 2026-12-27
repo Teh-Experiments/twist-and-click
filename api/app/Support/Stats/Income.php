@@ -77,7 +77,7 @@ class Income
             $expected = $this->forecast->renewals($term);
             // A role change splits an enrolment, still one.
             $who = fn (Enrolment $e) => $e->user_id.'-'.$e->dance_class_id;
-            $row = ['term' => $this->termInfo($term), 'enrolments' => $enrolments->unique($who)->count(), 'to_renew' => $expected->count(), 'unpriced' => [], 'enrolled' => 0.0, 'projected' => 0.0, 'plans' => [], 'bundles' => [], 'couples' => []];
+            $row = ['term' => $this->termInfo($term), 'students' => $enrolments->unique('user_id')->count(), 'enrolments' => $enrolments->unique($who)->count(), 'to_renew' => $expected->count(), 'unpriced' => [], 'enrolled' => 0.0, 'projected' => 0.0, 'plans' => [], 'bundles' => [], 'couples' => []];
             $couples = IncomeCouples::of($term);
             $couplesToRenew = IncomeCouples::renewing($expected, $enrolments, $couples);
             $days = (int) $term->starts_on->diffInDays($term->ends_on) + 1;
@@ -167,12 +167,6 @@ class Income
             $termRows[] = $row;
         }
 
-        // Quarters and the year are summed before rounding, so cents do not drift.
-        $sum = fn (array $rows) => [
-            'enrolled' => round(array_sum(array_column($rows, 'enrolled')), 2),
-            'projected' => round(array_sum(array_column($rows, 'projected')), 2),
-        ];
-
         $byDiscipline = IncomeDisciplines::of($classes);
 
         return [
@@ -188,11 +182,13 @@ class Income
                 // Its income per discipline, only those with any.
                 'disciplines' => $byDiscipline['months'][$m] ?? [],
             ])->values(),
-            'quarters' => collect(array_chunk($months, 3))->map(fn ($rows, $i) => ['quarter' => $i + 1] + $sum($rows) + [
+            // Summed before rounding, so cents do not drift.
+            'totals' => [
+                'enrolled' => round(array_sum(array_column($months, 'enrolled')), 2),
+                'projected' => round(array_sum(array_column($months, 'projected')), 2),
                 // Students who owe something in any of its months.
-                'students' => count(array_replace(...array_column($rows, 'students'))),
-            ])->values(),
-            'totals' => $sum($months) + ['students' => count(array_replace(...array_column($months, 'students')))],
+                'students' => count(array_replace(...array_column($months, 'students'))),
+            ],
             'terms' => $termRows,
             'classes' => $this->classRows($classes),
             // Every discipline, in a fixed order (so each keeps its colour), with its year.
