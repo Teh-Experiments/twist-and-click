@@ -43,9 +43,15 @@ test('a student asks for a partner, answers a request, and the school sees both'
   await asks.getByRole('button', { name: 'Aceptar' }).click();
   await expect(asks).toBeHidden();
 
-  // They ask for one themselves, by email.
+  // They ask for one themselves, by email, in a class with dates left: at the
+  // end of a term some have none, and the school no longer takes requests for them.
   await page.getByRole('navigation').first().getByRole('link', { name: 'Mis clases' }).click();
-  await page.getByRole('button', { name: 'Añadir a mi pareja' }).first().click();
+  await page
+    .getByTestId('class-card')
+    .filter({ has: page.getByTestId('next-date') })
+    .getByRole('button', { name: 'Añadir a mi pareja' })
+    .first()
+    .click();
   await page.getByLabel('Su correo').fill('nobody@example.com');
   await page.getByRole('button', { name: 'Enviar petición' }).click();
   await expect(page.getByText('Se lo has pedido a nobody@example.com')).toBeVisible();
