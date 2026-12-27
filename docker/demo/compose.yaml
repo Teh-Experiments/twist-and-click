@@ -3,9 +3,12 @@
 # because that is where Coolify runs it.
 # The value to give it:
 #   APP_URL                 the demo's address, https://...
-# And two it can do without:
+# And those it can do without:
 #   DEMO_PASSWORD           asks visitors for the user "demo" and this password
 #   DANCE_DEMO_MAX_COPIES   visitors at once, each with a copy of 1 or 2 MB (300)
+#   DEMO_CPUS               the cores it may use, no more than the server has (1)
+#   DEMO_MEMORY             the memory it may use (1g)
+#   DEMO_WORKERS            requests it answers at once; the rest wait (50)
 services:
   app:
     build:
@@ -17,12 +20,18 @@ services:
       DANCE_DEMO_SCHOOL: ${DANCE_DEMO_SCHOOL:-swingeando}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       DANCE_DEMO_MAX_COPIES: ${DANCE_DEMO_MAX_COPIES:-300}
+      DEMO_WORKERS: ${DEMO_WORKERS:-50}
       # Only the server's own proxy can reach this container.
       TRUSTED_PROXIES: "*"
     expose:
       - "80"
     volumes:
       - storage:/var/www/html/api/storage
+    # A flood of visits slows the demo down, not the rest of the server.
+    cpus: ${DEMO_CPUS:-1}
+    mem_limit: ${DEMO_MEMORY:-1g}
+    memswap_limit: ${DEMO_MEMORY:-1g}
+    pids_limit: 500
 
 volumes:
   storage:

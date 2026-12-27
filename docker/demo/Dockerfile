@@ -19,13 +19,15 @@ FROM php:8.4-apache@sha256:1811802e779f3f1926156ff8d1b299437cc161cd8272c2db0144b
 RUN a2enmod rewrite headers deflate expires \
  && sed -i 's/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf \
  && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY docker/demo/workers.conf /etc/apache2/conf-enabled/workers.conf
 COPY --from=build /src/build/stage /var/www/html
 COPY docker/demo/start.sh /usr/local/bin/start-demo
 # Always a demo, never a real school. It needs no database server: the example
 # school and each visitor's copy of it are SQLite files, which PHP's image can read.
 ENV APP_ENV=production APP_DEBUG=false \
     DANCE_DEMO_MODE=true DANCE_ASSUME_INSTALLED=true \
-    LOG_CHANNEL=stderr LOG_LEVEL=warning MAIL_MAILER=log
+    LOG_CHANNEL=stderr LOG_LEVEL=warning MAIL_MAILER=log \
+    DEMO_WORKERS=50
 VOLUME /var/www/html/api/storage
 HEALTHCHECK --interval=60s --timeout=5s --start-period=3m --retries=3 \
   CMD curl -fsS -o /dev/null http://localhost/api/session
