@@ -556,6 +556,12 @@ planning, not bookkeeping.
   points out enrolments in terms without a price, which are left out.
 - Each student counts at their way to pay: someone paying the quarter at once
   counts at that price, spread over the quarter's months.
+- **Students who bring in the most**: the ten who should pay the most in the year
+  or in the term you pick (a term counts whole, also its days in another year),
+  with their enrolments and attendance. Each of a couple counts half. **May be
+  leaving** marks whoever seems to be drifting away now, and says why. **Give a
+  badge** (the star) hands them one of the school's own; they see the badge and your note,
+  never this list or what they bring in. Only managers see it, not teachers.
 - **Download CSV** gives the year's months and classes.
 
 ## Progress and badges

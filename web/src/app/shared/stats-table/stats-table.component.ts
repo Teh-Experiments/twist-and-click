@@ -5,8 +5,9 @@ import { TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../core/language.service';
 import { UI } from '../ui.imports';
 import { MeterComponent } from '../ui/meter/meter.component';
-import { RankedRow, StatsColumn, StatsSort } from './stats-table.model';
+import { RankedRow, StatsAction, StatsColumn, StatsSort } from './stats-table.model';
 import {
+  ACTION_WIDTH,
   NAME_MIN_WIDTH,
   RANK_WIDTH,
   columnWidth,
@@ -52,6 +53,9 @@ export class StatsTableComponent<T> {
   readonly limit = input<number | null>(null);
   /** Shows the CSV button. */
   readonly csv = input(true);
+  /** A button at the end of every row; it answers in `act`. */
+  readonly action = input<StatsAction<T> | null>(null);
+  readonly act = output<T>();
   readonly testId = input<string>();
   /** The CSV button was pressed. */
   readonly download = output<void>();
@@ -94,10 +98,12 @@ export class StatsTableComponent<T> {
   protected readonly minWidth = computed(
     () =>
       (this.ranked() ? RANK_WIDTH : 0) +
+      (this.action() ? ACTION_WIDTH : 0) +
       NAME_MIN_WIDTH +
       this.figures().reduce((sum, c) => sum + this.headed(c), 0),
   );
 
+  protected readonly actionWidth = ACTION_WIDTH;
   protected readonly isText = (c: StatsColumn<T>) => isText(c.type);
 
   protected width(c: StatsColumn<T>): number | null {

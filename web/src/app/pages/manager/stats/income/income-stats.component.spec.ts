@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { StatsApiService } from '../../../../core/stats-api.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
-import { incomeStats } from '../../../../../testing/fixtures';
+import { incomeStats, topStudents } from '../../../../../testing/fixtures';
 import {
   choose,
   clickButton,
@@ -17,7 +17,11 @@ import { IncomeStatsComponent } from './income-stats.component';
 
 describe('IncomeStatsComponent', () => {
   async function render(over: Record<string, unknown> = {}, year?: string) {
-    const api = mockService(StatsApiService, { income: incomeStats(), ...over });
+    const api = mockService(StatsApiService, {
+      income: incomeStats(),
+      topStudents: topStudents(),
+      ...over,
+    });
     const notify = mockNotify();
     TestBed.configureTestingModule({
       imports: [IncomeStatsComponent],
@@ -84,6 +88,7 @@ describe('IncomeStatsComponent', () => {
           terms: [],
           totals: { enrolled: 1200, projected: 0, students: 12 },
         }),
+        topStudents: topStudents({ data: [] }),
       },
       '2026',
     );
@@ -94,13 +99,19 @@ describe('IncomeStatsComponent', () => {
     expect(textOf(el)).not.toContain('income.studentsConfirmed');
   });
 
+  it('lists the students who bring in the most in the year shown', async () => {
+    const { el, api } = await render({}, '2027');
+    expect(api.topStudents).toHaveBeenCalledWith({ year: 2027 });
+    expect(textOf(el.querySelector('[data-testid="income-students"]')!)).toContain('Ana');
+  });
+
   it('keeps the picked year in the address', async () => {
     const { el } = await render();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     choose(el, '#income-year', '2026');
     expect(navigate).toHaveBeenCalledWith(
       [],
-      expect.objectContaining({ queryParams: { year: 2026 } }),
+      expect.objectContaining({ queryParams: { year: 2026, top: null } }),
     );
   });
 

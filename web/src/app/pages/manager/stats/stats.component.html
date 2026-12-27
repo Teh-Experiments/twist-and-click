@@ -21,7 +21,7 @@
     </hlm-tabs-list>
     <div hlmTabsContent="income">
       @if (tab() === 'income') {
-        <app-income-stats [year]="year()" />
+        <app-income-stats [year]="year()" [top]="top()" />
       }
     </div>
     <div hlmTabsContent="attendance">

@@ -43,8 +43,8 @@ Built entirely with AI (Claude), by a long-time developer.
 - **Prices and income**: per term, month, week or class, for couples, bundles
   by classes a week, and an income forecast. It takes no payments and issues no
   invoices.
-- **Statistics** on attendance, balance and spots, with CSV downloads, and a
-  list of students who seem about to quit.
+- **Statistics** on attendance, balance and spots, with CSV downloads, a list of
+  students who seem about to quit, and the ten who bring in the most.
 - **Recap videos** of a class for its students, kept on your own hosting.
 - **For students**: their classes, progress, badges, school challenges, events,
   and a calendar link for their phone.

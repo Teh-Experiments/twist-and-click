@@ -178,6 +178,7 @@ export type StatsContract = Checked<
     stats: Ok<'/manager/stats', 'get'>;
     studentStats: Ok<'/manager/stats/students/{student}', 'get'>;
     income: Ok<'/manager/stats/income', 'get'>;
+    topStudents: Ok<'/manager/stats/top-students', 'get'>;
     classStats: Ok<'/manager/stats/classes/{class}', 'get'>;
     dashboard: Ok<'/manager/dashboard', 'get'>;
   }

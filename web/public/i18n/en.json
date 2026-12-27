@@ -2018,6 +2018,19 @@
     "toRenew": {
       "one": "1 not renewed yet",
       "other": "{{n}} not renewed yet"
+    },
+    "top": {
+      "title": "Students who bring in the most",
+      "help": "The ten who should pay the most, so you can look after them. Only managers see this.",
+      "period": "Period of the list",
+      "allYear": "All of {{year}}",
+      "none": "No priced income in these dates yet.",
+      "drifting": "May be leaving",
+      "left": "No longer active",
+      "tied": {
+        "one": "{{n}} more student brings in as much as the last one listed.",
+        "other": "{{n}} more students bring in as much as the last one listed."
+      }
     }
   },
   "progress": {
@@ -2219,6 +2232,7 @@
       "class": "Class",
       "student": "Student",
       "give": "Give a badge",
+      "giveName": "Give {{name}} a badge",
       "badge": "Badge",
       "note": "Note",
       "noteHint": "Optional. A few words they will see with the badge.",

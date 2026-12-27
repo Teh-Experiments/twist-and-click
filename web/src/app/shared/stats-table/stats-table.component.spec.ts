@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideTestApp, settle, textOf } from '../../../testing/providers';
 import { StatsTableComponent } from './stats-table.component';
-import { StatsColumn, StatsSort } from './stats-table.model';
+import { StatsAction, StatsColumn, StatsSort } from './stats-table.model';
 
 /** The name at the start of a cell, without the badge or line after it. */
 const name = (cell: string) => cell.replace(/setup\.inactive|Joined.*$/, '');
@@ -74,6 +74,8 @@ const ROWS: Row[] = [
       [sort]="sort()"
       [limit]="limit()"
       [csv]="csv()"
+      [action]="action()"
+      (act)="acted = $event"
       (download)="downloads = downloads + 1"
     >
       <span actions>extra action</span>
@@ -88,6 +90,8 @@ class HostComponent {
   readonly limit = signal<number | null>(null);
   readonly csv = signal(true);
   readonly key = (r: Row) => r.id;
+  readonly action = signal<StatsAction<Row> | null>(null);
+  acted: Row | null = null;
   downloads = 0;
 }
 
@@ -108,6 +112,32 @@ describe('StatsTableComponent', () => {
       [...table().querySelectorAll('th')].find((th) => th.textContent!.includes(label))!;
     return { fixture, el, host: fixture.componentInstance, rows, heading };
   }
+
+  it('puts a button on every row, on phones too, that says whose it is', async () => {
+    const plain = await render();
+    const width = (el: HTMLElement) => parseFloat(el.querySelector('table')!.style.minWidth);
+    const before = width(plain.el);
+    expect(plain.el.querySelectorAll('td button')).toHaveLength(0);
+    TestBed.resetTestingModule();
+
+    const { el, host } = await render((h) =>
+      h.action.set({
+        label: 'badges.manage.give',
+        icon: 'iconoirStar',
+        about: (r) => r.name,
+        disabled: (r) => r.id === 2,
+      }),
+    );
+    const buttons = [...el.querySelectorAll<HTMLButtonElement>('tbody button')];
+    // Bea has the most absences, so she goes first.
+    expect(buttons.map((b) => b.disabled)).toEqual([true, false, false]);
+    expect(textOf(buttons[1])).toMatch(/badges\.manage\.give\s*Ana/);
+    buttons[1].click();
+    expect(host.acted?.id).toBe(1);
+    el.querySelectorAll<HTMLButtonElement>('ul button')[2].click();
+    expect(host.acted?.id).toBe(3);
+    expect(width(el)).toBeGreaterThan(before);
+  });
 
   it('widens a column of money for its longest amount', async () => {
     const money = COLUMNS.map((c) =>

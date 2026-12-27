@@ -644,6 +644,13 @@ comptabilité.
   comptées.
 - Chaque élève compte selon son mode de paiement : une personne qui paie le
   trimestre en une fois compte à ce prix, réparti sur les mois du trimestre.
+- **Élèves qui rapportent le plus** : les dix qui devraient payer le plus dans
+  l'année ou dans la période choisie (une période compte en entier, même ses
+  jours dans une autre année), avec leurs inscriptions et leur présence. Dans un
+  couple, chacun compte pour la moitié. **Pourrait arrêter** signale qui semble
+  décrocher en ce moment, et pourquoi. **Donner un badge** (l'étoile) remet un des badges de
+  l'école ; l'élève voit le badge et votre note, jamais cette liste ni ce qu'il
+  rapporte. Seuls les responsables la voient, pas les professeurs.
 - **Télécharger en CSV** donne les mois et les cours de l'année.
 
 ## Progrès et badges

@@ -6,6 +6,7 @@ import { LanguageService } from '../../../../core/language.service';
 import { DriftReason, DriftingStudent } from '../../../../core/models/engagement.model';
 import { NotifyService } from '../../../../core/notify.service';
 import { formatDate } from '../../../../shared/dates.utils';
+import { driftText } from '../../../../shared/drift-reason.utils';
 import { countKey } from '../../../../shared/labels.utils';
 import { UI } from '../../../../shared/ui.imports';
 import { loader } from '../../../../shared/loader.utils';
@@ -61,16 +62,8 @@ export class DriftingCardComponent {
   );
 
   private reason(r: DriftReason): string {
-    const t = (key: string, p: Record<string, unknown> = {}) =>
-      this.translate.instant(`drifting.reasons.${key}`, p) as string;
-    switch (r.kind) {
-      case 'missed_row':
-        return t('missed_row', { n: r.count });
-      case 'falling':
-        return t('falling', { now: Math.round(r.now * 100), before: Math.round(r.before * 100) });
-      default:
-        return t(r.kind, { term: r.term });
-    }
+    const { key, params } = driftText(r);
+    return this.translate.instant(key, params) as string;
   }
 
   private lastDanced(s: DriftingStudent): string {
