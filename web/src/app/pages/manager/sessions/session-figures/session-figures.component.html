@@ -1,4 +1,5 @@
 @let s = session();
+@let come = coming();
 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-1">
   <div
     class="tint col-span-2 flex flex-col gap-2.5 rounded-card bg-(--tint-bg) p-4 sm:col-span-1"
@@ -6,10 +7,10 @@
   >
     <div class="flex items-start justify-between gap-2">
       <p class="display-num text-[1.9rem]">
-        {{ coming()
-        }}<span class="text-muted-foreground text-base font-semibold tracking-normal"
-          >/{{ s.counts.enrolled.total }}</span
-        >
+        {{ come.params.total
+        }}<span class="text-muted-foreground text-base font-semibold tracking-normal">{{
+          come.beyond ? '' : '/' + come.params.enrolled
+        }}</span>
       </p>
       <span
         class="bg-card text-(--tint-ink) flex size-8 items-center justify-center rounded-full"
@@ -18,10 +19,16 @@
       /></span>
     </div>
     <p class="text-[0.8rem] font-semibold">{{ 'session.comingFigure' | translate }}</p>
-    <app-meter [value]="coming()" [max]="s.counts.enrolled.total" [tint]="tint()" />
-    @if (s.counts.claimed.total) {
+    <app-meter
+      [value]="come.params.total"
+      [max]="come.beyond ? come.params.total : come.params.enrolled"
+      [tint]="tint()"
+    />
+    @if (come.params.spots) {
       <p class="text-muted-foreground text-xs">
-        {{ 'spots.claimedCount' | translate: { n: s.counts.claimed.total } }}
+        {{
+          countKey('spots.claimedCount', come.params.spots) | translate: { n: come.params.spots }
+        }}
       </p>
     }
   </div>

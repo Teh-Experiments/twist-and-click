@@ -33,25 +33,15 @@
   @if (s.status === 'scheduled') {
     <div class="flex flex-col gap-3">
       <div>
-        <div class="mb-1.5 flex items-baseline justify-between gap-2 text-sm">
-          <span class="font-semibold">{{
-            countKey('dashboard.coming', coming(s))
-              | translate: { coming: coming(s), enrolled: s.counts.enrolled.total }
-          }}</span>
-          @if (s.counts.claimed.total) {
-            <span class="text-muted-foreground text-xs">{{
-              'spots.claimedCount' | translate: { n: s.counts.claimed.total }
-            }}</span>
-          }
-        </div>
+        @let come = coming();
+        <p class="mb-1.5 text-sm font-semibold" data-testid="coming">
+          {{ come.key | translate: come.params }}
+        </p>
         <app-meter
-          [value]="coming(s)"
-          [max]="s.counts.enrolled.total"
+          [value]="come.params.total"
+          [max]="come.beyond ? come.params.total : come.params.enrolled"
           [tint]="tint()"
-          [label]="
-            countKey('dashboard.coming', coming(s))
-              | translate: { coming: coming(s), enrolled: s.counts.enrolled.total }
-          "
+          [label]="come.key | translate: come.params"
         />
       </div>
       @if (s.class.discipline.partnered && s.counts.coming.total) {

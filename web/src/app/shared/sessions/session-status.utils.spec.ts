@@ -1,5 +1,5 @@
 import { classSummary, counts, session } from '../../../testing/fixtures';
-import { comingFromClass, comingText, hasStarted, sessionStatus } from './session-status.utils';
+import { comingText, hasStarted, sessionStatus } from './session-status.utils';
 
 describe('sessionStatus', () => {
   it('shows cancelled sessions, with holidays apart', () => {
@@ -48,24 +48,33 @@ describe('sessionStatus', () => {
 });
 
 describe('comingText', () => {
-  it('counts the students of the class, with the open spots apart', () => {
+  it('counts everyone who is coming, and says how many are from open spots', () => {
     expect(comingText({ enrolled: 10, coming: 7, claimed: 0 })).toEqual({
       key: 'dashboard.coming.other',
-      params: { total: 7, coming: 7, enrolled: 10, spots: 0 },
+      params: { total: 7, enrolled: 10, spots: 0 },
+      beyond: false,
     });
     expect(
       comingText({ enrolled: { total: 10 }, coming: { total: 8 }, claimed: { total: 1 } }),
     ).toEqual({
       key: 'dashboard.comingWithSpots.other',
-      params: { total: 8, coming: 7, enrolled: 10, spots: 1 },
+      params: { total: 8, enrolled: 10, spots: 1 },
+      beyond: false,
     });
   });
-});
 
-describe('comingFromClass', () => {
-  it('leaves out students covering open spots', () => {
-    const c = counts({ claimed: { leader: 1, follower: 1, total: 2 } });
-    expect(comingFromClass(c)).toBe(8);
+  it('is full, not beyond, when an open spot fills the last place', () => {
+    const full = comingText({ enrolled: 12, coming: 12, claimed: 1 });
+    expect(full.key).toBe('dashboard.comingWithSpots.other');
+    expect(full.beyond).toBe(false);
+  });
+
+  it('gives the total alone when more are coming than are enrolled', () => {
+    expect(comingText({ enrolled: 13, coming: 16, claimed: 3 })).toEqual({
+      key: 'dashboard.comingBeyond.other',
+      params: { total: 16, enrolled: 13, spots: 3 },
+      beyond: true,
+    });
   });
 });
 

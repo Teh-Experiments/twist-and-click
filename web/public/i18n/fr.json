@@ -1401,8 +1401,8 @@
     "nextDays": "Prochains jours",
     "noSessions": "Il n'y a pas de cours dans les 7 prochains jours.",
     "coming": {
-      "one": "Attendus : {{coming}} sur {{enrolled}}",
-      "other": "Attendus : {{coming}} sur {{enrolled}}"
+      "one": "Attendus : {{total}} sur {{enrolled}}",
+      "other": "Attendus : {{total}} sur {{enrolled}}"
     },
     "absences": "{{n}} absences",
     "lateCount": "{{n}} hors délai",
@@ -1442,8 +1442,12 @@
     "openSpotsCount": "{{n}} places libres",
     "openSpotOne": "1 place libre",
     "comingWithSpots": {
-      "one": "Attendus : {{total}} ({{coming}} sur {{enrolled}}, plus {{spots}} sur une place libre)",
-      "other": "Attendus : {{total}} ({{coming}} sur {{enrolled}}, plus {{spots}} sur une place libre)"
+      "one": "Attendus : {{total}} sur {{enrolled}} (dont {{spots}} sur une place libre)",
+      "other": "Attendus : {{total}} sur {{enrolled}} (dont {{spots}} sur une place libre)"
+    },
+    "comingBeyond": {
+      "one": "Attendus : {{total}} (dont {{spots}} sur une place libre)",
+      "other": "Attendus : {{total}} (dont {{spots}} sur une place libre)"
     },
     "missingLeaderToday": "Leaders manquants aujourd'hui : {{n}}",
     "missingFollowerToday": "Followers manquants aujourd'hui : {{n}}",
@@ -1588,7 +1592,10 @@
     "releaseConfirm": "Rendre votre place ? Un autre élève pourra la prendre.",
     "inCalendar": "Votre place, comme {{role}}",
     "openNow": "Places libres en ce moment : {{n}} de {{role}}",
-    "claimedCount": "{{n}} sur une place libre",
+    "claimedCount": {
+      "one": "dont {{n}} sur une place libre",
+      "other": "dont {{n}} sur une place libre"
+    },
     "managerRelease": "Libérer la place",
     "managerReleaseConfirm": "Libérer la place de {{name}} ?",
     "managerReleaseTell": "Libérer la place de {{name}} ? Nous préviendrons cette personne qu'elle ne l'a plus.",

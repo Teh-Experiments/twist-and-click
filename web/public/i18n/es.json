@@ -1401,8 +1401,8 @@
     "nextDays": "Próximos días",
     "noSessions": "No hay clases en los próximos 7 días.",
     "coming": {
-      "one": "Viene {{coming}} de {{enrolled}}",
-      "other": "Vienen {{coming}} de {{enrolled}}"
+      "one": "Viene {{total}} de {{enrolled}}",
+      "other": "Vienen {{total}} de {{enrolled}}"
     },
     "absences": "{{n}} ausencias",
     "lateCount": "{{n}} fuera de plazo",
@@ -1442,8 +1442,12 @@
     "openSpotsCount": "{{n}} plazas libres",
     "openSpotOne": "1 plaza libre",
     "comingWithSpots": {
-      "one": "{{total}} viene ({{coming}} de {{enrolled}}, más {{spots}} de plaza libre)",
-      "other": "{{total}} vienen ({{coming}} de {{enrolled}}, más {{spots}} de plaza libre)"
+      "one": "Viene {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre)",
+      "other": "Vienen {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre)"
+    },
+    "comingBeyond": {
+      "one": "Viene {{total}} (incluye {{spots}} de plaza libre)",
+      "other": "Vienen {{total}} (incluye {{spots}} de plaza libre)"
     },
     "missingLeaderToday": "Hoy faltan leaders: {{n}}",
     "missingFollowerToday": "Hoy faltan followers: {{n}}",
@@ -1588,7 +1592,10 @@
     "releaseConfirm": "¿Liberar tu plaza? Otro alumno podrá cogerla.",
     "inCalendar": "Tu plaza, como {{role}}",
     "openNow": "Plazas libres abiertas: {{n}} de {{role}}",
-    "claimedCount": "{{n}} en plazas libres",
+    "claimedCount": {
+      "one": "incluye {{n}} de plaza libre",
+      "other": "incluye {{n}} de plaza libre"
+    },
     "managerRelease": "Liberar",
     "managerReleaseConfirm": "¿Liberar la plaza de {{name}}?",
     "managerReleaseTell": "¿Liberar la plaza de {{name}}? Le avisaremos de que ya no la tiene.",

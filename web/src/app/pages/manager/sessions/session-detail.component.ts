@@ -25,7 +25,7 @@ import { SessionHeadComponent } from '../../../shared/sessions/session-head/sess
 import { SessionFiguresComponent } from './session-figures/session-figures.component';
 import { SessionRosterComponent } from '../../../shared/sessions/session-roster/session-roster.component';
 import { removeNotice } from '../../../shared/sessions/remove-notice.utils';
-import { comingFromClass, hasStarted } from '../../../shared/sessions/session-status.utils';
+import { hasStarted } from '../../../shared/sessions/session-status.utils';
 import { loader } from '../../../shared/loader.utils';
 import { actionRunner } from '../../../shared/action-runner.utils';
 
@@ -130,11 +130,6 @@ export class SessionDetailComponent {
     const s = this.detail();
     const open = !!s && s.status === 'scheduled' && Date.parse(s.ends_at) > this.clock.now();
     return open ? s.counts.missing : null;
-  });
-
-  protected readonly coming = computed(() => {
-    const s = this.detail();
-    return s ? comingFromClass(s.counts) : 0;
   });
 
   protected readonly deadlineLabel = computed(() => {

@@ -105,6 +105,38 @@ describe('ManagerHomeComponent', () => {
     expect(el.querySelector('#today-title')).not.toBeNull();
   });
 
+  it("counts today's open spots as coming, next to the enrolled unless there are more", async () => {
+    const stage = async (enrolled: number, coming: number, spots: number) => {
+      TestBed.resetTestingModule();
+      const s = dashboardSession({
+        date: '2026-12-18',
+        counts: counts({
+          enrolled: { ...counts().enrolled, total: enrolled },
+          coming: { ...counts().coming, total: coming },
+          claimed: { leader: spots, follower: 0, total: spots },
+        }),
+      });
+      const { el } = await render(
+        Promise.resolve({
+          data: [s, { ...s, id: 9, status: 'cancelled' as const }],
+          today: '2026-12-18',
+          timezone: 'UTC',
+          notice_hours: 4,
+          attention: { pending_invitations: 0, mail_configured: true },
+        }),
+      );
+      return textOf(el.querySelector<HTMLElement>('app-stage section')!);
+    };
+    const full = await stage(12, 12, 1);
+    expect(full).toMatch(/dashboard\.comingToday\s*12\s*dashboard\.ofEnrolled/);
+    expect(full).toContain('spots.claimedCount.one');
+    const beyond = await stage(13, 16, 3);
+    expect(beyond).toMatch(/dashboard\.comingToday\s*16/);
+    expect(beyond).not.toContain('dashboard.ofEnrolled');
+    expect(beyond).toContain('spots.claimedCount.other');
+    expect(await stage(12, 11, 0)).not.toContain('spots.claimedCount');
+  });
+
   it('shows the next events but not drafts, and nothing when they cannot be loaded', async () => {
     const dashboard = () =>
       Promise.resolve({

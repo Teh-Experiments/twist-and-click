@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { SessionDetail } from '../../../../core/school.model';
-import { sessionDetail } from '../../../../../testing/fixtures';
+import { counts, sessionDetail } from '../../../../../testing/fixtures';
 import { clickButton, provideTestApp, textOf } from '../../../../../testing/providers';
 import { SessionFiguresComponent } from './session-figures.component';
 
@@ -12,7 +12,6 @@ describe('SessionFiguresComponent', () => {
     });
     const fixture = TestBed.createComponent(SessionFiguresComponent);
     fixture.componentRef.setInput('session', session);
-    fixture.componentRef.setInput('coming', 3);
     fixture.componentRef.setInput('tint', 120);
     fixture.componentRef.setInput('spotsBlocked', spotsBlocked);
     fixture.componentRef.setInput('deadline', 'Monday 18:00');
@@ -27,6 +26,45 @@ describe('SessionFiguresComponent', () => {
     expect(text).toContain('session.balanceFigure');
     expect(text).toContain('session.spotsFigure');
     expect(text).toContain('session.deadline');
+  });
+
+  /** A class with so many enrolled and coming, some of them through an open spot. */
+  const figures = (enrolled: number, coming: number, spots: number) => {
+    const { el } = render(
+      sessionDetail({
+        counts: counts({
+          enrolled: { ...counts().enrolled, total: enrolled },
+          coming: { ...counts().coming, total: coming },
+          claimed: { leader: spots, follower: 0, total: spots },
+        }),
+      }),
+    );
+    const meter = el.querySelector('[role="meter"]')!;
+    return {
+      figure: textOf(el.querySelector<HTMLElement>('.display-num')!).trim(),
+      meter: [meter.getAttribute('aria-valuenow'), meter.getAttribute('aria-valuemax')],
+      text: textOf(el),
+    };
+  };
+
+  it('counts whoever took an open spot as coming, and says so below', () => {
+    const { figure, meter, text } = figures(12, 12, 1);
+    expect(figure).toBe('12/12');
+    expect(meter).toEqual(['12', '12']);
+    expect(text).toContain('spots.claimedCount.one');
+  });
+
+  it('gives the total alone when open spots bring more than are enrolled', () => {
+    const { figure, meter, text } = figures(13, 16, 3);
+    expect(figure).toBe('16');
+    expect(meter).toEqual(['16', '16']);
+    expect(text).toContain('spots.claimedCount.other');
+  });
+
+  it('says nothing about open spots when nobody took one', () => {
+    const { figure, text } = figures(12, 11, 0);
+    expect(figure).toBe('11/12');
+    expect(text).not.toContain('spots.claimedCount');
   });
 
   it('asks to unblock spots blocked for this date', () => {

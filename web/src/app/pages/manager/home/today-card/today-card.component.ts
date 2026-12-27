@@ -2,11 +2,10 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DashboardSession } from '../../../../core/school.model';
 import { disciplineTint } from '../../../../shared/discipline-colour.utils';
-import { countKey } from '../../../../shared/labels.utils';
 import { UI } from '../../../../shared/ui.imports';
 import { BalanceBarComponent } from '../../../../shared/ui/balance-bar/balance-bar.component';
 import { MeterComponent } from '../../../../shared/ui/meter/meter.component';
-import { comingFromClass, sessionStatus } from '../../../../shared/sessions/session-status.utils';
+import { comingText, sessionStatus } from '../../../../shared/sessions/session-status.utils';
 import { ManagerHomeService } from '../manager-home.service';
 
 /**
@@ -28,8 +27,7 @@ export class TodayCardComponent {
   readonly timezone = input('UTC');
 
   protected readonly status = sessionStatus;
-  protected readonly countKey = countKey;
-  protected readonly coming = (s: DashboardSession) => comingFromClass(s.counts);
+  protected readonly coming = computed(() => comingText(this.session().counts));
   protected readonly tint = computed(() => disciplineTint(this.session().class.discipline));
   protected readonly quietLine = computed(() =>
     this.home.quietLine(this.session(), this.timezone()),

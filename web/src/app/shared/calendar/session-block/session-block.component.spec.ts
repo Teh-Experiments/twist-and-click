@@ -79,8 +79,21 @@ describe('SessionBlockComponent', () => {
     fixture.componentRef.setInput('compact', true);
     fixture.detectChanges();
     const coming = el.querySelector('[data-testid="coming"]')!;
-    expect(coming.querySelector('[aria-hidden="true"]:not(ng-icon)')!.textContent).toBe('7/10 +1');
+    expect(coming.querySelector('[aria-hidden="true"]:not(ng-icon)')!.textContent).toBe('8/10');
+    expect(coming.querySelector('[data-testid="has-spots"]')).not.toBeNull();
     expect(coming.querySelector('.sr-only')!.textContent).toBe('dashboard.comingWithSpots.other');
+  });
+
+  it('gives the total alone when open spots bring more than are enrolled', () => {
+    const figure = (over: Parameters<typeof calendarSession>[0]) => {
+      TestBed.resetTestingModule();
+      return render(over, true).el.querySelector('[data-testid="coming"]')!;
+    };
+    const beyond = figure({ counts: { enrolled: 13, coming: 16, claimed: 3, missing: null } });
+    expect(beyond.querySelector('[aria-hidden="true"]:not(ng-icon)')!.textContent).toBe('16');
+    const none = figure({ counts: { enrolled: 10, coming: 9, claimed: 0, missing: null } });
+    expect(none.querySelector('[aria-hidden="true"]:not(ng-icon)')!.textContent).toBe('9/10');
+    expect(none.querySelector('[data-testid="has-spots"]')).toBeNull();
   });
 
   it('marks a cancelled date and a missing role', () => {

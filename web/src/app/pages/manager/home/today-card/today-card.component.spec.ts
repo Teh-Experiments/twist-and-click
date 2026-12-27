@@ -23,6 +23,29 @@ describe('TodayCardComponent', () => {
     expect(textOf(el)).toContain('dashboard.noAbsences');
   });
 
+  it('counts whoever took an open spot as coming, never as more than the class', () => {
+    const card = (enrolled: number, coming: number, spots: number) => {
+      TestBed.resetTestingModule();
+      const el = render(
+        dashboardSession({
+          counts: counts({
+            enrolled: { ...counts().enrolled, total: enrolled },
+            coming: { ...counts().coming, total: coming },
+            claimed: { leader: spots, follower: 0, total: spots },
+          }),
+        }),
+      );
+      const meter = el.querySelector('[role="meter"]')!;
+      return [
+        textOf(el.querySelector<HTMLElement>('[data-testid="coming"]')!).trim(),
+        meter.getAttribute('aria-valuenow'),
+        meter.getAttribute('aria-valuemax'),
+      ];
+    };
+    expect(card(12, 12, 1)).toEqual(['dashboard.comingWithSpots.other', '12', '12']);
+    expect(card(13, 16, 3)).toEqual(['dashboard.comingBeyond.other', '16', '16']);
+  });
+
   it('shows an open spot and leaves out the figures of a cancelled date', () => {
     const open = render(
       dashboardSession({
