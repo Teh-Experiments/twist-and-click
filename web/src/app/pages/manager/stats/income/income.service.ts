@@ -9,6 +9,7 @@ import { formatMoney, priceOptions } from '../../../../shared/money.utils';
 import { StatsColumn } from '../../../../shared/stats-table/stats-table.model';
 import { BarPoint, BarSeries } from '../../../../shared/ui/bar-chart/bar-chart.component';
 import { classLink, StatsService } from '../stats.service';
+import { namesQuarter, quarterOf } from './income-quarters.utils';
 
 export type QuarterIncome = IncomeStats['quarters'][number];
 export type ClassIncome = IncomeStats['classes'][number];
@@ -92,13 +93,19 @@ export class IncomeService {
     ];
   }
 
-  termColumns(currency: string, projected: boolean): StatsColumn<TermIncome>[] {
+  /** `quartersOf`: the year, when its terms are its quarters and their names start with which one. */
+  termColumns(
+    currency: string,
+    projected: boolean,
+    quartersOf: number | null = null,
+  ): StatsColumn<TermIncome>[] {
     return [
       {
         key: 'term',
         label: 'stats.term',
         type: 'name',
         value: (t) => t.term.name,
+        text: (t) => this.termName(t.term, quartersOf),
         // Who has not renewed yet, and who pays which way when there is more than one.
         detail: (t) =>
           [
@@ -145,6 +152,14 @@ export class IncomeService {
         sortable: false,
       },
       {
+        key: 'students',
+        // Those yet to renew are not in it: they are under the name.
+        label: projected ? 'income.studentsConfirmed' : 'income.students',
+        type: 'count',
+        value: (t) => t.students,
+        sortable: false,
+      },
+      {
         key: 'enrolments',
         label: 'income.enrolments',
         type: 'count',
@@ -153,6 +168,15 @@ export class IncomeService {
       },
       ...this.moneyColumns<TermIncome>(currency, false, projected),
     ];
+  }
+
+  /** "T1: Ene – mar 2026" for a term that is a quarter of the year; else its name. */
+  private termName(term: TermIncome['term'], year: number | null): string {
+    const n = year === null ? null : quarterOf(term, year);
+    if (n === null || namesQuarter(term.name, n)) return term.name;
+    const name =
+      term.name.charAt(0).toLocaleUpperCase(this.language.current()) + term.name.slice(1);
+    return this.translate.instant('income.quarterTerm', { n, term: name });
   }
 
   disciplineColumns(currency: string, projected: boolean): StatsColumn<DisciplineIncome>[] {
@@ -191,7 +215,7 @@ export class IncomeService {
     ): StatsColumn<T> => ({
       key,
       label,
-      type: 'wide',
+      type: 'money',
       value,
       text: (r) => this.money(value(r), currency),
       main,

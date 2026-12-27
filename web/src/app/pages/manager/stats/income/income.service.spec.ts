@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
 import { incomeStats } from '../../../../../testing/fixtures';
 import { provideTestApp } from '../../../../../testing/providers';
 import { IncomeService } from './income.service';
@@ -107,7 +108,13 @@ describe('IncomeService', () => {
     expect(quarter[0].text!(st.quarters[0])).toBe('income.quarterName');
     expect(quarter[4].text!(st.quarters[1])).toContain('900');
     const terms = s.termColumns('EUR', true);
-    expect(terms.slice(3).map((c) => c.key)).toEqual(['enrolled', 'projected', 'total']);
+    expect(terms.slice(2).map((c) => c.key)).toEqual([
+      'students',
+      'enrolments',
+      'enrolled',
+      'projected',
+      'total',
+    ]);
     expect(terms[0].detail!(st.terms[1])).toBe('income.toRenew.other');
     // Who pays which way, when there is more than one.
     expect(terms[0].detail!(st.terms[0])).toBe('income.plans.month · income.plans.quarter');
@@ -136,14 +143,14 @@ describe('IncomeService', () => {
     expect(terms[1].text!(st.terms[0])).toBe('setup.term.per.quarter · setup.term.per.month');
     expect(terms[1].value(st.terms[0])).toBe(110);
     expect(terms[1].value(st.terms[1])).toBeNull();
-    expect(terms[3].text!(st.terms[0])).toContain('1200');
-    expect(terms[3].text!(st.terms[1])).not.toContain('900');
-    expect(terms[4].text!(st.terms[1])).toContain('900');
+    expect(terms[4].text!(st.terms[0])).toContain('1200');
+    expect(terms[4].text!(st.terms[1])).not.toContain('900');
+    expect(terms[5].text!(st.terms[1])).toContain('900');
     // With nothing left to confirm, one money column: the total.
     expect(
       s
         .termColumns('EUR', false)
-        .slice(3)
+        .slice(4)
         .map((c) => c.key),
     ).toEqual(['total']);
     expect(s.classColumns('EUR', false).map((c) => c.key)).toEqual(['class', 'students', 'total']);
@@ -156,6 +163,29 @@ describe('IncomeService', () => {
     });
     expect(classes[4].value(st.classes[0])).toBe(2100);
     expect(classes[4].text!(st.classes[1])).toContain('0,50');
+  });
+
+  it('counts students and enrolments apart, and says who is in when others may renew', () => {
+    const s = setup();
+    const [first] = incomeStats().terms;
+    const students = (projected: boolean) =>
+      s.termColumns('EUR', projected).find((c) => c.key === 'students')!;
+    expect(students(false).value(first)).toBe(7);
+    expect(students(false).label).toBe('income.students');
+    expect(students(true).label).toBe('income.studentsConfirmed');
+  });
+
+  it('starts a term’s name with its quarter when the terms are the quarters', () => {
+    const s = setup();
+    const instant = vi.spyOn(TestBed.inject(TranslateService), 'instant');
+    const [first] = incomeStats().terms;
+    const named = (name: string) => ({ ...first, term: { ...first.term, name } });
+    const name = s.termColumns('EUR', false, 2027)[0];
+    expect(name.text!(named('ene – mar 2027'))).toBe('income.quarterTerm');
+    expect(instant).toHaveBeenCalledWith('income.quarterTerm', { n: 1, term: 'Ene – mar 2027' });
+    // A name that says it already, and terms that are not the quarters.
+    expect(name.text!(named('Q1 2027'))).toBe('Q1 2027');
+    expect(s.termColumns('EUR', false)[0].text!(named('ene – mar 2027'))).toBe('ene – mar 2027');
   });
 
   it('downloads the months and the classes as one spreadsheet', async () => {

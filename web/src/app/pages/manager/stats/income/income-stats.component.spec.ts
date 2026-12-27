@@ -54,7 +54,6 @@ describe('IncomeStatsComponent', () => {
     const text = textOf(el);
     expect(text).toContain('income.split');
     expect(text).toContain('350');
-    expect(el.querySelector('[data-testid="income-quarters"]')).not.toBeNull();
     expect(textOf(el.querySelector('[data-testid="income-classes"]')!)).toContain('Lindy Hop');
     // Disciplines that bring something in, most first; the chart is split by them.
     const disciplines = textOf(el.querySelector('[data-testid="income-disciplines"]')!);
@@ -105,8 +104,25 @@ describe('IncomeStatsComponent', () => {
     );
   });
 
-  it('downloads the year', async () => {
+  it('has one list for terms and quarters when they are the same, with the download', async () => {
     const { el } = await render();
+    expect(el.querySelector('[data-testid="income-quarters"]')).toBeNull();
+    const exp = vi.spyOn(TestBed.inject(IncomeService), 'export').mockImplementation(() => {});
+    clickButton(el.querySelector('[data-testid="income-terms"]')!, 'stats.csv');
+    expect(exp).toHaveBeenCalled();
+  });
+
+  it('keeps the quarters in their own list when a term is in two of them', async () => {
+    const [term] = incomeStats().terms;
+    const long = {
+      ...term,
+      term: { ...term.term, name: 'Spring', starts_on: '2027-02-01', ends_on: '2027-05-31' },
+    };
+    const { el } = await render({ income: incomeStats({ terms: [long] }) });
+    const terms = el.querySelector<HTMLElement>('[data-testid="income-terms"]')!;
+    expect(textOf(terms)).toContain('Spring');
+    expect(textOf(terms)).not.toContain('income.quarterTerm');
+    expect(textOf(terms)).not.toContain('stats.csv');
     const exp = vi.spyOn(TestBed.inject(IncomeService), 'export').mockImplementation(() => {});
     clickButton(el.querySelector('[data-testid="income-quarters"]')!, 'stats.csv');
     expect(exp).toHaveBeenCalled();

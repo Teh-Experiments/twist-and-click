@@ -53,6 +53,7 @@ export function firstDirection(type: StatsColumn<unknown>['type']): 'asc' | 'des
 export const COLUMN_WIDTH: Record<StatsColumn<unknown>['type'], number> = {
   name: 0,
   count: 6.5,
+  money: 7.75,
   wide: 10,
   text: 8,
   label: 16,
@@ -61,13 +62,19 @@ export const COLUMN_WIDTH: Record<StatsColumn<unknown>['type'], number> = {
 
 /**
  * The width of a column under its heading: a figure's column grows for a long
- * word ("Abwesenheiten"), which would run into the next heading.
+ * word ("Abwesenheiten"), which would run into the next heading, and one of
+ * money for a long amount ("12.345.678,00 COP").
  */
-export function columnWidth(type: StatsColumn<unknown>['type'], heading: string): number {
-  if (type !== 'count') return COLUMN_WIDTH[type];
-  const longest = Math.max(...heading.split(/\s+/).map((word) => word.length));
-  // About half a rem a letter, with the padding and the sort arrow.
-  return Math.max(COLUMN_WIDTH.count, longest * 0.5 + 2.5);
+export function columnWidth(
+  type: StatsColumn<unknown>['type'],
+  heading: string,
+  { sortable = true, amounts = [] }: { sortable?: boolean; amounts?: string[] } = {},
+): number {
+  if (type !== 'count' && type !== 'money') return COLUMN_WIDTH[type];
+  // About half a rem a letter, with the padding and, if it sorts, the arrow.
+  const room = (text: string) => text.length * 0.5 + 1.5;
+  const words = heading.split(/\s+/).map((word) => room(word) + (sortable ? 1 : 0));
+  return Math.max(COLUMN_WIDTH[type], ...words, ...amounts.map(room));
 }
 
 /** The rank column, and the least room the name keeps before the table scrolls sideways. */

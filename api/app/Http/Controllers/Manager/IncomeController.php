@@ -46,6 +46,7 @@ class IncomeController extends Controller
      *         prices: list<array{price_unit: 'term'|'quarter'|'month'|'week'|'class', price: float}>
      *       }>
      *     },
+     *     students: int,
      *     enrolments: int,
      *     to_renew: int,
      *     unpriced: int,

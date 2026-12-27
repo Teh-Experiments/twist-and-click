@@ -18,15 +18,17 @@ import {
   QuarterIncome,
   TermIncome,
 } from './income.service';
+import { termsAreQuarters } from './income-quarters.utils';
 import { optionsFrom } from '../../../../shared/forms/select/select.utils';
 
 /**
  * Statistics > Income: what the school can expect in a year from its prices
- * and enrolments, month by month and quarter by quarter, per term and per
- * class. In terms to come, what is confirmed (who is enrolled) and what is only
- * expected (who has not renewed yet, hatched in the chart) are always apart.
- * The app takes no payments: these are the amounts students should pay, for
- * planning. The year is kept in ?year=.
+ * and enrolments, month by month, per term and per class, and by quarter when
+ * the terms are not the quarters themselves. In terms to come, what is
+ * confirmed (who is enrolled) and what is only expected (who has not renewed
+ * yet, hatched in the chart) are always apart. The app takes no payments:
+ * these are the amounts students should pay, for planning. The year is kept in
+ * ?year=.
  */
 @Component({
   selector: 'app-income-stats',
@@ -78,6 +80,11 @@ export class IncomeStatsComponent {
     this.income.disciplineColumns(this.currency(), this.projected()),
   );
   protected readonly quarters = computed(() => this.stats()?.quarters ?? []);
+  /** Whether the list of terms already gives each quarter's income, so one list does for both. */
+  protected readonly byQuarter = computed(() => {
+    const st = this.stats();
+    return !!st && termsAreQuarters(st);
+  });
   /** Whether any income is only expected, for its own columns and lines. */
   protected readonly projected = computed(() => (this.stats()?.totals.projected ?? 0) > 0);
   protected readonly unpriced = computed(() => this.stats()?.terms.filter((t) => t.unpriced) ?? []);
@@ -95,7 +102,8 @@ export class IncomeStatsComponent {
   });
   protected readonly termColumns = computed(() => {
     this.language.current();
-    return this.income.termColumns(this.currency(), this.projected());
+    const year = this.byQuarter() ? this.stats()!.year : null;
+    return this.income.termColumns(this.currency(), this.projected(), year);
   });
   protected readonly classColumns = computed(() => {
     this.language.current();

@@ -621,9 +621,13 @@ entgegen: Das ist eine Prognose zum Planen, keine Buchhaltung.
   Tabellen. Wer verlängert, zählt dann als bestätigt; wen du beim **Blockwechsel**
   mit **Hört auf** markierst, zählt nicht. Sobald der Kursblock beginnt, zählt nur
   noch, wer angemeldet ist.
-- Darunter: Einnahmen nach Quartal, nach Kursblock und nach Kurs (der mit den
-  höchsten zuerst). Bei jedem Kursblock stehen seine Preise, wie viele auf
-  welche Weise zahlen und wie viele Paare es gibt. Solange nur eine
+- Darunter: Einnahmen nach Kursblock und nach Kurs (der mit den höchsten
+  zuerst). Bei jedem Kursblock stehen seine Preise, wie viele auf welche Weise
+  zahlen, wie viele Paare es gibt, die Teilnehmenden und ihre Anmeldungen: Wer
+  drei Kurse besucht, zählt als 1 Person mit 3 Anmeldungen. Ist jeder Kursblock
+  ein Quartal des Jahres, beginnt sein Name damit (**Q1: Jan. – März**); bei
+  anderen Kursblöcken, etwa monatlichen, gibt es außerdem eine Liste nach
+  Quartal. Solange nur eine
   Person eines Paares verlängert hat, zählen beide mit dem Preis zu zweit, bis du
   die andere als nicht dabei markierst. Ein Hinweis nennt Anmeldungen
   in Kursblöcken ohne Preis, die nicht mitgezählt werden.

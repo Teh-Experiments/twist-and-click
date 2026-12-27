@@ -8710,6 +8710,7 @@ export interface operations {
                   }[];
                 }[];
               };
+              students: number;
               enrolments: number;
               to_renew: number;
               unpriced: number;

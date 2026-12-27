@@ -633,9 +633,13 @@ comptabilité.
   passent dans le confirmé ; ceux que vous marquez **Arrête** dans **Changement
   de période** ne comptent pas. Une fois la période commencée, seules les
   personnes inscrites comptent.
-- En dessous : les revenus par trimestre, par période et par cours (celui qui
-  rapporte le plus d'abord). Chaque période montre ses prix, combien d'élèves
-  utilisent chaque mode de paiement et combien il y a de couples.
+- En dessous : les revenus par période et par cours (celui qui rapporte le plus
+  d'abord). Chaque période montre ses prix, combien d'élèves utilisent chaque
+  mode de paiement, combien il y a de couples, ses élèves et leurs
+  inscriptions : un élève qui suit trois cours compte pour 1 élève et 3
+  inscriptions. Si chaque période est un trimestre de l'année, son nom commence
+  par celui-ci (**T1 : Janv. – mars**) ; avec d'autres périodes, mensuelles par
+  exemple, il y a aussi une liste par trimestre.
   Tant qu'une seule personne d'un couple s'est réinscrite, les deux comptent au
   prix pour deux, jusqu'à ce que vous marquiez que l'autre ne continue pas. Un avis
   signale les inscriptions dans des périodes sans prix, qui ne sont pas

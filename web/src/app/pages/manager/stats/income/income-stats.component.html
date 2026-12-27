@@ -99,15 +99,17 @@
     }
   </section>
 
-  <app-stats-table
-    class="mt-8 block"
-    heading="income.byQuarter"
-    testId="income-quarters"
-    [columns]="quarterColumns()"
-    [rows]="quarters()"
-    [rowKey]="quarterKey"
-    (download)="exportYear(st)"
-  />
+  @if (!byQuarter()) {
+    <app-stats-table
+      class="mt-8 block"
+      heading="income.byQuarter"
+      testId="income-quarters"
+      [columns]="quarterColumns()"
+      [rows]="quarters()"
+      [rowKey]="quarterKey"
+      (download)="exportYear(st)"
+    />
+  }
 
   <app-stats-table
     class="mt-8 block"
@@ -115,10 +117,11 @@
     help="income.byTermHelp"
     testId="income-terms"
     empty="income.noTerms"
-    [csv]="false"
+    [csv]="byQuarter()"
     [columns]="termColumns()"
     [rows]="st.terms"
     [rowKey]="termKey"
+    (download)="exportYear(st)"
   />
 
   <app-stats-table

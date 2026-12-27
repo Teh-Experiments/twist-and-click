@@ -77,7 +77,7 @@ class Income
             $expected = $this->forecast->renewals($term);
             // A role change splits an enrolment, still one.
             $who = fn (Enrolment $e) => $e->user_id.'-'.$e->dance_class_id;
-            $row = ['term' => $this->termInfo($term), 'enrolments' => $enrolments->unique($who)->count(), 'to_renew' => $expected->count(), 'unpriced' => [], 'enrolled' => 0.0, 'projected' => 0.0, 'plans' => [], 'bundles' => [], 'couples' => []];
+            $row = ['term' => $this->termInfo($term), 'students' => $enrolments->unique('user_id')->count(), 'enrolments' => $enrolments->unique($who)->count(), 'to_renew' => $expected->count(), 'unpriced' => [], 'enrolled' => 0.0, 'projected' => 0.0, 'plans' => [], 'bundles' => [], 'couples' => []];
             $couples = IncomeCouples::of($term);
             $couplesToRenew = IncomeCouples::renewing($expected, $enrolments, $couples);
             $days = (int) $term->starts_on->diffInDays($term->ends_on) + 1;

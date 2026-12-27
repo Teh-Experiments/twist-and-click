@@ -13530,6 +13530,9 @@
                                                             "bundles"
                                                         ]
                                                     },
+                                                    "students": {
+                                                        "type": "integer"
+                                                    },
                                                     "enrolments": {
                                                         "type": "integer"
                                                     },
@@ -13594,6 +13597,7 @@
                                                 },
                                                 "required": [
                                                     "term",
+                                                    "students",
                                                     "enrolments",
                                                     "to_renew",
                                                     "unpriced",

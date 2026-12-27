@@ -4,9 +4,10 @@ import { StatusTone } from '../ui/status-badge/status-badge.component';
  * What a column holds, which fixes its width and alignment: the name takes
  * the space left, counts and attendance have fixed widths, so tables stacked
  * on a page line up column under column. Text reads from the left: `text` is
- * short (a role), `label` longer (a class).
+ * short (a role), `label` longer (a class). Money is as wide as its longest
+ * amount needs.
  */
-export type StatsColumnType = 'name' | 'count' | 'wide' | 'text' | 'label' | 'percent';
+export type StatsColumnType = 'name' | 'count' | 'money' | 'wide' | 'text' | 'label' | 'percent';
 
 export type SortDirection = 'asc' | 'desc';
 

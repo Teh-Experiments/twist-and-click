@@ -182,6 +182,9 @@ export interface IncomeStats {
       prices: PriceOption[];
       bundles?: BundleOffer[];
     };
+    /** Students enrolled in it, each once however many classes they go to. */
+    students: number;
+    /** Their places in classes: three for a student in three classes. */
     enrolments: number;
     /** Before it starts: enrolments of the term before whose student has not renewed yet. */
     to_renew: number;
