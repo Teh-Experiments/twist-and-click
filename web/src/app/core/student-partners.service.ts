@@ -13,6 +13,8 @@ export class StudentPartnersService {
   private readonly api = inject(StudentApiService);
   private readonly session = inject(SessionService);
   private readonly asking = ownAnswers();
+  /** How many times the requests were asked for. */
+  private asked = 0;
 
   /** Off when the school links partners itself. */
   readonly canAsk = computed(() => this.session.school()?.partner_requests !== false);
@@ -35,10 +37,12 @@ export class StudentPartnersService {
     return this.accepted().find((r) => isFor(r, enrolment));
   }
 
+  /** Only the last answer counts: one from before a change of theirs would undo it on screen. */
   async refresh(): Promise<void> {
     const mine = this.asking();
+    const turn = ++this.asked;
     const res = await this.api.partnerRequests();
-    if (!mine()) return;
+    if (!mine() || turn !== this.asked) return;
     this.sent.set(res.sent);
     this.received.set(res.received);
     this.accepted.set(res.accepted);

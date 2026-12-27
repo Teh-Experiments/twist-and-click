@@ -72,4 +72,16 @@ describe('StudentPartnersService', () => {
     expect(store.loaded()).toBe(false);
     expect(store.sent()).toEqual([]);
   });
+
+  it('keeps a request just sent when the list from before it comes late', async () => {
+    const { store, api } = setUp();
+    const { promise, resolve } = later();
+    api.partnerRequests.mockReturnValueOnce(promise);
+    const before = store.refresh();
+    await store.ask(10, 7, 'ben@example.com');
+    expect(store.sent()).toHaveLength(1);
+    resolve(myPartnerRequests({ sent: [] }) as never);
+    await before;
+    expect(store.sent()).toHaveLength(1);
+  });
 });
