@@ -6,4 +6,6 @@ return [
     'too_big' => 'Das Video ist zu groß: höchstens :mb MB.',
     'too_long' => 'Das Video ist zu lang: höchstens :minutes Minuten.',
     'not_a_video' => 'Das Video ist nicht vollständig angekommen, oder es ist kein MP4 oder MOV mit H.264-Video.',
+    'notes_not_open' => 'Die Notizen können geschrieben werden, sobald der Termin begonnen hat.',
+    'notes_changed' => 'Jemand anderes hat diese Notizen inzwischen geändert. Kopiere deinen Text, schließ dieses Fenster und öffne die Notizen noch einmal, um ihn hinzuzufügen.',
 ];

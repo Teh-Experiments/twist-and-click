@@ -36,6 +36,8 @@ export interface FormDialogField {
   required?: boolean;
   /** For a text or a textarea: the most letters it takes. */
   maxLength?: number;
+  /** For a textarea: how many lines show, 3 unless said. */
+  rows?: number;
   /** For a select. The label is a translation key or plain text; an icon or tone draws before it. */
   options?: FormDialogOption[];
   hint?: string;
@@ -68,6 +70,8 @@ export interface FormDialogData<T, R = unknown> {
   danger?: boolean;
   /** Shows a delete button (this label) that closes the dialog with FORM_REMOVE. */
   removeLabel?: string;
+  /** Only its own buttons close it: for a long text that a stray tap must not lose. */
+  sticky?: boolean;
 }
 
 /** What the dialog closes with when its delete button is pressed. */
@@ -203,5 +207,7 @@ export function openForm<T, R>(
   dialogs: DialogService,
   data: FormDialogData<T, R>,
 ): Promise<Saved<R> | typeof FORM_REMOVE | undefined> {
-  return dialogs.open(FormDialogComponent, data);
+  return data.sticky
+    ? dialogs.open(FormDialogComponent, data, 'md', true)
+    : dialogs.open(FormDialogComponent, data);
 }

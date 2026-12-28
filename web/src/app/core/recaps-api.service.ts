@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Recap, RecapsList } from './models/recap.model';
 
-/** Class recap videos: the list each person may watch, adding one in pieces, and its changes. */
+/** Class recaps: the list each person may see, adding a video in pieces, the notes, and their changes. */
 @Injectable({ providedIn: 'root' })
 export class RecapsApiService {
   private readonly http = inject(HttpClient);
@@ -32,7 +32,11 @@ export class RecapsApiService {
   finish = (id: number, poster: string | null) =>
     firstValueFrom(this.http.post<{ data: Recap }>(`api/recaps/${id}/finish`, { poster }));
 
-  setNote = (id: number, note: string | null) =>
-    firstValueFrom(this.http.put<{ data: Recap }>(`api/recaps/${id}`, { note }));
+  /** Writes the notes of a class date, null to delete them. `was` is what they said before: refused when that changed. */
+  setNote = (sessionId: number, note: string | null, was: string | null) =>
+    firstValueFrom(
+      this.http.put<{ data: Recap | null }>(`api/sessions/${sessionId}/note`, { note, was }),
+    );
+  /** The notes stay. For an upload that was stopped, throws it away. */
   remove = (id: number) => firstValueFrom(this.http.delete(`api/recaps/${id}`));
 }

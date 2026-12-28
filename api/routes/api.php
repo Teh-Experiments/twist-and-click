@@ -151,7 +151,7 @@ Route::middleware('web')->group(function () {
                     Route::get('events/{event}', [EventController::class, 'show']);
                     Route::get('events/{event}/poster', [EventController::class, 'poster']);
 
-                    // Class recap videos: everyone watches those of their classes (App\Support\Recaps\RecapAccess).
+                    // Class recaps, videos and notes: everyone sees those of their classes (App\Support\Recaps\RecapAccess).
                     Route::get('recaps', [RecapController::class, 'index']);
                     Route::post('recaps/seen', [RecapController::class, 'seen']);
                     Route::get('recaps/{recap}/video', [RecapController::class, 'video']);
@@ -163,7 +163,7 @@ Route::middleware('web')->group(function () {
                     Route::put('recaps/{recap}/pieces', [RecapUploadController::class, 'piece'])
                         ->withoutMiddleware('throttle:writes')->middleware(['not-demo', 'throttle:recap-pieces']);
                     Route::post('recaps/{recap}/finish', [RecapUploadController::class, 'finish'])->middleware('not-demo');
-                    Route::put('recaps/{recap}', [RecapController::class, 'update']);
+                    Route::put('sessions/{session}/note', [RecapController::class, 'note']);
                     Route::delete('recaps/{recap}', [RecapController::class, 'destroy']);
                 });
 

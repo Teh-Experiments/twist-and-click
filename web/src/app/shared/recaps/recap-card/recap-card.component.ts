@@ -6,7 +6,7 @@ import { formatDate } from '../../dates.utils';
 import { UI } from '../../ui.imports';
 import { formatLength } from '../recap.utils';
 
-/** A recap on a list: a still from the video with its length, the class, the date, who added it and the note. */
+/** A recap on a list: a still from the video with its length (or that it is only notes), the class, the date, who added it and the notes. */
 @Component({
   selector: 'app-recap-card',
   imports: [UI, RouterLink],

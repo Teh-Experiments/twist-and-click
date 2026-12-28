@@ -7,14 +7,21 @@
       backLabel="recaps.title"
     />
     <div class="flex max-w-4xl flex-col gap-4">
-      <app-recap-player [recap]="r" />
+      @if (r.video_url) {
+        <app-recap-player [recap]="r" />
+      }
       @if (r.missed) {
         <app-status class="self-start" tone="warning" icon="iconoirCalendarXmark">{{
           'recaps.missed' | translate
         }}</app-status>
       }
       @if (r.note) {
-        <p class="text-lg font-semibold break-words whitespace-pre-line">{{ r.note }}</p>
+        <p
+          class="bg-card rounded-card border-[1.5px] p-4 wrap-anywhere whitespace-pre-line sm:p-5"
+          data-testid="class-notes"
+        >
+          {{ r.note }}
+        </p>
       }
       <p class="text-muted-foreground text-sm" data-testid="recap-until">
         @if (r.author) {
