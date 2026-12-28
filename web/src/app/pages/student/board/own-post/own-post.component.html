@@ -1,0 +1,70 @@
+@let p = post();
+<article hlmCard class="gap-4 px-5 py-4" data-testid="own-post">
+  <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+    <div class="min-w-0 flex-[1_1_12rem]">
+      <p class="section-label mb-1">
+        {{ (p.kind === 'class' ? 'board.classPosts' : 'board.practicePosts') | translate }}
+      </p>
+      <app-post-details [post]="p" />
+      <p class="text-muted-foreground mt-1.5 text-sm">
+        {{ 'board.until' | translate: { date: until() } }}
+      </p>
+    </div>
+    <button
+      hlmBtn
+      variant="outline"
+      size="sm"
+      type="button"
+      (click)="takeDown()"
+      [disabled]="busy()"
+    >
+      {{ 'board.takeDown' | translate }}
+    </button>
+  </div>
+  <div class="flex flex-col gap-3 border-t pt-3">
+    @for (i of p.interested; track i.id) {
+      @if (i.status === 'accepted') {
+        <p class="flex items-start gap-2 text-sm" data-testid="shared-with">
+          <ng-icon
+            name="iconoirCheckCircle"
+            class="text-mint-ink mt-0.5 shrink-0"
+            aria-hidden="true"
+          />
+          <span>{{ 'board.shared' | translate: { name: i.name } }}</span>
+        </p>
+      } @else {
+        <div class="bg-peach text-peach-ink rounded-xl px-4 py-3" data-testid="interested">
+          <p class="font-bold wrap-anywhere">{{ 'board.asks' | translate: { name: i.name } }}</p>
+          <p class="mt-1 text-sm wrap-anywhere">
+            {{ 'board.asksHelp' | translate: { email: email() } }}
+          </p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button
+              hlmBtn
+              size="sm"
+              type="button"
+              class="bg-peach-ink! text-peach!"
+              (click)="answer(i, true)"
+              [disabled]="busy()"
+            >
+              {{ 'board.yes' | translate }}
+            </button>
+            <button
+              hlmBtn
+              variant="outline"
+              size="sm"
+              type="button"
+              class="border-peach-ink/40! text-peach-ink! bg-transparent!"
+              (click)="answer(i, false)"
+              [disabled]="busy()"
+            >
+              {{ 'board.no' | translate }}
+            </button>
+          </div>
+        </div>
+      }
+    } @empty {
+      <p class="text-muted-foreground text-sm">{{ 'board.nobodyYet' | translate }}</p>
+    }
+  </div>
+</article>

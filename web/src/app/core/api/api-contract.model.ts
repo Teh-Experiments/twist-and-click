@@ -13,6 +13,7 @@
 import type { Checked, Fits, Ok } from './contract.model';
 import type { NoticesApiService } from '../notices-api.service';
 import type { PushApiService } from '../push-api.service';
+import type { BoardApiService } from '../board-api.service';
 import type { StudentApiService } from '../student-api.service';
 import type { TeacherApiService } from '../teacher-api.service';
 import type { BadgeBoard } from '../models/achievements.model';
@@ -43,6 +44,16 @@ export type StudentContract = Checked<
     answerPartner: Ok<'/student/partner-requests/{partnerRequest}', 'put'>;
     calendarLink: Ok<'/student/calendar-link', 'get'>;
     resetCalendarLink: Ok<'/student/calendar-link/reset', 'post'>;
+  }
+>;
+
+export type BoardContract = Checked<
+  BoardApiService,
+  {
+    board: Ok<'/student/board', 'get'>;
+    options: Ok<'/student/board/options', 'get'>;
+    post: Ok<'/student/board', 'post'>;
+    answer: Ok<'/student/board/interests/{interest}', 'put'>;
   }
 >;
 
