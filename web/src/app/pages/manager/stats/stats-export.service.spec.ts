@@ -135,11 +135,12 @@ describe('StatsExportService', () => {
       '1',
       '1',
       '2',
+      '0',
     ]);
     service.exportClassSessions(classStatsDetail({ partnered: false }));
     csv = await lastCsv();
     expect(csv.rows[0]).not.toContain('Leaders');
-    expect(csv.rows[1]).toHaveLength(9);
+    expect(csv.rows[1]).toHaveLength(10);
   });
 
   it("downloads one class's students with their attendance", async () => {

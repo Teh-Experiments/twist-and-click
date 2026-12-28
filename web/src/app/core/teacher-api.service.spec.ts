@@ -49,6 +49,20 @@ describe('TeacherApiService', () => {
     back.flush(null);
     await can;
 
+    const added = api.addVisitor(5, { name: 'Rui', note: null });
+    const visit = http.expectOne('api/teacher/sessions/5/visitors');
+    expect([visit.request.method, visit.request.body]).toEqual([
+      'POST',
+      { name: 'Rui', note: null },
+    ]);
+    visit.flush({ data: { id: 80 } });
+    expect((await added).data.id).toBe(80);
+    const removed = api.removeVisitor(80);
+    const gone = http.expectOne('api/teacher/visitors/80');
+    expect(gone.request.method).toBe('DELETE');
+    gone.flush(null);
+    await removed;
+
     const link = api.calendarLink();
     http.expectOne('api/teacher/calendar-link').flush({ url: 'x.ics' });
     expect((await link).url).toBe('x.ics');

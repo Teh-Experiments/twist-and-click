@@ -90,7 +90,13 @@ describe('CalendarComponent', () => {
       data: [
         calendarSession({
           date: addDays(monday, 1),
-          counts: { enrolled: 10, coming: 8, claimed: 0, missing: { role: 'leader', count: 2 } },
+          counts: {
+            enrolled: 10,
+            coming: 8,
+            claimed: 0,
+            visitors: 0,
+            missing: { role: 'leader', count: 2 },
+          },
         }),
         calendarSession({
           id: 2,

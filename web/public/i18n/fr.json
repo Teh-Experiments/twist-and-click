@@ -1445,9 +1445,25 @@
       "one": "Attendus : {{total}} sur {{enrolled}} (dont {{spots}} sur une place libre)",
       "other": "Attendus : {{total}} sur {{enrolled}} (dont {{spots}} sur une place libre)"
     },
-    "comingBeyond": {
+    "comingWithVisitors": {
+      "one": "Attendus : {{total}} sur {{enrolled}} (dont {{visitors}} en visite)",
+      "other": "Attendus : {{total}} sur {{enrolled}} (dont {{visitors}} en visite)"
+    },
+    "comingWithBoth": {
+      "one": "Attendus : {{total}} sur {{enrolled}} (dont {{spots}} sur une place libre et {{visitors}} en visite)",
+      "other": "Attendus : {{total}} sur {{enrolled}} (dont {{spots}} sur une place libre et {{visitors}} en visite)"
+    },
+    "comingBeyondSpots": {
       "one": "Attendus : {{total}} (dont {{spots}} sur une place libre)",
       "other": "Attendus : {{total}} (dont {{spots}} sur une place libre)"
+    },
+    "comingBeyondVisitors": {
+      "one": "Attendus : {{total}} (dont {{visitors}} en visite)",
+      "other": "Attendus : {{total}} (dont {{visitors}} en visite)"
+    },
+    "comingBeyondBoth": {
+      "one": "Attendus : {{total}} (dont {{spots}} sur une place libre et {{visitors}} en visite)",
+      "other": "Attendus : {{total}} (dont {{spots}} sur une place libre et {{visitors}} en visite)"
     },
     "missingLeaderToday": "Leaders manquants aujourd'hui : {{n}}",
     "missingFollowerToday": "Followers manquants aujourd'hui : {{n}}",
@@ -1670,6 +1686,39 @@
       "mine": "L'école vous a ajouté, pour ce jour uniquement."
     }
   },
+  "visitors": {
+    "add": "Ajouter un visiteur",
+    "addTitle": "Une personne qui vient à ce cours seulement",
+    "help": "Par exemple une personne de passage qui vient d'une autre ville. Elle n'a pas besoin de compte et compte pour ce jour seulement. L'application ne lui écrit pas : si le cours change, prévenez-la vous-même.",
+    "full": {
+      "one": "La salle a {{places}} places et {{n}} personne est déjà attendue : vous pouvez quand même l'ajouter.",
+      "other": "La salle a {{places}} places et {{n}} personnes sont déjà attendues : vous pouvez quand même l'ajouter."
+    },
+    "name": "Nom",
+    "role": "Rôle",
+    "note": "Note (facultatif)",
+    "noteHint": "Par exemple : vient de Lisbonne, danse à un niveau avancé. Les responsables et les professeurs la lisent.",
+    "added": "Visiteur ajouté",
+    "badge": "Visiteur",
+    "remove": "Retirer",
+    "removeConfirm": "Retirer {{name}} de ce cours ?",
+    "count": {
+      "one": "dont {{n}} visiteur",
+      "other": "dont {{n}} visiteurs"
+    },
+    "short": {
+      "one": "{{n}} visiteur",
+      "other": "{{n}} visiteurs"
+    },
+    "over": {
+      "one": "{{n}} de plus que les {{places}} places de la salle",
+      "other": "{{n}} de plus que les {{places}} places de la salle"
+    },
+    "untold": {
+      "one": "{{names}} est de passage et n'a pas de compte : prévenez cette personne vous-même.",
+      "other": "{{names}} sont de passage et n'ont pas de compte : prévenez-les vous-même."
+    }
+  },
   "stats": {
     "title": "Statistiques",
     "term": "Période",
@@ -1745,7 +1794,8 @@
     "tabs": {
       "attendance": "Présence",
       "income": "Revenus"
-    }
+    },
+    "visitors": "Visiteurs"
   },
   "update": {
     "title": "Une nouvelle version est là",
@@ -1878,7 +1928,7 @@
     "seesOwn": "Vous voyez les cours que vous donnez.",
     "came": "Présents : {{total}}",
     "calendarLink": "Ajoutez-les à votre calendrier",
-    "notOnList": "Quelqu'un est venu sans être sur la liste ? Impossible de l'ajouter d'ici : dites-le à l'école.",
+    "notOnList": "Quelqu'un est venu sans être sur la liste ? Ajoutez cette personne comme visiteur, pour ce cours seulement.",
     "noticeByStudent": "Une fois le cours commencé, vous pourrez marquer ici les absents.",
     "awayShort": "Vous ne pouvez pas",
     "cannot": "Je ne peux pas donner ce cours",

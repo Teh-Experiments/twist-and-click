@@ -233,6 +233,20 @@ avec les places libres désactivées ou bloquées. Elle apparaît avec l'étique
 pouvez libérer la place. Si vous la libérez avant le cours, la personne est
 prévenue.
 
+**Une personne qui vient à un seul cours.** Par exemple, pour une personne de
+passage qui vient d'une autre ville, cliquez sur **Ajouter un visiteur** à la
+date du cours et saisissez son nom, son rôle dans les cours en couple et, si
+vous voulez, une note. Elle n'a pas besoin de compte. Elle apparaît avec
+l'étiquette **Visiteur** et compte parmi les personnes attendues ce jour-là
+seulement : dans leur nombre, dans l'équilibre entre _leaders_ et _followers_,
+et donc dans les places libres. Dans le calendrier de la semaine, un repère de
+carte à côté du chiffre l'indique. Le cours peut dépasser les places de la
+salle : l'application vous dit de combien, sans jamais vous en empêcher. Vous
+pouvez aussi la noter après le cours. Sa visite apparaît dans les statistiques du
+cours, mais pas dans les présences des élèves ni dans les revenus. **Retirer**
+l'enlève de la liste. L'application n'écrit pas aux visiteurs : si vous annulez
+ou modifiez le cours, elle vous rappelle qui prévenir vous-même.
+
 **Quand un professeur ne peut pas donner un cours**, il le dit depuis sa page du
 cours. Vous êtes prévenu, et cela apparaît sous **À surveiller** et sur la
 page de la date, avec sa note. Les élèves ne le voient pas. **Choisir qui donne
@@ -1006,6 +1020,11 @@ autre entreprise (voir plus bas).
   les supprime d'elle-même. C'est désactivé au départ. Le délai compte à partir
   de leur dernière période et du moment où ils ont été marqués comme partis, et
   ne touche jamais les professeurs ni les responsables.
+- **Visiteurs d'un seul cours.** Seuls leur nom, leur rôle et la note sont gardés,
+  à cette date de cours. Le nom et la note sont supprimés selon la même règle
+  que les données des élèves partis, à compter du jour de leur visite ; la visite
+  compte toujours, sans nom. **Retirer**, à la date du cours, supprime tout
+  immédiatement.
 - **Notifications sur le téléphone.** Elles sont désactivées tant que chacun ne les
   active pas dans son navigateur. Le navigateur donne alors à l'école une adresse
   auprès du service de son fabricant (Google, Apple, Mozilla ou Microsoft), que
@@ -1088,6 +1107,9 @@ son téléphone.
   date. **Annuler** enlève une marque faite par erreur ; une absence signalée
   par l'élève reste. Avant le cours, **Noter une absence** enregistre qui leur a
   dit ne pas venir.
+- **Ajouter un visiteur**, aux dates qu'ils voient : une personne qui vient à ce
+  cours seulement. Ils peuvent retirer ceux qu'ils ont ajoutés ; vous pouvez
+  retirer tout le monde.
 - **Je ne peux pas donner ce cours**, sur leurs propres cours qui n'ont pas
   commencé : vous prévient, avec une note s'ils veulent. **Je peux finalement le
   donner** revient dessus, tant que vous n'avez choisi personne d'autre.

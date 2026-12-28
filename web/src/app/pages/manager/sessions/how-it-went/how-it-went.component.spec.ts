@@ -29,6 +29,11 @@ describe('HowItWentComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(textOf(el)).toContain('session.howItWent');
     expect(textOf(el)).toContain('session.cameOf');
+    expect(textOf(el)).not.toContain('visitors.short');
+    const row = { ...outcome.row, visitors: 2 };
+    fixture.componentRef.setInput('outcome', { ...outcome, row });
+    fixture.detectChanges();
+    expect(textOf(el)).toContain('visitors.short.other');
     expect(el.querySelector('a')!.getAttribute('href')).toBe('/manager/stats/classes/10?term=7');
     vi.unstubAllGlobals();
   });

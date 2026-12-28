@@ -6,6 +6,7 @@ use App\Http\Resources\SessionResource;
 use App\Models\ClassCouple;
 use App\Models\ClassSession;
 use App\Models\Enrolment;
+use App\Models\SessionVisitor;
 use App\Support\Partners\Couples;
 use App\Support\Recaps\RecapPresenter;
 use App\Support\Schedule\TeacherAccess;
@@ -46,6 +47,7 @@ class RosterView
                     'coming' => $counts->coming->total,
                     // Of those coming, the ones covering an open spot: not enrolled in the class.
                     'claimed' => $counts->claimed->total,
+                    'visitors' => $counts->visitors,
                     'missing' => $counts->missing,
                 ],
                 'has_recap' => $recaps->has($s->id),
@@ -56,7 +58,7 @@ class RosterView
 
     /**
      * One session with its full roster: role and absence notice per student,
-     * who covers an open spot and who is on a pause. Teachers get no emails.
+     * who covers an open spot, who visits and who is on a pause. Teachers get no emails.
      *
      * @return array<string, mixed>
      */
@@ -101,6 +103,17 @@ class RosterView
             'students' => $students,
             // Students from other classes covering an open spot, with the level they dance at.
             'covering' => $this->roster->covering($roster),
+            // People without an account who come to this date only.
+            'visitors' => $roster->visitors->toBase()->map(fn (SessionVisitor $v) => [
+                'id' => $v->id,
+                'name' => $v->name,
+                'role' => $v->role?->value,
+                'note' => $v->note,
+                // Added by whoever is looking: a teacher can take back only those.
+                'mine' => $v->added_by !== null && $v->added_by === $request->user()?->id,
+            ])->values(),
+            // Visitors can take the date over them.
+            'room_capacity' => $session->place()->capacity,
             // On a pause that day (an injury, a trip): not expected, their spot is free.
             'paused' => $roster->paused->map(fn (Enrolment $e) => ['user_id' => $e->user_id, 'name' => $e->user->name])->sortBy('name')->values(),
         ] + $this->recaps->forSession($session);

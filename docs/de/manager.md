@@ -226,6 +226,20 @@ der Schule hinzugefügt** gekennzeichnet, zählt als übernommener freier Platz,
 und du (oder sie selbst) kannst den Platz wieder freigeben. Gibst du ihn vor
 dem Termin frei, bekommt die Person Bescheid.
 
+**Jemand kommt nur zu einem Termin.** Zum Beispiel, wenn jemand aus einer
+anderen Stadt zu Besuch ist: Klick beim Termin auf **Gast hinzufügen** und gib
+den Namen, bei Paartanz die Rolle und, wenn du magst, eine Notiz ein. Ein Konto
+ist nicht nötig. Die Person erscheint mit dem Schild **Gast** und zählt nur an
+diesem Tag mit: bei der Zahl der Leute, beim Verhältnis von _Leadern_ und
+_Followern_ und damit auch bei den freien Plätzen. Im Wochenkalender zeigt es
+eine Kartennadel neben der Zahl. Der Termin darf über die Plätze des Raums
+hinausgehen: Die App sagt dir, um wie viele, hindert dich aber nie daran. Du
+kannst Gäste auch nach dem Termin eintragen. Der Besuch steht in der Statistik
+des Kurses, aber weder in der Anwesenheit der Teilnehmenden noch in den
+Einnahmen. **Entfernen** nimmt die Person von der Liste. Die App schreibt Gästen
+nicht: Wenn du den Termin absagst oder änderst, erinnert sie dich daran, wem du
+selbst Bescheid sagen musst.
+
 **Wenn eine Lehrkraft nicht unterrichten kann**, sagt sie es auf ihrer Seite des
 Termins. Du bekommst Bescheid, und es erscheint unter **Braucht
 Aufmerksamkeit** und auf der Seite des Termins, mit ihrer Notiz. Die
@@ -996,6 +1010,11 @@ eine andere Firma (siehe unten).
   selbst löscht. Am Anfang ist das ausgeschaltet. Gezählt wird ab ihrem letzten
   Kursblock und ab dem Tag, an dem sie als ausgetreten markiert wurden; Lehrkräfte
   und Verwaltung betrifft es nie.
+- **Gäste eines einzelnen Termins.** Gespeichert werden nur Name, Rolle und Notiz,
+  bei diesem Termin. Name und Notiz werden nach derselben Regel gelöscht wie die
+  Daten von Teilnehmenden, die schon lange weg sind, gezählt ab dem Tag des
+  Besuchs; der Besuch zählt weiter, ohne Namen. **Entfernen** beim Termin löscht
+  alles sofort.
 - **Mitteilungen auf dem Handy.** Sie sind aus, bis eine Person sie in ihrem Browser
   einschaltet. Der Browser gibt der Schule dann eine Adresse beim Dienst seines
   Herstellers (Google, Apple, Mozilla oder Microsoft), und die Schule speichert sie
@@ -1073,6 +1092,9 @@ dieser Seite in den Einstellungen des Browsers oder Handys wieder erlauben.
   abgemeldet**. **Rückgängig** nimmt eine falsche Markierung zurück; eine
   Abmeldung der Person selbst bleibt. Vor dem Termin hält **Abwesenheit
   eintragen** fest, wer gesagt hat, nicht zu kommen.
+- **Gast hinzufügen**, bei den Terminen, die sie sehen: jemand, der nur zu diesem
+  Termin kommt. Sie können entfernen, wen sie selbst eingetragen haben; du
+  kannst alle entfernen.
 - **Ich kann diesen Kurs nicht unterrichten**, bei eigenen Terminen, die noch
   nicht begonnen haben: sagt dir Bescheid, auf Wunsch mit einer Notiz. **Ich
   kann doch unterrichten** nimmt es zurück, solange du niemand anderen gewählt

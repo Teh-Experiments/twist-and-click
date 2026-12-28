@@ -7,7 +7,7 @@ import { BalanceBarComponent } from '../../../../shared/ui/balance-bar/balance-b
 import { MeterComponent } from '../../../../shared/ui/meter/meter.component';
 
 /**
- * Before a class date: three figures (coming, with those covering open spots,
+ * Before a class date: three figures (coming, with those covering open spots, the visitors and a full room,
  * the role balance, open spots or why they are blocked) and the deadline for
  * in-time notices.
  */
@@ -30,4 +30,9 @@ export class SessionFiguresComponent {
 
   protected readonly countKey = countKey;
   protected readonly coming = computed(() => comingText(this.session().counts));
+  /** How many more are coming than the room has places for. */
+  protected readonly over = computed(() => {
+    const s = this.session();
+    return s.room_capacity == null ? 0 : Math.max(0, s.counts.coming.total - s.room_capacity);
+  });
 }

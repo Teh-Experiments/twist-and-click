@@ -141,6 +141,7 @@ class DemoSchool
             $this->activity->openSpotsNow($students, $student, $levels, $school, $teachers);
             $this->activity->engagement($students);
             (new DemoSchoolCouples)->create($current, $student);
+            (new DemoSchoolVisitors)->create($current);
             (new DemoEvents)->create($school->events($today), $rooms, CarbonImmutable::now());
             $recapsSwitchedOn = (new DemoRecaps)->create($student);
 

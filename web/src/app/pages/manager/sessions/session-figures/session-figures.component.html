@@ -31,6 +31,16 @@
         }}
       </p>
     }
+    @if (come.params.visitors; as n) {
+      <p class="text-muted-foreground text-xs">
+        {{ countKey('visitors.count', n) | translate: { n } }}
+      </p>
+    }
+    @if (over(); as n) {
+      <p class="text-xs font-semibold" data-testid="over-room">
+        {{ countKey('visitors.over', n) | translate: { n, places: s.room_capacity } }}
+      </p>
+    }
   </div>
   @if (s.class.discipline.partnered) {
     <div hlmCard class="gap-2.5 p-4 sm:col-span-1" [class.col-span-2]="spotsBlocked()">

@@ -83,6 +83,8 @@ export interface ClassSessionStats {
   both: number | null;
   spots_offered: number;
   spots_taken: number;
+  /** People without an account who came to this date only; included in coming. */
+  visitors: number;
   missing: { role: 'leader' | 'follower'; count: number } | null;
 }
 

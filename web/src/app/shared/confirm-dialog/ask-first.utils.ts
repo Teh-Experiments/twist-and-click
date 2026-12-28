@@ -6,6 +6,8 @@ import { ConfirmData, confirm } from './confirm-dialog.component';
 export interface ChangeImpact {
   absences: number;
   spots: number;
+  /** People who come to one of the dates only. */
+  visitors: number;
   students: number;
   busy: number;
   /** Dates with a time or room of their own that go. */

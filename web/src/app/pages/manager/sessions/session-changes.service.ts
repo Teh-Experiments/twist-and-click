@@ -6,6 +6,7 @@ import { SetupApiService } from '../../../core/setup-api.service';
 import {
   CancellationEmails,
   SessionDetail,
+  SessionVisitor,
   TeacherEmails,
   UsualTimes,
 } from '../../../core/school.model';
@@ -62,7 +63,7 @@ export class SessionChangesService {
           options: rooms.map((r) => ({ value: r.id, label: r.name })),
           hint: 'session.moveHint',
         },
-        ...this.telling('session.moveNoteHint', 'session.moveNotifyHint'),
+        ...this.telling('session.moveNoteHint', 'session.moveNotifyHint', s),
       ],
       value: {
         starts_at: s.start,
@@ -85,7 +86,7 @@ export class SessionChangesService {
   async moveBack(s: SessionDetail, usual: UsualTimes): Promise<boolean> {
     const result = await openForm(this.dialogs, {
       title: 'session.moveBackTitle',
-      fields: this.telling('session.moveNoteHint', 'session.moveNotifyHint'),
+      fields: this.telling('session.moveNoteHint', 'session.moveNotifyHint', s),
       value: { notify: true },
       submitLabel: 'session.moveBack',
       save: (v: Telling) =>
@@ -163,7 +164,7 @@ export class SessionChangesService {
     if (Date.parse(s.ends_at) <= this.clock.now()) return this.cancelPast(s);
     const result = await openForm(this.dialogs, {
       title: 'calendar.cancelConfirm',
-      fields: this.telling('calendar.cancelNoteHint', 'calendar.cancelConfirmHelp'),
+      fields: this.telling('calendar.cancelNoteHint', 'calendar.cancelConfirmHelp', s),
       value: { notify: true },
       submitLabel: 'calendar.cancelYes',
       cancelLabel: 'calendar.cancelNo',
@@ -202,7 +203,7 @@ export class SessionChangesService {
   async restore(s: SessionDetail): Promise<boolean> {
     const result = await openForm(this.dialogs, {
       title: 'calendar.restoreConfirm',
-      fields: this.telling('calendar.restoreNoteHint', 'calendar.restoreConfirmHelp'),
+      fields: this.telling('calendar.restoreNoteHint', 'calendar.restoreConfirmHelp', s),
       value: { notify: true },
       submitLabel: 'calendar.restoreYes',
       save: (v: Telling) =>
@@ -215,11 +216,20 @@ export class SessionChangesService {
     return this.done(result, 'calendar.restored');
   }
 
-  private telling(noteHint: string, notifyHint: string): FormDialogField[] {
+  private telling(noteHint: string, notifyHint: string, s: SessionDetail): FormDialogField[] {
+    const hint = s.visitors.length
+      ? `${this.translate.instant(notifyHint)} ${this.untold(s.visitors)}`
+      : notifyHint;
     return [
       { key: 'note', label: 'calendar.cancelNote', type: 'text', hint: noteHint },
-      { key: 'notify', label: 'calendar.cancelNotify', type: 'checkbox', hint: notifyHint },
+      { key: 'notify', label: 'calendar.cancelNotify', type: 'checkbox', hint },
     ];
+  }
+
+  /** Visitors have no account, so the app can't reach them. */
+  private untold(visitors: SessionVisitor[]): string {
+    const names = visitors.map((v) => v.name).join(', ');
+    return this.translate.instant(countKey('visitors.untold', visitors.length), { names });
   }
 
   /** Says who is told; the texts are `key` plus Told or MailOff. */

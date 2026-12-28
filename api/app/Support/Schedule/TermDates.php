@@ -26,7 +26,7 @@ class TermDates
     /**
      * What saving this term with its unsaved dates removes.
      *
-     * @return array{sessions: int, absences: int, spots: int, students: int, busy: int, changed: int}
+     * @return array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}
      */
     public function impact(Term $term): array
     {

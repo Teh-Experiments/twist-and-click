@@ -18,6 +18,8 @@ export interface SessionCounts {
   absent: RoleTally & { late: number };
   /** Students from other classes covering open spots; included in coming. */
   claimed: { leader: number; follower: number; total: number };
+  /** People without an account who come to this date only; included in coming. */
+  visitors: number;
   coming: RoleTally;
   missing: { role: 'leader' | 'follower'; count: number } | null;
 }
@@ -109,6 +111,8 @@ export interface CalendarSession extends ClassSession {
     coming: number;
     /** Of those coming, the ones covering an open spot. */
     claimed: number;
+    /** And those who come to this date only. */
+    visitors: number;
     missing: { role: 'leader' | 'follower'; count: number } | null;
   };
   has_recap?: boolean;
@@ -190,16 +194,44 @@ export interface RosterStudent {
   absence: AbsenceNotice | null;
 }
 
+/** Someone without an account who comes to one date only. */
+export interface SessionVisitor {
+  id: number;
+  name: string;
+  /** Null in classes without partner roles. */
+  role: DanceRole | null;
+  note: string | null;
+  /** Added by whoever is looking: a teacher can take back only those. */
+  mine: boolean;
+}
+
+export interface VisitorInput {
+  name: string;
+  role?: DanceRole | null;
+  note: string | null;
+}
+
 /** What the roster of a date needs, for a manager's page or a teacher's. */
 export type RosterSession = Pick<
   SessionDetail,
-  'status' | 'class' | 'term' | 'students' | 'covering' | 'paused'
+  | 'status'
+  | 'class'
+  | 'term'
+  | 'counts'
+  | 'students'
+  | 'covering'
+  | 'visitors'
+  | 'room_capacity'
+  | 'paused'
 >;
 
 export interface SessionDetail extends DashboardSession {
   term: { id: number; name: string };
   notice_hours: number;
   students: RosterStudent[];
+  visitors: SessionVisitor[];
+  /** The places of the room; visitors can take the date over them. */
+  room_capacity: number | null;
   /** On a pause that day (an injury, a trip): not expected, their spot is free. */
   paused?: { user_id: number; name: string }[];
   /** The dates before and after of the same weekly class, if any. */

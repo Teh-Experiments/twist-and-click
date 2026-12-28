@@ -101,7 +101,7 @@ class ScheduleTest extends TestCase
             ->assertJsonPath('data.0.end', '20:45')
             ->assertJsonPath('data.0.class.discipline.name', 'Lindy hop')
             // Nobody is enrolled yet; the calendar shows "0 of 0" and no missing role.
-            ->assertJsonPath('data.0.counts', ['enrolled' => 0, 'coming' => 0, 'claimed' => 0, 'missing' => null])
+            ->assertJsonPath('data.0.counts', ['enrolled' => 0, 'coming' => 0, 'claimed' => 0, 'visitors' => 0, 'missing' => null])
             ->assertJsonPath('timezone', 'Europe/Madrid');
     }
 

@@ -94,6 +94,7 @@ export class StatsExportService {
         ...(d.partnered ? ['Leaders', 'Followers', this.t('stats.both')] : []),
         this.t('stats.spotsTaken'),
         this.t('stats.spotsOffered'),
+        this.t('stats.visitors'),
       ],
       ...d.sessions.map((s) => [
         s.date,
@@ -106,6 +107,7 @@ export class StatsExportService {
         ...(d.partnered ? [s.leaders, s.followers, s.both] : []),
         s.spots_taken,
         s.spots_offered,
+        s.visitors,
       ]),
     ]);
   }

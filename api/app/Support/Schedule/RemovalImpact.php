@@ -6,6 +6,7 @@ use App\Enums\SessionStatus;
 use App\Models\Absence;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
+use App\Models\SessionVisitor;
 use App\Models\SpotClaim;
 use App\Models\Term;
 use App\Support\Enrolment\Enrolments;
@@ -28,7 +29,7 @@ class RemovalImpact
     /**
      * @param  Collection<int, ClassSession>  $sessions
      * @param  int  $students  how many are taken out of a class with them
-     * @return array{sessions: int, absences: int, spots: int, students: int, busy: int, changed: int}
+     * @return array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}
      */
     public function of(Collection $sessions, int $students = 0): array
     {
@@ -38,6 +39,7 @@ class RemovalImpact
             'sessions' => $ids->count(),
             'absences' => Absence::query()->whereIn('class_session_id', $ids)->count(),
             'spots' => SpotClaim::query()->active()->whereIn('class_session_id', $ids)->count(),
+            'visitors' => SessionVisitor::query()->whereIn('class_session_id', $ids)->count(),
             'students' => $students,
             // Who would have two classes at the same hour (PeopleClashes).
             'busy' => 0,
@@ -49,17 +51,17 @@ class RemovalImpact
     /**
      * The question to ask before going on, or null when nobody loses anything.
      *
-     * @param  array{sessions: int, absences: int, spots: int, students: int, busy: int, changed: int}  $impact
+     * @param  array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}  $impact
      * @param  string  $text  the translation that says it, given what goes (:what)
-     * @return array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, students: int, busy: int, changed: int}}|null
+     * @return array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}}|null
      */
     public function question(array $impact, string $text): ?array
     {
-        if (! $impact['absences'] && ! $impact['spots'] && ! $impact['students']) {
+        if (! $impact['absences'] && ! $impact['spots'] && ! $impact['visitors'] && ! $impact['students']) {
             return null;
         }
 
-        $gone = collect(['sessions', 'students', 'absences', 'spots'])->filter(fn (string $k) => $impact[$k] > 0)
+        $gone = collect(['sessions', 'students', 'absences', 'spots', 'visitors'])->filter(fn (string $k) => $impact[$k] > 0)
             ->map(fn (string $k) => trans_choice('school.removes.'.$k, $impact[$k]));
 
         return ['message' => __($text, ['what' => $gone->join(', ')]), 'confirm_required' => true, 'impact' => $impact];
@@ -73,7 +75,7 @@ class RemovalImpact
      *
      * @param  DanceClass  $class  prepared, not saved yet
      * @param  list<int>|null  $teacherIds  the teachers it will have, or null when they stay
-     * @return array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, students: int, busy: int, changed: int}}|null
+     * @return array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}}|null
      */
     public function ofSaving(DanceClass $class, ?array $teacherIds = null): ?array
     {
@@ -99,7 +101,7 @@ class RemovalImpact
      * what to confirm first.
      *
      * @param  string  $text  the translation that says what goes with it
-     * @return array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, students: int, busy: int, changed: int}}|null
+     * @return array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}}|null
      */
     public function delete(DanceClass|Term $record, string $text, bool $confirmed): ?array
     {
@@ -124,7 +126,7 @@ class RemovalImpact
     /**
      * The answer that asks it.
      *
-     * @param  array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, students: int, busy: int, changed: int}}  $question
+     * @param  array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}}  $question
      */
     public function ask(array $question): JsonResponse
     {
@@ -133,7 +135,7 @@ class RemovalImpact
             'message' => $question['message'],
             /** @var bool */
             'confirm_required' => $question['confirm_required'],
-            /** @var array{sessions: int, absences: int, spots: int, students: int, busy: int, changed: int} */
+            /** @var array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int} */
             'impact' => $question['impact'],
         ], 409);
     }

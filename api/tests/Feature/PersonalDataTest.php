@@ -12,6 +12,7 @@ use App\Models\PartnerRequest;
 use App\Models\PushDevice;
 use App\Models\PushMessage;
 use App\Models\SchoolBadge;
+use App\Models\SessionVisitor;
 use App\Models\Setting;
 use App\Models\StudentPause;
 use App\Models\User;
@@ -57,6 +58,7 @@ class PersonalDataTest extends CouplesTestCase
         Notice::query()->create(['user_id' => $this->ana->id, 'group' => 'classes', 'title' => 'x', 'body' => 'x', 'path' => '', 'available_at' => now()]);
         PushMessage::query()->create(['user_id' => $this->ana->id, 'kind' => 'open_spot', 'payload' => 'x', 'available_at' => now()->addHour()]);
         $this->ana->forceFill(['notice_choices' => ['spots' => ['push' => true, 'email' => true]]])->save();
+        $this->ana->enrolments()->firstOrFail()->danceClass->sessions()->firstOrFail()->visitors()->create(['name' => 'Ana', 'role' => 'follower', 'note' => 'Trying a class']);
         Audit::record('login', $this->ana);
         Audit::record('teacher_added', detail: 'Ana');
 
@@ -66,6 +68,7 @@ class PersonalDataTest extends CouplesTestCase
         $this->assertSame(['Deleted person', "deleted-{$ana->id}@deleted.invalid", null], [$ana->name, $ana->email, $ana->phone]);
         $this->assertNotNull($ana->erased_at);
         $this->assertNull(StudentPause::query()->sole()->reason);
+        $this->assertSame(['Deleted person', null], array_values(SessionVisitor::query()->sole()->only(['name', 'note'])));
         $this->assertSame(0, PartnerRequest::query()->count());
         $this->assertSame(0, OutboxMessage::query()->where('user_id', $ana->id)->count());
         $this->assertSame([0, 0, 0, null], [PushDevice::query()->count(), PushMessage::query()->count(), Notice::query()->count(), $ana->notice_choices]);

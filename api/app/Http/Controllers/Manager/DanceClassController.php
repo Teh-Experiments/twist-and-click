@@ -28,7 +28,7 @@ use Illuminate\Validation\ValidationException;
  * The weekly timetable. Saving a class rebuilds its future sessions; a new
  * day, time, length or room can hold from a later date (ScheduleChanges).
  *
- * @phpstan-type Question array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, students: int, busy: int, changed: int}}
+ * @phpstan-type Question array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}}
  * @phpstan-type Emails array{sent: int, teachers: int, mail_configured: bool}
  */
 class DanceClassController extends Controller

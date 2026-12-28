@@ -106,7 +106,7 @@ describe('ManagerHomeComponent', () => {
   });
 
   it("counts today's open spots as coming, next to the enrolled unless there are more", async () => {
-    const stage = async (enrolled: number, coming: number, spots: number) => {
+    const stage = async (enrolled: number, coming: number, spots: number, visitors = 0) => {
       TestBed.resetTestingModule();
       const s = dashboardSession({
         date: '2026-12-18',
@@ -114,6 +114,7 @@ describe('ManagerHomeComponent', () => {
           enrolled: { ...counts().enrolled, total: enrolled },
           coming: { ...counts().coming, total: coming },
           claimed: { leader: spots, follower: 0, total: spots },
+          visitors,
         }),
       });
       const { el } = await render(
@@ -134,7 +135,8 @@ describe('ManagerHomeComponent', () => {
     expect(beyond).toMatch(/dashboard\.comingToday\s*16/);
     expect(beyond).not.toContain('dashboard.ofEnrolled');
     expect(beyond).toContain('spots.claimedCount.other');
-    expect(await stage(12, 11, 0)).not.toContain('spots.claimedCount');
+    expect(await stage(12, 11, 0)).not.toMatch(/spots\.claimedCount|visitors\.count/);
+    expect(await stage(12, 13, 0, 1)).toContain('visitors.count.one');
   });
 
   it('shows the next events but not drafts, and nothing when they cannot be loaded', async () => {

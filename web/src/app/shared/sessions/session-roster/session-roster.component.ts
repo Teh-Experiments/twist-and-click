@@ -6,6 +6,7 @@ import {
   OpenSpotCount,
   RosterSession,
   RosterStudent,
+  SessionVisitor,
 } from '../../../core/school.model';
 import { PartnerLineComponent } from '../../partners/partner-line/partner-line.component';
 import { countKey } from '../../labels.utils';
@@ -14,7 +15,7 @@ import { rosterColumns } from './session-roster.utils';
 
 /**
  * Who is coming to a class date, in a column per role with those covering an
- * open spot inside it, then those not coming. Once the date is held it speaks
+ * open spot and the visitors inside it, then those not coming. Once the date is held it speaks
  * in the past: who came, who didn't. A cancelled date says who was expected.
  */
 @Component({
@@ -44,6 +45,10 @@ export class SessionRosterComponent {
   readonly release = output<CoveringStudent>();
   /** Look for someone to fill the missing role. */
   readonly cover = output<void>();
+
+  /** Write down someone who comes to this date only. */
+  readonly addVisitor = output<void>();
+  readonly removeVisitor = output<SessionVisitor>();
 
   protected readonly countKey = countKey;
   protected readonly columns = computed(() => rosterColumns(this.session()));

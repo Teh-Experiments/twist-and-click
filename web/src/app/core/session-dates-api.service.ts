@@ -9,6 +9,7 @@ import {
   SessionDetail,
   TeacherChoice,
   TeacherEmails,
+  VisitorInput,
 } from './school.model';
 
 /** Another time or room for one date, with who is told. */
@@ -90,6 +91,11 @@ export class SessionDatesApiService {
       user_id: userId,
       notify,
     });
+
+  /** Someone without an account who comes to this date only. */
+  addVisitor = (sessionId: number, visitor: VisitorInput) =>
+    this.http.post<{ data: { id: number } }>(`sessions/${sessionId}/visitors`, visitor);
+  removeVisitor = (id: number) => this.http.delete(`visitors/${id}`);
 
   /** Marks a teacher's "I can't teach it" as sorted out, or not yet. */
   settleTeacher = (absenceId: number, handled: boolean) =>

@@ -43,6 +43,8 @@
       [teacher]="true"
       (markAbsent)="markAbsent($event)"
       (removeAbsence)="undo($event)"
+      (addVisitor)="addVisitor()"
+      (removeVisitor)="removeVisitor($event)"
     />
   } @else if (loaded.failed()) {
     <app-load-failed [error]="loaded.error()" (retry)="loaded.reload()" />

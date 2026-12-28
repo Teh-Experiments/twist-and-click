@@ -44,6 +44,7 @@ class DashboardController extends Controller
      *       enrolled: array{leader: int, follower: int, both: int, total: int},
      *       absent: array{leader: int, follower: int, both: int, total: int, late: int},
      *       claimed: array{leader: int, follower: int, total: int},
+     *       visitors: int,
      *       coming: array{leader: int, follower: int, both: int, total: int},
      *       missing: array{role: 'leader'|'follower', count: int}|null
      *     },

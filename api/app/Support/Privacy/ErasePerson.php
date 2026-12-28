@@ -75,6 +75,8 @@ class ErasePerson
         // What they asked for and never got, and the emails written to them.
         DB::table('partner_requests')->where('user_id', $id)->orWhere('partner_id', $id)->orWhere('partner_email', $email)->delete();
         DB::table('spot_alerts')->where('user_id', $id)->delete();
+        // From before they had an account.
+        DB::table('session_visitors')->where('name', $name)->update(['name' => self::name(), 'note' => null]);
         // No class shows them as its teacher; the dates they taught stay counted.
         DB::table('class_teacher')->where('user_id', $id)->delete();
         DB::table('outbox_messages')->where('user_id', $id)->delete();

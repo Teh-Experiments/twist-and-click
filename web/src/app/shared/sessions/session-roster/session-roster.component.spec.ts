@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { SessionDetail } from '../../../core/school.model';
-import { covering, rosterStudent, sessionDetail } from '../../../../testing/fixtures';
+import { covering, rosterStudent, sessionDetail, visitor } from '../../../../testing/fixtures';
 import { clickButton, provideTestApp, textOf } from '../../../../testing/providers';
 import { SessionRosterComponent } from './session-roster.component';
 
@@ -48,6 +48,36 @@ describe('SessionRosterComponent', () => {
     expect(textOf(rows[0])).toContain('spots.hand.missing.follower.other');
     clickButton(el, 'spots.hand.open');
     expect(cover).toHaveBeenCalledTimes(1);
+  });
+
+  it('lists the visitors with their note, and passes on adding and removing them', () => {
+    const { el, component } = render(
+      sessionDetail({ students: [], covering: [], visitors: [visitor({ note: 'From Lisbon' })] }),
+    );
+    const add = vi.fn();
+    const remove = vi.fn();
+    component.addVisitor.subscribe(add);
+    component.removeVisitor.subscribe(remove);
+    const row = el.querySelector<HTMLElement>('[data-testid=visitor]')!;
+    expect(textOf(row)).toContain('Inês Duarte');
+    expect(textOf(row)).toContain('visitors.badge');
+    expect(textOf(row)).toContain('From Lisbon');
+    clickButton(row, 'visitors.remove');
+    clickButton(el, 'visitors.add');
+    expect(remove).toHaveBeenCalledWith(expect.objectContaining({ id: 80 }));
+    expect(add).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets a teacher take back only the visitors they added, and nobody join a cancelled date', () => {
+    const visitors = [visitor(), visitor({ id: 81, name: 'Rui', mine: true })];
+    const { el, fixture } = render(sessionDetail({ visitors }));
+    fixture.componentRef.setInput('teacher', true);
+    fixture.detectChanges();
+    const rows = [...el.querySelectorAll('[data-testid=visitor]')];
+    expect(rows.map((r) => !!r.querySelector('button'))).toEqual([false, true]);
+    fixture.componentRef.setInput('session', sessionDetail({ visitors, status: 'cancelled' }));
+    fixture.detectChanges();
+    expect(textOf(el)).not.toContain('visitors.add');
   });
 
   it('tells who the school added from who took an open spot', () => {

@@ -206,6 +206,19 @@ etiqueta **Añadido por la escuela**, cuenta como plaza libre cubierta, y tú (o
 esa persona) podéis liberar la plaza. Si la liberas tú antes de la clase,
 recibe un aviso.
 
+**Alguien que viene solo a una clase.** Por ejemplo, si alguien está de visita
+desde otra ciudad, pulsa **Añadir visitante** en la fecha de la clase y escribe
+su nombre, su rol en las clases en pareja y, si quieres, una nota. No necesita
+cuenta. Sale con la etiqueta **Visitante** y cuenta como que viene solo ese día:
+en el número de personas, en el equilibrio de _leaders_ y _followers_ y, por
+tanto, en las plazas libres. En el calendario semanal, una marca de mapa junto a
+la cifra lo indica. La clase puede pasar de las plazas de la sala: la aplicación
+te dice por cuántas personas, pero nunca te lo impide. También puedes apuntarlo
+después de la clase. Su visita sale en las estadísticas de la clase, no en la
+asistencia de los alumnos ni en los ingresos. **Quitar** lo borra de la lista.
+La aplicación no escribe a los visitantes: si cancelas o cambias la clase, te
+recuerda a quién tienes que avisar tú.
+
 **Cuando un profesor no puede darla**, lo dice desde su página de la clase.
 Recibes un aviso, sale en **Requiere atención** y en la página de la fecha, con
 su nota. Los alumnos no lo ven. **Elegir quién la da** pone a otra persona solo
@@ -913,6 +926,11 @@ empresa (mira más abajo).
   Datos personales**, elige al cabo de cuántos años la aplicación los borra
   sola. Al principio está desactivado. Cuenta desde su último periodo y desde
   que se les dio de baja, y nunca toca a profesores ni gestores.
+- **Visitantes de una sola clase.** Solo se guardan su nombre, su rol y la nota,
+  en esa fecha de clase. El nombre y la nota se borran con la misma regla que
+  los datos de los alumnos que se fueron, contando desde el día en que vinieron;
+  la visita sigue contando, sin nombre. **Quitar**, en la fecha de la clase, lo
+  borra todo en el momento.
 - **Notificaciones en el móvil.** Están desactivadas hasta que cada persona las
   activa en su navegador. El navegador da entonces a la escuela una dirección en el
   servicio de su fabricante (Google, Apple, Mozilla o Microsoft), y la escuela la
@@ -989,6 +1007,8 @@ móvil.
   avisar**. **Deshacer** quita una marca puesta por error; un aviso que dio el
   propio alumno se queda. Antes de la clase, **Anotar ausencia** apunta a quien
   le ha dicho que no vendrá.
+- **Añadir visitante**, en las fechas que ve: alguien que viene solo a esa clase.
+  Puede quitar a quienes añadió; tú puedes quitar a cualquiera.
 - **No puedo dar esta clase**, en sus clases que aún no han empezado: te avisa,
   con una nota si quiere. **Sí puedo darla** lo retira, mientras no elijas a otra
   persona.

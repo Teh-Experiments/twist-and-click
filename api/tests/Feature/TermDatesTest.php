@@ -39,7 +39,7 @@ class TermDatesTest extends CouplesTestCase
         $this->setDates('2027-01-04', '2027-01-31')
             ->assertStatus(409)
             ->assertJsonPath('confirm_required', true)
-            ->assertJsonPath('impact', ['sessions' => 12, 'absences' => 1, 'spots' => 0, 'students' => 1, 'busy' => 0, 'changed' => 0]);
+            ->assertJsonPath('impact', ['sessions' => 12, 'absences' => 1, 'spots' => 0, 'visitors' => 0, 'students' => 1, 'busy' => 0, 'changed' => 0]);
         $this->assertSame('2027-02-28', $this->term->refresh()->ends_on->toDateString());
         $this->assertSame(1, Absence::query()->count());
 

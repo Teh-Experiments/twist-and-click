@@ -1445,9 +1445,25 @@
       "one": "{{total}} of {{enrolled}} coming (including {{spots}} from open spots)",
       "other": "{{total}} of {{enrolled}} coming (including {{spots}} from open spots)"
     },
-    "comingBeyond": {
+    "comingWithVisitors": {
+      "one": "{{total}} of {{enrolled}} coming (including {{visitors}} visiting)",
+      "other": "{{total}} of {{enrolled}} coming (including {{visitors}} visiting)"
+    },
+    "comingWithBoth": {
+      "one": "{{total}} of {{enrolled}} coming (including {{spots}} from open spots and {{visitors}} visiting)",
+      "other": "{{total}} of {{enrolled}} coming (including {{spots}} from open spots and {{visitors}} visiting)"
+    },
+    "comingBeyondSpots": {
       "one": "{{total}} coming (including {{spots}} from open spots)",
       "other": "{{total}} coming (including {{spots}} from open spots)"
+    },
+    "comingBeyondVisitors": {
+      "one": "{{total}} coming (including {{visitors}} visiting)",
+      "other": "{{total}} coming (including {{visitors}} visiting)"
+    },
+    "comingBeyondBoth": {
+      "one": "{{total}} coming (including {{spots}} from open spots and {{visitors}} visiting)",
+      "other": "{{total}} coming (including {{spots}} from open spots and {{visitors}} visiting)"
     },
     "missingLeaderToday": "Leaders short today: {{n}}",
     "missingFollowerToday": "Followers short today: {{n}}",
@@ -1670,6 +1686,39 @@
       "mine": "The school added you, just for this day."
     }
   },
+  "visitors": {
+    "add": "Add a visitor",
+    "addTitle": "Someone who comes to this class only",
+    "help": "For example a dancer visiting from another city. They need no account and count for this day only. The app doesn't write to them: if the class changes, tell them yourself.",
+    "full": {
+      "one": "The room has {{places}} places and {{n}} person is coming already: you can still add them.",
+      "other": "The room has {{places}} places and {{n}} people are coming already: you can still add them."
+    },
+    "name": "Name",
+    "role": "Role",
+    "note": "Note (optional)",
+    "noteHint": "For example: from Lyon, dances at an advanced level. Managers and teachers read it.",
+    "added": "Visitor added",
+    "badge": "Visitor",
+    "remove": "Remove",
+    "removeConfirm": "Remove {{name}} from this class?",
+    "count": {
+      "one": "including {{n}} visitor",
+      "other": "including {{n}} visitors"
+    },
+    "short": {
+      "one": "1 visitor",
+      "other": "{{n}} visitors"
+    },
+    "over": {
+      "one": "1 more than the room's {{places}} places",
+      "other": "{{n}} more than the room's {{places}} places"
+    },
+    "untold": {
+      "one": "{{names}} is visiting and has no account: tell them yourself.",
+      "other": "{{names}} are visiting and have no account: tell them yourself."
+    }
+  },
   "stats": {
     "title": "Statistics",
     "term": "Term",
@@ -1745,7 +1794,8 @@
     "tabs": {
       "attendance": "Attendance",
       "income": "Income"
-    }
+    },
+    "visitors": "Visitors"
   },
   "update": {
     "title": "A new version is here",
@@ -1878,7 +1928,7 @@
     "seesOwn": "You see the classes you teach.",
     "came": "{{total}} came",
     "calendarLink": "Add them to your calendar",
-    "notOnList": "Did someone come who isn’t on the list? They can’t be added from here: tell the school.",
+    "notOnList": "Did someone come who isn’t on the list? Add them as a visitor, for this class only.",
     "noticeByStudent": "Once the class starts, you can mark here who didn't come.",
     "awayShort": "You can't",
     "cannot": "I can't teach this class",

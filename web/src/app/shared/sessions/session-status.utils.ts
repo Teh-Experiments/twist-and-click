@@ -63,33 +63,43 @@ export function hasStarted(s: { status: string; starts_at: string }, now: number
 /** How many are coming to a class, in words and in figures. */
 export interface ComingInfo {
   key: string;
-  params: { total: number; enrolled: number; spots: number };
+  params: { total: number; enrolled: number; spots: number; visitors: number };
   /** More are coming than are enrolled, so "16 of 13" would make no sense: the total goes alone. */
   beyond: boolean;
 }
 
 /**
- * How many are coming, in words, students covering open spots included: "7 of
- * 10 coming", "8 of 10 coming (including 1 from open spots)", or, when they
- * are more than the enrolled, "12 coming (including 3 from open spots)". Every
+ * How many are coming, in words, students covering open spots and visitors
+ * included: "7 of 10 coming", "8 of 10 coming (including 1 from open spots)",
+ * "9 of 10 coming (including 1 from open spots and 1 visiting)", or, when they
+ * are more than the enrolled, "12 coming (including 3 visiting)". Every
  * screen takes its figures from here, so that they agree about a class.
  */
 export function comingText(counts: {
   enrolled: { total: number } | number;
   coming: { total: number } | number;
   claimed: { total: number } | number;
+  visitors: number;
 }): ComingInfo {
   const n = (v: { total: number } | number) => (typeof v === 'number' ? v : v.total);
   const params = {
     total: n(counts.coming),
     enrolled: n(counts.enrolled),
     spots: n(counts.claimed),
+    visitors: counts.visitors,
   };
   const beyond = params.total > params.enrolled;
-  const key = beyond
-    ? countKey('dashboard.comingBeyond', params.total)
+  const extra = params.visitors
+    ? params.spots
+      ? 'Both'
+      : 'Visitors'
     : params.spots
-      ? countKey('dashboard.comingWithSpots', params.total)
-      : countKey('dashboard.coming', params.total);
-  return { key, params, beyond };
+      ? 'Spots'
+      : '';
+  const base = beyond
+    ? 'dashboard.comingBeyond'
+    : extra
+      ? 'dashboard.comingWith'
+      : 'dashboard.coming';
+  return { key: countKey(base + extra, params.total), params, beyond };
 }

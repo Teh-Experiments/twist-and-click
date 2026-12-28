@@ -74,7 +74,7 @@ describe('SessionBlockComponent', () => {
 
   it('gives only the figures in a narrow column, with the words for screen readers', () => {
     const { fixture, el } = render({
-      counts: { enrolled: 10, coming: 8, claimed: 1, missing: null },
+      counts: { enrolled: 10, coming: 8, claimed: 1, visitors: 0, missing: null },
     });
     fixture.componentRef.setInput('compact', true);
     fixture.detectChanges();
@@ -89,11 +89,20 @@ describe('SessionBlockComponent', () => {
       TestBed.resetTestingModule();
       return render(over, true).el.querySelector('[data-testid="coming"]')!;
     };
-    const beyond = figure({ counts: { enrolled: 13, coming: 16, claimed: 3, missing: null } });
+    const beyond = figure({
+      counts: { enrolled: 13, coming: 16, claimed: 3, visitors: 0, missing: null },
+    });
     expect(beyond.querySelector('[aria-hidden="true"]:not(ng-icon)')!.textContent).toBe('16');
-    const none = figure({ counts: { enrolled: 10, coming: 9, claimed: 0, missing: null } });
+    const none = figure({
+      counts: { enrolled: 10, coming: 9, claimed: 0, visitors: 0, missing: null },
+    });
     expect(none.querySelector('[aria-hidden="true"]:not(ng-icon)')!.textContent).toBe('9/10');
     expect(none.querySelector('[data-testid="has-spots"]')).toBeNull();
+    expect(none.querySelector('[data-testid="has-visitors"]')).toBeNull();
+    const visited = figure({
+      counts: { enrolled: 10, coming: 11, claimed: 0, visitors: 1, missing: null },
+    });
+    expect(visited.querySelector('[data-testid="has-visitors"]')).not.toBeNull();
   });
 
   it('marks a cancelled date and a missing role', () => {
@@ -101,7 +110,13 @@ describe('SessionBlockComponent', () => {
     expect(cancelled.textContent).toContain('calendar.cancelledHoliday');
     TestBed.resetTestingModule();
     const missing = render({
-      counts: { enrolled: 10, coming: 9, claimed: 0, missing: { role: 'leader', count: 1 } },
+      counts: {
+        enrolled: 10,
+        coming: 9,
+        claimed: 0,
+        visitors: 0,
+        missing: { role: 'leader', count: 1 },
+      },
     }).el;
     expect(missing.querySelector('[data-testid="missing-role"]')).not.toBeNull();
   });

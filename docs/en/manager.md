@@ -202,6 +202,19 @@ They show with an **Added by the school** tag, count as an open spot covered,
 and you (or they) can release the place. If you release it before the class,
 they are told.
 
+**Someone who comes to one class only.** For a dancer visiting from another
+city, for example, click **Add a visitor** on the class date and type their name,
+their role in partnered classes and, if you like, a note. They need no account.
+They show with a **Visitor** tag and count as coming on that day only: in the
+number of people, in the balance of _leaders_ and _followers_, and so in the
+open spots too. In the week calendar a map pin beside the figure shows it. The
+class can go over the room's places: the app says by how many, and never stops
+you. You can write them down after the class as well.
+Their visit appears in the statistics of the class, not in the attendance of the
+students, nor in the income. **Remove** takes them off. The app doesn't write to
+visitors: if you cancel or change the class, it reminds you of whom to tell
+yourself.
+
 **When a teacher can't teach it**, they say so from their page of the class. You
 are told, and it shows under **Needs attention** and on the date's page, with
 their note. Students don't see it. **Choose who teaches it** puts someone else
@@ -877,6 +890,10 @@ if someone turns them on, pass through another company (see below).
   data**, choose after how many years the app deletes them by itself. It is off
   at first. It counts from their last term and from when they were marked as
   left, and never touches teachers or managers.
+- **Visitors to a single class.** Only their name, role and note are kept, on
+  that class date. The name and the note are deleted by the same rule as the
+  data of students who left, counted from the day they came; the visit still
+  counts, without a name. **Remove** on the class date deletes it all at once.
 - **Notifications on phones.** They are off until each person turns them on in
   their browser. The browser then gives the school an address at the service of
   its maker (Google, Apple, Mozilla or Microsoft), and the school keeps it with
@@ -947,6 +964,8 @@ of that page again in the settings of their browser or phone.
   recovery) and shows as **Didn't come, no notice** in your view of that
   date. **Undo** takes a mistaken mark back; a notice the student gave stays.
   Before the class, **Note absence** notes who told them they won't come.
+- **Add a visitor**, on the dates they see: someone who comes to that class only.
+  They can remove the ones they added; you can remove any.
 - **I can't teach this class**, on their own classes that have not started: tells
   you, with a note if they like. **I can teach it after all** takes it back,
   until you choose someone else.

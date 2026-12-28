@@ -27,6 +27,9 @@
           }}
           ·
           {{ 'session.average' | translate: { pct: pct(o.average) } }}
+          @if (o.row.visitors; as n) {
+            · {{ countKey('visitors.short', n) | translate: { n } }}
+          }
         </p>
         @if (o.count > 1) {
           <p class="text-sm font-semibold">

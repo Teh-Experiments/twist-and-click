@@ -1445,9 +1445,25 @@
       "one": "Viene {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre)",
       "other": "Vienen {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre)"
     },
-    "comingBeyond": {
+    "comingWithVisitors": {
+      "one": "Viene {{total}} de {{enrolled}} (incluye {{visitors}} de visita)",
+      "other": "Vienen {{total}} de {{enrolled}} (incluye {{visitors}} de visita)"
+    },
+    "comingWithBoth": {
+      "one": "Viene {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre y {{visitors}} de visita)",
+      "other": "Vienen {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre y {{visitors}} de visita)"
+    },
+    "comingBeyondSpots": {
       "one": "Viene {{total}} (incluye {{spots}} de plaza libre)",
       "other": "Vienen {{total}} (incluye {{spots}} de plaza libre)"
+    },
+    "comingBeyondVisitors": {
+      "one": "Viene {{total}} (incluye {{visitors}} de visita)",
+      "other": "Vienen {{total}} (incluye {{visitors}} de visita)"
+    },
+    "comingBeyondBoth": {
+      "one": "Viene {{total}} (incluye {{spots}} de plaza libre y {{visitors}} de visita)",
+      "other": "Vienen {{total}} (incluye {{spots}} de plaza libre y {{visitors}} de visita)"
     },
     "missingLeaderToday": "Hoy faltan leaders: {{n}}",
     "missingFollowerToday": "Hoy faltan followers: {{n}}",
@@ -1670,6 +1686,39 @@
       "mine": "Te ha añadido la escuela, solo para este día."
     }
   },
+  "visitors": {
+    "add": "Añadir visitante",
+    "addTitle": "Alguien que viene solo a esta clase",
+    "help": "Por ejemplo, alguien que está de visita desde otra ciudad. No necesita cuenta y cuenta solo para este día. La app no le escribe: si la clase cambia, avísale tú.",
+    "full": {
+      "one": "La sala tiene {{places}} plazas y ya viene {{n}} persona: puedes añadirlo igualmente.",
+      "other": "La sala tiene {{places}} plazas y ya vienen {{n}} personas: puedes añadirlo igualmente."
+    },
+    "name": "Nombre",
+    "role": "Rol",
+    "note": "Nota (opcional)",
+    "noteHint": "Por ejemplo: viene de Lyon, baila a nivel avanzado. La leen los gestores y los profesores.",
+    "added": "Visitante añadido",
+    "badge": "Visitante",
+    "remove": "Quitar",
+    "removeConfirm": "¿Quitar a {{name}} de esta clase?",
+    "count": {
+      "one": "incluye {{n}} visitante",
+      "other": "incluye {{n}} visitantes"
+    },
+    "short": {
+      "one": "1 visitante",
+      "other": "{{n}} visitantes"
+    },
+    "over": {
+      "one": "1 más que las {{places}} plazas de la sala",
+      "other": "{{n}} más que las {{places}} plazas de la sala"
+    },
+    "untold": {
+      "one": "{{names}} viene de visita y no tiene cuenta: avísale tú.",
+      "other": "{{names}} vienen de visita y no tienen cuenta: avísales tú."
+    }
+  },
   "stats": {
     "title": "Estadísticas",
     "term": "Periodo",
@@ -1745,7 +1794,8 @@
     "tabs": {
       "attendance": "Asistencia",
       "income": "Ingresos"
-    }
+    },
+    "visitors": "Visitantes"
   },
   "update": {
     "title": "Hay una nueva versión",
@@ -1878,7 +1928,7 @@
     "seesOwn": "Ves las clases que impartes.",
     "came": "Vinieron {{total}}",
     "calendarLink": "Añádelas a tu calendario",
-    "notOnList": "¿Ha venido alguien que no está en la lista? No se puede añadir desde aquí: avisa a la escuela.",
+    "notOnList": "¿Ha venido alguien que no está en la lista? Añádelo como visitante, solo para esta clase.",
     "noticeByStudent": "Cuando empiece la clase, podrás marcar aquí quién no ha venido.",
     "awayShort": "No puedes",
     "cannot": "No puedo dar esta clase",

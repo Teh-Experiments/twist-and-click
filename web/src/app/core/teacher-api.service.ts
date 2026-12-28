@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { TeacherScope, TeacherSession, TeacherSessionDetail } from './school.model';
+import { TeacherScope, TeacherSession, TeacherSessionDetail, VisitorInput } from './school.model';
 
 const BASE = 'api/teacher';
 
@@ -31,6 +31,13 @@ export class TeacherApiService {
   /** Takes back a mark, or a notice they recorded before the class. */
   removeNoShow = (absenceId: number, confirm = false) =>
     firstValueFrom(this.http.delete(`${BASE}/absences/${absenceId}${confirm ? '?confirm=1' : ''}`));
+
+  /** Someone turned up for this class only. They can take back the ones they added. */
+  addVisitor = (sessionId: number, visitor: VisitorInput) =>
+    firstValueFrom(
+      this.http.post<{ data: { id: number } }>(`${BASE}/sessions/${sessionId}/visitors`, visitor),
+    );
+  removeVisitor = (id: number) => firstValueFrom(this.http.delete(`${BASE}/visitors/${id}`));
 
   /** Tells the school they can't teach a date of theirs, and takes it back. */
   cannotTeach = (sessionId: number, note: string | null) =>

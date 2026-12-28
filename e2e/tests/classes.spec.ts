@@ -173,3 +173,29 @@ test('someone fills the place of a missing leader or follower, just that day', a
   await expect(added).toHaveCount(0);
   await expect(missing).toHaveText(before.replace(/\n+/g, ' '), { ignoreCase: true });
 });
+
+test('someone visiting from another city is written down for one class', async ({ page }) => {
+  await login(page, 'manager');
+  await page.goto('/manager/calendar');
+  await page.getByRole('button', { name: 'Semana siguiente' }).click();
+  await page.locator('app-session-block a').filter({ visible: true }).last().click();
+  await expect(page).toHaveURL(/\/manager\/sessions\/\d+$/);
+
+  const name = unique('Visita');
+  await page.getByRole('button', { name: 'Añadir visitante' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Nombre').fill(name);
+  const role = dialog.getByLabel('Rol');
+  if (await role.count()) await choose(page, role, 'Follower');
+  await dialog.getByLabel('Nota (opcional)').fill('Baila en Lisboa');
+  await dialog.getByRole('button', { name: 'Añadir visitante' }).click();
+  await expect(dialog).toBeHidden();
+  const visitor = page.getByRole('listitem').filter({ hasText: name });
+  await expect(visitor).toContainText('Visitante');
+  await expect(visitor).toContainText('Baila en Lisboa');
+  await expect(page.getByText(/incluye \d+ visitante/).first()).toBeVisible();
+
+  await visitor.getByRole('button', { name: 'Quitar' }).click();
+  await dialog.getByRole('button', { name: 'Quitar' }).click();
+  await expect(visitor).toHaveCount(0);
+});
