@@ -375,6 +375,10 @@ class BulletinBoardTest extends CouplesTestCase
         $this->assertNotNull($news->asItStands($this->ana));
         $this->ben->update(['active' => false]);
         $this->assertNull($news->asItStands($this->ana));
+        $this->ben->update(['active' => true]);
+        // Nor of a post that the board no longer shows, where they could not answer.
+        $this->lindy->update(['active' => false]);
+        $this->assertNull($news->asItStands($this->ana));
     }
 
     public function test_a_surname_does_not_show_however_the_name_is_written(): void

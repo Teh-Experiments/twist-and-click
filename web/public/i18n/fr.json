@@ -1233,7 +1233,10 @@
     "changedRole": "A changé de rôle après le {{date}}",
     "places": "{{n}} places sur {{max}}",
     "full": "Complet : {{n}} places sur {{max}}",
-    "fullExpected": "Complet : {{n}} places sur {{max}}, {{expected}} de plus gardées pour ceux qui continuent de la période précédente",
+    "fullExpected": {
+      "one": "Complet : {{n}} places sur {{max}}, {{expected}} de plus gardée pour une personne qui continue de la période précédente",
+      "other": "Complet : {{n}} places sur {{max}}, {{expected}} de plus gardées pour les personnes qui continuent de la période précédente"
+    },
     "overCapacity": "{{n}} élèves, {{over}} au-dessus de la limite de {{max}}",
     "fullAnyway": "Vous pouvez quand même ajouter des élèves.",
     "plan": "Paiement",

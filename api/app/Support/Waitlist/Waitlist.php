@@ -120,6 +120,16 @@ class Waitlist
         }, attempts: 3);
     }
 
+    /** Whoever stays in the class to the end of the term after all waits no more, unless they still have no place in the next one. */
+    public function leaveOnceIn(Enrolment $enrolment): void
+    {
+        $waiting = WaitlistEntry::query()->where('user_id', $enrolment->user_id)->where('dance_class_id', $enrolment->dance_class_id)->first();
+        $class = $enrolment->danceClass;
+        if ($waiting && $this->hasPlace($enrolment->user, $this->places->of(collect([$class]))[$class->id])) {
+            $waiting->delete();
+        }
+    }
+
     /** Off the list; nothing happens to someone who is not on it any more. */
     public function leave(WaitlistEntry $entry): void
     {

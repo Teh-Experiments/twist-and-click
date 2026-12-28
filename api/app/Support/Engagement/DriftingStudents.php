@@ -168,6 +168,7 @@ class DriftingStudents
         $next = Term::query()->where('starts_on', '>', $base->ends_on->toDateString())->orderBy('starts_on')->first();
         if ($next && $next->starts_on->diffInDays($today, true) <= self::RENEW_DAYS) {
             $staying = Enrolment::query()->where('term_id', $base->id)->toTermEnd()->pluck('user_id')->unique();
+            // A place given from a waiting list too: whoever took one is not about to quit.
             $renewed = Enrolment::query()->where('term_id', $next->id)->pluck('user_id')->flip();
             $missing = $staying->reject(fn (int $id) => $renewed->has($id));
             // The school knows already whether they go on.

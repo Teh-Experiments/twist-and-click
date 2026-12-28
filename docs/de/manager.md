@@ -367,6 +367,7 @@ wenn sie ihr Limit erreichen.
   Plätze für sie freigehalten werden.
 - Ein Platz für den nächsten Kursblock sagt nichts über die anderen Kurse der
   Person: Markiere unter **Blockwechsel**, ob sie weitermacht, wie bei allen anderen.
+  Ersetzt der neue Kurs den bisherigen, wähle **Hört auf**: Der Platz bleibt.
 - **Von der Liste nehmen** (das Kreuz) gibt niemandem Bescheid. Wer auf einem
   anderen Weg im Kurs angemeldet wird, verlässt die Liste ebenfalls.
 
@@ -481,7 +482,8 @@ klappen zu einer Zeile mit Häkchen zusammen, und du kannst jeden wieder öffnen
    beginnt mit den Preisen und den Teilnehmenden pro Kurs des vorigen.
 2. **Wer macht weiter?** Markiere alle mit **Macht weiter** oder **Hört auf**,
    je nachdem, was sie dir sagen; ein zweiter Klick nimmt die Markierung zurück.
-   Wer schon in einem Kurs des neuen Kursblocks ist, zählt als weitermachend.
+   Wer schon in einem Kurs des neuen Kursblocks ist, zählt als weitermachend,
+   außer der Platz kam von einer Warteliste und es bleiben andere Kurse offen.
    Die Erinnerung geht an alle ohne Antwort, und bei jeder Person
    steht der Tag der letzten Erinnerung. Wer mit „Hört auf“ markiert ist,
    bekommt keine mehr. Die Teilnehmenden sehen davon nichts.

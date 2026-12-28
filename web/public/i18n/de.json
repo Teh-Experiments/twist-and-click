@@ -1233,7 +1233,10 @@
     "changedRole": "Rolle gewechselt nach {{date}}",
     "places": "{{n}} von {{max}} Plätzen",
     "full": "Voll: {{n}} von {{max}} Plätzen",
-    "fullExpected": "Voll: {{n}} von {{max}} Plätzen, {{expected}} weitere für die, die aus dem Kursblock davor weitermachen",
+    "fullExpected": {
+      "one": "Voll: {{n}} von {{max}} Plätzen, 1 weiterer für eine Person, die aus dem Kursblock davor weitermacht",
+      "other": "Voll: {{n}} von {{max}} Plätzen, {{expected}} weitere für die, die aus dem Kursblock davor weitermachen"
+    },
     "overCapacity": "{{n}} Personen, {{over}} über dem Limit von {{max}}",
     "fullAnyway": "Du kannst trotzdem Personen hinzufügen.",
     "plan": "Zahlt",

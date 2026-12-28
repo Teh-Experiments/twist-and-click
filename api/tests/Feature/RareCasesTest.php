@@ -278,8 +278,9 @@ class RareCasesTest extends CouplesTestCase
         $this->postJson('/api/manager/classes', $at)->assertUnprocessable();
 
         $this->patchJson("/api/manager/sessions/{$date->id}", ['status' => 'cancelled'])->assertOk();
+        $this->assertNull($date->refresh()->holiday_id);
         $this->postJson('/api/manager/classes', $at)->assertCreated();
         $this->deleteJson($holiday)->assertOk();
-        $this->assertSame(['cancelled', 'manual'], [$date->refresh()->status->value, $date->cancel_reason->value]);
+        $this->assertSame(['cancelled', 'manual', null], [$date->refresh()->status->value, $date->cancel_reason->value, $date->holiday_id]);
     }
 }

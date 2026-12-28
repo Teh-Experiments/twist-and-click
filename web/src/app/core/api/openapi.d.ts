@@ -14941,6 +14941,7 @@ export interface operations {
                 /** @enum {string|null} */
                 role: 'leader' | 'follower' | 'both' | null;
                 runs: boolean;
+                enrolled: boolean;
                 added_later: boolean;
               }[];
             }[];

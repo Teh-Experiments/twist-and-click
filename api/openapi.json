@@ -26867,6 +26867,9 @@
                                                                 "runs": {
                                                                     "type": "boolean"
                                                                 },
+                                                                "enrolled": {
+                                                                    "type": "boolean"
+                                                                },
                                                                 "added_later": {
                                                                     "type": "boolean"
                                                                 }
@@ -26875,6 +26878,7 @@
                                                                 "class",
                                                                 "role",
                                                                 "runs",
+                                                                "enrolled",
                                                                 "added_later"
                                                             ]
                                                         }

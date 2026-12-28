@@ -369,9 +369,17 @@ class WaitlistTest extends CouplesTestCase
         $this->actingAs($this->manager)->putJson("/api/manager/enrolments/{$this->bens->id}", ['ends_on' => '2027-01-20'])->assertOk();
         CarbonImmutable::setTestNow('2027-01-25 10:00:00');
         $this->putOnList($this->ben)->assertCreated();
-        // An earlier last day is not a place.
+        // Neither an earlier last day nor a few days more is a place.
         $this->putJson("/api/manager/enrolments/{$this->bens->id}", ['ends_on' => '2027-01-13'])->assertOk();
+        $this->putJson("/api/manager/enrolments/{$this->bens->id}", ['ends_on' => '2027-02-03'])->assertOk();
         $this->assertSame(1, WaitlistEntry::query()->count());
+        // Nor to the end of this term, for someone who waits for the next.
+        $this->spring();
+        $answer = RenewalAnswer::query()->create(['term_id' => $this->term->id, 'user_id' => $this->ben->id, 'going_on' => false]);
+        $this->putJson("/api/manager/enrolments/{$this->bens->id}", ['ends_on' => null])->assertOk();
+        $this->assertSame(1, WaitlistEntry::query()->count());
+        $answer->delete();
+        $this->putJson("/api/manager/enrolments/{$this->bens->id}", ['ends_on' => '2027-02-03'])->assertOk();
         $this->putJson("/api/manager/enrolments/{$this->bens->id}", ['ends_on' => null])->assertOk();
         $this->assertSame(0, WaitlistEntry::query()->count());
     }

@@ -1,4 +1,5 @@
 import { ClassWithCounts } from '../../../../core/school.model';
+import { countKey } from '../../../../shared/labels.utils';
 
 type Filled = Pick<ClassWithCounts, 'capacity' | 'counts' | 'expected'>;
 
@@ -27,8 +28,8 @@ export function placesText(
   if (!c.capacity) return null;
   const over = overLimit(c);
   const { total } = c.counts;
-  const full = total < c.capacity ? 'fullExpected' : 'full';
-  const key = over ? 'overCapacity' : isFull(c) ? full : 'places';
   const expected = c.expected ?? 0;
+  const full = total < c.capacity ? countKey('fullExpected', expected) : 'full';
+  const key = over ? 'overCapacity' : isFull(c) ? full : 'places';
   return { key: `enrolments.${key}`, params: { n: total, max: c.capacity, over, expected } };
 }

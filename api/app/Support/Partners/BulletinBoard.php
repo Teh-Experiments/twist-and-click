@@ -233,6 +233,12 @@ class BulletinBoard
             ->latest('id');
     }
 
+    /** Does the board still show this post? */
+    public function shows(int $post): bool
+    {
+        return $this->up()->whereKey($post)->exists();
+    }
+
     /** @return Builder<ClassSession> the dates to come */
     private function datesLeft(): Builder
     {

@@ -333,6 +333,7 @@ están llenas cuando llegan a su límite.
   cuántas de las plazas se guardan para ellos.
 - Dar una plaza para el periodo siguiente no dice nada de las otras clases del
   alumno: marca en **Cambio de periodo** si sigue, como con los demás.
+  Si la clase nueva sustituye a la que tenía, marca **No sigue**: conserva la plaza.
 - **Quitar de la lista** (la cruz) no avisa a nadie. Inscribir a alguien en la
   clase de cualquier otra forma también lo saca de la lista.
 
@@ -435,7 +436,8 @@ con una marca, y puedes volver a abrir cualquiera:
    los alumnos por clase del último.
 2. **¿Quién sigue?** Marca a cada alumno con **Sigue** o **No sigue** según lo
    que te diga; pulsa otra vez para quitar la marca. Quien ya tiene una clase en
-   el periodo nuevo cuenta como que sigue. **Enviar recordatorio** escribe a los
+   el periodo nuevo cuenta como que sigue, salvo que esa plaza venga de una lista
+   de espera y le queden otras clases por renovar. **Enviar recordatorio** escribe a los
    que no tienen respuesta, y en cada uno sale el día del último. A quien está
    marcado con «No sigue» no le llegan más. Los alumnos no ven nada de esto.
 3. **Inscribir a los que siguen.** Con un botón se inscribe a todos los marcados

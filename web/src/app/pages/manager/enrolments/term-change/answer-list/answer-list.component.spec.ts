@@ -15,7 +15,9 @@ describe('AnswerListComponent', () => {
       id: 5,
       name: 'Eva',
       going_on: false,
-      classes: [{ class: classSummary(), role: null, runs: false, added_later: false }],
+      classes: [
+        { class: classSummary(), role: null, runs: false, enrolled: false, added_later: false },
+      ],
     }),
   ];
 

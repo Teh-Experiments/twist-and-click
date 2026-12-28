@@ -16,11 +16,12 @@ use Illuminate\Support\Collection;
  * The guide from one term to the next: who of the term that ends goes on, as
  * managers mark it, and enrolling all of them in one go. Someone already in
  * the new term counts as going on, whatever is marked; a place given from a
- * waiting list there does not count, or they would lose their other classes.
+ * waiting list there counts only once they are in all their classes there, or
+ * they would lose the others.
  *
  * @phpstan-import-type Skipped from Renewals
  *
- * @phpstan-type RenewalClass array{class: ClassSummary, role: string|null, runs: bool, added_later: bool}
+ * @phpstan-type RenewalClass array{class: ClassSummary, role: string|null, runs: bool, enrolled: bool, added_later: bool}
  * @phpstan-type Renewing array{id: int, name: string, going_on: bool|null, enrolled: bool, reminded_at: string|null, classes: list<RenewalClass>}
  */
 class TermChange
@@ -56,7 +57,8 @@ class TermChange
 
     /**
      * Every active student who is in the term until its end, by name: their
-     * classes there (whether those still run, and whether they joined one after
+     * classes there (whether those still run, whether they are in them in the new
+     * term, and whether they joined one after
      * being enrolled in the new term, where they are not in it), what a manager
      * marked, whether they are in the new term already and when they were last reminded.
      *
@@ -80,18 +82,32 @@ class TermChange
                 'id' => $id,
                 'name' => $mine->first()->user->name,
                 'going_on' => $answers->get($id)?->going_on,
-                'enrolled' => $there->get($id)?->contains('from_waitlist', false) ?? false,
+                'enrolled' => $this->enrolled($mine, $there->get($id, collect())),
                 'reminded_at' => $answers->get($id)?->reminded_at?->toIso8601ZuluString(),
                 'classes' => $mine->sortBy(fn (Enrolment $e) => [$e->danceClass->weekday, $e->danceClass->starts_at])
                     ->map(fn (Enrolment $e) => [
                         'class' => ClassSummary::of($e->danceClass),
                         'role' => $e->role?->value,
                         'runs' => $e->danceClass->active,
+                        'enrolled' => $there->get($id)?->contains('dance_class_id', $e->dance_class_id) ?? false,
                         'added_later' => $e->danceClass->active && $there->has($id)
                             && $this->addedLater($there[$id], $e->dance_class_id, $joined[$id.'-'.$e->dance_class_id]),
                     ])->values()->all(),
             ])
             ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values()->all();
+    }
+
+    /**
+     * Is there nothing left to enrol them in?
+     *
+     * @param  Collection<int, Enrolment>  $mine  theirs in the term that ends
+     * @param  Collection<int, Enrolment>  $there  theirs in the new one
+     */
+    private function enrolled(Collection $mine, Collection $there): bool
+    {
+        $left = $mine->filter(fn (Enrolment $e) => $e->danceClass->active && ! $there->contains('dance_class_id', $e->dance_class_id));
+
+        return $there->contains('from_waitlist', false) || ($there->isNotEmpty() && $left->isEmpty());
     }
 
     /**

@@ -1233,7 +1233,10 @@
     "changedRole": "Changed role after {{date}}",
     "places": "{{n}} of {{max}} places",
     "full": "Full: {{n}} of {{max}} places",
-    "fullExpected": "Full: {{n}} of {{max}} places, {{expected}} more kept for those going on from the term before",
+    "fullExpected": {
+      "one": "Full: {{n}} of {{max}} places, 1 more kept for someone going on from the term before",
+      "other": "Full: {{n}} of {{max}} places, {{expected}} more kept for those going on from the term before"
+    },
     "overCapacity": "{{n}} students, {{over}} over the limit of {{max}}",
     "fullAnyway": "You can add students all the same.",
     "plan": "Pays",

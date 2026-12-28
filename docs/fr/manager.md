@@ -372,7 +372,8 @@ rôles sont complets quand ils atteignent leur limite.
   période. La liste dit combien de places leur sont gardées.
 - Une place donnée pour la période suivante ne dit rien des autres cours de
   l'élève : indiquez dans **Changement de période** s'il continue, comme pour
-  tous les autres.
+  tous les autres. Si le nouveau cours remplace celui qu'il avait, choisissez
+  **Arrête** : la place reste.
 - **Retirer de la liste** (la croix) ne prévient personne. Inscrire quelqu'un au
   cours d'une autre façon le retire aussi de la liste.
 
@@ -489,7 +490,9 @@ coche, et vous pouvez rouvrir n'importe laquelle :
    commence avec les prix et les élèves par cours de la précédente.
 2. **Qui continue ?** Marquez chaque élève **Continue** ou **Arrête** d'après ce
    qu'il vous dit ; cliquez à nouveau pour enlever la marque. Une personne déjà
-   inscrite à un cours de la nouvelle période compte comme continuant. **Envoyer
+   inscrite à un cours de la nouvelle période compte comme continuant, sauf si
+   cette place vient d'une liste d'attente et qu'il lui reste d'autres cours à
+   renouveler. **Envoyer
    un rappel** écrit à ceux qui n'ont pas de réponse, et chacun montre le jour
    de son dernier rappel. Une personne marquée comme arrêtant n'en reçoit plus.
    Les élèves ne voient rien de tout cela.

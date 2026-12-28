@@ -65,17 +65,12 @@ class Enrolments
 
         $enrolment = Enrolment::query()->create(['user_id' => $student->id, 'dance_class_id' => $class->id, 'term_id' => $term->id] + $data);
         $this->held->releaseEnrolled($enrolment);
-        $this->stopWaiting($enrolment);
+        // They have the place they were waiting for.
+        if (! $enrolment->lastDay()->lessThan($this->scheduler->today())) {
+            WaitlistEntry::query()->where('user_id', $student->id)->where('dance_class_id', $class->id)->delete();
+        }
 
         return $enrolment;
-    }
-
-    /** Whoever is in the class has the place they were waiting for, unless they have left it already. */
-    public function stopWaiting(Enrolment $enrolment): void
-    {
-        if (! $enrolment->lastDay()->lessThan($this->scheduler->today())) {
-            WaitlistEntry::query()->where('user_id', $enrolment->user_id)->where('dance_class_id', $enrolment->dance_class_id)->delete();
-        }
     }
 
     /**

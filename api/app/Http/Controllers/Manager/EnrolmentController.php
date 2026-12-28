@@ -24,6 +24,7 @@ use App\Support\Partners\Couples;
 use App\Support\Push\Notices;
 use App\Support\Schedule\SessionScheduler;
 use App\Support\Waitlist\Places;
+use App\Support\Waitlist\Waitlist;
 use App\Support\Waitlist\WaitlistOverview;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -187,7 +188,7 @@ class EnrolmentController extends Controller
      * Change the role, from the next date on (classes already held keep the
      * old one), or correct the dates.
      */
-    public function update(Request $request, Enrolment $enrolment, RoleChanges $roles, HeldSpots $held): JsonResponse
+    public function update(Request $request, Enrolment $enrolment, RoleChanges $roles, HeldSpots $held, Waitlist $waitlist): JsonResponse
     {
         $data = $request->validate([
             'role' => ['sometimes', 'nullable', Rule::enum(DanceRole::class)],
@@ -197,7 +198,7 @@ class EnrolmentController extends Controller
         ]);
 
         // All of it or nothing: a refused date must not leave a new price behind.
-        $enrolment = DB::transaction(function () use ($data, $enrolment, $roles, $held) {
+        $enrolment = DB::transaction(function () use ($data, $enrolment, $roles, $held, $waitlist) {
             User::lock($enrolment->user_id);
             // As it is now: another change may have been saved while this one waited.
             $enrolment->unsetRelation('couple')->refresh()->load(['term', 'user', 'danceClass.discipline']);
@@ -219,8 +220,8 @@ class EnrolmentController extends Controller
                     $this->rules->assertEnrollable($enrolment->user);
                 }
                 $enrolment->save();
-                if ($enrolment->lastDay()->greaterThan($before->lastDay())) {
-                    $this->enrolments->stopWaiting($enrolment);
+                if ($enrolment->lastDay()->greaterThan($before->lastDay()) && ! $enrolment->lastDay()->lessThan($enrolment->term->ends_on)) {
+                    $waitlist->leaveOnceIn($enrolment);
                 }
                 $this->coupleDates->trim($enrolment->user_id, $enrolment->dance_class_id, $enrolment->term_id, $before);
                 $held->releaseEnrolled($enrolment);

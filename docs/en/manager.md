@@ -324,7 +324,9 @@ without roles are full when they reach their limit.
   term** or they are only in other classes of the new term. The list says how
   many of the places are kept for them.
 - A place given for the next term says nothing about the student's other classes:
-  mark in **Change of term** whether they go on, as with everybody else.
+  mark in **Change of term** whether they go on, as with everybody else. If the
+  new class takes the place of the one they had, mark **Not going on**: the place
+  stays.
 - **Take off the list** (the cross) tells nobody. Enrolling someone in the class
   in any other way takes them off too.
 
@@ -424,7 +426,8 @@ you can open any of them again:
    prices and students per class of the last one.
 2. **Who goes on?** Mark each student **Going on** or **Not going on** from what
    they tell you; press again to take the mark back. Whoever is in a class of
-   the new term already counts as going on. **Send a reminder** writes to those
+   the new term already counts as going on, unless that place came from a waiting
+   list and they have other classes to go on with. **Send a reminder** writes to those
    without an answer, and each one shows the day of their last reminder.
    Someone marked as not going on gets no more. Students see none of this.
 3. **Enrol those going on.** One press enrols everyone marked who is not in the

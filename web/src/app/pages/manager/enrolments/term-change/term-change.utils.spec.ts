@@ -3,7 +3,9 @@ import { renewing } from '../../../../../testing/term-change.fixtures';
 import { answerGroups, classChecks, overfull, termAfter, toEnrol } from './term-change.utils';
 
 describe('term change utils', () => {
-  const closed = [{ class: classSummary(), role: null, runs: false, added_later: false }];
+  const closed = [
+    { class: classSummary(), role: null, runs: false, enrolled: false, added_later: false },
+  ];
   const students = [
     renewing({ id: 1, name: 'Ana' }),
     renewing({ id: 2, name: 'Ben', going_on: true }),
@@ -35,6 +37,9 @@ describe('term change utils', () => {
     ];
     expect(overfull([students[1]], classes).map((x) => [x.c.id, x.total])).toEqual([[10, 11]]);
     expect(overfull([], classes)).toEqual([]);
+    // In it already, with a place from the waiting list: in its total too.
+    const there = renewing({ classes: [{ ...renewing().classes[0], enrolled: true }] });
+    expect(overfull([there], classes)).toEqual([]);
   });
 
   it('finds the classes worth a look', () => {

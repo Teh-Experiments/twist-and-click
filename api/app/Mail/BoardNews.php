@@ -58,11 +58,16 @@ class BoardNews extends Mailable implements GoesToPhones, LooksAgain
     {
         $status = $this->news === 'accepted' ? BoardInterestStatus::Accepted : BoardInterestStatus::Pending;
 
+        if (! BulletinBoard::enabled()) {
+            return null;
+        }
         $active = fn ($q) => $q->where('active', true);
-        $interest = BulletinBoard::enabled() ? BoardInterest::query()->with(BulletinBoard::INTEREST_WITH)->whereKey($this->interestId)->where('status', $status)
-            ->whereHas('user', $active)
-            ->whereHas('post', fn ($q) => $q->whereHas('user', $active)->when($this->news === 'interested', fn ($p) => $p->whereNull('closed_at')))
-            ->first() : null;
+        $interest = BoardInterest::query()->with(BulletinBoard::INTEREST_WITH)->whereKey($this->interestId)->where('status', $status)
+            ->whereHas('user', $active)->whereHas('post.user', $active)->first();
+        // An address given stays with them once the post is down; a question can't be answered then.
+        if ($interest && $this->news === 'interested' && ! app(BulletinBoard::class)->shows($interest->board_post_id)) {
+            return null;
+        }
 
         // With the name and address they have now.
         return $interest ? new self($this->news, $interest) : null;

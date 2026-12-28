@@ -25,9 +25,10 @@ describe('full class utils', () => {
     expect([next(6, 3), next(6, 4), next(0, 10)].map(isFull)).toEqual([false, true, true]);
     expect(placesText(next(6, 3))!.key).toBe('enrolments.places');
     expect(placesText(next(6, 5))).toEqual({
-      key: 'enrolments.fullExpected',
+      key: 'enrolments.fullExpected.other',
       params: { n: 6, max: 10, over: 0, expected: 5 },
     });
+    expect(placesText(next(9, 1))!.key).toBe('enrolments.fullExpected.one');
     // Full, or over it, with those enrolled already.
     expect(placesText(next(10, 1))!.key).toBe('enrolments.full');
     expect(placesText(next(11, 1))!.key).toBe('enrolments.overCapacity');
