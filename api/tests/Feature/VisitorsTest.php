@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ClassLimit;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
@@ -80,12 +81,24 @@ class VisitorsTest extends TestCase
 
         $detail = $this->getJson("/api/manager/sessions/{$this->tuesday->id}")->assertOk()->json('data');
         $this->assertSame(['id' => SessionVisitor::query()->sole()->id, 'name' => 'Inês', 'role' => 'leader', 'note' => 'From Lisbon', 'mine' => true, 'price' => null], $detail['visitors'][0]);
-        $this->assertSame([2, 1, 3, 2], [$detail['counts']['enrolled']['total'], $detail['counts']['visitors'], $detail['counts']['coming']['total'], $detail['room_capacity']]);
+        $this->assertSame([2, 1, 3, 2], [$detail['counts']['enrolled']['total'], $detail['counts']['visitors'], $detail['counts']['coming']['total'], $detail['limit']]);
         $this->getJson('/api/manager/sessions?from=2027-01-05&to=2027-01-12')
             ->assertJsonPath('data.0.counts.coming', 3)->assertJsonPath('data.0.counts.visitors', 1)
             ->assertJsonPath('data.1.counts.coming', 2)->assertJsonPath('data.1.counts.visitors', 0);
         // The class of every week has the same people as before.
         $this->getJson("/api/manager/terms/{$this->winter->id}/enrolments")->assertJsonPath('classes.0.counts.total', 2);
+    }
+
+    public function test_a_date_takes_what_its_class_does_in_the_term_and_never_more_than_another_room_holds(): void
+    {
+        $limit = fn (User $by) => $this->actingAs($by)->getJson("/api/{$by->role->value}/sessions/{$this->tuesday->id}")->assertOk()->json('data.limit');
+        ClassLimit::query()->create(['term_id' => $this->winter->id, 'dance_class_id' => $this->tuesday->dance_class_id, 'max_students' => 12]);
+        $this->assertSame([12, 12], [$limit($this->manager), $limit($this->teacher)], 'more than its own room holds');
+
+        foreach ([['Large', 30, 12], ['Tiny', 8, 8], ['Open air', null, 12]] as [$name, $capacity, $expected]) {
+            $this->tuesday->update(['room_id' => Room::query()->create(['name' => $name, 'capacity' => $capacity])->id]);
+            $this->assertSame($expected, $limit($this->manager), $name);
+        }
     }
 
     public function test_the_role_of_a_visitor_opens_a_spot_and_another_one_fills_it(): void

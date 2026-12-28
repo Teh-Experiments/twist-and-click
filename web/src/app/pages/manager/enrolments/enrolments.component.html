@@ -80,23 +80,14 @@
                 </span>
                 <span class="text-muted-foreground flex flex-wrap items-center gap-x-1.5 text-sm">
                   {{ c.room.name }} ·
-                  @if (c.capacity) {
+                  @if (places(c); as p) {
                     <span
                       class="tabular"
                       [class]="
-                        c.counts.total >= c.capacity
-                          ? 'bg-peach text-peach-ink rounded-full px-2 font-semibold'
-                          : ''
+                        full(c) ? 'bg-peach text-peach-ink rounded-full px-2 font-semibold' : ''
                       "
                       data-testid="capacity"
-                      >{{
-                        (c.counts.total > c.capacity
-                          ? 'enrolments.overCapacity'
-                          : c.counts.total === c.capacity
-                            ? 'enrolments.full'
-                            : 'enrolments.places'
-                        ) | translate: { n: c.counts.total, max: c.capacity }
-                      }}</span
+                      >{{ p.key | translate: p.params }}</span
                     >
                   } @else {
                     {{

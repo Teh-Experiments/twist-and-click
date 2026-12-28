@@ -115,7 +115,7 @@ export interface RoleCounts {
 
 export type ClassWithCounts = ClassSummary & {
   counts: RoleCounts;
-  /** The room's capacity, when it has one. */
+  /** The students it takes in the term: its own number, or else its room's capacity; null for any number. */
   capacity?: number | null;
   /** Pairs of students linked as partners. */
   couples?: number;

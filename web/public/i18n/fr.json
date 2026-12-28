@@ -379,6 +379,14 @@
       "edit": "Modifier la période",
       "empty": "Aucune période pour l'instant.",
       "period": "Durée",
+      "limits": "Élèves par cours",
+      "limitsHint": "Le nombre maximal d'élèves de chaque cours pour cette période. Laissez vide pour utiliser la capacité de sa salle. Vous pouvez toujours en ajouter d'autres : Inscriptions indique combien dépassent la limite.",
+      "limitsNew": "Une nouvelle période commence avec les nombres de la dernière.",
+      "noLimit": "Sans limite",
+      "ownLimits": {
+        "one": "{{n}} avec sa propre limite",
+        "other": "{{n}} avec leur propre limite"
+      },
       "sessions": "Dates de cours",
       "deleteConfirm": "Supprimer cette période et ses séances ?",
       "periods": {
@@ -1225,7 +1233,8 @@
     "changedRole": "A changé de rôle après le {{date}}",
     "places": "{{n}} places sur {{max}}",
     "full": "Complet : {{n}} places sur {{max}}",
-    "overCapacity": "{{n}} élèves, la salle en accueille {{max}}",
+    "overCapacity": "{{n}} élèves, {{over}} au-dessus de la limite de {{max}}",
+    "fullAnyway": "Vous pouvez quand même ajouter des élèves.",
     "plan": "Paiement",
     "renewHelp": "Voici les élèves actifs encore inscrits à un cours à la fin de cette période. Seuls ceux que vous cochez sont inscrits, dans les mêmes cours et avec le même rôle. Les couples restent ensemble si vous copiez les deux.",
     "renewWarning": "Il y a déjà des élèves dans {{term}}. Ceux qui n'y sont pas encore ne sont pas cochés : si vous les cochez, ils sont inscrits même s'ils n'ont pas confirmé.",
@@ -1396,7 +1405,7 @@
     "give": "Donner une place",
     "giveTitle": "Donner une place à {{name}}",
     "giveHelp": "Dans {{class}}. L'inscription compte à partir de la prochaine date, et cette personne quitte la liste d'attente.",
-    "over": "Le cours est complet pour cette période : il y aura plus d'élèves que de places.",
+    "over": "Le cours est complet pour cette période : il y aura {{n}} élèves, {{over}} au-dessus de la limite de {{max}}.",
     "overRole": {
       "leader": "Il n'y a plus de place pour les leaders pour cette période : ils seront plus de la moitié du cours.",
       "follower": "Il n'y a plus de place pour les followers pour cette période : ils seront plus de la moitié du cours."
@@ -1872,8 +1881,8 @@
     "addTitle": "Une personne qui vient à ce cours seulement",
     "help": "Par exemple une personne de passage qui vient d'une autre ville. Elle n'a pas besoin de compte et compte pour ce jour seulement. L'application ne lui écrit pas : si le cours change, prévenez-la vous-même.",
     "full": {
-      "one": "La salle a {{places}} places et {{n}} personne est déjà attendue : vous pouvez quand même l'ajouter.",
-      "other": "La salle a {{places}} places et {{n}} personnes sont déjà attendues : vous pouvez quand même l'ajouter."
+      "one": "La limite de ce cours est de {{limit}} et {{n}} personne est déjà attendue : vous pouvez quand même l'ajouter.",
+      "other": "La limite de ce cours est de {{limit}} et {{n}} personnes sont déjà attendues : vous pouvez quand même l'ajouter."
     },
     "name": "Nom",
     "role": "Rôle",
@@ -1892,8 +1901,8 @@
       "other": "{{n}} visiteurs"
     },
     "over": {
-      "one": "{{n}} de plus que les {{places}} places de la salle",
-      "other": "{{n}} de plus que les {{places}} places de la salle"
+      "one": "{{n}} au-dessus de la limite de {{limit}}",
+      "other": "{{n}} au-dessus de la limite de {{limit}}"
     },
     "untold": {
       "one": "{{names}} est de passage et n'a pas de compte : prévenez cette personne vous-même.",
@@ -3010,7 +3019,7 @@
     "needsTerm": "Créez d'abord la nouvelle période.",
     "term": {
       "title": "La nouvelle période",
-      "help": "La période qui suit {{term}} n'existe pas encore. Elle commence avec les mêmes prix, que vous pourrez changer plus tard.",
+      "help": "La période qui suit {{term}} n'existe pas encore. Elle commence avec les mêmes prix et le même nombre d'élèves par cours, que vous pourrez changer plus tard.",
       "create": "Créer la nouvelle période",
       "prices": "Prix de {{term}}"
     },
@@ -3043,7 +3052,7 @@
     "enrol": {
       "title": "Inscrire ceux qui continuent",
       "help": "Dans {{to}}, aux mêmes cours que dans {{term}}, avec leur rôle, leur partenaire et leur mode de paiement. Personne d'autre n'est inscrit.",
-      "over": "{{class}} aurait {{n}} élèves, et sa salle en accueille {{max}}.",
+      "over": "{{class}} aurait {{n}} élèves, {{over}} au-dessus de sa limite de {{max}}.",
       "do": {
         "one": "Inscrire {{n}} élève",
         "other": "Inscrire {{n}} élèves"

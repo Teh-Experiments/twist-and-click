@@ -26,6 +26,7 @@
         [placeholder]="'enrolments.pickClass' | translate"
       />
       <app-field-error [field]="form.class_id" />
+      <app-full-class [danceClass]="selected()" />
     </div>
     @if (overview.failed()) {
       <app-load-failed (retry)="overview.reload()" />

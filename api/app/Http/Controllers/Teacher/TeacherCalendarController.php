@@ -87,7 +87,7 @@ class TeacherCalendarController extends Controller
      *     }>,
      *     covering: list<array{id: int, user_id: int, name: string, role: 'leader'|'follower', claimed_at: string, by_school: bool, level: string|null, higher_level: bool}>,
      *     visitors: list<array{id: int, name: string, role: 'leader'|'follower'|'both'|null, note: string|null, mine: bool}>,
-     *     room_capacity: int|null,
+     *     limit: int|null,
      *     paused: list<array{user_id: int, name: string}>,
      *     recap: RecapResource|null,
      *     can_add_recap: bool,

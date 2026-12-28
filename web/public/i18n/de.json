@@ -379,6 +379,14 @@
       "edit": "Kursblock bearbeiten",
       "empty": "Noch keine Kursblöcke.",
       "period": "Dauer",
+      "limits": "Teilnehmende pro Kurs",
+      "limitsHint": "Wie viele Teilnehmende jeder Kurs in diesem Kursblock höchstens hat. Leer gilt die Kapazität des Raums. Du kannst immer mehr hinzufügen: Unter Anmeldungen steht, wie viele über dem Limit sind.",
+      "limitsNew": "Ein neuer Kursblock beginnt mit den Zahlen des letzten.",
+      "noLimit": "Kein Limit",
+      "ownLimits": {
+        "one": "1 mit eigenem Limit",
+        "other": "{{n}} mit eigenem Limit"
+      },
       "sessions": "Kurstermine",
       "deleteConfirm": "Diesen Kursblock und seine Termine löschen?",
       "periods": {
@@ -1225,7 +1233,8 @@
     "changedRole": "Rolle gewechselt nach {{date}}",
     "places": "{{n}} von {{max}} Plätzen",
     "full": "Voll: {{n}} von {{max}} Plätzen",
-    "overCapacity": "{{n}} Personen, der Raum fasst {{max}}",
+    "overCapacity": "{{n}} Personen, {{over}} über dem Limit von {{max}}",
+    "fullAnyway": "Du kannst trotzdem Personen hinzufügen.",
     "plan": "Zahlt",
     "renewHelp": "Das sind die aktiven Personen, die am Ende dieses Kursblocks noch in einem Kurs waren. Nur wen du ankreuzt, wird angemeldet, in denselben Kursen und mit derselben Rolle. Paare bleiben zusammen, wenn du beide kopierst.",
     "renewWarning": "In {{term}} sind schon Personen angemeldet. Wer es noch nicht ist, ist zunächst nicht angekreuzt: Wenn du die Person ankreuzt, wird sie angemeldet, auch wenn sie noch nicht zugesagt hat.",
@@ -1396,7 +1405,7 @@
     "give": "Platz geben",
     "giveTitle": "{{name}} einen Platz geben",
     "giveHelp": "In {{class}}. Die Anmeldung gilt ab dem nächsten Termin, und die Person verlässt die Warteliste.",
-    "over": "Der Kurs ist in diesem Kursblock voll: Es werden mehr Teilnehmende als Plätze.",
+    "over": "Der Kurs ist in diesem Kursblock voll: Es werden {{n}} Personen, {{over}} über dem Limit von {{max}}.",
     "overRole": {
       "leader": "In diesem Kursblock ist kein Platz für Leader mehr frei: Sie werden mehr als die Hälfte des Kurses sein.",
       "follower": "In diesem Kursblock ist kein Platz für Follower mehr frei: Sie werden mehr als die Hälfte des Kurses sein."
@@ -1872,8 +1881,8 @@
     "addTitle": "Jemand, der nur zu diesem Termin kommt",
     "help": "Zum Beispiel jemand, der aus einer anderen Stadt zu Besuch ist. Die Person braucht kein Konto und zählt nur an diesem Tag. Die App schreibt ihr nicht: Wenn sich der Termin ändert, sag ihr selbst Bescheid.",
     "full": {
-      "one": "Der Raum hat {{places}} Plätze und {{n}} Person kommt schon: Du kannst trotzdem noch jemanden hinzufügen.",
-      "other": "Der Raum hat {{places}} Plätze und {{n}} Personen kommen schon: Du kannst trotzdem noch jemanden hinzufügen."
+      "one": "Das Limit dieses Kurses ist {{limit}} und {{n}} Person kommt schon: Du kannst trotzdem noch jemanden hinzufügen.",
+      "other": "Das Limit dieses Kurses ist {{limit}} und {{n}} Personen kommen schon: Du kannst trotzdem noch jemanden hinzufügen."
     },
     "name": "Name",
     "role": "Rolle",
@@ -1892,8 +1901,8 @@
       "other": "{{n}} Gäste"
     },
     "over": {
-      "one": "1 mehr als die {{places}} Plätze des Raums",
-      "other": "{{n}} mehr als die {{places}} Plätze des Raums"
+      "one": "1 über dem Limit von {{limit}}",
+      "other": "{{n}} über dem Limit von {{limit}}"
     },
     "untold": {
       "one": "{{names}} ist zu Gast und hat kein Konto: Sag selbst Bescheid.",
@@ -3010,7 +3019,7 @@
     "needsTerm": "Lege zuerst den neuen Kursblock an.",
     "term": {
       "title": "Der neue Kursblock",
-      "help": "Der Kursblock nach {{term}} existiert noch nicht. Er beginnt mit denselben Preisen, die du später ändern kannst.",
+      "help": "Der Kursblock nach {{term}} existiert noch nicht. Er beginnt mit denselben Preisen und Teilnehmenden pro Kurs, die du später ändern kannst.",
       "create": "Neuen Kursblock anlegen",
       "prices": "Preise für {{term}}"
     },
@@ -3043,7 +3052,7 @@
     "enrol": {
       "title": "Weitermachende anmelden",
       "help": "In {{to}}, in denselben Kursen wie in {{term}}, mit ihrer Rolle, ihren Partner:innen und ihrer Zahlungsweise. Sonst wird niemand angemeldet.",
-      "over": "{{class}} hätte {{n}} Personen, und der Raum fasst {{max}}.",
+      "over": "{{class}} hätte {{n}} Personen, {{over}} über dem Limit von {{max}}.",
       "do": {
         "one": "1 Person anmelden",
         "other": "{{n}} Personen anmelden"

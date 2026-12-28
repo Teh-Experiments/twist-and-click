@@ -108,13 +108,13 @@ export class SessionVisitorsService {
     });
   }
 
-  /** What adding someone does and, when the room is full, that they go over its places. */
+  /** What adding someone does and, when the class is full, that they go over its limit. */
   private about(s: RosterSession): string {
     const text = this.translate.instant('visitors.help') as string;
-    const places = s.room_capacity;
+    const limit = s.limit;
     const coming = s.counts.coming.total;
-    if (places == null || coming < places) return text;
-    const full = this.translate.instant(countKey('visitors.full', coming), { n: coming, places });
+    if (limit == null || coming < limit) return text;
+    const full = this.translate.instant(countKey('visitors.full', coming), { n: coming, limit });
     return `${text} ${full}`;
   }
 }

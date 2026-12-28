@@ -4,6 +4,7 @@ import { LanguageService } from '../../../../../core/language.service';
 import { ClassSummary, ClassWithCounts } from '../../../../../core/school.model';
 import { countKey, weeklyTime } from '../../../../../shared/labels.utils';
 import { UI } from '../../../../../shared/ui.imports';
+import { placesText } from '../../full-class/full-class.utils';
 import { AddedLater, ClassCheck } from '../term-change.utils';
 
 /**
@@ -32,6 +33,8 @@ export class ClassChecksComponent {
   readonly term = input('');
 
   protected readonly countKey = countKey;
+  protected readonly places = placesText;
+
   protected when(c: ClassWithCounts | ClassSummary): string {
     return weeklyTime(c, this.language.current());
   }

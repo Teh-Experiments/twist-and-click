@@ -56,6 +56,14 @@ Kurstermine, die Termine, die wegen freier Tage ausfallen, und die angemeldeten
 Personen. Ein gelber Hinweis warnt, wenn zwischen zwei Kursblöcken Tage liegen,
 die kein Kursblock abdeckt: An diesen Tagen finden keine Kurse statt.
 
+**Teilnehmende pro Kurs** klappt im Formular eines Kursblocks die Liste der
+Kurse auf. Dort legst du fest, wie viele Teilnehmende jeder Kurs in diesem
+Kursblock aufnimmt. Bleibt ein Kurs leer, gilt die Kapazität seines Raums, die
+grau angezeigt wird. Die Zahl kann kleiner oder größer sein als die des Raums.
+Ein neuer Kursblock beginnt mit den Zahlen des letzten. Das Limit hält dich nie
+auf: Du kannst mehr Personen anmelden, und unter **Anmeldungen** steht, wie
+viele über dem Limit sind.
+
 Mit dem Knopf **Preise** auf der Karte eines Kursblocks legst du fest, was jeder
 wöchentliche Kurs kostet, in dem jemand angemeldet ist, mit einer oder mehreren
 **Zahlungsweisen**: **für den ganzen Kursblock**, **pro Quartal**, **pro
@@ -237,8 +245,9 @@ den Namen, bei Paartanz die Rolle und, wenn du magst, eine Notiz ein. Ein Konto
 ist nicht nötig. Die Person erscheint mit dem Schild **Gast** und zählt nur an
 diesem Tag mit: bei der Zahl der Leute, beim Verhältnis von _Leadern_ und
 _Followern_ und damit auch bei den freien Plätzen. Im Wochenkalender zeigt es
-eine Kartennadel neben der Zahl. Der Termin darf über die Plätze des Raums
-hinausgehen: Die App sagt dir, um wie viele, hindert dich aber nie daran. Du
+eine Kartennadel neben der Zahl. Der Termin darf über das Limit des Kurses
+hinausgehen (die Kapazität des Raums oder die eigene Zahl unter **Teilnehmende
+pro Kurs**): Die App sagt dir, um wie viele, hindert dich aber nie daran. Du
 kannst Gäste auch nach dem Termin eintragen. Der Besuch steht in der Statistik
 des Kurses, aber nicht in der Anwesenheit der Teilnehmenden. **Entfernen** nimmt
 die Person von der Liste. Die App schreibt Gästen nicht: Wenn du den Termin
@@ -342,28 +351,30 @@ per E-Mail schicken.
 
 Wähle den Kursblock und öffne einen Kurs, um zu sehen, wer mit welcher Rolle
 angemeldet ist. **Person hinzufügen** meldet jemanden an. Paartanzkurse mit
-ungleich vielen _Leadern_ und _Followern_ sind markiert. Wenn der Raum eine
-Kapazität hat, zeigt jeder Kurs seine belegten Plätze („8 von 40 Plätzen“) und
-kennzeichnet, wenn er voll ist oder mehr Teilnehmende hat, als in den Raum
-passen.
+ungleich vielen _Leadern_ und _Followern_ sind markiert. Wenn ein Kurs ein Limit
+hat (die Kapazität seines Raums oder seine eigene Zahl unter **Teilnehmende pro
+Kurs** im Formular des Kursblocks), zeigt er seine belegten Plätze („8 von 40
+Plätzen“) und kennzeichnet, wenn er voll ist. Du kannst immer mehr Personen
+hinzufügen: Dann steht dort, wie viele es zu viel sind („42 Personen, 2 über dem
+Limit von 40“).
 
 **Wenn jemand nach einem Kurs fragt**, benutze **Platz in einem Kurs finden**
 über der Liste: Wähle Level und Rolle der Person. Zuerst kommen die Kurse, in
 denen diese Rolle fehlt, dann die mit Platz, dann die mit Platz, in denen jemand
-ohne Partner:in bliebe, und zuletzt die vollen. Ein Kurs, dessen Raum keine
-Kapazität hat, gilt nie als voll. **Alle anzeigen** führt zurück zu den
-Wochentagen.
+ohne Partner:in bliebe, und zuletzt die vollen. Ein Kurs ohne Limit gilt nie als
+voll. **Alle anzeigen** führt zurück zu den Wochentagen.
 
 **Wenn der Kurs voll ist**, gibt es eine **Warteliste**. Jeder Kurs hat seine
 eigene, unter seinen Teilnehmenden, und sie gehört zu keinem bestimmten Kursblock:
 Wer wartet, steht dort, egal ob jemand in diesem Kursblock aufhört oder im nächsten
 ein Platz frei ist.
 
-In Paartanzkursen ist die Hälfte der Plätze für _Leader_ und die andere Hälfte für
-_Follower_, ein Kurs kann also nur für eine Rolle voll sein. In einem Raum für 20 mit
-10 Followern und 8 Leadern können sich Follower auf die Warteliste setzen, während es
-für Leader noch Plätze gibt. Ist die Zahl ungerade, kann den zusätzlichen Platz jede
-der beiden Rollen bekommen. Kurse ohne Rollen sind voll, wenn der Raum voll ist.
+In Paartanzkursen ist die Hälfte der Plätze für _Leader_ und die andere Hälfte
+für _Follower_, ein Kurs kann also nur für eine Rolle voll sein. In einem Kurs
+für 20 mit 10 Followern und 8 Leadern können sich Follower auf die Warteliste
+setzen, während es für Leader noch Plätze gibt. Ist die Zahl ungerade, kann den
+zusätzlichen Platz jede der beiden Rollen bekommen. Kurse ohne Rollen sind voll,
+wenn sie ihr Limit erreichen.
 
 - Die Teilnehmenden tragen sich unter **Meine Kurse** mit **Auf einen vollen Kurs
   warten** ein. **Auf die Warteliste setzen** macht das für sie, auch in einem Kurs
@@ -383,9 +394,9 @@ der beiden Rollen bekommen. Kurse ohne Rollen sind voll, wenn der Raum voll ist.
 - **Von der Liste nehmen** (das Kreuz) gibt niemandem Bescheid. Wer auf einem
   anderen Weg im Kurs angemeldet wird, verlässt die Liste ebenfalls.
 
-Über den Kursen lässt **Nur mit Warteliste** die übrig, auf die jemand wartet. Ein
-Kurs, dessen Raum keine Kapazität hat, ist nie voll: Die Teilnehmenden können sich
-dort nicht auf die Liste setzen, und nichts meldet, dass ein Platz frei ist.
+Über den Kursen lässt **Nur mit Warteliste** die übrig, auf die jemand wartet.
+Ein Kurs ohne Limit ist nie voll: Die Teilnehmenden können sich dort nicht auf
+die Liste setzen, und nichts meldet, dass ein Platz frei ist.
 
 Wenn du lieber selbst entscheidest, wer auf die Listen kommt, schalte
 **Teilnehmende können sich auf Wartelisten setzen** unter **Einstellungen > Regeln
@@ -491,7 +502,7 @@ läuft und solange noch etwas zu tun ist. Sie hat vier Schritte; erledigte
 klappen zu einer Zeile mit Häkchen zusammen, und du kannst jeden wieder öffnen:
 
 1. **Der neue Kursblock.** Lege ihn hier an, wenn es ihn noch nicht gibt. Er
-   beginnt mit den Preisen des vorigen.
+   beginnt mit den Preisen und den Teilnehmenden pro Kurs des vorigen.
 2. **Wer macht weiter?** Markiere alle mit **Macht weiter** oder **Hört auf**,
    je nachdem, was sie dir sagen; ein zweiter Klick nimmt die Markierung zurück.
    Wer schon in einem Kurs des neuen Kursblocks ist, zählt als weitermachend.
@@ -500,8 +511,8 @@ klappen zu einer Zeile mit Häkchen zusammen, und du kannst jeden wieder öffnen
    bekommt keine mehr. Die Teilnehmenden sehen davon nichts.
 3. **Weitermachende anmelden.** Ein Klick meldet alle Markierten an, die noch
    nicht im neuen Kursblock sind: gleiche Kurse, Rolle, Partner:in und
-   Zahlungsweise. Vorher steht dort, welche Kurse mehr Plätze bräuchten, als ihr
-   Raum hat. Wer in einem Kurs war, den es nicht mehr gibt, muss von Hand in
+   Zahlungsweise. Vorher steht dort, welche Kurse über ihr Limit kämen, und um
+   wie viele. Wer in einem Kurs war, den es nicht mehr gibt, muss von Hand in
    einem anderen angemeldet werden. Wenn jemand nicht angemeldet werden konnte,
    zum Beispiel weil zwei der Kurse jetzt zur gleichen Zeit sind, steht das dort
    mit dem Grund.

@@ -63,11 +63,11 @@ describe('SessionVisitorsService', () => {
     expect(save).toHaveBeenCalledTimes(1);
   });
 
-  it('says that the room is full, and still lets them in', async () => {
-    const at = async (room_capacity: number) => {
+  it('says that the class is full, and still lets them in', async () => {
+    const at = async (limit: number) => {
       TestBed.resetTestingModule();
       const { service, open } = setup(formDialogs({ name: 'Inês', role: 'both', note: 'Lyon' }));
-      const saved = await service.add(sessionDetail({ room_capacity, counts: counts() }), vi.fn());
+      const saved = await service.add(sessionDetail({ limit, counts: counts() }), vi.fn());
       return [saved, fields(open)[0].hint];
     };
     expect(await at(11)).toEqual([true, 'visitors.help']);

@@ -95,6 +95,8 @@ export class Checks {
         '/classes',
         `/classes/${danceClass}/enrolments?term_id=${term}`,
         '/terms',
+        `/class-limits?term_id=${term}`,
+        `/classes/${danceClass}/waitlist`,
         `/terms/${term}/enrolments`,
         '/holidays',
         ...(session ? [`/sessions/${session}`, `/sessions/${session}/cover`] : []),

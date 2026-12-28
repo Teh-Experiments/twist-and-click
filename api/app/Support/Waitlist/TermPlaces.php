@@ -6,11 +6,12 @@ use App\Enums\DanceRole;
 use App\Models\Term;
 
 /**
- * The places of one class in one term: how many the room has, and who has one.
+ * The places of one class in one term: how many it takes (see ClassLimits),
+ * and who has one.
  *
- * In a partnered class each role has half of them (one more if the room holds
- * an odd number). With 10 followers and 8 leaders in a room for 20, a leader
- * can still join and a follower has to wait. Whoever dances both roles takes
+ * In a partnered class each role has half of them (one more if it takes an
+ * odd number). With 10 followers and 8 leaders in a class for 20, a leader can
+ * still join and a follower has to wait. Whoever dances both roles takes
  * a place of the side that has one.
  */
 final readonly class TermPlaces
@@ -18,13 +19,13 @@ final readonly class TermPlaces
     /** @param  array<int, DanceRole|null>  $people  the role of whoever has a place, by student id */
     public function __construct(public Term $term, public ?int $capacity, public bool $partnered, public array $people) {}
 
-    /** Places left; null in a room without a capacity, which is never full. */
+    /** Places left; null in a class without a limit, which is never full. */
     public function free(): ?int
     {
         return $this->capacity === null ? null : max(0, $this->capacity - count($this->people));
     }
 
-    /** Places left for someone of this role; null in a room without a capacity. */
+    /** Places left for someone of this role; null in a class without a limit. */
     public function freeFor(?DanceRole $role): ?int
     {
         if ($this->capacity === null || ! $this->partnered || $role === null || $role === DanceRole::Both) {

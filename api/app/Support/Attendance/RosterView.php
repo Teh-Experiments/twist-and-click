@@ -7,6 +7,7 @@ use App\Models\ClassCouple;
 use App\Models\ClassSession;
 use App\Models\Enrolment;
 use App\Models\SessionVisitor;
+use App\Support\Enrolment\ClassLimits;
 use App\Support\Partners\Couples;
 use App\Support\Recaps\RecapPresenter;
 use App\Support\Schedule\TeacherAccess;
@@ -24,6 +25,7 @@ class RosterView
         private readonly Absences $absences,
         private readonly Couples $couples,
         private readonly RecapPresenter $recaps,
+        private readonly ClassLimits $limits,
     ) {}
 
     /**
@@ -116,8 +118,8 @@ class RosterView
                 ...($manager ? ['price' => $v->price] : []),
             ])->values(),
             ...($manager ? ['visit_price' => $session->term->visitPriceOf($session->dance_class_id)] : []),
-            // Visitors can take the date over them.
-            'room_capacity' => $session->place()->capacity,
+            // How many the class takes in this term; visitors can take the date over it.
+            'limit' => $this->limits->on($session),
             // On a pause that day (an injury, a trip): not expected, their spot is free.
             'paused' => $roster->paused->map(fn (Enrolment $e) => ['user_id' => $e->user_id, 'name' => $e->user->name])->sortBy('name')->values(),
         ] + $this->recaps->forSession($session);

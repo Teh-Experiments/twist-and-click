@@ -37,8 +37,8 @@
       </p>
     }
     @if (over(); as n) {
-      <p class="text-xs font-semibold" data-testid="over-room">
-        {{ countKey('visitors.over', n) | translate: { n, places: s.room_capacity } }}
+      <p class="text-xs font-semibold" data-testid="over-limit">
+        {{ countKey('visitors.over', n) | translate: { n, limit: s.limit } }}
       </p>
     }
   </div>

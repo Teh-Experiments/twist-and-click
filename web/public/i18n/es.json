@@ -379,6 +379,14 @@
       "edit": "Editar periodo",
       "empty": "Todavía no hay periodos.",
       "period": "Duración",
+      "limits": "Alumnos por clase",
+      "limitsHint": "El máximo de alumnos de cada clase en este periodo. Déjalo vacío para usar la capacidad de su sala. Siempre puedes añadir más: Inscripciones dice cuántos hay por encima del límite.",
+      "limitsNew": "Un periodo nuevo empieza con los números del último.",
+      "noLimit": "Sin límite",
+      "ownLimits": {
+        "one": "1 con su propio límite",
+        "other": "{{n}} con su propio límite"
+      },
       "sessions": "Fechas de clase",
       "deleteConfirm": "¿Eliminar este periodo y sus sesiones?",
       "periods": {
@@ -1225,7 +1233,8 @@
     "changedRole": "Cambió de rol después del {{date}}",
     "places": "{{n}} de {{max}} plazas",
     "full": "Llena: {{n}} de {{max}} plazas",
-    "overCapacity": "{{n}} alumnos, la sala admite {{max}}",
+    "overCapacity": "{{n}} alumnos, {{over}} por encima del límite de {{max}}",
+    "fullAnyway": "Puedes añadir alumnos igualmente.",
     "plan": "Forma de pago",
     "renewHelp": "Salen los alumnos activos que seguían en una clase al final de ese periodo. Se inscribe solo a los que marques, en las mismas clases y con el mismo rol. Las parejas siguen juntas si copias a los dos.",
     "renewWarning": "Ya hay alumnos inscritos en {{term}}. Los que aún no están empiezan sin marcar: si los marcas, quedan inscritos aunque no lo hayan confirmado.",
@@ -1396,7 +1405,7 @@
     "give": "Dar plaza",
     "giveTitle": "Dar plaza a {{name}}",
     "giveHelp": "En {{class}}. Se inscribe desde la próxima fecha y sale de la lista de espera.",
-    "over": "La clase está llena en este periodo: habrá más alumnos que plazas.",
+    "over": "La clase está llena en este periodo: habrá {{n}} alumnos, {{over}} por encima del límite de {{max}}.",
     "overRole": {
       "leader": "No quedan plazas para leaders en este periodo: más de la mitad de la clase serán leaders.",
       "follower": "No quedan plazas para followers en este periodo: más de la mitad de la clase serán followers."
@@ -1872,8 +1881,8 @@
     "addTitle": "Alguien que viene solo a esta clase",
     "help": "Por ejemplo, alguien que está de visita desde otra ciudad. No necesita cuenta y cuenta solo para este día. La app no le escribe: si la clase cambia, avísale tú.",
     "full": {
-      "one": "La sala tiene {{places}} plazas y ya viene {{n}} persona: puedes añadirlo igualmente.",
-      "other": "La sala tiene {{places}} plazas y ya vienen {{n}} personas: puedes añadirlo igualmente."
+      "one": "El límite de esta clase es {{limit}} y ya viene {{n}} persona: puedes añadirlo igualmente.",
+      "other": "El límite de esta clase es {{limit}} y ya vienen {{n}} personas: puedes añadirlo igualmente."
     },
     "name": "Nombre",
     "role": "Rol",
@@ -1892,8 +1901,8 @@
       "other": "{{n}} visitantes"
     },
     "over": {
-      "one": "1 más que las {{places}} plazas de la sala",
-      "other": "{{n}} más que las {{places}} plazas de la sala"
+      "one": "1 por encima del límite de {{limit}}",
+      "other": "{{n}} por encima del límite de {{limit}}"
     },
     "untold": {
       "one": "{{names}} viene de visita y no tiene cuenta: avísale tú.",
@@ -3010,7 +3019,7 @@
     "needsTerm": "Primero crea el periodo nuevo.",
     "term": {
       "title": "El periodo nuevo",
-      "help": "Aún no existe el periodo que sigue a {{term}}. Empieza con sus mismos precios, y puedes cambiarlos después.",
+      "help": "Aún no existe el periodo que sigue a {{term}}. Empieza con sus mismos precios y alumnos por clase, y puedes cambiarlos después.",
       "create": "Crear el periodo nuevo",
       "prices": "Precios de {{term}}"
     },
@@ -3043,7 +3052,7 @@
     "enrol": {
       "title": "Inscribir a los que siguen",
       "help": "En {{to}}, en las mismas clases que en {{term}}, con su rol, su pareja y su forma de pago. A nadie más se le inscribe.",
-      "over": "{{class}} se quedaría con {{n}} alumnos, y en su sala caben {{max}}.",
+      "over": "{{class}} se quedaría con {{n}} alumnos, {{over}} por encima de su límite de {{max}}.",
       "do": {
         "one": "Inscribir a 1 alumno",
         "other": "Inscribir a {{n}} alumnos"

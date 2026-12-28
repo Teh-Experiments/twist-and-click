@@ -6,16 +6,15 @@ import { NotifyService } from '../../../../core/notify.service';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { EnrolmentsApiService } from '../../../../core/enrolments-api.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
-import { ClassWithCounts, Term, TermChange, TermDates } from '../../../../core/school.model';
+import { ClassWithCounts, TermChange, TermDates } from '../../../../core/school.model';
 import { TermChangeApiService } from '../../../../core/term-change-api.service';
 import { formatDate } from '../../../../shared/dates.utils';
 import { DialogService } from '../../../../shared/dialog.service';
-import { openForm } from '../../../../shared/form-dialog/form-dialog.component';
 import { countKey } from '../../../../shared/labels.utils';
 import { RenewalRemindersService } from '../../../../shared/renewal-reminders.service';
 import { UI } from '../../../../shared/ui.imports';
 import { formatSpan } from '../../setup/setup-records.utils';
-import { TERM_FIELDS } from '../../setup/term-form.config';
+import { openTerm } from '../../setup/term-dialog/term-dialog.component';
 import { openTermPrices } from '../../setup/term-prices/term-prices.component';
 import { EnrolmentsService } from '../enrolments.service';
 import { showSkipped } from '../skipped-dialog/skipped-dialog.component';
@@ -117,11 +116,9 @@ export class TermChangeComponent {
   }
 
   protected async createTerm(term: TermDates): Promise<void> {
-    const created = await openForm(this.dialogs, {
-      title: 'setup.term.add',
-      fields: TERM_FIELDS,
+    const created = await openTerm(this.dialogs, {
       value: termAfter(term),
-      save: (v: Partial<Term>) => this.setupApi.createTerm(v),
+      save: (v) => this.setupApi.createTerm(v),
     });
     if (created) await this.loaded.reload();
   }

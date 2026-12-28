@@ -517,7 +517,7 @@ export interface paths {
       cookie?: never;
     };
     /** The student's link, created the first time it is asked for */
-    get: operations['calendarFeed.link_191'];
+    get: operations['calendarFeed.link_192'];
     put?: never;
     post?: never;
     delete?: never;
@@ -536,7 +536,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** A new link: the old one stops working */
-    post: operations['calendarFeed.reset_192'];
+    post: operations['calendarFeed.reset_193'];
     delete?: never;
     options?: never;
     head?: never;
@@ -551,7 +551,7 @@ export interface paths {
       cookie?: never;
     };
     /** The student's link, created the first time it is asked for */
-    get: operations['calendarFeed.link_218'];
+    get: operations['calendarFeed.link_219'];
     put?: never;
     post?: never;
     delete?: never;
@@ -570,7 +570,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** A new link: the old one stops working */
-    post: operations['calendarFeed.reset_219'];
+    post: operations['calendarFeed.reset_220'];
     delete?: never;
     options?: never;
     head?: never;
@@ -635,6 +635,26 @@ export interface paths {
     };
     /** One of their classes, in the term asked for or the one running; others are not found */
     get: operations['class.show'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/manager/class-limits': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * With each class, its room's capacity and its own number for the term,
+     *     when it has one. Without a term, what a new one starts with
+     */
+    get: operations['classLimit.index'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1029,8 +1049,8 @@ export interface paths {
     /**
      * Every class with its numbers for one term: the students in it today
      *     (or on the term's first or last day when it has not started or is over),
-     *     plus those starting later, how many of them are couples and how many
-     *     more wait for a place
+     *     plus those starting later, how many of them are couples, how many more
+     *     wait for a place, and how many it takes in that term (its capacity)
      */
     get: operations['enrolment.overview'];
     put?: never;
@@ -5643,7 +5663,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.link_191': {
+  'calendarFeed.link_192': {
     parameters: {
       query?: never;
       header?: never;
@@ -5677,7 +5697,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.reset_192': {
+  'calendarFeed.reset_193': {
     parameters: {
       query?: never;
       header?: never;
@@ -5711,7 +5731,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.link_218': {
+  'calendarFeed.link_219': {
     parameters: {
       query?: never;
       header?: never;
@@ -5745,7 +5765,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.reset_219': {
+  'calendarFeed.reset_220': {
     parameters: {
       query?: never;
       header?: never;
@@ -6215,6 +6235,48 @@ export interface operations {
       };
     };
   };
+  'classLimit.index': {
+    parameters: {
+      query?: {
+        term_id?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              class: components['schemas']['ClassSummary'];
+              capacity: number | null;
+              max_students: number | null;
+            }[];
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
   'classSession.index': {
     parameters: {
       query: {
@@ -6366,7 +6428,7 @@ export interface operations {
                 price: number | null;
               }[];
               visit_price: number | null;
-              room_capacity: number | null;
+              limit: number | null;
               paused: {
                 user_id: number;
                 name: string;
@@ -14647,7 +14709,7 @@ export interface operations {
                 note: string | null;
                 mine: boolean;
               }[];
-              room_capacity: number | null;
+              limit: number | null;
               paused: {
                 user_id: number;
                 name: string;

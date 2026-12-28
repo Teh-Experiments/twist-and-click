@@ -174,6 +174,12 @@ export const timetableActions = (w) => {
           period: t.period,
           confirm: w.maybe(0.7),
         };
+        // How many students a class takes in it, or as many as its room again.
+        const limited = w.maybe(0.4) && (await w.some('select id from dance_classes'));
+        if (limited)
+          body.limits = [
+            { dance_class_id: limited.id, max_students: w.maybe(0.8) ? 1 + w.below(30) : null },
+          ];
         return [w.manager(), 'PUT', `/manager/terms/${t.id}`, body];
       },
     ],

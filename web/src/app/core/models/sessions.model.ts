@@ -229,7 +229,7 @@ export type RosterSession = Pick<
   | 'covering'
   | 'visitors'
   | 'visit_price'
-  | 'room_capacity'
+  | 'limit'
   | 'paused'
 >;
 
@@ -240,8 +240,8 @@ export interface SessionDetail extends DashboardSession {
   visitors: SessionVisitor[];
   /** What coming to this class once costs; null = no price for it. Only managers get it. */
   visit_price?: number | null;
-  /** The places of the room; visitors can take the date over them. */
-  room_capacity: number | null;
+  /** How many the class takes, or null for any number; visitors can take the date over it. */
+  limit: number | null;
   /** On a pause that day (an injury, a trip): not expected, their spot is free. */
   paused?: { user_id: number; name: string }[];
   /** The dates before and after of the same weekly class, if any. */

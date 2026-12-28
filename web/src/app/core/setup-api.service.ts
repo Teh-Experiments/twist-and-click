@@ -1,6 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { ManagerHttpService } from './manager-http.service';
 import {
+  ClassLimit,
+  TermInput,
   TermPrices,
   PriceOption,
   PriceUnit,
@@ -36,11 +38,14 @@ export class SetupApiService {
   updateRoom = (id: number, r: Partial<Room>) => this.http.put<Room>(`rooms/${id}`, r);
   deleteRoom = (id: number) => this.http.delete(`rooms/${id}`);
   terms = () => this.http.get<Term[]>('terms');
-  createTerm = (t: Partial<Term>) => this.http.post<Term>('terms', t);
+  createTerm = (t: TermInput) => this.http.post<Term>('terms', t);
   /** `confirm` accepts what goes with the dates left outside (else a 409); the same to delete. */
-  updateTerm = (id: number, t: Partial<Term> & { confirm?: boolean }) =>
+  updateTerm = (id: number, t: TermInput & { confirm?: boolean }) =>
     this.http.put<Term>(`terms/${id}`, t);
   deleteTerm = (id: number, ok = false) => this.http.delete(`terms/${id}${ok ? '?confirm=1' : ''}`);
+  /** How many students each class takes in a term; without one, what a new term starts with. */
+  classLimits = (term?: number) =>
+    this.http.get<{ data: ClassLimit[] }>(`class-limits${term ? `?term_id=${term}` : ''}`);
   termPrices = (id: number) => this.http.get<TermPrices>(`terms/${id}/prices`);
   /** `confirm` accepts moving the students who paid in a way no longer offered (else a 409). */
   saveTermPrices = (

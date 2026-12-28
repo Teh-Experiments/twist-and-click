@@ -101,7 +101,7 @@
 
     <div hlmTabsContent="terms">
       @if (current() === 'terms') {
-        <app-record-list #termCards [config]="terms()">
+        <app-record-list #termCards [config]="terms">
           @if (termList().length) {
             <a
               hlmBtn

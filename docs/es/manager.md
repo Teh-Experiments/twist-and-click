@@ -51,6 +51,13 @@ tarjeta muestra sus semanas, fechas de clase, fechas sin clase por festivos y
 alumnos inscritos. Un aviso amarillo indica si hay días entre dos periodos que
 ningún periodo cubre: esos días no hay clases.
 
+**Alumnos por clase**, en el formulario del periodo, despliega la lista de
+clases para decir cuántos alumnos admite cada una en ese periodo. Deja una clase
+vacía para usar la capacidad de su sala, que sale en gris. El número puede ser
+menor o mayor que el de la sala. Un periodo nuevo empieza con los números del
+último. Nunca te impide nada: puedes inscribir a más alumnos, e
+**Inscripciones** dice cuántos hay por encima del límite.
+
 Con el botón **Precios** de su tarjeta pones lo que cuesta cada clase semanal
 en la que está inscrito un alumno, en una o varias **formas de pago**: **por
 periodo entero**, **por trimestre**, **por mes**, **por semana** o **por clase**
@@ -217,12 +224,13 @@ su nombre, su rol en las clases en pareja y, si quieres, una nota. No necesita
 cuenta. Sale con la etiqueta **Visitante** y cuenta como que viene solo ese día:
 en el número de personas, en el equilibrio de _leaders_ y _followers_ y, por
 tanto, en las plazas libres. En el calendario semanal, una marca de mapa junto a
-la cifra lo indica. La clase puede pasar de las plazas de la sala: la aplicación
-te dice por cuántas personas, pero nunca te lo impide. También puedes apuntarlo
-después de la clase. Su visita sale en las estadísticas de la clase, no en la
-asistencia de los alumnos. **Quitar** lo borra de la lista. La aplicación no
-escribe a los visitantes: si cancelas o cambias la clase, te recuerda a quién
-tienes que avisar tú.
+la cifra lo indica. La clase puede pasar de su límite (la capacidad de su sala,
+o su propio número en **Alumnos por clase**): la aplicación te dice por cuántas
+personas, pero nunca te lo impide. También puedes apuntarlo después de la clase.
+Su visita sale en las estadísticas de la clase, no en la asistencia de los
+alumnos. **Quitar** lo borra de la lista. La aplicación no escribe a los
+visitantes: si cancelas o cambias la clase, te recuerda a quién tienes que
+avisar tú.
 
 **Lo que paga un visitante** es el precio de la clase suelta, que pones en los
 **Precios** del periodo. Puedes escribir otro al añadirlo, o pulsar después la
@@ -312,26 +320,28 @@ importados.
 
 Elige el periodo y abre una clase para ver quién está inscrito y con qué rol.
 Con **Añadir alumno** lo inscribes. En rojo salen las clases en pareja con
-distinto número de _leaders_ y _followers_. Si la sala tiene capacidad, cada
-clase muestra sus plazas ocupadas ("8 de 40 plazas"), marcada cuando está llena
-o tiene más alumnos de los que caben en la sala.
+distinto número de _leaders_ y _followers_. Si una clase tiene límite (la
+capacidad de su sala, o su propio número en **Alumnos por clase**, en el
+formulario del periodo), muestra sus plazas ocupadas ("8 de 40 plazas"),
+marcadas cuando está llena. Siempre puedes añadir más alumnos: entonces dice
+cuántos hay de más ("42 alumnos, 2 por encima del límite de 40").
 
 **Cuando alguien pregunta por una clase**, usa **Buscar sitio en una clase**,
 encima de la lista: elige su nivel y su rol. Primero salen las clases a las que
 les falta ese rol, después las que tienen sitio, las que tienen sitio pero
-dejarían a alguien sin pareja, y las llenas. Una clase cuya sala no tiene
-capacidad nunca cuenta como llena. **Ver todas** vuelve a los días de la semana.
+dejarían a alguien sin pareja, y las llenas. Una clase sin límite nunca cuenta
+como llena. **Ver todas** vuelve a los días de la semana.
 
 **Cuando la clase está llena**, hay una **Lista de espera**. Cada clase tiene la
 suya, debajo de sus alumnos, y no es de un periodo concreto: quien espera sigue ahí
 tanto si alguien se va durante este periodo como si queda una plaza para el siguiente.
 
-En las clases en pareja, la mitad de las plazas son para _leaders_ y la otra mitad
-para _followers_, así que una clase puede estar llena solo para un rol. En una sala
-para 20 con 10 followers y 8 leaders, los followers pueden apuntarse a la lista de
-espera mientras aún quedan plazas para leaders. Si el número es impar, la plaza de
-más es para cualquiera de los dos roles. Las clases sin roles están llenas cuando lo
-está la sala.
+En las clases en pareja, la mitad de las plazas son para _leaders_ y la otra
+mitad para _followers_, así que una clase puede estar llena solo para un rol. En
+una clase para 20 con 10 followers y 8 leaders, los followers pueden apuntarse a
+la lista de espera mientras aún quedan plazas para leaders. Si el número es
+impar, la plaza de más es para cualquiera de los dos roles. Las clases sin roles
+están llenas cuando llegan a su límite.
 
 - Los alumnos se apuntan desde **Mis clases**, con **Esperar plaza en una clase
   llena**. **Añadir a la lista de espera** lo hace por ellos, también en una clase
@@ -349,9 +359,9 @@ está la sala.
 - **Quitar de la lista** (la cruz) no avisa a nadie. Inscribir a alguien en la
   clase de cualquier otra forma también lo saca de la lista.
 
-Encima de las clases, **Solo con lista de espera** deja las que alguien espera. Una
-clase cuya sala no tiene capacidad nunca está llena, así que los alumnos no pueden
-apuntarse a su lista y nada avisa de que tiene plaza.
+Encima de las clases, **Solo con lista de espera** deja las que alguien espera.
+Una clase sin límite nunca está llena, así que los alumnos no pueden apuntarse a
+su lista y nada avisa de que tiene plaza.
 
 Si prefieres decidir tú quién entra en las listas, apaga **Los alumnos pueden
 apuntarse a las listas de espera** en **Ajustes > Normas de la escuela**. Entonces
@@ -444,8 +454,8 @@ periodo, si es más corto) hasta que el nuevo lleva una semana, mientras quede
 algo por hacer. Tiene cuatro pasos; los que están hechos se quedan en una línea
 con una marca, y puedes volver a abrir cualquiera:
 
-1. **El periodo nuevo.** Créalo aquí si aún no existe. Empieza con los precios
-   del último.
+1. **El periodo nuevo.** Créalo aquí si aún no existe. Empieza con los precios y
+   los alumnos por clase del último.
 2. **¿Quién sigue?** Marca a cada alumno con **Sigue** o **No sigue** según lo
    que te diga; pulsa otra vez para quitar la marca. Quien ya tiene una clase en
    el periodo nuevo cuenta como que sigue. **Enviar recordatorio** escribe a los
@@ -453,7 +463,7 @@ con una marca, y puedes volver a abrir cualquiera:
    marcado con «No sigue» no le llegan más. Los alumnos no ven nada de esto.
 3. **Inscribir a los que siguen.** Con un botón se inscribe a todos los marcados
    que aún no están en el periodo nuevo: mismas clases, rol, pareja y forma de
-   pago. Antes te dice qué clases pasarían de las plazas de su sala. A quien
+   pago. Antes te dice qué clases pasarían de su límite, y por cuántos. A quien
    estaba en una clase que ya no se da hay que inscribirle a mano en otra. Si a
    alguien no se le ha podido inscribir, por ejemplo porque dos de sus clases
    son ahora a la misma hora, la aplicación lo dice, con el motivo.

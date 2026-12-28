@@ -1,0 +1,6 @@
+@if (text(); as t) {
+  <p class="bg-peach text-peach-ink rounded-lg px-3 py-2 text-sm" data-testid="full-class">
+    <span class="font-semibold">{{ t.key | translate: t.params }}.</span>
+    {{ 'enrolments.fullAnyway' | translate }}
+  </p>
+}

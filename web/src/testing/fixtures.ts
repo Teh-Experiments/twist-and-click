@@ -5,6 +5,7 @@ import {
   AvailableSpot,
   CalendarSession,
   ClassSession,
+  ClassLimit,
   ClassStatsDetail,
   ClassSummary,
   ClassWithCounts,
@@ -194,7 +195,7 @@ export function sessionDetail(over: Partial<SessionDetail> = {}): SessionDetail 
     covering: [covering()],
     visitors: [],
     visit_price: 12,
-    room_capacity: null,
+    limit: null,
     ...over,
   };
 }
@@ -805,6 +806,11 @@ export function termPrices(over: Partial<TermPrices> = {}): TermPrices {
     ],
     ...over,
   };
+}
+
+/** A class in the form of a term: its room holds 30. */
+export function classLimit(over: Partial<ClassLimit> = {}): ClassLimit {
+  return { class: classSummary(), capacity: 30, max_students: null, ...over };
 }
 
 /** A student's term on one card. */

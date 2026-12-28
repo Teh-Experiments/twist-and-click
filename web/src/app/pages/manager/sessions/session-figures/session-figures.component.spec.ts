@@ -67,14 +67,14 @@ describe('SessionFiguresComponent', () => {
     expect(text).not.toContain('spots.claimedCount');
   });
 
-  it('says who is visiting, and when that is more than the room has places for', () => {
-    const at = (room_capacity: number | null) => {
+  it('says who is visiting, and when that is more than the class takes', () => {
+    const at = (limit: number | null) => {
       TestBed.resetTestingModule();
-      return render(sessionDetail({ room_capacity, counts: counts({ visitors: 1 }) })).el;
+      return render(sessionDetail({ limit, counts: counts({ visitors: 1 }) })).el;
     };
     expect(textOf(at(10))).toContain('visitors.count.one');
-    expect(at(10).querySelector('[data-testid=over-room]')).toBeNull();
-    expect(at(null).querySelector('[data-testid=over-room]')).toBeNull();
+    expect(at(10).querySelector('[data-testid=over-limit]')).toBeNull();
+    expect(at(null).querySelector('[data-testid=over-limit]')).toBeNull();
     expect(textOf(at(8))).toContain('visitors.over.other');
   });
 

@@ -64,7 +64,7 @@ export interface TeacherSessionDetail extends Omit<TeacherSession, 'counts'> {
   students: RosterStudent[];
   covering: CoveringStudent[];
   visitors: SessionVisitor[];
-  room_capacity: number | null;
+  limit: number | null;
   /** On a pause that day (an injury, a trip): not expected. */
   paused?: { user_id: number; name: string }[];
   previous_id: number | null;

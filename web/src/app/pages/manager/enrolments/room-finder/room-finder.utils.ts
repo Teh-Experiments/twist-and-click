@@ -1,4 +1,5 @@
 import { ClassWithCounts } from '../../../../core/school.model';
+import { isFull } from '../full-class/full-class.utils';
 
 export type FinderRole = 'leader' | 'follower';
 
@@ -21,11 +22,11 @@ const FITS: RoomFit[] = ['needed', 'room', 'uneven', 'full'];
 /**
  * How one more student in that role would suit a class: it is short of the
  * role, it has room, it has room but would leave someone without a partner,
- * or its room is full. Students who dance both roles even things out.
+ * or it is full. Students who dance both roles even things out.
  */
 export function roomFit(c: ClassWithCounts, role: FinderRole | null): RoomFit {
   const { leader, follower, both, total } = c.counts;
-  if (c.capacity && total >= c.capacity) return 'full';
+  if (isFull(c)) return 'full';
   if (!role || !c.discipline.partnered) return 'room';
   const [same, other] = role === 'leader' ? [leader, follower] : [follower, leader];
   if (other - same - both > 0) return 'needed';

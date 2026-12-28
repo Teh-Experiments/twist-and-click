@@ -22,6 +22,7 @@ import { sendForm } from '../../../../shared/forms/form-errors.utils';
 import { keyedOptions, optionsFrom } from '../../../../shared/forms/select/select.utils';
 import { ROLES, classLabel } from '../../../../shared/labels.utils';
 import { usualRole } from '../../../../shared/usual-role.utils';
+import { FullClassComponent } from '../../enrolments/full-class/full-class.component';
 
 export interface MoveDialogData {
   /** The class they leave. */
@@ -44,7 +45,7 @@ export interface Moved {
   selector: 'app-move-dialog',
   // The dialog frame spaces its direct children; this host is its only child.
   host: { class: 'flex flex-col gap-6' },
-  imports: [FORM, HlmButton, HlmDialogImports, TranslatePipe],
+  imports: [FORM, FullClassComponent, HlmButton, HlmDialogImports, TranslatePipe],
   templateUrl: './move-dialog.component.html',
   styleUrl: './move-dialog.component.scss',
 })

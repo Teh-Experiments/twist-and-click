@@ -44,6 +44,8 @@ describe('SetupApiService', () => {
     ['terms', (a) => a.terms(), 'GET', 'terms'],
     ['createTerm', (a) => a.createTerm({ name: 'T' }), 'POST', 'terms', { name: 'T' }],
     ['updateTerm', (a) => a.updateTerm(7, { name: 'T' }), 'PUT', 'terms/7', { name: 'T' }],
+    ['classLimits', (a) => a.classLimits(7), 'GET', 'class-limits?term_id=7'],
+    ['classLimits of a new term', (a) => a.classLimits(), 'GET', 'class-limits'],
     ['deleteTerm', (a) => a.deleteTerm(7), 'DELETE', 'terms/7'],
     ['deleteTerm, confirmed', (a) => a.deleteTerm(7, true), 'DELETE', 'terms/7?confirm=1'],
   ]);
