@@ -14,6 +14,8 @@ export interface NavItem {
   eventsBadge?: boolean;
   /** Only for schools that use class recap videos; shows a dot when one was added since the student last looked. */
   recaps?: boolean;
+  /** Only for schools with the partner board; shows a dot while someone waits for the student's answer. */
+  board?: boolean;
   /**
    * Pages outside the menu that belong here when opened directly, such as a
    * class from the calendar. Reached from another section, they keep that one.
@@ -107,6 +109,12 @@ export const STUDENT_NAV: NavGroup[] = [
       STUDENT_SPOTS,
       STUDENT_EVENTS,
       STUDENT_PROGRESS,
+      {
+        path: '/student/board',
+        icon: 'iconoirGroup',
+        label: 'nav.board',
+        board: true,
+      },
       {
         path: '/student/recaps',
         icon: 'iconoirVideoCamera',

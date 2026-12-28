@@ -406,6 +406,21 @@ peuvent choisir leur partenaire** dans **Paramètres > Règles de l'école**. Le
 ci-dessus. Les demandes déjà envoyées peuvent encore recevoir une réponse et
 être approuvées.
 
+**Tableau des partenaires.** Les élèves sans partenaire peuvent en chercher sur
+le tableau, dans leur menu : quelqu'un avec qui s'inscrire à un cours, ou avec
+qui pratiquer en dehors des cours. Une annonce se fait seulement en choisissant
+des options (le cours, ou le style, le niveau, les jours et l'objectif ; et leur
+rôle) : personne ne peut écrire de message et vous n'avez rien à surveiller. Les
+autres voient un prénom et ce qui a été choisi. Quand quelqu'un clique sur **Ça
+m'intéresse**, l'auteur de l'annonce reçoit son nom et répond oui ou non. Avec un
+oui, la personne intéressée reçoit l'adresse e-mail de l'auteur et ils
+s'organisent entre eux ; sinon, personne ne reçoit d'adresse. Le tableau
+n'inscrit personne : quand deux élèves se sont décidés, ils vous le disent. Les
+annonces pour un cours disparaissent à la fin de sa période, et celles pour
+pratiquer au bout de 60 jours. Pour vous passer du tableau, désactivez **Les
+élèves peuvent utiliser le tableau des partenaires** dans **Paramètres > Règles
+de l'école**.
+
 **Changement de période.** Le bouton de ce nom, ici et dans **École >
 Périodes**, ouvre un guide pour passer de la période qui se termine à la
 suivante. **À surveiller**, dans Aujourd'hui, y mène dès quatre semaines avant
@@ -856,7 +871,7 @@ Les paramètres ont six sections :
   par les élèves et les professeurs connectés, et personne d'autre), fuseau
   horaire, langue par défaut, devise, délai pour avoir un rattrapage, nombre
   maximum d'absences par période, délai pour utiliser un rattrapage, places
-  libres, si les élèves peuvent choisir leur partenaire, les notifications sur le téléphone, qui peut ou doit
+  libres, si les élèves peuvent choisir leur partenaire et utiliser le tableau des partenaires, les notifications sur le téléphone, qui peut ou doit
   utiliser la connexion en deux étapes, au bout de combien de temps les données
   des élèves partis sont supprimées (voir **Données personnelles**), et
   réussites (voir **Progrès et badges**). Si vous changez le fuseau horaire, les cours à venir
@@ -985,7 +1000,8 @@ L'école décide de ce qu'elle garde sur chacun et pendant combien de temps ;
 l'application lui en donne les moyens. Sur chaque personne, elle enregistre son
 nom, son e-mail et son téléphone, son rôle de danse, ses cours, ses présences,
 ses absences, ses pauses, ses rattrapages et ses badges, ainsi que les demandes
-de partenaire qu'elle a faites. Tout se trouve dans la base de données de
+de partenaire qu'elle a faites, ses annonces sur le tableau des partenaires et
+celles qui l'ont intéressée. Tout se trouve dans la base de données de
 l'école, sur son propre hébergement : rien ne part chez les auteurs de
 l'application. Seules les notifications, si quelqu'un les active, passent par une
 autre entreprise (voir plus bas).
@@ -1031,7 +1047,8 @@ téléphone ou son ordinateur, un e-mail ou les deux. Chacun le choisit dans **M
 profil > Notifications**, pour chaque type de nouvelle :
 
 - **Élèves** : les changements dans leurs cours, les places libres, leurs
-  partenaires, les événements et les rappels d'inscription. Les nouvelles des
+  partenaires (avec les nouvelles du tableau des partenaires), les événements et
+  les rappels d'inscription. Les nouvelles des
   partenaires et des événements peuvent aussi être désactivées.
 - **Professeurs** : les changements dans les cours qu'ils donnent.
 - **Responsables** : les professeurs qui ne peuvent pas venir, ou qui le peuvent
@@ -1115,6 +1132,11 @@ son téléphone.
   leur partenaire et s'il vient. Dans **Mes cours**, **Ajouter mon partenaire**
   en demande un par e-mail, et les demandes des autres attendent un oui ou un
   non sur l'accueil. L'école a le dernier mot, et peut désactiver ces demandes.
+- **Tableau des partenaires** : là où ils cherchent avec qui s'inscrire ou
+  pratiquer, en choisissant des options. Un point dans le menu et une carte sur
+  l'accueil signalent que leur annonce intéresse quelqu'un. Quand quelqu'un leur
+  dit oui, son adresse e-mail se trouve en haut du tableau, jusqu'à un mois après
+  la fin de l'annonce.
 - **Événements** : ce qui arrive, les événements dont les dates sont à annoncer
   et, repliés, ceux des 30 derniers jours. Un point dans le menu signale les
   nouveaux. Chaque événement a son affiche, ses dates, son lieu avec un lien

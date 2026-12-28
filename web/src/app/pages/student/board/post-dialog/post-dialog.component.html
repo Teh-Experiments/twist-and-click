@@ -1,0 +1,121 @@
+<div hlmDialogHeader>
+  <h2 hlmDialogTitle class="pe-8 text-lg">{{ 'board.form.title' | translate }}</h2>
+  <p hlmDialogDescription class="text-muted-foreground">
+    {{ 'board.form.privacy' | translate }}
+  </p>
+</div>
+@if (options.failed()) {
+  <app-load-failed inline (retry)="options.reload()" />
+} @else if (!options.value()) {
+  <app-list-skeleton [count]="2" />
+} @else {
+  @let practice = model().kind === 'practice';
+  <form [formRoot]="form" class="flex min-w-0 flex-col gap-5">
+    @if (classOptions().length) {
+      <div hlmField>
+        <p hlmFieldLabel id="post-kind">{{ 'board.form.kind' | translate }}</p>
+        <hlm-toggle-group
+          type="single"
+          variant="outline"
+          [nullable]="false"
+          [value]="model().kind"
+          (valueChange)="pickKind($event)"
+          class="grid! w-full grid-cols-2 items-stretch"
+          aria-labelledby="post-kind"
+        >
+          @for (kind of kinds; track kind) {
+            <button
+              hlmToggleGroupItem
+              [value]="kind"
+              class="h-auto min-h-11 min-w-0 px-3 py-2 text-center leading-tight whitespace-normal"
+            >
+              {{ 'board.form.kinds.' + kind | translate }}
+            </button>
+          }
+        </hlm-toggle-group>
+      </div>
+    } @else {
+      <p class="text-muted-foreground text-sm" data-testid="no-classes">
+        {{ 'board.form.noClasses' | translate }}
+      </p>
+    }
+
+    @if (practice) {
+      <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+        <div hlmField>
+          <label hlmFieldLabel for="post-style">{{ 'board.form.style' | translate }}</label>
+          <app-select
+            id="post-style"
+            [formField]="form.discipline_id"
+            [options]="styleOptions()"
+            [placeholder]="'board.form.stylePlaceholder' | translate"
+            (valueChange)="styleChanged()"
+          />
+          <app-field-error [field]="form.discipline_id" />
+        </div>
+        <div hlmField>
+          <label hlmFieldLabel for="post-level">{{ 'board.form.level' | translate }}</label>
+          <app-select id="post-level" [formField]="form.level_id" [options]="levelOptions()" />
+          <app-field-error [field]="form.level_id" />
+        </div>
+      </div>
+    } @else {
+      <div hlmField>
+        <label hlmFieldLabel for="post-class">{{ 'board.form.class' | translate }}</label>
+        <app-select
+          id="post-class"
+          [formField]="form.class"
+          [options]="classOptions()"
+          [placeholder]="'board.form.classPlaceholder' | translate"
+        />
+        <app-field-error [field]="form.class" />
+      </div>
+    }
+
+    @if (partnered()) {
+      <div hlmField>
+        <label hlmFieldLabel for="post-role">{{ 'board.form.role' | translate }}</label>
+        <app-select
+          id="post-role"
+          [formField]="form.role"
+          [options]="roleOptions"
+          [placeholder]="'board.form.rolePlaceholder' | translate"
+        />
+        <app-field-error [field]="form.role" />
+      </div>
+    }
+
+    @if (practice) {
+      <div hlmField>
+        <p hlmFieldLabel id="post-days">{{ 'board.form.weekdays' | translate }}</p>
+        <app-chips
+          aria-labelledby="post-days"
+          [formField]="form.weekdays"
+          [options]="dayOptions()"
+        />
+        <app-field-error [field]="form.weekdays" />
+      </div>
+      <div hlmField>
+        <p hlmFieldLabel id="post-times">{{ 'board.form.times' | translate }}</p>
+        <app-chips aria-labelledby="post-times" [formField]="form.times" [options]="timeOptions" />
+        <app-field-error [field]="form.times" />
+      </div>
+      <div hlmField>
+        <p hlmFieldLabel id="post-goals">{{ 'board.form.goals' | translate }}</p>
+        <app-chips aria-labelledby="post-goals" [formField]="form.goals" [options]="goalOptions" />
+      </div>
+    }
+
+    @if (error()) {
+      <p class="text-destructive text-sm" role="alert">{{ error() }}</p>
+    }
+    <div hlmDialogFooter>
+      <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close(false)">
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button hlmBtn type="submit" [disabled]="form().submitting()">
+        {{ 'board.form.submit' | translate }}
+      </button>
+    </div>
+  </form>
+}

@@ -9,6 +9,7 @@ import { filter, map } from 'rxjs';
 import { Role } from '../../core/session.model';
 import { SessionService } from '../../core/session.service';
 import { NoticesService } from '../../core/notices.service';
+import { PartnerBoardService } from '../../core/partner-board.service';
 import { RecapsService } from '../../core/recaps.service';
 import { SchoolEventsService } from '../../core/school-events.service';
 import { StudentSpotsService } from '../../core/student-spots.service';
@@ -36,6 +37,13 @@ const NAV: Record<Role, { nav: NavGroup[]; tabs: NavItem[]; more: boolean }> = {
   teacher: { nav: TEACHER_NAV, tabs: TEACHER_TABS, more: false },
   student: { nav: STUDENT_NAV, tabs: STUDENT_TABS, more: true },
 };
+
+/** A dot in the menu: its test id, the translation key that says what it is, and how many there are. */
+interface MenuNews {
+  dot: string;
+  key: string;
+  n: number;
+}
 
 /**
  * Logged-in layout. On wide screens: a dark sidebar with the school, the menu
@@ -66,6 +74,7 @@ export class ShellComponent {
   private readonly spots = inject(StudentSpotsService);
   private readonly events = inject(SchoolEventsService);
   private readonly recaps = inject(RecapsService);
+  private readonly board = inject(PartnerBoardService);
   private readonly notices = inject(NoticesService);
   private readonly router = inject(Router);
 
@@ -73,7 +82,9 @@ export class ShellComponent {
   protected readonly nav = computed(() =>
     this.role().nav.map((g) => ({
       ...g,
-      items: g.items.filter((i) => !i.recaps || this.recaps.enabled()),
+      items: g.items.filter(
+        (i) => (!i.recaps || this.recaps.enabled()) && (!i.board || this.board.enabled()),
+      ),
     })),
   );
   protected readonly tabs = computed(() => this.role().tabs);
@@ -86,15 +97,11 @@ export class ShellComponent {
   );
   protected readonly countKey = countKey;
   protected readonly spotCount = computed(() => this.spots.available().length);
-  /** Events published since the reader last opened Events. */
-  protected readonly newEvents = computed(() => this.events.fresh().length);
-  /** The same, when Events is not a tab of its own: the dot goes on More. */
-  protected readonly newEventsInMore = computed(() =>
-    this.moreGroups().some((g) => g.items.some((i) => i.eventsBadge)) ? this.newEvents() : 0,
-  );
-  /** Recap videos added since the student last opened Recaps. */
-  protected readonly newRecaps = computed(() =>
-    this.recaps.enabled() ? this.recaps.fresh().length : 0,
+  /** What is new in the places outside the bottom bar: its dot goes on More. */
+  protected readonly newsInMore = computed(() =>
+    this.moreGroups()
+      .flatMap((g) => g.items.map((i) => this.news(i)))
+      .filter((n) => n !== null),
   );
 
   protected readonly initials = computed(() => initials(this.session.user()?.name ?? ''));
@@ -124,6 +131,20 @@ export class ShellComponent {
     document.getElementById('main')?.focus();
   }
 
+  /** What the dot beside a menu item is about, or null without one. */
+  protected news(item: NavItem): MenuNews | null {
+    let news: MenuNews | null = null;
+    if (item.eventsBadge)
+      news = { dot: 'events-dot', key: 'events.newCount', n: this.events.fresh().length };
+    if (item.recaps)
+      news = { dot: 'recaps-dot', key: 'recaps.newCount', n: this.recaps.fresh().length };
+    if (item.board) {
+      const n = this.board.waiting().length;
+      news = { dot: 'board-dot', key: countKey('board.waiting', n), n };
+    }
+    return news?.n ? news : null;
+  }
+
   protected isActive(item: NavItem): boolean {
     return this.section() === item.path;
   }
@@ -145,6 +166,7 @@ export class ShellComponent {
       if (role === 'student') {
         void this.spots.refresh();
         void this.recaps.refreshQuietly();
+        void this.board.refreshQuietly();
       }
       void this.events.refreshQuietly();
     });

@@ -55,6 +55,7 @@ export function rulesOf(s: SchoolSettings): SchoolRules {
     open_spots_enabled: s.open_spots_enabled,
     open_spots_from: s.open_spots_from ?? 1,
     partner_requests_enabled: s.partner_requests_enabled ?? true,
+    partner_board_enabled: s.partner_board_enabled ?? true,
     push_enabled: s.push_enabled ?? true,
     achievements_enabled: s.achievements_enabled ?? true,
     achievement_families_off: s.achievement_families_off ?? [],

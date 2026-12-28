@@ -1,0 +1,120 @@
+<div class="page">
+  <app-page-header
+    [title]="'board.title' | translate"
+    [subtitle]="'board.subtitle' | translate"
+    icon="iconoirGroup"
+    tone="sky"
+  >
+    @if (store.enabled()) {
+      <button hlmBtn type="button" (click)="add()">
+        <ng-icon name="iconoirPlus" aria-hidden="true" />
+        {{ 'board.new' | translate }}
+      </button>
+    }
+  </app-page-header>
+
+  <div class="page-split">
+    <div class="page-main">
+      @if (!store.enabled()) {
+        <app-empty icon="iconoirGroup" [title]="'board.off' | translate" />
+      } @else if (opening.failed()) {
+        <app-load-failed (retry)="opening.reload()" />
+      } @else if (!store.loaded()) {
+        <app-list-skeleton [count]="3" />
+      } @else {
+        @if (store.contacts().length) {
+          <section class="mb-8" data-testid="contacts">
+            <h2 class="section-title">{{ 'board.contacts' | translate }}</h2>
+            <p class="text-muted-foreground mb-3 text-sm">
+              {{ 'board.contactsHelp' | translate }}
+            </p>
+            <ul hlmCard class="gap-0 divide-y overflow-hidden py-0">
+              @for (c of store.contacts(); track c.id) {
+                <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3">
+                  <div class="min-w-0">
+                    <p class="font-bold wrap-anywhere">{{ c.name }}</p>
+                    <p class="text-muted-foreground text-sm">
+                      {{ 'board.about.' + c.kind | translate: { about: c.about } }}
+                    </p>
+                    @if (c.kind === 'class') {
+                      <p class="text-muted-foreground text-sm">
+                        {{ 'board.enrolHelp' | translate }}
+                      </p>
+                    }
+                  </div>
+                  <a
+                    class="text-primary inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-sm text-sm font-semibold outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+                    [href]="'mailto:' + c.email"
+                  >
+                    <ng-icon name="iconoirMail" class="shrink-0" aria-hidden="true" />
+                    <span class="wrap-anywhere">{{ c.email }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (store.mine().length) {
+          <section class="mb-8">
+            <h2 class="section-title mb-3">{{ 'board.mine' | translate }}</h2>
+            <ul class="flex flex-col gap-3">
+              @for (p of store.mine(); track p.id) {
+                <li><app-own-post [post]="p" /></li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (styles().length > 1) {
+          <app-select
+            class="mb-5 block max-w-xs"
+            [options]="styleOptions()"
+            [value]="style()"
+            (valueChange)="style.set($event)"
+            [aria-label]="'board.style' | translate"
+          />
+        }
+        @for (g of groups(); track g.kind) {
+          <section class="mb-8" [attr.data-testid]="'posts-' + g.kind">
+            <h2 class="section-title mb-3">{{ g.title | translate }}</h2>
+            <ul class="grid gap-3 sm:grid-cols-2">
+              @for (p of g.posts; track p.id) {
+                <li><app-post-card class="h-full" [post]="p" /></li>
+              }
+            </ul>
+          </section>
+        } @empty {
+          <app-empty
+            icon="iconoirGroup"
+            tone="sky"
+            [title]="'board.none' | translate"
+            [text]="store.mine().length ? null : ('board.noneHelp' | translate)"
+          />
+        }
+      }
+    </div>
+
+    @if (store.enabled()) {
+      <div class="page-side">
+        <div hlmCard class="gap-0 px-5 py-1">
+          <hlm-accordion>
+            <hlm-accordion-item>
+              <hlm-accordion-trigger triggerClass="text-base">
+                <span class="flex items-center gap-2">
+                  <ng-icon name="iconoirInfoCircle" aria-hidden="true" />
+                  {{ 'board.howItWorks' | translate }}
+                </span>
+              </hlm-accordion-trigger>
+              <hlm-accordion-content>
+                <p class="text-muted-foreground pb-3">{{ 'board.help' | translate }}</p>
+                <p class="text-muted-foreground pb-3">{{ 'board.helpContact' | translate }}</p>
+                <p class="text-muted-foreground pb-3">{{ 'board.helpEnrol' | translate }}</p>
+              </hlm-accordion-content>
+            </hlm-accordion-item>
+          </hlm-accordion>
+        </div>
+      </div>
+    }
+  </div>
+</div>

@@ -3,11 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { SessionService } from '../../core/session.service';
 import { NoticesService } from '../../core/notices.service';
+import { PartnerBoardService } from '../../core/partner-board.service';
 import { RecapsService } from '../../core/recaps.service';
 import { SchoolEventsService } from '../../core/school-events.service';
 import { StudentSpotsService } from '../../core/student-spots.service';
 import { schoolEvent } from '../../../testing/events.fixtures';
 import { availableSpot, manager, studentUser } from '../../../testing/fixtures';
+import { boardInterested, boardPost } from '../../../testing/board.fixtures';
 import { recap } from '../../../testing/recaps.fixtures';
 import { teacherUser } from '../../../testing/teacher.fixtures';
 import { provideTestApp, settle, textOf } from '../../../testing/providers';
@@ -18,6 +20,7 @@ class Page {}
 
 describe('ShellComponent', () => {
   let recapsStore: RecapsService;
+  let board: PartnerBoardService;
 
   async function render(user = manager, url = '/') {
     TestBed.configureTestingModule({
@@ -33,6 +36,8 @@ describe('ShellComponent', () => {
     const session = TestBed.inject(SessionService);
     session.user.set(user);
     session.school.set({ name: 'Swing Lab', timezone: 'UTC', locale: 'es' });
+    board = TestBed.inject(PartnerBoardService);
+    vi.spyOn(board, 'refreshQuietly').mockResolvedValue();
     recapsStore = TestBed.inject(RecapsService);
     vi.spyOn(recapsStore, 'refreshQuietly').mockResolvedValue();
     const router = TestBed.inject(Router);
@@ -108,6 +113,22 @@ describe('ShellComponent', () => {
     expect(textOf(el)).toContain('nav.recaps');
     expect(el.querySelector('[data-testid="recaps-dot"]')).not.toBeNull();
     expect(el.querySelector('[data-testid="more-dot"]')).not.toBeNull();
+  });
+
+  it('shows the partner board where the school has it, with a dot while someone waits for an answer', async () => {
+    const { fixture, el, session } = await render(studentUser);
+    const dot = () => el.querySelector('[data-testid="board-dot"]');
+    expect(textOf(el)).not.toContain('nav.board');
+    session.school.update((s) => ({ ...s!, partner_board: true }));
+    await settle(fixture);
+    expect(board.refreshQuietly).toHaveBeenCalled();
+    expect(textOf(el)).toContain('nav.board');
+    expect(dot()).toBeNull();
+    board.mine.set([boardPost({ interested: [boardInterested()] })]);
+    fixture.detectChanges();
+    expect(dot()).not.toBeNull();
+    // Once in the menu and once on More.
+    expect(textOf(el).match(/board\.waiting\.one/g)).toHaveLength(2);
   });
 
   it('puts the dot on More for a new recap or event, until both are seen', async () => {

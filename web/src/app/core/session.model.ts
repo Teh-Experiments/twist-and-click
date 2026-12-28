@@ -42,6 +42,8 @@ export interface School {
   recaps?: boolean;
   /** Students can ask for a partner; off, only managers link partners. */
   partner_requests?: boolean;
+  /** Students can look for a partner on the board. */
+  partner_board?: boolean;
   /** How to reach the school; only once logged in, and null when it gave none. */
   contact?: SchoolContact | null;
 }

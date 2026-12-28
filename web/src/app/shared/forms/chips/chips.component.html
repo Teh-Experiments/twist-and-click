@@ -1,0 +1,14 @@
+@for (o of options(); track o.value) {
+  @let on = value().includes(o.value);
+  <button
+    type="button"
+    hlmBtn
+    size="sm"
+    [variant]="on ? 'default' : 'outline'"
+    [attr.aria-pressed]="on"
+    [disabled]="disabled()"
+    (click)="toggle(o.value)"
+  >
+    {{ o.key ? (o.key | translate) : o.label }}
+  </button>
+}

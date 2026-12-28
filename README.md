@@ -34,7 +34,8 @@ Built entirely with AI (Claude), by a long-time developer.
   term by term, with invitations by email and a four-step guide for the change
   of term.
 - **Partners**: students enrol as a couple, class by class, or ask each other
-  in the app and the school approves.
+  in the app and the school approves. On a board they look for someone to enrol
+  or practise with, by choosing options, never writing messages.
 - **Absences**: students say they can't come, for one class or a whole trip;
   notice given in time earns a recovery class.
 - **Open spots**: when a partnered class is unbalanced, students of the same
