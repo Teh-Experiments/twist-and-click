@@ -88,6 +88,7 @@ class TeacherCalendarController extends Controller
      *     paused: list<array{user_id: int, name: string}>,
      *     recap: RecapResource|null,
      *     can_add_recap: bool,
+     *     can_add_note: bool,
      *     mine: bool,
      *     my_absence: array{id: int, user_id: int, name: string, note: string|null, handled: bool, replaced: bool}|null,
      *     previous_id: int|null,

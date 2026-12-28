@@ -6204,6 +6204,9 @@
                                                         "can_add_recap": {
                                                             "type": "boolean"
                                                         },
+                                                        "can_add_note": {
+                                                            "type": "boolean"
+                                                        },
                                                         "open_spots": {
                                                             "type": [
                                                                 "object",
@@ -6286,6 +6289,7 @@
                                                         "paused",
                                                         "recap",
                                                         "can_add_recap",
+                                                        "can_add_note",
                                                         "open_spots",
                                                         "teachers_away",
                                                         "previous_id",
@@ -18596,18 +18600,19 @@
                 }
             }
         },
-        "/recaps/{recap}": {
+        "/sessions/{session}/note": {
             "put": {
-                "operationId": "recap.update",
+                "operationId": "recap.note",
+                "summary": "Writes the notes of a class date, with a video or without, or deletes\nthem (null). \"was\" is what they said when the person opened them",
                 "tags": [
                     "Recap"
                 ],
                 "parameters": [
                     {
-                        "name": "recap",
+                        "name": "session",
                         "in": "path",
                         "required": true,
-                        "description": "The recap ID",
+                        "description": "The session ID",
                         "schema": {
                             "type": "integer"
                         }
@@ -18625,11 +18630,18 @@
                                             "string",
                                             "null"
                                         ],
-                                        "maxLength": 300
+                                        "maxLength": 2000
+                                    },
+                                    "was": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
                                     }
                                 },
                                 "required": [
-                                    "note"
+                                    "note",
+                                    "was"
                                 ]
                             }
                         }
@@ -18644,7 +18656,14 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/components/schemas/RecapResource"
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/RecapResource"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -18683,9 +18702,12 @@
                         "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
-            },
+            }
+        },
+        "/recaps/{recap}": {
             "delete": {
                 "operationId": "recap.destroy",
+                "summary": "Deletes the video. The notes stay, until they are deleted themselves",
                 "tags": [
                     "Recap"
                 ],
@@ -18767,7 +18789,7 @@
                                             "string",
                                             "null"
                                         ],
-                                        "maxLength": 300
+                                        "maxLength": 2000
                                     }
                                 },
                                 "required": [
@@ -25759,6 +25781,9 @@
                                                         "can_add_recap": {
                                                             "type": "boolean"
                                                         },
+                                                        "can_add_note": {
+                                                            "type": "boolean"
+                                                        },
                                                         "mine": {
                                                             "type": "boolean"
                                                         },
@@ -25822,6 +25847,7 @@
                                                         "paused",
                                                         "recap",
                                                         "can_add_recap",
+                                                        "can_add_note",
                                                         "mine",
                                                         "my_absence",
                                                         "previous_id",
@@ -28970,7 +28996,10 @@
                         ]
                     },
                     "video_url": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "poster_url": {
                         "type": [

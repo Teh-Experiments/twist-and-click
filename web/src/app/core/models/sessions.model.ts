@@ -112,7 +112,7 @@ export interface CalendarSession extends ClassSession {
     missing: { role: 'leader' | 'follower'; count: number } | null;
   };
   has_recap?: boolean;
-  /** The class has ended and its recap can still be added or replaced. */
+  /** The class has ended and its recap video can still be added or replaced. */
   can_add_recap?: boolean;
 }
 
@@ -205,9 +205,11 @@ export interface SessionDetail extends DashboardSession {
   /** The dates before and after of the same weekly class, if any. */
   previous_id?: number | null;
   next_id?: number | null;
-  /** Its recap video, if it has one. */
+  /** Its recap, a video or notes, if it has one. */
   recap?: Recap | null;
   can_add_recap?: boolean;
+  /** It has started: its notes can be written. */
+  can_add_note?: boolean;
   /** Its teachers who said they can't teach it. */
   teachers_away?: TeacherAbsence[];
 }

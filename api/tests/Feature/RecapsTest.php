@@ -345,14 +345,13 @@ class RecapsTest extends TestCase
             ->assertJsonValidationErrors(['size' => 'no space']);
     }
 
-    public function test_the_note_is_changed_and_the_recap_deleted_by_whoever_sees_the_class(): void
+    public function test_a_recap_is_deleted_by_whoever_sees_the_class(): void
     {
         $this->ana->update(['teacher_scope' => 'assigned']);
         $mine = $this->upload($this->manager, $this->sessionOf($this->lindy, '2027-01-12'))->json('data.id');
         $balboa = $this->upload($this->manager, $this->sessionOf($this->balboa, '2027-01-06'))->json('data.id');
 
-        $this->actingAs($this->ana)->putJson("/api/recaps/{$mine}", ['note' => 'New note'])->assertOk()->assertJsonPath('data.note', 'New note');
-        $this->putJson("/api/recaps/{$balboa}", ['note' => 'x'])->assertNotFound();
+        $this->actingAs($this->ana);
         $this->deleteJson("/api/recaps/{$balboa}")->assertNotFound();
         $this->deleteJson("/api/recaps/{$mine}")->assertNoContent();
         $this->actingAs($this->lola)->deleteJson("/api/recaps/{$balboa}")->assertForbidden();

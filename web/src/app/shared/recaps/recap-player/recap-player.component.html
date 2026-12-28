@@ -5,7 +5,7 @@
   playsinline
   preload="metadata"
   controlslist="nodownload"
-  [src]="recap().video_url"
+  [src]="recap().video_url ?? ''"
   [poster]="recap().poster_url ?? ''"
   [attr.aria-label]="
     'recaps.videoOf'

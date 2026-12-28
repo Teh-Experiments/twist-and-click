@@ -135,11 +135,12 @@
         } @else if (wentLike.failed()) {
           <app-load-failed inline (retry)="wentLike.reload()" />
         }
-        @if (s.recap || s.can_add_recap) {
+        @if (s.recap || s.can_add_recap || s.can_add_note) {
           <app-session-recap
             [session]="s"
             [recap]="s.recap ?? null"
             [canAdd]="!!s.can_add_recap"
+            [canNote]="!!s.can_add_note"
             (changed)="loaded.reload()"
           />
         }

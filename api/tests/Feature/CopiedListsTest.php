@@ -12,6 +12,7 @@ use App\Models\SchoolBadge;
 use App\Rules\ShortRange;
 use App\Support\Achievements\Badge;
 use App\Support\Achievements\Catalogue;
+use App\Support\Recaps\RecapChanges;
 use App\Support\Recaps\RecapUploads;
 use App\Support\System\Installer;
 use BackedEnum;
@@ -81,6 +82,7 @@ class CopiedListsTest extends TestCase
             'days away at once' => [ShortRange::DAYS, 'MAX_DAYS', 'pages/student/away/away.utils.ts'],
             'seconds of a recap' => [RecapUploads::MAX_SECONDS, 'MAX_SECONDS', 'shared/recaps/recap-video.service.ts'],
             'size of a recap' => [RecapUploads::MAX_BYTES, 'MAX_BYTES', 'shared/recaps/recap-video.service.ts'],
+            'letters of the notes of a class' => [RecapChanges::MAX_NOTE, 'MAX_NOTE', 'shared/recaps/recap.utils.ts'],
             'pinned badges' => ['Http/Controllers/Student/AchievementController.php#pinned', 'MAX_PINNED', 'shared/achievements/badge-wall/badge-wall.component.ts'],
         ];
     }

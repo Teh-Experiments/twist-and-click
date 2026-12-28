@@ -38,7 +38,7 @@ export interface School {
   currency?: string;
   /** Students earn badges, unless the school switched them off. */
   achievements?: boolean;
-  /** The school adds recap videos to its past classes. */
+  /** The school adds recap videos to its past classes; notes need no switch. */
   recaps?: boolean;
   /** Students can ask for a partner; off, only managers link partners. */
   partner_requests?: boolean;

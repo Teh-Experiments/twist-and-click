@@ -10,7 +10,7 @@ import { StudentSpotsService } from '../../core/student-spots.service';
 import { schoolEvent } from '../../../testing/events.fixtures';
 import { availableSpot, manager, studentUser } from '../../../testing/fixtures';
 import { boardInterested, boardPost } from '../../../testing/board.fixtures';
-import { recap } from '../../../testing/recaps.fixtures';
+import { notes, recap } from '../../../testing/recaps.fixtures';
 import { teacherUser } from '../../../testing/teacher.fixtures';
 import { provideTestApp, settle, textOf } from '../../../testing/providers';
 import { ShellComponent } from './shell.component';
@@ -129,6 +129,14 @@ describe('ShellComponent', () => {
     expect(dot()).not.toBeNull();
     // Once in the menu and once on More.
     expect(textOf(el).match(/board\.waiting\.one/g)).toHaveLength(2);
+  });
+
+  it('shows Recaps in a school without videos once there are notes', async () => {
+    const { fixture, el } = await render(studentUser);
+    recapsStore.recaps.set([notes()]);
+    await settle(fixture);
+    expect(textOf(el)).toContain('nav.recaps');
+    expect(el.querySelector('[data-testid="recaps-dot"]')).not.toBeNull();
   });
 
   it('puts the dot on More for a new recap or event, until both are seen', async () => {

@@ -12,7 +12,7 @@ export interface NavItem {
   spotsBadge?: boolean;
   /** Shows a dot when an event was published since the reader last looked. */
   eventsBadge?: boolean;
-  /** Only for schools that use class recap videos; shows a dot when one was added since the student last looked. */
+  /** Only where there are class recaps, videos or notes (RecapsService.enabled); shows a dot when one was added since the student last looked. */
   recaps?: boolean;
   /** Only for schools with the partner board; shows a dot while someone waits for the student's answer. */
   board?: boolean;

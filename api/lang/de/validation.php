@@ -153,6 +153,7 @@ return [
         'with_partner' => 'Mit Partner:in',
         'used_on' => 'Tag des Nachholens',
         'note' => 'Notiz',
+        'was' => 'Notiz',
         'message' => 'Nachricht',
         'reason' => 'Grund',
         'done' => 'Erledigt',
