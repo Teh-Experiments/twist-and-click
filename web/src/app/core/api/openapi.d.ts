@@ -431,7 +431,7 @@ export interface paths {
       cookie?: never;
     };
     /** The student's link, created the first time it is asked for */
-    get: operations['calendarFeed.link_186'];
+    get: operations['calendarFeed.link_187'];
     put?: never;
     post?: never;
     delete?: never;
@@ -450,7 +450,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** A new link: the old one stops working */
-    post: operations['calendarFeed.reset_187'];
+    post: operations['calendarFeed.reset_188'];
     delete?: never;
     options?: never;
     head?: never;
@@ -465,7 +465,7 @@ export interface paths {
       cookie?: never;
     };
     /** The student's link, created the first time it is asked for */
-    get: operations['calendarFeed.link_203'];
+    get: operations['calendarFeed.link_204'];
     put?: never;
     post?: never;
     delete?: never;
@@ -484,7 +484,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** A new link: the old one stops working */
-    post: operations['calendarFeed.reset_204'];
+    post: operations['calendarFeed.reset_205'];
     delete?: never;
     options?: never;
     head?: never;
@@ -3049,7 +3049,13 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** They count as coming that day, even over the places of the room */
+    /**
+     * They count as coming that day, even over the places of the room. They
+     *     pay the class's price for a single class unless it says another one,
+     *     which it must when the class has none
+     * @description ⚠️ Cannot generate request documentation: Cannot evaluate validation rules (1 evaluators failed):
+     *       [NodeRulesEvaluator] Cannot access private constant App\Http\Controllers\Manager\VisitorController::PRICE (at /home/user/twist-and-click/api/vendor/dedoc/scramble/src/Support/OperationExtensions/RulesEvaluator/ConstFetchEvaluator.php:42)
+     */
     post: operations['manager.visitor.store'];
     delete?: never;
     options?: never;
@@ -3070,7 +3076,12 @@ export interface paths {
     delete: operations['manager.visitor.destroy'];
     options?: never;
     head?: never;
-    patch?: never;
+    /**
+     * What they pay: empty is the class's price for a single class
+     * @description ⚠️ Cannot generate request documentation: Cannot evaluate validation rules (1 evaluators failed):
+     *       [NodeRulesEvaluator] Cannot access private constant App\Http\Controllers\Manager\VisitorController::PRICE (at /home/user/twist-and-click/api/vendor/dedoc/scramble/src/Support/OperationExtensions/RulesEvaluator/ConstFetchEvaluator.php:42)
+     */
+    patch: operations['visitor.update'];
     trace?: never;
   };
   '/teacher/sessions/{session}/visitors': {
@@ -5078,7 +5089,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.link_186': {
+  'calendarFeed.link_187': {
     parameters: {
       query?: never;
       header?: never;
@@ -5112,7 +5123,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.reset_187': {
+  'calendarFeed.reset_188': {
     parameters: {
       query?: never;
       header?: never;
@@ -5146,7 +5157,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.link_203': {
+  'calendarFeed.link_204': {
     parameters: {
       query?: never;
       header?: never;
@@ -5180,7 +5191,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.reset_204': {
+  'calendarFeed.reset_205': {
     parameters: {
       query?: never;
       header?: never;
@@ -5798,7 +5809,9 @@ export interface operations {
                 role: 'leader' | 'follower' | 'both' | null;
                 note: string | null;
                 mine: boolean;
+                price: number | null;
               }[];
+              visit_price: number | null;
               room_capacity: number | null;
               paused: {
                 user_id: number;
@@ -8838,6 +8851,12 @@ export interface operations {
                 students: number;
               }[];
               couples: number;
+              visitors: {
+                count: number;
+                income: number;
+                unpriced: number;
+                unpriced_session_id: number | null;
+              };
               enrolled: number;
               projected: number;
             }[];
@@ -8845,6 +8864,7 @@ export interface operations {
               enrolled: number;
               projected: number;
               students: number;
+              visitors: number;
               class: components['schemas']['ClassSummary'];
             }[];
             disciplines: {
@@ -14138,6 +14158,7 @@ export interface operations {
               couple_price: number | null;
               dance_class_id: number;
             }[];
+            visit_price: number | null;
             sessions_count: number;
             holiday_sessions_count: number;
             students_count: number;
@@ -14549,6 +14570,7 @@ export interface operations {
               price: number;
               couple_price: number | null;
             }[];
+            visit_price: number | null;
             bundles: {
               name: string;
               classes: number;
@@ -14566,6 +14588,7 @@ export interface operations {
                 price: number;
                 couple_price: number | null;
               }[];
+              visit_price: number | null;
             }[];
           };
         };
@@ -14615,7 +14638,11 @@ export interface operations {
               /** @description Only for a class with its own price; empty: each of a couple pays it. */
               couple_price?: number | null;
             }[];
+            /** @description Empty: the class costs the term's price for it. */
+            visit_price?: number | null;
           }[];
+          /** @description Coming to a single class without being enrolled. Missing: those prices stay as they are. */
+          visit_price?: number | null;
           /** @description Missing: the bundles stay as they are. */
           bundles?: {
             name: string;
@@ -14650,6 +14677,7 @@ export interface operations {
               price: number;
               couple_price: number | null;
             }[];
+            visit_price: number | null;
             bundles: {
               name: string;
               classes: number;
@@ -14667,6 +14695,7 @@ export interface operations {
                 price: number;
                 couple_price: number | null;
               }[];
+              visit_price: number | null;
             }[];
           };
         };
@@ -14956,22 +14985,10 @@ export interface operations {
     parameters: {
       query?: never;
       header?: never;
-      path: {
-        /** @description The session ID */
-        session: number;
-      };
+      path?: never;
       cookie?: never;
     };
-    requestBody: {
-      content: {
-        'application/json': {
-          name: string;
-          /** @enum {string|null} */
-          role?: 'leader' | 'follower' | 'both' | null;
-          note?: string | null;
-        };
-      };
-    };
+    requestBody?: never;
     responses: {
       201: {
         headers: {
@@ -14986,7 +15003,6 @@ export interface operations {
         };
       };
       401: components['responses']['AuthenticationException'];
-      404: components['responses']['ModelNotFoundException'];
       422: components['responses']['ValidationException'];
       /** @description Too many requests */
       429: {
@@ -15023,6 +15039,38 @@ export interface operations {
       };
       401: components['responses']['AuthenticationException'];
       404: components['responses']['ModelNotFoundException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'visitor.update': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['AuthenticationException'];
+      422: components['responses']['ValidationException'];
       /** @description Too many requests */
       429: {
         headers: {

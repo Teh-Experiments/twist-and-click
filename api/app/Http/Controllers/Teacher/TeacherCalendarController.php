@@ -106,7 +106,7 @@ class TeacherCalendarController extends Controller
 
         $visible = fn () => $this->access->sessions(ClassSession::query(), $teacher)->where('dance_class_id', $session->dance_class_id);
 
-        return response()->json(['data' => $view->detail($request, $session, emails: false) + [
+        return response()->json(['data' => $view->detail($request, $session, manager: false) + [
             'mine' => $session->isTaughtBy($teacher),
             // What they told the school, if they can't teach it.
             'my_absence' => collect($this->away->on(collect([$session]))[$session->id] ?? [])->firstWhere('user_id', $teacher->id),

@@ -58,6 +58,7 @@ describe('SessionDetailComponent', () => {
         releaseSpot: vi.fn().mockResolvedValue({}),
         addVisitor: vi.fn().mockResolvedValue({}),
         removeVisitor: vi.fn().mockResolvedValue({}),
+        priceVisitor: vi.fn().mockResolvedValue(null),
         classStats: vi.fn().mockResolvedValue(classStatsDetail()),
         classes: vi.fn().mockResolvedValue([danceClass()]),
         disciplines: vi.fn().mockResolvedValue([discipline()]),
@@ -114,6 +115,23 @@ describe('SessionDetailComponent', () => {
     expect(api.removeVisitor).toHaveBeenCalledWith(80);
     await click('visitors.remove');
     expect(api.removeVisitor).toHaveBeenCalledTimes(1);
+  });
+
+  it('changes what a visitor pays', async () => {
+    const { el, fixture, api } = await render(
+      sessionDetail({ visitors: [visitor()] }),
+      [],
+      formDialogs({ price: 9 }, undefined),
+    );
+    const change = async () => {
+      el.querySelector<HTMLButtonElement>('[data-testid=visitor-price]')!.click();
+      await settle(fixture);
+    };
+    await change();
+    expect(api.priceVisitor).toHaveBeenCalledWith(80, 9);
+    expect(api.session).toHaveBeenCalledTimes(2);
+    await change();
+    expect(api.session).toHaveBeenCalledTimes(2);
   });
 
   const started = () => new Date(Date.now() - 2 * 3600_000).toISOString();

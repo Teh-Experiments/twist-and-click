@@ -36,6 +36,26 @@
     </p>
   }
 
+  @for (t of unpricedVisitors(); track t.term.id) {
+    @let v = t.visitors!;
+    <p
+      class="bg-peach text-peach-ink mb-3 flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium"
+      role="status"
+      data-testid="income-unpriced-visitors"
+    >
+      <ng-icon name="iconoirWarningTriangle" class="mt-0.5 shrink-0" aria-hidden="true" />
+      <span>
+        {{
+          countKey('income.unpricedVisitors', v.unpriced)
+            | translate: { term: t.term.name, n: v.unpriced }
+        }}
+        <a class="stats-link" [routerLink]="['/manager/sessions', v.unpriced_session_id]">{{
+          'income.setVisitorPrice' | translate
+        }}</a>
+      </span>
+    </p>
+  }
+
   @let tot = totals()!;
   <div class="grid gap-3 sm:grid-cols-3">
     <app-number-tile

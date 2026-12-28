@@ -116,6 +116,31 @@
                     <app-status tone="muted" icon="iconoirMapPin">{{
                       'visitors.badge' | translate
                     }}</app-status>
+                    @if (!teacher()) {
+                      @let price = paid(v);
+                      <button
+                        type="button"
+                        class="stats-link inline-flex min-h-6 items-center text-xs"
+                        data-testid="visitor-price"
+                        (click)="priceVisitor.emit(v)"
+                        [disabled]="busy()"
+                        [attr.aria-label]="
+                          ('visitors.changePrice' | translate: { name: v.name }) +
+                          ': ' +
+                          (price === null
+                            ? ('visitors.noPrice' | translate)
+                            : visitors.money(price))
+                        "
+                      >
+                        @if (price !== null) {
+                          {{ visitors.money(price) }}
+                        } @else {
+                          <app-status tone="warning" icon="iconoirWarningTriangle">{{
+                            'visitors.noPrice' | translate
+                          }}</app-status>
+                        }
+                      </button>
+                    }
                     @if (v.note) {
                       <span class="text-muted-foreground min-w-0 text-xs break-words">{{
                         v.note

@@ -44,6 +44,7 @@ return [
     'visitor_cancelled' => 'Esta clase está cancelada. Deshaz la cancelación para añadir a alguien.',
     'visitor_listed' => ':name ya está en la lista de visitantes de esta clase. Si son dos personas, añade un apellido.',
     'visitor_not_yours' => 'Solo la escuela o quien añadió a este visitante puede quitarlo.',
+    'visitor_price' => 'Esta clase no tiene precio para venir una sola vez. Escribe lo que paga, o 0 si nada.',
     'class_closed_quietly' => 'No se avisa a sus alumnos: díselo tú.',
     'teacher_inactive' => 'Este profesor está desactivado. Elige otro.',
     'prices_moved' => '1 alumno paga con una forma de pago que vas a quitar. Pasaría a pagar con la de las inscripciones nuevas.|:count alumnos pagan con una forma de pago que vas a quitar. Pasarían a pagar con la de las inscripciones nuevas.',

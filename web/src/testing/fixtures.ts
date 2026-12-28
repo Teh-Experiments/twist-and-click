@@ -152,7 +152,15 @@ export function covering(over: Partial<CoveringStudent> = {}): CoveringStudent {
 }
 
 export function visitor(over: Partial<SessionVisitor> = {}): SessionVisitor {
-  return { id: 80, name: 'Inês Duarte', role: 'leader', note: null, mine: false, ...over };
+  return {
+    id: 80,
+    name: 'Inês Duarte',
+    role: 'leader',
+    note: null,
+    mine: false,
+    price: null,
+    ...over,
+  };
 }
 
 export function rosterStudent(over: Partial<RosterStudent> = {}): RosterStudent {
@@ -185,6 +193,7 @@ export function sessionDetail(over: Partial<SessionDetail> = {}): SessionDetail 
     ],
     covering: [covering()],
     visitors: [],
+    visit_price: 12,
     room_capacity: null,
     ...over,
   };
@@ -785,9 +794,14 @@ export function termPrices(over: Partial<TermPrices> = {}): TermPrices {
       { price_unit: 'quarter', price: 90 },
     ],
     bundles: [],
+    visit_price: null,
     classes: [
-      { class: classSummary(), prices: [{ price_unit: 'quarter', price: 120 }] },
-      { class: classSummary({ id: 9 }), prices: [] },
+      {
+        class: classSummary(),
+        prices: [{ price_unit: 'quarter', price: 120 }],
+        visit_price: null,
+      },
+      { class: classSummary({ id: 9 }), prices: [], visit_price: null },
     ],
     ...over,
   };

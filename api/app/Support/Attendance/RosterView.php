@@ -58,11 +58,12 @@ class RosterView
 
     /**
      * One session with its full roster: role and absence notice per student,
-     * who covers an open spot, who visits and who is on a pause. Teachers get no emails.
+     * who covers an open spot, who visits and who is on a pause. Only
+     * managers get the emails and what visitors pay.
      *
      * @return array<string, mixed>
      */
-    public function detail(Request $request, ClassSession $session, bool $emails): array
+    public function detail(Request $request, ClassSession $session, bool $manager): array
     {
         $session->loadMissing(['danceClass.discipline', 'danceClass.level', 'danceClass.room', 'holiday', 'term']);
         $roster = $this->roster->of($session);
@@ -74,7 +75,7 @@ class RosterView
             ->map(fn (Enrolment $e) => [
                 'user_id' => $e->user_id,
                 'name' => $e->user->name,
-                ...($emails ? ['email' => $e->user->email] : []),
+                ...($manager ? ['email' => $e->user->email] : []),
                 'role' => $e->role?->value,
                 // Who they dance with in this class, and whether that person is expected too.
                 'partner' => ($c = $couples->first(fn (ClassCouple $c) => $c->has($e->user_id))) ? [
@@ -111,7 +112,10 @@ class RosterView
                 'note' => $v->note,
                 // Added by whoever is looking: a teacher can take back only those.
                 'mine' => $v->added_by !== null && $v->added_by === $request->user()?->id,
+                // Empty: the class's price for a single class.
+                ...($manager ? ['price' => $v->price] : []),
             ])->values(),
+            ...($manager ? ['visit_price' => $session->term->visitPriceOf($session->dance_class_id)] : []),
             // Visitors can take the date over them.
             'room_capacity' => $session->place()->capacity,
             // On a pause that day (an injury, a trip): not expected, their spot is free.

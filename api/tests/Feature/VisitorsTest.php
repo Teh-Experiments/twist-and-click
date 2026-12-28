@@ -45,6 +45,7 @@ class VisitorsTest extends TestCase
         $this->manager = User::factory()->manager()->create();
         $this->teacher = User::factory()->teacher()->create(['teacher_scope' => 'assigned']);
         $this->winter = $this->makeTerm('Winter', '2027-01-04', '2027-01-31');
+        $this->winter->visitPrices()->create(['price' => 12]);
         $this->lindy = $this->makeClass();
         $this->lindy->teachers()->attach($this->teacher);
         Room::query()->update(['capacity' => 2]);
@@ -78,7 +79,7 @@ class VisitorsTest extends TestCase
         $this->add(['name' => ' Inês ', 'note' => 'From Lisbon'])->assertCreated();
 
         $detail = $this->getJson("/api/manager/sessions/{$this->tuesday->id}")->assertOk()->json('data');
-        $this->assertSame(['id' => SessionVisitor::query()->sole()->id, 'name' => 'Inês', 'role' => 'leader', 'note' => 'From Lisbon', 'mine' => true], $detail['visitors'][0]);
+        $this->assertSame(['id' => SessionVisitor::query()->sole()->id, 'name' => 'Inês', 'role' => 'leader', 'note' => 'From Lisbon', 'mine' => true, 'price' => null], $detail['visitors'][0]);
         $this->assertSame([2, 1, 3, 2], [$detail['counts']['enrolled']['total'], $detail['counts']['visitors'], $detail['counts']['coming']['total'], $detail['room_capacity']]);
         $this->getJson('/api/manager/sessions?from=2027-01-05&to=2027-01-12')
             ->assertJsonPath('data.0.counts.coming', 3)->assertJsonPath('data.0.counts.visitors', 1)

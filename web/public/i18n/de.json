@@ -454,7 +454,11 @@
       "bundleCount": {
         "one": "1 Paket",
         "other": "{{n}} Pakete"
-      }
+      },
+      "visit": "Einzelner Termin",
+      "visitHint": "Was jemand ohne Anmeldung zahlt, um einmal zu kommen, zum Beispiel ein Gast aus einer anderen Stadt. Bleibt das Feld leer, gilt der Preis pro Termin, wenn du ihn anbietest.",
+      "eachVisit": "einzelner Termin",
+      "perVisit": "{{price}} für einen einzelnen Termin"
     },
     "holiday": {
       "help": "An freien Tagen findet kein Kurs statt. Termine an diesen Tagen fallen automatisch aus und kommen zurück, wenn du den freien Tag entfernst.",
@@ -1717,7 +1721,12 @@
     "untold": {
       "one": "{{names}} ist zu Gast und hat kein Konto: Sag selbst Bescheid.",
       "other": "{{names}} sind zu Gast und haben kein Konto: Sag ihnen selbst Bescheid."
-    }
+    },
+    "price": "Was die Person zahlt",
+    "priceOfClass": "Leer lassen für den Preis eines einzelnen Termins: {{price}}.",
+    "priceNeeded": "Dieser Kurs hat keinen Preis für einen einzelnen Termin. Gib ein, was die Person zahlt, oder 0, wenn nichts.",
+    "changePrice": "Was {{name}} zahlt",
+    "noPrice": "Kein Preis"
   },
   "stats": {
     "title": "Statistik",
@@ -2020,7 +2029,7 @@
     "order": "Darf nicht vor dem ersten Datum liegen."
   },
   "income": {
-    "help": "Was die Teilnehmenden zahlen sollten, nach den Preisen der Kursblöcke und den Anmeldungen. Die App nimmt keine Zahlungen entgegen: Das ist eine Prognose zur Planung.",
+    "help": "Was die Teilnehmenden zahlen sollten, nach den Preisen der Kursblöcke, den Anmeldungen und den Gästen einzelner Termine. Die App nimmt keine Zahlungen entgegen: Das ist eine Prognose zur Planung.",
     "year": "Jahr",
     "yearTotal": "Erwartet für {{year}}",
     "split": "{{enrolled}} bestätigt · {{projected}} noch nicht bestätigt",
@@ -2088,7 +2097,12 @@
         "one": "{{n}} weitere Person bringt so viel ein wie die letzte in der Liste.",
         "other": "{{n}} weitere Personen bringen so viel ein wie die letzte in der Liste."
       }
-    }
+    },
+    "unpricedVisitors": {
+      "one": "{{term}}: 1 Gast ohne Preis wird nicht mitgezählt.",
+      "other": "{{term}}: {{n}} Gäste ohne Preis werden nicht mitgezählt."
+    },
+    "setVisitorPrice": "Festlegen, was sie zahlen"
   },
   "progress": {
     "title": "Dein Fortschritt",

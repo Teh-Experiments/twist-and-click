@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * What a term costs: its price options and bundles, and the classes that
- * have a price of their own in it.
+ * have a price of their own in it. Also what coming to a single class costs.
  */
 class TermPrices
 {
@@ -24,21 +24,24 @@ class TermPrices
     public function of(Term $term): array
     {
         $own = $term->classPrices()->get()->groupBy('dance_class_id');
+        $visits = $term->visitPrices()->get();
         $classes = DanceClass::query()->with(['discipline', 'level', 'room'])
             ->where(fn ($q) => $q->where('active', true)
                 ->orWhereHas('sessions', fn ($s) => $s->where('term_id', $term->id))
-                ->orWhereIn('id', $own->keys()))
+                ->orWhereIn('id', $own->keys()->merge($visits->pluck('dance_class_id')->filter())))
             ->get()
             ->sortBy(fn (DanceClass $c) => [$c->discipline->name, $c->level->position, $c->weekday, $c->starts_at]);
 
         return [
             'term' => ['id' => $term->id, 'name' => $term->name, 'price_unit' => $term->price_unit],
             'options' => $term->prices,
+            'visit_price' => $visits->firstWhere('dance_class_id', null)?->price,
             'bundles' => $term->bundleOffers(),
             'classes' => $classes->map(fn (DanceClass $c) => [
                 'class' => ClassSummary::of($c),
                 'prices' => $own->get($c->id, collect())
                     ->map(fn (ClassPrice $p) => ['price_unit' => $p->price_unit, 'price' => $p->price, 'couple_price' => $p->couple_price])->values(),
+                'visit_price' => $visits->firstWhere('dance_class_id', $c->id)?->price,
             ])->values(),
         ];
     }
@@ -100,6 +103,25 @@ class TermPrices
             foreach ($bundles as $bundle) {
                 foreach (array_filter($bundle['prices'], $useful) as $price) {
                     $term->bundles()->create(['name' => $bundle['name'], 'classes' => $bundle['classes']] + $price);
+                }
+            }
+        }, attempts: 3);
+    }
+
+    /**
+     * Puts these prices for a single class in place of the term's: one for
+     * any class, and those of the classes that cost something else.
+     *
+     * @param  list<array{dance_class_id: int, visit_price?: float|int|string|null}>  $classes
+     */
+    public function replaceVisits(Term $term, float|int|string|null $price, array $classes): void
+    {
+        $all = [['dance_class_id' => null, 'visit_price' => $price], ...$classes];
+        DB::transaction(function () use ($term, $all) {
+            $term->visitPrices()->delete();
+            foreach ($all as $row) {
+                if (($row['visit_price'] ?? null) !== null) {
+                    $term->visitPrices()->create(['dance_class_id' => $row['dance_class_id'], 'price' => $row['visit_price']]);
                 }
             }
         }, attempts: 3);

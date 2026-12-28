@@ -82,6 +82,11 @@ bailada en pareja a este precio no cuenta para los bonos. El precio vale
 mientras son pareja en **Inscripciones**: si empiezan o lo dejan a mitad, solo
 cuestan menos los días que están juntos.
 
+Una **clase suelta** también tiene precio, para quien no está inscrito y viene
+una sola vez, como un visitante de otra ciudad. Está en el mismo diálogo, y una
+clase que cueste distinto puede tener el suyo. Si lo dejas vacío, es el precio
+por clase (cada fecha), cuando lo ofreces.
+
 **Festivos.** Los días festivos no hay clase: sus sesiones salen como
 canceladas y se recuperan solas si quitas el festivo. Cada festivo muestra sus
 fechas, cuántos días dura, su periodo y cuántas clases quita. Primero salen los
@@ -215,9 +220,18 @@ tanto, en las plazas libres. En el calendario semanal, una marca de mapa junto a
 la cifra lo indica. La clase puede pasar de las plazas de la sala: la aplicación
 te dice por cuántas personas, pero nunca te lo impide. También puedes apuntarlo
 después de la clase. Su visita sale en las estadísticas de la clase, no en la
-asistencia de los alumnos ni en los ingresos. **Quitar** lo borra de la lista.
-La aplicación no escribe a los visitantes: si cancelas o cambias la clase, te
-recuerda a quién tienes que avisar tú.
+asistencia de los alumnos. **Quitar** lo borra de la lista. La aplicación no
+escribe a los visitantes: si cancelas o cambias la clase, te recuerda a quién
+tienes que avisar tú.
+
+**Lo que paga un visitante** es el precio de la clase suelta, que pones en los
+**Precios** del periodo. Puedes escribir otro al añadirlo, o pulsar después la
+cantidad junto a su nombre; 0 es gratis. Si la clase no tiene ese precio, tienes
+que escribir lo que paga. Los profesores ni ven ni ponen precios: cuando uno
+añade un visitante a una clase sin precio, ves **Sin precio** junto al nombre, y
+también te lo dice **Estadísticas > Ingresos**. Los ingresos previstos cuentan
+lo que pagan los visitantes en el mes en que vienen; por una clase cancelada no
+paga nadie.
 
 **Cuando un profesor no puede darla**, lo dice desde su página de la clase.
 Recibes un aviso, sale en **Requiere atención** y en la página de la fecha, con
@@ -593,6 +607,9 @@ previsión para planificar, no una contabilidad.
   con 3 inscripciones. Mientras solo uno de una pareja ha renovado, los dos
   cuentan al precio para dos, hasta que marques que el otro no sigue. Un aviso
   indica las inscripciones en periodos sin precio, que no cuentan.
+- Los **visitantes** cuentan como ingreso confirmado el día en que vienen. Cada
+  periodo dice cuántos vinieron y lo que aportan, y cada clase cuántos; no están
+  entre sus alumnos. Un aviso indica los que no tienen precio.
 - **Alumnos que más aportan**: los diez que más deberían pagar en el año o en el
   periodo que elijas (un periodo cuenta entero, también sus días de otro año),
   con sus inscripciones y su asistencia. Las parejas cuentan la mitad cada uno.
@@ -940,11 +957,11 @@ empresa (mira más abajo).
   Datos personales**, elige al cabo de cuántos años la aplicación los borra
   sola. Al principio está desactivado. Cuenta desde su último periodo y desde
   que se les dio de baja, y nunca toca a profesores ni gestores.
-- **Visitantes de una sola clase.** Solo se guardan su nombre, su rol y la nota,
-  en esa fecha de clase. El nombre y la nota se borran con la misma regla que
-  los datos de los alumnos que se fueron, contando desde el día en que vinieron;
-  la visita sigue contando, sin nombre. **Quitar**, en la fecha de la clase, lo
-  borra todo en el momento.
+- **Visitantes de una sola clase.** Solo se guardan su nombre, su rol, la nota y
+  lo que paga, en esa fecha de clase. El nombre y la nota se borran con la misma
+  regla que los datos de los alumnos que se fueron, contando desde el día en que
+  vinieron; la visita sigue contando, sin nombre. **Quitar**, en la fecha de la
+  clase, lo borra todo en el momento.
 - **Notificaciones en el móvil.** Están desactivadas hasta que cada persona las
   activa en su navegador. El navegador da entonces a la escuela una dirección en el
   servicio de su fabricante (Google, Apple, Mozilla o Microsoft), y la escuela la

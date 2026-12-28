@@ -44,6 +44,7 @@ return [
     'visitor_cancelled' => 'Ce cours est annulé. Revenez sur l\'annulation pour ajouter quelqu\'un.',
     'visitor_listed' => ':name est déjà dans la liste des visiteurs de ce cours. S\'il s\'agit de deux personnes, ajoutez un nom de famille.',
     'visitor_not_yours' => 'Seule l\'école ou la personne qui a ajouté ce visiteur peut le retirer.',
+    'visitor_price' => 'Ce cours n\'a pas de prix pour une seule séance. Indiquez ce que la personne paie, ou 0 si c\'est gratuit.',
     'class_closed_quietly' => 'Ses élèves ne sont pas prévenus : dites-le-leur vous-même.',
     'teacher_inactive' => 'Ce professeur est désactivé. Choisissez-en un autre.',
     'prices_moved' => '1 élève paie selon une formule que vous supprimez. Il paierait selon celle des nouvelles inscriptions.|:count élèves paient selon une formule que vous supprimez. Ils paieraient selon celle des nouvelles inscriptions.',

@@ -454,7 +454,11 @@
       "bundleCount": {
         "one": "1 bono",
         "other": "{{n}} bonos"
-      }
+      },
+      "visit": "Clase suelta",
+      "visitHint": "Lo que paga alguien que no está inscrito por venir una sola vez, como un visitante de otra ciudad. Si lo dejas vacío, es el precio por clase (cada fecha), cuando lo ofreces.",
+      "eachVisit": "clase suelta",
+      "perVisit": "{{price}} la clase suelta"
     },
     "holiday": {
       "help": "Los días festivos no hay clase. Las sesiones de esos días se cancelan solas y se recuperan si quitas el festivo.",
@@ -1717,7 +1721,12 @@
     "untold": {
       "one": "{{names}} viene de visita y no tiene cuenta: avísale tú.",
       "other": "{{names}} vienen de visita y no tienen cuenta: avísales tú."
-    }
+    },
+    "price": "Lo que paga",
+    "priceOfClass": "Déjalo vacío si paga el precio de una clase suelta: {{price}}.",
+    "priceNeeded": "Esta clase no tiene precio de clase suelta. Escribe lo que paga, o 0 si nada.",
+    "changePrice": "Lo que paga {{name}}",
+    "noPrice": "Sin precio"
   },
   "stats": {
     "title": "Estadísticas",
@@ -2020,7 +2029,7 @@
     "order": "No puede ser antes que la primera fecha."
   },
   "income": {
-    "help": "Lo que deberían pagar los alumnos según los precios de cada periodo y quién está inscrito. La app no cobra: es una previsión para planificar.",
+    "help": "Lo que deberían pagar los alumnos según los precios de cada periodo y quién está inscrito, y los visitantes de una sola clase. La app no cobra: es una previsión para planificar.",
     "year": "Año",
     "yearTotal": "Previsto en {{year}}",
     "split": "{{enrolled}} confirmados · {{projected}} sin confirmar",
@@ -2088,7 +2097,12 @@
         "one": "{{n}} alumno más aporta lo mismo que el último de la lista.",
         "other": "{{n}} alumnos más aportan lo mismo que el último de la lista."
       }
-    }
+    },
+    "unpricedVisitors": {
+      "one": "{{term}}: 1 visitante sin precio no cuenta.",
+      "other": "{{term}}: {{n}} visitantes sin precio no cuentan."
+    },
+    "setVisitorPrice": "Poner lo que pagan"
   },
   "progress": {
     "title": "Tu progreso",

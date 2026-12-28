@@ -203,12 +203,16 @@ export interface SessionVisitor {
   note: string | null;
   /** Added by whoever is looking: a teacher can take back only those. */
   mine: boolean;
+  /** What they pay; null = the class's price for a single class. Only managers get it. */
+  price?: number | null;
 }
 
 export interface VisitorInput {
   name: string;
   role?: DanceRole | null;
   note: string | null;
+  /** Only from managers; empty = the class's price for a single class. */
+  price?: number | null;
 }
 
 /** What the roster of a date needs, for a manager's page or a teacher's. */
@@ -221,6 +225,7 @@ export type RosterSession = Pick<
   | 'students'
   | 'covering'
   | 'visitors'
+  | 'visit_price'
   | 'room_capacity'
   | 'paused'
 >;
@@ -230,6 +235,8 @@ export interface SessionDetail extends DashboardSession {
   notice_hours: number;
   students: RosterStudent[];
   visitors: SessionVisitor[];
+  /** What coming to this class once costs; null = no price for it. Only managers get it. */
+  visit_price?: number | null;
   /** The places of the room; visitors can take the date over them. */
   room_capacity: number | null;
   /** On a pause that day (an injury, a trip): not expected, their spot is free. */

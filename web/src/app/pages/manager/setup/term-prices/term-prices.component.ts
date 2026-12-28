@@ -42,7 +42,14 @@ interface PricesModel {
   price_unit: PriceUnit;
   /** Prices for several weekly classes together, per unit (empty = none for it). */
   bundles: BundleRow[];
-  classes: { dance_class_id: number; prices: UnitPrices; couples: UnitPrices }[];
+  /** What coming to a single class costs without being enrolled; empty = no price for it. */
+  visit: number | null;
+  classes: {
+    dance_class_id: number;
+    prices: UnitPrices;
+    couples: UnitPrices;
+    visit: number | null;
+  }[];
 }
 
 /**
@@ -51,7 +58,8 @@ interface PricesModel {
  * example 50 a month or 140 a quarter, cheaper at once), the one new
  * enrolments get, what two partners pay together, bundles (a price for 2 or 3 weekly classes together, per
  * way of paying), and a price per option for each class that costs
- * something else (empty = the term's). Closes with the saved prices.
+ * something else (empty = the term's). Also what someone who isn't enrolled
+ * pays to come to a single class. Closes with the saved prices.
  */
 @Component({
   selector: 'app-term-prices',
@@ -82,10 +90,12 @@ export class TermPricesComponent {
       classes: b.classes,
       prices: byUnit(b.prices),
     })),
+    visit: this.data.prices.visit_price,
     classes: this.data.prices.classes.map((c) => ({
       dance_class_id: c.class.id,
       prices: byUnit(c.prices),
       couples: byUnit(c.prices, 'couple_price'),
+      visit: c.visit_price,
     })),
   });
   protected readonly form = form(
@@ -95,7 +105,9 @@ export class TermPricesComponent {
         min(p.options[u], 0);
         min(p.couples[u], 0);
       }
+      min(p.visit, 0);
       applyEach(p.classes, (c) => {
+        min(c.visit, 0);
         for (const u of PRICE_UNITS) {
           min(c.prices[u], 0);
           min(c.couples[u], 0);
@@ -116,7 +128,7 @@ export class TermPricesComponent {
       submission: {
         action: (f) =>
           sendForm(f, this.error, this.translate, async () => {
-            const { options, couples, classes, bundles } = this.model();
+            const { options, couples, visit, classes, bundles } = this.model();
             const offered = this.offered();
             const body = {
               options: offered.map((u) => ({
@@ -125,9 +137,11 @@ export class TermPricesComponent {
                 couple_price: couples[u] ?? null,
               })),
               price_unit: this.default(),
+              visit_price: visit,
               // Plain rows: the form tags each row for tracking.
               classes: classes.map((c) => ({
                 dance_class_id: c.dance_class_id,
+                visit_price: c.visit,
                 prices: offered.map((u) => ({
                   price_unit: u,
                   price: c.prices[u] ?? null,
@@ -190,6 +204,19 @@ export class TermPricesComponent {
 
   protected pick(unit: PriceUnit): void {
     this.model.update((m) => ({ ...m, price_unit: unit }));
+  }
+
+  /** With any price, each class can have its own. */
+  protected readonly priced = computed(
+    () => this.offered().length > 0 || isSet(this.model().visit),
+  );
+
+  /** What a single class costs unless the class says another price. */
+  protected visitPlaceholder(i: number): string {
+    const { visit, options, classes } = this.model();
+    const price =
+      visit ?? (isSet(options.class) ? (classes[i].prices.class ?? options.class) : null);
+    return isSet(price) ? this.money(price) : '';
   }
 
   /** The term's price for a unit, as the hint in each empty class box. */

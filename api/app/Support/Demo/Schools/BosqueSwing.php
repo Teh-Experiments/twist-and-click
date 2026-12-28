@@ -102,6 +102,7 @@ class BosqueSwing extends DemoSchoolProfile
     {
         $term->update(['price_unit' => PriceUnit::Term, 'period' => TermPeriod::Quarterly]);
         $term->prices()->create(['price_unit' => PriceUnit::Term, 'price' => 150, 'couple_price' => 270]);
+        $term->visitPrices()->create(['price' => 14]);
         foreach ($classes as $class) {
             $own = $class->duration_minutes === 90 ? 220 : ($class->level->name === 'Desde cero' ? 120 : null);
             if ($own !== null) {

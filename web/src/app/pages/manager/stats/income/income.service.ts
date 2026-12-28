@@ -98,6 +98,9 @@ export class IncomeService {
             t.couples
               ? this.translate.instant(countKey('income.couples', t.couples), { n: t.couples })
               : '',
+            t.visitors?.count
+              ? `${this.visitors(t.visitors.count)} (${this.money(t.visitors.income, currency)})`
+              : '',
           ]
             .filter(Boolean)
             .join(' · ') || null,
@@ -156,11 +159,17 @@ export class IncomeService {
         label: 'stats.class',
         type: 'name',
         value: (c) => this.stats.classLabel(c.class),
+        // They are not among its students.
+        detail: (c) => (c.visitors ? this.visitors(c.visitors) : null),
         link: (c) => classLink(c.class.id),
       },
       { key: 'students', label: 'income.students', type: 'count', value: (c) => c.students },
       ...this.moneyColumns<ClassIncome>(currency, true, projected),
     ];
+  }
+
+  private visitors(n: number): string {
+    return this.translate.instant(countKey('visitors.short', n), { n });
   }
 
   /** Confirmed, not confirmed yet, and both together (the main figure). */

@@ -28,6 +28,8 @@ describe('term prices utils', () => {
           'classes.2.prices.1.couple_price': ['c'],
           'classes.2.prices.0.price': ['d'],
           'bundles.0.name': ['e'],
+          visit_price: ['f'],
+          'classes.2.visit_price': ['g'],
         },
       },
     });
@@ -38,6 +40,8 @@ describe('term prices utils', () => {
       'classes.2.couples.month': ['c'],
       'classes.2.prices.term': ['d'],
       'bundles.0.name': ['e'],
+      visit: ['f'],
+      'classes.2.visit': ['g'],
     });
     const other = new Error('x');
     expect(byUnitErrors(other, [])).toBe(other);

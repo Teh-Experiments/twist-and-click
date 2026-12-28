@@ -61,6 +61,8 @@ export interface Term {
   price_unit?: PriceUnit;
   /** Its bundles, one row per bundle and option (see TermPrices for them grouped). */
   bundles?: (PriceOption & { name: string; classes: number })[];
+  /** What coming to a single class costs (from the list only). */
+  visit_price?: number | null;
   /** Classes with their own price in this term (from the list only). */
   class_prices_count?: number;
   /** Those prices, one row per class and option (from the list only). */
@@ -212,5 +214,7 @@ export interface TermPrices {
   term: { id: number; name: string; price_unit: PriceUnit };
   options: PriceOption[];
   bundles: BundleOffer[];
-  classes: { class: ClassSummary; prices: PriceOption[] }[];
+  /** What someone not enrolled pays to come to a single class; null = no price for it. */
+  visit_price: number | null;
+  classes: { class: ClassSummary; prices: PriceOption[]; visit_price: number | null }[];
 }

@@ -68,6 +68,32 @@ describe('SessionRosterComponent', () => {
     expect(add).toHaveBeenCalledTimes(1);
   });
 
+  it('shows a manager what each visitor pays, and who has no price', () => {
+    const visitors = [
+      visitor({ price: 9 }),
+      visitor({ id: 81, name: 'Rui' }),
+      visitor({ id: 82, name: 'Ana', price: 0 }),
+    ];
+    const { el, fixture, component } = render(sessionDetail({ visitors }));
+    const change = vi.fn();
+    component.priceVisitor.subscribe(change);
+    const prices = () =>
+      [...el.querySelectorAll<HTMLButtonElement>('[data-testid=visitor-price]')].map(textOf);
+    expect(prices()).toEqual([
+      expect.stringContaining('9'),
+      expect.stringContaining('12'),
+      expect.stringContaining('0'),
+    ]);
+    el.querySelector<HTMLButtonElement>('[data-testid=visitor-price]')!.click();
+    expect(change).toHaveBeenCalledWith(expect.objectContaining({ id: 80 }));
+    fixture.componentRef.setInput('session', sessionDetail({ visitors, visit_price: null }));
+    fixture.detectChanges();
+    expect(prices()[1]).toContain('visitors.noPrice');
+    fixture.componentRef.setInput('teacher', true);
+    fixture.detectChanges();
+    expect(prices()).toEqual([]);
+  });
+
   it('lets a teacher take back only the visitors they added, and nobody join a cancelled date', () => {
     const visitors = [visitor(), visitor({ id: 81, name: 'Rui', mine: true })];
     const { el, fixture } = render(sessionDetail({ visitors }));

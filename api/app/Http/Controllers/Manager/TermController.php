@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Manager;
 use App\Enums\TermPeriod;
 use App\Http\Controllers\Controller;
 use App\Models\Term;
+use App\Models\VisitPrice;
 use App\Support\Schedule\RemovalImpact;
 use App\Support\Schedule\TermDates;
 use App\Support\Schedule\Timetable;
@@ -41,6 +42,7 @@ class TermController extends Controller
      *     couple_price: float|null,
      *     dance_class_id: int
      *   }>,
+     *   visit_price: float|null,
      *   sessions_count: int,
      *   holiday_sessions_count: int,
      *   students_count: int
@@ -52,6 +54,8 @@ class TermController extends Controller
         $terms = Term::query()
             // The prices of the classes that cost something else, shown when enrolling.
             ->with('classPrices')
+            // What coming to a single class costs.
+            ->addSelect(['visit_price' => VisitPrice::query()->select('price')->whereColumn('term_id', 'terms.id')->whereNull('dance_class_id')->limit(1)])
             ->withCount([
                 // Classes with their own price, for any option.
                 'classPrices as class_prices_count' => fn ($q) => $q->select(DB::raw('count(distinct dance_class_id)')),
@@ -145,7 +149,7 @@ class TermController extends Controller
 
     /**
      * A new term starts with the prices of the term before it (its options,
-     * the default one, the classes' own and its bundles), so a school that
+     * the default one, the classes' own, its bundles and those for a single class), so a school that
      * keeps its prices sets nothing.
      */
     private function copyPrices(Term $term): void
@@ -161,6 +165,7 @@ class TermController extends Controller
         $previous->prices->each(fn ($p) => $term->prices()->create($p->only(['price_unit', 'price', 'couple_price'])));
         $previous->classPrices()->each(fn ($p) => $term->classPrices()->create($p->only(['dance_class_id', 'price_unit', 'price', 'couple_price'])));
         $previous->bundles->each(fn ($b) => $term->bundles()->create($b->only(['name', 'classes', 'price_unit', 'price'])));
+        $previous->visitPrices->each(fn ($p) => $term->visitPrices()->create($p->only(['dance_class_id', 'price'])));
     }
 
     /** @return array<string, mixed> */

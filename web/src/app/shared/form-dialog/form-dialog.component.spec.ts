@@ -80,6 +80,22 @@ it('sends only what was changed in a record, when asked to', async () => {
   expect(save).toHaveBeenCalledWith({ name: 'Large' });
 });
 
+it('takes a price with a comma, or none', async () => {
+  const save = vi.fn().mockResolvedValue(true);
+  const { el, fixture } = await render({
+    title: 'x',
+    fields: [
+      { key: 'price', label: 'price', type: 'price' },
+      { key: 'other', label: 'other', type: 'price' },
+    ],
+    save,
+  });
+  fill(el, 'input', '12,5');
+  clickButton(el, 'common.save');
+  await settle(fixture);
+  expect(save).toHaveBeenCalledWith({ price: 12.5, other: null });
+});
+
 it('keeps the lines of a long text, up to its most letters', async () => {
   const save = vi.fn().mockResolvedValue(true);
   const { fixture, el } = await render({

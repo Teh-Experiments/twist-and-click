@@ -217,6 +217,7 @@ export const studentActions = (w) => ({
             name: `Visitor${w.below(50)}`,
             role: w.pick(['leader', 'follower', 'both', null]),
             note: w.maybe(0.3) ? 'From another city' : null,
+            price: w.maybe(0.3) ? w.below(20) : null,
           },
         ]
       );

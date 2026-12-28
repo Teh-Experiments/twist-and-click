@@ -195,6 +195,15 @@ test('someone visiting from another city is written down for one class', async (
   await expect(visitor).toContainText('Baila en Lisboa');
   await expect(page.getByText(/incluye \d+ visitante/).first()).toBeVisible();
 
+  // Without a price of their own, they pay the class's for a single class.
+  const paid = visitor.getByTestId('visitor-price');
+  await expect(paid).toHaveText(/^\s*1[25]\s€\s*$/);
+  await paid.click();
+  await dialog.getByLabel('Lo que paga').fill('9,50');
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(paid).toHaveText(/^\s*9,50\s€\s*$/);
+
   await visitor.getByRole('button', { name: 'Quitar' }).click();
   await dialog.getByRole('button', { name: 'Quitar' }).click();
   await expect(visitor).toHaveCount(0);

@@ -14,7 +14,8 @@ use Illuminate\Http\Response;
 
 /**
  * Someone turns up for one class only: the teacher writes them down, on any
- * date they see. They take back only the ones they added themselves.
+ * date they see. They take back only the ones they added themselves. Prices
+ * are the managers' matter, who see when a visitor has none.
  */
 class VisitorController extends Controller
 {

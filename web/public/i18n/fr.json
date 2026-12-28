@@ -454,7 +454,11 @@
       "bundleCount": {
         "one": "{{n}} forfait",
         "other": "{{n}} forfaits"
-      }
+      },
+      "visit": "Cours à l'unité",
+      "visitHint": "Ce que paie une personne non inscrite pour venir une seule fois, comme un visiteur d'une autre ville. Si vous laissez vide, c'est le prix par cours (chaque date), quand vous le proposez.",
+      "eachVisit": "à l'unité",
+      "perVisit": "{{price}} le cours à l'unité"
     },
     "holiday": {
       "help": "Il n'y a pas de cours les jours de congé. Les séances de ces jours sont annulées automatiquement, et reviennent si vous supprimez le congé.",
@@ -1717,7 +1721,12 @@
     "untold": {
       "one": "{{names}} est de passage et n'a pas de compte : prévenez cette personne vous-même.",
       "other": "{{names}} sont de passage et n'ont pas de compte : prévenez-les vous-même."
-    }
+    },
+    "price": "Ce que la personne paie",
+    "priceOfClass": "Laissez vide pour le prix d'un cours à l'unité : {{price}}.",
+    "priceNeeded": "Ce cours n'a pas de prix à l'unité. Indiquez ce que la personne paie, ou 0 si c'est gratuit.",
+    "changePrice": "Ce que paie {{name}}",
+    "noPrice": "Pas de prix"
   },
   "stats": {
     "title": "Statistiques",
@@ -2020,7 +2029,7 @@
     "order": "Ne peut pas être avant la première date."
   },
   "income": {
-    "help": "Ce que les élèves devraient payer, d'après les prix de chaque période et les inscriptions. L'application n'encaisse rien : c'est une prévision pour planifier.",
+    "help": "Ce que les élèves devraient payer, d'après les prix de chaque période, les inscriptions et les visiteurs d'un seul cours. L'application n'encaisse rien : c'est une prévision pour planifier.",
     "year": "Année",
     "yearTotal": "Prévu en {{year}}",
     "split": "{{enrolled}} confirmés · {{projected}} pas encore confirmés",
@@ -2088,7 +2097,12 @@
         "one": "{{n}} autre élève rapporte autant que le dernier de la liste.",
         "other": "{{n}} autres élèves rapportent autant que le dernier de la liste."
       }
-    }
+    },
+    "unpricedVisitors": {
+      "one": "{{term}} : {{n}} visiteur sans prix n'est pas compté.",
+      "other": "{{term}} : {{n}} visiteurs sans prix ne sont pas comptés."
+    },
+    "setVisitorPrice": "Indiquer ce qu'ils paient"
   },
   "progress": {
     "title": "Vos progrès",

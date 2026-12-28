@@ -20,14 +20,28 @@ class VisitorController extends Controller
         'note' => ['nullable', 'string', 'max:200'],
     ];
 
+    private const PRICE = ['price' => ['nullable', 'numeric', 'min:0', TermPriceController::MAX]];
+
     public function __construct(private readonly Visitors $visitors) {}
 
-    /** They count as coming that day, even over the places of the room. */
+    /**
+     * They count as coming that day, even over the places of the room. They
+     * pay the class's price for a single class unless it says another one,
+     * which it must when the class has none.
+     */
     public function store(Request $request, ClassSession $session): JsonResponse
     {
-        $visitor = $this->visitors->add($session, $request->validate(self::RULES), $request->user());
+        $visitor = $this->visitors->add($session, $request->validate(self::RULES + self::PRICE), $request->user(), priced: true);
 
         return response()->json(['data' => ['id' => $visitor->id]], 201);
+    }
+
+    /** What they pay: empty is the class's price for a single class. */
+    public function update(Request $request, SessionVisitor $visitor): Response
+    {
+        $this->visitors->price($visitor, $request->validate(['price' => ['present', ...self::PRICE['price']]])['price']);
+
+        return response()->noContent();
     }
 
     public function destroy(SessionVisitor $visitor): Response

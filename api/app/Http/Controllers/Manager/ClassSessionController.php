@@ -87,7 +87,8 @@ class ClassSessionController extends Controller
      *       absence: array{id: int, late: bool, noticed_at: string, by_manager: bool, no_show: bool, mine: bool}|null
      *     }>,
      *     covering: list<array{id: int, user_id: int, name: string, role: 'leader'|'follower', claimed_at: string, by_school: bool, level: string|null, higher_level: bool}>,
-     *     visitors: list<array{id: int, name: string, role: 'leader'|'follower'|'both'|null, note: string|null, mine: bool}>,
+     *     visitors: list<array{id: int, name: string, role: 'leader'|'follower'|'both'|null, note: string|null, mine: bool, price: float|null}>,
+     *     visit_price: float|null,
      *     room_capacity: int|null,
      *     paused: list<array{user_id: int, name: string}>,
      *     recap: RecapResource|null,
@@ -102,7 +103,7 @@ class ClassSessionController extends Controller
      */
     public function show(Request $request, ClassSession $session, RosterView $view, OpenSpots $spots, TeacherAway $away): JsonResponse
     {
-        $detail = $view->detail($request, $session, emails: true);
+        $detail = $view->detail($request, $session, manager: true);
 
         return response()->json(['data' => $detail + [
             'open_spots' => $spots->open($session, $detail['counts']),

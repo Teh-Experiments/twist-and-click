@@ -24,4 +24,5 @@ Route::get('sessions/{session}/cover', [HandCoverController::class, 'index']);
 Route::post('sessions/{session}/cover', [HandCoverController::class, 'store']);
 Route::delete('spots/{claim}', [ClassSessionController::class, 'releaseSpot']);
 Route::post('sessions/{session}/visitors', [VisitorController::class, 'store']);
+Route::patch('visitors/{visitor}', [VisitorController::class, 'update']);
 Route::delete('visitors/{visitor}', [VisitorController::class, 'destroy']);

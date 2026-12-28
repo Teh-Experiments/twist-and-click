@@ -323,6 +323,8 @@ return [
         'classes.*.prices.*.price_unit' => 'way of paying',
         'classes.*.prices.*.price' => 'price',
         'classes.*.prices.*.couple_price' => 'price for a couple',
+        'classes.*.visit_price' => 'price for a single class',
+        'visit_price' => 'price for a single class',
         'bundles.*.name' => 'bundle name',
         'bundles.*.classes' => 'classes in the bundle',
         'bundles.*.prices' => 'prices of the bundle',

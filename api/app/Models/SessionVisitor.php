@@ -9,13 +9,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** Someone without an account who comes to one class date only. */
-#[Fillable(['class_session_id', 'name', 'role', 'note', 'added_by'])]
+#[Fillable(['class_session_id', 'name', 'role', 'note', 'price', 'added_by'])]
 #[Hidden(['created_at', 'updated_at'])]
 class SessionVisitor extends Model
 {
     protected function casts(): array
     {
-        return ['role' => DanceRole::class];
+        return ['role' => DanceRole::class, 'price' => 'float'];
     }
 
     /** @return BelongsTo<ClassSession, $this> */

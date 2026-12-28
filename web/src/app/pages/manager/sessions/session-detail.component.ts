@@ -256,6 +256,13 @@ export class SessionDetailComponent {
     await this.loaded.reload();
   }
 
+  async priceVisitor(v: SessionVisitor): Promise<void> {
+    const saved = await this.visitors.changePrice(this.detail()!, v, (price) =>
+      this.dates.priceVisitor(v.id, price),
+    );
+    if (saved) await this.loaded.reload();
+  }
+
   async removeVisitor(v: SessionVisitor): Promise<void> {
     if (await this.visitors.confirmRemoval(v))
       await this.action.run(() => this.dates.removeVisitor(v.id), 'common.saved');

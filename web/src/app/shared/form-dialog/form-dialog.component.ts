@@ -25,6 +25,7 @@ export interface FormDialogField {
     | 'text'
     | 'textarea'
     | 'number'
+    | 'price'
     | 'date'
     | 'time'
     | 'select'
@@ -168,6 +169,10 @@ export class FormDialogComponent<T> {
     return this.form[key] as FieldTree<string>;
   }
 
+  protected price(key: string): FieldTree<number | null> {
+    return this.form[key] as FieldTree<number | null>;
+  }
+
   /** A text, number, date or time input: a string, or a number or null. */
   protected input(key: string): FieldTree<string | number | null> {
     return this.form[key] as FieldTree<string | number | null>;
@@ -185,9 +190,9 @@ export class FormDialogComponent<T> {
   }
 }
 
-/** Text inputs hold '' when empty; number inputs, selects and colours (automatic) null. */
+/** Text inputs hold '' when empty; numbers, prices, selects and colours (automatic) null. */
 function defaultEmpty(f: FormDialogField): unknown {
-  return f.type === 'number' || f.type === 'select' || f.type === 'colour' ? null : '';
+  return ['number', 'price', 'select', 'colour'].includes(f.type) ? null : '';
 }
 
 /**

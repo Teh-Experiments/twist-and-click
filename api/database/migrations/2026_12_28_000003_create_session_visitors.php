@@ -16,6 +16,8 @@ return new class extends Migration
             // Null in classes without partner roles.
             $table->string('role', 10)->nullable();
             $table->string('note', 200)->nullable();
+            // What they pay for it; null is the class's price for a single class (visit_prices).
+            $table->decimal('price', 12, 2)->nullable();
             // The manager or teacher who wrote them down.
             $table->foreignId('added_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();

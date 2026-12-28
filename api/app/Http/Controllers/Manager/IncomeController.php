@@ -52,10 +52,11 @@ class IncomeController extends Controller
      *     plans: list<array{price_unit: 'term'|'quarter'|'month'|'week'|'class', students: int}>,
      *     bundles: list<array{name: string, students: int}>,
      *     couples: int,
+     *     visitors: array{count: int, income: float, unpriced: int, unpriced_session_id: int|null},
      *     enrolled: float,
      *     projected: float
      *   }>,
-     *   classes: list<array{enrolled: float, projected: float, students: int, class: ClassSummary}>,
+     *   classes: list<array{enrolled: float, projected: float, students: int, visitors: int, class: ClassSummary}>,
      *   disciplines: list<array{
      *     enrolled: float,
      *     projected: float,

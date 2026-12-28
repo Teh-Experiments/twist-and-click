@@ -46,7 +46,7 @@ describe('TermPricesComponent', () => {
     expect(textOf(el)).toContain('19:00 · Big room');
     // Two classes × the two options offered.
     const inputs = el.querySelectorAll<HTMLInputElement>(
-      '[data-testid=class-prices] input:not([id^=tp-class-couple])',
+      '[data-testid=class-prices] input:not([id^=tp-class-couple]):not([id^=tp-class-visit])',
     );
     expect(inputs).toHaveLength(4);
     expect(value('#tp-class-10-quarter')).toBe('120');
@@ -70,9 +70,11 @@ describe('TermPricesComponent', () => {
         { price_unit: 'week', price: 8, couple_price: null },
       ],
       price_unit: 'week',
+      visit_price: null,
       classes: [
         {
           dance_class_id: 10,
+          visit_price: null,
           prices: [
             { price_unit: 'quarter', price: 120, couple_price: null },
             { price_unit: 'week', price: null, couple_price: null },
@@ -80,6 +82,7 @@ describe('TermPricesComponent', () => {
         },
         {
           dance_class_id: 9,
+          visit_price: null,
           prices: [
             { price_unit: 'quarter', price: null, couple_price: null },
             { price_unit: 'week', price: 10, couple_price: null },
@@ -137,11 +140,47 @@ describe('TermPricesComponent', () => {
           expect.anything(),
           {
             dance_class_id: 9,
+            visit_price: null,
             prices: [{ price_unit: 'month', price: 50, couple_price: 90 }],
           },
         ],
       }),
     );
+  });
+
+  it('saves what a single class costs, also when it is the only price', async () => {
+    const { el, fixture, api } = await render(termPrices({ options: [] }));
+    expect(el.querySelector('[data-testid=class-prices]')).toBeNull();
+    fill(el, '#tp-visit', '12,5');
+    fixture.detectChanges();
+    // One box per class, with the term's price as its hint.
+    expect(el.querySelectorAll('[data-testid=class-prices] input')).toHaveLength(2);
+    expect(el.querySelector<HTMLInputElement>('#tp-class-visit-9')!.placeholder).toContain('12');
+    fill(el, '#tp-class-visit-10', '15');
+    submit(el);
+    await settle(fixture);
+    expect(api.saveTermPrices).toHaveBeenCalledWith(7, {
+      options: [],
+      price_unit: null,
+      visit_price: 12.5,
+      classes: [
+        { dance_class_id: 10, visit_price: 15, prices: [] },
+        { dance_class_id: 9, visit_price: null, prices: [] },
+      ],
+      bundles: [],
+    });
+  });
+
+  it('hints that a single class costs the price per class, when that is offered', async () => {
+    const { el, fixture } = await render();
+    const hint = () => el.querySelector<HTMLInputElement>('#tp-class-visit-9')!.placeholder;
+    expect(hint()).toBe('');
+    fill(el, '#tp-price-class', '9');
+    fixture.detectChanges();
+    expect(hint()).toContain('9');
+    fill(el, '#tp-class-9-class', '11');
+    fixture.detectChanges();
+    expect(hint()).toContain('11');
   });
 
   it('shows the bundles, adds and removes them, and saves them per option', async () => {

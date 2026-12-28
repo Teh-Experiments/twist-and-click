@@ -3573,7 +3573,7 @@
         },
         "/teacher/calendar-link": {
             "get": {
-                "operationId": "calendarFeed.link_186",
+                "operationId": "calendarFeed.link_187",
                 "summary": "The student's link, created the first time it is asked for",
                 "tags": [
                     "CalendarFeed"
@@ -3624,7 +3624,7 @@
         },
         "/teacher/calendar-link/reset": {
             "post": {
-                "operationId": "calendarFeed.reset_187",
+                "operationId": "calendarFeed.reset_188",
                 "summary": "A new link: the old one stops working",
                 "tags": [
                     "CalendarFeed"
@@ -3675,7 +3675,7 @@
         },
         "/student/calendar-link": {
             "get": {
-                "operationId": "calendarFeed.link_203",
+                "operationId": "calendarFeed.link_204",
                 "summary": "The student's link, created the first time it is asked for",
                 "tags": [
                     "CalendarFeed"
@@ -3726,7 +3726,7 @@
         },
         "/student/calendar-link/reset": {
             "post": {
-                "operationId": "calendarFeed.reset_204",
+                "operationId": "calendarFeed.reset_205",
                 "summary": "A new link: the old one stops working",
                 "tags": [
                     "CalendarFeed"
@@ -5635,6 +5635,12 @@
                                                                     },
                                                                     "mine": {
                                                                         "type": "boolean"
+                                                                    },
+                                                                    "price": {
+                                                                        "type": [
+                                                                            "number",
+                                                                            "null"
+                                                                        ]
                                                                     }
                                                                 },
                                                                 "required": [
@@ -5642,9 +5648,16 @@
                                                                     "name",
                                                                     "role",
                                                                     "note",
-                                                                    "mine"
+                                                                    "mine",
+                                                                    "price"
                                                                 ]
                                                             }
+                                                        },
+                                                        "visit_price": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "room_capacity": {
                                                             "type": [
@@ -5766,6 +5779,7 @@
                                                         "students",
                                                         "covering",
                                                         "visitors",
+                                                        "visit_price",
                                                         "room_capacity",
                                                         "paused",
                                                         "recap",
@@ -13648,6 +13662,32 @@
                                                     "couples": {
                                                         "type": "integer"
                                                     },
+                                                    "visitors": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "count": {
+                                                                "type": "integer"
+                                                            },
+                                                            "income": {
+                                                                "type": "number"
+                                                            },
+                                                            "unpriced": {
+                                                                "type": "integer"
+                                                            },
+                                                            "unpriced_session_id": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "count",
+                                                            "income",
+                                                            "unpriced",
+                                                            "unpriced_session_id"
+                                                        ]
+                                                    },
                                                     "enrolled": {
                                                         "type": "number"
                                                     },
@@ -13664,6 +13704,7 @@
                                                     "plans",
                                                     "bundles",
                                                     "couples",
+                                                    "visitors",
                                                     "enrolled",
                                                     "projected"
                                                 ]
@@ -13683,6 +13724,9 @@
                                                     "students": {
                                                         "type": "integer"
                                                     },
+                                                    "visitors": {
+                                                        "type": "integer"
+                                                    },
                                                     "class": {
                                                         "$ref": "#/components/schemas/ClassSummary"
                                                     }
@@ -13691,6 +13735,7 @@
                                                     "enrolled",
                                                     "projected",
                                                     "students",
+                                                    "visitors",
                                                     "class"
                                                 ]
                                             }
@@ -25597,6 +25642,12 @@
                                                     ]
                                                 }
                                             },
+                                            "visit_price": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            },
                                             "sessions_count": {
                                                 "type": "integer"
                                             },
@@ -25618,6 +25669,7 @@
                                             "bundles",
                                             "class_prices_count",
                                             "class_prices",
+                                            "visit_price",
                                             "sessions_count",
                                             "holiday_sessions_count",
                                             "students_count"
@@ -26616,6 +26668,12 @@
                                                 ]
                                             }
                                         },
+                                        "visit_price": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
                                         "bundles": {
                                             "type": "array",
                                             "items": {
@@ -26699,11 +26757,18 @@
                                                                 "couple_price"
                                                             ]
                                                         }
+                                                    },
+                                                    "visit_price": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ]
                                                     }
                                                 },
                                                 "required": [
                                                     "class",
-                                                    "prices"
+                                                    "prices",
+                                                    "visit_price"
                                                 ]
                                             }
                                         }
@@ -26711,6 +26776,7 @@
                                     "required": [
                                         "term",
                                         "options",
+                                        "visit_price",
                                         "bundles",
                                         "classes"
                                     ]
@@ -26850,6 +26916,15 @@
                                                             "price"
                                                         ]
                                                     }
+                                                },
+                                                "visit_price": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ],
+                                                    "description": "Empty: the class costs the term's price for it.",
+                                                    "minimum": 0,
+                                                    "maximum": 999999999
                                                 }
                                             },
                                             "required": [
@@ -26858,6 +26933,15 @@
                                             ]
                                         },
                                         "uniqueItems": true
+                                    },
+                                    "visit_price": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "description": "Coming to a single class without being enrolled. Missing: those prices stay as they are.",
+                                        "minimum": 0,
+                                        "maximum": 999999999
                                     },
                                     "bundles": {
                                         "type": "array",
@@ -26987,6 +27071,12 @@
                                                 ]
                                             }
                                         },
+                                        "visit_price": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
                                         "bundles": {
                                             "type": "array",
                                             "items": {
@@ -27070,11 +27160,18 @@
                                                                 "couple_price"
                                                             ]
                                                         }
+                                                    },
+                                                    "visit_price": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ]
                                                     }
                                                 },
                                                 "required": [
                                                     "class",
-                                                    "prices"
+                                                    "prices",
+                                                    "visit_price"
                                                 ]
                                             }
                                         }
@@ -27082,6 +27179,7 @@
                                     "required": [
                                         "term",
                                         "options",
+                                        "visit_price",
                                         "bundles",
                                         "classes"
                                     ]
@@ -27637,59 +27735,11 @@
         "/manager/sessions/{session}/visitors": {
             "post": {
                 "operationId": "manager.visitor.store",
-                "summary": "They count as coming that day, even over the places of the room",
+                "description": "\u26a0\ufe0f Cannot generate request documentation: Cannot evaluate validation rules (1 evaluators failed):\n  [NodeRulesEvaluator] Cannot access private constant App\\Http\\Controllers\\Manager\\VisitorController::PRICE (at /home/user/twist-and-click/api/vendor/dedoc/scramble/src/Support/OperationExtensions/RulesEvaluator/ConstFetchEvaluator.php:42)",
+                "summary": "They count as coming that day, even over the places of the room. They\npay the class's price for a single class unless it says another one,\nwhich it must when the class has none",
                 "tags": [
                     "Visitor"
                 ],
-                "parameters": [
-                    {
-                        "name": "session",
-                        "in": "path",
-                        "required": true,
-                        "description": "The session ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "maxLength": 120
-                                    },
-                                    "role": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "enum": [
-                                            "leader",
-                                            "follower",
-                                            "both",
-                                            null
-                                        ]
-                                    },
-                                    "note": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "maxLength": 200
-                                    }
-                                },
-                                "required": [
-                                    "name"
-                                ]
-                            }
-                        }
-                    }
-                },
                 "responses": {
                     "201": {
                         "description": "",
@@ -27739,9 +27789,6 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
@@ -27749,6 +27796,44 @@
             }
         },
         "/manager/visitors/{visitor}": {
+            "patch": {
+                "operationId": "visitor.update",
+                "description": "\u26a0\ufe0f Cannot generate request documentation: Cannot evaluate validation rules (1 evaluators failed):\n  [NodeRulesEvaluator] Cannot access private constant App\\Http\\Controllers\\Manager\\VisitorController::PRICE (at /home/user/twist-and-click/api/vendor/dedoc/scramble/src/Support/OperationExtensions/RulesEvaluator/ConstFetchEvaluator.php:42)",
+                "summary": "What they pay: empty is the class's price for a single class",
+                "tags": [
+                    "Visitor"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
             "delete": {
                 "operationId": "manager.visitor.destroy",
                 "tags": [

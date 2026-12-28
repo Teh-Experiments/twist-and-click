@@ -126,6 +126,7 @@ class CabaretSwing extends DemoSchoolProfile
     {
         $term->update(['price_unit' => PriceUnit::Month, 'period' => TermPeriod::Quarterly]);
         $term->prices()->createMany([['price_unit' => PriceUnit::Month, 'price' => 48], ['price_unit' => PriceUnit::Term, 'price' => 130]]);
+        $term->visitPrices()->create(['price' => 15]);
         foreach ([['Una clase', 1, 48, 130], ['Dos clases', 2, 85, 230], ['Pase Total', 3, 115, 310]] as [$name, $n, $month, $whole]) {
             $term->bundles()->createMany([
                 ['name' => $name, 'classes' => $n, 'price_unit' => PriceUnit::Month, 'price' => $month],

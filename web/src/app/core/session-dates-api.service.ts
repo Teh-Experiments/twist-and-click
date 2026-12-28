@@ -95,6 +95,8 @@ export class SessionDatesApiService {
   /** Someone without an account who comes to this date only. */
   addVisitor = (sessionId: number, visitor: VisitorInput) =>
     this.http.post<{ data: { id: number } }>(`sessions/${sessionId}/visitors`, visitor);
+  /** What a visitor pays; null is the class's price for a single class. */
+  priceVisitor = (id: number, price: number | null) => this.http.patch(`visitors/${id}`, { price });
   removeVisitor = (id: number) => this.http.delete(`visitors/${id}`);
 
   /** Marks a teacher's "I can't teach it" as sorted out, or not yet. */

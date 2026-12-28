@@ -194,6 +194,8 @@ return [
         'classes.*.prices.*.price_unit' => 'forma de pago',
         'classes.*.prices.*.price' => 'precio',
         'classes.*.prices.*.couple_price' => 'precio de la pareja',
+        'classes.*.visit_price' => 'precio de una clase suelta',
+        'visit_price' => 'precio de una clase suelta',
         'bundles' => 'bonos',
         'bundles.*.name' => 'nombre del bono',
         'bundles.*.classes' => 'clases del bono',

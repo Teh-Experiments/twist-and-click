@@ -10,6 +10,7 @@ use App\Support\Enrolment\TermPrices;
 use App\Support\Schedule\RemovalImpact;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -20,7 +21,8 @@ use Illuminate\Validation\ValidationException;
  * per option. Either can have a price for a couple: what two students
  * enrolled as partners in the class pay together. Listed are the active classes, those with dates in the term
  * and those with a price there. Also its bundles: a price per option for a
- * number of weekly classes taken together (see Income).
+ * number of weekly classes taken together (see Income), and what someone
+ * not enrolled pays to come to a single class.
  */
 class TermPriceController extends Controller
 {
@@ -33,6 +35,7 @@ class TermPriceController extends Controller
      * @response array{
      *   term: array{id: int, name: string, price_unit: 'term'|'quarter'|'month'|'week'|'class'},
      *   options: list<array{price_unit: 'term'|'quarter'|'month'|'week'|'class', price: float, couple_price: float|null}>,
+     *   visit_price: float|null,
      *   bundles: list<array{
      *     name: string,
      *     classes: int,
@@ -40,7 +43,8 @@ class TermPriceController extends Controller
      *   }>,
      *   classes: list<array{
      *     class: ClassSummary,
-     *     prices: list<array{price_unit: 'term'|'quarter'|'month'|'week'|'class', price: float, couple_price: float|null}>
+     *     prices: list<array{price_unit: 'term'|'quarter'|'month'|'week'|'class', price: float, couple_price: float|null}>,
+     *     visit_price: float|null
      *   }>
      * }
      */
@@ -53,6 +57,7 @@ class TermPriceController extends Controller
      * @response array{
      *   term: array{id: int, name: string, price_unit: 'term'|'quarter'|'month'|'week'|'class'},
      *   options: list<array{price_unit: 'term'|'quarter'|'month'|'week'|'class', price: float, couple_price: float|null}>,
+     *   visit_price: float|null,
      *   bundles: list<array{
      *     name: string,
      *     classes: int,
@@ -60,7 +65,8 @@ class TermPriceController extends Controller
      *   }>,
      *   classes: list<array{
      *     class: ClassSummary,
-     *     prices: list<array{price_unit: 'term'|'quarter'|'month'|'week'|'class', price: float, couple_price: float|null}>
+     *     prices: list<array{price_unit: 'term'|'quarter'|'month'|'week'|'class', price: float, couple_price: float|null}>,
+     *     visit_price: float|null
      *   }>
      * }
      */
@@ -82,6 +88,10 @@ class TermPriceController extends Controller
             'classes.*.prices.*.price' => ['present', 'nullable', 'numeric', 'min:0', self::MAX],
             // Only for a class with its own price; empty: each of a couple pays it.
             'classes.*.prices.*.couple_price' => ['sometimes', 'nullable', 'numeric', 'min:0', self::MAX],
+            // Coming to a single class without being enrolled. Missing: those prices stay as they are.
+            'visit_price' => ['sometimes', 'nullable', 'numeric', 'min:0', self::MAX],
+            // Empty: the class costs the term's price for it.
+            'classes.*.visit_price' => ['sometimes', 'nullable', 'numeric', 'min:0', self::MAX],
             // Missing: the bundles stay as they are.
             'bundles' => ['sometimes', 'array', 'max:10'],
             'bundles.*.name' => ['required', 'string', 'max:60'],
@@ -108,7 +118,12 @@ class TermPriceController extends Controller
             ]);
         }
 
-        $this->prices->replace($term, $data['options'], $default, $data['classes'], $data['bundles'] ?? null);
+        DB::transaction(function () use ($term, $data, $default) {
+            $this->prices->replace($term, $data['options'], $default, $data['classes'], $data['bundles'] ?? null);
+            if (array_key_exists('visit_price', $data)) {
+                $this->prices->replaceVisits($term, $data['visit_price'], $data['classes']);
+            }
+        }, attempts: 3);
 
         return response()->json($this->prices->of($term->refresh()->load(['prices', 'bundles'])));
     }

@@ -89,6 +89,9 @@
                 [formField]="password(field.key)"
               />
             }
+            @case ('price') {
+              <input hlmInput appPriceBox [id]="id(field)" [formField]="price(field.key)" />
+            }
             @default {
               <input hlmInput [id]="id(field)" [type]="field.type" [formField]="input(field.key)" />
             }

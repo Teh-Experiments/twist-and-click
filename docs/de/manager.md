@@ -88,6 +88,11 @@ diesem Preis als Paar getanzt wird, zählt nicht für ein Paket. Der Preis gilt,
 solange die beiden unter **Anmeldungen** verbunden sind. Wenn sie mittendrin
 anfangen oder aufhören, sind also nur die gemeinsamen Tage günstiger.
 
+Auch ein **einzelner Termin** hat einen Preis, für alle, die nicht angemeldet
+sind und einmal kommen, zum Beispiel ein Gast aus einer anderen Stadt. Er steht
+im selben Dialog, und ein Kurs, der etwas anderes kostet, kann seinen eigenen
+haben. Bleibt das Feld leer, gilt der Preis pro Termin, wenn du ihn anbietest.
+
 **Freie Tage.** An freien Tagen findet kein Kurs statt: Die Termine erscheinen
 als abgesagt und kommen von selbst zurück, wenn du den freien Tag löschst. Jeder
 Eintrag zeigt seine Daten, wie viele Tage er dauert, seinen Kursblock und wie
@@ -235,10 +240,20 @@ _Followern_ und damit auch bei den freien Plätzen. Im Wochenkalender zeigt es
 eine Kartennadel neben der Zahl. Der Termin darf über die Plätze des Raums
 hinausgehen: Die App sagt dir, um wie viele, hindert dich aber nie daran. Du
 kannst Gäste auch nach dem Termin eintragen. Der Besuch steht in der Statistik
-des Kurses, aber weder in der Anwesenheit der Teilnehmenden noch in den
-Einnahmen. **Entfernen** nimmt die Person von der Liste. Die App schreibt Gästen
-nicht: Wenn du den Termin absagst oder änderst, erinnert sie dich daran, wem du
-selbst Bescheid sagen musst.
+des Kurses, aber nicht in der Anwesenheit der Teilnehmenden. **Entfernen** nimmt
+die Person von der Liste. Die App schreibt Gästen nicht: Wenn du den Termin
+absagst oder änderst, erinnert sie dich daran, wem du selbst Bescheid sagen
+musst.
+
+**Was ein Gast zahlt**, ist der Preis für einen einzelnen Termin aus den
+**Preisen** des Kursblocks. Du kannst beim Hinzufügen einen anderen eingeben
+oder später auf den Betrag neben dem Namen klicken; 0 heißt kostenlos. Hat der
+Kurs keinen solchen Preis, musst du eingeben, was die Person zahlt. Lehrkräfte
+sehen keine Preise und legen auch keine fest: Trägt eine von ihnen einen Gast
+bei einem Kurs ohne Preis ein, siehst du **Kein Preis** neben dem Namen, und
+auch **Statistik > Einnahmen** weist dich darauf hin. Die erwarteten Einnahmen
+zählen, was Gäste zahlen, im Monat ihres Besuchs; für einen abgesagten Termin
+zahlt niemand.
 
 **Wenn eine Lehrkraft nicht unterrichten kann**, sagt sie es auf ihrer Seite des
 Termins. Du bekommst Bescheid, und es erscheint unter **Braucht
@@ -649,6 +664,10 @@ entgegen: Das ist eine Prognose zum Planen, keine Buchhaltung.
   in Kursblöcken ohne Preis, die nicht mitgezählt werden.
 - Alle zählen mit ihrer Zahlungsweise: Wer das Quartal auf einmal zahlt, zählt
   mit diesem Preis, verteilt auf die Monate des Quartals.
+- **Gäste** zählen am Tag ihres Besuchs als bestätigte Einnahme. Bei jedem
+  Kursblock steht, wie viele kamen und was sie einbringen, bei jedem Kurs, wie
+  viele; zu seinen Teilnehmenden gehören sie nicht. Ein Hinweis nennt die ohne
+  Preis.
 - **Wer am meisten einbringt**: die zehn Personen, die im Jahr oder im gewählten
   Kursblock am meisten zahlen sollten (ein Kursblock zählt ganz, auch seine Tage
   in einem anderen Jahr), mit Anmeldungen und Anwesenheit. Bei Paaren zählt für
@@ -1025,11 +1044,11 @@ eine andere Firma (siehe unten).
   selbst löscht. Am Anfang ist das ausgeschaltet. Gezählt wird ab ihrem letzten
   Kursblock und ab dem Tag, an dem sie als ausgetreten markiert wurden; Lehrkräfte
   und Verwaltung betrifft es nie.
-- **Gäste eines einzelnen Termins.** Gespeichert werden nur Name, Rolle und Notiz,
-  bei diesem Termin. Name und Notiz werden nach derselben Regel gelöscht wie die
-  Daten von Teilnehmenden, die schon lange weg sind, gezählt ab dem Tag des
-  Besuchs; der Besuch zählt weiter, ohne Namen. **Entfernen** beim Termin löscht
-  alles sofort.
+- **Gäste eines einzelnen Termins.** Gespeichert werden nur Name, Rolle, Notiz
+  und was sie zahlen, bei diesem Termin. Name und Notiz werden nach derselben
+  Regel gelöscht wie die Daten von Teilnehmenden, die schon lange weg sind,
+  gezählt ab dem Tag des Besuchs; der Besuch zählt weiter, ohne Namen.
+  **Entfernen** beim Termin löscht alles sofort.
 - **Mitteilungen auf dem Handy.** Sie sind aus, bis eine Person sie in ihrem Browser
   einschaltet. Der Browser gibt der Schule dann eine Adresse beim Dienst seines
   Herstellers (Google, Apple, Mozilla oder Microsoft), und die Schule speichert sie

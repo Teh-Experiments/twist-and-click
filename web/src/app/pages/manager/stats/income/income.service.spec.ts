@@ -121,6 +121,10 @@ describe('IncomeService', () => {
     expect(terms[0].detail!({ ...st.terms[0], plans: [], couples: 2 })).toBe(
       'income.couples.other',
     );
+    const visitors = { count: 2, income: 27, unpriced: 0, unpriced_session_id: null };
+    expect(terms[0].detail!({ ...st.terms[0], plans: [], visitors })).toMatch(
+      /^visitors\.short\.other \(.*27.*\)$/,
+    );
     expect(terms[0].note!(st.terms[0])).toEqual({
       key: 'income.unpricedNote',
       params: { n: 2 },
@@ -146,6 +150,8 @@ describe('IncomeService', () => {
     expect(s.classColumns('EUR', false)[2].value(st.classes[0])).toBe(1200);
     const classes = s.classColumns('EUR', true);
     expect(classes[0].value(st.classes[0])).toContain('Lindy Hop');
+    expect(classes[0].detail!(st.classes[0])).toBeNull();
+    expect(classes[0].detail!({ ...st.classes[0], visitors: 1 })).toBe('visitors.short.one');
     expect(classes[0].link!(st.classes[0])).toEqual({
       path: ['/manager/stats/classes', 10],
       query: undefined,

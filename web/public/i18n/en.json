@@ -454,7 +454,11 @@
       "bundleCount": {
         "one": "1 bundle",
         "other": "{{n}} bundles"
-      }
+      },
+      "visit": "A single class",
+      "visitHint": "What someone who isn't enrolled pays to come once, such as a visitor from another city. If you leave it empty, it is the price per class (each date), when you offer it.",
+      "eachVisit": "single class",
+      "perVisit": "{{price}} for a single class"
     },
     "holiday": {
       "help": "There are no classes on holidays. Sessions on those days are cancelled automatically, and come back if you remove the holiday.",
@@ -1717,7 +1721,12 @@
     "untold": {
       "one": "{{names}} is visiting and has no account: tell them yourself.",
       "other": "{{names}} are visiting and have no account: tell them yourself."
-    }
+    },
+    "price": "What they pay",
+    "priceOfClass": "Leave it empty for the price of a single class: {{price}}.",
+    "priceNeeded": "This class has no price for a single class. Write what they pay, or 0 if nothing.",
+    "changePrice": "What {{name}} pays",
+    "noPrice": "No price"
   },
   "stats": {
     "title": "Statistics",
@@ -2020,7 +2029,7 @@
     "order": "It can't be before the first date."
   },
   "income": {
-    "help": "What students should pay, from each term's prices and who is enrolled. The app takes no payments: this is a forecast for planning.",
+    "help": "What students should pay, from each term's prices and who is enrolled, and from visitors to a single class. The app takes no payments: this is a forecast for planning.",
     "year": "Year",
     "yearTotal": "Expected in {{year}}",
     "split": "{{enrolled}} confirmed · {{projected}} not confirmed yet",
@@ -2088,7 +2097,12 @@
         "one": "{{n}} more student brings in as much as the last one listed.",
         "other": "{{n}} more students bring in as much as the last one listed."
       }
-    }
+    },
+    "unpricedVisitors": {
+      "one": "{{term}}: 1 visitor without a price is left out.",
+      "other": "{{term}}: {{n}} visitors without a price are left out."
+    },
+    "setVisitorPrice": "Set what they pay"
   },
   "progress": {
     "title": "Your progress",
