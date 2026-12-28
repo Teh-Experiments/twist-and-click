@@ -3,6 +3,7 @@
 use App\Http\Controllers\CalendarFeedController;
 use App\Http\Controllers\Student\AbsenceController as StudentAbsenceController;
 use App\Http\Controllers\Student\AchievementController;
+use App\Http\Controllers\Student\BoardController;
 use App\Http\Controllers\Student\CalendarController;
 use App\Http\Controllers\Student\ClassController as StudentClassController;
 use App\Http\Controllers\Student\EngagementController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Student\ProgressController;
 use App\Http\Controllers\Student\SpotAlertController;
 use App\Http\Controllers\Student\SpotController;
 use App\Http\Controllers\Student\WaitlistController;
+use App\Http\Middleware\EnsureBulletinBoard;
 use Illuminate\Support\Facades\Route;
 
 // A student's own pages, under /api/student (see api.php).
@@ -31,6 +33,15 @@ Route::delete('partner-requests/{partnerRequest}', [PartnerRequestController::cl
 Route::get('waitlist', [WaitlistController::class, 'index']);
 Route::post('waitlist', [WaitlistController::class, 'store'])->middleware('throttle:20,1,join-waitlist');
 Route::delete('waitlist/{entry}', [WaitlistController::class, 'destroy']);
+Route::middleware(EnsureBulletinBoard::class)->prefix('board')->group(function () {
+    Route::get('/', [BoardController::class, 'index']);
+    Route::get('options', [BoardController::class, 'options']);
+    Route::post('/', [BoardController::class, 'store'])->middleware('throttle:10,1,board-post');
+    Route::delete('{post}', [BoardController::class, 'destroy'])->whereNumber('post');
+    Route::put('{post}/interest', [BoardController::class, 'interested'])->whereNumber('post');
+    Route::delete('{post}/interest', [BoardController::class, 'notInterested'])->whereNumber('post');
+    Route::put('interests/{interest}', [BoardController::class, 'answer'])->whereNumber('interest');
+});
 Route::get('spots', [SpotController::class, 'index']);
 Route::post('sessions/{session}/spot', [SpotController::class, 'store']);
 Route::delete('sessions/{session}/spot', [SpotController::class, 'destroy']);

@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Mail\BoardNews;
 use App\Mail\ClassesBackOn;
 use App\Mail\CoveringForSchool;
 use App\Mail\EmailChanged;
@@ -23,6 +24,7 @@ use App\Mail\TeacherForClass;
 use App\Mail\TeacherForDate;
 use App\Mail\TestEmail;
 use App\Mail\TwoFactorBlocked;
+use App\Models\BoardPost;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Discipline;
@@ -77,7 +79,7 @@ class EveryEmail
         return $to($this->ana, ['invitation, student' => new StudentInvitation('TOKEN')])
             + $to($this->tom, ['invitation, teacher' => new StudentInvitation('TOKEN')])
             + $to($this->mia, ['invitation, manager' => new StudentInvitation('TOKEN')])
-            + $to($this->ana, $this->account() + $this->classes() + $this->partners() + $this->events())
+            + $to($this->ana, $this->account() + $this->classes() + $this->partners() + $this->board() + $this->events())
             + $to($this->tom, $this->teachers())
             + $to($this->mia, $this->managers());
     }
@@ -169,6 +171,27 @@ class EveryEmail
             'partner does not ask any more' => new PartnerNews('withdrawn', 'Bea', $this->class, term: 'Winter 2027'),
             'partner turned down by the school' => new PartnerNews('rejected', 'Bea', $this->class, term: 'Winter 2027'),
             'partner linked' => (new PartnerNews('linked', 'Bea', $this->class, term: 'Winter 2027'))->starting($this->enrolment('follower'), $this->term->starts_on),
+        ];
+    }
+
+    /** @return array<string, Mailable> */
+    private function board(): array
+    {
+        $bea = User::factory()->create(['name' => 'Bea', 'email' => 'bea@example.com']);
+        $news = function (string $news, array $about) use ($bea) {
+            [$from, $to] = $news === 'interested' ? [$bea, $this->ana] : [$this->ana, $bea];
+            $post = BoardPost::query()->create(['user_id' => $to->id, 'role' => 'leader', 'until' => '2027-06-30'] + $about);
+
+            return new BoardNews($news, $post->interests()->create(['user_id' => $from->id, 'status' => $news === 'interested' ? 'pending' : 'accepted']));
+        };
+        $class = ['kind' => 'class', 'dance_class_id' => $this->class->id, 'term_id' => $this->term->id];
+        $practice = ['kind' => 'practice', 'discipline_id' => $this->class->discipline_id, 'level_id' => $this->class->level_id];
+
+        return [
+            'board, interested in a class together' => $news('interested', $class),
+            'board, interested in practising' => $news('interested', $practice),
+            'board, yes to a class together' => $news('accepted', $class),
+            'board, yes to practising' => $news('accepted', $practice),
         ];
     }
 

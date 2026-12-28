@@ -31,6 +31,7 @@ import { NextEventsComponent } from '../../../shared/events/next-events/next-eve
 import { AgendaHeaderComponent } from './agenda-header/agenda-header.component';
 import { AgendaEventsComponent } from './agenda-events/agenda-events.component';
 import { RecapsService } from '../../../core/recaps.service';
+import { BoardAsksComponent } from './board-asks/board-asks.component';
 import { NewRecapsComponent } from './new-recaps/new-recaps.component';
 import { PartnerAsksComponent } from '../partner-asks/partner-asks.component';
 import { SessionActionsComponent } from '../session-actions/session-actions.component';
@@ -57,6 +58,7 @@ const FOLDED = 'tc.home.agenda-folded';
     RouterLink,
     NextClassComponent,
     PartnerAsksComponent,
+    BoardAsksComponent,
     PartnerLineComponent,
     SessionActionsComponent,
     BadgeStripComponent,

@@ -39,6 +39,12 @@ export const studentRoutes: Routes = [
       import('./recaps/recap-page/recap-page.component').then((m) => m.RecapPageComponent),
   },
   {
+    path: 'board',
+    title: 'nav.board',
+    loadComponent: () =>
+      import('./board/student-board.component').then((m) => m.StudentBoardComponent),
+  },
+  {
     path: 'spots',
     title: 'nav.openSpots',
     loadComponent: () =>

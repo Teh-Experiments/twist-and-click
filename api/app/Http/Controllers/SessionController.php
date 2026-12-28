@@ -39,6 +39,7 @@ class SessionController extends Controller
      *     achievements: bool,
      *     recaps: bool,
      *     partner_requests: bool,
+     *     bulletin_board: bool,
      *     contact: array{phone: string|null, email: string|null}|null
      *   }|null
      * }
@@ -80,6 +81,8 @@ class SessionController extends Controller
                 'recaps' => (bool) $settings->recaps_enabled,
                 // Students can ask for a partner, unless the school links partners itself.
                 'partner_requests' => (bool) ($settings->partner_requests_enabled ?? true),
+                // Students can look for a partner on the board.
+                'bulletin_board' => (bool) ($settings->bulletin_board_enabled ?? true),
                 // How to reach the school: only for the people of the school, not on the login page.
                 'contact' => $user && ($settings->contact_phone || $settings->contact_email)
                     ? ['phone' => $settings->contact_phone, 'email' => $settings->contact_email] : null,

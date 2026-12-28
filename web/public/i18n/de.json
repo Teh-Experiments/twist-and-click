@@ -56,6 +56,7 @@
     "progressShort": "Stand",
     "events": "Events",
     "recaps": "Recaps",
+    "board": "Schwarzes Brett",
     "myClasses": "Meine Kurse",
     "classesShort": "Kurse",
     "spotCount": {
@@ -641,6 +642,8 @@
     "partnerRequestsHint": "Unter „Meine Kurse“ fragen sie jemanden per E-Mail-Adresse, ob er oder sie mit ihnen tanzen möchte; die Person nimmt an und die Schule bestätigt. Wenn du das ausschaltest, verbindet nur die Schule Paare, unter „Anmeldungen“. Bereits gesendete Anfragen laufen weiter.",
     "waitlistJoin": "Teilnehmende können sich auf Wartelisten setzen",
     "waitlistJoinHint": "Unter Meine Kurse setzen sie sich auf die Liste eines Kurses, der voll ist oder für ihre Rolle voll ist. Schaltest du es aus, fügt nur die Schule Personen hinzu, unter Anmeldungen. Wer schon auf einer Liste steht, bleibt dort.",
+    "bulletinBoard": "Teilnehmende können das Schwarze Brett nutzen",
+    "bulletinBoardHint": "Sie suchen Leute, um sich gemeinsam für einen Kurs anzumelden, zu üben oder eine Choreografie zu erarbeiten, und wählen dabei nur Optionen aus: Niemand kann Nachrichten schreiben, es gibt also nichts zu beaufsichtigen. Eine E-Mail-Adresse wird nur weitergegeben, wenn die Person Ja sagt. Wenn du das ausschaltest, verschwindet das Schwarze Brett.",
     "push": "Mitteilungen auf dem Handy",
     "pushHint": "Teilnehmende, Lehrkräfte und Verwaltung können Neuigkeiten auf dem Handy oder Computer statt per E-Mail bekommen, so verschickt deine Schule weniger E-Mails. Sie laufen verschlüsselt über die Mitteilungsdienste von Google, Apple, Mozilla oder Microsoft. Ausgeschaltet geht alles per E-Mail.",
     "pushPeople": {
@@ -1429,6 +1432,115 @@
     "leaveHelp": "Wenn du dich später wieder einträgst, beginnst du am Ende der Liste.",
     "leaveHelpSchool": "Nur die Schule kann dich wieder auf die Liste setzen.",
     "left": "Du stehst nicht mehr auf der Warteliste"
+  },
+  "board": {
+    "title": "Schwarzes Brett",
+    "subtitle": "Finde Leute zum Anmelden, zum Üben oder für eine Choreografie",
+    "new": "Neue Anzeige",
+    "off": "Die Schule nutzt das Schwarze Brett nicht.",
+    "contacts": "Ihr könnt Kontakt aufnehmen",
+    "contactsHelp": "Sie haben Ja gesagt. Schreib ihnen, um alles Weitere zu besprechen.",
+    "about": {
+      "class": "Zum gemeinsamen Anmelden: {{about}}",
+      "practice": "Zum gemeinsamen Üben: {{about}}"
+    },
+    "enrolHelp": "Wenn ihr euch einig seid, sagt der Schule Bescheid, damit sie euch anmeldet.",
+    "mine": "Deine Anzeigen",
+    "classPosts": "Gemeinsam anmelden",
+    "practicePosts": "Gemeinsam üben",
+    "none": "Im Moment gibt es keine Anzeigen",
+    "noneHelp": "Gib eine Anzeige auf, und wir sagen dir Bescheid, wenn sich jemand dafür interessiert.",
+    "noneMatch": "Keine Anzeigen mit diesen Filtern",
+    "kind": "Art der Anzeige",
+    "allPosts": "Alle Anzeigen",
+    "style": "Tanzstil",
+    "allStyles": "Alle Tanzstile",
+    "looksFor": {
+      "leader": "Leader, sucht Follower",
+      "follower": "Follower, sucht Leader",
+      "both": "Tanzt beide Rollen, beides passt",
+      "person": "Sucht eine Person",
+      "group": "Sucht mehrere Personen",
+      "couples": "Tanzt schon zu zweit, sucht andere Paare"
+    },
+    "anyLevel": "Jedes Level",
+    "anyDay": "Jeder Tag",
+    "anyTime": "Jede Tageszeit",
+    "times": {
+      "morning": "Vormittags",
+      "afternoon": "Nachmittags",
+      "evening": "Abends"
+    },
+    "goals": {
+      "review": "Kurse wiederholen",
+      "technique": "Technik",
+      "choreography": "Choreografie erarbeiten",
+      "competition": "Wettbewerbe",
+      "social": "Social Dance"
+    },
+    "until": "Am Schwarzen Brett bis {{date}}",
+    "interested": "Interessiert mich",
+    "interestedTitle": "Interessiert dich die Anzeige von {{name}}?",
+    "interestedConfirm": "Wir nennen {{name}} deinen vollen Namen. Bei einem Ja bekommst du die E-Mail-Adresse von {{name}}.",
+    "interestedYes": "Ja, Bescheid sagen",
+    "told": "Wir haben {{name}} Bescheid gesagt. Bei einem Ja melden wir uns bei dir.",
+    "status": {
+      "pending": "Wartet auf eine Antwort",
+      "accepted": "Ja gesagt: Die E-Mail-Adresse steht oben",
+      "declined": "Diesmal nicht"
+    },
+    "takeBack": "Interesse zurückziehen",
+    "takenBack": "Erledigt. Du hast dein Interesse zurückgezogen.",
+    "nobodyYet": "Noch niemand. Wir sagen dir Bescheid, wenn sich jemand interessiert.",
+    "asks": "{{name}} interessiert sich dafür",
+    "asksHelp": "Wenn du Ja sagst, geben wir dieser Person deine E-Mail-Adresse, {{email}}, damit sie dir schreiben kann. Wenn du Nein sagst, bekommt sie sie nie.",
+    "yes": "Ja, E-Mail-Adresse weitergeben",
+    "no": "Nein, danke",
+    "saidYes": "{{name}} hat jetzt deine E-Mail-Adresse",
+    "saidNo": "{{name}} bekommt deine E-Mail-Adresse nicht",
+    "shared": "{{name}} hat deine E-Mail-Adresse und kann dir schreiben",
+    "takeDown": "Entfernen",
+    "takeDownTitle": "Diese Anzeige entfernen?",
+    "takeDownConfirm": "Niemand sieht sie mehr. Wem du Ja gesagt hast, behält deine E-Mail-Adresse.",
+    "takenDown": "Anzeige entfernt",
+    "howItWorks": "So funktioniert das Schwarze Brett",
+    "help": "Hier schreibt niemand Nachrichten: Eine Anzeige besteht nur aus Optionen zum Auswählen. Die anderen sehen deinen Vornamen und deine Auswahl, sonst nichts.",
+    "helpContact": "Wenn sich jemand interessiert, fragen wir dich. Deine E-Mail-Adresse bekommt die Person nur, wenn du Ja sagst.",
+    "helpEnrol": "Das Schwarze Brett meldet niemanden an. Wenn du jemanden für einen Kurs gefunden hast, sag der Schule Bescheid.",
+    "waiting": {
+      "one": "1 Person interessiert sich für deine Anzeigen und wartet auf deine Antwort",
+      "other": "{{n}} Personen interessieren sich für deine Anzeigen und warten auf deine Antwort"
+    },
+    "see": "Ansehen",
+    "form": {
+      "title": "Neue Anzeige am Schwarzen Brett",
+      "kind": "Was suchst du?",
+      "kinds": {
+        "class": "Jemanden, um mich gemeinsam anzumelden",
+        "practice": "Leute zum Üben"
+      },
+      "class": "Kurs",
+      "classPlaceholder": "Wähle einen Kurs",
+      "noClasses": "Kein Paartanzkurs hat noch Termine. Du kannst jemanden zum Üben suchen.",
+      "style": "Tanzstil",
+      "stylePlaceholder": "Wähle einen Tanzstil",
+      "level": "Level",
+      "company": "Wen suchst du?",
+      "companies": {
+        "person": "Eine Person",
+        "group": "Mehrere Personen, eine Gruppe",
+        "couples": "Andere Paare: Wir sind schon zu zweit"
+      },
+      "role": "Was tanzt du?",
+      "rolePlaceholder": "Wähle deine Rolle",
+      "weekdays": "Welche Tage passen dir?",
+      "times": "Welche Tageszeit?",
+      "noPreference": "Egal",
+      "goals": "Wofür? (optional)",
+      "privacy": "Die anderen sehen deinen Vornamen und deine Auswahl hier, sonst nichts.",
+      "submit": "Anzeige aufgeben",
+      "posted": "Deine Anzeige steht am Schwarzen Brett"
+    }
   },
   "absences": {
     "cantAttend": "Ich kann nicht",
@@ -2744,6 +2856,8 @@
       "partner": "Neuigkeiten zu deinen Partner:innen",
       "partnerHint": "Wenn jemand, mit dem du tanzt, nicht zu einem Kurs kommen kann oder dich jemand als Partner:in anfragt. In der App siehst du es immer.",
       "partnerBySchoolHint": "Wenn jemand, mit dem du tanzt, nicht zu einem Kurs kommen kann. In der App siehst du es immer.",
+      "partnerBoardHint": "Wenn jemand, mit dem du tanzt, nicht zu einem Kurs kommen kann, dich jemand als Partner:in anfragt oder es am Schwarzen Brett Neues für dich gibt. In der App siehst du es immer.",
+      "partnerBySchoolBoardHint": "Wenn jemand, mit dem du tanzt, nicht zu einem Kurs kommen kann oder es am Schwarzen Brett Neues für dich gibt. In der App siehst du es immer.",
       "events": "Neues zu Events",
       "eventsHint": "Wenn die Schule eins veröffentlicht, absagt oder verschiebt.",
       "reminders": "Erinnerungen an die Anmeldung",

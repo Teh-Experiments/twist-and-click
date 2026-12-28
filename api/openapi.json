@@ -3187,6 +3187,594 @@
                 }
             }
         },
+        "/student/board": {
+            "get": {
+                "operationId": "board.index",
+                "summary": "The others' posts, the student's own with who is interested, and how to write to those who said yes to them",
+                "tags": [
+                    "Board"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "posts": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/BoardPostResource"
+                                            }
+                                        },
+                                        "mine": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/BoardPostResource"
+                                            }
+                                        },
+                                        "contacts": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "kind": {
+                                                        "$ref": "#/components/schemas/BoardKind"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "email": {
+                                                        "type": "string"
+                                                    },
+                                                    "about": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "kind",
+                                                    "name",
+                                                    "email",
+                                                    "about"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "posts",
+                                        "mine",
+                                        "contacts"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "board.store",
+                "summary": "Only options to choose from, never a text of their own",
+                "tags": [
+                    "Board"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "kind": {
+                                        "$ref": "#/components/schemas/BoardKind"
+                                    },
+                                    "dance_class_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "term_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "discipline_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "level_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "description": "Empty for any level."
+                                    },
+                                    "company": {
+                                        "anyOf": [
+                                            {
+                                                "$ref": "#/components/schemas/BoardCompany"
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
+                                    },
+                                    "role": {
+                                        "anyOf": [
+                                            {
+                                                "description": "What the student dances: to find one person, in a style with roles.\n\n| |\n|---|\n| `leader` <br/>  |\n| `follower` <br/>  |\n| `both` <br/> Can dance either role. |",
+                                                "$ref": "#/components/schemas/DanceRole"
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
+                                    },
+                                    "weekdays": {
+                                        "type": "array",
+                                        "description": "Left empty for no preference.",
+                                        "items": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 7
+                                        },
+                                        "maxItems": 7,
+                                        "uniqueItems": true
+                                    },
+                                    "times": {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/BoardTime"
+                                        },
+                                        "maxItems": 3,
+                                        "uniqueItems": true
+                                    },
+                                    "goals": {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/BoardGoal"
+                                        },
+                                        "maxItems": 5,
+                                        "uniqueItems": true
+                                    }
+                                },
+                                "required": [
+                                    "kind"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/BoardPostResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/student/board/options": {
+            "get": {
+                "operationId": "board.options",
+                "summary": "What a post can be about: the classes with dates to come, and the styles with their levels",
+                "tags": [
+                    "Board"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "classes": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "term": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "class": {
+                                                        "$ref": "#/components/schemas/ClassSummary"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "term",
+                                                    "class"
+                                                ]
+                                            }
+                                        },
+                                        "styles": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "partnered": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "levels": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        }
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "partnered",
+                                                    "levels"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "classes",
+                                        "styles"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/student/board/{post}": {
+            "delete": {
+                "operationId": "board.destroy",
+                "summary": "Taken down by whoever posted",
+                "tags": [
+                    "Board"
+                ],
+                "parameters": [
+                    {
+                        "name": "post",
+                        "in": "path",
+                        "required": true,
+                        "description": "The post ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/student/board/{post}/interest": {
+            "put": {
+                "operationId": "board.interested",
+                "summary": "They would like to be in touch: whoever posted is asked",
+                "tags": [
+                    "Board"
+                ],
+                "parameters": [
+                    {
+                        "name": "post",
+                        "in": "path",
+                        "required": true,
+                        "description": "The post ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "board.notInterested",
+                "tags": [
+                    "Board"
+                ],
+                "parameters": [
+                    {
+                        "name": "post",
+                        "in": "path",
+                        "required": true,
+                        "description": "The post ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/student/board/interests/{interest}": {
+            "put": {
+                "operationId": "board.answer",
+                "summary": "Yes or no to someone interested, from whoever posted. A yes gives them their email address",
+                "tags": [
+                    "Board"
+                ],
+                "parameters": [
+                    {
+                        "name": "interest",
+                        "in": "path",
+                        "required": true,
+                        "description": "The interest ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "accept": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "accept"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/BoardPostResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/student/sessions": {
             "get": {
                 "operationId": "calendar.sessions",
@@ -3675,7 +4263,7 @@
         },
         "/student/calendar-link": {
             "get": {
-                "operationId": "calendarFeed.link_207",
+                "operationId": "calendarFeed.link_214",
                 "summary": "The student's link, created the first time it is asked for",
                 "tags": [
                     "CalendarFeed"
@@ -3726,7 +4314,7 @@
         },
         "/student/calendar-link/reset": {
             "post": {
-                "operationId": "calendarFeed.reset_208",
+                "operationId": "calendarFeed.reset_215",
                 "summary": "A new link: the old one stops working",
                 "tags": [
                     "CalendarFeed"
@@ -19557,6 +20145,9 @@
                                                 "partner_requests": {
                                                     "type": "boolean"
                                                 },
+                                                "bulletin_board": {
+                                                    "type": "boolean"
+                                                },
                                                 "contact": {
                                                     "type": [
                                                         "object",
@@ -19596,6 +20187,7 @@
                                                 "achievements",
                                                 "recaps",
                                                 "partner_requests",
+                                                "bulletin_board",
                                                 "contact"
                                             ]
                                         }
@@ -20071,6 +20663,10 @@
                                     "waitlist_join_enabled": {
                                         "type": "boolean",
                                         "description": "Students can put themselves on the waiting list of a full class; off, only managers do."
+                                    },
+                                    "bulletin_board_enabled": {
+                                        "type": "boolean",
+                                        "description": "The board where students look for someone to enrol or practise with."
                                     },
                                     "max_absences_per_term": {
                                         "type": [
@@ -28456,6 +29052,235 @@
                 ],
                 "title": "AbsenceResource"
             },
+            "BoardCompany": {
+                "type": "string",
+                "description": "Who a student looks for to practise with, on the bulletin board.\n| |\n|---|\n| `person` <br/> One person: in a style with roles, one who dances the other one. |\n| `group` <br/> Several people, whatever they dance: a choreography, a group that trains. |\n| `couples` <br/> The student has a partner, and they look for other couples. |",
+                "enum": [
+                    "person",
+                    "group",
+                    "couples"
+                ],
+                "title": "BoardCompany"
+            },
+            "BoardGoal": {
+                "type": "string",
+                "description": "What a student wants to practise for.\n| |\n|---|\n| `review` <br/> What was done in class. |\n| `technique` <br/>  |\n| `choreography` <br/>  |\n| `competition` <br/>  |\n| `social` <br/> To dance at parties. |",
+                "enum": [
+                    "review",
+                    "technique",
+                    "choreography",
+                    "competition",
+                    "social"
+                ],
+                "title": "BoardGoal"
+            },
+            "BoardInterestStatus": {
+                "type": "string",
+                "description": "What came of someone's interest in a post of the bulletin board.\n| |\n|---|\n| `pending` <br/> Whoever posted has not answered. |\n| `accepted` <br/> They want to be in touch: the interested one has their email address. |\n| `declined` <br/> They do not. |",
+                "enum": [
+                    "pending",
+                    "accepted",
+                    "declined"
+                ],
+                "title": "BoardInterestStatus"
+            },
+            "BoardKind": {
+                "type": "string",
+                "description": "What a student looks for someone for, on the bulletin board.\n| |\n|---|\n| `class` <br/> To enrol in a class together. |\n| `practice` <br/> To practise outside the classes. |",
+                "enum": [
+                    "class",
+                    "practice"
+                ],
+                "title": "BoardKind"
+            },
+            "BoardPostResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/BoardKind"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Never the whole name before they agree to be in touch."
+                    },
+                    "discipline": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "colour": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "colour"
+                        ]
+                    },
+                    "level": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "company": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/BoardCompany"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "role": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/DanceRole"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "class": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ClassSummary"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "term": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "weekdays": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "times": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BoardTime"
+                        }
+                    },
+                    "goals": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BoardGoal"
+                        }
+                    },
+                    "until": {
+                        "type": "string"
+                    },
+                    "interest": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/BoardInterestStatus"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "interested": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "pending",
+                                        "accepted"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "status"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "kind",
+                    "name",
+                    "discipline",
+                    "level",
+                    "company",
+                    "role",
+                    "class",
+                    "term",
+                    "weekdays",
+                    "times",
+                    "goals",
+                    "until",
+                    "interest",
+                    "interested"
+                ],
+                "title": "BoardPostResource"
+            },
+            "BoardTime": {
+                "type": "string",
+                "description": "The part of the day a student can practise.\n",
+                "enum": [
+                    "morning",
+                    "afternoon",
+                    "evening"
+                ],
+                "title": "BoardTime"
+            },
             "ClassSummary": {
                 "type": "object",
                 "properties": {
@@ -29388,6 +30213,9 @@
                     "waitlist_join_enabled": {
                         "type": "boolean"
                     },
+                    "bulletin_board_enabled": {
+                        "type": "boolean"
+                    },
                     "currency": {
                         "type": "string"
                     },
@@ -29499,6 +30327,7 @@
                     "open_spots_from",
                     "partner_requests_enabled",
                     "waitlist_join_enabled",
+                    "bulletin_board_enabled",
                     "currency",
                     "accent_color",
                     "skin",

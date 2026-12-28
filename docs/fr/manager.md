@@ -454,6 +454,23 @@ peuvent choisir leur partenaire** dans **Paramètres > Règles de l'école**. Le
 ci-dessus. Les demandes déjà envoyées peuvent encore recevoir une réponse et
 être approuvées.
 
+**Tableau d'annonces.** Dans leur menu, les élèves peuvent chercher avec qui
+s'inscrire à un cours, ou des personnes avec qui pratiquer en dehors des cours :
+une seule, plusieurs, ou d'autres couples s'ils ont déjà un ou une partenaire,
+dans les styles en couple comme en solo. Une annonce se fait seulement en
+choisissant des options (le cours, ou le style, le niveau, les jours, les moments
+et l'objectif, par exemple créer une chorégraphie) : personne ne peut écrire de
+message et vous n'avez rien à surveiller. Les autres voient un prénom et ce qui a
+été choisi. Quand quelqu'un clique sur **Ça m'intéresse**, l'auteur de l'annonce
+reçoit son nom et répond oui ou non, à autant de personnes qu'il le souhaite.
+Avec un oui, la personne intéressée reçoit l'adresse e-mail de l'auteur et ils
+s'organisent entre eux ; sinon, personne ne reçoit d'adresse. Le tableau
+n'inscrit personne : quand deux élèves se sont décidés, ils vous le disent. Les
+annonces pour un cours disparaissent à la fin de sa période, et celles pour
+pratiquer au bout de 60 jours. Pour vous passer du tableau, désactivez **Les
+élèves peuvent utiliser le tableau d'annonces** dans **Paramètres > Règles de
+l'école**.
+
 **Changement de période.** Le bouton de ce nom, ici et dans **École >
 Périodes**, ouvre un guide pour passer de la période qui se termine à la
 suivante. **À surveiller**, dans Aujourd'hui, y mène dès quatre semaines avant
@@ -921,7 +938,7 @@ Les paramètres ont six sections :
   par les élèves et les professeurs connectés, et personne d'autre), fuseau
   horaire, langue par défaut, devise, délai pour avoir un rattrapage, nombre
   maximum d'absences par période, délai pour utiliser un rattrapage, places
-  libres, si les élèves peuvent choisir leur partenaire ou rejoindre les listes d'attente, les notifications sur le téléphone, qui peut ou doit
+  libres, si les élèves peuvent choisir leur partenaire, rejoindre les listes d'attente et utiliser le tableau d'annonces, les notifications sur le téléphone, qui peut ou doit
   utiliser la connexion en deux étapes, au bout de combien de temps les données
   des élèves partis sont supprimées (voir **Données personnelles**), et
   réussites (voir **Progrès et badges**). Si vous changez le fuseau horaire, les cours à venir
@@ -1050,8 +1067,9 @@ activée la gardent jusqu'à ce qu'eux, ou vous, la désactiviez.
 L'école décide de ce qu'elle garde sur chacun et pendant combien de temps ;
 l'application lui en donne les moyens. Sur chaque personne, elle enregistre son
 nom, son e-mail et son téléphone, son rôle de danse, ses cours, ses présences,
-ses absences, ses pauses, ses rattrapages et ses badges, les demandes de
-partenaire qu'elle a faites et les listes d'attente où elle se trouve. Tout se trouve dans la base de données de
+ses absences, ses pauses, ses rattrapages et ses badges, ainsi que les demandes
+de partenaire qu'elle a faites, les listes d'attente où elle se trouve, ses
+annonces sur le tableau et celles qui l'ont intéressée. Tout se trouve dans la base de données de
 l'école, sur son propre hébergement : rien ne part chez les auteurs de
 l'application. Seules les notifications, si quelqu'un les active, passent par une
 autre entreprise (voir plus bas).
@@ -1097,7 +1115,8 @@ téléphone ou son ordinateur, un e-mail ou les deux. Chacun le choisit dans **M
 profil > Notifications**, pour chaque type de nouvelle :
 
 - **Élèves** : les changements dans leurs cours, les places libres, leurs
-  partenaires, les événements et les rappels d'inscription. Les nouvelles des
+  partenaires (avec les nouvelles du tableau d'annonces), les événements et
+  les rappels d'inscription. Les nouvelles des
   partenaires et des événements peuvent aussi être désactivées.
 - **Professeurs** : les changements dans les cours qu'ils donnent.
 - **Responsables** : les professeurs qui ne peuvent pas venir, ou qui le peuvent
@@ -1186,6 +1205,11 @@ son téléphone.
 - **Listes d'attente**, dans **Mes cours**, quand un cours est complet ou n'a plus de
   place pour un rôle : **Attendre une place dans un cours complet** les met sur sa liste et **Quitter la liste** les
   en retire. Ils ne voient ni qui d'autre attend, ni combien de personnes.
+- **Tableau d'annonces** : là où ils cherchent avec qui s'inscrire, pratiquer
+  ou créer une chorégraphie, en choisissant des options. Un point dans le menu et une carte sur
+  l'accueil signalent que leur annonce intéresse quelqu'un. Quand quelqu'un leur
+  dit oui, son adresse e-mail se trouve en haut du tableau, jusqu'à un mois après
+  la fin de l'annonce.
 - **Événements** : ce qui arrive, les événements dont les dates sont à annoncer
   et, repliés, ceux des 30 derniers jours. Un point dans le menu signale les
   nouveaux. Chaque événement a son affiche, ses dates, son lieu avec un lien

@@ -74,6 +74,9 @@ class ErasePerson
         DB::table('teacher_absences')->where('user_id', $id)->update(['note' => null]);
         // What they asked for and never got, and the emails written to them.
         DB::table('partner_requests')->where('user_id', $id)->orWhere('partner_id', $id)->orWhere('partner_email', $email)->delete();
+        // Their posts on the bulletin board, with who was interested, and their interest in others'.
+        DB::table('board_posts')->where('user_id', $id)->delete();
+        DB::table('board_interests')->where('user_id', $id)->delete();
         DB::table('spot_alerts')->where('user_id', $id)->delete();
         DB::table('waitlist_entries')->where('user_id', $id)->delete();
         // No class shows them as its teacher; the dates they taught stay counted.
