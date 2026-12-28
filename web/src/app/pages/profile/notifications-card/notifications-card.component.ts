@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { LanguageService } from '../../../core/language.service';
 import { NotifyService } from '../../../core/notify.service';
+import { BulletinBoardService } from '../../../core/bulletin-board.service';
 import { PushService } from '../../../core/push.service';
 import { NoticeChoice, NoticeGroup, PushDevice } from '../../../core/models/push.model';
 import { SessionService } from '../../../core/session.service';
@@ -30,6 +31,7 @@ export class NotificationsCardComponent {
   private readonly language = inject(LanguageService);
   private readonly session = inject(SessionService);
   private readonly partners = inject(StudentPartnersService);
+  private readonly board = inject(BulletinBoardService);
 
   protected readonly asked = loader(
     () => true,
@@ -44,10 +46,11 @@ export class NotificationsCardComponent {
   private readonly action = actionRunner();
   protected readonly busy = this.action.busy;
 
-  /** Where students don't ask each other, there are no requests to hear about. */
+  /** News of partners only names what the school uses: students asking each other, and the board. */
   protected hint(group: NoticeGroup): string {
-    const bySchool = group === 'partner' && !this.partners.canAsk();
-    return `push.groups.${group}${bySchool ? 'BySchool' : ''}Hint`;
+    if (group !== 'partner') return `push.groups.${group}Hint`;
+    const bySchool = this.partners.canAsk() ? '' : 'BySchool';
+    return `push.groups.partner${bySchool}${this.board.enabled() ? 'Board' : ''}Hint`;
   }
 
   protected since(device: PushDevice): string {

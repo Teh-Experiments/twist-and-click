@@ -20,6 +20,7 @@ const SCREENS = {
     '/student/spots',
     '/student/absences',
     '/student/recaps',
+    '/student/board',
   ],
   manager: [
     '/manager',

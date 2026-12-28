@@ -1,0 +1,45 @@
+@let p = post();
+<article
+  hlmCard
+  class="tint h-full gap-0 overflow-hidden py-0"
+  [style.--tint]="tint(p.discipline)"
+  data-testid="board-post"
+>
+  <h3 class="font-display bg-(--tint-bg) px-5 py-3 text-lg font-bold wrap-anywhere">
+    {{ p.name }}
+  </h3>
+  <div class="flex flex-1 flex-col gap-4 px-5 py-4">
+    <app-post-details [post]="p" />
+    <div class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2">
+      @switch (p.interest) {
+        @case ('pending') {
+          <app-status tone="accent" icon="iconoirClock">{{
+            'board.status.pending' | translate
+          }}</app-status>
+          <button
+            hlmBtn
+            variant="link"
+            size="sm"
+            type="button"
+            class="h-auto min-h-9 p-0"
+            (click)="takeBack()"
+            [disabled]="busy()"
+          >
+            {{ 'board.takeBack' | translate }}
+          </button>
+        }
+        @case ('accepted') {
+          <app-status tone="success">{{ 'board.status.accepted' | translate }}</app-status>
+        }
+        @case ('declined') {
+          <app-status tone="muted">{{ 'board.status.declined' | translate }}</app-status>
+        }
+        @default {
+          <button hlmBtn size="sm" type="button" (click)="interested()" [disabled]="busy()">
+            {{ 'board.interested' | translate }}
+          </button>
+        }
+      }
+    </div>
+  </div>
+</article>

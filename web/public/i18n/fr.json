@@ -56,6 +56,7 @@
     "progressShort": "Progrès",
     "events": "Événements",
     "recaps": "Récaps",
+    "board": "Tableau d'annonces",
     "myClasses": "Mes cours",
     "classesShort": "Cours",
     "spotCount": {
@@ -633,6 +634,8 @@
     "partnerRequestsHint": "Dans Mes cours, ils demandent à quelqu'un d'être leur partenaire, par son e-mail ; cette personne accepte et l'école approuve. Si vous désactivez l'option, seule l'école associe les partenaires, dans Inscriptions. Les demandes déjà envoyées suivent leur cours.",
     "waitlistJoin": "Les élèves peuvent rejoindre les listes d'attente",
     "waitlistJoinHint": "Dans Mes cours, ils se mettent sur la liste d'un cours complet, ou complet pour leur rôle. Si vous le désactivez, seule l'école ajoute des personnes, dans Inscriptions. Les personnes déjà sur une liste y restent.",
+    "bulletinBoard": "Les élèves peuvent utiliser le tableau d'annonces",
+    "bulletinBoardHint": "Ils cherchent avec qui s'inscrire à un cours, pratiquer ou créer une chorégraphie, en choisissant parmi des options : personne ne peut écrire de message, il n'y a donc rien à surveiller. L'adresse e-mail d'un élève n'est donnée à un autre que s'il dit oui. Si vous désactivez l'option, le tableau disparaît.",
     "push": "Notifications sur le téléphone",
     "pushHint": "Les élèves, les professeurs et les responsables peuvent recevoir les nouvelles sur leur téléphone ou leur ordinateur au lieu d'un e-mail : votre école envoie ainsi moins d'e-mails. Elles passent, chiffrées, par les services de notifications de Google, Apple, Mozilla ou Microsoft. Si vous désactivez cette option, tout part par e-mail.",
     "pushPeople": {
@@ -1420,6 +1423,115 @@
     "leaveHelp": "Si vous revenez plus tard, vous repartez à la fin de la liste.",
     "leaveHelpSchool": "Seule l'école peut vous y remettre.",
     "left": "Vous n'êtes plus sur la liste d'attente"
+  },
+  "board": {
+    "title": "Tableau d'annonces",
+    "subtitle": "Trouvez avec qui vous inscrire, pratiquer ou créer une chorégraphie",
+    "new": "Nouvelle annonce",
+    "off": "L'école n'utilise pas le tableau d'annonces.",
+    "contacts": "Vous pouvez vous contacter",
+    "contactsHelp": "Ces personnes ont dit oui. Écrivez-leur pour vous organiser.",
+    "about": {
+      "class": "Pour vous inscrire ensemble : {{about}}",
+      "practice": "Pour pratiquer ensemble : {{about}}"
+    },
+    "enrolHelp": "Une fois que vous êtes d'accord, dites-le à l'école pour qu'elle vous inscrive.",
+    "mine": "Vos annonces",
+    "classPosts": "Pour s'inscrire ensemble",
+    "practicePosts": "Pour pratiquer ensemble",
+    "none": "Il n'y a pas d'annonces en ce moment",
+    "noneHelp": "Publiez une annonce et nous vous préviendrons quand elle intéressera quelqu'un.",
+    "noneMatch": "Aucune annonce avec ces filtres",
+    "kind": "Type d'annonce",
+    "allPosts": "Toutes les annonces",
+    "style": "Style de danse",
+    "allStyles": "Tous les styles",
+    "looksFor": {
+      "leader": "Leader, cherche un ou une follower",
+      "follower": "Follower, cherche un ou une leader",
+      "both": "Danse les deux rôles, cherche l'un ou l'autre",
+      "person": "Cherche une personne",
+      "group": "Cherche plusieurs personnes",
+      "couples": "Déjà en couple de danse, cherche d'autres couples"
+    },
+    "anyLevel": "Tous niveaux",
+    "anyDay": "N'importe quel jour",
+    "anyTime": "N'importe quelle heure",
+    "times": {
+      "morning": "Le matin",
+      "afternoon": "L'après-midi",
+      "evening": "Le soir"
+    },
+    "goals": {
+      "review": "Revoir les cours",
+      "technique": "Technique",
+      "choreography": "Créer une chorégraphie",
+      "competition": "Compétitions",
+      "social": "Danse en soirée"
+    },
+    "until": "Sur le tableau jusqu'au {{date}}",
+    "interested": "Ça m'intéresse",
+    "interestedTitle": "L'annonce de {{name}} vous intéresse ?",
+    "interestedConfirm": "Nous donnerons votre nom complet à {{name}}. Si cette personne souhaite être en contact, nous vous donnons son adresse e-mail.",
+    "interestedYes": "Oui, prévenir",
+    "told": "Nous avons prévenu {{name}}. Nous vous dirons si cette personne souhaite être en contact.",
+    "status": {
+      "pending": "En attente de sa réponse",
+      "accepted": "C'est oui : son adresse e-mail est plus haut",
+      "declined": "Pas cette fois"
+    },
+    "takeBack": "Ça ne m'intéresse plus",
+    "takenBack": "C'est fait. Cette annonce ne vous intéresse plus.",
+    "nobodyYet": "Personne pour l'instant. Nous vous préviendrons quand elle intéressera quelqu'un.",
+    "asks": "Votre annonce intéresse {{name}}",
+    "asksHelp": "Si vous dites oui, nous lui donnons votre adresse e-mail, {{email}}, pour vous écrire. Si vous dites non, cette personne ne l'aura jamais.",
+    "yes": "Oui, donner mon e-mail",
+    "no": "Non, merci",
+    "saidYes": "{{name}} a maintenant votre adresse e-mail",
+    "saidNo": "{{name}} n'aura pas votre adresse e-mail",
+    "shared": "{{name}} a votre adresse e-mail et peut vous écrire",
+    "takeDown": "Retirer",
+    "takeDownTitle": "Retirer cette annonce ?",
+    "takeDownConfirm": "Personne ne la verra plus. Les personnes à qui vous avez dit oui gardent votre adresse e-mail.",
+    "takenDown": "Annonce retirée",
+    "howItWorks": "Comment fonctionne le tableau",
+    "help": "Ici, personne n'écrit de message : une annonce se fait en choisissant des options. Les autres voient votre prénom et ce que vous avez choisi, rien d'autre.",
+    "helpContact": "Quand votre annonce intéresse quelqu'un, nous vous posons la question. Cette personne n'a votre adresse e-mail que si vous dites oui.",
+    "helpEnrol": "Le tableau n'inscrit personne. Quand vous avez trouvé un ou une partenaire pour un cours, dites-le à l'école.",
+    "waiting": {
+      "one": "{{n}} personne intéressée par vos annonces attend votre réponse",
+      "other": "{{n}} personnes intéressées par vos annonces attendent votre réponse"
+    },
+    "see": "Voir qui",
+    "form": {
+      "title": "Nouvelle annonce sur le tableau",
+      "kind": "Que cherchez-vous ?",
+      "kinds": {
+        "class": "Quelqu'un avec qui m'inscrire à un cours",
+        "practice": "Des personnes avec qui pratiquer"
+      },
+      "class": "Cours",
+      "classPlaceholder": "Choisissez un cours",
+      "noClasses": "Aucun cours en couple n'a de dates à venir. Vous pouvez chercher quelqu'un avec qui pratiquer.",
+      "style": "Style de danse",
+      "stylePlaceholder": "Choisissez un style",
+      "level": "Niveau",
+      "company": "Qui cherchez-vous ?",
+      "companies": {
+        "person": "Une personne",
+        "group": "Plusieurs personnes, un groupe",
+        "couples": "D'autres couples : j'ai déjà un ou une partenaire"
+      },
+      "role": "Que dansez-vous ?",
+      "rolePlaceholder": "Choisissez votre rôle",
+      "weekdays": "Quels jours vous conviennent ?",
+      "times": "À quel moment de la journée ?",
+      "noPreference": "Sans préférence",
+      "goals": "Pour quoi faire ? (facultatif)",
+      "privacy": "Les autres verront votre prénom et ce que vous choisissez ici, rien d'autre.",
+      "submit": "Publier l'annonce",
+      "posted": "Votre annonce est sur le tableau"
+    }
   },
   "absences": {
     "cantAttend": "Je ne peux pas venir",
@@ -2735,6 +2847,8 @@
       "partner": "Nouvelles de vos partenaires",
       "partnerHint": "Quand un de vos partenaires ne peut pas venir à un cours, ou quand quelqu'un vous demande d'être son partenaire. Vous le voyez toujours dans l'application.",
       "partnerBySchoolHint": "Quand un de vos partenaires ne peut pas venir à un cours. Vous le voyez toujours dans l'application.",
+      "partnerBoardHint": "Quand un de vos partenaires ne peut pas venir à un cours, quand quelqu'un vous demande d'être son partenaire, ou quand il y a du nouveau pour vous sur le tableau d'annonces. Vous le voyez toujours dans l'application.",
+      "partnerBySchoolBoardHint": "Quand un de vos partenaires ne peut pas venir à un cours, ou quand il y a du nouveau pour vous sur le tableau d'annonces. Vous le voyez toujours dans l'application.",
       "events": "Actualité des événements",
       "eventsHint": "Quand l'école en publie, annule ou déplace un.",
       "reminders": "Rappels d'inscription",

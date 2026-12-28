@@ -56,6 +56,7 @@
     "progressShort": "Stats",
     "events": "Events",
     "recaps": "Recaps",
+    "board": "Bulletin board",
     "myClasses": "My classes",
     "classesShort": "Classes",
     "spotCount": {
@@ -633,6 +634,8 @@
     "partnerRequestsHint": "In My classes they ask someone to be their partner, by email; that person accepts and the school approves it. Turn it off and only the school links partners, in Enrolments. Requests already sent carry on.",
     "waitlistJoin": "Students can join waiting lists",
     "waitlistJoinHint": "In My classes they put themselves on the list of a class that is full, or full for their role. Turn it off and only the school adds people, in Enrolments. Whoever is on a list stays on it.",
+    "bulletinBoard": "Students can use the bulletin board",
+    "bulletinBoardHint": "They look for people to enrol in a class with, to practise with or to create a choreography, by choosing from options: nobody can write messages, so there is nothing to supervise. Someone gets another student's email address only when that student says yes. Turn it off and the board disappears.",
     "push": "Notifications on phones",
     "pushHint": "Students, teachers and managers can get news on their phone or computer instead of by email, so your school sends fewer emails. They travel encrypted through the notification services of Google, Apple, Mozilla or Microsoft. Off, everything goes by email.",
     "pushPeople": {
@@ -1420,6 +1423,115 @@
     "leaveHelp": "If you join again later, you start at the end of the list.",
     "leaveHelpSchool": "Only the school can put you back on it.",
     "left": "You are off the waiting list"
+  },
+  "board": {
+    "title": "Bulletin board",
+    "subtitle": "Find people to enrol with, to practise with or to create a choreography",
+    "new": "New post",
+    "off": "The school doesn't use the bulletin board.",
+    "contacts": "You can get in touch",
+    "contactsHelp": "They said yes. Write to them to arrange it.",
+    "about": {
+      "class": "To enrol together: {{about}}",
+      "practice": "To practise together: {{about}}"
+    },
+    "enrolHelp": "Once you have both decided, tell the school so it enrols you.",
+    "mine": "Your posts",
+    "classPosts": "To enrol together",
+    "practicePosts": "To practise together",
+    "none": "There are no posts right now",
+    "noneHelp": "Put up a post and we'll tell you when someone is interested.",
+    "noneMatch": "No posts with these filters",
+    "kind": "Kind of post",
+    "allPosts": "All posts",
+    "style": "Dance style",
+    "allStyles": "All styles",
+    "looksFor": {
+      "leader": "Leader, looks for a follower",
+      "follower": "Follower, looks for a leader",
+      "both": "Dances both roles, looks for either",
+      "person": "Looks for one person",
+      "group": "Looks for several people",
+      "couples": "Has a partner, looks for other couples"
+    },
+    "anyLevel": "Any level",
+    "anyDay": "Any day",
+    "anyTime": "Any time",
+    "times": {
+      "morning": "Mornings",
+      "afternoon": "Afternoons",
+      "evening": "Evenings"
+    },
+    "goals": {
+      "review": "Go over the classes",
+      "technique": "Technique",
+      "choreography": "Create a choreography",
+      "competition": "Competitions",
+      "social": "Social dancing"
+    },
+    "until": "On the board until {{date}}",
+    "interested": "I'm interested",
+    "interestedTitle": "Interested in {{name}}'s post?",
+    "interestedConfirm": "We'll tell {{name}} your full name. If they want to be in touch, we give you their email address.",
+    "interestedYes": "Yes, tell them",
+    "told": "We've told {{name}}. We'll let you know if they want to be in touch.",
+    "status": {
+      "pending": "Waiting for their answer",
+      "accepted": "They said yes: you have their email address above",
+      "declined": "Not this time"
+    },
+    "takeBack": "Take it back",
+    "takenBack": "Done. You are no longer interested in this post.",
+    "nobodyYet": "Nobody yet. We'll tell you when someone is interested.",
+    "asks": "{{name}} is interested",
+    "asksHelp": "If you say yes, we give them your email address, {{email}}, so they can write to you. If you say no, they never get it.",
+    "yes": "Yes, share my email",
+    "no": "No, thanks",
+    "saidYes": "{{name}} now has your email address",
+    "saidNo": "{{name}} won't get your email address",
+    "shared": "{{name}} has your email address and can write to you",
+    "takeDown": "Take down",
+    "takeDownTitle": "Take this post down?",
+    "takeDownConfirm": "Nobody will see it any more. Those you said yes to keep your email address.",
+    "takenDown": "Post taken down",
+    "howItWorks": "How the board works",
+    "help": "Nobody writes messages here: a post is made by choosing options. The others see your first name and what you chose, nothing else.",
+    "helpContact": "When someone is interested, we ask you. They only get your email address if you say yes.",
+    "helpEnrol": "The board doesn't enrol anyone. When you have found a partner for a class, tell the school.",
+    "waiting": {
+      "one": "1 person interested in your posts is waiting for your answer",
+      "other": "{{n}} people interested in your posts are waiting for your answer"
+    },
+    "see": "See who",
+    "form": {
+      "title": "New post on the board",
+      "kind": "What are you looking for?",
+      "kinds": {
+        "class": "Someone to enrol in a class with",
+        "practice": "People to practise with"
+      },
+      "class": "Class",
+      "classPlaceholder": "Choose a class",
+      "noClasses": "No class with partners has dates to come. You can look for someone to practise with.",
+      "style": "Dance style",
+      "stylePlaceholder": "Choose a style",
+      "level": "Level",
+      "company": "Who are you looking for?",
+      "companies": {
+        "person": "One person",
+        "group": "Several people, a group",
+        "couples": "Other couples: I have a partner"
+      },
+      "role": "What do you dance?",
+      "rolePlaceholder": "Choose your role",
+      "weekdays": "Which days suit you?",
+      "times": "What time of day?",
+      "noPreference": "No preference",
+      "goals": "What for? (optional)",
+      "privacy": "The others will see your first name and what you choose here, nothing else.",
+      "submit": "Put it on the board",
+      "posted": "Your post is on the board"
+    }
   },
   "absences": {
     "cantAttend": "I can't attend",
@@ -2735,6 +2847,8 @@
       "partner": "News of your partners",
       "partnerHint": "When a partner of yours can't come to a class, or someone asks to be your partner. You always see it in the app.",
       "partnerBySchoolHint": "When a partner of yours can't come to a class. You always see it in the app.",
+      "partnerBoardHint": "When a partner of yours can't come to a class, someone asks to be your partner, or there is news for you on the bulletin board. You always see it in the app.",
+      "partnerBySchoolBoardHint": "When a partner of yours can't come to a class, or there is news for you on the bulletin board. You always see it in the app.",
       "events": "News about events",
       "eventsHint": "When the school publishes, cancels or moves one.",
       "reminders": "Reminders to sign up",

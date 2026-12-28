@@ -56,6 +56,7 @@
     "progressShort": "Avance",
     "events": "Eventos",
     "recaps": "Resúmenes",
+    "board": "Tablón de anuncios",
     "myClasses": "Mis clases",
     "classesShort": "Clases",
     "spotCount": {
@@ -633,6 +634,8 @@
     "partnerRequestsHint": "En Mis clases piden ser pareja de alguien, con su correo; esa persona acepta y la escuela lo aprueba. Si lo apagas, solo la escuela une parejas, en Inscripciones. Las peticiones ya enviadas siguen su curso.",
     "waitlistJoin": "Los alumnos pueden apuntarse a las listas de espera",
     "waitlistJoinHint": "En Mis clases se apuntan a la lista de una clase llena, o llena para su rol. Si lo apagas, solo la escuela añade gente, en Inscripciones. Quien ya está en una lista sigue en ella.",
+    "bulletinBoard": "Los alumnos pueden usar el tablón de anuncios",
+    "bulletinBoardHint": "Buscan con quién apuntarse a una clase, practicar o crear una coreografía eligiendo entre opciones: nadie puede escribir mensajes, así que no hay nada que supervisar. Solo se da el correo de un alumno a otro cuando dice que sí. Si lo apagas, el tablón desaparece.",
     "push": "Notificaciones en el móvil",
     "pushHint": "Alumnos, profesores y gestores pueden recibir avisos en su móvil u ordenador en lugar de por correo, así tu escuela envía menos correos. Viajan cifrados por los servicios de notificaciones de Google, Apple, Mozilla o Microsoft. Si lo desactivas, todo va por correo.",
     "pushPeople": {
@@ -1420,6 +1423,115 @@
     "leaveHelp": "Si te apuntas otra vez más adelante, empiezas al final de la lista.",
     "leaveHelpSchool": "Solo la escuela puede volver a apuntarte.",
     "left": "Ya no estás en la lista de espera"
+  },
+  "board": {
+    "title": "Tablón de anuncios",
+    "subtitle": "Encuentra con quién apuntarte a clase, practicar o crear una coreografía",
+    "new": "Nuevo anuncio",
+    "off": "La escuela no usa el tablón de anuncios.",
+    "contacts": "Ya podéis poneros en contacto",
+    "contactsHelp": "Han dicho que sí. Escríbeles para organizarlo.",
+    "about": {
+      "class": "Para apuntaros juntos: {{about}}",
+      "practice": "Para practicar juntos: {{about}}"
+    },
+    "enrolHelp": "Cuando lo tengáis decidido, decídselo a la escuela para que os inscriba.",
+    "mine": "Tus anuncios",
+    "classPosts": "Para apuntarse juntos",
+    "practicePosts": "Para practicar juntos",
+    "none": "Ahora mismo no hay anuncios",
+    "noneHelp": "Pon un anuncio y te avisaremos cuando alguien tenga interés.",
+    "noneMatch": "Ningún anuncio con estos filtros",
+    "kind": "Tipo de anuncio",
+    "allPosts": "Todos los anuncios",
+    "style": "Estilo de baile",
+    "allStyles": "Todos los estilos",
+    "looksFor": {
+      "leader": "Leader, busca follower",
+      "follower": "Follower, busca leader",
+      "both": "Baila ambos roles, busca cualquiera",
+      "person": "Busca a una persona",
+      "group": "Busca a varias personas",
+      "couples": "Tiene pareja, busca otras parejas"
+    },
+    "anyLevel": "Cualquier nivel",
+    "anyDay": "Cualquier día",
+    "anyTime": "Cualquier hora",
+    "times": {
+      "morning": "Mañanas",
+      "afternoon": "Tardes",
+      "evening": "Noches"
+    },
+    "goals": {
+      "review": "Repasar las clases",
+      "technique": "Técnica",
+      "choreography": "Crear una coreografía",
+      "competition": "Competiciones",
+      "social": "Baile social"
+    },
+    "until": "En el tablón hasta el {{date}}",
+    "interested": "Me interesa",
+    "interestedTitle": "¿Te interesa el anuncio de {{name}}?",
+    "interestedConfirm": "Le diremos a {{name}} tu nombre completo. Si quiere ponerse en contacto, te damos su correo.",
+    "interestedYes": "Sí, avisar",
+    "told": "Hemos avisado a {{name}}. Te diremos si quiere ponerse en contacto.",
+    "status": {
+      "pending": "Esperando su respuesta",
+      "accepted": "Ha dicho que sí: tienes su correo arriba",
+      "declined": "Esta vez no"
+    },
+    "takeBack": "Ya no me interesa",
+    "takenBack": "Hecho. Has retirado tu interés en este anuncio.",
+    "nobodyYet": "Nadie todavía. Te avisaremos cuando alguien tenga interés.",
+    "asks": "A {{name}} le interesa",
+    "asksHelp": "Si dices que sí, le damos tu correo, {{email}}, para que te escriba. Si dices que no, nunca lo tendrá.",
+    "yes": "Sí, darle mi correo",
+    "no": "No, gracias",
+    "saidYes": "{{name}} ya tiene tu correo",
+    "saidNo": "{{name}} no tendrá tu correo",
+    "shared": "{{name}} tiene tu correo y puede escribirte",
+    "takeDown": "Quitar",
+    "takeDownTitle": "¿Quitar este anuncio?",
+    "takeDownConfirm": "Ya no lo verá nadie. A quienes dijiste que sí conservan tu correo.",
+    "takenDown": "Anuncio quitado",
+    "howItWorks": "Cómo funciona el tablón",
+    "help": "Aquí nadie escribe mensajes: un anuncio se hace eligiendo opciones. Los demás ven tu nombre de pila y lo que has elegido, nada más.",
+    "helpContact": "Cuando a alguien le interesa, te preguntamos. Solo tendrá tu correo si dices que sí.",
+    "helpEnrol": "El tablón no inscribe a nadie. Cuando hayas encontrado pareja para una clase, díselo a la escuela.",
+    "waiting": {
+      "one": "1 persona interesada en tus anuncios espera tu respuesta",
+      "other": "{{n}} personas interesadas en tus anuncios esperan tu respuesta"
+    },
+    "see": "Ver quién",
+    "form": {
+      "title": "Nuevo anuncio en el tablón",
+      "kind": "¿Qué buscas?",
+      "kinds": {
+        "class": "Con quién apuntarme a una clase",
+        "practice": "Gente con quien practicar"
+      },
+      "class": "Clase",
+      "classPlaceholder": "Elige una clase",
+      "noClasses": "Ninguna clase en pareja tiene fechas por delante. Puedes buscar con quién practicar.",
+      "style": "Estilo de baile",
+      "stylePlaceholder": "Elige un estilo",
+      "level": "Nivel",
+      "company": "¿A quién buscas?",
+      "companies": {
+        "person": "A una persona",
+        "group": "A varias personas, un grupo",
+        "couples": "A otras parejas: ya tengo pareja"
+      },
+      "role": "¿Qué bailas?",
+      "rolePlaceholder": "Elige tu rol",
+      "weekdays": "¿Qué días te vienen bien?",
+      "times": "¿En qué momento del día?",
+      "noPreference": "Sin preferencia",
+      "goals": "¿Para qué? (opcional)",
+      "privacy": "Los demás verán tu nombre de pila y lo que elijas aquí, nada más.",
+      "submit": "Poner en el tablón",
+      "posted": "Tu anuncio está en el tablón"
+    }
   },
   "absences": {
     "cantAttend": "No puedo ir",
@@ -2735,6 +2847,8 @@
       "partner": "Avisos sobre tus parejas",
       "partnerHint": "Cuando una pareja tuya no puede venir a una clase o alguien te pide ser su pareja. En la app lo ves siempre.",
       "partnerBySchoolHint": "Cuando una pareja tuya no puede venir a una clase. En la app lo ves siempre.",
+      "partnerBoardHint": "Cuando una pareja tuya no puede venir a una clase, alguien te pide ser su pareja o hay novedades para ti en el tablón de anuncios. En la app lo ves siempre.",
+      "partnerBySchoolBoardHint": "Cuando una pareja tuya no puede venir a una clase o hay novedades para ti en el tablón de anuncios. En la app lo ves siempre.",
       "events": "Novedades de eventos",
       "eventsHint": "Cuando la escuela publica, cancela o mueve uno.",
       "reminders": "Recordatorios de inscripción",

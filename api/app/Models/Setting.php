@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
     'mail_host', 'mail_port', 'mail_username', 'mail_password', 'mail_from_address', 'mail_from_name', 'mail_hourly_limit', 'mail_daily_limit', 'mail_tested_at',
     'force_https', 'update_check', 'accent_color', 'skin', 'theme_lock', 'logo', 'currency', 'achievements_enabled', 'achievement_families_off',
     'recaps_enabled', 'recap_days', 'recap_space_mb', 'contact_phone', 'contact_email', 'source_url',
-    'partner_requests_enabled', 'two_factor_students', 'two_factor_teachers', 'two_factor_managers', 'erase_former_after_years', 'push_enabled',
+    'partner_requests_enabled', 'bulletin_board_enabled', 'two_factor_students', 'two_factor_teachers', 'two_factor_managers', 'erase_former_after_years', 'push_enabled',
     'waitlist_join_enabled',
 ])]
 #[Hidden([
@@ -31,7 +31,7 @@ class Setting extends Model
 {
     private static ?self $loaded = null;
 
-    protected $attributes = ['absence_notice_hours' => 4, 'open_spots_enabled' => true, 'open_spots_from' => 1, 'partner_requests_enabled' => true, 'mail_hourly_limit' => 100, 'update_check' => true, 'currency' => 'EUR', 'achievements_enabled' => true, 'skin' => 'escenario', 'push_enabled' => true, 'waitlist_join_enabled' => true];
+    protected $attributes = ['absence_notice_hours' => 4, 'open_spots_enabled' => true, 'open_spots_from' => 1, 'partner_requests_enabled' => true, 'bulletin_board_enabled' => true, 'mail_hourly_limit' => 100, 'update_check' => true, 'currency' => 'EUR', 'achievements_enabled' => true, 'skin' => 'escenario', 'push_enabled' => true, 'waitlist_join_enabled' => true];
 
     protected function casts(): array
     {
@@ -41,6 +41,7 @@ class Setting extends Model
             'open_spots_from' => 'integer',
             'partner_requests_enabled' => 'boolean',
             'waitlist_join_enabled' => 'boolean',
+            'bulletin_board_enabled' => 'boolean',
             'max_absences_per_term' => 'integer',
             'recovery_days' => 'integer',
             'demo_data' => 'array',

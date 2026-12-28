@@ -578,6 +578,62 @@ On a phone, opens /student
 Ya tienes pareja de baile
 La escuela os ha puesto en pareja a ti y a Bea en Lindy hop Intermediate (Winter 2027). Cuándo: martes, 19:00–20:00 (Big room); Primera clase en pareja: martes 12 de enero, 19:00; Tu rol: follower
 
+=== board, interested in a class together
+Bea tiene interés en tu anuncio del tablón
+
+# Alguien tiene interés en tu anuncio
+A Bea le gustaría apuntarse contigo a Lindy hop Intermediate (Winter 2027). Lo pusiste en el tablón de anuncios.
+Di en la app si quieres que os pongáis en contacto. Si dices que sí, le damos tu correo para que te escriba. Si dices que no, nunca lo tendrá.
+Abrir la aplicación: https://school.example/student/board
+Puedes desactivar los correos sobre tu pareja de baile en tu perfil.
+Swing BCN
+
+On a phone, opens /student/board
+Alguien tiene interés en tu anuncio
+A Bea le gustaría apuntarse contigo a Lindy hop Intermediate (Winter 2027). Lo pusiste en el tablón de anuncios. Di en la app si quieres que os pongáis en contacto. Si dices que sí, le damos tu correo para que te escriba. Si dices que no, nunca lo tendrá.
+
+=== board, interested in practising
+Bea tiene interés en tu anuncio del tablón
+
+# Alguien tiene interés en tu anuncio
+A Bea le gustaría practicar Lindy hop Intermediate contigo. Lo pusiste en el tablón de anuncios.
+Di en la app si quieres que os pongáis en contacto. Si dices que sí, le damos tu correo para que te escriba. Si dices que no, nunca lo tendrá.
+Abrir la aplicación: https://school.example/student/board
+Puedes desactivar los correos sobre tu pareja de baile en tu perfil.
+Swing BCN
+
+On a phone, opens /student/board
+Alguien tiene interés en tu anuncio
+A Bea le gustaría practicar Lindy hop Intermediate contigo. Lo pusiste en el tablón de anuncios. Di en la app si quieres que os pongáis en contacto. Si dices que sí, le damos tu correo para que te escriba. Si dices que no, nunca lo tendrá.
+
+=== board, yes to a class together
+Bea quiere ponerse en contacto contigo: tablón de anuncios
+
+# Ya podéis poneros en contacto
+Bea, del tablón de anuncios, quiere ponerse en contacto contigo para apuntaros a Lindy hop Intermediate (Winter 2027).
+Escríbele a bea@example.com para organizarlo.
+Abrir la aplicación: https://school.example/student/board
+Puedes desactivar los correos sobre tu pareja de baile en tu perfil.
+Swing BCN
+
+On a phone, opens /student/board
+Ya podéis poneros en contacto
+Bea, del tablón de anuncios, quiere ponerse en contacto contigo para apuntaros a Lindy hop Intermediate (Winter 2027). Tienes su correo en el tablón de anuncios, en la app.
+
+=== board, yes to practising
+Bea quiere ponerse en contacto contigo: tablón de anuncios
+
+# Ya podéis poneros en contacto
+Bea, del tablón de anuncios, quiere ponerse en contacto contigo para practicar Lindy hop Intermediate.
+Escríbele a bea@example.com para organizarlo.
+Abrir la aplicación: https://school.example/student/board
+Puedes desactivar los correos sobre tu pareja de baile en tu perfil.
+Swing BCN
+
+On a phone, opens /student/board
+Ya podéis poneros en contacto
+Bea, del tablón de anuncios, quiere ponerse en contacto contigo para practicar Lindy hop Intermediate. Tienes su correo en el tablón de anuncios, en la app.
+
 === event, new
 Nuevo evento: Winter social
 

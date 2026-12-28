@@ -385,6 +385,20 @@ If you would rather link partners yourself, turn off **Students can choose their
 partner** in **Settings > School rules**. Students can no longer ask, and you
 link couples as above. Requests already sent can still be answered and approved.
 
+**Bulletin board.** In their menu, students can look for someone to enrol in a
+class with, or for people to practise with outside the classes: one person,
+several, or other couples if they already have a partner, in styles danced with a
+partner or alone. A post is made only by choosing options (the class, or the
+style, level, days, times and what for, such as creating a choreography), so
+nobody can write a message and there is nothing for you to supervise. The others
+see a first name and what was chosen. When someone presses **I'm interested**,
+the student who posted gets their name and says yes or no, to as many people as
+they like. With a yes, the interested one gets that student's email address, and
+they arrange it between them; without it, nobody gets any address. The board
+enrols nobody: when two people have decided, they tell you. Posts for a class go
+when its term ends, and those to practise after 60 days. To do without the board,
+turn off **Students can use the bulletin board** in **Settings > School rules**.
+
 **Change of term.** The button of that name, here and in **School > Terms**,
 opens a guide from the term that ends to the next one. **Needs attention** on
 Today links to it from four weeks before the end (from the middle of the term,
@@ -799,7 +813,7 @@ Settings has six sections:
 - **School rules**: name, phone and email for questions (seen by students and
   teachers once logged in, nobody else), time zone, default language, currency, notice hours, maximum
   absences per term, time to use a recovery, open spots, whether students
-  can choose their partner or join waiting lists, notifications on phones, who may or must use two-step login, after how
+  can choose their partner, join waiting lists and use the bulletin board, notifications on phones, who may or must use two-step login, after how
   long the data of students who left is deleted (see **Personal data**), and
   achievements (see **Progress and badges**). If you change the time zone, classes to come
   keep their hours and those already held show at others: the app says so first.
@@ -907,8 +921,9 @@ it until they, or you, turn it off.
 
 The school decides what it keeps about people and for how long; the app gives
 it the means. About each person it stores their name, email and phone, their
-dance role, classes, attendance, absences, pauses, recoveries and badges,
-the partner requests they made and the waiting lists they are on. It is all in the school's own database, on
+dance role, classes, attendance, absences, pauses, recoveries and badges, the
+partner requests they made, the waiting lists they are on, their posts on the
+bulletin board and those they were interested in. It is all in the school's own database, on
 the school's hosting: nothing goes to the makers of the app. Only notifications,
 if someone turns them on, pass through another company (see below).
 
@@ -948,7 +963,8 @@ When this guide says that someone is told, they get a notification on their
 phone or computer, an email or both. Each person chooses in **My profile >
 Notifications**, for each kind of news:
 
-- **Students**: changes to their classes, open spots, their partners, events and
+- **Students**: changes to their classes, open spots, their partners (with the
+  news of the bulletin board), events and
   reminders to sign up. News of partners and events can also be turned off.
 - **Teachers**: changes to the classes they teach.
 - **Managers**: teachers who can't come, or who can after all.
@@ -1026,6 +1042,11 @@ of that page again in the settings of their browser or phone.
 - **Waiting lists**, in **My classes**, when a class is full or has no places left
   for one role: **Wait for a full class** puts them on its list and **Leave the list** takes them off. They
   don't see who else is waiting or how many.
+- **Bulletin board**: where they look for people to enrol with, to practise with
+  or to create a choreography, by choosing options. A dot on the menu, and a card on Home, say that someone
+  is interested in their post. Once someone says yes to them, that person's
+  email address is at the top of the board, for up to a month after the post
+  ends.
 - **Events**: what is coming up, events with dates to be announced and,
   folded, those of the last 30 days. A dot on the menu marks new ones. Each
   event has its poster, dates, place with a map link, price, the school's

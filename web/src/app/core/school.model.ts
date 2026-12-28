@@ -6,6 +6,7 @@ export * from './models/theme.model';
 export * from './models/enrolments.model';
 export * from './models/partners.model';
 export * from './models/waitlist.model';
+export * from './models/board.model';
 export * from './models/absences.model';
 export * from './models/sessions.model';
 export * from './models/stats.model';

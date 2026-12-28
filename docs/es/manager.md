@@ -396,6 +396,20 @@ Si prefieres unir tú las parejas, apaga **Los alumnos pueden elegir pareja** en
 tú como se explica arriba. Las peticiones ya enviadas se pueden contestar y
 aprobar igualmente.
 
+**Tablón de anuncios.** En su menú, los alumnos pueden buscar con quién apuntarse
+a una clase o gente con quien practicar fuera de ellas: una persona, varias, u
+otras parejas si ya tienen la suya, en estilos en pareja o individuales. Un
+anuncio se hace solo eligiendo opciones (la clase, o el estilo, el nivel, los
+días, las horas y para qué, por ejemplo crear una coreografía), así que nadie
+puede escribir mensajes y no tienes nada que supervisar. Los demás ven un nombre
+de pila y lo elegido. Cuando alguien pulsa **Me interesa**, quien puso el anuncio
+recibe su nombre y dice sí o no, a cuantas personas quiera. Si dice que sí, la
+otra persona recibe su correo y se organizan entre ellos; si no, nadie recibe
+ningún correo. El tablón no inscribe a nadie: cuando dos personas lo han
+decidido, te lo dicen. Los anuncios para una clase se quitan al terminar su
+periodo y los de practicar, a los 60 días. Si no quieres el tablón, apaga **Los
+alumnos pueden usar el tablón de anuncios** en **Ajustes > Normas de la escuela**.
+
 **Cambio de periodo.** El botón con ese nombre, aquí y en **Escuela > Periodos**,
 abre una guía del periodo que termina al siguiente. **Requiere atención**, en
 Hoy, lleva a ella desde cuatro semanas antes del final (desde la mitad del
@@ -826,7 +840,7 @@ Los ajustes tienen seis apartados:
 - **Normas de la escuela**: nombre, teléfono y correo para dudas (los ven alumnos y
   profesorado al entrar, nadie más), zona horaria, idioma por defecto, moneda, horas de
   aviso, máximo de ausencias por periodo, plazo para usar una recuperación,
-  plazas libres, si los alumnos pueden elegir pareja o apuntarse a las listas de espera, las notificaciones en el móvil, quién puede o debe usar el
+  plazas libres, si los alumnos pueden elegir pareja, apuntarse a las listas de espera y usar el tablón de anuncios, las notificaciones en el móvil, quién puede o debe usar el
   acceso en dos pasos, al cabo de cuánto tiempo se borran los datos de los
   alumnos que se fueron (mira **Datos personales**) y los logros (mira
   **Progreso e insignias**).
@@ -944,8 +958,8 @@ permitirlo, quien ya lo tenga lo conserva hasta que lo quite, o se lo quites tú
 La escuela decide qué guarda de cada persona y durante cuánto tiempo; la
 aplicación le da los medios. De cada persona guarda su nombre, correo y
 teléfono, su rol de baile, sus clases, asistencia, ausencias, pausas,
-recuperaciones e insignias, las solicitudes de pareja que hizo y las listas de
-espera en las que está. Todo está en
+recuperaciones e insignias, las solicitudes de pareja que hizo, las listas de
+espera en las que está, sus anuncios en el tablón y los que le interesaron. Todo está en
 la base de datos de la escuela, en su propio hosting: nada va a quienes hacen
 la aplicación. Solo las notificaciones, si alguien las activa, pasan por otra
 empresa (mira más abajo).
@@ -987,7 +1001,8 @@ Cuando esta guía dice que alguien recibe un aviso, le llega una notificación a
 móvil o al ordenador, un correo o las dos cosas. Cada persona lo elige en **Mi
 perfil > Notificaciones**, para cada tipo de aviso:
 
-- **Alumnos**: cambios en sus clases, plazas libres, sus parejas, eventos y
+- **Alumnos**: cambios en sus clases, plazas libres, sus parejas (con las
+  novedades del tablón de anuncios), eventos y
   recordatorios de inscripción. Los de parejas y eventos también se pueden
   desactivar.
 - **Profesores**: cambios en las clases que dan.
@@ -1071,6 +1086,10 @@ móvil.
 - **Listas de espera**, en **Mis clases**, cuando una clase está llena o no le quedan
   plazas para un rol: **Esperar plaza en una clase llena** los apunta a su lista y **Salir de la lista** los
   saca. No ven quién más espera ni cuántos son.
+- **Tablón de anuncios**: donde buscan con quién apuntarse a clase, practicar o
+  crear una coreografía, eligiendo opciones. Un punto en el menú y una tarjeta en Inicio avisan de que
+  a alguien le interesa su anuncio. Cuando alguien les dice que sí, su correo
+  está arriba en el tablón, hasta un mes después de que termine el anuncio.
 - **Eventos**: lo que viene, los eventos con fechas por anunciar y, plegados,
   los de los últimos 30 días. Un punto en el menú marca los nuevos. Cada
   evento tiene su cartel, fechas, lugar con enlace al mapa, precio, el botón
