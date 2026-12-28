@@ -58,6 +58,11 @@ class DemoSchoolsTest extends TestCase
             $this->assertTrue($one->role->fits($other->role));
         }
         $this->assertSame(1, app(PartnerRequests::class)->toApprove());
+        // The partner board has posts of both kinds, someone to answer and someone who said yes.
+        $board = $this->actingAs($student)->getJson('/api/student/board')->assertOk()->json();
+        $this->assertSame(['class', 'practice'], collect($board['posts'])->pluck('kind')->unique()->sort()->values()->all());
+        $this->assertSame(['pending'], array_column($board['mine'][0]['interested'], 'status'));
+        $this->assertCount(1, $board['contacts']);
         // Its styles have the colours the school chose.
         $this->assertSame(
             ['Balboa' => '#c98bdb', 'Lindy Hop' => '#5b8def', 'Solo Jazz' => '#3fae7a'],

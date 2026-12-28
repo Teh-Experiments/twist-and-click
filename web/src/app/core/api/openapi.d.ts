@@ -372,6 +372,92 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/student/board': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The others' posts, the student's own with who is interested, and how to write to those who said yes to them */
+    get: operations['board.index'];
+    put?: never;
+    /** Only options to choose from, never a text of their own */
+    post: operations['board.store'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/student/board/options': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** What a post can be about: the classes with dates to come, and the styles with their levels */
+    get: operations['board.options'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/student/board/{post}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Taken down by whoever posted */
+    delete: operations['board.destroy'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/student/board/{post}/interest': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** They would like to be in touch: whoever posted is asked */
+    put: operations['board.interested'];
+    post?: never;
+    delete: operations['board.notInterested'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/student/board/interests/{interest}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Yes or no to someone interested, from whoever posted. A yes gives them their email address */
+    put: operations['board.answer'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/student/sessions': {
     parameters: {
       query?: never;
@@ -465,7 +551,7 @@ export interface paths {
       cookie?: never;
     };
     /** The student's link, created the first time it is asked for */
-    get: operations['calendarFeed.link_199'];
+    get: operations['calendarFeed.link_206'];
     put?: never;
     post?: never;
     delete?: never;
@@ -484,7 +570,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** A new link: the old one stops working */
-    post: operations['calendarFeed.reset_200'];
+    post: operations['calendarFeed.reset_207'];
     delete?: never;
     options?: never;
     head?: never;
@@ -3038,6 +3124,79 @@ export interface components {
        */
       kept_because?: 'school' | 'deadline' | 'recovery' | null;
     };
+    /**
+     * BoardGoal
+     * @description What a student wants to practise for.
+     *     | |
+     *     |---|
+     *     | `review` <br/> What was done in class. |
+     *     | `technique` <br/>  |
+     *     | `choreography` <br/>  |
+     *     | `competition` <br/>  |
+     *     | `social` <br/> To dance at parties. |
+     * @enum {string}
+     */
+    BoardGoal: 'review' | 'technique' | 'choreography' | 'competition' | 'social';
+    /**
+     * BoardInterestStatus
+     * @description What came of someone's interest in a post of the partner board.
+     *     | |
+     *     |---|
+     *     | `pending` <br/> Whoever posted has not answered. |
+     *     | `accepted` <br/> They want to be in touch: the interested one has their email address. |
+     *     | `declined` <br/> They do not. |
+     * @enum {string}
+     */
+    BoardInterestStatus: 'pending' | 'accepted' | 'declined';
+    /**
+     * BoardKind
+     * @description What a student looks for someone for, on the partner board.
+     *     | |
+     *     |---|
+     *     | `class` <br/> To enrol in a class together. |
+     *     | `practice` <br/> To practise outside the classes. |
+     * @enum {string}
+     */
+    BoardKind: 'class' | 'practice';
+    /** BoardPostResource */
+    BoardPostResource: {
+      id: number;
+      kind: components['schemas']['BoardKind'];
+      /** @description Never the whole name before they agree to be in touch. */
+      name: string;
+      discipline: {
+        id: number;
+        name: string;
+        colour: string | null;
+      };
+      level: {
+        id: number;
+        name: string;
+      } | null;
+      role: components['schemas']['DanceRole'] | null;
+      class: components['schemas']['ClassSummary'] | null;
+      term: {
+        id: number;
+        name: string;
+      } | null;
+      weekdays: number[];
+      times: components['schemas']['BoardTime'][];
+      goals: components['schemas']['BoardGoal'][];
+      until: string;
+      interest: components['schemas']['BoardInterestStatus'] | null;
+      interested: {
+        id: number;
+        name: string;
+        /** @enum {string} */
+        status: 'pending' | 'accepted';
+      }[];
+    };
+    /**
+     * BoardTime
+     * @description The part of the day a student can practise.
+     * @enum {string}
+     */
+    BoardTime: 'morning' | 'afternoon' | 'evening';
     /** ClassSummary */
     ClassSummary: {
       id: number;
@@ -3288,6 +3447,7 @@ export interface components {
       open_spots_enabled: boolean;
       open_spots_from: number;
       partner_requests_enabled: boolean;
+      partner_board_enabled: boolean;
       currency: string;
       accent_color: string | null;
       skin: string;
@@ -4845,6 +5005,297 @@ export interface operations {
       };
     };
   };
+  'board.index': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            posts: components['schemas']['BoardPostResource'][];
+            mine: components['schemas']['BoardPostResource'][];
+            contacts: {
+              id: number;
+              kind: components['schemas']['BoardKind'];
+              name: string;
+              email: string;
+              about: string;
+            }[];
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'board.store': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          kind: components['schemas']['BoardKind'];
+          dance_class_id?: number | null;
+          term_id?: number | null;
+          discipline_id?: number | null;
+          /** @description Empty for any level. */
+          level_id?: number | null;
+          role?: components['schemas']['DanceRole'] | null;
+          weekdays?: number[];
+          times?: components['schemas']['BoardTime'][];
+          goals?: components['schemas']['BoardGoal'][];
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['BoardPostResource'];
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'board.options': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            classes: {
+              term: {
+                id: number;
+                name: string;
+              };
+              class: components['schemas']['ClassSummary'];
+            }[];
+            styles: {
+              id: number;
+              name: string;
+              partnered: boolean;
+              levels: {
+                id: number;
+                name: string;
+              }[];
+            }[];
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'board.destroy': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The post ID */
+        post: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'board.interested': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The post ID */
+        post: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'board.notInterested': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The post ID */
+        post: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'board.answer': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The interest ID */
+        interest: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          accept: boolean;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['BoardPostResource'];
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
   'calendar.sessions': {
     parameters: {
       query: {
@@ -5060,7 +5511,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.link_199': {
+  'calendarFeed.link_206': {
     parameters: {
       query?: never;
       header?: never;
@@ -5094,7 +5545,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.reset_200': {
+  'calendarFeed.reset_207': {
     parameters: {
       query?: never;
       header?: never;
@@ -11550,6 +12001,7 @@ export interface operations {
               achievements: boolean;
               recaps: boolean;
               partner_requests: boolean;
+              partner_board: boolean;
               contact: {
                 phone: string | null;
                 email: string | null;
@@ -11777,6 +12229,8 @@ export interface operations {
           open_spots_from?: number;
           /** @description Students can ask for a partner; off, only managers link partners. */
           partner_requests_enabled?: boolean;
+          /** @description The board where students look for someone to enrol or practise with. */
+          partner_board_enabled?: boolean;
           /** @description Absences a student can report per term; empty for no limit. */
           max_absences_per_term?: number | null;
           /** @description Days after the missed class a recovery can be used; empty for no expiry. */

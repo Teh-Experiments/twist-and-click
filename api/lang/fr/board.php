@@ -1,0 +1,14 @@
+<?php
+
+return [
+    'off' => 'Cette école n\'utilise pas le tableau des partenaires.',
+    'already_posted_class' => 'Vous avez déjà une annonce pour ce cours.',
+    'already_posted_practice' => 'Vous avez déjà une annonce pour pratiquer ce style. Retirez-la pour en publier une autre.',
+    'too_many_posts' => 'Vous pouvez avoir :max annonces en même temps. Retirez-en une d\'abord.',
+    'own_post' => 'Cette annonce est la vôtre.',
+    'too_many_interests' => 'Vous avez montré votre intérêt pour beaucoup d\'annonces aujourd\'hui. Réessayez demain.',
+    'gone' => 'Cette annonce n\'est plus sur le tableau.',
+    'not_waiting' => 'Cette personne n\'attend plus votre réponse. Rechargez la page.',
+    'other_level' => 'Choisissez un niveau de ce style.',
+    'role_needed' => 'Choisissez le rôle que vous dansez.',
+];

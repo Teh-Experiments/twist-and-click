@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Mail;
+
+use App\Enums\BoardInterestStatus;
+use App\Models\BoardInterest;
+use App\Models\User;
+use App\Support\Mail\LooksAgain;
+use App\Support\Mail\SchoolMail;
+use App\Support\Push\GoesToPhones;
+use App\Support\Push\PushText;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+
+/**
+ * News of the partner board: "interested" (someone would like to be in touch
+ * with whoever posted) or "accepted" (whoever posted said yes, and this is
+ * their email address). The address is only in the email: a notification
+ * sends them to the board, where it is too, since anyone can see a locked phone.
+ */
+class BoardNews extends Mailable implements GoesToPhones, LooksAgain
+{
+    public readonly int $interestId;
+
+    /** The one it tells about: who is interested, or who posted. */
+    public readonly string $name;
+
+    /** Of "accepted": how to write to them. */
+    public readonly ?string $address;
+
+    public readonly string $kind;
+
+    /** The class, or the style to practise. */
+    public readonly string $what;
+
+    public readonly string $term;
+
+    /** @param  'interested'|'accepted'  $news */
+    public function __construct(public readonly string $news, BoardInterest $interest)
+    {
+        $post = $interest->post;
+        $this->interestId = $interest->id;
+        $this->name = $news === 'accepted' ? $post->user->name : $interest->user->name;
+        $this->address = $news === 'accepted' ? $post->user->email : null;
+        $this->kind = $post->kind->value;
+        $this->what = $post->title();
+        $this->term = (string) $post->term?->name;
+    }
+
+    /** Nothing to answer once they changed their mind, or it was answered already. */
+    public function asItStands(User $to): ?Mailable
+    {
+        $status = $this->news === 'accepted' ? BoardInterestStatus::Accepted : BoardInterestStatus::Pending;
+
+        return BoardInterest::query()->whereKey($this->interestId)->where('status', $status)
+            ->whereHas('post', fn ($q) => $this->news === 'accepted' ? $q : $q->whereNull('closed_at'))->exists() ? $this : null;
+    }
+
+    public function envelope(): Envelope
+    {
+        return new Envelope(subject: __("mail.board_{$this->news}_subject", ['name' => SchoolMail::line($this->name)]));
+    }
+
+    public function toPush(): PushText
+    {
+        $facts = $this->facts();
+
+        return new PushText(
+            __("mail.board_{$this->news}_title", $facts),
+            __("mail.board_{$this->news}_{$this->kind}", $facts).' '.__("mail.board_{$this->news}_next"),
+            'student/board',
+            person: $this->name,
+        );
+    }
+
+    public function content(): Content
+    {
+        $facts = array_map(SchoolMail::text(...), $this->facts());
+
+        return new Content(markdown: 'mail.board-news', with: [
+            'school' => SchoolMail::school(),
+            'title' => __("mail.board_{$this->news}_title", $facts),
+            'body' => __("mail.board_{$this->news}_{$this->kind}", $facts),
+            'next' => $this->address === null
+                ? __("mail.board_{$this->news}_next")
+                : __('mail.board_accepted_write', ['email' => SchoolMail::text($this->address)]),
+            'url' => SchoolMail::appUrl('student/board'),
+        ]);
+    }
+
+    /** @return array<string, string> */
+    private function facts(): array
+    {
+        return ['name' => SchoolMail::line($this->name), 'what' => $this->what, 'term' => $this->term];
+    }
+}

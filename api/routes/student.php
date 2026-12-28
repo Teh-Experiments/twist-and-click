@@ -3,6 +3,7 @@
 use App\Http\Controllers\CalendarFeedController;
 use App\Http\Controllers\Student\AbsenceController as StudentAbsenceController;
 use App\Http\Controllers\Student\AchievementController;
+use App\Http\Controllers\Student\BoardController;
 use App\Http\Controllers\Student\CalendarController;
 use App\Http\Controllers\Student\ClassController as StudentClassController;
 use App\Http\Controllers\Student\EngagementController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Student\PartnerRequestController;
 use App\Http\Controllers\Student\ProgressController;
 use App\Http\Controllers\Student\SpotAlertController;
 use App\Http\Controllers\Student\SpotController;
+use App\Http\Middleware\EnsurePartnerBoard;
 use Illuminate\Support\Facades\Route;
 
 // A student's own pages, under /api/student (see api.php).
@@ -27,6 +29,15 @@ Route::get('partner-requests', [PartnerRequestController::class, 'index']);
 Route::post('partner-requests', [PartnerRequestController::class, 'store'])->middleware('throttle:10,1,ask-partner');
 Route::put('partner-requests/{partnerRequest}', [PartnerRequestController::class, 'update']);
 Route::delete('partner-requests/{partnerRequest}', [PartnerRequestController::class, 'destroy']);
+Route::middleware(EnsurePartnerBoard::class)->prefix('board')->group(function () {
+    Route::get('/', [BoardController::class, 'index']);
+    Route::get('options', [BoardController::class, 'options']);
+    Route::post('/', [BoardController::class, 'store'])->middleware('throttle:10,1,board-post');
+    Route::delete('{post}', [BoardController::class, 'destroy'])->whereNumber('post');
+    Route::put('{post}/interest', [BoardController::class, 'interested'])->whereNumber('post');
+    Route::delete('{post}/interest', [BoardController::class, 'notInterested'])->whereNumber('post');
+    Route::put('interests/{interest}', [BoardController::class, 'answer'])->whereNumber('interest');
+});
 Route::get('spots', [SpotController::class, 'index']);
 Route::post('sessions/{session}/spot', [SpotController::class, 'store']);
 Route::delete('sessions/{session}/spot', [SpotController::class, 'destroy']);
