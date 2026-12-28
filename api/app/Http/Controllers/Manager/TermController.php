@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Manager;
 use App\Enums\TermPeriod;
 use App\Http\Controllers\Controller;
 use App\Models\Term;
+use App\Support\Enrolment\ClassLimits;
 use App\Support\Schedule\RemovalImpact;
 use App\Support\Schedule\TermDates;
 use App\Support\Schedule\Timetable;
@@ -17,7 +18,11 @@ use Illuminate\Validation\ValidationException;
 
 class TermController extends Controller
 {
-    public function __construct(private readonly TermDates $dates, private readonly RemovalImpact $impact) {}
+    public function __construct(
+        private readonly TermDates $dates,
+        private readonly RemovalImpact $impact,
+        private readonly ClassLimits $limits,
+    ) {}
 
     /**
      * @response list<array{
@@ -85,9 +90,11 @@ class TermController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
-        $term = Timetable::change(function () use ($request) {
+        $limits = $this->validatedLimits($request);
+        $term = Timetable::change(function () use ($request, $limits) {
             $term = Term::query()->create($this->validated($request));
-            $this->copyPrices($term);
+            $this->copyFromBefore($term);
+            $this->limits->save($term, $limits);
             $this->dates->save($term);
 
             return $term->load(['prices', 'bundles']);
@@ -120,13 +127,16 @@ class TermController extends Controller
      */
     public function update(Request $request, Term $term): JsonResponse
     {
-        return Timetable::change(function () use ($request, $term) {
+        $limits = $this->validatedLimits($request);
+
+        return Timetable::change(function () use ($request, $term, $limits) {
             $term = Term::query()->findOrFail($term->id);
             $term->fill($this->validated($request, $term));
             $question = $this->impact->question($this->dates->impact($term), 'school.term_change_removes');
             if ($question && ! $request->boolean('confirm')) {
                 return response()->json($question, 409);
             }
+            $this->limits->save($term, $limits);
             $this->dates->save($term);
 
             return response()->json($term->loadCount('sessions'));
@@ -144,11 +154,31 @@ class TermController extends Controller
     }
 
     /**
-     * A new term starts with the prices of the term before it (its options,
-     * the default one, the classes' own and its bundles), so a school that
-     * keeps its prices sets nothing.
+     * How many students the classes take in the term: only those sent change,
+     * and an empty number goes back to the room's capacity.
+     *
+     * @return list<array{dance_class_id: int, max_students: int|null}>
      */
-    private function copyPrices(Term $term): void
+    private function validatedLimits(Request $request): array
+    {
+        $data = $request->validate([
+            'limits' => ['sometimes', 'array', 'max:1000'],
+            'limits.*.dance_class_id' => ['required', 'integer', 'distinct'],
+            'limits.*.max_students' => ['present', 'nullable', 'integer', 'min:1', 'max:1000'],
+        ]);
+
+        return array_map(fn (array $l) => [
+            'dance_class_id' => (int) $l['dance_class_id'],
+            'max_students' => $l['max_students'] === null ? null : (int) $l['max_students'],
+        ], array_values($data['limits'] ?? []));
+    }
+
+    /**
+     * A new term starts with the prices of the term before it (its options,
+     * the default one, the classes' own and its bundles) and with how many
+     * students its classes take, so a school that keeps them sets nothing.
+     */
+    private function copyFromBefore(Term $term): void
     {
         $previous = Term::query()->whereKeyNot($term->id)
             ->where('starts_on', '<', $term->starts_on)
@@ -160,6 +190,7 @@ class TermController extends Controller
         $term->update(['price_unit' => $previous->price_unit]);
         $previous->prices->each(fn ($p) => $term->prices()->create($p->only(['price_unit', 'price', 'couple_price'])));
         $previous->classPrices()->each(fn ($p) => $term->classPrices()->create($p->only(['dance_class_id', 'price_unit', 'price', 'couple_price'])));
+        $this->limits->copy($previous, $term);
         $previous->bundles->each(fn ($b) => $term->bundles()->create($b->only(['name', 'classes', 'price_unit', 'price'])));
     }
 

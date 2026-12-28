@@ -1,0 +1,104 @@
+<div hlmDialogHeader>
+  <h2 hlmDialogTitle class="pe-8 text-lg">
+    {{ (data.term ? 'setup.term.edit' : 'setup.term.add') | translate }}
+  </h2>
+</div>
+<form [formRoot]="form" class="flex flex-col gap-5">
+  <div hlmField>
+    <label hlmFieldLabel for="td-name">{{ 'setup.name' | translate }}</label>
+    <input hlmInput id="td-name" [formField]="form.name" />
+    <app-field-error [field]="form.name" />
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel for="td-from">{{ 'setup.from' | translate }}</label>
+    <input hlmInput id="td-from" type="date" [formField]="form.starts_on" />
+    <app-field-error [field]="form.starts_on" />
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel for="td-to">{{ 'setup.to' | translate }}</label>
+    <input hlmInput id="td-to" type="date" [formField]="form.ends_on" />
+    <app-field-error [field]="form.ends_on" />
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel for="td-period">{{ 'setup.term.period' | translate }}</label>
+    <app-select id="td-period" [formField]="form.period" [options]="periods" />
+    <app-field-error [field]="form.period" />
+  </div>
+  @if (limits.failed()) {
+    <app-load-failed inline (retry)="limits.reload()" />
+  } @else if (limits.value()?.length) {
+    <details
+      #list
+      class="group rounded-xl border px-4 py-3"
+      data-testid="class-limits"
+      [open]="unfolded()"
+      (toggle)="unfolded.set(list.open)"
+    >
+      <summary class="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold">
+        <ng-icon
+          name="iconoirNavArrowRight"
+          class="shrink-0 transition-transform group-open:rotate-90"
+          aria-hidden="true"
+        />
+        <span class="flex-1">{{ 'setup.term.limits' | translate }}</span>
+        @if (own(); as n) {
+          <span class="text-muted-foreground font-normal" data-testid="own-limits">{{
+            countKey('setup.term.ownLimits', n) | translate: { n }
+          }}</span>
+        }
+      </summary>
+      <p class="text-muted-foreground mt-2 text-sm">{{ 'setup.term.limitsHint' | translate }}</p>
+      @if (!data.term) {
+        <p class="text-muted-foreground mt-2 text-sm">{{ 'setup.term.limitsNew' | translate }}</p>
+      }
+      <ul class="divide-border mt-1 flex flex-col divide-y">
+        @for (l of limits.value(); track l.class.id; let i = $index) {
+          <li class="flex items-center justify-between gap-3 py-2.5">
+            <label class="min-w-0" [for]="'td-limit-' + l.class.id">
+              <span class="block text-sm font-semibold">{{ label(l.class) }}</span>
+              <span class="text-muted-foreground block text-xs">{{ when(l.class) }}</span>
+            </label>
+            <div class="flex w-28 shrink-0 flex-col gap-1">
+              <input
+                hlmInput
+                type="number"
+                inputmode="numeric"
+                class="placeholder:text-muted-foreground/60 text-end"
+                [id]="'td-limit-' + l.class.id"
+                [placeholder]="l.capacity ?? ('setup.term.noLimit' | translate)"
+                [formField]="form.limits[i].max_students"
+              />
+              <app-field-error [field]="form.limits[i].max_students" />
+            </div>
+          </li>
+        }
+      </ul>
+    </details>
+  }
+  @if (error()) {
+    <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+      {{ error() }}
+    </p>
+  }
+  <div hlmDialogFooter>
+    @if (data.term) {
+      <button
+        hlmBtn
+        variant="ghost"
+        type="button"
+        data-testid="form-remove"
+        class="text-destructive hover:text-destructive hover:bg-destructive-soft! sm:me-auto"
+        [disabled]="held()"
+        (click)="ref.close(remove)"
+      >
+        {{ 'common.delete' | translate }}
+      </button>
+    }
+    <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
+      {{ 'common.cancel' | translate }}
+    </button>
+    <button hlmBtn type="submit" [disabled]="form().submitting()">
+      {{ 'common.save' | translate }}
+    </button>
+  </div>
+</form>

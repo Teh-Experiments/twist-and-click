@@ -39,7 +39,7 @@ import {
   termProgress,
   termWeeks,
 } from './setup-records.utils';
-import { TERM_FIELDS } from './term-form.config';
+import { openTerm } from './term-dialog/term-dialog.component';
 import { SchoolClockService } from '../../../core/school-clock.service';
 
 const TABS = [
@@ -175,26 +175,23 @@ export class SetupComponent {
     remove: (id) => this.api.deleteRoom(id),
   };
 
-  protected readonly terms = computed<RecordListConfig<Term>>(() => {
-    return {
-      help: 'setup.term.help',
-      empty: 'setup.term.empty',
-      addTitle: 'setup.term.add',
-      editTitle: 'setup.term.edit',
-      deleteConfirm: 'setup.term.deleteConfirm',
-      name: (record) => record.name,
-      fields: TERM_FIELDS,
-      // A new term starts like the latest one.
-      defaults: this.newTerm(),
-      load: () => this.loadTerms(),
-      sort: (rows) => sortByStatus(rows, this.today()),
-      folded: (t) => this.status(t) === 'past',
-      foldedLabel: 'setup.term.past',
-      create: (v) => this.api.createTerm(v),
-      update: (id, v) => this.termSaving.update(id, v),
-      remove: (id) => this.termSaving.remove(id),
-    };
-  });
+  protected readonly terms: RecordListConfig<Term> = {
+    help: 'setup.term.help',
+    empty: 'setup.term.empty',
+    addTitle: 'setup.term.add',
+    editTitle: 'setup.term.edit',
+    deleteConfirm: 'setup.term.deleteConfirm',
+    name: (record) => record.name,
+    fields: [],
+    form: (t, save) => openTerm(this.dialogs, { term: t, value: this.newTerm(), save }),
+    load: () => this.loadTerms(),
+    sort: (rows) => sortByStatus(rows, this.today()),
+    folded: (t) => this.status(t) === 'past',
+    foldedLabel: 'setup.term.past',
+    create: (v) => this.api.createTerm(v),
+    update: (id, v) => this.termSaving.update(id, v),
+    remove: (id) => this.termSaving.remove(id),
+  };
 
   protected readonly holidays: RecordListConfig<Holiday> = {
     help: 'setup.holiday.help',
@@ -216,7 +213,7 @@ export class SetupComponent {
     removeForm: (h) => this.holidayRemoval.remove(h),
   };
 
-  /** The latest term's length, for a new one (which copies its prices); quarterly at first. */
+  /** A new term is as long as the latest one (and copies its prices); quarterly at first. */
   private newTerm(): Partial<Term> {
     const latest = [...this.termList()].sort((a, b) => b.starts_on.localeCompare(a.starts_on))[0];
     return { period: latest?.period ?? 'quarterly' };

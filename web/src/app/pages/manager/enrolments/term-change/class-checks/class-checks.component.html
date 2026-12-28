@@ -56,10 +56,8 @@
             <span class="text-muted-foreground block">{{ when(x.c) }}</span>
           </span>
           <span class="flex flex-wrap gap-2">
-            @if (x.over) {
-              <app-status tone="warning">{{
-                'enrolments.overCapacity' | translate: { n: x.c.counts.total, max: x.c.capacity }
-              }}</app-status>
+            @if (x.over && places(x.c); as p) {
+              <app-status tone="warning">{{ p.key | translate: p.params }}</app-status>
             }
             @if (x.few) {
               <app-status tone="warning">{{

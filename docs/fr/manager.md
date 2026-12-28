@@ -57,6 +57,13 @@ de cours, les dates sans cours à cause des congés et les élèves inscrits. Un
 avis jaune prévient quand il y a, entre deux périodes, des jours qu'aucune
 période ne couvre : il n'y a pas cours ces jours-là.
 
+**Élèves par cours**, dans le formulaire d'une période, déplie la liste des
+cours pour dire combien d'élèves chacun accepte pendant cette période. Laissez
+un cours vide pour utiliser la capacité de sa salle, affichée en gris. Le nombre
+peut être plus petit ou plus grand que celui de la salle. Une nouvelle période
+commence avec les nombres de la dernière. Rien ne vous bloque : vous pouvez
+inscrire plus d'élèves, et **Inscriptions** indique combien dépassent la limite.
+
 Le bouton **Prix** sur la carte d'une période fixe ce que coûte chaque cours
 hebdomadaire où un élève est inscrit, avec un ou plusieurs **modes de
 paiement** : **pour toute la période**, **par trimestre**, **par mois**, **par
@@ -319,29 +326,31 @@ ensuite envoyer les invitations par e-mail à tous ceux que vous avez importés.
 
 Choisissez la période et ouvrez un cours pour voir qui est inscrit et dans quel
 rôle. **Ajouter un élève** inscrit quelqu'un. Les cours à deux qui n'ont pas
-autant de _leaders_ que de _followers_ sont signalés. Quand la salle a une
-capacité, chaque cours montre ses places prises (« 8 places sur 40 ») et le
-signale quand il est complet ou qu'il a plus d'élèves que la salle ne peut en
-accueillir.
+autant de _leaders_ que de _followers_ sont signalés. Quand un cours a une
+limite (la capacité de sa salle, ou son propre nombre dans **Élèves par cours**,
+dans le formulaire de la période), il montre ses places prises (« 8 places sur
+40 ») et le signale quand il est complet. Vous pouvez toujours ajouter des
+élèves : il indique alors combien sont en trop (« 42 élèves, 2 au-dessus de la
+limite de 40 »).
 
 **Quand quelqu'un demande un cours**, utilisez **Trouver une place dans un
 cours** au-dessus de la liste : choisissez son niveau et son rôle. Les cours où
 ce rôle manque viennent d'abord, puis ceux qui ont de la place, ceux qui ont de
 la place mais où quelqu'un resterait sans partenaire, et enfin les cours
-complets. Un cours dont la salle n'a pas de capacité ne compte jamais comme
-complet. **Tout afficher** revient aux jours de la semaine.
+complets. Un cours sans limite ne compte jamais comme complet. **Tout afficher**
+revient aux jours de la semaine.
 
 **Quand le cours est complet**, il y a une **Liste d'attente**. Chaque cours a la
 sienne, sous ses élèves, et elle n'est pas liée à une période : la personne qui
 attend y reste, que quelqu'un parte pendant cette période ou qu'il y ait une place
 pour la suivante.
 
-Dans les cours à deux, la moitié des places est pour les _leaders_ et l'autre pour
-les _followers_ : un cours peut donc être complet pour un seul rôle. Dans une salle
-de 20 places avec 10 followers et 8 leaders, les followers peuvent rejoindre la liste
-d'attente alors qu'il reste des places pour les leaders. Si le nombre est impair, la
-place en plus va à l'un ou l'autre rôle. Les cours sans rôles sont complets quand la
-salle l'est.
+Dans les cours à deux, la moitié des places est pour les _leaders_ et l'autre
+pour les _followers_ : un cours peut donc être complet pour un seul rôle. Dans
+un cours de 20 places avec 10 followers et 8 leaders, les followers peuvent
+rejoindre la liste d'attente alors qu'il reste des places pour les leaders. Si
+le nombre est impair, la place en plus va à l'un ou l'autre rôle. Les cours sans
+rôles sont complets quand ils atteignent leur limite.
 
 - Les élèves s'y mettent depuis **Mes cours**, avec **Attendre une place dans un
   cours complet**. **Ajouter à la liste d'attente** le fait pour eux, même dans un
@@ -361,9 +370,9 @@ salle l'est.
 - **Retirer de la liste** (la croix) ne prévient personne. Inscrire quelqu'un au
   cours d'une autre façon le retire aussi de la liste.
 
-Au-dessus des cours, **Seulement avec une liste d'attente** garde ceux que quelqu'un
-attend. Un cours dont la salle n'a pas de capacité n'est jamais complet : les élèves
-ne peuvent donc pas rejoindre sa liste, et rien ne signale qu'il a une place.
+Au-dessus des cours, **Seulement avec une liste d'attente** garde ceux que
+quelqu'un attend. Un cours sans limite n'est jamais complet : les élèves ne
+peuvent donc pas rejoindre sa liste, et rien ne signale qu'il a une place.
 
 Chaque inscription a un premier et un dernier jour qui, par défaut, sont ceux de
 la période. Une personne qui arrive en cours de route commence le jour où vous
@@ -449,7 +458,7 @@ Il a quatre étapes ; celles qui sont faites se replient en une ligne avec une
 coche, et vous pouvez rouvrir n'importe laquelle :
 
 1. **La nouvelle période.** Créez-la ici si elle n'existe pas encore. Elle
-   commence avec les prix de la précédente.
+   commence avec les prix et les élèves par cours de la précédente.
 2. **Qui continue ?** Marquez chaque élève **Continue** ou **Arrête** d'après ce
    qu'il vous dit ; cliquez à nouveau pour enlever la marque. Une personne déjà
    inscrite à un cours de la nouvelle période compte comme continuant. **Envoyer
@@ -459,7 +468,7 @@ coche, et vous pouvez rouvrir n'importe laquelle :
 3. **Inscrire ceux qui continuent.** Un seul clic inscrit tous ceux qui sont
    marqués et pas encore dans la nouvelle période : mêmes cours, même rôle, même
    partenaire et même mode de paiement. L'application dit avant quels cours
-   dépasseraient les places de leur salle. Si le cours de quelqu'un n'est plus
+   dépasseraient leur limite, et de combien. Si le cours de quelqu'un n'est plus
    donné, il faut l'inscrire à un autre à la main. Si quelqu'un n'a pas pu être
    inscrit, par exemple parce que deux de ses cours sont maintenant à la même
    heure, l'application l'indique avec la raison.

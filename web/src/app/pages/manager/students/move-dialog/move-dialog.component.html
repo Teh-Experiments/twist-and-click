@@ -17,6 +17,7 @@
         (valueChange)="pick($event)"
         [placeholder]="'enrolments.pickClass' | translate"
       />
+      <app-full-class [danceClass]="selected()" />
     </div>
     @if (selected()?.discipline?.partnered) {
       <div hlmField>

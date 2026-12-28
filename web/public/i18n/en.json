@@ -378,6 +378,14 @@
       "edit": "Edit term",
       "empty": "No terms yet.",
       "period": "Length",
+      "limits": "Students per class",
+      "limitsHint": "The most students each class takes in this term. Leave it empty to use its room's capacity. You can always add more: Enrolments says how many are over the limit.",
+      "limitsNew": "A new term starts with the numbers of the latest one.",
+      "noLimit": "No limit",
+      "ownLimits": {
+        "one": "1 with its own limit",
+        "other": "{{n}} with their own limit"
+      },
       "sessions": "Class dates",
       "deleteConfirm": "Delete this term and its sessions?",
       "periods": {
@@ -1216,7 +1224,8 @@
     "changedRole": "Changed role after {{date}}",
     "places": "{{n}} of {{max}} places",
     "full": "Full: {{n}} of {{max}} places",
-    "overCapacity": "{{n}} students, room holds {{max}}",
+    "overCapacity": "{{n}} students, {{over}} over the limit of {{max}}",
+    "fullAnyway": "You can add students all the same.",
     "plan": "Pays",
     "renewHelp": "These are the active students who were still in a class at the end of that term. Only the ones you tick are enrolled, in the same classes and role. Couples stay together if you copy both.",
     "renewWarning": "There are already students in {{term}}. Those who are not start unticked: if you tick them, they are enrolled even if they haven't confirmed.",
@@ -1387,7 +1396,7 @@
     "give": "Give a place",
     "giveTitle": "Give {{name}} a place",
     "giveHelp": "In {{class}}. They are enrolled from its next date and leave the waiting list.",
-    "over": "The class is full in this term: there will be more students than places.",
+    "over": "The class is full in this term: there will be {{n}} students, {{over}} over the limit of {{max}}.",
     "overRole": {
       "leader": "There are no places left for leaders in this term: more than half of the class will be leaders.",
       "follower": "There are no places left for followers in this term: more than half of the class will be followers."
@@ -2828,7 +2837,7 @@
     "needsTerm": "Create the new term first.",
     "term": {
       "title": "The new term",
-      "help": "The term after {{term}} does not exist yet. It starts with the same prices, and you can change them later.",
+      "help": "The term after {{term}} does not exist yet. It starts with the same prices and students per class, and you can change them later.",
       "create": "Create the new term",
       "prices": "Prices of {{term}}"
     },
@@ -2861,7 +2870,7 @@
     "enrol": {
       "title": "Enrol those going on",
       "help": "In {{to}}, in the same classes as in {{term}}, with their role, partner and way to pay. Nobody else is enrolled.",
-      "over": "{{class}} would have {{n}} students, and its room holds {{max}}.",
+      "over": "{{class}} would have {{n}} students, {{over}} over its limit of {{max}}.",
       "do": {
         "one": "Enrol 1 student",
         "other": "Enrol {{n}} students"

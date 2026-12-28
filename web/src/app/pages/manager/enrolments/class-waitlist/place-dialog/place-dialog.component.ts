@@ -85,7 +85,10 @@ export class PlaceDialogComponent {
     const { term, role } = this.model();
     const places = this.data.terms.find((t) => t.id === term);
     if (!places || !fullFor(places, role)) return null;
-    return places.free ? `waitlist.overRole.${role}` : 'waitlist.over';
+    const { capacity: max, taken } = places;
+    return places.free
+      ? { key: `waitlist.overRole.${role}`, params: {} }
+      : { key: 'waitlist.over', params: { n: taken + 1, max, over: taken + 1 - max! } };
   });
 
   private async save(): Promise<void> {

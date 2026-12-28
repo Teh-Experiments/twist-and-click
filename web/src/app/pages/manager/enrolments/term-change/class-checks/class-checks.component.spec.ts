@@ -26,7 +26,11 @@ describe('ClassChecksComponent', () => {
       { studentId: 5, name: 'Ana', c: classSummary({ id: 9 }) },
     ]);
     fixture.componentRef.setInput('checks', [
-      check(1, { gap: { role: 'leader', count: 2 }, over: true }),
+      check(1, {
+        c: classWithCounts({ id: 1, capacity: 8 }),
+        gap: { role: 'leader', count: 2 },
+        over: true,
+      }),
       check(2, { gap: { role: 'follower', count: 1 }, few: true }),
       check(3, { c: classWithCounts({ id: 3, counts: none }), few: true }),
     ]);

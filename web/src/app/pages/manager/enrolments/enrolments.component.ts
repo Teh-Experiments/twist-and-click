@@ -29,6 +29,7 @@ import { addMinutes, weekdayNames } from '../../../shared/dates.utils';
 import { countKey, currentTerm } from '../../../shared/labels.utils';
 import { ClassWaitlistComponent } from './class-waitlist/class-waitlist.component';
 import { EnrolmentsService, RoleGap } from './enrolments.service';
+import { isFull, placesText } from './full-class/full-class.utils';
 import { PartnerRequestsComponent } from '../partner-requests/partner-requests.component';
 import { RenewDialogComponent, RenewDialogData } from './renew-dialog/renew-dialog.component';
 import { RoomFinderComponent } from './room-finder/room-finder.component';
@@ -114,6 +115,8 @@ export class EnrolmentsComponent {
   protected readonly version = signal(0);
 
   protected readonly countKey = countKey;
+  protected readonly places = placesText;
+  protected readonly full = isFull;
   protected readonly onlyUnbalanced = signal(false);
   protected readonly onlyWaited = signal(false);
   protected readonly waitedCount = computed(() => this.classes().filter((c) => c.waiting).length);

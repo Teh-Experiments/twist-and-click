@@ -51,6 +51,13 @@ dates, dates off for holidays and students enrolled. A yellow notice warns when
 there are days between two terms that no term covers: there are no classes on
 those days.
 
+**Students per class**, in the form of a term, folds out the list of classes to
+say how many students each one takes in that term. Leave a class empty to use
+its room's capacity, shown in grey. The number can be lower or higher than the
+room's. A new term starts with the numbers of the latest one. It never stops
+you: you can enrol more students than that, and **Enrolments** says how many are
+over the limit.
+
 The **Prices** button on a term's card sets what each weekly class a student is
 enrolled in costs, in one or more **ways to pay**: **for the whole term**, **per
 quarter**, **per month**, **per week** or **per class** (each class date;
@@ -276,27 +283,29 @@ You can then email the invitations to everyone imported.
 
 ## Enrolments
 
-Choose the term and open a class to see who is enrolled and in which role.
-**Add student** enrols someone. Partnered classes with different numbers of
-_leaders_ and _followers_ are shown in red. When the room has a capacity, each
-class shows its places taken ("8 of 40 places"), marked when it is full or has
-more students than the room holds.
+Choose the term and open a class to see who is enrolled and in which role. **Add
+student** enrols someone. Partnered classes with different numbers of _leaders_
+and _followers_ are shown in red. When a class has a limit (its room's capacity,
+or its own number in **Students per class** in the form of the term), it shows
+its places taken ("8 of 40 places"), marked when it is full. You can always add
+more students: it then says how many are over ("42 students, 2 over the limit of
+40").
 
 **When someone asks for a class**, use **Find a place in a class** above the
 list: choose their level and role. The classes short of that role come first,
 then those with room, those with room where someone would be left without a
-partner, and the full ones. A class whose room has no capacity never counts as
-full. **Show all** goes back to the weekdays.
+partner, and the full ones. A class without a limit never counts as full. **Show
+all** goes back to the weekdays.
 
 **When the class is full**, there is a **Waiting list**. Each class has its own,
 under its students, and it is not tied to a term: whoever waits is there both if
 someone leaves during this term and if a place is left for the next one.
 
-In partnered classes the places are half for _leaders_ and half for _followers_, so
-a class can be full for one role only. In a room for 20 with 10 followers and 8
-leaders, followers can join the waiting list while leaders still have places. If
-the number is odd, either role can take the extra place. Classes without roles
-are full when the room is.
+In partnered classes the places are half for _leaders_ and half for _followers_,
+so a class can be full for one role only. In a class for 20 with 10 followers
+and 8 leaders, followers can join the waiting list while leaders still have
+places. If the number is odd, either role can take the extra place. Classes
+without roles are full when they reach their limit.
 
 - Students put themselves on it from **My classes**, with **Wait for a full
   class**. **Add to the waiting list** does it for them, also in a class with
@@ -314,9 +323,9 @@ are full when the room is.
 - **Take off the list** (the cross) tells nobody. Enrolling someone in the class
   in any other way takes them off too.
 
-Above the classes, **Only with a waiting list** leaves the ones someone waits for.
-A class whose room has no capacity is never full, so students can't join its list
-and nothing says when it has a place.
+Above the classes, **Only with a waiting list** leaves the ones someone waits
+for. A class without a limit is never full, so students can't join its list and
+nothing says when it has a place.
 
 Each enrolment has a first and a last day, which by default are the term's.
 Someone who joins halfway starts on the day you add them (or the next class
@@ -389,7 +398,7 @@ to do. It has four steps; the ones that are done fold to a line with a tick, and
 you can open any of them again:
 
 1. **The new term.** Create it here if it doesn't exist yet. It starts with the
-   prices of the last one.
+   prices and students per class of the last one.
 2. **Who goes on?** Mark each student **Going on** or **Not going on** from what
    they tell you; press again to take the mark back. Whoever is in a class of
    the new term already counts as going on. **Send a reminder** writes to those
@@ -397,10 +406,10 @@ you can open any of them again:
    Someone marked as not going on gets no more. Students see none of this.
 3. **Enrol those going on.** One press enrols everyone marked who is not in the
    new term yet: same classes, role, partner and way to pay. It says before
-   which classes would go over their room's places. Someone whose class is not
-   taught any more has to be enrolled in another by hand. If someone could not
-   be enrolled, for example because two of their classes are now at the same
-   time, the app lists them and says why.
+   which classes would go over their limit, and by how many. Someone whose class
+   is not taught any more has to be enrolled in another by hand. If someone
+   could not be enrolled, for example because two of their classes are now at
+   the same time, the app lists them and says why.
 4. **Check the classes.** Those short of a role, with fewer than 4 students or
    with more than the room holds, and the partner requests to answer, each with
    a link to it. Also who joined another class after you enrolled them in the new
