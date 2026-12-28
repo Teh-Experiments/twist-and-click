@@ -2,7 +2,9 @@
   @if (l.data.length || l.full.length) {
     <section class="mb-8" data-testid="waiting-lists">
       <h2 class="section-title mb-1 ps-1">{{ 'waitlist.mine' | translate }}</h2>
-      <p class="text-muted-foreground mb-3 ps-1 text-sm">{{ 'waitlist.mineHelp' | translate }}</p>
+      <p class="text-muted-foreground mb-3 ps-1 text-sm">
+        {{ (l.can_join ? 'waitlist.mineHelp' : 'waitlist.mineHelpSchool') | translate }}
+      </p>
       @if (l.data.length) {
         <ul hlmCard class="mb-3 gap-0 divide-y overflow-hidden py-0">
           @for (e of l.data; track e.id) {

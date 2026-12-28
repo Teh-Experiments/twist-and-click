@@ -144,6 +144,22 @@ class WaitlistTest extends CouplesTestCase
         $this->assertSame(['Lindy hop Beginners: 1 in Winter, 1'], $this->onToday());
     }
 
+    public function test_a_school_can_keep_the_lists_to_itself(): void
+    {
+        $this->join($this->ana)->assertCreated();
+        $this->actingAs($this->manager)->putJson('/api/manager/settings', ['waitlist_join_enabled' => false])
+            ->assertOk()->assertJsonPath('waitlist_join_enabled', false);
+
+        $this->join($this->eva)->assertForbidden()->assertJsonPath('message', 'At this school, the school itself puts students on the waiting lists.');
+        $this->actingAs($this->eva)->getJson('/api/student/waitlist')->assertJsonPath('can_join', false)->assertJsonPath('full', []);
+        $this->putOnList($this->eva)->assertCreated();
+
+        // Whoever was on a list still is, and can leave it.
+        $id = $this->actingAs($this->ana)->getJson('/api/student/waitlist')->assertJsonPath('data.0.class.id', $this->lindy->id)->json('data.0.id');
+        $this->deleteJson("/api/student/waitlist/{$id}")->assertNoContent();
+        $this->assertSame([$this->eva->id], WaitlistEntry::query()->pluck('user_id')->all());
+    }
+
     public function test_who_cannot_wait_is_told_why(): void
     {
         $this->join($this->ana, null)->assertStatus(422)->assertJsonValidationErrors('role');

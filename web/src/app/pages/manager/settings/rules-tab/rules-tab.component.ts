@@ -15,6 +15,7 @@ import { UI } from '../../../../shared/ui.imports';
 import { changesOf } from '../../../../shared/changes.utils';
 import { countKey } from '../../../../shared/labels.utils';
 import { unsavedForm } from '../unsaved-form.utils';
+import { RuleSwitchComponent } from './rule-switch/rule-switch.component';
 import { languageOptions, optionsFrom } from '../../../../shared/forms/select/select.utils';
 import { SelectOption } from '../../../../shared/forms/select/select.component';
 import { TimeZoneSelectComponent } from '../../../../shared/forms/time-zone-select/time-zone-select.component';
@@ -55,6 +56,7 @@ export function rulesOf(s: SchoolSettings): SchoolRules {
     open_spots_enabled: s.open_spots_enabled,
     open_spots_from: s.open_spots_from ?? 1,
     partner_requests_enabled: s.partner_requests_enabled ?? true,
+    waitlist_join_enabled: s.waitlist_join_enabled ?? true,
     push_enabled: s.push_enabled ?? true,
     achievements_enabled: s.achievements_enabled ?? true,
     achievement_families_off: s.achievement_families_off ?? [],
@@ -87,7 +89,7 @@ function settingsOf({ families, ...rules }: ReturnType<typeof formOf>): SchoolRu
  */
 @Component({
   selector: 'app-rules-tab',
-  imports: [UI, FORM, TimeZoneSelectComponent],
+  imports: [UI, FORM, TimeZoneSelectComponent, RuleSwitchComponent],
   templateUrl: './rules-tab.component.html',
   styleUrl: './rules-tab.component.scss',
 })

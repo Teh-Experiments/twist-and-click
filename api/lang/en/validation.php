@@ -348,6 +348,7 @@ return [
         'icon' => 'picture',
         'tone' => 'colour',
         'partner_requests_enabled' => 'partner requests',
+        'waitlist_join_enabled' => 'students joining waiting lists',
         'max_absences_per_term' => 'absences per term',
         'recovery_days' => 'time to use a recovery',
         'achievements_enabled' => 'badges',

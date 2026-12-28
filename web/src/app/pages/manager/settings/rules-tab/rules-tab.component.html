@@ -111,6 +111,17 @@
         </div>
       </section>
 
+      <!-- Waiting lists: whether students can join them -->
+      <section hlmCard>
+        <div hlmCardContent>
+          <app-rule-switch
+            inputId="st-waitlist"
+            text="settings.waitlistJoin"
+            [field]="form.waitlist_join_enabled"
+          />
+        </div>
+      </section>
+
       <!-- Notifications on phones -->
       <section hlmCard>
         <div hlmCardContent>

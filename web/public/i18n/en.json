@@ -639,6 +639,8 @@
     "openSpotsFromHint": "With fewer missing, students don't see the spot and aren't told about it. You still see who is missing and can add someone. Once the first is taken, the rest stay open.",
     "partnerRequests": "Students can choose their partner",
     "partnerRequestsHint": "In My classes they ask someone to be their partner, by email; that person accepts and the school approves it. Turn it off and only the school links partners, in Enrolments. Requests already sent carry on.",
+    "waitlistJoin": "Students can join waiting lists",
+    "waitlistJoinHint": "In My classes they put themselves on the list of a class that is full, or full for their role. Turn it off and only the school adds people, in Enrolments. Whoever is on a list stays on it.",
     "push": "Notifications on phones",
     "pushHint": "Students, teachers and managers can get news on their phone or computer instead of by email, so your school sends fewer emails. They travel encrypted through the notification services of Google, Apple, Mozilla or Microsoft. Off, everything goes by email.",
     "pushPeople": {
@@ -1412,6 +1414,7 @@
     "removed": "Off the waiting list",
     "mine": "Waiting lists",
     "mineHelp": "Is the class you want full, or full for your role? Join its waiting list. If a place opens, this term or the next, the school decides who gets it and lets you know.",
+    "mineHelpSchool": "If a place opens, this term or the next, the school decides who gets it and lets you know.",
     "join": "Wait for a full class",
     "joinHelp": "These classes have no places left, or none in one of the roles. The school sees that you are waiting and enrols you if one opens.",
     "yourRole": "Your role",
@@ -1424,6 +1427,7 @@
     "leave": "Leave the list",
     "leaveTitle": "Leave the waiting list of {{class}}?",
     "leaveHelp": "If you join again later, you start at the end of the list.",
+    "leaveHelpSchool": "Only the school can put you back on it.",
     "left": "You are off the waiting list"
   },
   "absences": {

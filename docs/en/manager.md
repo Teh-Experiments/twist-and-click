@@ -327,6 +327,10 @@ Above the classes, **Only with a waiting list** leaves the ones someone waits
 for. A class without a limit is never full, so students can't join its list and
 nothing says when it has a place.
 
+If you would rather decide who goes on the lists, turn off **Students can join
+waiting lists** in **Settings > School rules**. Only you add people then.
+Whoever is on a list already stays on it and can still leave it.
+
 Each enrolment has a first and a last day, which by default are the term's.
 Someone who joins halfway starts on the day you add them (or the next class
 day if today's class has already started). Someone you remove leaves from the
@@ -804,7 +808,7 @@ Settings has six sections:
 - **School rules**: name, phone and email for questions (seen by students and
   teachers once logged in, nobody else), time zone, default language, currency, notice hours, maximum
   absences per term, time to use a recovery, open spots, whether students
-  can choose their partner, notifications on phones, who may or must use two-step login, after how
+  can choose their partner or join waiting lists, notifications on phones, who may or must use two-step login, after how
   long the data of students who left is deleted (see **Personal data**), and
   achievements (see **Progress and badges**). If you change the time zone, classes to come
   keep their hours and those already held show at others: the app says so first.

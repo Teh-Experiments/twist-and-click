@@ -25,7 +25,7 @@ describe('StudentClassesComponent', () => {
       partnerRequests: myPartnerRequests({ received: [partnerRequest({ from: 'Ana' })] }),
       reportAbsence: UNUSED,
       withdrawAbsence: {},
-      waitlists: { data: [myWaitlistEntry()], full: [] },
+      waitlists: { data: [myWaitlistEntry()], can_join: true, full: [] },
     });
     const notify = mockNotify();
     TestBed.configureTestingModule({

@@ -61,7 +61,7 @@ export class WaitingListsComponent {
   protected async leave(entry: MyWaitlistEntry): Promise<void> {
     const sure = await confirm(this.dialogs, {
       title: this.translate.instant('waitlist.leaveTitle', { class: classTitle(entry.class) }),
-      message: 'waitlist.leaveHelp',
+      message: this.list.value()!.can_join ? 'waitlist.leaveHelp' : 'waitlist.leaveHelpSchool',
       confirm: 'waitlist.leave',
       tone: 'danger',
     });

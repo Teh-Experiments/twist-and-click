@@ -220,6 +220,7 @@ return [
         'icon' => 'dibujo',
         'tone' => 'color',
         'partner_requests_enabled' => 'peticiones de pareja',
+        'waitlist_join_enabled' => 'que los alumnos se apunten a las listas de espera',
         'max_absences_per_term' => 'ausencias por periodo',
         'recovery_days' => 'plazo para usar una recuperación',
         'achievements_enabled' => 'insignias',
