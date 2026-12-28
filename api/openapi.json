@@ -5721,7 +5721,7 @@
         "/manager/class-limits": {
             "get": {
                 "operationId": "classLimit.index",
-                "summary": "With each class, its room's capacity and its own number for the term,\nwhen it has one. Without a term, what a new one starts with",
+                "summary": "With each class, the capacity of its room then and its own number for the term,\nwhen it has one. Without a term, what a new one starts with",
                 "tags": [
                     "ClassLimit"
                 ],
@@ -5899,6 +5899,9 @@
                                                             "has_recap": {
                                                                 "type": "boolean"
                                                             },
+                                                            "has_video": {
+                                                                "type": "boolean"
+                                                            },
                                                             "can_add_recap": {
                                                                 "type": "boolean"
                                                             }
@@ -5906,6 +5909,7 @@
                                                         "required": [
                                                             "counts",
                                                             "has_recap",
+                                                            "has_video",
                                                             "can_add_recap"
                                                         ]
                                                     }
@@ -9377,7 +9381,7 @@
         "/manager/terms/{term}/enrolments": {
             "get": {
                 "operationId": "enrolment.overview",
-                "summary": "Every class with its numbers for one term: the students in it today\n(or on the term's first or last day when it has not started or is over),\nplus those starting later, how many of them are couples, how many more\nwait for a place, and how many it takes in that term (its capacity)",
+                "summary": "Every class with its numbers for one term: the students in it today\n(or on the term's first or last day when it has not started or is over),\nplus those starting later, how many of them are couples, how many more\nwait for a place, how many it takes in that term (its capacity), and how\nmany are expected to go on from the term before and are not enrolled yet",
                 "tags": [
                     "Enrolment"
                 ],
@@ -9554,13 +9558,17 @@
                                                             },
                                                             "waiting": {
                                                                 "type": "integer"
+                                                            },
+                                                            "expected": {
+                                                                "type": "integer"
                                                             }
                                                         },
                                                         "required": [
                                                             "capacity",
                                                             "counts",
                                                             "couples",
-                                                            "waiting"
+                                                            "waiting",
+                                                            "expected"
                                                         ]
                                                     }
                                                 ]
@@ -25528,6 +25536,9 @@
                                                             "has_recap": {
                                                                 "type": "boolean"
                                                             },
+                                                            "has_video": {
+                                                                "type": "boolean"
+                                                            },
                                                             "can_add_recap": {
                                                                 "type": "boolean"
                                                             },
@@ -25541,6 +25552,7 @@
                                                         "required": [
                                                             "counts",
                                                             "has_recap",
+                                                            "has_video",
                                                             "can_add_recap",
                                                             "mine",
                                                             "away"
@@ -28239,7 +28251,7 @@
         "/manager/classes/{class}/waitlist": {
             "get": {
                 "operationId": "manager.waitlist.index",
-                "summary": "One class's list, whoever came first at the top, and its places in the\nterms where it still has dates (those of the next one count whoever is\nexpected to go on)",
+                "summary": "One class's list, whoever came first at the top, and its places in the\nterms where it still has dates (those of the next one count whoever is\nexpected to go on). With each person, the terms where they are in the\nclass already",
                 "tags": [
                     "Waitlist"
                 ],
@@ -28302,6 +28314,12 @@
                                                     },
                                                     "by_school": {
                                                         "type": "boolean"
+                                                    },
+                                                    "in_terms": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "integer"
+                                                        }
                                                     }
                                                 },
                                                 "required": [
@@ -28309,7 +28327,8 @@
                                                     "student",
                                                     "role",
                                                     "since",
-                                                    "by_school"
+                                                    "by_school",
+                                                    "in_terms"
                                                 ]
                                             }
                                         },
@@ -28331,6 +28350,9 @@
                                                         ]
                                                     },
                                                     "taken": {
+                                                        "type": "integer"
+                                                    },
+                                                    "expected": {
                                                         "type": "integer"
                                                     },
                                                     "free": {
@@ -28356,6 +28378,7 @@
                                                     "name",
                                                     "capacity",
                                                     "taken",
+                                                    "expected",
                                                     "free",
                                                     "full_for"
                                                 ]
@@ -28488,6 +28511,12 @@
                                                 },
                                                 "by_school": {
                                                     "type": "boolean"
+                                                },
+                                                "in_terms": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "integer"
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -28495,7 +28524,8 @@
                                                 "student",
                                                 "role",
                                                 "since",
-                                                "by_school"
+                                                "by_school",
+                                                "in_terms"
                                             ]
                                         }
                                     },

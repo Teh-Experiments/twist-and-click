@@ -41,6 +41,7 @@ return [
     'date_started_teachers' => 'This class has already started: who teaches it can\'t change.',
     'date_time_past' => 'That time has already passed.',
     'class_closed_quietly' => 'Its students are not told: tell them yourself.',
+    'class_waitlist_goes' => '1 person is waiting for a place in it: the waiting list is deleted.|:count people are waiting for a place in it: the waiting list is deleted.',
     'teacher_inactive' => 'This teacher is deactivated. Choose another one.',
     'prices_moved' => '1 student pays in a way that you are removing. They would pay the way for new enrolments instead.|:count students pay in a way that you are removing. They would pay the way for new enrolments instead.',
     'prices_none_left' => '1 student is enrolled in this term. Without any price, the app would not count what they pay.|:count students are enrolled in this term. Without any price, the app would not count what they pay.',

@@ -2,6 +2,7 @@ import { Injectable, computed, effect, inject, signal, untracked } from '@angula
 import { Router } from '@angular/router';
 import { NoticeGroup, NoticeWays, PushDevice, PushHere, PushStatus } from './models/push.model';
 import { storeFlag, storedFlag } from '../shared/stored-flag.utils';
+import { BulletinBoardService } from './bulletin-board.service';
 import { ownAnswers, ownSignal } from './own.utils';
 import { NoticesService } from './notices.service';
 import { PushApiService } from './push-api.service';
@@ -30,6 +31,7 @@ export class PushService {
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
   private readonly notices = inject(NoticesService);
+  private readonly board = inject(BulletinBoardService);
   private readonly asking = ownAnswers();
   private going?: { user: number | undefined; done: Promise<void> };
 
@@ -57,7 +59,10 @@ export class PushService {
   start(): void {
     this.browser.listen({
       open: (page) => void this.router.navigateByUrl(page),
-      told: () => void this.notices.refreshQuietly(),
+      told: () => {
+        void this.notices.refreshQuietly();
+        void this.board.refreshQuietly();
+      },
     });
     effect(() => {
       const user = this.session.user();

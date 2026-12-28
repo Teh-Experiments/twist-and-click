@@ -88,6 +88,11 @@
                 <ng-icon name="iconoirCalendarCheck" aria-hidden="true" />
                 {{ 'calendar.restore' | translate }}
               </button>
+            } @else if (s.cancel_reason === 'holiday' && s.usual) {
+              <button hlmDropdownMenuItem variant="destructive" (click)="cancelForGood()">
+                <ng-icon name="iconoirProhibition" aria-hidden="true" />
+                {{ 'calendar.cancelForGood' | translate }}
+              </button>
             }
           </hlm-dropdown-menu>
         </ng-template>

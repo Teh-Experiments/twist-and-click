@@ -13,8 +13,9 @@ export class BulletinBoardService {
   private readonly api = inject(BoardApiService);
   private readonly session = inject(SessionService);
   private readonly asking = ownAnswers();
-  /** How many times the board was asked for. */
+  /** How many times the board was asked for, and the oldest question whose answer still counts. */
   private asked = 0;
+  private since = 0;
 
   /** Whether the school has the board. */
   readonly enabled = computed(() => !!this.session.school()?.bulletin_board);
@@ -29,21 +30,22 @@ export class BulletinBoardService {
     this.mine().flatMap((p) => p.interested.filter((i) => i.status === 'pending')),
   );
 
-  /** Only the last answer counts: one from before a change of theirs would undo it on screen. */
+  /** An answer from before another one shown, or from before a change of theirs, would undo it on screen. */
   async refresh(): Promise<void> {
     const mine = this.asking();
     const turn = ++this.asked;
     const board = await this.api.board();
-    if (!mine() || turn !== this.asked) return;
+    if (!mine() || turn < this.since) return;
+    this.since = turn;
     this.posts.set(board.posts);
     this.mine.set(board.mine);
     this.contacts.set(board.contacts);
     this.loaded.set(true);
   }
 
-  /** For the menu and Home: never fails, and asks nothing where there is no board. */
+  /** For the menu and Home: never fails, and asks nothing where there is no board, which only students have. */
   async refreshQuietly(): Promise<void> {
-    if (!this.enabled()) return;
+    if (!this.enabled() || this.session.user()?.role !== 'student') return;
     try {
       await this.refresh();
     } catch {
@@ -63,6 +65,7 @@ export class BulletinBoardService {
     try {
       await action();
     } finally {
+      this.since = this.asked + 1;
       await this.refreshQuietly();
     }
   }

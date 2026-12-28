@@ -31,6 +31,9 @@ The wizard can load a made-up example school, to look around first.
 - **Students and enrolments.** Leader, follower or both, class by class and term
   by term. Import a list, invite everybody by email, and go from one term to the
   next with a guide in four steps.
+- **Class limits and waiting lists.** Say how many students each class takes in
+  a term, and go over it when you decide to. Students can wait for a full class,
+  and the app says when a place opens.
 - **Couples.** Enrol two people together, or let students ask each other in the
   app and approve it yourself.
 - **Prices and expected income.** Per term, quarter, month, week or class, with
@@ -38,8 +41,9 @@ The wizard can load a made-up example school, to look around first.
   payments and makes no invoices.
 - **Statistics.** Attendance, leaders and followers in balance, open spots, a
   list of students who may be about to quit, and the ten who bring in the most.
-- **Events and recap videos.** Socials, workshops and parties, and a short video
-  of each class for its students, kept on your own hosting.
+- **Events and class recaps.** Socials, workshops and parties, and what was
+  covered in each class for its students: the teacher's notes and a short video,
+  kept on your own hosting.
 - **Your school's look.** Your logo and colour, light or dark mode, four skins,
   and your own as a ZIP.
 

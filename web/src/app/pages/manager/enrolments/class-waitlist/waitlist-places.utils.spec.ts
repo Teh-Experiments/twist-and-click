@@ -1,6 +1,6 @@
 import { TranslateService } from '@ngx-translate/core';
-import { termPlaces } from '../../../../../testing/waitlist.fixtures';
-import { firstTerm, fullFor, placeLabel } from './waitlist-places.utils';
+import { termPlaces, waitlistEntry } from '../../../../../testing/waitlist.fixtures';
+import { firstTerm, fullFor, placeLabel, termsFor } from './waitlist-places.utils';
 
 describe('waitlist places', () => {
   const translate = {
@@ -16,6 +16,21 @@ describe('waitlist places', () => {
     expect(placeLabel(termPlaces({ free: 2, full_for: ['follower'] }), translate)).toBe(
       'Autumn: waitlist.noneFor.follower waitlist.free.other 2',
     );
+  });
+
+  it('says how many of the places taken are only expected to be', () => {
+    expect(placeLabel(termPlaces({ expected: 1 }), translate)).toBe(
+      'Autumn: waitlist.full, waitlist.expected.one 1',
+    );
+    expect(placeLabel(termPlaces({ expected: 4, free: 2 }), translate)).toBe(
+      'Autumn: waitlist.free.other 2, waitlist.expected.other 4',
+    );
+  });
+
+  it('leaves out the terms where they are in the class already', () => {
+    const terms = [termPlaces(), termPlaces({ id: 8 })];
+    expect(termsFor(waitlistEntry(), terms).map((t) => t.id)).toEqual([7, 8]);
+    expect(termsFor(waitlistEntry({ in_terms: [7] }), terms).map((t) => t.id)).toEqual([8]);
   });
 
   it('is full for one role while the other has places', () => {

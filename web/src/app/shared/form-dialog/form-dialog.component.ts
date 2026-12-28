@@ -4,6 +4,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { changesOf } from '../changes.utils';
+import { confirm } from '../confirm-dialog/confirm-dialog.component';
 import { sendForm } from '../forms/form-errors.utils';
 import {
   DialogService,
@@ -70,6 +71,8 @@ export interface FormDialogData<T, R = unknown> {
   danger?: boolean;
   /** Shows a delete button (this label) that closes the dialog with FORM_REMOVE. */
   removeLabel?: string;
+  /** Asked before that button closes it, over the form, so that a "no" goes back to what was typed. */
+  confirmRemove?: { title: string; message: string };
   /** Only its own buttons close it: for a long text that a stray tap must not lose. */
   sticky?: boolean;
 }
@@ -102,7 +105,7 @@ export class FormDialogComponent<T> {
   protected readonly ref = injectDialogRef<unknown>();
   protected readonly held = holdDialogWhile(() => this.form().submitting());
   private readonly translate = inject(TranslateService);
-  protected readonly remove = FORM_REMOVE;
+  private readonly dialogs = inject(DialogService);
   protected readonly error = signal('');
   private readonly prefix = `fd${nextId++}-`;
   /** Each select's options; labels go through translation (plain text comes out as it is). */
@@ -171,6 +174,11 @@ export class FormDialogComponent<T> {
   /** A text, number, date or time input: a string, or a number or null. */
   protected input(key: string): FieldTree<string | number | null> {
     return this.form[key] as FieldTree<string | number | null>;
+  }
+
+  protected async remove(): Promise<void> {
+    const { confirmRemove: question } = this.data;
+    if (!question || (await confirm(this.dialogs, question))) this.ref.close(FORM_REMOVE);
   }
 
   private save(f: FieldTree<Record<string, unknown>>) {

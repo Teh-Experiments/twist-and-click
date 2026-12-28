@@ -7,6 +7,7 @@ use App\Models\BoardInterest;
 use App\Models\User;
 use App\Support\Mail\LooksAgain;
 use App\Support\Mail\SchoolMail;
+use App\Support\Partners\BulletinBoard;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\PushText;
 use Illuminate\Mail\Mailable;
@@ -48,13 +49,23 @@ class BoardNews extends Mailable implements GoesToPhones, LooksAgain
         $this->term = (string) $post->term?->name;
     }
 
-    /** Nothing to answer once they changed their mind, or it was answered already. */
+    /**
+     * Nothing to answer once they changed their mind, or it was answered
+     * already. And what the board no longer shows is not told either: with the
+     * board off, or once one of the two has left the school.
+     */
     public function asItStands(User $to): ?Mailable
     {
         $status = $this->news === 'accepted' ? BoardInterestStatus::Accepted : BoardInterestStatus::Pending;
 
-        return BoardInterest::query()->whereKey($this->interestId)->where('status', $status)
-            ->whereHas('post', fn ($q) => $this->news === 'accepted' ? $q : $q->whereNull('closed_at'))->exists() ? $this : null;
+        $active = fn ($q) => $q->where('active', true);
+        $interest = BulletinBoard::enabled() ? BoardInterest::query()->with(BulletinBoard::INTEREST_WITH)->whereKey($this->interestId)->where('status', $status)
+            ->whereHas('user', $active)
+            ->whereHas('post', fn ($q) => $q->whereHas('user', $active)->when($this->news === 'interested', fn ($p) => $p->whereNull('closed_at')))
+            ->first() : null;
+
+        // With the name and address they have now.
+        return $interest ? new self($this->news, $interest) : null;
     }
 
     public function envelope(): Envelope

@@ -119,9 +119,10 @@ class BulletinBoardTest extends CouplesTestCase
 
         $this->assertCount(1, $this->mails());
         $this->board($this->ben)->assertJsonPath('posts.0.interest', 'declined')->assertJsonPath('contacts', []);
-        // Neither asking again nor taking it back starts it over.
-        $this->actingAs($this->ben)->deleteJson("/api/student/board/{$post}/interest")->assertNoContent();
-        $this->show($this->ben, $post)->assertNoContent();
+        // Neither asking again nor taking it back, from a page opened before, starts it over.
+        $this->actingAs($this->ben)->deleteJson("/api/student/board/{$post}/interest")->assertUnprocessable()
+            ->assertJsonPath('message', 'You already have an answer about this post: it is on the board.');
+        $this->show($this->ben, $post)->assertUnprocessable();
         $this->assertSame('declined', BoardInterest::query()->sole()->status->value);
         $this->assertCount(1, $this->mails());
     }
@@ -330,5 +331,79 @@ class BulletinBoardTest extends CouplesTestCase
         $this->actingAs($this->ana)->putJson("/api/student/board/interests/{$interest->id}", ['accept' => true])
             ->assertUnprocessable()->assertJsonPath('message', 'This person is no longer waiting for your answer. Reload the page.');
         $this->assertCount(1, $this->mails());
+    }
+
+    public function test_whoever_got_a_yes_just_then_is_told_instead_of_taking_it_back(): void
+    {
+        $post = $this->forClass($this->ana)->json('data.id');
+        $this->show($this->ben, $post);
+        $this->someoneElseFirst('board_interests', fn () => BoardInterest::query()->update(['status' => 'accepted']));
+        $this->actingAs($this->ben)->deleteJson("/api/student/board/{$post}/interest")->assertUnprocessable()
+            ->assertJsonPath('message', 'You already have an answer about this post: it is on the board.');
+    }
+
+    /** Ben's interest in Ana's post, with her yes. */
+    private function yes(): BoardInterest
+    {
+        $this->show($this->ben, $this->forClass($this->ana)->json('data.id'));
+        $interest = BoardInterest::query()->sole();
+        $this->actingAs($this->ana)->putJson("/api/student/board/interests/{$interest->id}", ['accept' => true])->assertOk();
+
+        return $interest;
+    }
+
+    public function test_an_email_with_an_address_the_board_no_longer_shows_does_not_leave(): void
+    {
+        $news = new BoardNews('accepted', $this->yes());
+        $body = fn () => $news->asItStands($this->ben)?->render();
+        $this->ana->update(['name' => 'Ana Gil', 'email' => 'new@example.com']);
+        $this->assertStringContainsString('new@example.com', (string) $body());
+        $this->assertStringContainsString('Ana Gil', (string) $body());
+
+        $this->ana->update(['active' => false]);
+        $this->assertNull($body());
+        $this->ana->update(['active' => true]);
+        $this->assertNotNull($body());
+        Setting::current()->update(['bulletin_board_enabled' => false]);
+        $this->assertNull($body());
+    }
+
+    public function test_nobody_hears_of_someone_interested_who_left(): void
+    {
+        $this->show($this->ben, $this->forClass($this->ana)->json('data.id'));
+        $news = new BoardNews('interested', BoardInterest::query()->sole());
+        $this->assertNotNull($news->asItStands($this->ana));
+        $this->ben->update(['active' => false]);
+        $this->assertNull($news->asItStands($this->ana));
+    }
+
+    public function test_a_surname_does_not_show_however_the_name_is_written(): void
+    {
+        $this->forClass($this->ana);
+        foreach (["Ana\u{00a0}López", 'López García, Ana', "Ana\u{2003}López", 'Ana'] as $name) {
+            $this->ana->update(['name' => $name]);
+            $this->board($this->ben)->assertJsonPath('posts.0.name', 'Ana');
+        }
+    }
+
+    public function test_a_post_for_a_class_follows_the_last_day_of_its_term(): void
+    {
+        $this->forClass($this->ana);
+        $this->toPractise($this->ana);
+        $this->actingAs($this->manager)->putJson("/api/manager/terms/{$this->term->id}", ['ends_on' => '2027-03-31', 'confirm' => true])->assertOk();
+        $this->assertSame(['2027-03-31', '2027-03-12'], BoardPost::query()->orderBy('id')->get()->map(fn (BoardPost $p) => $p->until->toDateString())->all());
+    }
+
+    public function test_a_style_closed_or_a_level_deleted_leaves_the_addresses_given(): void
+    {
+        $level = $this->lindy->discipline->levels()->create(['name' => 'Experts', 'position' => 9]);
+        $post = $this->toPractise($this->ana, ['level_id' => $level->id])->assertCreated()->json('data.id');
+        $this->show($this->ben, $post);
+        $this->actingAs($this->ana)->putJson('/api/student/board/interests/'.BoardInterest::query()->sole()->id, ['accept' => true])->assertOk();
+
+        $this->actingAs($this->manager)->deleteJson("/api/manager/levels/{$level->id}")->assertNoContent();
+        $this->board($this->ben)->assertJsonPath('posts.0.level', null)->assertJsonPath('contacts.0.email', 'ana@example.com');
+        $this->lindy->discipline->update(['active' => false]);
+        $this->board($this->ben)->assertJsonPath('posts', [])->assertJsonPath('contacts.0.email', 'ana@example.com');
     }
 }

@@ -11,6 +11,7 @@ use App\Models\BoardPost;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Discipline;
+use App\Models\Level;
 use App\Models\Setting;
 use App\Models\Term;
 use App\Models\User;
@@ -47,6 +48,9 @@ class BulletinBoard
 
     /** What a post is shown with. */
     public const WITH = ['user', 'term', 'discipline', 'level', 'danceClass.discipline', 'danceClass.level', 'danceClass.room', 'danceClass.teachers'];
+
+    /** What the news about someone interested says. */
+    public const INTEREST_WITH = ['user', 'post.user', 'post.term', 'post.discipline', 'post.level', 'post.danceClass.discipline', 'post.danceClass.level'];
 
     public function __construct(private readonly SessionScheduler $scheduler, private readonly BoardNotices $notices) {}
 
@@ -136,8 +140,10 @@ class BulletinBoard
         $interest = DB::transaction(function () use ($post, $student) {
             User::lock($student->id);
             $post = $this->hold($post);
-            // A second tap changes nothing, nor does one after a no.
-            if (BoardInterest::query()->where('board_post_id', $post->id)->where('user_id', $student->id)->exists()) {
+            $before = BoardInterest::query()->where('board_post_id', $post->id)->where('user_id', $student->id)->first();
+            abort_if($before !== null && $before->status !== Status::Pending, 422, __('board.answered'));
+            // A second tap changes nothing.
+            if ($before) {
                 return null;
             }
             abort_unless(RateLimiter::attempt('board-interest|'.$student->id, self::DAILY, fn () => true, 86400), 422, __('board.too_many_interests'));
@@ -149,12 +155,13 @@ class BulletinBoard
         }
     }
 
-    /** Not any more, while nobody has answered. */
+    /** Not any more, while nobody has answered: a yes gave them an address already, which they are told. */
     public function notInterested(BoardPost $post, User $student): void
     {
         $gone = DB::transaction(function () use ($post, $student) {
             $interest = BoardInterest::query()->where('board_post_id', $post->id)->where('user_id', $student->id)
-                ->where('status', Status::Pending)->lockForUpdate()->first();
+                ->lockForUpdate()->first();
+            abort_if($interest !== null && $interest->status !== Status::Pending, 422, __('board.answered'));
             $interest?->delete();
 
             return $interest;
@@ -190,6 +197,18 @@ class BulletinBoard
         return BoardPost::query()->where('until', '<', $day->toDateString())->orWhere('closed_at', '<', $day)->delete();
     }
 
+    /** The posts for the classes of a term go with it when its last day changes. */
+    public static function followTerm(Term $term): void
+    {
+        BoardPost::query()->where('term_id', $term->id)->update(['until' => $term->ends_on->toDateString()]);
+    }
+
+    /** A level that is deleted takes no posts with it, nor the addresses they gave: they are for any level then. */
+    public static function forgetLevel(Level $level): void
+    {
+        BoardPost::query()->where('level_id', $level->id)->update(['level_id' => null]);
+    }
+
     /** The post, held until the transaction ends, if it is still on the board: it may have been taken down since the page was opened. */
     private function hold(BoardPost $post): BoardPost
     {
@@ -210,6 +229,7 @@ class BulletinBoard
             ->where('until', '>=', $this->scheduler->today()->toDateString())
             ->whereHas('user', fn ($q) => $q->where('active', true))
             ->where(fn ($q) => $q->whereNull('dance_class_id')->orWhereHas('danceClass', fn ($c) => $c->where('active', true)))
+            ->where(fn ($q) => $q->whereNull('discipline_id')->orWhereHas('discipline', fn ($d) => $d->where('active', true)))
             ->latest('id');
     }
 

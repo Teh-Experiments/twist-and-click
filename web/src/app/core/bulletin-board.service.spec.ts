@@ -1,13 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { boardInterested, boardPost, bulletinBoard } from '../../testing/board.fixtures';
 import { school, studentUser } from '../../testing/fixtures';
-import { StandIns, mockService, provideTestApp } from '../../testing/providers';
+import { StandIns, later, mockService, provideTestApp } from '../../testing/providers';
 import { BoardApiService } from './board-api.service';
+import { BulletinBoard } from './models/board.model';
 import { BulletinBoardService } from './bulletin-board.service';
 import { SessionService } from './session.service';
 
 describe('BulletinBoardService', () => {
-  function setUp(board: StandIns<BoardApiService>['board'], bulletin_board = true) {
+  function setUp(
+    board: StandIns<BoardApiService>['board'],
+    bulletin_board = true,
+    user = studentUser,
+  ) {
     const api = mockService(BoardApiService, {
       board,
       interested: vi.fn().mockResolvedValue(undefined),
@@ -15,7 +20,7 @@ describe('BulletinBoardService', () => {
     });
     TestBed.configureTestingModule({ providers: [provideTestApp(), api.provider] });
     const session = TestBed.inject(SessionService);
-    session.user.set(studentUser);
+    session.user.set(user);
     session.school.set(school({ bulletin_board }));
     return { store: TestBed.inject(BulletinBoardService), api: api.mock, session };
   }
@@ -32,6 +37,38 @@ describe('BulletinBoardService', () => {
     const { store, api } = setUp(bulletinBoard(), false);
     await store.refreshQuietly();
     expect(api.board).not.toHaveBeenCalled();
+    TestBed.resetTestingModule();
+    // Nor for a teacher, who has none.
+    const teacher = setUp(bulletinBoard(), true, { ...studentUser, role: 'teacher' });
+    await teacher.store.refreshQuietly();
+    expect(teacher.api.board).not.toHaveBeenCalled();
+  });
+
+  it('keeps an answer when a later question fails', async () => {
+    const answer = later<BulletinBoard>();
+    const board = vi.fn().mockReturnValueOnce(answer.promise).mockRejectedValue(new Error('down'));
+    const { store } = setUp(board);
+    const page = store.refresh();
+    await store.refreshQuietly();
+    answer.resolve(bulletinBoard({ posts: [boardPost({ id: 1 })] }));
+    await page;
+    expect(store.loaded()).toBe(true);
+    expect(store.posts().map((p) => p.id)).toEqual([1]);
+  });
+
+  it('drops an answer from before a change of theirs, though it comes first', async () => {
+    const [before, after] = [later<BulletinBoard>(), later<BulletinBoard>()];
+    const board = vi.fn().mockReturnValueOnce(before.promise).mockReturnValueOnce(after.promise);
+    const { store } = setUp(board);
+    const asked = store.refresh();
+    const change = store.interested(boardPost());
+    await vi.waitFor(() => expect(board).toHaveBeenCalledTimes(2));
+    before.resolve(bulletinBoard({ posts: [boardPost({ interest: null })] }));
+    await asked;
+    expect(store.posts()).toEqual([]);
+    after.resolve(bulletinBoard({ posts: [boardPost({ interest: 'pending' })] }));
+    await change;
+    expect(store.posts()[0].interest).toBe('pending');
   });
 
   it('keeps the menu working when the board cannot be loaded', async () => {

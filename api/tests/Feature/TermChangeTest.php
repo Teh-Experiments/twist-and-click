@@ -260,4 +260,23 @@ class TermChangeTest extends CouplesTestCase
         $this->enrol($this->ana, 'follower', $balboa->danceClass, $spring);
         $this->assertNotContains(true, array_column($first(), 'added_later'));
     }
+
+    /** A place from a waiting list says nothing about the student's other classes. */
+    public function test_a_place_from_a_waiting_list_is_not_a_renewal(): void
+    {
+        $spring = $this->spring();
+        $this->enrol($this->ana, 'follower', $this->balboa);
+        $given = function (User $student, DanceClass $class) use ($spring) {
+            $id = $this->postJson("/api/manager/classes/{$class->id}/waitlist", ['user_id' => $student->id, 'role' => 'follower'])->assertCreated()->json('data.id');
+            $this->postJson("/api/manager/waitlist/{$id}/enrol", ['term_id' => $spring->id])->assertCreated();
+        };
+        $given($this->ana, $this->lindy);
+
+        $student = $this->getJson('/api/manager/term-change')->assertOk()->json('students.0');
+        $this->assertSame(['Ana', false], [$student['name'], $student['enrolled']]);
+        $this->mark($this->ana, true)->assertOk();
+        $this->postJson("/api/manager/term-change/{$this->term->id}/enrol")->assertOk()->assertExactJson(['students' => 1, 'enrolments' => 1, 'skipped' => []]);
+        $this->assertSame(['Ana' => null], $this->partners($this->balboa, $spring));
+        $this->getJson('/api/manager/term-change')->assertJsonPath('students.0.enrolled', true);
+    }
 }

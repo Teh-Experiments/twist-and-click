@@ -19,6 +19,15 @@ class RecapChanges
     /** Letters the notes of a class can have. */
     public const MAX_NOTE = 2000;
 
+    /** Those they can have now: two people's, joined when a video arrived (RecapUploads), can be longer and still be edited. */
+    public static function maxNote(ClassSession $session): int
+    {
+        $longest = SessionRecap::query()->where('class_session_id', $session->id)->where('state', SessionRecap::READY)
+            ->pluck('note')->max(fn (?string $note) => mb_strlen((string) $note));
+
+        return max(self::MAX_NOTE, (int) $longest);
+    }
+
     public function __construct(private readonly RecapAccess $access) {}
 
     /**
@@ -39,7 +48,7 @@ class RecapChanges
                 throw ValidationException::withMessages(['note' => __('recaps.notes_changed')]);
             }
             if ($recap === null) {
-                if (! $this->access->openForNotes($session)) {
+                if (! $this->access->openForNotes($session->refresh())) {
                     throw ValidationException::withMessages(['note' => __('recaps.notes_not_open')]);
                 }
 

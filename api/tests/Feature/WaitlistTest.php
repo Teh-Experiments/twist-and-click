@@ -178,7 +178,7 @@ class WaitlistTest extends CouplesTestCase
         $this->putOnList($this->ana, 'leader')->assertCreated()->assertJsonPath('data.by_school', true);
 
         $list = $this->getJson("/api/manager/classes/{$this->lindy->id}/waitlist")->assertOk()
-            ->assertJsonPath('terms', [['id' => $this->term->id, 'name' => 'Winter', 'capacity' => 2, 'taken' => 2, 'free' => 0, 'full_for' => ['leader', 'follower', 'both']]]);
+            ->assertJsonPath('terms', [['id' => $this->term->id, 'name' => 'Winter', 'capacity' => 2, 'taken' => 2, 'expected' => 0, 'free' => 0, 'full_for' => ['leader', 'follower', 'both']]]);
         $this->assertSame([['Eva', 'follower', false], ['Ana', 'leader', true]],
             array_map(fn (array $e) => [$e['student']['name'], $e['role'], $e['by_school']], $list->json('data')));
 
@@ -330,5 +330,73 @@ class WaitlistTest extends CouplesTestCase
     {
         $this->someoneElseFirst('users', fn () => $this->enrol($this->ana, 'leader'));
         $this->join($this->ana)->assertStatus(422)->assertJsonPath('message', 'You already have a place in this class.');
+    }
+
+    public function test_someone_given_a_place_for_the_next_term_keeps_the_ones_they_have(): void
+    {
+        $this->enrol($this->ana, 'follower', $this->balboa);
+        $this->balboa->update(['room_id' => $this->lindy->room_id]);
+        $this->enrol($this->eva, 'leader', $this->balboa);
+        $spring = $this->spring();
+        $this->putOnList($this->ana, 'follower')->assertCreated();
+        $this->givePlace($this->ana, $spring)->assertCreated();
+
+        // She is still expected to go on in Balboa too.
+        $this->getJson("/api/manager/classes/{$this->balboa->id}/waitlist")->assertJsonPath('terms.1.taken', 2)->assertJsonPath('terms.1.expected', 2);
+    }
+
+    public function test_the_school_sees_how_many_places_are_only_expected(): void
+    {
+        $spring = $this->spring();
+        $this->enrol($this->ben, 'leader', null, $spring);
+        $this->putOnList($this->eva, 'follower')->assertCreated()->assertJsonPath('data.in_terms', []);
+        // In Winter already, she waits for a place in Spring.
+        $this->bens->delete();
+        $this->putOnList($this->ana, 'leader')->assertCreated();
+        $this->enrol($this->ana, 'leader');
+
+        $list = $this->getJson("/api/manager/classes/{$this->lindy->id}/waitlist")->assertOk();
+        $this->assertSame([['Winter', 2, 0], ['Spring', 3, 2]], array_map(fn (array $t) => [$t['name'], $t['taken'], $t['expected']], $list->json('terms')));
+        $this->assertSame([[], [$this->term->id]], $list->json('data.*.in_terms'));
+
+        $row = fn (Term $term) => collect($this->getJson("/api/manager/terms/{$term->id}/enrolments")->assertOk()->json('classes'))->firstWhere('id', $this->lindy->id);
+        $this->assertSame([2, 0], [$row($this->term)['counts']['total'], $row($this->term)['expected']]);
+        $this->assertSame([1, 2], [$row($spring)['counts']['total'], $row($spring)['expected']]);
+    }
+
+    public function test_someone_who_stays_after_all_no_longer_waits(): void
+    {
+        $this->actingAs($this->manager)->putJson("/api/manager/enrolments/{$this->bens->id}", ['ends_on' => '2027-01-20'])->assertOk();
+        CarbonImmutable::setTestNow('2027-01-25 10:00:00');
+        $this->putOnList($this->ben)->assertCreated();
+        // An earlier last day is not a place.
+        $this->putJson("/api/manager/enrolments/{$this->bens->id}", ['ends_on' => '2027-01-13'])->assertOk();
+        $this->assertSame(1, WaitlistEntry::query()->count());
+        $this->putJson("/api/manager/enrolments/{$this->bens->id}", ['ends_on' => null])->assertOk();
+        $this->assertSame(0, WaitlistEntry::query()->count());
+    }
+
+    public function test_a_place_is_given_in_the_role_they_changed_to_just_then(): void
+    {
+        $this->join($this->ana);
+        $this->someoneElseFirst('waitlist_entries', fn () => WaitlistEntry::query()->update(['role' => 'follower']));
+        $this->givePlace($this->ana)->assertCreated()->assertJsonPath('data.role', 'follower');
+    }
+
+    public function test_the_school_is_asked_before_a_list_goes_with_its_class(): void
+    {
+        $this->actingAs($this->manager);
+        Enrolment::query()->delete();
+        $this->putOnList($this->ana)->assertCreated();
+        $goes = '1 person is waiting for a place in it: the waiting list is deleted.';
+        $asked = $this->putJson("/api/manager/classes/{$this->lindy->id}", ['active' => false])->assertConflict()->json('message');
+        $this->assertStringContainsString($goes, $asked);
+        $this->putOnList($this->eva)->assertCreated();
+        $this->lindy->sessions()->delete();
+        $this->deleteJson("/api/manager/classes/{$this->lindy->id}")->assertConflict()
+            ->assertJsonPath('message', '2 people are waiting for a place in it: the waiting list is deleted.');
+        $this->assertSame(2, WaitlistEntry::query()->count());
+        $this->deleteJson("/api/manager/classes/{$this->lindy->id}?confirm=1")->assertNoContent();
+        $this->assertSame(0, WaitlistEntry::query()->count());
     }
 }

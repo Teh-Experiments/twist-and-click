@@ -41,6 +41,7 @@ return [
     'date_started_teachers' => 'Dieser Termin hat schon begonnen: Wer unterrichtet, lässt sich nicht mehr ändern.',
     'date_time_past' => 'Diese Uhrzeit ist schon vorbei.',
     'class_closed_quietly' => 'Die Teilnehmenden bekommen keine Nachricht: Sag es ihnen selbst.',
+    'class_waitlist_goes' => '1 Person wartet dort auf einen Platz: Die Warteliste wird gelöscht.|:count Personen warten dort auf einen Platz: Die Warteliste wird gelöscht.',
     'teacher_inactive' => 'Diese Lehrkraft ist deaktiviert. Wähle eine andere.',
     'prices_moved' => '1 Person zahlt auf eine Art, die du entfernst. Sie würde dann so zahlen wie neue Anmeldungen.|:count Personen zahlen auf eine Art, die du entfernst. Sie würden dann so zahlen wie neue Anmeldungen.',
     'prices_none_left' => '1 Person ist in diesem Kursblock angemeldet. Ohne Preis würde die App nicht zählen, was sie zahlt.|:count Personen sind in diesem Kursblock angemeldet. Ohne Preis würde die App nicht zählen, was sie zahlen.',

@@ -7,6 +7,7 @@ import { PushStatus, PushSupport } from './models/push.model';
 import { PushApiService } from './push-api.service';
 import { PushBrowserService } from './push-browser.service';
 import { PushService } from './push.service';
+import { BulletinBoardService } from './bulletin-board.service';
 import { NoticesService } from './notices.service';
 import { SessionService } from './session.service';
 
@@ -235,8 +236,12 @@ describe('PushService', () => {
     heard.open('/student/spots');
     expect(go).toHaveBeenCalledWith('/student/spots');
     const bell = vi.spyOn(TestBed.inject(NoticesService), 'refreshQuietly').mockResolvedValue();
+    const board = vi
+      .spyOn(TestBed.inject(BulletinBoardService), 'refreshQuietly')
+      .mockResolvedValue();
     heard.told();
     expect(bell).toHaveBeenCalled();
+    expect(board).toHaveBeenCalled();
 
     TestBed.resetTestingModule();
     permission = 'granted';

@@ -38,6 +38,7 @@ class ClassSessionController extends Controller
      *   data: list<SessionResource&array{
      *     counts: array{enrolled: int, coming: int, claimed: int, missing: array{role: 'leader'|'follower', count: int}|null},
      *     has_recap: bool,
+     *     has_video: bool,
      *     can_add_recap: bool
      *   }>,
      *   timezone: string

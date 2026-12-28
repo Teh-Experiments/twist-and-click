@@ -79,4 +79,12 @@ export class TeacherHomeComponent {
   protected day(s: TeacherSession): string {
     return String(fromIsoDate(s.date).getDate());
   }
+
+  /** What is missing of a class's recap: a video where it can have one, or else notes. */
+  protected recapCta(s: TeacherSession): { icon: string; key: string } | null {
+    // The public demo takes no videos.
+    if (s.can_add_recap && !s.has_video && !(s.has_recap && this.session.demo()))
+      return { icon: 'iconoirVideoCamera', key: s.has_recap ? 'recaps.addVideo' : 'recaps.add' };
+    return s.has_recap ? null : { icon: 'iconoirEditPencil', key: 'recaps.addNotes' };
+  }
 }

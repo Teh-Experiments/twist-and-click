@@ -495,10 +495,24 @@ class RecapsTest extends TestCase
         $this->get('/'.$recaps[0]['video_url'], ['Range' => 'bytes=0-9'])->assertStatus(206);
         $this->assertSame(0, app(RecapFiles::class)->used());
 
+        // The school's own notes don't need the videos on.
+        $own = SessionRecap::query()->create(['class_session_id' => $this->ownDate()->id, 'user_id' => $this->ana->id, 'state' => SessionRecap::READY, 'size' => 0, 'note' => 'Swingout', 'published_at' => now()]);
         app(DemoSchool::class)->remove();
-        $this->assertSame(0, SessionRecap::query()->count());
+        $this->assertSame([$own->id], SessionRecap::query()->pluck('id')->all());
         $this->assertFalse(Setting::current()->recaps_enabled);
         $this->assertFileExists(resource_path('demo/recap.mp4'));
+    }
+
+    /** A date held of a class the school added beside the demo ones. */
+    private function ownDate(): ClassSession
+    {
+        $class = $this->makeClass('Own style', weekday: 1, room: 'Own room');
+        $term = Term::query()->create(['name' => 'Own', 'starts_on' => '2027-02-15', 'ends_on' => '2027-02-15', 'period' => 'monthly']);
+
+        return ClassSession::query()->create([
+            'dance_class_id' => $class->id, 'term_id' => $term->id, 'date' => '2027-02-15',
+            'starts_at' => '2027-02-15 18:00:00', 'ends_at' => '2027-02-15 19:00:00', 'status' => 'scheduled',
+        ]);
     }
 
     public function test_a_whole_video_is_not_kept_by_shared_caches(): void

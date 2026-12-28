@@ -15,7 +15,8 @@ use Illuminate\Support\Collection;
 /**
  * The guide from one term to the next: who of the term that ends goes on, as
  * managers mark it, and enrolling all of them in one go. Someone already in
- * the new term counts as going on, whatever is marked.
+ * the new term counts as going on, whatever is marked; a place given from a
+ * waiting list there does not count, or they would lose their other classes.
  *
  * @phpstan-import-type Skipped from Renewals
  *
@@ -79,7 +80,7 @@ class TermChange
                 'id' => $id,
                 'name' => $mine->first()->user->name,
                 'going_on' => $answers->get($id)?->going_on,
-                'enrolled' => $there->has($id),
+                'enrolled' => $there->get($id)?->contains('from_waitlist', false) ?? false,
                 'reminded_at' => $answers->get($id)?->reminded_at?->toIso8601ZuluString(),
                 'classes' => $mine->sortBy(fn (Enrolment $e) => [$e->danceClass->weekday, $e->danceClass->starts_at])
                     ->map(fn (Enrolment $e) => [
@@ -101,7 +102,7 @@ class TermChange
      */
     private function addedLater(Collection $there, int $classId, ?CarbonInterface $joined): bool
     {
-        $renewed = $there->min('created_at');
+        $renewed = $there->where('from_waitlist', false)->min('created_at');
 
         return $joined !== null && $renewed !== null && $joined->greaterThan($renewed) && ! $there->contains('dance_class_id', $classId);
     }

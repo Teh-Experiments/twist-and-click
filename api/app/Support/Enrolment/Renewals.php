@@ -25,14 +25,15 @@ class Renewals
 
     /**
      * The students with something to copy, by name, and whether each has
-     * signed up for the new term already (in any class).
+     * signed up for the new term already (in any class, but for a place given
+     * from a waiting list).
      *
      * @return array{term_empty: bool, students: list<array{id: int, name: string, renewed: bool, classes: list<array{class: ClassSummary, role: string|null}>}>}
      */
     public function preview(Term $from, Term $to): array
     {
-        $there = Enrolment::query()->where('term_id', $to->id)->get(['user_id', 'dance_class_id']);
-        $renewed = $there->pluck('user_id')->flip();
+        $there = Enrolment::query()->where('term_id', $to->id)->get(['user_id', 'dance_class_id', 'from_waitlist']);
+        $renewed = $there->where('from_waitlist', false)->pluck('user_id')->flip();
         $taken = $there->map(fn (Enrolment $e) => $this->key($e))->flip();
 
         $students = $this->copyable($from->id)

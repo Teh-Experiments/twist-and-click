@@ -104,10 +104,12 @@ describe('SessionRecapComponent', () => {
     expect(changed).toHaveBeenCalledTimes(1);
     expect(open.mock.calls[0][1]).toMatchObject({ sticky: true, removeLabel: undefined });
 
+    // Refused, maybe, because the other teacher had just written: next time theirs are there.
     open.mockResolvedValueOnce(undefined);
     clickButton(el, 'recaps.addNotes');
     await settle(fixture);
-    expect(changed).toHaveBeenCalledTimes(1);
+    expect(notify.success).toHaveBeenCalledTimes(1);
+    expect(changed).toHaveBeenCalledTimes(2);
   });
 
   it('edits notes, which emptied are deleted', async () => {
@@ -123,20 +125,28 @@ describe('SessionRecapComponent', () => {
     expect(api.setNote).toHaveBeenCalledWith(100, null, 'Swingout from closed');
   });
 
-  it('deletes notes from their dialog, after asking', async () => {
-    const open = vi
-      .fn()
-      .mockResolvedValueOnce(FORM_REMOVE)
-      .mockResolvedValueOnce(false)
-      .mockResolvedValueOnce(FORM_REMOVE)
-      .mockResolvedValueOnce(true);
+  it('lets notes longer than the limit, joined from two people, be edited', async () => {
+    const open = vi.fn().mockResolvedValue(undefined);
+    const { fixture, el } = render(notes({ note: 'x'.repeat(2500) }), true, open);
+    clickButton(el, 'recaps.editNotes');
+    await settle(fixture);
+    expect(open.mock.calls[0][1].fields[0].maxLength).toBe(2500);
+    TestBed.resetTestingModule();
+    const short = render(notes(), true, open);
+    clickButton(short.el, 'recaps.editNotes');
+    await settle(short.fixture);
+    expect(open.mock.calls[1][1].fields[0].maxLength).toBe(2000);
+  });
+
+  it('deletes notes from their dialog, which asks first', async () => {
+    const open = vi.fn().mockResolvedValueOnce(FORM_REMOVE);
     const { fixture, el, api, notify, changed } = render(recap(), true, open);
     clickButton(el, 'recaps.editNotes');
     await settle(fixture);
-    expect(open.mock.calls[0][1]).toMatchObject({ removeLabel: 'recaps.deleteNotes' });
-    expect(api.setNote).not.toHaveBeenCalled();
-    clickButton(el, 'recaps.editNotes');
-    await settle(fixture);
+    expect(open.mock.calls[0][1]).toMatchObject({
+      removeLabel: 'recaps.deleteNotes',
+      confirmRemove: { title: 'recaps.deleteNotesTitle', message: 'recaps.deleteNotesHelp' },
+    });
     expect(api.setNote).toHaveBeenCalledWith(100, null, 'Swingout from closed');
     expect(notify.success).toHaveBeenCalledWith('common.deleted');
     expect(changed).toHaveBeenCalledTimes(1);

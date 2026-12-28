@@ -172,9 +172,10 @@ export class ShellComponent {
     });
   }
 
-  /** Back in the app, perhaps because of a notification: the bell catches up. */
+  /** Back in the app, perhaps because of a notification: the bell and the board catch up. */
   protected cameBack(): void {
     if (document.hidden || this.session.updateRequired()) return;
     void this.notices.refreshQuietly();
+    void this.board.refreshQuietly();
   }
 }

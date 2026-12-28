@@ -38,7 +38,7 @@ class RecapResource extends JsonResource
             'duration_seconds' => $video ? $this->duration_seconds : null,
             'published_at' => $this->published_at?->toIso8601ZuluString(),
             /** @var string|null */
-            'last_day' => $this->file === null ? null : RecapAccess::lastDay($session)?->toDateString(),
+            'last_day' => $video ? RecapAccess::lastDay($session)?->toDateString() : null,
             'video_url' => $video ? "api/recaps/{$this->id}/video" : null,
             'poster_url' => $video && $this->poster ? "api/recaps/{$this->id}/poster?v={$this->poster->fingerprint}" : null,
             'file_missing' => $missing,

@@ -8,6 +8,7 @@ use App\Models\Room;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Schedule\SessionScheduler;
+use Carbon\CarbonImmutable;
 
 /** How many students a class takes in a term, instead of what its room holds. The lindy class's room holds two. */
 class ClassLimitsTest extends CouplesTestCase
@@ -160,5 +161,41 @@ class ClassLimitsTest extends CouplesTestCase
     public function test_only_managers_see_them(): void
     {
         $this->actingAs($this->ana)->getJson('/api/manager/class-limits')->assertForbidden();
+    }
+
+    public function test_the_capacity_is_that_of_the_room_the_class_has_in_the_term(): void
+    {
+        $spring = $this->makeTerm('Spring', '2027-03-01', '2027-04-30');
+        app(SessionScheduler::class)->syncAll();
+        $huge = Room::query()->create(['name' => 'Zz huge', 'capacity' => 30]);
+        $this->putJson("/api/manager/classes/{$this->lindy->id}", ['room_id' => $huge->id, 'from' => '2027-03-01'])->assertOk();
+
+        $this->assertSame([2, 30], [$this->capacity($this->lindy), $this->capacity($this->lindy, $spring)]);
+        $this->assertSame([[2, null], [30, null], [30, null]], [$this->form($this->term)['Lindy hop'], $this->form($spring)['Lindy hop'], $this->form()['Lindy hop']]);
+        $this->getJson("/api/manager/classes/{$this->lindy->id}/waitlist")->assertJsonPath('terms.0.capacity', 2)->assertJsonPath('terms.1.capacity', 30);
+    }
+
+    public function test_a_term_that_is_over_keeps_the_room_it_had(): void
+    {
+        CarbonImmutable::setTestNow('2027-03-10 10:00:00');
+        $huge = Room::query()->create(['name' => 'Zz huge', 'capacity' => 30]);
+        $this->putJson("/api/manager/classes/{$this->lindy->id}", ['room_id' => $huge->id])->assertOk();
+        $this->assertSame(2, $this->capacity($this->lindy));
+    }
+
+    public function test_a_new_term_saves_what_its_form_shows(): void
+    {
+        $this->set([$this->lindy->id => 5, $this->solo->id => 8])->assertOk();
+        $this->makeTerm('Summer', '2027-06-01', '2027-06-30');
+        $this->solo->update(['active' => false]);
+        // Those of the latest term, though this one goes before it.
+        $this->assertSame([2, null], $this->form()['Lindy hop']);
+        $spring = $this->create('Spring', '2027-03-01', '2027-04-30');
+        $this->assertSame(0, ClassLimit::query()->where('term_id', $spring->id)->count());
+
+        // Not those of a class that is closed.
+        $this->set([$this->lindy->id => 6, $this->solo->id => 9], Term::query()->where('name', 'Summer')->sole())->assertOk();
+        $autumn = $this->create('Autumn', '2027-09-01', '2027-10-31');
+        $this->assertSame([$this->lindy->id => 6], ClassLimit::query()->where('term_id', $autumn->id)->pluck('max_students', 'dance_class_id')->all());
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Manager;
 use App\Http\Controllers\Controller;
 use App\Models\Discipline;
 use App\Models\Level;
+use App\Support\Partners\BulletinBoard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -64,7 +65,10 @@ class LevelController extends Controller
     public function destroy(Level $level): JsonResponse
     {
         abort_if($level->classes()->exists(), 422, __('school.level_in_use'));
-        $level->delete();
+        DB::transaction(function () use ($level) {
+            BulletinBoard::forgetLevel($level);
+            $level->delete();
+        }, attempts: 3);
 
         return response()->json(null, 204);
     }

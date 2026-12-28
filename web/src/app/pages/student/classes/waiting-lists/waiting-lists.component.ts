@@ -53,8 +53,9 @@ export class WaitingListsComponent {
   }
 
   protected async join(full: FullClass[]): Promise<void> {
-    if (!(await this.dialogs.open<boolean>(JoinWaitlistDialogComponent, { full }))) return;
-    this.notify.success('waitlist.joined');
+    if (await this.dialogs.open<boolean>(JoinWaitlistDialogComponent, { full }))
+      this.notify.success('waitlist.joined');
+    // Closed without joining too: a refusal means that the classes had changed.
     await this.list.reload();
   }
 

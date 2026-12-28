@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 class ClassLimitController extends Controller
 {
     /**
-     * With each class, its room's capacity and its own number for the term,
+     * With each class, the capacity of its room then and its own number for the term,
      * when it has one. Without a term, what a new one starts with.
      *
      * @response array{data: list<array{class: ClassSummary, capacity: int|null, max_students: int|null}>}
@@ -25,7 +25,7 @@ class ClassLimitController extends Controller
         return response()->json(['data' => $limits->listed($id === null ? null : Term::query()->findOrFail((int) $id))
             ->map(fn (array $row) => [
                 'class' => ClassSummary::of($row['class']),
-                'capacity' => $row['class']->room->capacity,
+                'capacity' => $row['capacity'],
                 'max_students' => $row['max_students'],
             ])]);
     }

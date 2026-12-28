@@ -49,6 +49,8 @@ class RosterView
                     'missing' => $counts->missing,
                 ],
                 'has_recap' => $recaps->has($s->id),
+                // Not only notes.
+                'has_video' => $recaps->get($s->id, false),
                 'can_add_recap' => $this->recaps->canAdd($s),
             ] + ($extra ? $extra($s) : []);
         })->values()->all();

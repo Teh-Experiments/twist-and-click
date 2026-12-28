@@ -6,6 +6,7 @@ use App\Models\ClassCouple;
 use App\Models\ClassSession;
 use App\Models\Enrolment;
 use App\Models\Term;
+use App\Support\Partners\BulletinBoard;
 use App\Support\Partners\CoupleDates;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +41,7 @@ class TermDates
             $this->scheduler->syncTerm($term);
             if ($term->wasChanged(['starts_on', 'ends_on'])) {
                 $this->fitStudents($term);
+                BulletinBoard::followTerm($term);
             }
         });
     }

@@ -103,6 +103,23 @@ describe('TeacherHomeComponent', () => {
     expect([...cta].map((c) => textOf(c).trim())).toEqual(['recaps.addNotes']);
   });
 
+  it('offers to add the video while the class has only notes, except in the demo', async () => {
+    const today = { date: '2026-12-21', starts_at: '2026-12-21T19:00:00Z', can_add_recap: true };
+    const data = [
+      teacherSession({ id: 1, ...today, has_recap: true, has_video: false }),
+      teacherSession({ id: 2, ...today, has_recap: true, has_video: true }),
+    ];
+    const { fixture, el } = await render(vi.fn().mockResolvedValue({ data, scope: 'assigned' }));
+    const cta = () =>
+      [...el.querySelectorAll<HTMLElement>('[data-testid="recap-cta"]')].map((c) =>
+        textOf(c).trim(),
+      );
+    expect(cta()).toEqual(['recaps.addVideo']);
+    TestBed.inject(SessionService).demo.set(true);
+    await settle(fixture);
+    expect(cta()).toEqual([]);
+  });
+
   it('shows the next school events', async () => {
     const { el } = await render(vi.fn().mockResolvedValue({ data: [], timezone: 'UTC' }));
     expect(el.querySelector('[data-testid="next-events"]')).toBeNull();
