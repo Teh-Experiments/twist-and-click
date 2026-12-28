@@ -7,9 +7,10 @@ import {
   DashboardSession,
   TeacherAwayDate,
   TermChangeLeft,
+  WaitlistPlace,
 } from '../../../core/school.model';
 import { formatDate, formatInstant } from '../../../shared/dates.utils';
-import { className, countKey } from '../../../shared/labels.utils';
+import { className, countKey, weeklyStart } from '../../../shared/labels.utils';
 import { sessionStatus } from '../../../shared/sessions/session-status.utils';
 import { StatusTone } from '../../../shared/ui/status-badge/status-badge.component';
 
@@ -153,11 +154,12 @@ export class ManagerHomeService {
     };
   }
 
-  /** The change of term, invitations not accepted and email that is not set up. */
+  /** The change of term, places that someone waits for, invitations not accepted and email that is not set up. */
   private schoolRows(extra: DashboardAttention | null): AttentionItem[] {
     const t = (key: string, params?: object) => this.translate.instant(key, params);
     const items: AttentionItem[] = [];
     if (extra?.term_change) items.push(this.termRow(extra.term_change));
+    items.push(...(extra?.waitlist ?? []).map((w) => this.placeRow(w)));
     if (extra?.pending_invitations) {
       items.push({
         tone: 'warning',
@@ -181,6 +183,23 @@ export class ManagerHomeService {
       });
     }
     return items;
+  }
+
+  /** A class with a free place and someone on its waiting list. */
+  private placeRow(w: WaitlistPlace): AttentionItem {
+    const t = (key: string, params?: object) => this.translate.instant(key, params) as string;
+    return {
+      tone: 'warning',
+      icon: 'iconoirUserPlus',
+      text: t(countKey('waitlist.place', w.free), { n: w.free, class: w.class }),
+      detail: [
+        weeklyStart(w, this.language.current()),
+        w.term.name,
+        t(countKey('waitlist.count', w.waiting), { n: w.waiting }),
+      ].join(' · '),
+      link: '/manager/enrolments',
+      query: { inTerm: String(w.term.id), openClass: String(w.class_id) },
+    };
   }
 
   /** The term is ending: what is left of the change to the next one. */

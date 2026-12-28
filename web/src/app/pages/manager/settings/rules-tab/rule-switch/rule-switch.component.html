@@ -1,0 +1,7 @@
+<label class="flex items-start gap-3" [attr.for]="inputId()">
+  <hlm-switch [inputId]="inputId()" [formField]="field()" class="mt-1" />
+  <span class="flex flex-col gap-1">
+    <span class="font-display text-lg font-bold">{{ text() | translate }}</span>
+    <span class="text-muted-foreground text-sm">{{ text() + 'Hint' | translate }}</span>
+  </span>
+</label>

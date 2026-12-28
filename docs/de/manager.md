@@ -325,6 +325,44 @@ ohne Partner:in bliebe, und zuletzt die vollen. Ein Kurs, dessen Raum keine
 Kapazität hat, gilt nie als voll. **Alle anzeigen** führt zurück zu den
 Wochentagen.
 
+**Wenn der Kurs voll ist**, gibt es eine **Warteliste**. Jeder Kurs hat seine
+eigene, unter seinen Teilnehmenden, und sie gehört zu keinem bestimmten Kursblock:
+Wer wartet, steht dort, egal ob jemand in diesem Kursblock aufhört oder im nächsten
+ein Platz frei ist.
+
+In Paartanzkursen ist die Hälfte der Plätze für _Leader_ und die andere Hälfte für
+_Follower_, ein Kurs kann also nur für eine Rolle voll sein. In einem Raum für 20 mit
+10 Followern und 8 Leadern können sich Follower auf die Warteliste setzen, während es
+für Leader noch Plätze gibt. Ist die Zahl ungerade, kann den zusätzlichen Platz jede
+der beiden Rollen bekommen. Kurse ohne Rollen sind voll, wenn der Raum voll ist.
+
+- Die Teilnehmenden tragen sich unter **Meine Kurse** mit **Auf einen vollen Kurs
+  warten** ein. **Auf die Warteliste setzen** macht das für sie, auch in einem Kurs
+  mit freien Plätzen: zum Beispiel, wenn es schon einen Leader zu viel gibt.
+- Wird ein Platz frei, steht das unter **Braucht Aufmerksamkeit** auf Heute, mit
+  der Zahl der Wartenden, und führt dich zum Kurs. Niemand bekommt den Platz
+  automatisch.
+- Du entscheidest, wer ihn bekommt. Die Liste beginnt mit der Person, die zuerst
+  da war, und zeigt bei allen die Rolle und den Tag, an dem sie dazukamen. **Platz
+  geben** meldet die Person ab dem nächsten Termin des Kurses in dem Kursblock an,
+  den du wählst, und nimmt sie von der Liste. Ist **Der Person Bescheid
+  geben** angekreuzt, sagen wir ihr, dass sie einen Platz hat, und wann und wo der
+  Kurs ist.
+- Im nächsten Kursblock behalten alle ihren Platz, die bis zum Ende von diesem im
+  Kurs sind, außer du hast sie unter **Blockwechsel** mit **Hört auf** markiert oder
+  sie sind im neuen Kursblock nur in anderen Kursen.
+- **Von der Liste nehmen** (das Kreuz) gibt niemandem Bescheid. Wer auf einem
+  anderen Weg im Kurs angemeldet wird, verlässt die Liste ebenfalls.
+
+Über den Kursen lässt **Nur mit Warteliste** die übrig, auf die jemand wartet. Ein
+Kurs, dessen Raum keine Kapazität hat, ist nie voll: Die Teilnehmenden können sich
+dort nicht auf die Liste setzen, und nichts meldet, dass ein Platz frei ist.
+
+Wenn du lieber selbst entscheidest, wer auf die Listen kommt, schalte
+**Teilnehmende können sich auf Wartelisten setzen** unter **Einstellungen > Regeln
+der Schule** aus. Dann fügst nur du Personen hinzu. Wer schon auf einer Liste steht,
+bleibt dort und kann sie weiterhin verlassen.
+
 Jede Anmeldung hat einen ersten und einen letzten Tag, normalerweise die des
 Kursblocks. Wer mittendrin dazukommt, fängt an dem Tag an, an dem du die Person
 hinzufügst (oder am nächsten Kurstag, wenn der heutige Termin schon begonnen
@@ -555,7 +593,8 @@ Reihenfolge:
 
 - **Braucht Aufmerksamkeit**: Kurse, deren Lehrkraft nicht kann, Kurse, in denen
   eine Rolle fehlt, zu späte Abmeldungen, freie Plätze, die niemand übernommen
-  hat, offene Einladungen und ob E-Mail noch nicht eingerichtet ist. Jeder Kurs
+  hat, Kurse mit einem Platz, auf den jemand auf der Warteliste wartet, offene
+  Einladungen und ob E-Mail noch nicht eingerichtet ist. Jeder Kurs
   braucht eine Zeile, die von heute zuerst, und ein Knopf zeigt die übrigen.
   Klick auf eine Zeile, um dich darum zu kümmern. Wenn nichts ansteht, steht das
   da.
@@ -877,7 +916,7 @@ Die Einstellungen haben sechs Bereiche:
   Teilnehmende und Lehrkräfte sehen sie, sonst niemand), Zeitzone,
   Standardsprache, Währung, Abmeldefrist, Höchstzahl an Abwesenheiten pro
   Kursblock, Frist zum Nachholen, freie Plätze, ob die Teilnehmenden ihre
-  Partner:innen selbst wählen und das Schwarze Brett nutzen können, Mitteilungen auf dem Handy, wer den Zwei-Schritt-Login nutzen darf oder
+  Partner:innen selbst wählen, sich auf Wartelisten setzen und das Schwarze Brett nutzen können, Mitteilungen auf dem Handy, wer den Zwei-Schritt-Login nutzen darf oder
   muss, nach wie langer Zeit die Daten ausgetretener Teilnehmender gelöscht
   werden (siehe **Persönliche Daten**), und Erfolge (siehe **Fortschritt und
   Abzeichen**). Wenn du die Zeitzone änderst, behalten kommende Termine ihre
@@ -1008,7 +1047,8 @@ Die Schule entscheidet, was sie über Menschen aufbewahrt und wie lange; die App
 gibt ihr die Mittel dazu. Zu jeder Person speichert sie Name, E-Mail-Adresse und
 Telefonnummer, die Tanzrolle, Kurse, Anwesenheit, Abwesenheiten, Pausen,
 Nachholtermine und Abzeichen sowie die Partneranfragen, die sie gestellt hat,
-ihre Anzeigen am Schwarzen Brett und die, für die sie sich interessiert hat.
+die Wartelisten, auf denen sie steht, ihre Anzeigen am Schwarzen Brett und die,
+für die sie sich interessiert hat.
 Alles liegt in der eigenen Datenbank der Schule, auf ihrem Hosting: Nichts geht
 an die Macher der App. Nur Mitteilungen laufen, wenn jemand sie einschaltet, über
 eine andere Firma (siehe unten).
@@ -1138,6 +1178,9 @@ dieser Seite in den Einstellungen des Browsers oder Handys wieder erlauben.
   hinzufügen** jemanden per E-Mail an, und Anfragen von anderen warten auf der
   Startseite auf ein Ja oder Nein. Die Schule hat das letzte Wort und kann die
   Anfragen ausschalten.
+- **Wartelisten**, unter **Meine Kurse**, wenn ein Kurs voll ist oder für eine Rolle
+  keinen Platz mehr hat: **Auf einen vollen Kurs warten** setzt sie auf die Liste, **Liste verlassen** nimmt sie herunter. Sie
+  sehen nicht, wer sonst noch wartet oder wie viele es sind.
 - **Schwarzes Brett**: Hier suchen sie Leute, um sich gemeinsam anzumelden, zu
   üben oder eine Choreografie zu erarbeiten, und wählen dabei nur Optionen aus. Ein Punkt im Menü und eine Karte
   auf der Startseite zeigen, dass sich jemand für ihre Anzeige interessiert. Sagt

@@ -27,6 +27,7 @@ import { loader } from '../../../shared/loader.utils';
 import { scrollToWhileLoading } from '../../../shared/scroll-to.utils';
 import { addMinutes, weekdayNames } from '../../../shared/dates.utils';
 import { countKey, currentTerm } from '../../../shared/labels.utils';
+import { ClassWaitlistComponent } from './class-waitlist/class-waitlist.component';
 import { EnrolmentsService, RoleGap } from './enrolments.service';
 import { PartnerRequestsComponent } from '../partner-requests/partner-requests.component';
 import { RenewDialogComponent, RenewDialogData } from './renew-dialog/renew-dialog.component';
@@ -39,7 +40,7 @@ import { optionsFrom } from '../../../shared/forms/select/select.utils';
 
 /**
  * Enrolments for one term: every class with its numbers per role, and its
- * roster, by weekday or, while finding a place, by how well they suit.
+ * roster and waiting list, by weekday or, while finding a place, by how well they suit.
  */
 @Component({
   selector: 'app-enrolments-page',
@@ -48,6 +49,7 @@ import { optionsFrom } from '../../../shared/forms/select/select.utils';
     FORM,
     RouterLink,
     RosterComponent,
+    ClassWaitlistComponent,
     PartnerRequestsComponent,
     RoomFinderComponent,
     BalanceBarComponent,
@@ -113,6 +115,10 @@ export class EnrolmentsComponent {
 
   protected readonly countKey = countKey;
   protected readonly onlyUnbalanced = signal(false);
+  protected readonly onlyWaited = signal(false);
+  protected readonly waitedCount = computed(() => this.classes().filter((c) => c.waiting).length);
+  /** Nobody waits for a term that is over. */
+  protected readonly termOver = computed(() => (this.term()?.ends_on ?? '') < this.clock.today());
   /** Classes whose roster is shown now. */
   private readonly expanded = signal<Set<number>>(new Set());
 
@@ -128,7 +134,11 @@ export class EnrolmentsComponent {
   protected readonly groups = computed(() =>
     this.searching()
       ? this.enrolments.byFit(this.classes(), this.search())
-      : this.enrolments.byWeekday(this.classes(), this.onlyUnbalanced(), this.language.current()),
+      : this.enrolments.byWeekday(
+          this.classes(),
+          { unbalanced: this.onlyUnbalanced(), waited: this.onlyWaited() },
+          this.language.current(),
+        ),
   );
 
   /** Which role is short, and by how many, counting students who dance both roles as flexible. */

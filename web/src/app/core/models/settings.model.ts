@@ -20,6 +20,8 @@ export interface SchoolSettings {
   open_spots_from?: number;
   /** Students can ask for a partner; off, only managers link partners. */
   partner_requests_enabled?: boolean;
+  /** Students can put themselves on the waiting list of a full class; off, only managers do. */
+  waitlist_join_enabled?: boolean;
   /** Students can look for someone to enrol or practise with on the bulletin board. */
   bulletin_board_enabled?: boolean;
   /** People can get notifications on their phones; off, all their news goes by email. */

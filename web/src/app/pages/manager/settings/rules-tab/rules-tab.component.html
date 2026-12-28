@@ -93,32 +93,27 @@
       <!-- Partners: whether students can ask for one, and look for one on the board -->
       <section hlmCard>
         <div hlmCardContent class="flex flex-col gap-5">
-          <label class="flex items-start gap-3" for="st-partners">
-            <hlm-switch
-              inputId="st-partners"
-              [formField]="form.partner_requests_enabled"
-              class="mt-1"
-            />
-            <span class="flex flex-col gap-1">
-              <span class="font-display text-lg font-bold">{{
-                'settings.partnerRequests' | translate
-              }}</span>
-              <span class="text-muted-foreground text-sm">{{
-                'settings.partnerRequestsHint' | translate
-              }}</span>
-            </span>
-          </label>
-          <label class="flex items-start gap-3" for="st-board">
-            <hlm-switch inputId="st-board" [formField]="form.bulletin_board_enabled" class="mt-1" />
-            <span class="flex flex-col gap-1">
-              <span class="font-display text-lg font-bold">{{
-                'settings.bulletinBoard' | translate
-              }}</span>
-              <span class="text-muted-foreground text-sm">{{
-                'settings.bulletinBoardHint' | translate
-              }}</span>
-            </span>
-          </label>
+          <app-rule-switch
+            inputId="st-partners"
+            text="settings.partnerRequests"
+            [field]="form.partner_requests_enabled"
+          />
+          <app-rule-switch
+            inputId="st-board"
+            text="settings.bulletinBoard"
+            [field]="form.bulletin_board_enabled"
+          />
+        </div>
+      </section>
+
+      <!-- Waiting lists: whether students can join them -->
+      <section hlmCard>
+        <div hlmCardContent>
+          <app-rule-switch
+            inputId="st-waitlist"
+            text="settings.waitlistJoin"
+            [field]="form.waitlist_join_enabled"
+          />
         </div>
       </section>
 

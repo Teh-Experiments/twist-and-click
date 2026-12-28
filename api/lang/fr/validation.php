@@ -217,6 +217,7 @@ return [
         'icon' => 'image',
         'tone' => 'couleur',
         'partner_requests_enabled' => 'demandes de partenaire',
+        'waitlist_join_enabled' => 'l\'inscription des élèves sur les listes d\'attente',
         'bulletin_board_enabled' => 'tableau d\'annonces',
         'company' => 'qui vous cherchez',
         'weekdays' => 'jours de la semaine',

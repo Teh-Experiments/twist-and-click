@@ -14,6 +14,7 @@ import {
   StandIns,
 } from '../../../../testing/providers';
 import { myClass, myClasses, pastClass } from '../../../../testing/student-classes.fixtures';
+import { myWaitlistEntry } from '../../../../testing/waitlist.fixtures';
 import { StudentClassesComponent } from './student-classes.component';
 import { AwayService } from '../away/away.service';
 
@@ -24,6 +25,7 @@ describe('StudentClassesComponent', () => {
       partnerRequests: myPartnerRequests({ received: [partnerRequest({ from: 'Ana' })] }),
       reportAbsence: UNUSED,
       withdrawAbsence: {},
+      waitlists: { data: [myWaitlistEntry()], can_join: true, full: [] },
     });
     const notify = mockNotify();
     TestBed.configureTestingModule({
@@ -57,6 +59,7 @@ describe('StudentClassesComponent', () => {
       'partners.asksYou',
       'Autumn',
       'Spring',
+      'waitlist.mine',
       'myClasses.past',
     ]);
     expect(el.querySelectorAll('[data-testid="class-card"]').length).toBe(2);

@@ -119,6 +119,8 @@ export type ClassWithCounts = ClassSummary & {
   capacity?: number | null;
   /** Pairs of students linked as partners. */
   couples?: number;
+  /** Students waiting for a place in it. */
+  waiting?: number;
 };
 
 /** An enrolment the rules refuse to copy into another term, such as two classes at the same time. */

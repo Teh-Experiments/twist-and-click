@@ -47,8 +47,14 @@ test('a manager moves a student to another class, and marks them as left', async
     .locator(`a:is(${renewed.join(',')})`)
     .last()
     .click();
-  // The first class they are still in: the button is off on the ones they left.
-  await page.locator('button[aria-label="Cambiar de clase"]:enabled').first().click();
+  // The first class they stay in: the test above may have ended one today,
+  // and once today's class has started nothing is left of it to move.
+  await page
+    .getByTestId('student-class')
+    .filter({ hasNotText: /[Hh]asta el/ })
+    .locator('button[aria-label="Cambiar de clase"]:enabled')
+    .first()
+    .click();
   const dialog = page.getByRole('dialog');
   await choose(page, dialog.getByRole('combobox', { name: 'Nueva clase' }), 0);
   await dialog.getByRole('button', { name: 'Cambiar de clase' }).click();

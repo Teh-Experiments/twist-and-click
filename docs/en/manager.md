@@ -288,6 +288,40 @@ then those with room, those with room where someone would be left without a
 partner, and the full ones. A class whose room has no capacity never counts as
 full. **Show all** goes back to the weekdays.
 
+**When the class is full**, there is a **Waiting list**. Each class has its own,
+under its students, and it is not tied to a term: whoever waits is there both if
+someone leaves during this term and if a place is left for the next one.
+
+In partnered classes the places are half for _leaders_ and half for _followers_, so
+a class can be full for one role only. In a room for 20 with 10 followers and 8
+leaders, followers can join the waiting list while leaders still have places. If
+the number is odd, either role can take the extra place. Classes without roles
+are full when the room is.
+
+- Students put themselves on it from **My classes**, with **Wait for a full
+  class**. **Add to the waiting list** does it for them, also in a class with
+  places left: for instance, for one leader too many.
+- When a place opens, **Needs attention** on Today says so, with how many are
+  waiting, and takes you to the class. Nobody gets the place by themselves.
+- You decide who gets it. The list goes from the first who came to the last, with
+  the role and the day each joined. **Give a place** enrols them from the class's
+  next date in the term you choose, and takes them off the list. With **Tell the
+  student** ticked, they are told that they have a place, and when and where the
+  class is.
+- For the next term, whoever is in the class until the end of this one still
+  has their place, unless you marked them as **Not going on** in **Change of
+  term** or they are only in other classes of the new term.
+- **Take off the list** (the cross) tells nobody. Enrolling someone in the class
+  in any other way takes them off too.
+
+Above the classes, **Only with a waiting list** leaves the ones someone waits for.
+A class whose room has no capacity is never full, so students can't join its list
+and nothing says when it has a place.
+
+If you would rather decide who goes on the lists, turn off **Students can join
+waiting lists** in **Settings > School rules**. Only you add people then.
+Whoever is on a list already stays on it and can still leave it.
+
 Each enrolment has a first and a last day, which by default are the term's.
 Someone who joins halfway starts on the day you add them (or the next class
 day if today's class has already started). Someone you remove leaves from the
@@ -486,7 +520,8 @@ The first to take a spot gets it, and can release it if their plans change.
 This is the first screen after logging in. On a phone it goes in this order:
 
 - **Needs attention**: classes whose teacher can't come, classes short of a role, late absence notices, open
-  spots nobody has taken, pending invitations, and email not being set up.
+  spots nobody has taken, classes with a place that someone on the waiting list
+  wants, pending invitations, and email not being set up.
   Each class takes one line, today's first, and **Show more** opens the rest.
   Click a line to go and sort it out. When there is nothing, it says so.
 - **Partner requests**, when there are any: approve or decline them right there.
@@ -778,7 +813,7 @@ Settings has six sections:
 - **School rules**: name, phone and email for questions (seen by students and
   teachers once logged in, nobody else), time zone, default language, currency, notice hours, maximum
   absences per term, time to use a recovery, open spots, whether students
-  can choose their partner and use the bulletin board, notifications on phones, who may or must use two-step login, after how
+  can choose their partner, join waiting lists and use the bulletin board, notifications on phones, who may or must use two-step login, after how
   long the data of students who left is deleted (see **Personal data**), and
   achievements (see **Progress and badges**). If you change the time zone, classes to come
   keep their hours and those already held show at others: the app says so first.
@@ -886,9 +921,9 @@ it until they, or you, turn it off.
 
 The school decides what it keeps about people and for how long; the app gives
 it the means. About each person it stores their name, email and phone, their
-dance role, classes, attendance, absences, pauses, recoveries and badges, and
-the partner requests they made, with their posts on the bulletin board and those
-they were interested in. It is all in the school's own database, on
+dance role, classes, attendance, absences, pauses, recoveries and badges, the
+partner requests they made, the waiting lists they are on, their posts on the
+bulletin board and those they were interested in. It is all in the school's own database, on
 the school's hosting: nothing goes to the makers of the app. Only notifications,
 if someone turns them on, pass through another company (see below).
 
@@ -1004,6 +1039,9 @@ of that page again in the settings of their browser or phone.
   coming. In **My classes**, **Add my partner** asks for one by email, and
   requests from others wait on Home for a yes or no. The school has the last
   word, and can turn asking off.
+- **Waiting lists**, in **My classes**, when a class is full or has no places left
+  for one role: **Wait for a full class** puts them on its list and **Leave the list** takes them off. They
+  don't see who else is waiting or how many.
 - **Bulletin board**: where they look for people to enrol with, to practise with
   or to create a choreography, by choosing options. A dot on the menu, and a card on Home, say that someone
   is interested in their post. Once someone says yes to them, that person's

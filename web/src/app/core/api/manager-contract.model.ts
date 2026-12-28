@@ -17,6 +17,7 @@ import type { EnrolmentsApiService } from '../enrolments-api.service';
 import type { SessionDatesApiService } from '../session-dates-api.service';
 import type { SkinsApiService } from '../skins-api.service';
 import type { TermChangeApiService } from '../term-change-api.service';
+import type { WaitlistApiService } from '../waitlist-api.service';
 
 export type BadgesContract = Checked<
   Omit<BadgesApiService, 'ofStudent'>,
@@ -239,5 +240,14 @@ export type TermChangeContract = Checked<
     enrol: Ok<'/manager/term-change/{term}/enrol', 'post'>;
     renewable: Ok<'/manager/terms/{term}/renewable', 'get'>;
     renew: Ok<'/manager/terms/{term}/renew', 'post'>;
+  }
+>;
+
+export type WaitlistContract = Checked<
+  WaitlistApiService,
+  {
+    list: Ok<'/manager/classes/{class}/waitlist', 'get'>;
+    add: Ok<'/manager/classes/{class}/waitlist', 'post'>;
+    givePlace: Ok<'/manager/waitlist/{entry}/enrol', 'post'>;
   }
 >;

@@ -78,6 +78,7 @@ class ErasePerson
         DB::table('board_posts')->where('user_id', $id)->delete();
         DB::table('board_interests')->where('user_id', $id)->delete();
         DB::table('spot_alerts')->where('user_id', $id)->delete();
+        DB::table('waitlist_entries')->where('user_id', $id)->delete();
         // No class shows them as its teacher; the dates they taught stay counted.
         DB::table('class_teacher')->where('user_id', $id)->delete();
         DB::table('outbox_messages')->where('user_id', $id)->delete();
