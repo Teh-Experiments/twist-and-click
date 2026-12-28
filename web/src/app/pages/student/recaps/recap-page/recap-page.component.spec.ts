@@ -7,7 +7,7 @@ import {
   textOf,
   StandIns,
 } from '../../../../../testing/providers';
-import { recap, recapsList } from '../../../../../testing/recaps.fixtures';
+import { notes, recap, recapsList } from '../../../../../testing/recaps.fixtures';
 import { RecapsApiService } from '../../../../core/recaps-api.service';
 import { RecapPageComponent } from './recap-page.component';
 
@@ -42,6 +42,14 @@ describe('RecapPageComponent', () => {
   it('gives no last day when the school keeps the videos', async () => {
     const { el } = await render('5', recapsList({ data: [recap({ last_day: null })], days: null }));
     expect(el.querySelector('video')).not.toBeNull();
+    expect(textOf(el)).not.toContain('recaps.until');
+  });
+
+  it('shows notes on their own, without a player or a last day', async () => {
+    const { el } = await render('5', recapsList({ data: [notes({ note: 'One\nTwo' })] }));
+    expect(el.querySelector('video')).toBeNull();
+    expect(el.querySelector('[data-testid="class-notes"]')!.textContent).toContain('One\nTwo');
+    expect(textOf(el)).toContain('recaps.addedBy');
     expect(textOf(el)).not.toContain('recaps.until');
   });
 

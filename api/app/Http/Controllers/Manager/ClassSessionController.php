@@ -89,6 +89,7 @@ class ClassSessionController extends Controller
      *     paused: list<array{user_id: int, name: string}>,
      *     recap: RecapResource|null,
      *     can_add_recap: bool,
+     *     can_add_note: bool,
      *     open_spots: array{role: 'leader'|'follower', count: int}|null,
      *     teachers_away: list<array{id: int, user_id: int, name: string, note: string|null, handled: bool, replaced: bool}>,
      *     previous_id: int|null,

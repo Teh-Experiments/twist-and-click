@@ -17,7 +17,7 @@ use RuntimeException;
  * A recap arrives in pieces, small enough for any hosting's upload limit:
  * start() reserves the space, append() adds each piece after the last one,
  * and finish() checks the file and shows it to the students. The recap it
- * replaces, if any, stays until then.
+ * replaces, if any, stays until then, and its notes go on with the new video.
  */
 class RecapUploads
 {
@@ -108,16 +108,19 @@ class RecapUploads
         // one replaces the earlier one, and they do not delete each other.
         $replaced = DB::transaction(function () use ($recap, $poster, $duration) {
             ClassSession::query()->whereKey($recap->class_session_id)->lockForUpdate()->first();
+            $before = SessionRecap::query()->where('class_session_id', $recap->class_session_id)->where('state', SessionRecap::READY)
+                ->whereKeyNot($recap->id)->get();
             // Asked twice at once (the answer was slow and the app tried again): the second finds it done.
             if (! $recap->refresh()->isReady()) {
-                $recap->update(['state' => SessionRecap::READY, 'duration_seconds' => $duration, 'published_at' => CarbonImmutable::now()]);
+                // Notes somebody wrote on the date while this was on its way are not lost.
+                $note = $before->pluck('note')->push($recap->note)->filter()->unique()->implode("\n\n");
+                $recap->update(['note' => $note === '' ? null : $note, 'state' => SessionRecap::READY, 'duration_seconds' => $duration, 'published_at' => CarbonImmutable::now()]);
                 if ($poster !== null) {
                     RecapPoster::query()->create(['session_recap_id' => $recap->id, 'image' => $poster, 'fingerprint' => DataImage::fingerprint($poster)]);
                 }
             }
 
-            return SessionRecap::query()->where('class_session_id', $recap->class_session_id)->where('state', SessionRecap::READY)
-                ->whereKeyNot($recap->id)->get();
+            return $before;
         }, attempts: 3);
         // Their files go with them, so only once the new one is saved for good.
         $replaced->each->delete();

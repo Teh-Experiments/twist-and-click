@@ -14,6 +14,7 @@ import { recap } from '../../../../testing/recaps.fixtures';
 import { NotifyService } from '../../../core/notify.service';
 import { DialogService } from '../../dialog.service';
 import { PublishStep, RecapPublishService } from '../recap-publish.service';
+import { MAX_NOTE } from '../recap.utils';
 import { VideoError } from '../recap-video.service';
 import { RecapDialogComponent, RecapDialogData, openRecap } from './recap-dialog.component';
 
@@ -31,7 +32,7 @@ describe('RecapDialogComponent', () => {
       sessionId: 100,
       label: 'Lindy Hop · Beginners',
       replacing: false,
-      note: null,
+      hasNotes: false,
       ...data,
     });
     const publishing = {
@@ -81,15 +82,23 @@ describe('RecapDialogComponent', () => {
   });
 
   it('shows the name of a video the browser cannot preview, and lets another be chosen', async () => {
-    const { fixture, el, pick } = await render({ replacing: true, note: 'Old note' });
+    const { fixture, el, pick } = await render({ replacing: true });
     expect(textOf(el)).toContain('recaps.replaceTitle');
     await pick(file);
-    expect(el.querySelector<HTMLTextAreaElement>('#recap-note')!.value).toBe('Old note');
     el.querySelector('video')!.dispatchEvent(new Event('error'));
     await settle(fixture);
     expect(textOf(el)).toContain('class.mp4');
     await pick(file);
     expect(el.querySelector('video')).not.toBeNull();
+  });
+
+  it('leaves the notes the date has as they are', async () => {
+    const { fixture, el, pick, publishing } = await render({ hasNotes: true });
+    await pick(file);
+    expect(el.querySelector('#recap-note')).toBeNull();
+    clickButton(el, 'recaps.publish');
+    await settle(fixture);
+    expect(publishing.publish).toHaveBeenCalledWith(100, file, null);
   });
 
   it('shows how far it is, and Cancel stops it without closing', async () => {
@@ -134,8 +143,9 @@ describe('RecapDialogComponent', () => {
   });
 
   it('does not publish with a note that is too long', async () => {
-    const { fixture, el, pick } = await render({ note: 'x'.repeat(301) });
+    const { fixture, el, pick } = await render();
     await pick(file);
+    fill(el, '#recap-note', 'x'.repeat(MAX_NOTE + 1));
     await settle(fixture);
     expect((findButton(el, 'recaps.publish') as HTMLButtonElement).disabled).toBe(true);
   });
@@ -144,7 +154,7 @@ describe('RecapDialogComponent', () => {
     const dialogs = mockDialogs(true, undefined);
     TestBed.configureTestingModule({ providers: [dialogs.provider] });
     const service = TestBed.inject(DialogService);
-    const data = { sessionId: 1, label: 'x', replacing: false, note: null };
+    const data = { sessionId: 1, label: 'x', replacing: false, hasNotes: false };
     expect(await openRecap(service, data)).toBe(true);
     expect(await openRecap(service, data)).toBe(false);
     expect(dialogs.mock.open).toHaveBeenCalledWith(RecapDialogComponent, data, 'md', true);

@@ -434,6 +434,12 @@ describe('SessionDetailComponent', () => {
     expect(api.session).toHaveBeenCalledTimes(2);
   });
 
+  it('offers to write notes in a school without recap videos', async () => {
+    const { el } = await render(sessionDetail({ can_add_note: true }));
+    expect(el.querySelector('[data-testid="add-notes"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="add-recap"]')).toBeNull();
+  });
+
   it('offers to try again when the date, or how it went, could not be loaded', async () => {
     const detail = sessionDetail({ starts_at: started() });
     const load = vi.fn().mockRejectedValueOnce(new Error('x')).mockResolvedValue({ data: detail });

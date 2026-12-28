@@ -45,7 +45,8 @@ Built entirely with AI (Claude), by a long-time developer.
   invoices.
 - **Statistics** on attendance, balance and spots, with CSV downloads, a list of
   students who seem about to quit, and the ten who bring in the most.
-- **Recap videos** of a class for its students, kept on your own hosting.
+- **Class notes and recap videos** for the students of each class, kept on your
+  own hosting.
 - **For students**: their classes, progress, badges, school challenges, events,
   and a calendar link for their phone.
 - **Notifications on phones** when a spot opens, a class is cancelled or a

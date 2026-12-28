@@ -35,7 +35,8 @@ const formOf = (s: SchoolSettings) => ({
 /**
  * Settings > Recaps: the switch, how long videos stay, the space they may
  * take and take now, and every video from the largest down, to delete some
- * when space runs low. Switching recaps off hides them; it deletes none.
+ * when space runs low. Switching videos off hides them; it deletes none, and
+ * the notes of the classes need no switch.
  */
 @Component({
   selector: 'app-recaps-tab',

@@ -6,13 +6,14 @@ use App\Http\Resources\RecapResource;
 use App\Models\ClassSession;
 use App\Models\SessionRecap;
 use App\Support\Recaps\RecapAccess;
+use App\Support\Recaps\RecapChanges;
 use App\Support\Recaps\RecapPresenter;
 use App\Support\Recaps\RecapUploads;
 use App\Support\System\DataImage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Adding a recap to a class date, in three steps: start, the pieces of the video, finish. */
+/** Adding a recap video to a class date, in three steps: start, the pieces of the video, finish. */
 class RecapUploadController extends Controller
 {
     public function __construct(private readonly RecapUploads $uploads, private readonly RecapAccess $access) {}
@@ -23,7 +24,7 @@ class RecapUploadController extends Controller
         $data = $request->validate([
             // Bytes of the video about to be sent.
             'size' => ['required', 'integer', 'min:1', 'max:'.RecapUploads::MAX_BYTES],
-            'note' => ['sometimes', 'nullable', 'string', 'max:300'],
+            'note' => ['sometimes', 'nullable', 'string', 'max:'.RecapChanges::MAX_NOTE],
         ], ['size.max' => __('recaps.too_big', ['mb' => RecapUploads::MAX_BYTES / 1_000_000])]);
         $recap = $this->uploads->start($request->user(), $session, (int) $data['size'], $data['note'] ?? null);
 

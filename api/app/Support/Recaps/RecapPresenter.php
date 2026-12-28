@@ -27,15 +27,17 @@ class RecapPresenter
     ) {}
 
     /**
-     * The recaps this person may watch, newest class first. Students do not
-     * see one whose file is gone (a restored database copy); managers do.
+     * The recaps this person may see, newest class first. Managers get only
+     * those with a video, to make space, also when its file is gone (a
+     * restored database copy); students don't see one with nothing else.
      *
      * @return list<array<string, mixed>>
      */
     public function list(User $user): array
     {
-        $recaps = $this->access->visibleTo($user)->with(self::WITH)->get()
-            ->filter(fn (SessionRecap $r) => ! $user->isStudent() || $this->files->exists($r->file))
+        $visible = $this->access->visibleTo($user);
+        $recaps = ($user->isManager() ? $this->access->withVideo($visible) : $visible)->with(self::WITH)->get()
+            ->filter(fn (SessionRecap $r) => ! $user->isStudent() || $r->note !== null || $this->files->exists((string) $r->file))
             ->sortByDesc(fn (SessionRecap $r) => [$r->session->starts_at->getTimestamp(), $r->id]);
         $missed = $this->missed($user, $recaps);
 
@@ -43,30 +45,30 @@ class RecapPresenter
     }
 
     /**
-     * For the page of one class date: its recap, and whether one can be added.
+     * For the page of one class date: its recap, and whether a video or notes can be added.
      *
-     * @return array{recap: RecapResource|null, can_add_recap: bool}
+     * @return array{recap: RecapResource|null, can_add_recap: bool, can_add_note: bool}
      */
     public function forSession(ClassSession $session): array
     {
-        $recap = RecapAccess::enabled() && $this->access->kept($session)
-            ? SessionRecap::query()->with(self::WITH)->where('class_session_id', $session->id)->where('state', SessionRecap::READY)->latest('id')->first()
-            : null;
+        $recap = $this->access->shown(RecapAccess::enabled())->with(self::WITH)->where('class_session_id', $session->id)->latest('id')->first();
 
-        return ['recap' => $recap ? new RecapResource($recap) : null, 'can_add_recap' => $this->access->open($session)];
+        return [
+            'recap' => $recap ? new RecapResource($recap) : null,
+            'can_add_recap' => $this->access->open($session),
+            'can_add_note' => $this->access->openForNotes($session),
+        ];
     }
 
     /**
-     * For a calendar: which of these dates have a recap.
+     * For a calendar: which of these dates have a recap, a video or notes.
      *
      * @param  Collection<int, ClassSession>  $sessions
      * @return Collection<int, int> keyed by session id
      */
     public function among(Collection $sessions): Collection
     {
-        return RecapAccess::enabled()
-            ? SessionRecap::query()->whereIn('class_session_id', $sessions->pluck('id'))->where('state', SessionRecap::READY)->pluck('id', 'class_session_id')
-            : collect();
+        return $this->access->shown(RecapAccess::enabled())->whereIn('class_session_id', $sessions->pluck('id'))->pluck('id', 'class_session_id');
     }
 
     public function canAdd(ClassSession $session): bool

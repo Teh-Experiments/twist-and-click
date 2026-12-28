@@ -6,7 +6,7 @@ import { loader } from '../../../../shared/loader.utils';
 import { RecapPlayerComponent } from '../../../../shared/recaps/recap-player/recap-player.component';
 import { UI } from '../../../../shared/ui.imports';
 
-/** One recap for a student: the video, the note, who added it and until when it can be watched. */
+/** One recap for a student: the video, the notes, who added them and until when the video can be watched. */
 @Component({
   selector: 'app-recap-page',
   imports: [UI, RecapPlayerComponent],

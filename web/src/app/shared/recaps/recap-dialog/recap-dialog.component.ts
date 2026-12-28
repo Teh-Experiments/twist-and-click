@@ -8,6 +8,7 @@ import { FORM } from '../../form.imports';
 import { MeterComponent } from '../../ui/meter/meter.component';
 import { UI } from '../../ui.imports';
 import { RecapPublishService } from '../recap-publish.service';
+import { MAX_NOTE } from '../recap.utils';
 import { VideoError } from '../recap-video.service';
 
 export interface RecapDialogData {
@@ -16,11 +17,12 @@ export interface RecapDialogData {
   label: string;
   /** There is one already, which stays visible until the new one is ready. */
   replacing: boolean;
-  note: string | null;
+  /** The date has notes, which go on with the new video: they are edited on its page. */
+  hasNotes: boolean;
 }
 
 /**
- * Adding a recap: pick a video, see it, write a note if useful, publish.
+ * Adding a recap: pick a video, see it, write some notes if useful, publish.
  * While it is made smaller and sent the page has to stay open; Cancel stops it.
  */
 @Component({
@@ -43,8 +45,8 @@ export class RecapDialogComponent implements OnDestroy {
   protected readonly preview = signal<string | null>(null);
   protected readonly error = signal('');
 
-  private readonly model = signal({ note: this.data.note ?? '' });
-  protected readonly form = form(this.model, (p) => maxLength(p.note, 300));
+  private readonly model = signal({ note: '' });
+  protected readonly form = form(this.model, (p) => maxLength(p.note, MAX_NOTE));
 
   /** Going back in the browser closes the dialog too: what was being sent is lost, so it says so. */
   ngOnDestroy(): void {

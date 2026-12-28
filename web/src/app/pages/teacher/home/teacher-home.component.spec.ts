@@ -74,6 +74,7 @@ describe('TeacherHomeComponent', () => {
     expect(rows[1].querySelector('[data-testid="mark-cta"]')).toBeNull();
     expect(rows[0].querySelector('[data-testid="recap-cta"]')).not.toBeNull();
     expect(rows[1].querySelector('[data-testid="recap-cta"]')).toBeNull();
+    expect(textOf(rows[0])).toContain('recaps.add');
     expect(textOf(rows[4])).toContain('recaps.has');
     expect(textOf(rows[2])).toContain('calendar.cancelled');
     expect(textOf(el)).toContain('teacher.recent');
@@ -89,6 +90,17 @@ describe('TeacherHomeComponent', () => {
     expect(coming(rows[0])).toContain('dashboard.coming');
     expect(coming(rows[4])).toContain('teacher.came');
     expect(rows[2].querySelector('[data-testid="coming"]')).toBeNull();
+  });
+
+  it('offers to write notes while no video can be added, until there are some', async () => {
+    const today = { date: '2026-12-21', starts_at: '2026-12-21T19:00:00Z' };
+    const data = [
+      teacherSession({ id: 1, ...today }),
+      teacherSession({ id: 2, ...today, has_recap: true }),
+    ];
+    const { el } = await render(vi.fn().mockResolvedValue({ data, scope: 'assigned' }));
+    const cta = el.querySelectorAll<HTMLElement>('[data-testid="recap-cta"]');
+    expect([...cta].map((c) => textOf(c).trim())).toEqual(['recaps.addNotes']);
   });
 
   it('shows the next school events', async () => {
