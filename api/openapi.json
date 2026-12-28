@@ -13606,7 +13606,7 @@
         "/manager/holidays/preview": {
             "get": {
                 "operationId": "holiday.preview",
-                "summary": "What a holiday between two days would do, for the form to show before\nsaving: the class dates it cancels, besides the ones cancelled already,\nthe ones that take place again when a saved holiday (holiday_id) changes\nto those days, how many students and teachers they touch, and whether\nthey can be emailed. A saved holiday with no days: what deleting it does",
+                "summary": "What a holiday between two days would do, for the form to show before\nsaving: the class dates it cancels, besides the ones cancelled already,\nthe ones that take place again when a saved holiday (holiday_id) changes\nto those days, how many students and teachers they touch, whether they\ncan be emailed, and the visitors, who can't. A saved holiday with no days: what deleting it does",
                 "tags": [
                     "Holiday"
                 ],
@@ -13703,6 +13703,24 @@
                                         },
                                         "mail_configured": {
                                             "type": "boolean"
+                                        },
+                                        "visitors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "date": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "name",
+                                                    "date"
+                                                ]
+                                            }
                                         }
                                     },
                                     "required": [
@@ -13710,7 +13728,8 @@
                                         "restored",
                                         "students",
                                         "teachers",
-                                        "mail_configured"
+                                        "mail_configured",
+                                        "visitors"
                                     ]
                                 }
                             }

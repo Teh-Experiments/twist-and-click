@@ -44,6 +44,7 @@ return [
     'visitor_cancelled' => 'This class is cancelled. Undo the cancellation to add someone.',
     'visitor_listed' => ':name is already on this class\'s list of visitors. If they are two people, add a surname.',
     'visitor_not_yours' => 'Only the school or whoever added this visitor can remove them.',
+    'visitors_untold' => 'The app can\'t write to visitors. Tell them yourself: :who.',
     'visitor_price' => 'This class has no price for a single class. Write what they pay, or 0 if nothing.',
     'class_closed_quietly' => 'Its students are not told: tell them yourself.',
     'teacher_inactive' => 'This teacher is deactivated. Choose another one.',

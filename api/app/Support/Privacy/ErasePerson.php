@@ -2,6 +2,7 @@
 
 namespace App\Support\Privacy;
 
+use App\Models\ClassSession;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Schedule\Substitutes;
@@ -78,8 +79,11 @@ class ErasePerson
         DB::table('board_posts')->where('user_id', $id)->delete();
         DB::table('board_interests')->where('user_id', $id)->delete();
         DB::table('spot_alerts')->where('user_id', $id)->delete();
-        // From before they had an account.
-        DB::table('session_visitors')->where('name', $name)->update(['name' => self::name(), 'note' => null]);
+        // From before they had an account. A name is all there is to go by, and a
+        // visitor since then is somebody else who has the same one.
+        DB::table('session_visitors')->where('name', $name)
+            ->whereIn('class_session_id', ClassSession::query()->select('id')->where('starts_at', '<', $person->created_at))
+            ->update(['name' => self::name(), 'note' => null]);
         DB::table('waitlist_entries')->where('user_id', $id)->delete();
         // No class shows them as its teacher; the dates they taught stay counted.
         DB::table('class_teacher')->where('user_id', $id)->delete();

@@ -57,6 +57,8 @@ export interface FormDialogOption {
 
 export interface FormDialogData<T, R = unknown> {
   title: string;
+  /** What to know first, under the title. */
+  intro?: string;
   fields: FormDialogField[];
   value?: Partial<NoInfer<T>>;
   /** Saves the form. A thrown HTTP error is shown in the dialog, which stays open. */

@@ -80,6 +80,16 @@ it('sends only what was changed in a record, when asked to', async () => {
   expect(save).toHaveBeenCalledWith({ name: 'Large' });
 });
 
+it('says what to know first, when there is something', async () => {
+  const about = async (intro?: string) => {
+    TestBed.resetTestingModule();
+    const { el } = await render({ title: 'x', intro, fields: [], save: vi.fn() });
+    return el.querySelector('[hlmDialogDescription]')?.textContent;
+  };
+  expect(await about('Tell Ana.')).toBe('Tell Ana.');
+  expect(await about()).toBeUndefined();
+});
+
 it('takes a price with a comma, or none', async () => {
   const save = vi.fn().mockResolvedValue(true);
   const { el, fixture } = await render({

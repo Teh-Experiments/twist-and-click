@@ -441,7 +441,6 @@
       "options": "Formas de pago",
       "optionsHint": "Cada alumno paga una de ellas; la eliges al inscribirle y la puedes cambiar en la lista de la clase.",
       "defaultOption": "Para inscripciones nuevas",
-      "noOptions": "Pon al menos un precio para poder dar otro a las clases que cuesten distinto.",
       "classPrices": "Clases con otro precio (vacío: el del periodo)",
       "each": {
         "term": "por periodo",
@@ -1908,6 +1907,7 @@
       "one": "{{names}} viene de visita y no tiene cuenta: avísale tú.",
       "other": "{{names}} vienen de visita y no tienen cuenta: avísales tú."
     },
+    "untoldDates": "La app no puede escribir a los visitantes. Avisa tú a: {{who}}.",
     "price": "Lo que paga",
     "priceOfClass": "Déjalo vacío si paga el precio de una clase suelta: {{price}}.",
     "priceNeeded": "Esta clase no tiene precio de clase suelta. Escribe lo que paga, o 0 si nada.",

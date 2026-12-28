@@ -176,7 +176,7 @@ class VisitorsTest extends TestCase
         Enrolment::query()->delete();
         $this->add()->assertCreated();
         $this->deleteJson("/api/manager/classes/{$this->lindy->id}")->assertConflict()
-            ->assertJsonPath('message', 'Deleting this class also removes: 4 dates, 1 visitor.')->assertJsonPath('impact.visitors', 1);
+            ->assertJsonPath('message', "Deleting this class also removes: 4 dates, 1 visitor.\n\nThe app can't write to visitors. Tell them yourself: Inês (Tuesday 5 January).")->assertJsonPath('impact.visitors', 1);
         $this->assertSame(1, SessionVisitor::query()->count());
     }
 

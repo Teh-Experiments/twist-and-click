@@ -441,7 +441,6 @@
       "options": "Modes de paiement",
       "optionsHint": "Chaque élève en paie un : vous le choisissez à l'inscription et pouvez le changer dans la liste du cours.",
       "defaultOption": "Pour les nouvelles inscriptions",
-      "noOptions": "Indiquez au moins un prix pour pouvoir en donner un autre aux cours qui coûtent autre chose.",
       "classPrices": "Cours avec un autre prix (vide : celui de la période)",
       "each": {
         "term": "par période",
@@ -1908,6 +1907,7 @@
       "one": "{{names}} est de passage et n'a pas de compte : prévenez cette personne vous-même.",
       "other": "{{names}} sont de passage et n'ont pas de compte : prévenez-les vous-même."
     },
+    "untoldDates": "L'application ne peut pas écrire aux visiteurs. Prévenez vous-même : {{who}}.",
     "price": "Ce que la personne paie",
     "priceOfClass": "Laissez vide pour le prix d'un cours à l'unité : {{price}}.",
     "priceNeeded": "Ce cours n'a pas de prix à l'unité. Indiquez ce que la personne paie, ou 0 si c'est gratuit.",

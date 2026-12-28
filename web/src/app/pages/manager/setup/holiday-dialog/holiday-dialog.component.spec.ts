@@ -34,6 +34,7 @@ describe('HolidayDialogComponent', () => {
       students: 40,
       teachers: 3,
       mail_configured: true,
+      visitors: [],
       ...over,
     };
     const api = mockService(HolidaysApiService, { preview });
@@ -104,6 +105,17 @@ describe('HolidayDialogComponent', () => {
     expect(off.save).toHaveBeenCalledWith(expect.objectContaining({ notify: false }));
   });
 
+  it('names the visitors, whom the app can’t write to', async () => {
+    const untold = (page: Page) => page.el.querySelector<HTMLElement>('[data-testid=untold]');
+    const page = await render({ visitors: [{ name: 'Ana', date: '2026-12-24' }] });
+    await write(page);
+    expect(textOf(untold(page)!)).toContain('visitors.untoldDates');
+    TestBed.resetTestingModule();
+    const none = await render();
+    await write(none);
+    expect(untold(none)).toBeNull();
+  });
+
   it('opens a holiday to change or delete, and says when it cancels nothing more', async () => {
     const { el, ref } = await render({ sessions: [] }, holiday());
     expect(el.querySelector<HTMLInputElement>('#hd-name')!.value).toBe('Christmas');
@@ -147,7 +159,14 @@ describe('HolidayDialogComponent', () => {
     expect(save().disabled).toBe(false);
     await write(page);
     expect(save().disabled).toBe(true);
-    answer({ sessions: dates(1), restored: [], students: 1, teachers: 1, mail_configured: true });
+    answer({
+      sessions: dates(1),
+      restored: [],
+      students: 1,
+      teachers: 1,
+      mail_configured: true,
+      visitors: [],
+    });
     await settle(page.fixture);
     expect(save().disabled).toBe(false);
     submit(page.el);

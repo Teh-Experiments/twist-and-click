@@ -258,8 +258,9 @@ de sa salle, ou son propre nombre dans **Élèves par cours**) : l'application
 vous dit de combien, sans jamais vous en empêcher. Vous pouvez aussi la noter
 après le cours. Sa visite apparaît dans les statistiques du cours, mais pas dans
 les présences des élèves. **Retirer** l'enlève de la liste. L'application
-n'écrit pas aux visiteurs : si vous annulez ou modifiez le cours, elle vous
-rappelle qui prévenir vous-même.
+n'écrit pas aux visiteurs : si vous annulez ou modifiez une date, changez le
+cours hebdomadaire ou ajoutez un congé, elle vous rappelle qui prévenir
+vous-même.
 
 **Ce que paie un visiteur**, c'est le prix d'un cours à l'unité, fixé dans les
 **Prix** de la période. Vous pouvez en saisir un autre en l'ajoutant, ou cliquer

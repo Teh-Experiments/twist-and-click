@@ -1363,8 +1363,8 @@ export interface paths {
      * What a holiday between two days would do, for the form to show before
      *     saving: the class dates it cancels, besides the ones cancelled already,
      *     the ones that take place again when a saved holiday (holiday_id) changes
-     *     to those days, how many students and teachers they touch, and whether
-     *     they can be emailed. A saved holiday with no days: what deleting it does
+     *     to those days, how many students and teachers they touch, whether they
+     *     can be emailed, and the visitors, who can't. A saved holiday with no days: what deleting it does
      */
     get: operations['holiday.preview'];
     put?: never;
@@ -9202,6 +9202,10 @@ export interface operations {
             students: number;
             teachers: number;
             mail_configured: boolean;
+            visitors: {
+              name: string;
+              date: string;
+            }[];
           };
         };
       };

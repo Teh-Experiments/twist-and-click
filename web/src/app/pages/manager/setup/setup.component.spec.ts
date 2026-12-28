@@ -248,6 +248,14 @@ describe('SetupComponent', () => {
     expect(textOf(cards[1])).not.toContain('setup.term.noPrice');
   });
 
+  it('does not say that a term has no price when only some classes have theirs', async () => {
+    const { el } = await render('terms', [term({ prices: [], class_prices_count: 1 })]);
+    const card = el.querySelector<HTMLElement>('[data-testid=term-price]')!;
+    expect(textOf(card)).not.toContain('setup.term.noPrice');
+    const own = textOf(card.querySelector('[data-testid=term-own-prices]')!);
+    expect(own.trim()).toMatch(/^setup\.term\.ownPrices\.one/);
+  });
+
   it('lists holidays and saves them', async () => {
     const { page, holidaysApi: api, dialogs } = await render();
     const c = page.holidays;

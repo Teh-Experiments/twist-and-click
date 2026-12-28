@@ -441,7 +441,6 @@
       "options": "Zahlungsweisen",
       "optionsHint": "Jede Person zahlt auf eine davon: Du wählst sie bei der Anmeldung und kannst sie in der Kursliste ändern.",
       "defaultOption": "Für neue Anmeldungen",
-      "noOptions": "Lege mindestens einen Preis fest, um Kursen, die etwas anderes kosten, einen eigenen zu geben.",
       "classPrices": "Kurse mit anderem Preis (leer: der des Kursblocks)",
       "each": {
         "term": "pro Kursblock",
@@ -1908,6 +1907,7 @@
       "one": "{{names}} ist zu Gast und hat kein Konto: Sag selbst Bescheid.",
       "other": "{{names}} sind zu Gast und haben kein Konto: Sag ihnen selbst Bescheid."
     },
+    "untoldDates": "Die App kann Gästen nicht schreiben. Sag selbst Bescheid: {{who}}.",
     "price": "Was die Person zahlt",
     "priceOfClass": "Leer lassen für den Preis eines einzelnen Termins: {{price}}.",
     "priceNeeded": "Dieser Kurs hat keinen Preis für einen einzelnen Termin. Gib ein, was die Person zahlt, oder 0, wenn nichts.",

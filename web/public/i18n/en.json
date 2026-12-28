@@ -441,7 +441,6 @@
       "options": "Ways to pay",
       "optionsHint": "Each student pays one of them: you pick it when enrolling them and can change it in the class list.",
       "defaultOption": "For new enrolments",
-      "noOptions": "Set at least one price to give another one to the classes that cost something else.",
       "classPrices": "Classes with another price (empty: the term’s)",
       "each": {
         "term": "per term",
@@ -1908,6 +1907,7 @@
       "one": "{{names}} is visiting and has no account: tell them yourself.",
       "other": "{{names}} are visiting and have no account: tell them yourself."
     },
+    "untoldDates": "The app can't write to visitors. Tell them yourself: {{who}}.",
     "price": "What they pay",
     "priceOfClass": "Leave it empty for the price of a single class: {{price}}.",
     "priceNeeded": "This class has no price for a single class. Write what they pay, or 0 if nothing.",

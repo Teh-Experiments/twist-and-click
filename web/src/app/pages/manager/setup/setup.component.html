@@ -191,7 +191,7 @@
                       }
                     }
                   </span>
-                } @else if (visit === null) {
+                } @else if (visit === null && !t.class_prices_count) {
                   <span class="text-muted-foreground">{{ 'setup.term.noPrice' | translate }}</span>
                 }
                 @if (visit !== null) {
@@ -208,8 +208,10 @@
                   </span>
                 }
                 @if (t.class_prices_count) {
-                  <span class="text-muted-foreground">
-                    ·
+                  <span class="text-muted-foreground" data-testid="term-own-prices">
+                    @if (t.prices?.length || visit !== null) {
+                      ·
+                    }
                     {{
                       count('setup.term.ownPrices', t.class_prices_count)
                         | translate: { n: t.class_prices_count }

@@ -224,8 +224,8 @@ The class can go over its limit (the room's capacity, or its own number in
 **Students per class**): the app says by how many, and never stops you. You can
 write them down after the class as well. Their visit appears in the statistics
 of the class, not in the attendance of the students. **Remove** takes them off.
-The app doesn't write to visitors: if you cancel or change the class, it reminds
-you of whom to tell yourself.
+The app doesn't write to visitors: if you cancel or change a date, change the
+weekly class or add a holiday, it reminds you of whom to tell yourself.
 
 **What a visitor pays** is the price of a single class, set in the term's
 **Prices**. You can type another one when you add them, or click the amount

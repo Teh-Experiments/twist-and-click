@@ -44,6 +44,7 @@ return [
     'visitor_cancelled' => 'Dieser Termin ist abgesagt. Mach die Absage rückgängig, um jemanden hinzuzufügen.',
     'visitor_listed' => ':name steht schon auf der Gästeliste dieses Kurses. Wenn es zwei Personen sind, ergänze einen Nachnamen.',
     'visitor_not_yours' => 'Nur die Schule oder wer diesen Gast hinzugefügt hat, kann ihn entfernen.',
+    'visitors_untold' => 'Die App kann Gästen nicht schreiben. Sag selbst Bescheid: :who.',
     'visitor_price' => 'Dieser Kurs hat keinen Preis für einen einzelnen Termin. Gib ein, was die Person zahlt, oder 0, wenn nichts.',
     'class_closed_quietly' => 'Die Teilnehmenden bekommen keine Nachricht: Sag es ihnen selbst.',
     'teacher_inactive' => 'Diese Lehrkraft ist deaktiviert. Wähle eine andere.',

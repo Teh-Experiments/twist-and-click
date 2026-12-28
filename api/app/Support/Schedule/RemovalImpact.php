@@ -9,8 +9,10 @@ use App\Models\DanceClass;
 use App\Models\SessionVisitor;
 use App\Models\SpotClaim;
 use App\Models\Term;
+use App\Support\Attendance\UntoldVisitors;
 use App\Support\Enrolment\Enrolments;
 use App\Support\Mail\SchoolMail;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 
@@ -53,9 +55,10 @@ class RemovalImpact
      *
      * @param  array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}  $impact
      * @param  string  $text  the translation that says it, given what goes (:what)
+     * @param  Collection<int, ClassSession>|null  $sessions  the dates that go, to name the visitors nobody will write to
      * @return array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}}|null
      */
-    public function question(array $impact, string $text): ?array
+    public function question(array $impact, string $text, ?Collection $sessions = null): ?array
     {
         if (! $impact['absences'] && ! $impact['spots'] && ! $impact['visitors'] && ! $impact['students']) {
             return null;
@@ -64,14 +67,16 @@ class RemovalImpact
         $gone = collect(['sessions', 'students', 'absences', 'spots', 'visitors'])->filter(fn (string $k) => $impact[$k] > 0)
             ->map(fn (string $k) => trans_choice('school.removes.'.$k, $impact[$k]));
 
-        return ['message' => __($text, ['what' => $gone->join(', ')]), 'confirm_required' => true, 'impact' => $impact];
+        $untold = $sessions ? UntoldVisitors::text($sessions) : null;
+
+        return ['message' => __($text, ['what' => $gone->join(', ')]).($untold ? "\n\n".$untold : ''), 'confirm_required' => true, 'impact' => $impact];
     }
 
     /**
      * What saving a weekly class does to people: the notices and spots that
      * go with its dates, the students of one that is deactivated, the dates
-     * changed on their own (their students were told of another hour or room)
-     * and who would have two classes at once.
+     * changed on their own (their students were told of another hour or room),
+     * the visitors to tell in person and who would have two classes at once.
      *
      * @param  DanceClass  $class  prepared, not saved yet
      * @param  list<int>|null  $teacherIds  the teachers it will have, or null when they stay
@@ -90,10 +95,30 @@ class RemovalImpact
             // A new hour can be emailed; the end of the class is for the school to say.
             $leaving ? trans_choice('school.class_closed_quietly', $leaving) : null,
             $own->isEmpty() ? null : trans_choice('school.class_change_own_dates', $own->count(), ['dates' => $this->days($own)]),
+            UntoldVisitors::text($removed->concat($this->moved($class, $removed))),
             $busy['people'] ? $busy['message'] : null,
         ]);
 
         return $texts === [] ? null : ['message' => implode("\n\n", $texts), 'confirm_required' => true, 'impact' => $impact];
+    }
+
+    /**
+     * The dates to come that saving the class keeps, but at another hour or in
+     * another room. Today's stays as it was when its new hour has gone by.
+     *
+     * @param  Collection<int, ClassSession>  $removed
+     * @return Collection<int, ClassSession>
+     */
+    private function moved(DanceClass $class, Collection $removed): Collection
+    {
+        return ClassSession::query()->where('dance_class_id', $class->id)->where('starts_at', '>', CarbonImmutable::now())
+            ->whereNotIn('id', $removed->pluck('id'))->get()->toBase()
+            ->filter(function (ClassSession $s) use ($class) {
+                $new = $this->scheduler->placement($class, $s, $s->date);
+
+                return $new['starts_at']->isFuture() && (! $new['starts_at']->equalTo($s->starts_at) || ! $new['ends_at']->equalTo($s->ends_at)
+                    || (int) ($new['room_id'] ?? $class->room_id) !== (int) ($s->room_id ?? $class->getOriginal('room_id')));
+            });
     }
 
     /**
@@ -107,8 +132,9 @@ class RemovalImpact
     {
         return Timetable::change(function () use ($record, $text, $confirmed) {
             $record = $record->newQuery()->findOrFail($record->id);
-            $impact = $this->of($record->sessions()->get()->toBase(), $record->enrolments()->distinct()->count('user_id'));
-            $question = $confirmed ? null : $this->question($impact, $text);
+            $sessions = $record->sessions()->get()->toBase();
+            $impact = $this->of($sessions, $record->enrolments()->distinct()->count('user_id'));
+            $question = $confirmed ? null : $this->question($impact, $text, $sessions);
             if ($question === null) {
                 $record->delete();
             }

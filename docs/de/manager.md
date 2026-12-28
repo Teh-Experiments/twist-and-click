@@ -250,9 +250,9 @@ hinausgehen (die Kapazität des Raums oder die eigene Zahl unter **Teilnehmende
 pro Kurs**): Die App sagt dir, um wie viele, hindert dich aber nie daran. Du
 kannst Gäste auch nach dem Termin eintragen. Der Besuch steht in der Statistik
 des Kurses, aber nicht in der Anwesenheit der Teilnehmenden. **Entfernen** nimmt
-die Person von der Liste. Die App schreibt Gästen nicht: Wenn du den Termin
-absagst oder änderst, erinnert sie dich daran, wem du selbst Bescheid sagen
-musst.
+die Person von der Liste. Die App schreibt Gästen nicht: Wenn du einen Termin
+absagst oder änderst, den wöchentlichen Kurs änderst oder einen freien Tag
+hinzufügst, erinnert sie dich daran, wem du selbst Bescheid sagen musst.
 
 **Was ein Gast zahlt**, ist der Preis für einen einzelnen Termin aus den
 **Preisen** des Kursblocks. Du kannst beim Hinzufügen einen anderen eingeben

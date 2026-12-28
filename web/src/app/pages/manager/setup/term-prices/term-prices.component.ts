@@ -206,11 +206,6 @@ export class TermPricesComponent {
     this.model.update((m) => ({ ...m, price_unit: unit }));
   }
 
-  /** With any price, each class can have its own. */
-  protected readonly priced = computed(
-    () => this.offered().length > 0 || isSet(this.model().visit),
-  );
-
   /** What a single class costs unless the class says another price. */
   protected visitPlaceholder(i: number): string {
     const { visit, options, classes } = this.model();

@@ -229,8 +229,8 @@ o su propio número en **Alumnos por clase**): la aplicación te dice por cuánt
 personas, pero nunca te lo impide. También puedes apuntarlo después de la clase.
 Su visita sale en las estadísticas de la clase, no en la asistencia de los
 alumnos. **Quitar** lo borra de la lista. La aplicación no escribe a los
-visitantes: si cancelas o cambias la clase, te recuerda a quién tienes que
-avisar tú.
+visitantes: si cancelas o cambias una fecha, cambias la clase semanal o añades
+un festivo, te recuerda a quién tienes que avisar tú.
 
 **Lo que paga un visitante** es el precio de la clase suelta, que pones en los
 **Precios** del periodo. Puedes escribir otro al añadirlo, o pulsar después la

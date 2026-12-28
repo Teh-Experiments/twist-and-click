@@ -150,7 +150,6 @@ describe('TermPricesComponent', () => {
 
   it('saves what a single class costs, also when it is the only price', async () => {
     const { el, fixture, api } = await render(termPrices({ options: [] }));
-    expect(el.querySelector('[data-testid=class-prices]')).toBeNull();
     fill(el, '#tp-visit', '12,5');
     fixture.detectChanges();
     // One box per class, with the term's price as its hint.
@@ -305,11 +304,19 @@ describe('TermPricesComponent', () => {
     expect(el.querySelector('p.bg-destructive-soft')).not.toBeNull();
   });
 
-  it('asks for a price first, and says when the term has no classes', async () => {
-    const { el } = await render(termPrices({ options: [] }));
-    expect(textOf(el)).toContain('setup.term.noOptions');
-    expect(el.querySelector('[data-testid=class-prices]')).toBeNull();
-    TestBed.resetTestingModule();
+  it('always shows what a class costs on its own, so that it can be taken away', async () => {
+    const prices = termPrices({ options: [] });
+    prices.classes[0].visit_price = 15;
+    const { el, fixture, api } = await render(prices);
+    const own = el.querySelector<HTMLInputElement>('#tp-class-visit-10')!;
+    expect(own.value).toBe('15');
+    fill(el, '#tp-class-visit-10', '');
+    submit(el);
+    await settle(fixture);
+    expect(api.saveTermPrices.mock.calls[0][1].classes[0].visit_price).toBeNull();
+  });
+
+  it('says when the term has no classes', async () => {
     const empty = await render(termPrices({ classes: [] }));
     expect(textOf(empty.el)).toContain('setup.term.noClasses');
   });

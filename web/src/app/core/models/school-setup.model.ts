@@ -111,6 +111,8 @@ export interface HolidayPreview {
   students: number;
   teachers: number;
   mail_configured: boolean;
+  /** Who comes to one of the dates without an account: the app can't write to them. */
+  visitors: { name: string; date: string }[];
 }
 
 /** A class's weekly times and room. */

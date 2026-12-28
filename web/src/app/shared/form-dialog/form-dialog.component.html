@@ -1,5 +1,8 @@
 <div hlmDialogHeader>
   <h2 hlmDialogTitle class="pe-8 text-lg">{{ data.title | translate }}</h2>
+  @if (data.intro; as intro) {
+    <p hlmDialogDescription>{{ intro | translate }}</p>
+  }
 </div>
 <form [formRoot]="form" class="flex flex-col gap-5">
   @for (field of data.fields; track field.key) {

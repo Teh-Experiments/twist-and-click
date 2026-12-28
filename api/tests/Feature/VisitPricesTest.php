@@ -81,6 +81,21 @@ class VisitPricesTest extends TestCase
         $this->save(['visit_price' => -1])->assertJsonValidationErrors('visit_price');
     }
 
+    public function test_the_list_of_terms_counts_the_classes_with_a_price_of_their_own_of_either_kind(): void
+    {
+        $count = fn () => $this->getJson('/api/manager/terms')->assertOk()->json('0.class_prices_count');
+        $this->winter->visitPrices()->create(['price' => 12]);
+        $this->assertSame(0, $count());
+        $this->winter->visitPrices()->create(['dance_class_id' => $this->lindy->id, 'price' => 15]);
+        $this->assertSame(1, $count());
+        foreach (['month', 'quarter'] as $unit) {
+            $this->winter->classPrices()->create(['dance_class_id' => $this->lindy->id, 'price_unit' => $unit, 'price' => 50]);
+        }
+        $this->assertSame(1, $count());
+        $this->winter->classPrices()->create(['dance_class_id' => $this->tango->id, 'price_unit' => 'month', 'price' => 50]);
+        $this->assertSame(2, $count());
+    }
+
     public function test_a_new_term_starts_with_the_prices_for_a_single_class_of_the_one_before(): void
     {
         $this->winter->visitPrices()->createMany([['price' => 12], ['dance_class_id' => $this->lindy->id, 'price' => 15]]);

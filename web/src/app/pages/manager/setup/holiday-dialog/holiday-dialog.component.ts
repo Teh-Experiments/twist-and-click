@@ -25,6 +25,7 @@ import { sendForm } from '../../../../shared/forms/form-errors.utils';
 import { countKey } from '../../../../shared/labels.utils';
 import { loader } from '../../../../shared/loader.utils';
 import { LoadFailedComponent } from '../../../../shared/ui/load-failed/load-failed.component';
+import { untoldVisitors } from './untold-visitors.utils';
 
 export interface HolidayDialogData {
   /** The one to edit; none for a new one. */
@@ -39,7 +40,9 @@ const LISTED = 5;
 /**
  * A holiday's name and days. As soon as both days are in, it shows which
  * classes would be cancelled, or take place again when a saved one gets
- * shorter, and how many people that touches, and offers to email them. Closes with the saved holiday, or FORM_REMOVE to delete it.
+ * shorter, and how many people that touches, offers to
+ * email them, and names the visitors, who have to be told in person. Closes
+ * with the saved holiday, or FORM_REMOVE to delete it.
  */
 @Component({
   selector: 'app-holiday-dialog',
@@ -131,6 +134,10 @@ export class HolidayDialogComponent {
         more: dates.length - LISTED,
       }));
   });
+
+  protected readonly untold = computed(() =>
+    untoldVisitors(this.preview(), this.language.current()),
+  );
 
   private withDay(d: HolidayDate) {
     const day = formatDate(d.date, this.language.current(), {

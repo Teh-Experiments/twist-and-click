@@ -204,6 +204,17 @@ test('someone visiting from another city is written down for one class', async (
   await expect(dialog).toBeHidden();
   await expect(paid).toHaveText(/^\s*9,50\s€\s*$/);
 
+  // A holiday that day says whom to tell, since the app can't write to them.
+  const classDate = page.url();
+  const id = classDate.split('/').pop();
+  const { data } = await (await page.request.get(`/api/manager/sessions/${id}`)).json();
+  await page.goto('/manager/setup?tab=holidays');
+  await page.getByRole('button', { name: 'Nuevo festivo' }).click();
+  await dialog.getByLabel('Primer día').fill(data.date);
+  await expect(dialog.getByTestId('untold')).toContainText(name);
+  await dialog.getByRole('button', { name: 'Cancelar' }).click();
+  await page.goto(classDate);
+
   await visitor.getByRole('button', { name: 'Quitar' }).click();
   await dialog.getByRole('button', { name: 'Quitar' }).click();
   await expect(visitor).toHaveCount(0);
