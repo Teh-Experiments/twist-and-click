@@ -1374,6 +1374,10 @@
       "other": "il reste {{n}} places"
     },
     "full": "complet",
+    "noneFor": {
+      "leader": "{{places}}, aucune pour les leaders",
+      "follower": "{{places}}, aucune pour les followers"
+    },
     "since": "Depuis le {{date}}",
     "sinceSchool": "Depuis le {{date}} (par l'école)",
     "add": "Ajouter à la liste d'attente",
@@ -1384,6 +1388,10 @@
     "giveTitle": "Donner une place à {{name}}",
     "giveHelp": "Dans {{class}}. L'inscription compte à partir de la prochaine date, et cette personne quitte la liste d'attente.",
     "over": "Le cours est complet pour cette période : il y aura plus d'élèves que de places.",
+    "overRole": {
+      "leader": "Il n'y a plus de place pour les leaders pour cette période : ils seront plus de la moitié du cours.",
+      "follower": "Il n'y a plus de place pour les followers pour cette période : ils seront plus de la moitié du cours."
+    },
     "notifyHint": "Nous lui disons qu'une place l'attend, et quand et où le cours a lieu.",
     "giveDo": "Inscrire",
     "given": "Inscription faite",
@@ -1394,10 +1402,14 @@
     "removeHelp": "Nous ne prévenons pas cette personne. Si elle revient, elle repart à la fin de la liste.",
     "removed": "Retrait de la liste d'attente fait",
     "mine": "Listes d'attente",
-    "mineHelp": "Le cours que vous voulez est complet ? Rejoignez sa liste d'attente. Si une place se libère, cette période ou la suivante, l'école choisit à qui la donner et vous prévient.",
+    "mineHelp": "Le cours que vous voulez est complet, ou complet pour votre rôle ? Rejoignez sa liste d'attente. Si une place se libère, cette période ou la suivante, l'école choisit à qui la donner et vous prévient.",
     "join": "Attendre une place dans un cours complet",
-    "joinHelp": "Il n'y a plus de place dans ces cours. L'école voit que vous attendez et vous inscrit si une place se libère.",
+    "joinHelp": "Il n'y a plus de place dans ces cours, ou plus pour l'un des rôles. L'école voit que vous attendez et vous inscrit si une place se libère.",
     "yourRole": "Votre rôle",
+    "placesFor": {
+      "leader": "Il reste des places pour les leaders. Si vous en voulez une, demandez à l'école.",
+      "follower": "Il reste des places pour les followers. Si vous en voulez une, demandez à l'école."
+    },
     "joinDo": "Rejoindre la liste",
     "joined": "Vous êtes sur la liste d'attente",
     "leave": "Quitter la liste",

@@ -19,7 +19,15 @@ export function waitlistEntry(over: Partial<WaitlistEntry> = {}): WaitlistEntry 
 }
 
 export function termPlaces(over: Partial<TermPlaces> = {}): TermPlaces {
-  return { id: 7, name: 'Autumn', capacity: 10, taken: 10, free: 0, ...over };
+  return {
+    id: 7,
+    name: 'Autumn',
+    capacity: 10,
+    taken: 10,
+    free: 0,
+    full_for: over.free === undefined ? ['leader', 'follower', 'both'] : [],
+    ...over,
+  };
 }
 
 export function classWaitlist(over: Partial<ClassWaitlist> = {}): ClassWaitlist {
@@ -37,5 +45,10 @@ export function myWaitlistEntry(over: Partial<MyWaitlistEntry> = {}): MyWaitlist
 }
 
 export function fullClass(over: Partial<FullClass> = {}): FullClass {
-  return { class: classSummary(), role: 'follower', ...over };
+  return {
+    class: classSummary(),
+    roles: ['leader', 'follower', 'both'],
+    role: 'follower',
+    ...over,
+  };
 }

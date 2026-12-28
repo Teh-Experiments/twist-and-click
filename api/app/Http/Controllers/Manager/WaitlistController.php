@@ -31,7 +31,7 @@ class WaitlistController extends Controller
      *
      * @response array{
      *   data: list<array{id: int, student: array{id: int, name: string}, role: 'leader'|'follower'|'both'|null, since: string, by_school: bool}>,
-     *   terms: list<array{id: int, name: string, capacity: int|null, taken: int, free: int|null}>
+     *   terms: list<array{id: int, name: string, capacity: int|null, taken: int, free: int|null, full_for: list<'leader'|'follower'|'both'>}>
      * }
      */
     public function index(DanceClass $class, WaitlistOverview $overview): JsonResponse
@@ -46,6 +46,8 @@ class WaitlistController extends Controller
                 'capacity' => $t->capacity,
                 'taken' => count($t->people),
                 'free' => $t->free(),
+                // In a partnered class, the roles without a place: each has half of them.
+                'full_for' => array_column($t->fullFor(), 'value'),
             ], $terms),
         ]);
     }

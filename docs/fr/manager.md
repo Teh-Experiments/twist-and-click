@@ -336,6 +336,13 @@ sienne, sous ses élèves, et elle n'est pas liée à une période : la personne
 attend y reste, que quelqu'un parte pendant cette période ou qu'il y ait une place
 pour la suivante.
 
+Dans les cours à deux, la moitié des places est pour les _leaders_ et l'autre pour
+les _followers_ : un cours peut donc être complet pour un seul rôle. Dans une salle
+de 20 places avec 10 followers et 8 leaders, les followers peuvent rejoindre la liste
+d'attente alors qu'il reste des places pour les leaders. Si le nombre est impair, la
+place en plus va à l'un ou l'autre rôle. Les cours sans rôles sont complets quand la
+salle l'est.
+
 - Les élèves s'y mettent depuis **Mes cours**, avec **Attendre une place dans un
   cours complet**. **Ajouter à la liste d'attente** le fait pour eux, même dans un
   cours qui a de la place : par exemple, s'il y a déjà un leader de trop.
@@ -1162,8 +1169,8 @@ son téléphone.
   leur partenaire et s'il vient. Dans **Mes cours**, **Ajouter mon partenaire**
   en demande un par e-mail, et les demandes des autres attendent un oui ou un
   non sur l'accueil. L'école a le dernier mot, et peut désactiver ces demandes.
-- **Listes d'attente**, dans **Mes cours**, quand un cours est complet : **Attendre
-  une place dans un cours complet** les met sur sa liste et **Quitter la liste** les
+- **Listes d'attente**, dans **Mes cours**, quand un cours est complet ou n'a plus de
+  place pour un rôle : **Attendre une place dans un cours complet** les met sur sa liste et **Quitter la liste** les
   en retire. Ils ne voient ni qui d'autre attend, ni combien de personnes.
 - **Événements** : ce qui arrive, les événements dont les dates sont à annoncer
   et, repliés, ceux des 30 derniers jours. Un point dans le menu signale les

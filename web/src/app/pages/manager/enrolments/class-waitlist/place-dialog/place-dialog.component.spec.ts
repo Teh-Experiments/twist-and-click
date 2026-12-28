@@ -63,6 +63,17 @@ describe('PlaceDialogComponent', () => {
     expect(api.givePlace).toHaveBeenCalledWith(3, { term_id: 7, role: 'both', notify: false });
   });
 
+  it('warns about a term with no place left for their role, until it is another', async () => {
+    const { fixture, el } = await render({
+      terms: [termPlaces({ free: 2, full_for: ['follower'] })],
+    });
+    const over = () => el.querySelector<HTMLElement>('[data-testid=over]');
+    expect(textOf(over()!).trim()).toBe('waitlist.overRole.follower');
+    choose(el, '#place-role', 'roles.leader');
+    await settle(fixture);
+    expect(over()).toBeNull();
+  });
+
   it('asks for no role in a class without them, and says why it was refused', async () => {
     const solo = classSummary({ discipline: { id: 2, name: 'Solo', partnered: false } });
     const { fixture, el, api, ref } = await render({

@@ -21,7 +21,7 @@ import { FORM } from '../../../../../shared/form.imports';
 import { sendForm } from '../../../../../shared/forms/form-errors.utils';
 import { keyedOptions, optionsFrom } from '../../../../../shared/forms/select/select.utils';
 import { ROLES, classLabel } from '../../../../../shared/labels.utils';
-import { firstTerm, placeLabel } from '../waitlist-places.utils';
+import { firstTerm, fullFor, placeLabel } from '../waitlist-places.utils';
 
 export interface PlaceDialogData {
   entry: WaitlistEntry;
@@ -36,8 +36,8 @@ export interface Placed {
 }
 
 /**
- * Enrols someone from the waiting list: in which term (the first with a place,
- * at first), in the role they wait with unless changed, and telling them
+ * Enrols someone from the waiting list: in which term (the first with a place
+ * for their role, at first), in the role they wait with unless changed, and telling them
  * unless unticked. A full class is only a warning, as in the rest of Enrolments.
  */
 @Component({
@@ -67,7 +67,11 @@ export class PlaceDialogComponent {
     term: number | null;
     role: DanceRole | null;
     notify: boolean;
-  }>({ term: firstTerm(this.data.terms), role: this.data.entry.role, notify: true });
+  }>({
+    term: firstTerm(this.data.terms, this.data.entry.role),
+    role: this.data.entry.role,
+    notify: true,
+  });
   protected readonly form = form(
     this.model,
     (p) => {
@@ -76,10 +80,13 @@ export class PlaceDialogComponent {
     },
     { submission: { action: (f) => sendForm(f, this.error, this.translate, () => this.save()) } },
   );
-  /** No place left in the term chosen. */
-  protected readonly full = computed(
-    () => this.data.terms.find((t) => t.id === this.model().term)?.free === 0,
-  );
+  /** What to say when the term chosen has no place left, or none for the role chosen. */
+  protected readonly over = computed(() => {
+    const { term, role } = this.model();
+    const places = this.data.terms.find((t) => t.id === term);
+    if (!places || !fullFor(places, role)) return null;
+    return places.free ? `waitlist.overRole.${role}` : 'waitlist.over';
+  });
 
   private async save(): Promise<void> {
     const { term, role, notify } = this.model();

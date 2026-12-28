@@ -19,19 +19,24 @@ class WaitlistController extends Controller
     public function __construct(private readonly Waitlist $waitlist) {}
 
     /**
-     * The lists they are on, and the full classes they can wait for, each
-     * with their usual role there.
+     * The lists they are on, and the classes they can wait for: full, or full
+     * for some roles, each with those roles and the one they usually have if it
+     * is one of them.
      *
      * @response array{
      *   data: list<array{id: int, class: ClassSummary, role: 'leader'|'follower'|'both'|null, since: string}>,
-     *   full: list<array{class: ClassSummary, role: 'leader'|'follower'|'both'|null}>
+     *   full: list<array{class: ClassSummary, roles: list<'leader'|'follower'|'both'>, role: 'leader'|'follower'|'both'|null}>
      * }
      */
     public function index(Request $request): JsonResponse
     {
         return response()->json([
             'data' => $this->waitlist->of($request->user())->map($this->present(...)),
-            'full' => array_map(fn (array $c) => ['class' => ClassSummary::of($c['class']), 'role' => $c['role']?->value], $this->waitlist->open($request->user())),
+            'full' => array_map(fn (array $c) => [
+                'class' => ClassSummary::of($c['class']),
+                'roles' => array_column($c['roles'], 'value'),
+                'role' => $c['role']?->value,
+            ], $this->waitlist->open($request->user())),
         ]);
     }
 

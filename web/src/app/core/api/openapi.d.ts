@@ -3105,8 +3105,9 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * The lists they are on, and the full classes they can wait for, each
-     *     with their usual role there
+     * The lists they are on, and the classes they can wait for: full, or full
+     *     for some roles, each with those roles and the one they usually have if it
+     *     is one of them
      */
     get: operations['student.waitlist.index'];
     put?: never;
@@ -14999,6 +15000,7 @@ export interface operations {
               capacity: number | null;
               taken: number;
               free: number | null;
+              full_for: ('leader' | 'follower' | 'both')[];
             }[];
           };
         };
@@ -15186,6 +15188,7 @@ export interface operations {
             }[];
             full: {
               class: components['schemas']['ClassSummary'];
+              roles: ('leader' | 'follower' | 'both')[];
               /** @enum {string|null} */
               role: 'leader' | 'follower' | 'both' | null;
             }[];

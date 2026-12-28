@@ -292,6 +292,12 @@ full. **Show all** goes back to the weekdays.
 under its students, and it is not tied to a term: whoever waits is there both if
 someone leaves during this term and if a place is left for the next one.
 
+In partnered classes the places are half for _leaders_ and half for _followers_, so
+a class can be full for one role only. In a room for 20 with 10 followers and 8
+leaders, followers can join the waiting list while leaders still have places. If
+the number is odd, either role can take the extra place. Classes without roles
+are full when the room is.
+
 - Students put themselves on it from **My classes**, with **Wait for a full
   class**. **Add to the waiting list** does it for them, also in a class with
   places left: for instance, for one leader too many.
@@ -1013,8 +1019,8 @@ of that page again in the settings of their browser or phone.
   coming. In **My classes**, **Add my partner** asks for one by email, and
   requests from others wait on Home for a yes or no. The school has the last
   word, and can turn asking off.
-- **Waiting lists**, in **My classes**, when a class is full: **Wait for a full
-  class** puts them on its list and **Leave the list** takes them off. They
+- **Waiting lists**, in **My classes**, when a class is full or has no places left
+  for one role: **Wait for a full class** puts them on its list and **Leave the list** takes them off. They
   don't see who else is waiting or how many.
 - **Events**: what is coming up, events with dates to be announced and,
   folded, those of the last 30 days. A dot on the menu marks new ones. Each

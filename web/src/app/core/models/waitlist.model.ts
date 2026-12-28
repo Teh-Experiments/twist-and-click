@@ -10,9 +10,12 @@ export interface MyWaitlistEntry {
   since: string;
 }
 
-/** A full class they can wait for, with the role they last had in its discipline. */
+/** A class they can wait for: full, or full for some roles. */
 export interface FullClass {
   class: ClassSummary;
+  /** The roles with no place left; none in a class without roles. */
+  roles: DanceRole[];
+  /** The one they last had in its discipline, if they can wait in it. */
   role: DanceRole | null;
 }
 
@@ -39,6 +42,8 @@ export interface TermPlaces {
   taken: number;
   /** Null in a room without a capacity. */
   free: number | null;
+  /** The roles with no place left: each has half of them. */
+  full_for: DanceRole[];
 }
 
 /** The waiting list of one class: whoever came first at the top. */

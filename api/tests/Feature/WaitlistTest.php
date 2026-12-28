@@ -97,10 +97,57 @@ class WaitlistTest extends CouplesTestCase
         $this->actingAs($this->eva)->getJson('/api/student/waitlist')->assertJsonPath('full.0.role', null);
     }
 
+    public function test_a_class_can_be_full_for_one_role_while_the_other_has_places(): void
+    {
+        // Two followers and one leader in a room for four: one more leader fits.
+        Room::query()->where('name', 'Small')->update(['capacity' => 4]);
+        $second = $this->enrol(User::factory()->create(), 'follower');
+        $full = fn (User $student) => $this->actingAs($student)->getJson('/api/student/waitlist')->assertOk();
+        $full($this->ana)->assertJsonPath('full.0.class.id', $this->lindy->id)->assertJsonPath('full.0.roles', ['follower']);
+
+        $refused = 'There is still a place for you in this class. Ask the school to enrol you.';
+        $this->join($this->ana, 'leader')->assertStatus(422)->assertJsonPath('message', $refused);
+        $this->join($this->ana, 'both')->assertStatus(422)->assertJsonPath('message', $refused);
+        $this->join($this->ana, 'follower')->assertCreated();
+        // Nor by changing the role once on the list.
+        $this->join($this->ana, 'leader')->assertStatus(422);
+        $this->assertSame('follower', WaitlistEntry::query()->sole()->role->value);
+
+        // The place left is not one for her.
+        $this->assertSame([], $this->onToday());
+        $this->getJson("/api/manager/classes/{$this->lindy->id}/waitlist")->assertJsonPath('terms.0.free', 1)->assertJsonPath('terms.0.full_for', ['follower']);
+
+        // Once a follower leaves, one of the two places is.
+        $second->delete();
+        $this->assertSame(['Lindy hop Beginners: 1 in Winter, 1'], $this->onToday());
+        $this->assertSame([], $this->offeredTo($this->eva));
+    }
+
+    public function test_an_odd_number_of_places_gives_either_role_the_extra_one(): void
+    {
+        Room::query()->where('name', 'Small')->update(['capacity' => 3]);
+        // One of each: the third may be either.
+        $this->assertSame([], $this->offeredTo($this->ana));
+        // Whoever dances both takes the last one.
+        $this->enrol(User::factory()->create(), 'both');
+        $this->actingAs($this->ana)->getJson('/api/student/waitlist')->assertJsonPath('full.0.roles', ['leader', 'follower', 'both']);
+    }
+
+    public function test_a_class_without_roles_is_full_when_the_room_is(): void
+    {
+        $this->lindy->discipline->update(['partnered' => false]);
+        Enrolment::query()->update(['role' => null]);
+        $this->actingAs($this->ana)->getJson('/api/student/waitlist')->assertJsonPath('full.0.roles', [])->assertJsonPath('full.0.role', null);
+        $this->join($this->ana, null)->assertCreated();
+        $this->actingAs($this->manager)->getJson("/api/manager/classes/{$this->lindy->id}/waitlist")->assertJsonPath('terms.0.full_for', []);
+        $this->bens->delete();
+        $this->assertSame(['Lindy hop Beginners: 1 in Winter, 1'], $this->onToday());
+    }
+
     public function test_who_cannot_wait_is_told_why(): void
     {
         $this->join($this->ana, null)->assertStatus(422)->assertJsonValidationErrors('role');
-        $this->join($this->ana, class: $this->balboa->id)->assertStatus(422)->assertJsonPath('message', 'This class has places left. Ask the school to enrol you.');
+        $this->join($this->ana, class: $this->balboa->id)->assertStatus(422)->assertJsonPath('message', 'There is still a place for you in this class. Ask the school to enrol you.');
         $this->join($this->ben)->assertStatus(422)->assertJsonPath('message', 'You already have a place in this class.');
         $this->putOnList($this->ben)->assertStatus(422)->assertJsonPath('message', 'Ben already has a place in this class.');
         $this->putOnList($this->manager)->assertStatus(422)->assertJsonValidationErrors('user_id');
@@ -115,7 +162,7 @@ class WaitlistTest extends CouplesTestCase
         $this->putOnList($this->ana, 'leader')->assertCreated()->assertJsonPath('data.by_school', true);
 
         $list = $this->getJson("/api/manager/classes/{$this->lindy->id}/waitlist")->assertOk()
-            ->assertJsonPath('terms', [['id' => $this->term->id, 'name' => 'Winter', 'capacity' => 2, 'taken' => 2, 'free' => 0]]);
+            ->assertJsonPath('terms', [['id' => $this->term->id, 'name' => 'Winter', 'capacity' => 2, 'taken' => 2, 'free' => 0, 'full_for' => ['leader', 'follower', 'both']]]);
         $this->assertSame([['Eva', 'follower', false], ['Ana', 'leader', true]],
             array_map(fn (array $e) => [$e['student']['name'], $e['role'], $e['by_school']], $list->json('data')));
 
@@ -137,7 +184,8 @@ class WaitlistTest extends CouplesTestCase
 
         $this->deleteJson("/api/manager/enrolments/{$this->bens->id}")->assertOk();
         // His last class was on the 5th, and the place is free from today on.
-        $this->assertSame(['Lindy hop Beginners: 1 in Winter, 2'], $this->onToday());
+        // It is a leader's: Eva would be the second follower in a room for one couple.
+        $this->assertSame(['Lindy hop Beginners: 1 in Winter, 1'], $this->onToday());
 
         $this->givePlace($this->eva, more: ['notify' => true])->assertCreated()
             ->assertJsonPath('data.role', 'follower')->assertJsonPath('data.starts_on', '2027-01-11')
@@ -179,7 +227,7 @@ class WaitlistTest extends CouplesTestCase
 
         // In another class only: she left this one on purpose.
         $this->enrol($this->cleo, 'follower', $this->balboa, $spring);
-        $this->assertSame(['Lindy hop Beginners: 2 in Spring, 1'], $this->onToday());
+        $this->assertSame(['Lindy hop Beginners: 1 in Spring, 1'], $this->onToday());
 
         $this->givePlace($this->ana, $spring)->assertCreated()->assertJsonPath('data.term.name', 'Spring')->assertJsonPath('data.starts_on', null);
         $this->assertSame([], $this->onToday());
@@ -193,7 +241,7 @@ class WaitlistTest extends CouplesTestCase
         CarbonImmutable::setTestNow('2027-03-03 10:00:00');
         $this->assertSame([], $this->onToday());
         CarbonImmutable::setTestNow('2027-03-08 10:00:00');
-        $this->assertSame(['Lindy hop Beginners: 2 in Spring, 1'], $this->onToday());
+        $this->assertSame(['Lindy hop Beginners: 1 in Spring, 1'], $this->onToday());
     }
 
     public function test_someone_leaving_at_the_end_of_term_can_wait_for_the_next(): void
@@ -234,7 +282,7 @@ class WaitlistTest extends CouplesTestCase
         $this->putOnList($this->ana, 'follower')->assertCreated();
         $this->assertSame([], $this->onToday());
         $this->enrol(User::factory()->create(), 'both');
-        $this->assertSame(['Lindy hop Beginners: 6 in Winter, 1'], $this->onToday());
+        $this->assertSame(['Lindy hop Beginners: 3 in Winter, 1'], $this->onToday());
 
         $this->putOnList($this->ana, 'both')->assertCreated();
         $this->assertSame(['Lindy hop Beginners: 6 in Winter, 1'], $this->onToday());

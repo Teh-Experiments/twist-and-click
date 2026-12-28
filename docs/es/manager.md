@@ -299,6 +299,13 @@ capacidad nunca cuenta como llena. **Ver todas** vuelve a los días de la semana
 suya, debajo de sus alumnos, y no es de un periodo concreto: quien espera sigue ahí
 tanto si alguien se va durante este periodo como si queda una plaza para el siguiente.
 
+En las clases en pareja, la mitad de las plazas son para _leaders_ y la otra mitad
+para _followers_, así que una clase puede estar llena solo para un rol. En una sala
+para 20 con 10 followers y 8 leaders, los followers pueden apuntarse a la lista de
+espera mientras aún quedan plazas para leaders. Si el número es impar, la plaza de
+más es para cualquiera de los dos roles. Las clases sin roles están llenas cuando lo
+está la sala.
+
 - Los alumnos se apuntan desde **Mis clases**, con **Esperar plaza en una clase
   llena**. **Añadir a la lista de espera** lo hace por ellos, también en una clase
   con plazas: por ejemplo, si ya sobra un leader.
@@ -1057,8 +1064,8 @@ móvil.
   **Añadir a mi pareja** la pide con su correo, y las peticiones de otros
   esperan en Inicio un sí o un no. La última palabra la tiene la escuela, que
   también puede apagar las peticiones.
-- **Listas de espera**, en **Mis clases**, cuando una clase está llena: **Esperar
-  plaza en una clase llena** los apunta a su lista y **Salir de la lista** los
+- **Listas de espera**, en **Mis clases**, cuando una clase está llena o no le quedan
+  plazas para un rol: **Esperar plaza en una clase llena** los apunta a su lista y **Salir de la lista** los
   saca. No ven quién más espera ni cuántos son.
 - **Eventos**: lo que viene, los eventos con fechas por anunciar y, plegados,
   los de los últimos 30 días. Un punto en el menú marca los nuevos. Cada

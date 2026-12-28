@@ -9,6 +9,7 @@ import {
   clickButton,
   findButton,
   mockService,
+  optionsOf,
   provideDialog,
   provideTestApp,
   settle,
@@ -20,6 +21,7 @@ import { JoinWaitlistDialogComponent } from './join-waitlist-dialog.component';
 describe('JoinWaitlistDialogComponent', () => {
   const solo = fullClass({
     class: classSummary({ id: 12, discipline: { id: 2, name: 'Solo', partnered: false } }),
+    roles: [],
     role: null,
   });
 
@@ -65,6 +67,22 @@ describe('JoinWaitlistDialogComponent', () => {
     submit(el).click();
     await settle(fixture);
     expect(api.joinWaitlist).toHaveBeenCalledWith({ dance_class_id: 12, role: null });
+  });
+
+  it('offers only the role with no place left, and says that the other has some', async () => {
+    const { el } = await render([fullClass({ roles: ['follower'] })]);
+    expect(optionsOf(el, '#join-role')).toEqual(['roles.follower']);
+    expect(textOf(el.querySelector('[data-testid=open-role]')!)).toContain(
+      'waitlist.placesFor.leader',
+    );
+    TestBed.resetTestingModule();
+    const leaders = await render([fullClass({ roles: ['leader'], role: null })]);
+    expect(textOf(leaders.el.querySelector('[data-testid=open-role]')!)).toContain(
+      'waitlist.placesFor.follower',
+    );
+    TestBed.resetTestingModule();
+    const all = await render([fullClass()]);
+    expect(all.el.querySelector('[data-testid=open-role]')).toBeNull();
   });
 
   it('says why it was refused', async () => {

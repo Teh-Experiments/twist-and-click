@@ -20,9 +20,14 @@
         <app-select
           id="join-role"
           [formField]="form.role"
-          [options]="roleOptions"
+          [options]="roleOptions()"
           [placeholder]="'enrolments.pickRole' | translate"
         />
+        @if (open(); as role) {
+          <p class="text-muted-foreground text-sm" data-testid="open-role">
+            {{ 'waitlist.placesFor.' + role | translate }}
+          </p>
+        }
       </div>
     }
     @if (error()) {

@@ -1,8 +1,31 @@
-import { expect, test } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 import { choose, login, logout } from './helpers';
 
-/** In the example school only Shag Beginners is full, and others wait for it already. */
+/**
+ * In the example school Shag Beginners is full, in a room of its own, and others
+ * wait for it. The tests before this one may have taken someone out of it, so its
+ * room gets as many places as it has students.
+ */
+async function fillShag(page: Page): Promise<void> {
+  const get = async (path: string) => (await page.request.get(`/api/manager/${path}`)).json();
+  const today = new Date().toISOString().slice(0, 10);
+  const terms: { id: number; starts_on: string; ends_on: string }[] = await get('terms');
+  const term = terms.find((t) => t.starts_on <= today && today <= t.ends_on)!;
+  const { classes } = await get(`terms/${term.id}/enrolments`);
+  const shag = classes.find((c: { discipline: { name: string } }) => c.discipline.name === 'Shag');
+  const token = (await page.context().cookies()).find((c) => c.name === 'XSRF-TOKEN')!;
+  const saved = await page.request.put(`/api/manager/rooms/${shag.room.id}`, {
+    headers: { 'X-XSRF-TOKEN': decodeURIComponent(token.value), Accept: 'application/json' },
+    data: { capacity: shag.counts.total },
+  });
+  expect(saved.ok()).toBe(true);
+}
+
 test('a student waits for a full class and gets the place someone leaves', async ({ page }) => {
+  await login(page, 'manager');
+  await fillShag(page);
+  await logout(page);
+
   await login(page, 'student');
   await page.goto('/student/classes');
   await page.getByRole('button', { name: 'Esperar plaza en una clase llena' }).click();
@@ -13,14 +36,15 @@ test('a student waits for a full class and gets the place someone leaves', async
   await expect(dialog).toBeHidden();
   await expect(page.getByTestId('waiting-lists')).toContainText('Shag');
 
-  // Someone leaves the class, and Today says that there is a place.
+  // A follower leaves the class, and Today says that there is a place.
   await logout(page);
   await login(page, 'manager');
   await page.goto('/manager/enrolments');
   await page.getByText('Solo con lista de espera').click();
   await page.getByRole('button', { name: /Shag Beginners/ }).click();
   const roster = page.locator('app-roster');
-  await roster.getByRole('button', { name: 'Quitar de la clase' }).first().click();
+  const follower = roster.getByRole('listitem').filter({ hasText: 'Follower' }).first();
+  await follower.getByRole('button', { name: 'Quitar de la clase' }).click();
   await dialog.getByRole('button', { name: 'Quitar de la clase' }).click();
   await expect(dialog).toBeHidden();
   await page.goto('/manager');

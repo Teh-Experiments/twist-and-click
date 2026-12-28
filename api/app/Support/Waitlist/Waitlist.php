@@ -19,8 +19,8 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Who waits for a place in a class. Students join the list of a full class
- * themselves, and the school puts anyone on any list. Nobody gets a place by
+ * Who waits for a place in a class. Students join the list of a class that is
+ * full, or full for their role, themselves, and the school puts anyone on any list. Nobody gets a place by
  * themselves: a manager enrols whoever they choose, which takes them off it
  * (as any other way of enrolling them does, see Enrolments).
  */
@@ -45,10 +45,11 @@ class Waitlist
     }
 
     /**
-     * The full classes a student can wait for, by weekday and time, with the
-     * role they last had in that discipline.
+     * The classes a student can wait for, by weekday and time: the roles with
+     * no place left (none in a class without roles), and the one they last had
+     * in that discipline if it is one of them.
      *
-     * @return list<array{class: DanceClass, role: DanceRole|null}>
+     * @return list<array{class: DanceClass, roles: list<DanceRole>, role: DanceRole|null}>
      */
     public function open(User $student): array
     {
@@ -59,12 +60,21 @@ class Waitlist
         $roles = Enrolment::query()->where('user_id', $student->id)->whereNotNull('role')->with('danceClass')->orderBy('id')->get()
             ->mapWithKeys(fn (Enrolment $e) => [$e->danceClass->discipline_id => $e->role]);
 
-        return $classes->filter(fn (DanceClass $c) => ! $this->hasPlace($student, $places[$c->id]) && $this->full($student, $places[$c->id]))
-            ->map(fn (DanceClass $c) => ['class' => $c, 'role' => $c->discipline->partnered ? $roles->get($c->discipline_id) : null])
-            ->values()->all();
+        $full = [];
+        foreach ($classes->reject(fn (DanceClass $c) => $this->hasPlace($student, $places[$c->id])) as $class) {
+            $waits = $class->discipline->partnered
+                ? array_values(array_filter(DanceRole::cases(), fn (DanceRole $r) => $this->full($student, $places[$class->id], $r)))
+                : [];
+            if ($waits !== [] || $this->full($student, $places[$class->id], null)) {
+                $usual = $roles->get($class->discipline_id);
+                $full[] = ['class' => $class, 'roles' => $waits, 'role' => in_array($usual, $waits, true) ? $usual : null];
+            }
+        }
+
+        return $full;
     }
 
-    /** A student puts themselves on the list of a full class. Twice is once, with the last role. */
+    /** A student puts themselves on the list of a class with no place for their role. Twice is once, with the last role. */
     public function join(User $student, DanceClass $class, ?string $role): WaitlistEntry
     {
         return $this->add($student, $class, $role, bySchool: false);
@@ -88,15 +98,18 @@ class Waitlist
             abort_unless($class->active, 422, __('waitlist.class_ended'));
 
             $entry = WaitlistEntry::query()->where('user_id', $student->id)->where('dance_class_id', $class->id)->first();
-            if ($entry) {
-                $entry->update(['role' => $role]);
-
+            if ($entry && $entry->role?->value === $role) {
                 return $entry;
             }
             $terms = $this->places->of(collect([$class]))[$class->id];
             abort_if($this->hasPlace($student, $terms), 422, __($bySchool ? 'waitlist.has_place' : 'waitlist.you_have_place', ['name' => $student->name]));
-            $full = $this->full($student, $terms);
+            $full = $this->full($student, $terms, $role === null ? null : DanceRole::from($role));
             abort_unless($full || $bySchool, 422, __('waitlist.not_full'));
+            if ($entry) {
+                $entry->update(['role' => $role, 'when_full' => $full]);
+
+                return $entry;
+            }
 
             return WaitlistEntry::query()->create([
                 'user_id' => $student->id, 'dance_class_id' => $class->id, 'role' => $role, 'when_full' => $full, 'by_school' => $bySchool,
@@ -145,12 +158,12 @@ class Waitlist
     }
 
     /**
-     * Is there a term with no place for them?
+     * Is there a term with no place for them in this role?
      *
      * @param  list<TermPlaces>  $terms
      */
-    private function full(User $student, array $terms): bool
+    private function full(User $student, array $terms, ?DanceRole $role): bool
     {
-        return collect($terms)->contains(fn (TermPlaces $t) => $t->full() && ! $t->has($student->id));
+        return collect($terms)->contains(fn (TermPlaces $t) => $t->freeFor($role) === 0 && ! $t->has($student->id));
     }
 }

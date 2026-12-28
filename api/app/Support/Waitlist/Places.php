@@ -29,7 +29,7 @@ class Places
     /**
      * Only the terms where the class still has a date to come, the soonest first.
      *
-     * @param  Collection<int, DanceClass>  $classes  with their rooms
+     * @param  Collection<int, DanceClass>  $classes  with their rooms and disciplines
      * @return array<int, list<TermPlaces>> by class id
      */
     public function of(Collection $classes): array
@@ -48,7 +48,7 @@ class Places
             $staying = $closing !== null && $term->is($next) ? $this->staying($closing, $term, $classes) : [];
             foreach ($classes as $class) {
                 if ($dates->has($class->id)) {
-                    $places[$class->id][] = new TermPlaces($term, $class->room->capacity, ($people[$class->id] ?? []) + ($staying[$class->id] ?? []));
+                    $places[$class->id][] = new TermPlaces($term, $class->room->capacity, $class->discipline->partnered, ($people[$class->id] ?? []) + ($staying[$class->id] ?? []));
                 }
             }
         }

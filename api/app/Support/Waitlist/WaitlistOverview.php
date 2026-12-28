@@ -22,7 +22,7 @@ class WaitlistOverview
     {
         return [
             'entries' => WaitlistEntry::query()->waiting()->where('dance_class_id', $class->id)->with('user')->get()->toBase(),
-            'terms' => $this->places->of(collect([$class->loadMissing('room')]))[$class->id],
+            'terms' => $this->places->of(collect([$class->loadMissing(['room', 'discipline'])]))[$class->id],
         ];
     }
 
@@ -38,8 +38,8 @@ class WaitlistOverview
 
     /**
      * The classes with a place for someone who waits, in the first term that
-     * has one, by weekday and time. Whoever was put on the list of a class
-     * with places left waits for one that suits their role.
+     * has one for their role, by weekday and time. Whoever was put on the list
+     * while their role had places left waits for one that suits it.
      *
      * @return list<array{class_id: int, class: string, weekday: int, starts_at: string, term: array{id: int, name: string}, free: int, waiting: int}>
      */
@@ -56,16 +56,18 @@ class WaitlistOverview
         $rows = [];
         foreach ($classes as $class) {
             foreach ($places[$class->id] as $term) {
-                $waiting = $entries[$class->id]->filter(fn (WaitlistEntry $e) => ! $term->has($e->user_id) && ($e->when_full || $term->suits($e->role)))->count();
-                if ($term->free() && $waiting) {
+                $waiting = $entries[$class->id]->filter(fn (WaitlistEntry $e) => ! $term->has($e->user_id)
+                    && $term->freeFor($e->role) && ($e->when_full || $term->suits($e->role)));
+                if ($waiting->isNotEmpty()) {
                     $rows[] = [
                         'class_id' => $class->id,
                         'class' => $class->title(),
                         'weekday' => $class->weekday,
                         'starts_at' => $class->starts_at,
                         'term' => ['id' => $term->term->id, 'name' => $term->term->name],
-                        'free' => $term->free(),
-                        'waiting' => $waiting,
+                        // Those that someone who waits could take.
+                        'free' => min($term->free(), $waiting->unique('role')->sum(fn (WaitlistEntry $e) => $term->freeFor($e->role))),
+                        'waiting' => $waiting->count(),
                     ];
                     break;
                 }

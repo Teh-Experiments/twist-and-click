@@ -18,7 +18,8 @@ import { ROLES, classLabel } from '../../../../../shared/labels.utils';
 
 /**
  * Which full class the student wants to wait for and, in a partnered one, in
- * which role: the one they last had in that discipline, at first. Closes with
+ * which of the roles with no place left: the one they last had in that
+ * discipline, at first. Closes with
  * true once they are on the list.
  */
 @Component({
@@ -41,13 +42,25 @@ export class JoinWaitlistDialogComponent {
     (f): number | null => f.class.id,
     (f) => classLabel(f.class, this.language.current()),
   );
-  protected readonly roleOptions = keyedOptions(ROLES, 'roles.');
   /** With only one full class there is nothing to choose. */
   protected readonly picked = signal<number | null>(
     this.full.length === 1 ? this.full[0].class.id : null,
   );
   private readonly chosen = computed(() => this.full.find((f) => f.class.id === this.picked()));
   protected readonly partnered = computed(() => !!this.chosen()?.class.discipline.partnered);
+
+  protected readonly roleOptions = computed(() =>
+    keyedOptions(
+      ROLES.filter((r) => this.chosen()?.roles.includes(r)),
+      'roles.',
+    ),
+  );
+  /** The other role, when only one is full: they could join in it without waiting. */
+  protected readonly open = computed(() => {
+    const roles = this.chosen()?.roles ?? [];
+    if (roles.length !== 1) return null;
+    return roles[0] === 'leader' ? 'follower' : 'leader';
+  });
 
   protected readonly error = signal('');
   private readonly model = linkedSignal<{ role: DanceRole | null }>(() => ({

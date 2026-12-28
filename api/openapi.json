@@ -27647,6 +27647,17 @@
                                                             "integer",
                                                             "null"
                                                         ]
+                                                    },
+                                                    "full_for": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "leader",
+                                                                "follower",
+                                                                "both"
+                                                            ]
+                                                        }
                                                     }
                                                 },
                                                 "required": [
@@ -27654,7 +27665,8 @@
                                                     "name",
                                                     "capacity",
                                                     "taken",
-                                                    "free"
+                                                    "free",
+                                                    "full_for"
                                                 ]
                                             }
                                         }
@@ -28018,7 +28030,7 @@
         "/student/waitlist": {
             "get": {
                 "operationId": "student.waitlist.index",
-                "summary": "The lists they are on, and the full classes they can wait for, each\nwith their usual role there",
+                "summary": "The lists they are on, and the classes they can wait for: full, or full\nfor some roles, each with those roles and the one they usually have if it\nis one of them",
                 "tags": [
                     "Waitlist"
                 ],
@@ -28073,6 +28085,17 @@
                                                     "class": {
                                                         "$ref": "#/components/schemas/ClassSummary"
                                                     },
+                                                    "roles": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "leader",
+                                                                "follower",
+                                                                "both"
+                                                            ]
+                                                        }
+                                                    },
                                                     "role": {
                                                         "type": [
                                                             "string",
@@ -28088,6 +28111,7 @@
                                                 },
                                                 "required": [
                                                     "class",
+                                                    "roles",
                                                     "role"
                                                 ]
                                             }

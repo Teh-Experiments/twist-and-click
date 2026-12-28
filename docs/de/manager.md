@@ -330,6 +330,12 @@ eigene, unter seinen Teilnehmenden, und sie gehört zu keinem bestimmten Kursblo
 Wer wartet, steht dort, egal ob jemand in diesem Kursblock aufhört oder im nächsten
 ein Platz frei ist.
 
+In Paartanzkursen ist die Hälfte der Plätze für _Leader_ und die andere Hälfte für
+_Follower_, ein Kurs kann also nur für eine Rolle voll sein. In einem Raum für 20 mit
+10 Followern und 8 Leadern können sich Follower auf die Warteliste setzen, während es
+für Leader noch Plätze gibt. Ist die Zahl ungerade, kann den zusätzlichen Platz jede
+der beiden Rollen bekommen. Kurse ohne Rollen sind voll, wenn der Raum voll ist.
+
 - Die Teilnehmenden tragen sich unter **Meine Kurse** mit **Auf einen vollen Kurs
   warten** ein. **Auf die Warteliste setzen** macht das für sie, auch in einem Kurs
   mit freien Plätzen: zum Beispiel, wenn es schon einen Leader zu viel gibt.
@@ -1148,8 +1154,8 @@ dieser Seite in den Einstellungen des Browsers oder Handys wieder erlauben.
   hinzufügen** jemanden per E-Mail an, und Anfragen von anderen warten auf der
   Startseite auf ein Ja oder Nein. Die Schule hat das letzte Wort und kann die
   Anfragen ausschalten.
-- **Wartelisten**, unter **Meine Kurse**, wenn ein Kurs voll ist: **Auf einen vollen
-  Kurs warten** setzt sie auf die Liste, **Liste verlassen** nimmt sie herunter. Sie
+- **Wartelisten**, unter **Meine Kurse**, wenn ein Kurs voll ist oder für eine Rolle
+  keinen Platz mehr hat: **Auf einen vollen Kurs warten** setzt sie auf die Liste, **Liste verlassen** nimmt sie herunter. Sie
   sehen nicht, wer sonst noch wartet oder wie viele es sind.
 - **Events**: was demnächst kommt, Events, deren Termine noch folgen, und
   eingeklappt die der letzten 30 Tage. Ein Punkt im Menü markiert neue. Jedes

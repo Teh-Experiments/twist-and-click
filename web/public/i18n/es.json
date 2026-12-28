@@ -1374,6 +1374,10 @@
       "other": "quedan {{n}} plazas"
     },
     "full": "llena",
+    "noneFor": {
+      "leader": "{{places}}, ninguna para leaders",
+      "follower": "{{places}}, ninguna para followers"
+    },
     "since": "Desde el {{date}}",
     "sinceSchool": "Desde el {{date}} (por la escuela)",
     "add": "Añadir a la lista de espera",
@@ -1384,6 +1388,10 @@
     "giveTitle": "Dar plaza a {{name}}",
     "giveHelp": "En {{class}}. Se inscribe desde la próxima fecha y sale de la lista de espera.",
     "over": "La clase está llena en este periodo: habrá más alumnos que plazas.",
+    "overRole": {
+      "leader": "No quedan plazas para leaders en este periodo: más de la mitad de la clase serán leaders.",
+      "follower": "No quedan plazas para followers en este periodo: más de la mitad de la clase serán followers."
+    },
     "notifyHint": "Le decimos que tiene plaza, y cuándo y dónde es la clase.",
     "giveDo": "Inscribir",
     "given": "Inscripción hecha",
@@ -1394,10 +1402,14 @@
     "removeHelp": "No le avisamos. Si vuelve a apuntarse, empieza al final de la lista.",
     "removed": "Fuera de la lista de espera",
     "mine": "Listas de espera",
-    "mineHelp": "¿La clase que quieres está llena? Apúntate a su lista de espera. Si queda una plaza, este periodo o el siguiente, la escuela decide para quién es y te avisa.",
+    "mineHelp": "¿La clase que quieres está llena, o llena para tu rol? Apúntate a su lista de espera. Si queda una plaza, este periodo o el siguiente, la escuela decide para quién es y te avisa.",
     "join": "Esperar plaza en una clase llena",
-    "joinHelp": "En estas clases no quedan plazas. La escuela ve que estás esperando y te inscribe si queda una.",
+    "joinHelp": "En estas clases no quedan plazas, o no quedan en uno de los roles. La escuela ve que estás esperando y te inscribe si queda una.",
     "yourRole": "Tu rol",
+    "placesFor": {
+      "leader": "Aún quedan plazas para leaders. Si quieres una, pídela a la escuela.",
+      "follower": "Aún quedan plazas para followers. Si quieres una, pídela a la escuela."
+    },
     "joinDo": "Apuntarme",
     "joined": "Estás en la lista de espera",
     "leave": "Salir de la lista",
