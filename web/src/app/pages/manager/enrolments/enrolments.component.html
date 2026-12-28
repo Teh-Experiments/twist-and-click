@@ -40,11 +40,20 @@
       <app-room-finder class="mb-5" [classes]="classes()" [(search)]="search" />
     }
     @if (!searching()) {
-      <label class="mb-5 inline-flex items-center gap-2 text-sm">
-        <hlm-switch [checked]="onlyUnbalanced()" (checkedChange)="onlyUnbalanced.set($event)" />
-        {{ 'enrolments.onlyUnbalanced' | translate }}
-        <span class="text-muted-foreground tabular">({{ unbalancedCount() }})</span>
-      </label>
+      <div class="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <label class="inline-flex items-center gap-2 text-sm">
+          <hlm-switch [checked]="onlyUnbalanced()" (checkedChange)="onlyUnbalanced.set($event)" />
+          {{ 'enrolments.onlyUnbalanced' | translate }}
+          <span class="text-muted-foreground tabular">({{ unbalancedCount() }})</span>
+        </label>
+        @if (waitedCount() || onlyWaited()) {
+          <label class="inline-flex items-center gap-2 text-sm" data-testid="only-waited">
+            <hlm-switch [checked]="onlyWaited()" (checkedChange)="onlyWaited.set($event)" />
+            {{ 'waitlist.only' | translate }}
+            <span class="text-muted-foreground tabular">({{ waitedCount() }})</span>
+          </label>
+        }
+      </div>
     }
 
     @for (group of groups(); track group.id) {
@@ -103,6 +112,14 @@
                       }}</span
                     >
                   }
+                  @if (c.waiting) {
+                    <span class="text-foreground font-medium" data-testid="waiting"
+                      >·
+                      {{
+                        countKey('waitlist.count', c.waiting) | translate: { n: c.waiting }
+                      }}</span
+                    >
+                  }
                 </span>
               </span>
               <span class="order-last col-span-2 sm:order-none sm:col-span-1">
@@ -150,6 +167,14 @@
                   [version]="version()"
                   (changed)="overview.reload()"
                 />
+                @if (!termOver() && c.active) {
+                  <app-class-waitlist
+                    [danceClass]="c"
+                    [students]="students()"
+                    [version]="version()"
+                    (changed)="refreshAll()"
+                  />
+                }
               </div>
             }
           </li>
@@ -158,7 +183,14 @@
     } @empty {
       <app-empty
         icon="iconoirCheckCircle"
-        [title]="(onlyUnbalanced() ? 'enrolments.allBalanced' : 'enrolments.noClasses') | translate"
+        [title]="
+          (onlyWaited()
+            ? 'waitlist.empty'
+            : onlyUnbalanced()
+              ? 'enrolments.allBalanced'
+              : 'enrolments.noClasses'
+          ) | translate
+        "
       />
     }
   }

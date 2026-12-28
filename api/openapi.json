@@ -3573,7 +3573,7 @@
         },
         "/teacher/calendar-link": {
             "get": {
-                "operationId": "calendarFeed.link_182",
+                "operationId": "calendarFeed.link_186",
                 "summary": "The student's link, created the first time it is asked for",
                 "tags": [
                     "CalendarFeed"
@@ -3624,7 +3624,7 @@
         },
         "/teacher/calendar-link/reset": {
             "post": {
-                "operationId": "calendarFeed.reset_183",
+                "operationId": "calendarFeed.reset_187",
                 "summary": "A new link: the old one stops working",
                 "tags": [
                     "CalendarFeed"
@@ -3675,7 +3675,7 @@
         },
         "/student/calendar-link": {
             "get": {
-                "operationId": "calendarFeed.link_199",
+                "operationId": "calendarFeed.link_206",
                 "summary": "The student's link, created the first time it is asked for",
                 "tags": [
                     "CalendarFeed"
@@ -3726,7 +3726,7 @@
         },
         "/student/calendar-link/reset": {
             "post": {
-                "operationId": "calendarFeed.reset_200",
+                "operationId": "calendarFeed.reset_207",
                 "summary": "A new link: the old one stops working",
                 "tags": [
                     "CalendarFeed"
@@ -7435,6 +7435,56 @@
                                                         ]
                                                     }
                                                 },
+                                                "waitlist": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "class_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "class": {
+                                                                "type": "string"
+                                                            },
+                                                            "weekday": {
+                                                                "type": "integer"
+                                                            },
+                                                            "starts_at": {
+                                                                "type": "string"
+                                                            },
+                                                            "term": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "name"
+                                                                ]
+                                                            },
+                                                            "free": {
+                                                                "type": "integer"
+                                                            },
+                                                            "waiting": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "class_id",
+                                                            "class",
+                                                            "weekday",
+                                                            "starts_at",
+                                                            "term",
+                                                            "free",
+                                                            "waiting"
+                                                        ]
+                                                    }
+                                                },
                                                 "term_change": {
                                                     "type": [
                                                         "object",
@@ -7474,6 +7524,7 @@
                                                 "mail_configured",
                                                 "partner_requests",
                                                 "teachers_away",
+                                                "waitlist",
                                                 "term_change"
                                             ]
                                         },
@@ -8643,7 +8694,7 @@
         "/manager/terms/{term}/enrolments": {
             "get": {
                 "operationId": "enrolment.overview",
-                "summary": "Every class with its numbers for one term: the students in it today\n(or on the term's first or last day when it has not started or is over),\nplus those starting later, and how many of them are couples",
+                "summary": "Every class with its numbers for one term: the students in it today\n(or on the term's first or last day when it has not started or is over),\nplus those starting later, how many of them are couples and how many\nmore wait for a place",
                 "tags": [
                     "Enrolment"
                 ],
@@ -8817,12 +8868,16 @@
                                                             },
                                                             "couples": {
                                                                 "type": "integer"
+                                                            },
+                                                            "waiting": {
+                                                                "type": "integer"
                                                             }
                                                         },
                                                         "required": [
                                                             "capacity",
                                                             "counts",
-                                                            "couples"
+                                                            "couples",
+                                                            "waiting"
                                                         ]
                                                     }
                                                 ]
@@ -27460,6 +27515,744 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/manager/classes/{class}/waitlist": {
+            "get": {
+                "operationId": "manager.waitlist.index",
+                "summary": "One class's list, whoever came first at the top, and its places in the\nterms where it still has dates (those of the next one count whoever is\nexpected to go on)",
+                "tags": [
+                    "Waitlist"
+                ],
+                "parameters": [
+                    {
+                        "name": "class",
+                        "in": "path",
+                        "required": true,
+                        "description": "The class ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "student": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "role": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ],
+                                                        "enum": [
+                                                            "leader",
+                                                            "follower",
+                                                            "both",
+                                                            null
+                                                        ]
+                                                    },
+                                                    "since": {
+                                                        "type": "string"
+                                                    },
+                                                    "by_school": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "student",
+                                                    "role",
+                                                    "since",
+                                                    "by_school"
+                                                ]
+                                            }
+                                        },
+                                        "terms": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "capacity": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "taken": {
+                                                        "type": "integer"
+                                                    },
+                                                    "free": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "capacity",
+                                                    "taken",
+                                                    "free"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "terms"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "manager.waitlist.store",
+                "summary": "Puts a student on the list, whether or not the class is full",
+                "tags": [
+                    "Waitlist"
+                ],
+                "parameters": [
+                    {
+                        "name": "class",
+                        "in": "path",
+                        "required": true,
+                        "description": "The class ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "user_id": {
+                                        "type": "integer"
+                                    },
+                                    "role": {
+                                        "anyOf": [
+                                            {
+                                                "$ref": "#/components/schemas/DanceRole"
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "user_id"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "student": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name"
+                                                    ]
+                                                },
+                                                "role": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "leader",
+                                                        "follower",
+                                                        "both",
+                                                        null
+                                                    ]
+                                                },
+                                                "since": {
+                                                    "type": "string"
+                                                },
+                                                "by_school": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "student",
+                                                "role",
+                                                "since",
+                                                "by_school"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/manager/waitlist/{entry}/enrol": {
+            "post": {
+                "operationId": "waitlist.enrol",
+                "summary": "Enrols them from the class's next date in that term, which takes them off the list. With \"notify\", they are told",
+                "tags": [
+                    "Waitlist"
+                ],
+                "parameters": [
+                    {
+                        "name": "entry",
+                        "in": "path",
+                        "required": true,
+                        "description": "The entry ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "term_id": {
+                                        "type": "integer"
+                                    },
+                                    "role": {
+                                        "anyOf": [
+                                            {
+                                                "description": "Empty: the one they wait with.\n\n| |\n|---|\n| `leader` <br/>  |\n| `follower` <br/>  |\n| `both` <br/> Can dance either role. |",
+                                                "$ref": "#/components/schemas/DanceRole"
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
+                                    },
+                                    "notify": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "term_id"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`EnrolmentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/EnrolmentResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "student",
+                                                        "term",
+                                                        "class"
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "emails": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
+                                            "properties": {
+                                                "sent": {
+                                                    "type": "integer"
+                                                },
+                                                "mail_configured": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "sent",
+                                                "mail_configured"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "emails"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/manager/waitlist/{entry}": {
+            "delete": {
+                "operationId": "manager.waitlist.destroy",
+                "summary": "The student is not told",
+                "tags": [
+                    "Waitlist"
+                ],
+                "parameters": [
+                    {
+                        "name": "entry",
+                        "in": "path",
+                        "required": true,
+                        "description": "The entry ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/student/waitlist": {
+            "get": {
+                "operationId": "student.waitlist.index",
+                "summary": "The lists they are on, and the full classes they can wait for, each\nwith their usual role there",
+                "tags": [
+                    "Waitlist"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "class": {
+                                                        "$ref": "#/components/schemas/ClassSummary"
+                                                    },
+                                                    "role": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ],
+                                                        "enum": [
+                                                            "leader",
+                                                            "follower",
+                                                            "both",
+                                                            null
+                                                        ]
+                                                    },
+                                                    "since": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "class",
+                                                    "role",
+                                                    "since"
+                                                ]
+                                            }
+                                        },
+                                        "full": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "class": {
+                                                        "$ref": "#/components/schemas/ClassSummary"
+                                                    },
+                                                    "role": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ],
+                                                        "enum": [
+                                                            "leader",
+                                                            "follower",
+                                                            "both",
+                                                            null
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "class",
+                                                    "role"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "full"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "student.waitlist.store",
+                "tags": [
+                    "Waitlist"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "dance_class_id": {
+                                        "type": "integer"
+                                    },
+                                    "role": {
+                                        "anyOf": [
+                                            {
+                                                "$ref": "#/components/schemas/DanceRole"
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "dance_class_id"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "class": {
+                                                    "$ref": "#/components/schemas/ClassSummary"
+                                                },
+                                                "role": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "leader",
+                                                        "follower",
+                                                        "both",
+                                                        null
+                                                    ]
+                                                },
+                                                "since": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "class",
+                                                "role",
+                                                "since"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/student/waitlist/{entry}": {
+            "delete": {
+                "operationId": "student.waitlist.destroy",
+                "tags": [
+                    "Waitlist"
+                ],
+                "parameters": [
+                    {
+                        "name": "entry",
+                        "in": "path",
+                        "required": true,
+                        "description": "The entry ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }

@@ -3,6 +3,7 @@ import type { TermChangeLeft } from './term-change.model';
 import type { Recap } from './recap.model';
 import type { ClassSession } from './school-setup.model';
 import type { ClassSummary, DanceRole } from './enrolments.model';
+import type { WaitlistPlace } from './waitlist.model';
 import type { AbsenceNotice } from './absences.model';
 
 export interface RoleTally {
@@ -44,6 +45,8 @@ export interface DashboardAttention {
   mail_configured: boolean;
   /** Dates whose teacher can't come, still to sort out. */
   teachers_away?: TeacherAwayDate[];
+  /** Classes with a free place and someone waiting for it. */
+  waitlist?: WaitlistPlace[];
   /** The term is ending: what is left of the change to the next one. */
   term_change?: TermChangeLeft | null;
 }

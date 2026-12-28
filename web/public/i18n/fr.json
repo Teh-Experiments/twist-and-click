@@ -776,6 +776,7 @@
         "teacher_away": "Professeur indisponible",
         "covering": "Élève ajouté pour un jour",
         "class_move": "Changement de cours d'un élève",
+        "waitlist_place": "Place donnée depuis une liste d'attente",
         "spot_freed": "Place libre retirée par l'école"
       },
       "state": {
@@ -1355,6 +1356,54 @@
     "rejectTitle": "Refuser {{one}} et {{other}} ?",
     "rejectHelp": "Nous leur dirons que l'école n'a pas approuvé le couple.",
     "rejectHelpOne": "Nous dirons à {{name}} que l'école n'a pas approuvé le couple."
+  },
+  "waitlist": {
+    "title": "Liste d'attente",
+    "count": {
+      "one": "{{n}} personne en attente",
+      "other": "{{n}} personnes en attente"
+    },
+    "only": "Seulement avec une liste d'attente",
+    "empty": "Personne n'attend.",
+    "place": {
+      "one": "{{n}} place à attribuer dans {{class}}",
+      "other": "{{n}} places à attribuer dans {{class}}"
+    },
+    "free": {
+      "one": "il reste {{n}} place",
+      "other": "il reste {{n}} places"
+    },
+    "full": "complet",
+    "since": "Depuis le {{date}}",
+    "sinceSchool": "Depuis le {{date}} (par l'école)",
+    "add": "Ajouter à la liste d'attente",
+    "addDo": "Ajouter",
+    "added": "Sur la liste d'attente",
+    "noMatch": "Aucun élève actif ne correspond, ou cette personne est déjà sur la liste.",
+    "give": "Donner une place",
+    "giveTitle": "Donner une place à {{name}}",
+    "giveHelp": "Dans {{class}}. L'inscription compte à partir de la prochaine date, et cette personne quitte la liste d'attente.",
+    "over": "Le cours est complet pour cette période : il y aura plus d'élèves que de places.",
+    "notifyHint": "Nous lui disons qu'une place l'attend, et quand et où le cours a lieu.",
+    "giveDo": "Inscrire",
+    "given": "Inscription faite",
+    "givenTold": "Inscription faite. Nous prévenons cette personne.",
+    "givenMailOff": "Inscription faite, mais aucun e-mail n'est parti : l'e-mail de l'école n'est pas configuré (Paramètres > E-mail).",
+    "remove": "Retirer de la liste",
+    "removeTitle": "Retirer {{name}} de la liste d'attente ?",
+    "removeHelp": "Nous ne prévenons pas cette personne. Si elle revient, elle repart à la fin de la liste.",
+    "removed": "Retrait de la liste d'attente fait",
+    "mine": "Listes d'attente",
+    "mineHelp": "Le cours que vous voulez est complet ? Rejoignez sa liste d'attente. Si une place se libère, cette période ou la suivante, l'école choisit à qui la donner et vous prévient.",
+    "join": "Attendre une place dans un cours complet",
+    "joinHelp": "Il n'y a plus de place dans ces cours. L'école voit que vous attendez et vous inscrit si une place se libère.",
+    "yourRole": "Votre rôle",
+    "joinDo": "Rejoindre la liste",
+    "joined": "Vous êtes sur la liste d'attente",
+    "leave": "Quitter la liste",
+    "leaveTitle": "Quitter la liste d'attente de {{class}} ?",
+    "leaveHelp": "Si vous revenez plus tard, vous repartez à la fin de la liste.",
+    "left": "Vous n'êtes plus sur la liste d'attente"
   },
   "absences": {
     "cantAttend": "Je ne peux pas venir",

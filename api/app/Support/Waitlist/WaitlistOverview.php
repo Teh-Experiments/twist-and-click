@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Support\Waitlist;
+
+use App\Models\DanceClass;
+use App\Models\Term;
+use App\Models\WaitlistEntry;
+use App\Support\Schedule\SessionScheduler;
+use Illuminate\Support\Collection;
+
+/** The waiting lists as managers see them: one class's, how many wait for each, and where a place is free. */
+class WaitlistOverview
+{
+    public function __construct(private readonly Places $places, private readonly SessionScheduler $scheduler) {}
+
+    /**
+     * One class's list, whoever came first at the top, and its places in each term still to enrol in.
+     *
+     * @return array{entries: Collection<int, WaitlistEntry>, terms: list<TermPlaces>}
+     */
+    public function of(DanceClass $class): array
+    {
+        return [
+            'entries' => WaitlistEntry::query()->waiting()->where('dance_class_id', $class->id)->with('user')->get()->toBase(),
+            'terms' => $this->places->of(collect([$class->loadMissing('room')]))[$class->id],
+        ];
+    }
+
+    /** @return array<int, int> how many wait, by class; nobody waits for a term that is over */
+    public function counts(Term $term): array
+    {
+        if ($term->ends_on->lessThan($this->scheduler->today())) {
+            return [];
+        }
+
+        return WaitlistEntry::query()->waiting()->get(['id', 'dance_class_id', 'created_at'])->countBy('dance_class_id')->all();
+    }
+
+    /**
+     * The classes with a place for someone who waits, in the first term that
+     * has one, by weekday and time. Whoever was put on the list of a class
+     * with places left waits for one that suits their role.
+     *
+     * @return list<array{class_id: int, class: string, weekday: int, starts_at: string, term: array{id: int, name: string}, free: int, waiting: int}>
+     */
+    public function withPlaces(): array
+    {
+        $entries = WaitlistEntry::query()->waiting()->get()->groupBy('dance_class_id');
+        if ($entries->isEmpty()) {
+            return [];
+        }
+        $classes = DanceClass::query()->with(['discipline', 'level', 'room'])->whereIn('id', $entries->keys())
+            ->orderBy('weekday')->orderBy('starts_at')->orderBy('id')->get();
+        $places = $this->places->of($classes);
+
+        $rows = [];
+        foreach ($classes as $class) {
+            foreach ($places[$class->id] as $term) {
+                $waiting = $entries[$class->id]->filter(fn (WaitlistEntry $e) => ! $term->has($e->user_id) && ($e->when_full || $term->suits($e->role)))->count();
+                if ($term->free() && $waiting) {
+                    $rows[] = [
+                        'class_id' => $class->id,
+                        'class' => $class->title(),
+                        'weekday' => $class->weekday,
+                        'starts_at' => $class->starts_at,
+                        'term' => ['id' => $term->term->id, 'name' => $term->term->name],
+                        'free' => $term->free(),
+                        'waiting' => $waiting,
+                    ];
+                    break;
+                }
+            }
+        }
+
+        return $rows;
+    }
+}

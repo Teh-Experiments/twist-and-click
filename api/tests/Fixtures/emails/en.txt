@@ -336,6 +336,22 @@ On a phone, opens /student/classes
 You have changed class
 The school has moved you from Lindy hop Intermediate to Lindy hop Intermediate. When: Tuesday, 19:00–20:00 (Big room); First class: Tuesday 12 January, 19:00; Your role: leader and follower
 
+=== place from the waiting list
+You have a place in Lindy hop Intermediate
+
+# You have a place
+A place opened in Lindy hop Intermediate and the school has enrolled you. You are off its waiting list.
+**When:** Tuesday, 19:00–20:00 (Big room)
+**First class:** Tuesday 12 January, 19:00
+**Your role:** follower
+If you no longer want it, tell the school, so someone else can have it.
+Open the app: https://school.example/student/classes
+Swing BCN
+
+On a phone, opens /student/classes
+You have a place
+A place opened in Lindy hop Intermediate and the school has enrolled you. You are off its waiting list. When: Tuesday, 19:00–20:00 (Big room); First class: Tuesday 12 January, 19:00; Your role: follower
+
 === spot lost to a pause
 You no longer have your spot: Lindy hop Intermediate
 

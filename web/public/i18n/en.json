@@ -776,6 +776,7 @@
         "teacher_away": "Teacher who can't come",
         "covering": "Student added to a day",
         "class_move": "Student moved to another class",
+        "waitlist_place": "Place given from a waiting list",
         "spot_freed": "Open spot taken back by the school"
       },
       "state": {
@@ -1355,6 +1356,54 @@
     "rejectTitle": "Decline {{one}} and {{other}}?",
     "rejectHelp": "We tell them that the school has not approved the pair.",
     "rejectHelpOne": "We tell {{name}} that the school has not approved the pair."
+  },
+  "waitlist": {
+    "title": "Waiting list",
+    "count": {
+      "one": "1 waiting",
+      "other": "{{n}} waiting"
+    },
+    "only": "Only with a waiting list",
+    "empty": "Nobody is waiting.",
+    "place": {
+      "one": "1 place to fill in {{class}}",
+      "other": "{{n}} places to fill in {{class}}"
+    },
+    "free": {
+      "one": "1 place free",
+      "other": "{{n}} places free"
+    },
+    "full": "full",
+    "since": "Since {{date}}",
+    "sinceSchool": "Since {{date}}, added by the school",
+    "add": "Add to the waiting list",
+    "addDo": "Add",
+    "added": "On the waiting list",
+    "noMatch": "No active student matches, or they are already on this list.",
+    "give": "Give a place",
+    "giveTitle": "Give {{name}} a place",
+    "giveHelp": "In {{class}}. They are enrolled from its next date and leave the waiting list.",
+    "over": "The class is full in this term: there will be more students than places.",
+    "notifyHint": "We tell them that they have a place, and when and where the class is.",
+    "giveDo": "Enrol",
+    "given": "Enrolled in the class",
+    "givenTold": "Enrolled in the class. We are telling them.",
+    "givenMailOff": "Enrolled in the class, but no email was sent: the school's email is not set up (Settings > Email).",
+    "remove": "Take off the list",
+    "removeTitle": "Take {{name}} off the waiting list?",
+    "removeHelp": "We do not tell them. If they come back, they start at the end of the list.",
+    "removed": "Off the waiting list",
+    "mine": "Waiting lists",
+    "mineHelp": "Is the class you want full? Join its waiting list. If a place opens, this term or the next, the school decides who gets it and lets you know.",
+    "join": "Wait for a full class",
+    "joinHelp": "These classes have no places left. The school sees that you are waiting and enrols you if one opens.",
+    "yourRole": "Your role",
+    "joinDo": "Join the list",
+    "joined": "You are on the waiting list",
+    "leave": "Leave the list",
+    "leaveTitle": "Leave the waiting list of {{class}}?",
+    "leaveHelp": "If you join again later, you start at the end of the list.",
+    "left": "You are off the waiting list"
   },
   "absences": {
     "cantAttend": "I can't attend",

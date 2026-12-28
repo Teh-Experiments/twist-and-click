@@ -11,6 +11,7 @@ use App\Http\Controllers\Student\PartnerRequestController;
 use App\Http\Controllers\Student\ProgressController;
 use App\Http\Controllers\Student\SpotAlertController;
 use App\Http\Controllers\Student\SpotController;
+use App\Http\Controllers\Student\WaitlistController;
 use Illuminate\Support\Facades\Route;
 
 // A student's own pages, under /api/student (see api.php).
@@ -27,6 +28,9 @@ Route::get('partner-requests', [PartnerRequestController::class, 'index']);
 Route::post('partner-requests', [PartnerRequestController::class, 'store'])->middleware('throttle:10,1,ask-partner');
 Route::put('partner-requests/{partnerRequest}', [PartnerRequestController::class, 'update']);
 Route::delete('partner-requests/{partnerRequest}', [PartnerRequestController::class, 'destroy']);
+Route::get('waitlist', [WaitlistController::class, 'index']);
+Route::post('waitlist', [WaitlistController::class, 'store'])->middleware('throttle:20,1,join-waitlist');
+Route::delete('waitlist/{entry}', [WaitlistController::class, 'destroy']);
 Route::get('spots', [SpotController::class, 'index']);
 Route::post('sessions/{session}/spot', [SpotController::class, 'store']);
 Route::delete('sessions/{session}/spot', [SpotController::class, 'destroy']);

@@ -41,6 +41,8 @@ export type StudentContract = Checked<
     partnerRequests: Ok<'/student/partner-requests', 'get'>;
     askPartner: Ok<'/student/partner-requests', 'post'>;
     answerPartner: Ok<'/student/partner-requests/{partnerRequest}', 'put'>;
+    waitlists: Ok<'/student/waitlist', 'get'>;
+    joinWaitlist: Ok<'/student/waitlist', 'post'>;
     calendarLink: Ok<'/student/calendar-link', 'get'>;
     resetCalendarLink: Ok<'/student/calendar-link/reset', 'post'>;
   }

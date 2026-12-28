@@ -4,6 +4,7 @@ import { CouplesApiService } from '../../../core/couples-api.service';
 import { SetupApiService } from '../../../core/setup-api.service';
 import { StudentsApiService } from '../../../core/students-api.service';
 import { EnrolmentsApiService } from '../../../core/enrolments-api.service';
+import { WaitlistApiService } from '../../../core/waitlist-api.service';
 import { addDays, toIsoDate } from '../../../shared/dates.utils';
 import {
   classWithCounts,
@@ -24,6 +25,7 @@ import {
   textOf,
   UNUSED,
 } from '../../../../testing/providers';
+import { classWaitlist } from '../../../../testing/waitlist.fixtures';
 import { partnerRequestToApprove } from '../../../../testing/partners.fixtures';
 import { EnrolmentsComponent } from './enrolments.component';
 
@@ -65,6 +67,7 @@ describe('EnrolmentsComponent', () => {
       requests: { data: [partnerRequestToApprove()] },
       approve: UNUSED,
     });
+    const waitlist = mockService(WaitlistApiService, { list: classWaitlist(), remove: UNUSED });
     const notify = mockNotify();
     TestBed.configureTestingModule({
       imports: [EnrolmentsComponent],
@@ -72,6 +75,7 @@ describe('EnrolmentsComponent', () => {
         provideTestApp(),
         api.provider,
         couples.provider,
+        waitlist.provider,
         notify.provider,
         dialogs.provider,
       ],
@@ -128,6 +132,43 @@ describe('EnrolmentsComponent', () => {
     expect(rows()).toBe(1);
   });
 
+  it('shows only the classes someone waits for when asked, with their list', async () => {
+    const { fixture, el, api } = await render(
+      {
+        termOverview: vi.fn().mockResolvedValue({
+          term: current,
+          classes: [classWithCounts(), { ...balanced, waiting: 1 }],
+        }),
+      },
+      mockDialogs(true),
+    );
+    expect(el.querySelectorAll('[data-testid=waiting]')).toHaveLength(1);
+    el.querySelector<HTMLElement>('[data-testid=only-waited] [role="switch"]')!.click();
+    await settle(fixture);
+    const rows = el.querySelectorAll<HTMLElement>('button[aria-expanded]:not([role=combobox])');
+    expect(rows).toHaveLength(1);
+    rows[0].click();
+    await settle(fixture);
+    el.querySelector<HTMLElement>('button[aria-label="waitlist.remove"]')!.click();
+    await settle(fixture);
+    expect(api.termOverview).toHaveBeenCalledTimes(2);
+  });
+
+  it('says so when the last one on a waiting list is off it', async () => {
+    const waited = { ...balanced, waiting: 1 };
+    const { fixture, el } = await render({
+      termOverview: vi
+        .fn()
+        .mockResolvedValueOnce({ term: current, classes: [waited] })
+        .mockResolvedValue({ term: current, classes: [balanced] }),
+    });
+    el.querySelector<HTMLElement>('[data-testid=only-waited] [role="switch"]')!.click();
+    await settle(fixture);
+    clickButton(el, 'partners.approve');
+    await settle(fixture);
+    expect(textOf(el)).toContain('waitlist.empty');
+  });
+
   it('opens at the term and the class a link names', async () => {
     const scroll = vi.fn();
     Element.prototype.scrollIntoView = scroll;
@@ -142,6 +183,8 @@ describe('EnrolmentsComponent', () => {
     const { el, api } = await render({}, mockDialogs(), { inTerm: '6', openClass: '11' });
     expect(api.termOverview).toHaveBeenCalledWith(6);
     expect(el.querySelector('#class-11 button')!.getAttribute('aria-expanded')).toBe('true');
+    // Nobody waits for a term that is over.
+    expect(el.querySelector('app-class-waitlist')).toBeNull();
     expect(scroll).toHaveBeenCalled();
     window.dispatchEvent(new Event('wheel'));
   });

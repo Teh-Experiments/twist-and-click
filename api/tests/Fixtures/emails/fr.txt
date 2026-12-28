@@ -332,6 +332,22 @@ On a phone, opens /student/classes
 Vous avez changé de cours
 L'école vous a fait passer du cours Lindy hop Intermediate au cours Lindy hop Intermediate. Quand : mardi, 19:00–20:00 (Big room); Première séance : mardi 12 janvier, 19:00; Votre rôle : leader et follower
 
+=== place from the waiting list
+Vous avez une place dans Lindy hop Intermediate
+
+# Vous avez une place
+Une place s'est libérée dans le cours Lindy hop Intermediate et l'école vous y a inscrit. Vous n'êtes plus sur sa liste d'attente.
+**Quand :** mardi, 19:00–20:00 (Big room)
+**Première séance :** mardi 12 janvier, 19:00
+**Votre rôle :** follower
+Si vous n'en voulez plus, prévenez l'école pour que quelqu'un d'autre en profite.
+Ouvrir l'application: https://school.example/student/classes
+Swing BCN
+
+On a phone, opens /student/classes
+Vous avez une place
+Une place s'est libérée dans le cours Lindy hop Intermediate et l'école vous y a inscrit. Vous n'êtes plus sur sa liste d'attente. Quand : mardi, 19:00–20:00 (Big room); Première séance : mardi 12 janvier, 19:00; Votre rôle : follower
+
 === spot lost to a pause
 Vous n'avez plus votre place : Lindy hop Intermediate
 

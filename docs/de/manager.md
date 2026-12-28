@@ -325,6 +325,33 @@ ohne Partner:in bliebe, und zuletzt die vollen. Ein Kurs, dessen Raum keine
 Kapazität hat, gilt nie als voll. **Alle anzeigen** führt zurück zu den
 Wochentagen.
 
+**Wenn der Kurs voll ist**, gibt es eine **Warteliste**. Jeder Kurs hat seine
+eigene, unter seinen Teilnehmenden, und sie gehört zu keinem bestimmten Kursblock:
+Wer wartet, steht dort, egal ob jemand in diesem Kursblock aufhört oder im nächsten
+ein Platz frei ist.
+
+- Die Teilnehmenden tragen sich unter **Meine Kurse** mit **Auf einen vollen Kurs
+  warten** ein. **Auf die Warteliste setzen** macht das für sie, auch in einem Kurs
+  mit freien Plätzen: zum Beispiel, wenn es schon einen Leader zu viel gibt.
+- Wird ein Platz frei, steht das unter **Braucht Aufmerksamkeit** auf Heute, mit
+  der Zahl der Wartenden, und führt dich zum Kurs. Niemand bekommt den Platz
+  automatisch.
+- Du entscheidest, wer ihn bekommt. Die Liste beginnt mit der Person, die zuerst
+  da war, und zeigt bei allen die Rolle und den Tag, an dem sie dazukamen. **Platz
+  geben** meldet die Person ab dem nächsten Termin des Kurses in dem Kursblock an,
+  den du wählst, und nimmt sie von der Liste. Ist **Der Person Bescheid
+  geben** angekreuzt, sagen wir ihr, dass sie einen Platz hat, und wann und wo der
+  Kurs ist.
+- Im nächsten Kursblock behalten alle ihren Platz, die bis zum Ende von diesem im
+  Kurs sind, außer du hast sie unter **Blockwechsel** mit **Hört auf** markiert oder
+  sie sind im neuen Kursblock nur in anderen Kursen.
+- **Von der Liste nehmen** (das Kreuz) gibt niemandem Bescheid. Wer auf einem
+  anderen Weg im Kurs angemeldet wird, verlässt die Liste ebenfalls.
+
+Über den Kursen lässt **Nur mit Warteliste** die übrig, auf die jemand wartet. Ein
+Kurs, dessen Raum keine Kapazität hat, ist nie voll: Die Teilnehmenden können sich
+dort nicht auf die Liste setzen, und nichts meldet, dass ein Platz frei ist.
+
 Jede Anmeldung hat einen ersten und einen letzten Tag, normalerweise die des
 Kursblocks. Wer mittendrin dazukommt, fängt an dem Tag an, an dem du die Person
 hinzufügst (oder am nächsten Kurstag, wenn der heutige Termin schon begonnen
@@ -538,7 +565,8 @@ Reihenfolge:
 
 - **Braucht Aufmerksamkeit**: Kurse, deren Lehrkraft nicht kann, Kurse, in denen
   eine Rolle fehlt, zu späte Abmeldungen, freie Plätze, die niemand übernommen
-  hat, offene Einladungen und ob E-Mail noch nicht eingerichtet ist. Jeder Kurs
+  hat, Kurse mit einem Platz, auf den jemand auf der Warteliste wartet, offene
+  Einladungen und ob E-Mail noch nicht eingerichtet ist. Jeder Kurs
   braucht eine Zeile, die von heute zuerst, und ein Knopf zeigt die übrigen.
   Klick auf eine Zeile, um dich darum zu kümmern. Wenn nichts ansteht, steht das
   da.
@@ -975,7 +1003,8 @@ selbst oder du ihn ausschaltet.
 Die Schule entscheidet, was sie über Menschen aufbewahrt und wie lange; die App
 gibt ihr die Mittel dazu. Zu jeder Person speichert sie Name, E-Mail-Adresse und
 Telefonnummer, die Tanzrolle, Kurse, Anwesenheit, Abwesenheiten, Pausen,
-Nachholtermine und Abzeichen sowie die Partneranfragen, die sie gestellt hat.
+Nachholtermine und Abzeichen, die Partneranfragen, die sie gestellt hat, und die
+Wartelisten, auf denen sie steht.
 Alles liegt in der eigenen Datenbank der Schule, auf ihrem Hosting: Nichts geht
 an die Macher der App. Nur Mitteilungen laufen, wenn jemand sie einschaltet, über
 eine andere Firma (siehe unten).
@@ -1102,6 +1131,9 @@ dieser Seite in den Einstellungen des Browsers oder Handys wieder erlauben.
   hinzufügen** jemanden per E-Mail an, und Anfragen von anderen warten auf der
   Startseite auf ein Ja oder Nein. Die Schule hat das letzte Wort und kann die
   Anfragen ausschalten.
+- **Wartelisten**, unter **Meine Kurse**, wenn ein Kurs voll ist: **Auf einen vollen
+  Kurs warten** setzt sie auf die Liste, **Liste verlassen** nimmt sie herunter. Sie
+  sehen nicht, wer sonst noch wartet oder wie viele es sind.
 - **Events**: was demnächst kommt, Events, deren Termine noch folgen, und
   eingeklappt die der letzten 30 Tage. Ein Punkt im Menü markiert neue. Jedes
   Event hat sein Plakat, seine Termine, den Ort mit Link zur Karte, den Preis,

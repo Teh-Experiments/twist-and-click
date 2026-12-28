@@ -5,10 +5,13 @@ import {
   Absence,
   AbsenceList,
   AvailableSpot,
+  DanceRole,
   Enrolment,
   Holiday,
   MyPartnerRequests,
   MySpot,
+  MyWaitlistEntry,
+  MyWaitlists,
   PartnerRequest,
   SpotAlertChoice,
   StudentSession,
@@ -122,6 +125,12 @@ export class StudentApiService {
   /** Takes a request back, or hides one already answered. */
   clearPartnerRequest = (id: number) =>
     firstValueFrom(this.http.delete<void>(`api/student/partner-requests/${id}`));
+  /** The waiting lists they are on, and the full classes they can wait for. */
+  waitlists = () => firstValueFrom(this.http.get<MyWaitlists>('api/student/waitlist'));
+  joinWaitlist = (to: { dance_class_id: number; role: DanceRole | null }) =>
+    firstValueFrom(this.http.post<{ data: MyWaitlistEntry }>('api/student/waitlist', to));
+  leaveWaitlist = (id: number) =>
+    firstValueFrom(this.http.delete<void>(`api/student/waitlist/${id}`));
   /** The private link calendar apps subscribe to. */
   calendarLink = () => firstValueFrom(this.http.get<{ url: string }>('api/student/calendar-link'));
   resetCalendarLink = () =>

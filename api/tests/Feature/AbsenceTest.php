@@ -212,7 +212,7 @@ class AbsenceTest extends TestCase
         // Things beyond the sessions that need the manager. Tests send email to an array, so email counts as not set up.
         $eva->forceFill(['invited_at' => now()])->save();
         $this->getJson('/api/manager/dashboard')
-            ->assertJsonPath('attention', ['pending_invitations' => 1, 'mail_configured' => false, 'partner_requests' => 0, 'teachers_away' => [], 'term_change' => null]);
+            ->assertJsonPath('attention', ['pending_invitations' => 1, 'mail_configured' => false, 'partner_requests' => 0, 'teachers_away' => [], 'waitlist' => [], 'term_change' => null]);
     }
 
     public function test_session_roster_lists_students_by_role_with_their_notices(): void

@@ -295,6 +295,30 @@ les falta ese rol, después las que tienen sitio, las que tienen sitio pero
 dejarían a alguien sin pareja, y las llenas. Una clase cuya sala no tiene
 capacidad nunca cuenta como llena. **Ver todas** vuelve a los días de la semana.
 
+**Cuando la clase está llena**, hay una **Lista de espera**. Cada clase tiene la
+suya, debajo de sus alumnos, y no es de un periodo concreto: quien espera sigue ahí
+tanto si alguien se va durante este periodo como si queda una plaza para el siguiente.
+
+- Los alumnos se apuntan desde **Mis clases**, con **Esperar plaza en una clase
+  llena**. **Añadir a la lista de espera** lo hace por ellos, también en una clase
+  con plazas: por ejemplo, si ya sobra un leader.
+- Cuando queda una plaza, **Requiere atención**, en Hoy, lo dice, con cuántos
+  esperan, y te lleva a la clase. Nadie recibe la plaza de forma automática.
+- Tú decides para quién es. La lista va del primero que llegó al último, con el
+  rol y el día en que se apuntó cada uno. **Dar plaza** lo inscribe desde la
+  próxima fecha de la clase en el periodo que elijas, y lo saca de la lista. Con
+  **Avisar al alumno** marcado, le decimos que tiene plaza, y cuándo y dónde es
+  la clase.
+- Para el periodo siguiente, quien está en la clase hasta el final de este
+  conserva su plaza, salvo que lo hayas marcado como **No sigue** en **Cambio de
+  periodo** o que solo esté en otras clases del periodo nuevo.
+- **Quitar de la lista** (la cruz) no avisa a nadie. Inscribir a alguien en la
+  clase de cualquier otra forma también lo saca de la lista.
+
+Encima de las clases, **Solo con lista de espera** deja las que alguien espera. Una
+clase cuya sala no tiene capacidad nunca está llena, así que los alumnos no pueden
+apuntarse a su lista y nada avisa de que tiene plaza.
+
 Cada inscripción tiene un primer y un último día, que por defecto son los del
 periodo. Quien entra a mitad empieza el día en que lo añades (o el siguiente
 día de clase si la de hoy ya ha empezado). Quien quitas sale desde la
@@ -487,7 +511,8 @@ de idea.
 Es lo primero que ves al entrar. En el móvil va en este orden:
 
 - **Requiere atención**: clases cuyo profesor no puede ir, clases a las que les falta un rol, avisos de ausencia
-  fuera de plazo, plazas libres que nadie ha cogido, invitaciones pendientes y
+  fuera de plazo, plazas libres que nadie ha cogido, clases con una plaza que espera
+  alguien de la lista de espera, invitaciones pendientes y
   si el correo no está configurado. Cada clase ocupa una sola línea, las de hoy
   primero, y **Ver más** muestra el resto. Pulsa una línea para ir a
   resolverla. Si no hay nada, lo dice.
@@ -894,7 +919,8 @@ permitirlo, quien ya lo tenga lo conserva hasta que lo quite, o se lo quites tú
 La escuela decide qué guarda de cada persona y durante cuánto tiempo; la
 aplicación le da los medios. De cada persona guarda su nombre, correo y
 teléfono, su rol de baile, sus clases, asistencia, ausencias, pausas,
-recuperaciones e insignias, y las solicitudes de pareja que hizo. Todo está en
+recuperaciones e insignias, las solicitudes de pareja que hizo y las listas de
+espera en las que está. Todo está en
 la base de datos de la escuela, en su propio hosting: nada va a quienes hacen
 la aplicación. Solo las notificaciones, si alguien las activa, pasan por otra
 empresa (mira más abajo).
@@ -1015,6 +1041,9 @@ móvil.
   **Añadir a mi pareja** la pide con su correo, y las peticiones de otros
   esperan en Inicio un sí o un no. La última palabra la tiene la escuela, que
   también puede apagar las peticiones.
+- **Listas de espera**, en **Mis clases**, cuando una clase está llena: **Esperar
+  plaza en una clase llena** los apunta a su lista y **Salir de la lista** los
+  saca. No ven quién más espera ni cuántos son.
 - **Eventos**: lo que viene, los eventos con fechas por anunciar y, plegados,
   los de los últimos 30 días. Un punto en el menú marca los nuevos. Cada
   evento tiene su cartel, fechas, lugar con enlace al mapa, precio, el botón

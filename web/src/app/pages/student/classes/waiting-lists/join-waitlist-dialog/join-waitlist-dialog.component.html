@@ -1,0 +1,42 @@
+<div hlmDialogHeader>
+  <h2 hlmDialogTitle class="pe-8 text-lg">{{ 'waitlist.join' | translate }}</h2>
+  <p hlmDialogDescription class="text-muted-foreground">{{ 'waitlist.joinHelp' | translate }}</p>
+</div>
+<form [formRoot]="form" class="flex min-w-0 flex-col gap-6">
+  <div class="flex min-w-0 flex-col gap-5">
+    <div hlmField>
+      <label hlmFieldLabel for="join-class">{{ 'enrolments.class' | translate }}</label>
+      <app-select
+        id="join-class"
+        [options]="classOptions"
+        [value]="picked()"
+        (valueChange)="picked.set($event)"
+        [placeholder]="'enrolments.pickClass' | translate"
+      />
+    </div>
+    @if (partnered()) {
+      <div hlmField>
+        <label hlmFieldLabel for="join-role">{{ 'waitlist.yourRole' | translate }}</label>
+        <app-select
+          id="join-role"
+          [formField]="form.role"
+          [options]="roleOptions"
+          [placeholder]="'enrolments.pickRole' | translate"
+        />
+      </div>
+    }
+    @if (error()) {
+      <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+        {{ error() }}
+      </p>
+    }
+  </div>
+  <div hlmDialogFooter>
+    <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close(false)">
+      {{ 'common.cancel' | translate }}
+    </button>
+    <button hlmBtn type="submit" [disabled]="form().submitting() || !picked() || form().invalid()">
+      {{ 'waitlist.joinDo' | translate }}
+    </button>
+  </div>
+</form>

@@ -331,6 +331,33 @@ la place mais où quelqu'un resterait sans partenaire, et enfin les cours
 complets. Un cours dont la salle n'a pas de capacité ne compte jamais comme
 complet. **Tout afficher** revient aux jours de la semaine.
 
+**Quand le cours est complet**, il y a une **Liste d'attente**. Chaque cours a la
+sienne, sous ses élèves, et elle n'est pas liée à une période : la personne qui
+attend y reste, que quelqu'un parte pendant cette période ou qu'il y ait une place
+pour la suivante.
+
+- Les élèves s'y mettent depuis **Mes cours**, avec **Attendre une place dans un
+  cours complet**. **Ajouter à la liste d'attente** le fait pour eux, même dans un
+  cours qui a de la place : par exemple, s'il y a déjà un leader de trop.
+- Quand une place se libère, **À surveiller**, dans Aujourd'hui, le dit, avec le
+  nombre de personnes qui attendent, et vous mène au cours. Personne ne reçoit la
+  place automatiquement.
+- C'est vous qui choisissez à qui elle va. La liste va de la première personne
+  arrivée à la dernière, avec son rôle et le jour où elle s'y est mise. **Donner
+  une place** l'inscrit à partir de la prochaine date du cours, dans la période que
+  vous choisissez, et la retire de la liste. Avec **Prévenir l'élève** coché, nous
+  lui disons qu'une place l'attend, et quand et où le cours a lieu.
+- Pour la période suivante, les élèves qui sont dans le cours jusqu'à la fin de
+  celle-ci gardent leur place, sauf si vous les avez marqués **Arrête** dans
+  **Changement de période** ou s'ils sont seulement dans d'autres cours de la nouvelle
+  période.
+- **Retirer de la liste** (la croix) ne prévient personne. Inscrire quelqu'un au
+  cours d'une autre façon le retire aussi de la liste.
+
+Au-dessus des cours, **Seulement avec une liste d'attente** garde ceux que quelqu'un
+attend. Un cours dont la salle n'a pas de capacité n'est jamais complet : les élèves
+ne peuvent donc pas rejoindre sa liste, et rien ne signale qu'il a une place.
+
 Chaque inscription a un premier et un dernier jour qui, par défaut, sont ceux de
 la période. Une personne qui arrive en cours de route commence le jour où vous
 l'ajoutez (ou au cours suivant si celui du jour a déjà commencé). Une personne
@@ -547,7 +574,8 @@ C'est le premier écran après la connexion. Sur un téléphone, il suit cet ord
 
 - **À surveiller** : les cours dont le professeur ne peut pas venir, ceux où il
   manque un rôle, les absences signalées hors délai, les places libres que
-  personne n'a prises, les invitations en attente et l'e-mail non configuré.
+  personne n'a prises, les cours avec une place que quelqu'un attend sur la liste
+  d'attente, les invitations en attente et l'e-mail non configuré.
   Chaque cours prend une ligne, ceux du jour d'abord, et un bouton affiche les
   autres. Cliquez sur une ligne pour aller régler la question. Quand il n'y a
   rien, l'écran le dit.
@@ -984,8 +1012,8 @@ activée la gardent jusqu'à ce qu'eux, ou vous, la désactiviez.
 L'école décide de ce qu'elle garde sur chacun et pendant combien de temps ;
 l'application lui en donne les moyens. Sur chaque personne, elle enregistre son
 nom, son e-mail et son téléphone, son rôle de danse, ses cours, ses présences,
-ses absences, ses pauses, ses rattrapages et ses badges, ainsi que les demandes
-de partenaire qu'elle a faites. Tout se trouve dans la base de données de
+ses absences, ses pauses, ses rattrapages et ses badges, les demandes de
+partenaire qu'elle a faites et les listes d'attente où elle se trouve. Tout se trouve dans la base de données de
 l'école, sur son propre hébergement : rien ne part chez les auteurs de
 l'application. Seules les notifications, si quelqu'un les active, passent par une
 autre entreprise (voir plus bas).
@@ -1115,6 +1143,9 @@ son téléphone.
   leur partenaire et s'il vient. Dans **Mes cours**, **Ajouter mon partenaire**
   en demande un par e-mail, et les demandes des autres attendent un oui ou un
   non sur l'accueil. L'école a le dernier mot, et peut désactiver ces demandes.
+- **Listes d'attente**, dans **Mes cours**, quand un cours est complet : **Attendre
+  une place dans un cours complet** les met sur sa liste et **Quitter la liste** les
+  en retire. Ils ne voient ni qui d'autre attend, ni combien de personnes.
 - **Événements** : ce qui arrive, les événements dont les dates sont à annoncer
   et, repliés, ceux des 30 derniers jours. Un point dans le menu signale les
   nouveaux. Chaque événement a son affiche, ses dates, son lieu avec un lien

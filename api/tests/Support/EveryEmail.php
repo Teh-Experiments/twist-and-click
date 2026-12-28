@@ -9,6 +9,7 @@ use App\Mail\EventNews;
 use App\Mail\HolidayClosed;
 use App\Mail\MovedToClass;
 use App\Mail\PartnerNews;
+use App\Mail\PlaceGiven;
 use App\Mail\RenewalReminder;
 use App\Mail\ScheduleChanged;
 use App\Mail\SecurityNotice;
@@ -117,6 +118,7 @@ class EveryEmail
             'spot freed by the school' => new SpotFreed($first),
             'moved to another class' => new MovedToClass($this->enrolment('leader'), $this->class),
             'moved to another class, both roles' => new MovedToClass($this->enrolment('both'), $this->class),
+            'place from the waiting list' => new PlaceGiven($this->enrolment('follower')),
             'spot lost to a pause' => new SpotsOnPause($this->ids(1)),
             'spots lost to a pause, two' => new SpotsOnPause($this->ids(2)),
             'renewal, term to come' => new RenewalReminder($this->term, 'We miss you.'),

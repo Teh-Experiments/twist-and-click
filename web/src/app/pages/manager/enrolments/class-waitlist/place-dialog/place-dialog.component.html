@@ -1,0 +1,52 @@
+<div hlmDialogHeader>
+  <h2 hlmDialogTitle class="pe-8 text-lg">
+    {{ 'waitlist.giveTitle' | translate: { name: data.entry.student.name } }}
+  </h2>
+  <p hlmDialogDescription class="text-muted-foreground">
+    {{ 'waitlist.giveHelp' | translate: { class: name } }}
+  </p>
+</div>
+<form [formRoot]="form" class="flex flex-col gap-6">
+  <div class="flex flex-col gap-5">
+    <div hlmField>
+      <label hlmFieldLabel for="place-term">{{ 'enrolments.term' | translate }}</label>
+      <app-select id="place-term" [formField]="form.term" [options]="termOptions" />
+      @if (full()) {
+        <p class="text-muted-foreground text-sm" role="status" data-testid="over">
+          {{ 'waitlist.over' | translate }}
+        </p>
+      }
+    </div>
+    @if (partnered) {
+      <div hlmField>
+        <label hlmFieldLabel for="place-role">{{ 'enrolments.role' | translate }}</label>
+        <app-select
+          id="place-role"
+          [formField]="form.role"
+          [options]="roleOptions"
+          [placeholder]="'enrolments.pickRole' | translate"
+        />
+      </div>
+    }
+    <label class="flex items-start gap-3 text-sm" for="place-notify">
+      <hlm-checkbox inputId="place-notify" [formField]="form.notify" class="mt-0.5" />
+      <span>
+        <span class="block font-medium">{{ 'enrolments.moveNotify' | translate }}</span>
+        <span class="text-muted-foreground block">{{ 'waitlist.notifyHint' | translate }}</span>
+      </span>
+    </label>
+    @if (error()) {
+      <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
+        {{ error() }}
+      </p>
+    }
+  </div>
+  <div hlmDialogFooter>
+    <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
+      {{ 'common.cancel' | translate }}
+    </button>
+    <button hlmBtn type="submit" [disabled]="form().submitting() || form().invalid()">
+      {{ 'waitlist.giveDo' | translate }}
+    </button>
+  </div>
+</form>

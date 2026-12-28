@@ -776,6 +776,7 @@
         "teacher_away": "Lehrkraft verhindert",
         "covering": "Person für einen Tag hinzugefügt",
         "class_move": "Wechsel in einen anderen Kurs",
+        "waitlist_place": "Platz von einer Warteliste",
         "spot_freed": "Freier Platz von der Schule zurückgenommen"
       },
       "state": {
@@ -1355,6 +1356,54 @@
     "rejectTitle": "{{one}} und {{other}} ablehnen?",
     "rejectHelp": "Wir teilen beiden mit, dass die Schule das Paar nicht bestätigt hat.",
     "rejectHelpOne": "Wir teilen {{name}} mit, dass die Schule das Paar nicht bestätigt hat."
+  },
+  "waitlist": {
+    "title": "Warteliste",
+    "count": {
+      "one": "1 Person wartet",
+      "other": "{{n}} Personen warten"
+    },
+    "only": "Nur mit Warteliste",
+    "empty": "Niemand wartet.",
+    "place": {
+      "one": "1 Platz zu vergeben in {{class}}",
+      "other": "{{n}} Plätze zu vergeben in {{class}}"
+    },
+    "free": {
+      "one": "1 Platz frei",
+      "other": "{{n}} Plätze frei"
+    },
+    "full": "voll",
+    "since": "Seit {{date}}",
+    "sinceSchool": "Seit {{date}}, von der Schule eingetragen",
+    "add": "Auf die Warteliste setzen",
+    "addDo": "Hinzufügen",
+    "added": "Auf der Warteliste",
+    "noMatch": "Keine aktive Person passt, oder sie steht schon auf dieser Liste.",
+    "give": "Platz geben",
+    "giveTitle": "{{name}} einen Platz geben",
+    "giveHelp": "In {{class}}. Die Anmeldung gilt ab dem nächsten Termin, und die Person verlässt die Warteliste.",
+    "over": "Der Kurs ist in diesem Kursblock voll: Es werden mehr Teilnehmende als Plätze.",
+    "notifyHint": "Wir sagen der Person, dass sie einen Platz hat, und wann und wo der Kurs ist.",
+    "giveDo": "Anmelden",
+    "given": "Im Kurs angemeldet",
+    "givenTold": "Im Kurs angemeldet. Wir geben der Person Bescheid.",
+    "givenMailOff": "Im Kurs angemeldet, aber es wurde keine E-Mail verschickt: Die E-Mail der Schule ist nicht eingerichtet (Einstellungen > E-Mail).",
+    "remove": "Von der Liste nehmen",
+    "removeTitle": "{{name}} von der Warteliste nehmen?",
+    "removeHelp": "Wir geben der Person nicht Bescheid. Kommt sie zurück, beginnt sie am Ende der Liste.",
+    "removed": "Von der Warteliste genommen",
+    "mine": "Wartelisten",
+    "mineHelp": "Ist der Kurs, den du möchtest, voll? Setz dich auf die Warteliste. Wird ein Platz frei, in diesem Kursblock oder im nächsten, entscheidet die Schule, wer ihn bekommt, und gibt dir Bescheid.",
+    "join": "Auf einen vollen Kurs warten",
+    "joinHelp": "In diesen Kursen ist kein Platz mehr frei. Die Schule sieht, dass du wartest, und meldet dich an, wenn einer frei wird.",
+    "yourRole": "Deine Rolle",
+    "joinDo": "Auf die Liste",
+    "joined": "Du stehst auf der Warteliste",
+    "leave": "Liste verlassen",
+    "leaveTitle": "Die Warteliste von {{class}} verlassen?",
+    "leaveHelp": "Wenn du dich später wieder einträgst, beginnst du am Ende der Liste.",
+    "left": "Du stehst nicht mehr auf der Warteliste"
   },
   "absences": {
     "cantAttend": "Ich kann nicht",

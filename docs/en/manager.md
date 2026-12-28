@@ -288,6 +288,30 @@ then those with room, those with room where someone would be left without a
 partner, and the full ones. A class whose room has no capacity never counts as
 full. **Show all** goes back to the weekdays.
 
+**When the class is full**, there is a **Waiting list**. Each class has its own,
+under its students, and it is not tied to a term: whoever waits is there both if
+someone leaves during this term and if a place is left for the next one.
+
+- Students put themselves on it from **My classes**, with **Wait for a full
+  class**. **Add to the waiting list** does it for them, also in a class with
+  places left: for instance, for one leader too many.
+- When a place opens, **Needs attention** on Today says so, with how many are
+  waiting, and takes you to the class. Nobody gets the place by themselves.
+- You decide who gets it. The list goes from the first who came to the last, with
+  the role and the day each joined. **Give a place** enrols them from the class's
+  next date in the term you choose, and takes them off the list. With **Tell the
+  student** ticked, they are told that they have a place, and when and where the
+  class is.
+- For the next term, whoever is in the class until the end of this one still
+  has their place, unless you marked them as **Not going on** in **Change of
+  term** or they are only in other classes of the new term.
+- **Take off the list** (the cross) tells nobody. Enrolling someone in the class
+  in any other way takes them off too.
+
+Above the classes, **Only with a waiting list** leaves the ones someone waits for.
+A class whose room has no capacity is never full, so students can't join its list
+and nothing says when it has a place.
+
 Each enrolment has a first and a last day, which by default are the term's.
 Someone who joins halfway starts on the day you add them (or the next class
 day if today's class has already started). Someone you remove leaves from the
@@ -472,7 +496,8 @@ The first to take a spot gets it, and can release it if their plans change.
 This is the first screen after logging in. On a phone it goes in this order:
 
 - **Needs attention**: classes whose teacher can't come, classes short of a role, late absence notices, open
-  spots nobody has taken, pending invitations, and email not being set up.
+  spots nobody has taken, classes with a place that someone on the waiting list
+  wants, pending invitations, and email not being set up.
   Each class takes one line, today's first, and **Show more** opens the rest.
   Click a line to go and sort it out. When there is nothing, it says so.
 - **Partner requests**, when there are any: approve or decline them right there.
@@ -858,8 +883,8 @@ it until they, or you, turn it off.
 
 The school decides what it keeps about people and for how long; the app gives
 it the means. About each person it stores their name, email and phone, their
-dance role, classes, attendance, absences, pauses, recoveries and badges, and
-the partner requests they made. It is all in the school's own database, on
+dance role, classes, attendance, absences, pauses, recoveries and badges,
+the partner requests they made and the waiting lists they are on. It is all in the school's own database, on
 the school's hosting: nothing goes to the makers of the app. Only notifications,
 if someone turns them on, pass through another company (see below).
 
@@ -972,6 +997,9 @@ of that page again in the settings of their browser or phone.
   coming. In **My classes**, **Add my partner** asks for one by email, and
   requests from others wait on Home for a yes or no. The school has the last
   word, and can turn asking off.
+- **Waiting lists**, in **My classes**, when a class is full: **Wait for a full
+  class** puts them on its list and **Leave the list** takes them off. They
+  don't see who else is waiting or how many.
 - **Events**: what is coming up, events with dates to be announced and,
   folded, those of the last 30 days. A dot on the menu marks new ones. Each
   event has its poster, dates, place with a map link, price, the school's
