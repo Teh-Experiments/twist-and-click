@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideTestApp, textOf } from '../../../../testing/providers';
-import { recap } from '../../../../testing/recaps.fixtures';
+import { notes, recap } from '../../../../testing/recaps.fixtures';
 import { Recap } from '../../../core/models/recap.model';
 import { RecapCardComponent } from './recap-card.component';
 
@@ -35,5 +35,14 @@ describe('RecapCardComponent', () => {
     );
     expect(el.querySelector('img')).toBeNull();
     expect(textOf(el)).not.toContain('recaps.');
+  });
+
+  it('has a sheet of notes in place of the picture when there is no video', () => {
+    const el = render(notes());
+    expect(el.querySelector('[data-testid="only-notes"]')).not.toBeNull();
+    expect(el.querySelector('img')).toBeNull();
+    expect(textOf(el)).toContain('Swingout from closed');
+    TestBed.resetTestingModule();
+    expect(render(recap()).querySelector('[data-testid="only-notes"]')).toBeNull();
   });
 });

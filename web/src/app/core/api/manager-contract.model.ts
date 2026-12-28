@@ -99,7 +99,7 @@ export type RecapsContract = Checked<
     start: Ok<'/sessions/{session}/recap', 'post'>;
     piece: Ok<'/recaps/{recap}/pieces', 'put'>;
     finish: Ok<'/recaps/{recap}/finish', 'post'>;
-    setNote: Ok<'/recaps/{recap}', 'put'>;
+    setNote: Ok<'/sessions/{session}/note', 'put'>;
   }
 >;
 

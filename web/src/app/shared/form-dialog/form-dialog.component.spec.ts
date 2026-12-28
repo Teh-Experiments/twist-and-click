@@ -90,6 +90,7 @@ it('keeps the lines of a long text, up to its most letters', async () => {
   });
   const box = el.querySelector('textarea')!;
   expect(box.value).toBe('one\ntwo');
+  expect(box.rows).toBe(3);
   fill(el, 'textarea', 'one\ntwo\nthree');
   clickButton(el, 'common.save');
   await settle(fixture);
@@ -367,5 +368,15 @@ describe('openForm', () => {
     const data = { title: 't', fields: [], save: vi.fn() };
     expect(await openForm({ open } as unknown as DialogService, data)).toBe(true);
     expect(open).toHaveBeenCalledWith(FormDialogComponent, data);
+  });
+
+  it('opens one for a long text that a stray tap does not close', async () => {
+    const open = vi.fn().mockResolvedValue(true);
+    const fields = [{ key: 'name', label: 'note', type: 'textarea' as const, rows: 8 }];
+    const data = { title: 't', fields, save: vi.fn(), sticky: true };
+    await openForm({ open } as unknown as DialogService, data);
+    expect(open).toHaveBeenCalledWith(FormDialogComponent, data, 'md', true);
+    const { el } = await render(data);
+    expect(el.querySelector('textarea')!.rows).toBe(8);
   });
 });

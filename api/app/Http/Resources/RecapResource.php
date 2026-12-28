@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A class recap video, with the class it is of.
+ * The recap of a class date, a video, notes or both, with the class it is of.
  *
  * @mixin SessionRecap
  */
@@ -21,6 +21,9 @@ class RecapResource extends JsonResource
     {
         $session = $this->session;
         $zone = app(SessionScheduler::class)->timezone();
+        $missing = $this->file !== null && ! app(RecapFiles::class)->exists($this->file);
+        // Without one (only notes, or no longer kept) everything about the video is null.
+        $video = ! $missing && app(RecapAccess::class)->showsVideo($this->resource);
 
         return [
             'id' => $this->id,
@@ -32,13 +35,13 @@ class RecapResource extends JsonResource
             'note' => $this->note,
             'author' => $this->author?->name,
             'size' => $this->size,
-            'duration_seconds' => $this->duration_seconds,
+            'duration_seconds' => $video ? $this->duration_seconds : null,
             'published_at' => $this->published_at?->toIso8601ZuluString(),
             /** @var string|null */
-            'last_day' => RecapAccess::lastDay($session)?->toDateString(),
-            'video_url' => "api/recaps/{$this->id}/video",
-            'poster_url' => $this->poster ? "api/recaps/{$this->id}/poster?v={$this->poster->fingerprint}" : null,
-            'file_missing' => ! app(RecapFiles::class)->exists($this->file),
+            'last_day' => $this->file === null ? null : RecapAccess::lastDay($session)?->toDateString(),
+            'video_url' => $video ? "api/recaps/{$this->id}/video" : null,
+            'poster_url' => $video && $this->poster ? "api/recaps/{$this->id}/poster?v={$this->poster->fingerprint}" : null,
+            'file_missing' => $missing,
         ];
     }
 }

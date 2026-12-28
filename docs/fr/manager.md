@@ -818,6 +818,21 @@ regardez ; ceux qui ont lieu ailleurs, sous **Toutes les salles**), dans
 des événements figure dans l'**Activité**. Les élèves voient les événements
 passés pendant 30 jours après leur dernière date.
 
+## Notes de cours
+
+Les professeurs et les responsables peuvent écrire ce qui a été vu pendant un
+cours, à sa date : les pas, la musique, ce qu'il faut travailler. Ouvrez la date
+du cours (depuis **Calendrier** ou **Aujourd'hui**) une fois le cours commencé et
+cliquez sur **Écrire des notes**. **Modifier les notes** permet de les changer,
+et de les supprimer dans la même fenêtre. Si deux personnes écrivent en même
+temps, l'application prévient la seconde au lieu de perdre le texte de la
+première.
+
+Les élèves de la liste du cours à cette date les lisent dans leur section
+**Récaps**, y compris les absents, tout comme ceux qui avaient pris une place
+libre. Il n'y a rien à activer, aucun e-mail n'est envoyé et les notes n'ont pas
+de dernier jour.
+
 ## Vidéos récap
 
 Les professeurs et les responsables peuvent ajouter une courte vidéo à une date
@@ -827,14 +842,15 @@ quand ils ont manqué le cours. C'est facultatif : activez-le dans **Paramètre
 Récaps** ; une date sans vidéo reste comme d'habitude.
 
 Pour en ajouter une, ouvrez la date du cours (depuis **Calendrier** ou
-**Aujourd'hui**) et cliquez sur **Ajouter le récap**. Choisissez une vidéo du
-téléphone ou de l'ordinateur, ajoutez une note si elle est utile (« Swingout en
+**Aujourd'hui**) et cliquez sur **Ajouter une vidéo**. Choisissez une vidéo du
+téléphone ou de l'ordinateur, ajoutez des notes si elles sont utiles (« Swingout en
 partant de la position fermée, puis le nouveau tour ») et cliquez sur
 **Publier**. L'application réduit la vidéo sur ce même téléphone ou ordinateur,
 puis l'envoie : gardez la page ouverte jusqu'à la fin. Si la connexion est
 coupée, l'envoi reprend là où il s'était arrêté. Une vidéo peut durer jusqu'à 5
-minutes. Le même endroit montre ensuite la vidéo, avec **Remplacer la vidéo**,
-**Modifier la note** et **Supprimer**.
+minutes. Le même endroit montre ensuite la vidéo, avec **Remplacer la vidéo**
+et **Supprimer la vidéo**. Si la date a des notes, elles restent quand la vidéo
+disparaît.
 
 - **Qui la regarde** : les élèves de la liste du cours à cette date, y compris
   ceux qui avaient prévenu ou étaient en pause, et ceux qui avaient pris une
@@ -879,7 +895,8 @@ Les paramètres ont six sections :
 - **Récaps** : l'interrupteur des vidéos récap, combien de temps elles restent,
   l'espace qu'elles peuvent prendre et qu'elles prennent, et la liste des
   vidéos, de la plus lourde à la plus légère, pour en supprimer (voir **Vidéos
-  récap**). Les désactiver les masque, sans les supprimer.
+  récap**). Les désactiver les masque, sans les supprimer, et les notes de
+  cours restent disponibles.
 - **Apparence** : l'habillage de l'école (tout l'aspect : polices, couleurs et
   coins ; il ne change rien d'autre), le logo de l'école (PNG, JPEG ou WebP ; il
   est réduit automatiquement) et la couleur d'accent des boutons et des liens,
@@ -1113,7 +1130,9 @@ son téléphone.
 - **Je ne peux pas donner ce cours**, sur leurs propres cours qui n'ont pas
   commencé : vous prévient, avec une note s'ils veulent. **Je peux finalement le
   donner** revient dessus, tant que vous n'avez choisi personne d'autre.
-- **Vidéos récap**, si l'école les utilise : **Ajouter le récap** sur un cours
+- **Notes de cours** : **Écrire des notes** sur un cours commencé, et aussi
+  depuis **Accueil** le jour même (voir **Notes de cours**).
+- **Vidéos récap**, si l'école les utilise : **Ajouter une vidéo** sur un cours
   terminé, et aussi depuis **Accueil** le jour même.
 - **Événements** : les événements de l'école, en lecture seule, et les prochains
   sur l'accueil.
@@ -1143,8 +1162,8 @@ son téléphone.
   vers une carte, son prix, le bouton d'inscription ou de billets de l'école et
   **Ajouter à mon calendrier**. Les trois prochains du mois à venir sont aussi
   sur l'accueil, et leurs dates dans la liste des 14 jours.
-- **Récaps**, si l'école les utilise : les vidéos de leurs cours passés, les
-  plus récentes d'abord, avec un filtre par cours et un autre pour les cours
+- **Récaps**, dès qu'il y en a : les vidéos et les notes de leurs cours passés,
+  les plus récentes d'abord, avec un filtre par cours et un autre pour les cours
   manqués. Un point dans le menu signale les nouvelles, et **Accueil** montre
   celles des 7 derniers jours.
 - **Places libres** : les places qu'ils peuvent prendre tout de suite et celles
@@ -1157,8 +1176,7 @@ son téléphone.
 - **Mes absences** : les rattrapages qui leur restent (avec leur dernier jour,
   s'ils expirent), ceux qu'ils ont utilisés, la limite d'absences de l'école
   s'il y en a une, les absences à venir et les passées par mois, marquées **À
-  temps** ou **Hors délai**, avec un lien vers la vidéo récap quand il y en a
-  une.
+  temps** ou **Hors délai**, avec un lien vers le récap quand il y en a un.
 - **Progrès** : les cours dansés, leur calendrier d'activité, leurs styles,
   **Mes niveaux** (leur niveau dans chaque style et chaque rôle) et leurs
   records, chaque badge avec ce qui manque pour le suivant (voir **Progrès et

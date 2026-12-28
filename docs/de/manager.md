@@ -807,6 +807,20 @@ Das Veröffentlichen, Absagen und Löschen von Events steht unter **Aktivität**
 Die Teilnehmenden sehen vergangene Events noch 30 Tage nach ihrem letzten
 Termin.
 
+## Notizen zum Termin
+
+Lehrkräfte und Verwaltung können zu jedem Termin aufschreiben, was dran war: die
+Schritte, die Musik, was geübt werden soll. Öffne den Termin (über **Kalender**
+oder **Heute**), sobald er begonnen hat, und klick auf **Notizen schreiben**. Mit
+**Notizen bearbeiten** änderst du sie, und im selben Fenster löschst du sie. Wenn
+zwei Personen gleichzeitig schreiben, sagt die App der zweiten Bescheid, statt
+den Text der ersten zu verlieren.
+
+Alle, die bei diesem Termin auf der Kursliste stehen, lesen sie in ihrem Bereich
+**Recaps**, auch wer nicht da war, und ebenso, wer einen freien Platz übernommen
+hatte. Du musst nichts einschalten, es wird keine E-Mail verschickt, und Notizen
+haben kein Ablaufdatum.
+
 ## Recap-Videos
 
 Lehrkräfte und Verwaltung können nach dem Ende eines Termins ein kurzes Video
@@ -816,14 +830,14 @@ haben. Das ist optional: Schalte es unter **Einstellungen > Recaps** ein; ein
 Termin ohne Video sieht aus wie immer.
 
 Um eines hinzuzufügen, öffne den Termin (über **Kalender** oder **Heute**) und
-klick auf **Recap hinzufügen**. Wähle ein Video vom Handy oder Computer, schreib
-eine Notiz dazu, wenn sie hilft („Swingout aus der geschlossenen Haltung, dann
+klick auf **Video hinzufügen**. Wähle ein Video vom Handy oder Computer, schreib
+Notizen dazu, wenn sie helfen („Swingout aus der geschlossenen Haltung, dann
 die neue Drehung“), und klick auf **Veröffentlichen**. Die App verkleinert das
 Video auf demselben Handy oder Computer und schickt es dann ab: Lass die Seite
 offen, bis sie fertig ist. Wenn die Verbindung abbricht, geht es dort weiter, wo
 es aufgehört hat. Ein Video darf bis zu 5 Minuten lang sein. An derselben Stelle
-siehst du danach das Video, mit **Video ersetzen**, **Notiz bearbeiten** und
-**Löschen**.
+siehst du danach das Video, mit **Video ersetzen** und **Video löschen**. Wenn der
+Termin Notizen hat, bleiben sie, auch wenn das Video weg ist.
 
 - **Wer es sieht**: alle, die bei diesem Termin auf der Kursliste stehen, auch
   wer sich abgemeldet hatte oder eine Pause machte, und wer einen freien Platz
@@ -868,7 +882,8 @@ Die Einstellungen haben sechs Bereiche:
 - **Recaps**: der Schalter für Recap-Videos, wie lange sie bleiben, wie viel
   Speicherplatz sie belegen dürfen und gerade belegen, und die Liste der Videos
   vom größten zum kleinsten, um welche zu löschen (siehe **Recap-Videos**). Beim
-  Ausschalten werden sie ausgeblendet, nicht gelöscht.
+  Ausschalten werden sie ausgeblendet, nicht gelöscht, und die Notizen zu den
+  Terminen bleiben, wie sie sind.
 - **Darstellung**: das Design der Schule (das ganze Aussehen: Schriften, Farben
   und Ecken; sonst ändert es nichts), das Logo der Schule (PNG, JPEG oder WebP;
   es wird automatisch verkleinert) und die Akzentfarbe von Knöpfen und Links,
@@ -1099,7 +1114,9 @@ dieser Seite in den Einstellungen des Browsers oder Handys wieder erlauben.
   nicht begonnen haben: sagt dir Bescheid, auf Wunsch mit einer Notiz. **Ich
   kann doch unterrichten** nimmt es zurück, solange du niemand anderen gewählt
   hast.
-- **Recap-Videos**, wenn die Schule sie benutzt: **Recap hinzufügen** bei einem
+- **Notizen zum Termin**: **Notizen schreiben** bei einem Termin, der begonnen
+  hat, am selben Tag auch auf **Start** (siehe **Notizen zum Termin**).
+- **Recap-Videos**, wenn die Schule sie benutzt: **Video hinzufügen** bei einem
   beendeten Termin, am selben Tag auch auf **Start**.
 - **Events**: die Events der Schule, nur zum Lesen, und die nächsten auf der
   Startseite.
@@ -1130,8 +1147,8 @@ dieser Seite in den Einstellungen des Browsers oder Handys wieder erlauben.
   den Knopf der Schule für Anmeldung oder Tickets und **Zu meinem Kalender
   hinzufügen**. Die nächsten drei im kommenden Monat stehen auch auf der
   Startseite, und ihre Termine in der Liste der 14 Tage.
-- **Recaps**, wenn die Schule sie benutzt: die Videos ihrer vergangenen Termine,
-  die neuesten zuerst, mit einem Filter nach Kurs und einem für verpasste
+- **Recaps**, sobald es welche gibt: die Videos und Notizen ihrer vergangenen
+  Termine, die neuesten zuerst, mit einem Filter nach Kurs und einem für verpasste
   Termine. Ein Punkt im Menü markiert neue, und **Start** zeigt die der letzten
   7 Tage.
 - **Freie Plätze**: die Plätze, die sie jetzt übernehmen können, und die, die
@@ -1145,7 +1162,7 @@ dieser Seite in den Einstellungen des Browsers oder Handys wieder erlauben.
   letzten Tag, wenn sie verfallen), die benutzten, die Abwesenheitsgrenze der
   Schule, falls es eine gibt, kommende Abmeldungen und vergangene nach Monat,
   mit **Rechtzeitig** oder **Zu spät** gekennzeichnet, mit einem Link zum
-  Recap-Video, wenn es eines gibt.
+  Recap, wenn es eines gibt.
 - **Fortschritt**: die getanzten Termine, ihr Aktivitätskalender, ihre
   Tanzstile, **Meine Level** (ihr Level in jedem Tanzstil und jeder Rolle) und
   ihre Bestwerte, alle Abzeichen und was bis zum nächsten fehlt (siehe

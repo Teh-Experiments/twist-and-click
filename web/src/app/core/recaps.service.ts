@@ -5,7 +5,7 @@ import { SessionService } from './session.service';
 import { ownAnswers, ownSignal } from './own.utils';
 
 /**
- * The recap videos a student may watch, shared by the menu's "new" dot, the
+ * The recaps, videos and notes, a student may see, shared by the menu's "new" dot, the
  * Home card, the Recaps page and My absences. Opening the page marks them seen.
  */
 @Injectable({ providedIn: 'root' })
@@ -17,11 +17,11 @@ export class RecapsService {
   readonly recaps = ownSignal<Recap[]>([]);
   readonly loaded = ownSignal(false);
   readonly seenAt = ownSignal<string | null>(null);
-  /** Days each one stays after its class; null when they have no last day. */
+  /** Days each video stays after its class; null when they have no last day, or there are none. */
   readonly days = ownSignal<number | null>(null);
 
-  /** Whether the school uses recaps at all. */
-  readonly enabled = computed(() => !!this.session.school()?.recaps);
+  /** Whether to show the section: the school adds videos, or there are notes of the student's classes. */
+  readonly enabled = computed(() => !!this.session.school()?.recaps || this.recaps().length > 0);
 
   /** Recaps added since the student last opened the page. */
   readonly fresh = computed(() => {
@@ -44,9 +44,8 @@ export class RecapsService {
     this.loaded.set(true);
   }
 
-  /** For the menu dot and the links from other pages: never fails, and asks nothing when recaps are off. */
+  /** For the menu dot and the links from other pages: never fails. */
   async refreshQuietly(): Promise<void> {
-    if (!this.enabled()) return;
     try {
       await this.refresh();
     } catch {

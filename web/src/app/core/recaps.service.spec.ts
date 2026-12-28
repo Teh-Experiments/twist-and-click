@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { mockService, provideTestApp, later } from '../../testing/providers';
 import { studentUser } from '../../testing/fixtures';
-import { recap, recapsList } from '../../testing/recaps.fixtures';
+import { notes, recap, recapsList } from '../../testing/recaps.fixtures';
 import { RecapsApiService } from './recaps-api.service';
 import { RecapsService } from './recaps.service';
 import { SessionService } from './session.service';
@@ -47,11 +47,17 @@ describe('RecapsService', () => {
     expect(store.fresh().length).toBe(1);
   });
 
-  it('asks nothing when the school does not use recaps', async () => {
-    const { store, api } = setup({}, false);
+  it('shows in a school without recap videos only once there are notes', async () => {
+    const { store, api } = setup({ list: recapsList({ data: [] }) }, false);
     await store.refreshQuietly();
-    expect(api.list).not.toHaveBeenCalled();
     expect(store.enabled()).toBe(false);
+    api.list.mockResolvedValue(recapsList({ data: [notes()] }));
+    await store.refreshQuietly();
+    expect(store.enabled()).toBe(true);
+  });
+
+  it('always shows in a school that adds videos', () => {
+    expect(setup().store.enabled()).toBe(true);
   });
 
   it('stays quiet when the server fails', async () => {

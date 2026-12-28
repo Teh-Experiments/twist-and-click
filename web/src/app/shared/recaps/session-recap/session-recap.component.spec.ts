@@ -9,15 +9,22 @@ import {
   textOf,
   UNUSED,
 } from '../../../../testing/providers';
-import { recap } from '../../../../testing/recaps.fixtures';
+import { notes, recap } from '../../../../testing/recaps.fixtures';
 import { Recap } from '../../../core/models/recap.model';
 import { RecapsApiService } from '../../../core/recaps-api.service';
 import { SessionService } from '../../../core/session.service';
 import { DialogService } from '../../dialog.service';
+import { FORM_REMOVE } from '../../form-dialog/form-dialog.component';
 import { SessionRecapComponent } from './session-recap.component';
 
 describe('SessionRecapComponent', () => {
-  function render(value: Recap | null, canAdd = true, open = vi.fn(), demo = false) {
+  function render(
+    value: Recap | null,
+    canAdd = true,
+    open = vi.fn(),
+    demo = false,
+    canNote = canAdd,
+  ) {
     const api = mockService(RecapsApiService, { setNote: { data: recap() }, remove: UNUSED });
     const notify = mockNotify();
     TestBed.configureTestingModule({
@@ -34,6 +41,7 @@ describe('SessionRecapComponent', () => {
     fixture.componentRef.setInput('session', session());
     fixture.componentRef.setInput('recap', value);
     fixture.componentRef.setInput('canAdd', canAdd);
+    fixture.componentRef.setInput('canNote', canNote);
     const changed = vi.fn();
     fixture.componentInstance.changed.subscribe(changed);
     fixture.detectChanges();
@@ -48,12 +56,16 @@ describe('SessionRecapComponent', () => {
   it('adds one', async () => {
     const open = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     const { fixture, el, notify, changed } = render(null, true, open);
-    clickButton(el, 'recaps.add');
+    clickButton(el, 'recaps.addVideo');
     await settle(fixture);
     expect(changed).not.toHaveBeenCalled();
-    clickButton(el, 'recaps.add');
+    clickButton(el, 'recaps.addVideo');
     await settle(fixture);
-    expect(open.mock.calls[0][1]).toMatchObject({ sessionId: 100, replacing: false, note: null });
+    expect(open.mock.calls[0][1]).toMatchObject({
+      sessionId: 100,
+      replacing: false,
+      hasNotes: false,
+    });
     expect(open.mock.calls[0][1].label).toContain('Lindy Hop · Beginners · ');
     expect(notify.success).toHaveBeenCalledWith('recaps.published');
     expect(changed).toHaveBeenCalledTimes(1);
@@ -69,7 +81,7 @@ describe('SessionRecapComponent', () => {
     expect(text).toContain('recaps.until');
     clickButton(el, 'recaps.replace');
     await settle(fixture);
-    expect(open.mock.calls[0][1]).toMatchObject({ replacing: true, note: 'Swingout from closed' });
+    expect(open.mock.calls[0][1]).toMatchObject({ replacing: true, hasNotes: true });
   });
 
   it('gives no last day when the school keeps the videos', () => {
@@ -78,36 +90,71 @@ describe('SessionRecapComponent', () => {
     expect(text).not.toContain('recaps.until');
   });
 
-  it('edits the note', async () => {
+  it('writes the first notes, saying what was there before', async () => {
+    const open = vi.fn(async (_c: unknown, data: { save(v: object): Promise<unknown> }) =>
+      data.save({ note: '  The new turn ' }),
+    );
+    const { fixture, el, api, notify, changed } = render(null, false, open, false, true);
+    expect(textOf(el)).toContain('recaps.notesHelp');
+    expect(textOf(el)).not.toContain('recaps.addVideo');
+    clickButton(el, 'recaps.addNotes');
+    await settle(fixture);
+    expect(api.setNote).toHaveBeenCalledWith(100, 'The new turn', null);
+    expect(notify.success).toHaveBeenCalledWith('common.saved');
+    expect(changed).toHaveBeenCalledTimes(1);
+    expect(open.mock.calls[0][1]).toMatchObject({ sticky: true, removeLabel: undefined });
+
+    open.mockResolvedValueOnce(undefined);
+    clickButton(el, 'recaps.addNotes');
+    await settle(fixture);
+    expect(changed).toHaveBeenCalledTimes(1);
+  });
+
+  it('edits notes, which emptied are deleted', async () => {
     const open = vi.fn(async (_c: unknown, data: { save(v: object): Promise<unknown> }) =>
       data.save({ note: '  ' }),
     );
-    const { fixture, el, api, changed } = render(recap({ note: null }), true, open);
-    clickButton(el, 'recaps.editNote');
+    const { fixture, el, api } = render(notes(), true, open);
+    expect(el.querySelector('video')).toBeNull();
+    expect(textOf(el)).toContain('recaps.addVideo');
+    expect(textOf(el)).not.toContain('recaps.deleteVideo');
+    clickButton(el, 'recaps.editNotes');
     await settle(fixture);
-    expect(api.setNote).toHaveBeenCalledWith(5, null);
-    expect(changed).toHaveBeenCalled();
-
-    open.mockResolvedValueOnce(undefined);
-    changed.mockClear();
-    clickButton(el, 'recaps.editNote');
-    await settle(fixture);
-    expect(changed).not.toHaveBeenCalled();
+    expect(api.setNote).toHaveBeenCalledWith(100, null, 'Swingout from closed');
   });
 
-  it('deletes it after asking', async () => {
+  it('deletes notes from their dialog, after asking', async () => {
+    const open = vi
+      .fn()
+      .mockResolvedValueOnce(FORM_REMOVE)
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(FORM_REMOVE)
+      .mockResolvedValueOnce(true);
+    const { fixture, el, api, notify, changed } = render(recap(), true, open);
+    clickButton(el, 'recaps.editNotes');
+    await settle(fixture);
+    expect(open.mock.calls[0][1]).toMatchObject({ removeLabel: 'recaps.deleteNotes' });
+    expect(api.setNote).not.toHaveBeenCalled();
+    clickButton(el, 'recaps.editNotes');
+    await settle(fixture);
+    expect(api.setNote).toHaveBeenCalledWith(100, null, 'Swingout from closed');
+    expect(notify.success).toHaveBeenCalledWith('common.deleted');
+    expect(changed).toHaveBeenCalledTimes(1);
+  });
+
+  it('deletes the video after asking', async () => {
     const open = vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true);
     const { fixture, el, api, notify, changed } = render(recap(), false, open);
     expect(textOf(el)).not.toContain('recaps.replace');
-    clickButton(el, 'common.delete');
+    clickButton(el, 'recaps.deleteVideo');
     await settle(fixture);
     expect(api.remove).not.toHaveBeenCalled();
-    clickButton(el, 'common.delete');
+    clickButton(el, 'recaps.deleteVideo');
     await settle(fixture);
     expect(api.remove).toHaveBeenCalledWith(5);
     expect(notify.success).toHaveBeenCalledWith('common.deleted');
     api.remove.mockRejectedValueOnce(new Error('x'));
-    clickButton(el, 'common.delete');
+    clickButton(el, 'recaps.deleteVideo');
     await settle(fixture);
     expect(notify.error).toHaveBeenCalled();
     expect(changed).toHaveBeenCalledTimes(2);
@@ -120,6 +167,7 @@ describe('SessionRecapComponent', () => {
     TestBed.resetTestingModule();
     const demo = render(null, true, vi.fn(), true).el;
     expect(textOf(demo)).toContain('recaps.demoLocked');
-    expect(demo.querySelector('button')).toBeNull();
+    expect(textOf(demo)).not.toContain('recaps.addVideo');
+    expect(textOf(demo)).toContain('recaps.addNotes');
   });
 });

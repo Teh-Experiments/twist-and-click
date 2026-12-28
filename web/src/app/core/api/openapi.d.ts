@@ -2000,6 +2000,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/sessions/{session}/note': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Writes the notes of a class date, with a video or without, or deletes
+     *     them (null). "was" is what they said when the person opened them
+     */
+    put: operations['recap.note'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/recaps/{recap}': {
     parameters: {
       query?: never;
@@ -2008,8 +2028,9 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    put: operations['recap.update'];
+    put?: never;
     post?: never;
+    /** Deletes the video. The notes stay, until they are deleted themselves */
     delete: operations['recap.destroy'];
     options?: never;
     head?: never;
@@ -3286,7 +3307,7 @@ export interface components {
       duration_seconds: number | null;
       published_at: string | null;
       last_day: string | null;
-      video_url: string;
+      video_url: string | null;
       poster_url: string | null;
       file_missing: boolean;
     };
@@ -5785,6 +5806,7 @@ export interface operations {
               }[];
               recap: components['schemas']['RecapResource'] | null;
               can_add_recap: boolean;
+              can_add_note: boolean;
               open_spots: {
                 /** @enum {string} */
                 role: 'leader' | 'follower';
@@ -10946,13 +10968,13 @@ export interface operations {
       };
     };
   };
-  'recap.update': {
+  'recap.note': {
     parameters: {
       query?: never;
       header?: never;
       path: {
-        /** @description The recap ID */
-        recap: number;
+        /** @description The session ID */
+        session: number;
       };
       cookie?: never;
     };
@@ -10960,6 +10982,7 @@ export interface operations {
       content: {
         'application/json': {
           note: string | null;
+          was: string | null;
         };
       };
     };
@@ -10970,7 +10993,7 @@ export interface operations {
         };
         content: {
           'application/json': {
-            data: components['schemas']['RecapResource'];
+            data: components['schemas']['RecapResource'] | null;
           };
         };
       };
@@ -14039,6 +14062,7 @@ export interface operations {
               }[];
               recap: components['schemas']['RecapResource'] | null;
               can_add_recap: boolean;
+              can_add_note: boolean;
               mine: boolean;
               my_absence: {
                 id: number;

@@ -92,10 +92,8 @@ export class ShellComponent {
   protected readonly newEventsInMore = computed(() =>
     this.moreGroups().some((g) => g.items.some((i) => i.eventsBadge)) ? this.newEvents() : 0,
   );
-  /** Recap videos added since the student last opened Recaps. */
-  protected readonly newRecaps = computed(() =>
-    this.recaps.enabled() ? this.recaps.fresh().length : 0,
-  );
+  /** Recaps added since the student last opened Recaps. */
+  protected readonly newRecaps = computed(() => this.recaps.fresh().length);
 
   protected readonly initials = computed(() => initials(this.session.user()?.name ?? ''));
 

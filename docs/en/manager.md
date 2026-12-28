@@ -719,6 +719,19 @@ teachers' **calendar link** (each person can leave them out in **My
 profile**). Publishing, cancelling and deleting events are in the
 **Activity**. Students see past events for 30 days after their last date.
 
+## Class notes
+
+Teachers and managers can write what a class covered, on its date: the steps,
+the music, what to practise. Open the class date (from **Calendar** or
+**Today**) once the class has started and press **Write notes**. **Edit the
+notes** changes them, and deletes them from the same window. If two people
+write at once, the app tells the second one instead of losing the first one's
+text.
+
+The students on the class list of that date read them in their **Recaps**
+section, also those who missed it, and so does whoever took an open spot. There
+is nothing to switch on, no email is sent, and notes have no last day.
+
 ## Recap videos
 
 Teachers and managers can add one short video to a class date once the class
@@ -728,12 +741,13 @@ optional: turn it on in **Settings > Recaps**, and a date without a video looks
 the same as always.
 
 To add one, open the class date (from **Calendar** or **Today**) and press
-**Add the recap**. Choose a video from the phone or computer, add a note if it
-helps ("Swingout from closed, then the new turn") and press **Publish**. The
+**Add a video**. Choose a video from the phone or computer, add notes if they
+help ("Swingout from closed, then the new turn") and press **Publish**. The
 app makes the video smaller in that same phone or computer and then sends it:
 keep the page open until it finishes. If the connection drops, it goes on where
 it stopped. A video can be up to 5 minutes long. The same place shows the video
-afterwards, with **Replace the video**, **Edit the note** and **Delete**.
+afterwards, with **Replace the video** and **Delete the video**. If the date has
+notes, they stay when the video goes.
 
 - **Who watches it**: the students on the class list of that date, also those
   who gave notice or were on a pause, and those who took an open spot.
@@ -770,7 +784,7 @@ Settings has six sections:
 - **Recaps**: the switch for recap videos, how long they stay, the space they
   may take and take now, and the list of videos from the largest down, to
   delete some (see **Recap videos**). Turning them off hides them, it does not
-  delete them.
+  delete them, and class notes go on as always.
 - **Appearance**: the school's skin (the whole look: fonts, colours and
   corners; it changes nothing else), the school's logo (PNG, JPEG or WebP; it
   is shrunk automatically) and the accent colour of buttons and links, or the
@@ -969,7 +983,9 @@ of that page again in the settings of their browser or phone.
 - **I can't teach this class**, on their own classes that have not started: tells
   you, with a note if they like. **I can teach it after all** takes it back,
   until you choose someone else.
-- **Recap videos**, if the school uses them: **Add the recap** on a class that
+- **Class notes**: **Write notes** on a class that has started, also from
+  **Home** on the same day (see **Class notes**).
+- **Recap videos**, if the school uses them: **Add a video** on a class that
   has ended, also from **Home** on the same day.
 - **Events**: the school's events, read only, and the next ones on Home.
 - **My profile**: a **calendar link** with the classes they teach (and the
@@ -996,7 +1012,7 @@ of that page again in the settings of their browser or phone.
   event has its poster, dates, place with a map link, price, the school's
   sign-up or tickets button and **Add to my calendar**. The next three in
   the coming month are also on Home, and their dates in the 14-day list.
-- **Recaps**, if the school uses them: the videos of their past classes, newest
+- **Recaps**, once there are any: the videos and notes of their past classes, newest
   first, with a filter by class and another for the classes they missed. A dot
   on the menu marks new ones, and **Home** shows those of the last 7 days.
 - **Open spots**: the spots they can take right now and the ones they have
@@ -1008,7 +1024,7 @@ of that page again in the settings of their browser or phone.
 - **My absences**: the recoveries they have left (with their last day, if
   they expire), the ones used, the school's absence limit if there is one,
   upcoming notices and past ones by month, marked **In time** or **Late**,
-  with a link to the recap video when there is one.
+  with a link to the recap when there is one.
 - **Progress**: the classes they danced, their activity calendar, styles,
   **My levels** (their level in each style and each role) and personal bests, and every badge with what is left to the next
   one (see **Progress and badges**), their goal for the term and the

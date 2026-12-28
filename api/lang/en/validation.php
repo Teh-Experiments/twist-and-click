@@ -240,6 +240,7 @@ return [
         'active' => 'active',
         'partner' => 'partner',
         'note' => 'note',
+        'was' => 'note',
         'message' => 'message',
         'reason' => 'reason',
         'done' => 'done',

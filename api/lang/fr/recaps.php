@@ -6,4 +6,6 @@ return [
     'too_big' => 'La vidéo est trop lourde : :mb Mo au maximum.',
     'too_long' => 'La vidéo est trop longue : :minutes minutes au maximum.',
     'not_a_video' => 'La vidéo n\'est pas arrivée complète, ou ce n\'est pas un MP4 ou un MOV avec de la vidéo H.264.',
+    'notes_not_open' => 'Les notes peuvent être écrites une fois le cours commencé.',
+    'notes_changed' => 'Quelqu\'un d\'autre a modifié ces notes entre-temps. Copiez votre texte, fermez cette fenêtre et rouvrez les notes pour l\'ajouter.',
 ];
