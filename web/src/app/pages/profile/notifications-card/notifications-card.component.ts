@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { LanguageService } from '../../../core/language.service';
 import { NotifyService } from '../../../core/notify.service';
-import { PartnerBoardService } from '../../../core/partner-board.service';
+import { BulletinBoardService } from '../../../core/bulletin-board.service';
 import { PushService } from '../../../core/push.service';
 import { NoticeChoice, NoticeGroup, PushDevice } from '../../../core/models/push.model';
 import { SessionService } from '../../../core/session.service';
@@ -31,7 +31,7 @@ export class NotificationsCardComponent {
   private readonly language = inject(LanguageService);
   private readonly session = inject(SessionService);
   private readonly partners = inject(StudentPartnersService);
-  private readonly board = inject(PartnerBoardService);
+  private readonly board = inject(BulletinBoardService);
 
   protected readonly asked = loader(
     () => true,

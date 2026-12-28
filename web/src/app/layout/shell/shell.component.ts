@@ -9,7 +9,7 @@ import { filter, map } from 'rxjs';
 import { Role } from '../../core/session.model';
 import { SessionService } from '../../core/session.service';
 import { NoticesService } from '../../core/notices.service';
-import { PartnerBoardService } from '../../core/partner-board.service';
+import { BulletinBoardService } from '../../core/bulletin-board.service';
 import { RecapsService } from '../../core/recaps.service';
 import { SchoolEventsService } from '../../core/school-events.service';
 import { StudentSpotsService } from '../../core/student-spots.service';
@@ -74,7 +74,7 @@ export class ShellComponent {
   private readonly spots = inject(StudentSpotsService);
   private readonly events = inject(SchoolEventsService);
   private readonly recaps = inject(RecapsService);
-  private readonly board = inject(PartnerBoardService);
+  private readonly board = inject(BulletinBoardService);
   private readonly notices = inject(NoticesService);
   private readonly router = inject(Router);
 

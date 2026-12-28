@@ -399,20 +399,22 @@ Partner:innen selbst wählen** unter **Einstellungen > Regeln der Schule** aus.
 Dann kann niemand mehr anfragen, und du verbindest Paare wie oben beschrieben.
 Schon verschickte Anfragen lassen sich weiterhin beantworten und bestätigen.
 
-**Partnerbörse.** Wer niemanden zum Tanzen hat, kann in der Partnerbörse im
-eigenen Menü suchen: jemanden, um sich gemeinsam für einen Kurs anzumelden, oder
-jemanden zum Üben außerhalb der Kurse. Eine Anzeige besteht nur aus Optionen zum
-Auswählen (der Kurs, oder Tanzstil, Level, Tage und wofür; dazu die Rolle).
-Niemand kann also Nachrichten schreiben, und du musst nichts beaufsichtigen. Die
-anderen sehen einen Vornamen und die Auswahl. Wenn jemand auf **Interessiert
-mich** drückt, erfährt die Person mit der Anzeige den Namen und sagt Ja oder
-Nein. Bei einem Ja bekommt die interessierte Person ihre E-Mail-Adresse, und die
-beiden besprechen alles Weitere unter sich; sonst bekommt niemand eine Adresse.
-Die Partnerbörse meldet niemanden an: Wenn sich zwei einig sind, sagen sie dir
-Bescheid. Anzeigen für einen Kurs verschwinden mit dem Ende des Kursblocks,
-Anzeigen zum Üben nach 60 Tagen. Wenn du die Partnerbörse nicht möchtest, schalte
-**Teilnehmende können die Partnerbörse nutzen** unter **Einstellungen > Regeln
-der Schule** aus.
+**Schwarzes Brett.** In ihrem Menü können die Teilnehmenden jemanden suchen, um
+sich gemeinsam für einen Kurs anzumelden, oder Leute zum Üben außerhalb der
+Kurse: eine Person, mehrere oder andere Paare, wenn sie schon zu zweit sind, im
+Paartanz genauso wie in Stilen, die man allein tanzt. Eine Anzeige besteht nur
+aus Optionen zum Auswählen (der Kurs, oder Tanzstil, Level, Tage, Tageszeiten und
+wofür, zum Beispiel eine Choreografie erarbeiten). Niemand kann also Nachrichten
+schreiben, und du musst nichts beaufsichtigen. Die anderen sehen einen Vornamen
+und die Auswahl. Wenn jemand auf **Interessiert mich** drückt, erfährt die Person
+mit der Anzeige den Namen und sagt Ja oder Nein, zu so vielen Leuten, wie sie
+möchte. Bei einem Ja bekommt die interessierte Person ihre E-Mail-Adresse, und
+die beiden besprechen alles Weitere unter sich; sonst bekommt niemand eine
+Adresse. Das Schwarze Brett meldet niemanden an: Wenn sich zwei einig sind, sagen
+sie dir Bescheid. Anzeigen für einen Kurs verschwinden mit dem Ende des
+Kursblocks, Anzeigen zum Üben nach 60 Tagen. Wenn du das Schwarze Brett nicht
+möchtest, schalte **Teilnehmende können das Schwarze Brett nutzen** unter
+**Einstellungen > Regeln der Schule** aus.
 
 **Blockwechsel.** Der Knopf mit diesem Namen, hier und unter **Schule >
 Kursblöcke**, öffnet eine Schritt-für-Schritt-Hilfe vom endenden Kursblock zum
@@ -875,7 +877,7 @@ Die Einstellungen haben sechs Bereiche:
   Teilnehmende und Lehrkräfte sehen sie, sonst niemand), Zeitzone,
   Standardsprache, Währung, Abmeldefrist, Höchstzahl an Abwesenheiten pro
   Kursblock, Frist zum Nachholen, freie Plätze, ob die Teilnehmenden ihre
-  Partner:innen selbst wählen und die Partnerbörse nutzen können, Mitteilungen auf dem Handy, wer den Zwei-Schritt-Login nutzen darf oder
+  Partner:innen selbst wählen und das Schwarze Brett nutzen können, Mitteilungen auf dem Handy, wer den Zwei-Schritt-Login nutzen darf oder
   muss, nach wie langer Zeit die Daten ausgetretener Teilnehmender gelöscht
   werden (siehe **Persönliche Daten**), und Erfolge (siehe **Fortschritt und
   Abzeichen**). Wenn du die Zeitzone änderst, behalten kommende Termine ihre
@@ -1006,7 +1008,7 @@ Die Schule entscheidet, was sie über Menschen aufbewahrt und wie lange; die App
 gibt ihr die Mittel dazu. Zu jeder Person speichert sie Name, E-Mail-Adresse und
 Telefonnummer, die Tanzrolle, Kurse, Anwesenheit, Abwesenheiten, Pausen,
 Nachholtermine und Abzeichen sowie die Partneranfragen, die sie gestellt hat,
-ihre Anzeigen in der Partnerbörse und die, für die sie sich interessiert hat.
+ihre Anzeigen am Schwarzen Brett und die, für die sie sich interessiert hat.
 Alles liegt in der eigenen Datenbank der Schule, auf ihrem Hosting: Nichts geht
 an die Macher der App. Nur Mitteilungen laufen, wenn jemand sie einschaltet, über
 eine andere Firma (siehe unten).
@@ -1051,7 +1053,7 @@ Mitteilung auf dem Handy oder Computer, eine E-Mail oder beides. Alle wählen da
 selbst unter **Mein Profil > Mitteilungen**, für jede Art von Neuigkeit:
 
 - **Teilnehmende**: Änderungen an ihren Kursen, freie Plätze, ihre
-  Partner:innen (mit den Neuigkeiten der Partnerbörse), Events und Erinnerungen
+  Partner:innen (mit den Neuigkeiten des Schwarzen Bretts), Events und Erinnerungen
   an die Anmeldung. Neuigkeiten zu
   Partner:innen und Events lassen sich auch ganz ausschalten.
 - **Lehrkräfte**: Änderungen an den Kursen, die sie unterrichten.
@@ -1136,10 +1138,10 @@ dieser Seite in den Einstellungen des Browsers oder Handys wieder erlauben.
   hinzufügen** jemanden per E-Mail an, und Anfragen von anderen warten auf der
   Startseite auf ein Ja oder Nein. Die Schule hat das letzte Wort und kann die
   Anfragen ausschalten.
-- **Partnerbörse**: Hier suchen sie jemanden, um sich gemeinsam anzumelden oder
-  zu üben, und wählen dabei nur Optionen aus. Ein Punkt im Menü und eine Karte
+- **Schwarzes Brett**: Hier suchen sie Leute, um sich gemeinsam anzumelden, zu
+  üben oder eine Choreografie zu erarbeiten, und wählen dabei nur Optionen aus. Ein Punkt im Menü und eine Karte
   auf der Startseite zeigen, dass sich jemand für ihre Anzeige interessiert. Sagt
-  jemand Ja zu ihnen, steht die E-Mail-Adresse oben in der Partnerbörse, bis zu
+  jemand Ja zu ihnen, steht die E-Mail-Adresse oben am Schwarzen Brett, bis zu
   einem Monat nach dem Ende der Anzeige.
 - **Events**: was demnächst kommt, Events, deren Termine noch folgen, und
   eingeklappt die der letzten 30 Tage. Ein Punkt im Menü markiert neue. Jedes

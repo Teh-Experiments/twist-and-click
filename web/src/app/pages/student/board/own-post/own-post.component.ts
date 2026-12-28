@@ -3,7 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../../core/language.service';
 import { BoardInterested, BoardPost } from '../../../../core/models/board.model';
 import { NotifyService } from '../../../../core/notify.service';
-import { PartnerBoardService } from '../../../../core/partner-board.service';
+import { BulletinBoardService } from '../../../../core/bulletin-board.service';
 import { SessionService } from '../../../../core/session.service';
 import { actionRunner } from '../../../../shared/action-runner.utils';
 import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
@@ -21,7 +21,7 @@ import { PostDetailsComponent } from '../post-details/post-details.component';
   styleUrl: './own-post.component.scss',
 })
 export class OwnPostComponent {
-  private readonly board = inject(PartnerBoardService);
+  private readonly board = inject(BulletinBoardService);
   private readonly dialogs = inject(DialogService);
   private readonly language = inject(LanguageService);
   private readonly notify = inject(NotifyService);

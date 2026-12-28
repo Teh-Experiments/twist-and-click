@@ -11,13 +11,13 @@ import {
   textOf,
 } from '../../../../../testing/providers';
 import { BoardPost } from '../../../../core/models/board.model';
-import { PartnerBoardService } from '../../../../core/partner-board.service';
+import { BulletinBoardService } from '../../../../core/bulletin-board.service';
 import { SessionService } from '../../../../core/session.service';
 import { OwnPostComponent } from './own-post.component';
 
 describe('OwnPostComponent', () => {
   function render(over: Partial<BoardPost> = {}, sure = true) {
-    const board = mockService(PartnerBoardService, {
+    const board = mockService(BulletinBoardService, {
       answer: vi.fn().mockResolvedValue(undefined),
       takeDown: vi.fn().mockResolvedValue(undefined),
     });

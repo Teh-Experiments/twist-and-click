@@ -563,10 +563,10 @@ Du hast eine:n Partner:in
 Die Schule hat dich und Bea in Lindy hop Intermediate (Winter 2027) als Paar verbunden. Wann: Dienstag, 19:00–20:00 (Big room); Erster gemeinsamer Termin: Dienstag, 12. Januar, 19:00; Deine Rolle: Follower
 
 === board, interested in a class together
-Bea interessiert sich für deine Anzeige in der Partnerbörse
+Bea interessiert sich für deine Anzeige am Schwarzen Brett
 
 # Jemand interessiert sich für deine Anzeige
-Bea würde sich gern mit dir für Lindy hop Intermediate anmelden (Winter 2027). Das hast du in die Partnerbörse gestellt.
+Bea würde sich gern mit dir für Lindy hop Intermediate anmelden (Winter 2027). Das hast du ans Schwarze Brett gehängt.
 Sag in der App, ob du Kontakt möchtest. Wenn du Ja sagst, geben wir dieser Person deine E-Mail-Adresse, damit sie dir schreiben kann. Wenn du Nein sagst, bekommt sie sie nie.
 App öffnen: https://school.example/student/board
 In deinem Profil kannst du E-Mails zu deinen Partner:innen ausschalten.
@@ -574,13 +574,13 @@ Swing BCN
 
 On a phone, opens /student/board
 Jemand interessiert sich für deine Anzeige
-Bea würde sich gern mit dir für Lindy hop Intermediate anmelden (Winter 2027). Das hast du in die Partnerbörse gestellt. Sag in der App, ob du Kontakt möchtest. Wenn du Ja sagst, geben wir dieser Person deine E-Mail-Adresse, damit sie dir schreiben kann. Wenn du Nein sagst, bekommt sie sie nie.
+Bea würde sich gern mit dir für Lindy hop Intermediate anmelden (Winter 2027). Das hast du ans Schwarze Brett gehängt. Sag in der App, ob du Kontakt möchtest. Wenn du Ja sagst, geben wir dieser Person deine E-Mail-Adresse, damit sie dir schreiben kann. Wenn du Nein sagst, bekommt sie sie nie.
 
 === board, interested in practising
-Bea interessiert sich für deine Anzeige in der Partnerbörse
+Bea interessiert sich für deine Anzeige am Schwarzen Brett
 
 # Jemand interessiert sich für deine Anzeige
-Bea würde gern mit dir Lindy hop Intermediate üben. Das hast du in die Partnerbörse gestellt.
+Bea würde gern mit dir Lindy hop Intermediate üben. Das hast du ans Schwarze Brett gehängt.
 Sag in der App, ob du Kontakt möchtest. Wenn du Ja sagst, geben wir dieser Person deine E-Mail-Adresse, damit sie dir schreiben kann. Wenn du Nein sagst, bekommt sie sie nie.
 App öffnen: https://school.example/student/board
 In deinem Profil kannst du E-Mails zu deinen Partner:innen ausschalten.
@@ -588,13 +588,13 @@ Swing BCN
 
 On a phone, opens /student/board
 Jemand interessiert sich für deine Anzeige
-Bea würde gern mit dir Lindy hop Intermediate üben. Das hast du in die Partnerbörse gestellt. Sag in der App, ob du Kontakt möchtest. Wenn du Ja sagst, geben wir dieser Person deine E-Mail-Adresse, damit sie dir schreiben kann. Wenn du Nein sagst, bekommt sie sie nie.
+Bea würde gern mit dir Lindy hop Intermediate üben. Das hast du ans Schwarze Brett gehängt. Sag in der App, ob du Kontakt möchtest. Wenn du Ja sagst, geben wir dieser Person deine E-Mail-Adresse, damit sie dir schreiben kann. Wenn du Nein sagst, bekommt sie sie nie.
 
 === board, yes to a class together
-Bea möchte Kontakt mit dir: Partnerbörse
+Bea möchte Kontakt mit dir: Schwarzes Brett
 
 # Ihr könnt jetzt Kontakt aufnehmen
-Bea aus der Partnerbörse möchte Kontakt mit dir, damit ihr euch gemeinsam für Lindy hop Intermediate anmelden könnt (Winter 2027).
+Bea vom Schwarzen Brett möchte Kontakt mit dir, damit ihr euch gemeinsam für Lindy hop Intermediate anmelden könnt (Winter 2027).
 Schreib an bea@example.com, um alles Weitere zu besprechen.
 App öffnen: https://school.example/student/board
 In deinem Profil kannst du E-Mails zu deinen Partner:innen ausschalten.
@@ -602,13 +602,13 @@ Swing BCN
 
 On a phone, opens /student/board
 Ihr könnt jetzt Kontakt aufnehmen
-Bea aus der Partnerbörse möchte Kontakt mit dir, damit ihr euch gemeinsam für Lindy hop Intermediate anmelden könnt (Winter 2027). Die E-Mail-Adresse findest du in der App in der Partnerbörse.
+Bea vom Schwarzen Brett möchte Kontakt mit dir, damit ihr euch gemeinsam für Lindy hop Intermediate anmelden könnt (Winter 2027). Die E-Mail-Adresse findest du in der App am Schwarzen Brett.
 
 === board, yes to practising
-Bea möchte Kontakt mit dir: Partnerbörse
+Bea möchte Kontakt mit dir: Schwarzes Brett
 
 # Ihr könnt jetzt Kontakt aufnehmen
-Bea aus der Partnerbörse möchte Kontakt mit dir, damit ihr zusammen Lindy hop Intermediate üben könnt.
+Bea vom Schwarzen Brett möchte Kontakt mit dir, damit ihr zusammen Lindy hop Intermediate üben könnt.
 Schreib an bea@example.com, um alles Weitere zu besprechen.
 App öffnen: https://school.example/student/board
 In deinem Profil kannst du E-Mails zu deinen Partner:innen ausschalten.
@@ -616,7 +616,7 @@ Swing BCN
 
 On a phone, opens /student/board
 Ihr könnt jetzt Kontakt aufnehmen
-Bea aus der Partnerbörse möchte Kontakt mit dir, damit ihr zusammen Lindy hop Intermediate üben könnt. Die E-Mail-Adresse findest du in der App in der Partnerbörse.
+Bea vom Schwarzen Brett möchte Kontakt mit dir, damit ihr zusammen Lindy hop Intermediate üben könnt. Die E-Mail-Adresse findest du in der App am Schwarzen Brett.
 
 === event, new
 Neues Event: Winter social

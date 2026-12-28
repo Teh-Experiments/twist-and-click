@@ -135,7 +135,7 @@ describe('RulesTabComponent', () => {
     );
   });
 
-  it('takes the partner board away', async () => {
+  it('takes the bulletin board away', async () => {
     const { fixture, el, api } = await render();
     const box = el.querySelector<HTMLElement>('#st-board')!;
     expect(box.getAttribute('aria-checked')).toBe('true');
@@ -144,7 +144,7 @@ describe('RulesTabComponent', () => {
     submit(el);
     await settle(fixture);
     expect(api.saveSettings).toHaveBeenCalledWith(
-      expect.objectContaining({ partner_board_enabled: false }),
+      expect.objectContaining({ bulletin_board_enabled: false }),
     );
   });
 

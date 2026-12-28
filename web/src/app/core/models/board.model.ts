@@ -1,9 +1,11 @@
-/** The partner board: posts made only of options, and who is interested in them. */
+/** The bulletin board: posts made only of options, and who is interested in them. */
 import type { ClassSummary, DanceRole } from './enrolments.model';
 
 /** class: to enrol in a class together; practice: to practise outside the classes. */
 export type BoardKind = 'class' | 'practice';
 export type BoardTime = 'morning' | 'afternoon' | 'evening';
+/** Who they look for to practise: a person, several, or couples like their own. */
+export type BoardCompany = 'person' | 'group' | 'couples';
 export type BoardGoal = 'review' | 'technique' | 'choreography' | 'competition' | 'social';
 
 export interface BoardPost {
@@ -14,11 +16,13 @@ export interface BoardPost {
   discipline: { id: number; name: string; colour: string | null };
   /** Null for any level. */
   level: { id: number; name: string } | null;
-  /** What whoever posted dances; null in a style without roles. */
+  /** Of those to practise, who they look for. */
+  company: BoardCompany | null;
+  /** What whoever posted dances; null when it makes no difference: a style without roles, a group or couples. */
   role: DanceRole | null;
   class: ClassSummary | null;
   term: { id: number; name: string } | null;
-  /** Of those to practise; Monday is 1. */
+  /** Of those to practise; Monday is 1. Without any, any day; the same for the times. */
   weekdays: number[];
   times: BoardTime[];
   goals: BoardGoal[];
@@ -46,7 +50,7 @@ export interface BoardContact {
   about: string;
 }
 
-export interface PartnerBoard {
+export interface BulletinBoard {
   posts: BoardPost[];
   mine: BoardPost[];
   contacts: BoardContact[];
@@ -71,6 +75,7 @@ export interface NewBoardPost {
   term_id?: number;
   discipline_id?: number;
   level_id?: number | null;
+  company?: BoardCompany;
   weekdays?: number[];
   times?: BoardTime[];
   goals?: BoardGoal[];

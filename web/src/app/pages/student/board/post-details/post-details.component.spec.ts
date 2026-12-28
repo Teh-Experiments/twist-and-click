@@ -21,10 +21,12 @@ describe('PostDetailsComponent', () => {
     expect(el.querySelector('[data-testid="goals"]')).toBeNull();
   });
 
-  it('says what to practise for, and no role in a style without them', () => {
-    const el = render(practicePost({ role: null, goals: ['technique', 'social'] }));
+  it('says what to practise for, and that they look for a group', () => {
+    const el = render(
+      practicePost({ role: null, company: 'group', goals: ['technique', 'social'] }),
+    );
     expect(textOf(el)).toContain('board.goals.technique');
     expect(textOf(el)).toContain('board.goals.social');
-    expect(el.querySelector('[data-testid="looks-for"]')).toBeNull();
+    expect(textOf(el)).toContain('board.looksFor.group');
   });
 });

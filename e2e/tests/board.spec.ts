@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { choose, login } from './helpers';
 
-test('a student answers who is interested in their post on the partner board', async ({ page }) => {
+test('a student answers who is interested in their post on the bulletin board', async ({
+  page,
+}) => {
   await login(page, 'student');
   await page.getByTestId('board-asks').getByRole('link', { name: 'Ver quién' }).click();
   await expect(page).toHaveURL(/\/student\/board$/);
@@ -17,6 +19,34 @@ test('a student answers who is interested in their post on the partner board', a
   await expect(mine.getByTestId('shared-with')).toBeVisible();
   await expect(mine.getByTestId('interested')).toBeHidden();
   await expect(menu.getByTestId('board-dot')).toBeHidden();
+});
+
+test('a student looks for a group in a style danced alone, on any day', async ({ page }) => {
+  await login(page, 'student');
+  await page.goto('/student/board');
+  const mine = page.getByTestId('own-post');
+  await expect(mine.first()).toBeVisible();
+  const before = await mine.count();
+
+  await page.getByRole('button', { name: 'Nuevo anuncio' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByText('Gente con quien practicar').click();
+  await choose(page, dialog.getByLabel('Estilo de baile'), 'Solo jazz');
+  await choose(page, dialog.getByLabel('¿A quién buscas?'), 'A varias personas, un grupo');
+  await expect(dialog.getByRole('button', { name: 'Sin preferencia', pressed: true })).toHaveCount(
+    2,
+  );
+  await dialog.getByRole('button', { name: 'Crear una coreografía' }).click();
+  await dialog.getByRole('button', { name: 'Poner en el tablón' }).click();
+  await expect(dialog).toBeHidden();
+
+  await expect(mine).toHaveCount(before + 1);
+  await expect(mine.first()).toContainText('Solo jazz · Cualquier nivel');
+  await expect(mine.first()).toContainText('Cualquier día · Cualquier hora');
+  await expect(mine.first()).toContainText('Busca a varias personas');
+  await mine.first().getByRole('button', { name: 'Quitar' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Quitar' }).click();
+  await expect(mine).toHaveCount(before);
 });
 
 test('a student posts by choosing options, takes it down, and says a post interests them', async ({

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** A student who would like to be in touch with whoever put a post on the partner board. */
+/** A student who would like to be in touch with whoever put a post on the bulletin board. */
 #[Fillable(['board_post_id', 'user_id', 'status'])]
 #[Hidden(['created_at', 'updated_at'])]
 class BoardInterest extends Model

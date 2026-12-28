@@ -2,6 +2,7 @@
 
 namespace App\Support\Partners;
 
+use App\Enums\BoardCompany;
 use App\Enums\BoardInterestStatus as Status;
 use App\Enums\BoardKind;
 use App\Enums\SessionStatus;
@@ -21,13 +22,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
- * The board where students look for someone to enrol in a class with, or to
- * practise with. Nobody writes anything, so there is nothing to watch over:
+ * The bulletin board, where students look for someone to enrol in a class with,
+ * or for a person, a group or other couples to practise with. Nobody writes anything, so there is nothing to watch over:
  * a post is made of options, and shows only a first name. Someone interested
  * says so; whoever posted is asked whether they want to be in touch with
  * that person, and only their yes gives the other one their email address.
  */
-class PartnerBoard
+class BulletinBoard
 {
     /** Posts a student can have up at the same time. */
     public const MAX_POSTS = 5;
@@ -51,7 +52,7 @@ class PartnerBoard
 
     public static function enabled(): bool
     {
-        return (bool) (Setting::loaded()->partner_board_enabled ?? true);
+        return (bool) (Setting::loaded()->bulletin_board_enabled ?? true);
     }
 
     /** @return Collection<int, BoardPost> the other students' posts, the newest first, with this one's interest in each */
@@ -114,7 +115,7 @@ class PartnerBoard
             $mine = $this->up()->where('user_id', $student->id)->get();
             abort_if($mine->contains(fn (BoardPost $p) => $p->kind === $kind && ($kind === BoardKind::ClassTogether
                 ? $p->dance_class_id === $about['dance_class_id'] && $p->term_id === $about['term_id']
-                : $p->discipline_id === $about['discipline_id'])), 422, __("board.already_posted_{$kind->value}"));
+                : $p->discipline_id === $about['discipline_id'] && $p->company === $about['company'])), 422, __("board.already_posted_{$kind->value}"));
             abort_if($mine->count() >= self::MAX_POSTS, 422, __('board.too_many_posts', ['max' => self::MAX_POSTS]));
 
             return BoardPost::query()->create(['user_id' => $student->id, 'kind' => $kind] + $about)->load([...self::WITH, 'interests']);
@@ -241,16 +242,21 @@ class PartnerBoard
         $style = Discipline::query()->with('levels')->where('active', true)->findOrFail((int) $data['discipline_id']);
         $level = isset($data['level_id']) ? $style->levels->firstWhere('id', (int) $data['level_id']) : null;
         abort_if(isset($data['level_id']) && $level === null, 422, __('board.other_level'));
-        abort_if($style->partnered && empty($data['role']), 422, __('board.role_needed'));
-        $days = array_map(intval(...), $data['weekdays']);
+        $company = BoardCompany::from($data['company']);
+        abort_if($company === BoardCompany::Couples && ! $style->partnered, 422, __('board.no_couples'));
+        // Only one person has to dance the other role.
+        $hasRole = $style->partnered && $company === BoardCompany::Person;
+        abort_if($hasRole && empty($data['role']), 422, __('board.role_needed'));
+        $days = array_map(intval(...), $data['weekdays'] ?? []);
         sort($days);
 
         return [
             'discipline_id' => $style->id,
             'level_id' => $level?->id,
-            'role' => $style->partnered ? $data['role'] : null,
+            'company' => $company,
+            'role' => $hasRole ? $data['role'] : null,
             'weekdays' => $days,
-            'times' => $data['times'],
+            'times' => $data['times'] ?? [],
             'goals' => $data['goals'] ?? [],
             'until' => $this->scheduler->today()->addDays(self::PRACTICE_DAYS),
         ];

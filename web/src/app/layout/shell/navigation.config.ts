@@ -14,7 +14,7 @@ export interface NavItem {
   eventsBadge?: boolean;
   /** Only where there are class recaps, videos or notes (RecapsService.enabled); shows a dot when one was added since the student last looked. */
   recaps?: boolean;
-  /** Only for schools with the partner board; shows a dot while someone waits for the student's answer. */
+  /** Only for schools with the bulletin board; shows a dot while someone waits for the student's answer. */
   board?: boolean;
   /**
    * Pages outside the menu that belong here when opened directly, such as a

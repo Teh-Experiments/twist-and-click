@@ -1,11 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { form, required, validate } from '@angular/forms/signals';
+import { form, required } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { BoardApiService } from '../../../../core/board-api.service';
 import { LanguageService } from '../../../../core/language.service';
 import {
+  BoardCompany,
   BoardGoal,
   BoardKind,
   BoardOptions,
@@ -14,7 +15,7 @@ import {
 } from '../../../../core/models/board.model';
 import { DanceRole } from '../../../../core/models/enrolments.model';
 import { NotifyService } from '../../../../core/notify.service';
-import { PartnerBoardService } from '../../../../core/partner-board.service';
+import { BulletinBoardService } from '../../../../core/bulletin-board.service';
 import { weekdayNames } from '../../../../shared/dates.utils';
 import { holdDialogWhile, injectDialogRef } from '../../../../shared/dialog.service';
 import { FORM } from '../../../../shared/form.imports';
@@ -24,7 +25,7 @@ import { SelectOption } from '../../../../shared/forms/select/select.component';
 import { ROLES, classLabel } from '../../../../shared/labels.utils';
 import { loader } from '../../../../shared/loader.utils';
 import { UI } from '../../../../shared/ui.imports';
-import { BOARD_GOALS, BOARD_TIMES } from '../board.utils';
+import { BOARD_COMPANIES, BOARD_GOALS, BOARD_TIMES } from '../board.utils';
 
 interface PostForm {
   kind: BoardKind;
@@ -32,14 +33,16 @@ interface PostForm {
   class: BoardOptions['classes'][number] | null;
   discipline_id: number | null;
   level_id: number | null;
+  company: BoardCompany;
   role: DanceRole | null;
+  /** None for no preference, as in the times. */
   weekdays: number[];
   times: BoardTime[];
   goals: BoardGoal[];
 }
 
 /**
- * A new post on the partner board. Everything is chosen from options, so
+ * A new post on the bulletin board. Everything is chosen from options, so
  * there is nothing for the school to watch over. Closes with true once it is up.
  */
 @Component({
@@ -52,7 +55,7 @@ interface PostForm {
 })
 export class PostDialogComponent {
   private readonly api = inject(BoardApiService);
-  private readonly board = inject(PartnerBoardService);
+  private readonly board = inject(BulletinBoardService);
   private readonly language = inject(LanguageService);
   private readonly notify = inject(NotifyService);
   private readonly translate = inject(TranslateService);
@@ -64,6 +67,7 @@ export class PostDialogComponent {
     class: null,
     discipline_id: null,
     level_id: null,
+    company: 'person',
     role: null,
     weekdays: [],
     times: [],
@@ -76,13 +80,7 @@ export class PostDialogComponent {
       const practice = () => this.model().kind === 'practice';
       required(p.class, { when: () => !practice() });
       required(p.discipline_id, { when: practice });
-      required(p.role, { when: () => this.partnered() });
-      validate(p.weekdays, ({ value }) =>
-        practice() && !value().length ? { kind: 'chooseOne' } : null,
-      );
-      validate(p.times, ({ value }) =>
-        practice() && !value().length ? { kind: 'chooseOne' } : null,
-      );
+      required(p.role, { when: () => this.hasRole() });
     },
     { submission: { action: (f) => sendForm(f, this.error, this.translate, () => this.send()) } },
   );
@@ -118,10 +116,18 @@ export class PostDialogComponent {
     { value: null, key: 'board.anyLevel' },
     ...(this.style()?.levels ?? []).map((l) => ({ value: l.id, label: l.name })),
   ]);
-  /** Some styles are danced alone: nobody leads or follows. */
-  protected readonly partnered = computed(
-    () => this.model().kind === 'class' || !!this.style()?.partnered,
+  /** Couples only make sense in a style danced with a partner. */
+  protected readonly companyOptions = computed<SelectOption[]>(() =>
+    BOARD_COMPANIES.filter((c) => c !== 'couples' || this.style()?.partnered).map((value) => ({
+      value,
+      key: `board.form.companies.${value}`,
+    })),
   );
+  /** What they dance only matters to find one person for a style with leaders and followers. */
+  protected readonly hasRole = computed(() => {
+    const { kind, company } = this.model();
+    return kind === 'class' || (company === 'person' && !!this.style()?.partnered);
+  });
   protected readonly roleOptions: SelectOption[] = ROLES.map((r) => ({
     value: r,
     key: `board.looksFor.${r}`,
@@ -142,9 +148,12 @@ export class PostDialogComponent {
     this.form.kind().value.set(kind as BoardKind);
   }
 
-  /** The levels of one style are not those of another. */
-  protected styleChanged(): void {
+  /** The levels of one style are not those of another, and there are no couples in one danced alone. */
+  protected styleChanged(id: unknown): void {
     this.form.level_id().value.set(null);
+    const style = this.options.value()?.styles.find((s) => s.id === id);
+    if (!style?.partnered && this.model().company === 'couples')
+      this.form.company().value.set('person');
   }
 
   private async send(): Promise<void> {
@@ -164,7 +173,8 @@ export class PostDialogComponent {
       };
     return {
       kind: m.kind,
-      role: this.partnered() ? m.role : null,
+      company: m.company,
+      role: this.hasRole() ? m.role : null,
       discipline_id: m.discipline_id!,
       level_id: m.level_id,
       weekdays: m.weekdays,

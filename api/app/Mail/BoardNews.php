@@ -14,7 +14,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /**
- * News of the partner board: "interested" (someone would like to be in touch
+ * News of the bulletin board: "interested" (someone would like to be in touch
  * with whoever posted) or "accepted" (whoever posted said yes, and this is
  * their email address). The address is only in the email: a notification
  * sends them to the board, where it is too, since anyone can see a locked phone.

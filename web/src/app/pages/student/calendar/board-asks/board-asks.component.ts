@@ -1,10 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PartnerBoardService } from '../../../../core/partner-board.service';
+import { BulletinBoardService } from '../../../../core/bulletin-board.service';
 import { countKey } from '../../../../shared/labels.utils';
 import { UI } from '../../../../shared/ui.imports';
 
-/** On Home, that someone interested in a post of theirs on the partner board waits for an answer. Nothing without any. */
+/** On Home, that someone interested in a post of theirs on the bulletin board waits for an answer. Nothing without any. */
 @Component({
   selector: 'app-board-asks',
   imports: [UI, RouterLink],
@@ -13,7 +13,7 @@ import { UI } from '../../../../shared/ui.imports';
   styleUrl: './board-asks.component.scss',
 })
 export class BoardAsksComponent {
-  private readonly board = inject(PartnerBoardService);
+  private readonly board = inject(BulletinBoardService);
 
   protected readonly n = computed(() => this.board.waiting().length);
   protected readonly countKey = countKey;

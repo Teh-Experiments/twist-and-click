@@ -49,7 +49,7 @@
             [formField]="form.discipline_id"
             [options]="styleOptions()"
             [placeholder]="'board.form.stylePlaceholder' | translate"
-            (valueChange)="styleChanged()"
+            (valueChange)="styleChanged($event)"
           />
           <app-field-error [field]="form.discipline_id" />
         </div>
@@ -72,7 +72,15 @@
       </div>
     }
 
-    @if (partnered()) {
+    @if (practice) {
+      <div hlmField>
+        <label hlmFieldLabel for="post-company">{{ 'board.form.company' | translate }}</label>
+        <app-select id="post-company" [formField]="form.company" [options]="companyOptions()" />
+        <app-field-error [field]="form.company" />
+      </div>
+    }
+
+    @if (hasRole()) {
       <div hlmField>
         <label hlmFieldLabel for="post-role">{{ 'board.form.role' | translate }}</label>
         <app-select
@@ -92,12 +100,18 @@
           aria-labelledby="post-days"
           [formField]="form.weekdays"
           [options]="dayOptions()"
+          none="board.form.noPreference"
         />
         <app-field-error [field]="form.weekdays" />
       </div>
       <div hlmField>
         <p hlmFieldLabel id="post-times">{{ 'board.form.times' | translate }}</p>
-        <app-chips aria-labelledby="post-times" [formField]="form.times" [options]="timeOptions" />
+        <app-chips
+          aria-labelledby="post-times"
+          [formField]="form.times"
+          [options]="timeOptions"
+          none="board.form.noPreference"
+        />
         <app-field-error [field]="form.times" />
       </div>
       <div hlmField>

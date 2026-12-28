@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** What came of someone's interest in a post of the partner board. */
+/** What came of someone's interest in a post of the bulletin board. */
 enum BoardInterestStatus: string
 {
     /** Whoever posted has not answered. */

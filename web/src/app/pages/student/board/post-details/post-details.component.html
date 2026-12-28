@@ -1,12 +1,10 @@
 @let p = post();
 <p class="font-semibold">{{ title() }}</p>
 <p class="text-muted-foreground text-sm">{{ when() }}</p>
-@if (p.role) {
-  <p class="mt-1.5 flex items-start gap-1.5 text-sm" data-testid="looks-for">
-    <ng-icon name="iconoirGroup" class="text-primary mt-0.5 shrink-0" aria-hidden="true" />
-    <span>{{ 'board.looksFor.' + p.role | translate }}</span>
-  </p>
-}
+<p class="mt-1.5 flex items-start gap-1.5 text-sm" data-testid="looks-for">
+  <ng-icon name="iconoirGroup" class="text-primary mt-0.5 shrink-0" aria-hidden="true" />
+  <span>{{ looksFor() | translate }}</span>
+</p>
 @if (p.goals.length) {
   <ul class="mt-2 flex flex-wrap gap-1.5" data-testid="goals">
     @for (goal of p.goals; track goal) {

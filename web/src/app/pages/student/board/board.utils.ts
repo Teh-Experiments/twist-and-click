@@ -1,7 +1,8 @@
-import { BoardGoal, BoardPost, BoardTime } from '../../../core/models/board.model';
+import { BoardCompany, BoardGoal, BoardPost, BoardTime } from '../../../core/models/board.model';
 import { classTitle, weeklyTime } from '../../../shared/labels.utils';
 import { weekdayNames } from '../../../shared/dates.utils';
 
+export const BOARD_COMPANIES: readonly BoardCompany[] = ['person', 'group', 'couples'];
 export const BOARD_TIMES: readonly BoardTime[] = ['morning', 'afternoon', 'evening'];
 export const BOARD_GOALS: readonly BoardGoal[] = [
   'review',
@@ -20,14 +21,19 @@ export function postTitle(p: BoardPost, translate: (key: string) => string): str
   });
 }
 
-/** When: "Tuesday 19:00–20:00 · Autumn" for a class, "Mon, Wed · Evenings" to practise. */
+/** When: "Tuesday 19:00–20:00 · Autumn" for a class, "Mon, Wed · Evenings" or "Any day · Any time" to practise. */
 export function postWhen(p: BoardPost, lang: string, translate: (key: string) => string): string {
   if (p.class) return [weeklyTime(p.class, lang), p.term?.name].filter(Boolean).join(' · ');
   const names = weekdayNames(lang, 'short');
   return [
-    p.weekdays.map((d) => names[d - 1]).join(', '),
-    p.times.map((t) => translate('board.times.' + t)).join(', '),
+    p.weekdays.map((d) => names[d - 1]).join(', ') || translate('board.anyDay'),
+    p.times.map((t) => translate('board.times.' + t)).join(', ') || translate('board.anyTime'),
   ].join(' · ');
+}
+
+/** The translation key for who a post looks for: by what each one dances where that matters. */
+export function looksForKey(p: BoardPost): string {
+  return `board.looksFor.${p.role ?? p.company ?? 'person'}`;
 }
 
 /** The styles in some posts, by name, each once. */

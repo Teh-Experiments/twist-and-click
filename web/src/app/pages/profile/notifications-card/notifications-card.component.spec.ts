@@ -91,7 +91,7 @@ describe('NotificationsCardComponent', () => {
     expect(el.querySelectorAll('app-notice-ways')).toHaveLength(1);
     expect(textOf(el)).toContain('push.groups.partnerBySchoolHint');
     expect(textOf(el)).toContain('push.helpEmails');
-    TestBed.inject(SessionService).school.set({ name: 'S', partner_board: true } as never);
+    TestBed.inject(SessionService).school.set({ name: 'S', bulletin_board: true } as never);
     await settle(fixture);
     expect(textOf(el)).toContain('push.groups.partnerBoardHint');
     expect(el.querySelector('app-push-here')).toBeNull();

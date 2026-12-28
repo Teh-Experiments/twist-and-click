@@ -3319,10 +3319,20 @@
                                         ],
                                         "description": "Empty for any level."
                                     },
+                                    "company": {
+                                        "anyOf": [
+                                            {
+                                                "$ref": "#/components/schemas/BoardCompany"
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
+                                    },
                                     "role": {
                                         "anyOf": [
                                             {
-                                                "description": "What the student dances; only a style without roles goes without.\n\n| |\n|---|\n| `leader` <br/>  |\n| `follower` <br/>  |\n| `both` <br/> Can dance either role. |",
+                                                "description": "What the student dances: to find one person, in a style with roles.\n\n| |\n|---|\n| `leader` <br/>  |\n| `follower` <br/>  |\n| `both` <br/> Can dance either role. |",
                                                 "$ref": "#/components/schemas/DanceRole"
                                             },
                                             {
@@ -3332,6 +3342,7 @@
                                     },
                                     "weekdays": {
                                         "type": "array",
+                                        "description": "Left empty for no preference.",
                                         "items": {
                                             "type": "integer",
                                             "minimum": 1,
@@ -19988,7 +19999,7 @@
                                                 "partner_requests": {
                                                     "type": "boolean"
                                                 },
-                                                "partner_board": {
+                                                "bulletin_board": {
                                                     "type": "boolean"
                                                 },
                                                 "contact": {
@@ -20030,7 +20041,7 @@
                                                 "achievements",
                                                 "recaps",
                                                 "partner_requests",
-                                                "partner_board",
+                                                "bulletin_board",
                                                 "contact"
                                             ]
                                         }
@@ -20503,7 +20514,7 @@
                                         "type": "boolean",
                                         "description": "Students can ask for a partner; off, only managers link partners."
                                     },
-                                    "partner_board_enabled": {
+                                    "bulletin_board_enabled": {
                                         "type": "boolean",
                                         "description": "The board where students look for someone to enrol or practise with."
                                     },
@@ -28125,6 +28136,16 @@
                 ],
                 "title": "AbsenceResource"
             },
+            "BoardCompany": {
+                "type": "string",
+                "description": "Who a student looks for to practise with, on the bulletin board.\n| |\n|---|\n| `person` <br/> One person: in a style with roles, one who dances the other one. |\n| `group` <br/> Several people, whatever they dance: a choreography, a group that trains. |\n| `couples` <br/> The student has a partner, and they look for other couples. |",
+                "enum": [
+                    "person",
+                    "group",
+                    "couples"
+                ],
+                "title": "BoardCompany"
+            },
             "BoardGoal": {
                 "type": "string",
                 "description": "What a student wants to practise for.\n| |\n|---|\n| `review` <br/> What was done in class. |\n| `technique` <br/>  |\n| `choreography` <br/>  |\n| `competition` <br/>  |\n| `social` <br/> To dance at parties. |",
@@ -28139,7 +28160,7 @@
             },
             "BoardInterestStatus": {
                 "type": "string",
-                "description": "What came of someone's interest in a post of the partner board.\n| |\n|---|\n| `pending` <br/> Whoever posted has not answered. |\n| `accepted` <br/> They want to be in touch: the interested one has their email address. |\n| `declined` <br/> They do not. |",
+                "description": "What came of someone's interest in a post of the bulletin board.\n| |\n|---|\n| `pending` <br/> Whoever posted has not answered. |\n| `accepted` <br/> They want to be in touch: the interested one has their email address. |\n| `declined` <br/> They do not. |",
                 "enum": [
                     "pending",
                     "accepted",
@@ -28149,7 +28170,7 @@
             },
             "BoardKind": {
                 "type": "string",
-                "description": "What a student looks for someone for, on the partner board.\n| |\n|---|\n| `class` <br/> To enrol in a class together. |\n| `practice` <br/> To practise outside the classes. |",
+                "description": "What a student looks for someone for, on the bulletin board.\n| |\n|---|\n| `class` <br/> To enrol in a class together. |\n| `practice` <br/> To practise outside the classes. |",
                 "enum": [
                     "class",
                     "practice"
@@ -28207,6 +28228,16 @@
                         "required": [
                             "id",
                             "name"
+                        ]
+                    },
+                    "company": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/BoardCompany"
+                            },
+                            {
+                                "type": "null"
+                            }
                         ]
                     },
                     "role": {
@@ -28311,6 +28342,7 @@
                     "name",
                     "discipline",
                     "level",
+                    "company",
                     "role",
                     "class",
                     "term",
@@ -29262,7 +29294,7 @@
                     "partner_requests_enabled": {
                         "type": "boolean"
                     },
-                    "partner_board_enabled": {
+                    "bulletin_board_enabled": {
                         "type": "boolean"
                     },
                     "currency": {
@@ -29375,7 +29407,7 @@
                     "open_spots_enabled",
                     "open_spots_from",
                     "partner_requests_enabled",
-                    "partner_board_enabled",
+                    "bulletin_board_enabled",
                     "currency",
                     "accent_color",
                     "skin",

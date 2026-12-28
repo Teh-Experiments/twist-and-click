@@ -11,7 +11,9 @@ export interface Chip<T> {
 }
 
 /**
- * A few choices in sight, any number of them: each one is a button that stays pressed.
+ * A few choices in sight, any number of them: each one is a button that stays
+ * pressed. With `none`, a first button says that no choice is a choice too, and
+ * is the one pressed until another is.
  *
  *   <p hlmFieldLabel id="days">Days</p>
  *   <app-chips aria-labelledby="days" [formField]="form.weekdays" [options]="days()" />
@@ -30,6 +32,8 @@ export interface Chip<T> {
 export class ChipsComponent<T = unknown> implements FormValueControl<T[]> {
   readonly options = input.required<readonly Chip<T>[]>();
   readonly value = model<T[]>([]);
+  /** Translation key of the button for none of them, such as "No preference". */
+  readonly none = input<string>();
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly touched = input(false);
   readonly touch = output<void>();

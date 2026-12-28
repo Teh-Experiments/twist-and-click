@@ -6,21 +6,22 @@ use App\Enums\BoardInterestStatus;
 use App\Enums\BoardKind;
 use App\Enums\DanceRole;
 use App\Models\BoardPost;
+use App\Models\Discipline;
 use App\Models\Enrolment;
 use App\Models\Term;
 use App\Models\User;
-use App\Support\Partners\PartnerBoard;
+use App\Support\Partners\BulletinBoard;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
-/** The partner board of the example school: a few students looking for someone, and one interested in the post of the student who can log in. */
+/** The bulletin board of the example school: a few students looking for someone, and one interested in the post of the student who can log in. */
 class DemoSchoolBoard
 {
     /** When the others can practise, and what for. */
     private const PRACTICE = [
-        ['weekdays' => [1, 3], 'times' => ['evening'], 'goals' => ['technique', 'review']],
-        ['weekdays' => [6, 7], 'times' => ['morning', 'afternoon'], 'goals' => ['social']],
-        ['weekdays' => [2, 4, 5], 'times' => ['afternoon'], 'goals' => ['choreography', 'competition']],
+        ['company' => 'person', 'weekdays' => [1, 3], 'times' => ['evening'], 'goals' => ['technique', 'review']],
+        ['company' => 'couples', 'weekdays' => [6, 7], 'times' => [], 'goals' => ['social']],
+        ['company' => 'group', 'weekdays' => [], 'times' => [], 'goals' => ['choreography', 'competition']],
     ];
 
     public function create(Term $current, ?User $star): void
@@ -58,20 +59,23 @@ class DemoSchoolBoard
         }
     }
 
-    /** @param  array{weekdays: list<int>, times: list<string>, goals: list<string>}  $when */
+    /** @param  array{company: string, weekdays: list<int>, times: list<string>, goals: list<string>}  $when */
     private function practice(Enrolment $of, array $when): BoardPost
     {
-        return $this->post($of, $when + [
+        // A group for a style danced alone, where the school has one.
+        $alone = $when['company'] === 'group' ? Discipline::query()->where('active', true)->where('partnered', false)->first() : null;
+
+        return $this->post($of, $when + ($when['company'] === 'person' ? [] : ['role' => null]) + [
             'kind' => BoardKind::Practice,
-            'discipline_id' => $of->danceClass->discipline_id,
-            'level_id' => $of->danceClass->level_id,
-            'until' => CarbonImmutable::now()->addDays(PartnerBoard::PRACTICE_DAYS),
+            'discipline_id' => $alone->id ?? $of->danceClass->discipline_id,
+            'level_id' => $alone ? null : $of->danceClass->level_id,
+            'until' => CarbonImmutable::now()->addDays(BulletinBoard::PRACTICE_DAYS),
         ]);
     }
 
     /** @param  array<string, mixed>  $about */
     private function post(Enrolment $of, array $about): BoardPost
     {
-        return BoardPost::query()->create(['user_id' => $of->user_id, 'role' => $of->role ?? DanceRole::Both] + $about);
+        return BoardPost::query()->create($about + ['user_id' => $of->user_id, 'role' => $of->role ?? DanceRole::Both]);
     }
 }

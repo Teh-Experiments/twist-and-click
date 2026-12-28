@@ -3,9 +3,9 @@ import { TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../../core/language.service';
 import { BoardPost } from '../../../../core/models/board.model';
 import { UI } from '../../../../shared/ui.imports';
-import { postTitle, postWhen } from '../board.utils';
+import { looksForKey, postTitle, postWhen } from '../board.utils';
 
-/** What a post on the partner board says: the class or style, when, the roles and what for. */
+/** What a post on the bulletin board says: the class or style, when, the roles and what for. */
 @Component({
   selector: 'app-post-details',
   imports: [UI],
@@ -19,6 +19,7 @@ export class PostDetailsComponent {
 
   readonly post = input.required<BoardPost>();
 
+  protected readonly looksFor = computed(() => looksForKey(this.post()));
   private readonly text = (key: string): string => this.translate.instant(key);
   protected readonly title = computed(() => {
     this.language.current();

@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { boardInterested, boardPost } from '../../../../../testing/board.fixtures';
 import { provideTestApp, textOf } from '../../../../../testing/providers';
-import { PartnerBoardService } from '../../../../core/partner-board.service';
+import { BulletinBoardService } from '../../../../core/bulletin-board.service';
 import { BoardAsksComponent } from './board-asks.component';
 
 describe('BoardAsksComponent', () => {
   function render(loaded: boolean) {
     TestBed.configureTestingModule({ providers: [provideTestApp()] });
-    const board = TestBed.inject(PartnerBoardService);
+    const board = TestBed.inject(BulletinBoardService);
     const refresh = vi.spyOn(board, 'refreshQuietly').mockResolvedValue();
     board.loaded.set(loaded);
     const fixture = TestBed.createComponent(BoardAsksComponent);

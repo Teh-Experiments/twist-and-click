@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** What a student looks for someone for, on the partner board. */
+/** What a student looks for someone for, on the bulletin board. */
 enum BoardKind: string
 {
     /** To enrol in a class together. */

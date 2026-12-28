@@ -3,7 +3,7 @@ import {
   BoardInterested,
   BoardOptions,
   BoardPost,
-  PartnerBoard,
+  BulletinBoard,
 } from '../app/core/models/board.model';
 import { classSummary } from './fixtures';
 
@@ -15,6 +15,7 @@ export function boardPost(over: Partial<BoardPost> = {}): BoardPost {
     name: 'Marta',
     discipline: { id: 1, name: 'Lindy Hop', colour: null },
     level: { id: 1, name: 'Beginners' },
+    company: null,
     role: 'leader',
     class: classSummary(),
     term: { id: 7, name: 'Autumn' },
@@ -33,6 +34,7 @@ export function practicePost(over: Partial<BoardPost> = {}): BoardPost {
     id: 61,
     kind: 'practice',
     name: 'Leo',
+    company: 'person',
     class: null,
     term: null,
     weekdays: [1, 3],
@@ -57,7 +59,7 @@ export function boardContact(over: Partial<BoardContact> = {}): BoardContact {
   };
 }
 
-export function partnerBoard(over: Partial<PartnerBoard> = {}): PartnerBoard {
+export function bulletinBoard(over: Partial<BulletinBoard> = {}): BulletinBoard {
   return { posts: [], mine: [], contacts: [], ...over };
 }
 

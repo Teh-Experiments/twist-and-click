@@ -23,9 +23,11 @@ return new class extends Migration
             // The style and level, of those to practise; no level is any.
             $table->foreignId('discipline_id')->nullable()->constrained()->cascadeOnDelete();
             $table->foreignId('level_id')->nullable()->constrained()->cascadeOnDelete();
-            // What the student dances; none in a style without roles.
+            // Of those to practise, who they look for (App\Enums\BoardCompany).
+            $table->string('company', 20)->nullable();
+            // What the student dances, when they look for one person in a style with roles.
             $table->string('role', 20)->nullable();
-            // Of those to practise: when they can, and what for.
+            // Of those to practise: when they can, none for no preference, and what for.
             $table->json('weekdays')->nullable();
             $table->json('times')->nullable();
             $table->json('goals')->nullable();
@@ -48,13 +50,13 @@ return new class extends Migration
 
         Schema::table('settings', function (Blueprint $table) {
             // Whether the school has the board at all.
-            $table->boolean('partner_board_enabled')->default(true);
+            $table->boolean('bulletin_board_enabled')->default(true);
         });
     }
 
     public function down(): void
     {
-        Schema::table('settings', fn (Blueprint $table) => $table->dropColumn('partner_board_enabled'));
+        Schema::table('settings', fn (Blueprint $table) => $table->dropColumn('bulletin_board_enabled'));
         Schema::dropIfExists('board_interests');
         Schema::dropIfExists('board_posts');
     }

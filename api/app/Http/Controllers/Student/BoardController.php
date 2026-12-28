@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Student;
 
+use App\Enums\BoardCompany;
 use App\Enums\BoardGoal;
 use App\Enums\BoardKind;
 use App\Enums\BoardTime;
@@ -13,16 +14,16 @@ use App\Models\BoardInterest;
 use App\Models\BoardPost;
 use App\Models\Discipline;
 use App\Models\Level;
-use App\Support\Partners\PartnerBoard;
+use App\Support\Partners\BulletinBoard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
-/** The board where students look for someone to enrol or practise with (App\Support\Partners\PartnerBoard). */
+/** The board where students look for someone to enrol or practise with (App\Support\Partners\BulletinBoard). */
 class BoardController extends Controller
 {
-    public function __construct(private readonly PartnerBoard $board) {}
+    public function __construct(private readonly BulletinBoard $board) {}
 
     /** The others' posts, the student's own with who is interested, and how to write to those who said yes to them. */
     public function index(Request $request): JsonResponse
@@ -70,11 +71,13 @@ class BoardController extends Controller
             'discipline_id' => [$practice, 'nullable', 'integer', 'exists:disciplines,id'],
             // Empty for any level.
             'level_id' => ['nullable', 'integer', 'exists:levels,id'],
-            // What the student dances; only a style without roles goes without.
+            'company' => [$practice, 'nullable', Rule::enum(BoardCompany::class)],
+            // What the student dances: to find one person, in a style with roles.
             'role' => ['required_if:kind,class', 'nullable', Rule::enum(DanceRole::class)],
-            'weekdays' => [$practice, 'array', 'max:7'],
+            // Left empty for no preference.
+            'weekdays' => ['array', 'max:7'],
             'weekdays.*' => ['integer', 'distinct', 'between:1,7'],
-            'times' => [$practice, 'array', 'max:3'],
+            'times' => ['array', 'max:3'],
             'times.*' => ['distinct', Rule::enum(BoardTime::class)],
             'goals' => ['array', 'max:5'],
             'goals.*' => ['distinct', Rule::enum(BoardGoal::class)],

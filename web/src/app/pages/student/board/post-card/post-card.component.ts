@@ -2,7 +2,7 @@ import { Component, inject, input } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { BoardPost } from '../../../../core/models/board.model';
 import { NotifyService } from '../../../../core/notify.service';
-import { PartnerBoardService } from '../../../../core/partner-board.service';
+import { BulletinBoardService } from '../../../../core/bulletin-board.service';
 import { actionRunner } from '../../../../shared/action-runner.utils';
 import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../../../../shared/dialog.service';
@@ -19,7 +19,7 @@ import { PostDetailsComponent } from '../post-details/post-details.component';
   styleUrl: './post-card.component.scss',
 })
 export class PostCardComponent {
-  private readonly board = inject(PartnerBoardService);
+  private readonly board = inject(BulletinBoardService);
   private readonly dialogs = inject(DialogService);
   private readonly notify = inject(NotifyService);
   private readonly translate = inject(TranslateService);

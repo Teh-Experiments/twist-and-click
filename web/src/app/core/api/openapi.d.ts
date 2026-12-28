@@ -3146,6 +3146,17 @@ export interface components {
       kept_because?: 'school' | 'deadline' | 'recovery' | null;
     };
     /**
+     * BoardCompany
+     * @description Who a student looks for to practise with, on the bulletin board.
+     *     | |
+     *     |---|
+     *     | `person` <br/> One person: in a style with roles, one who dances the other one. |
+     *     | `group` <br/> Several people, whatever they dance: a choreography, a group that trains. |
+     *     | `couples` <br/> The student has a partner, and they look for other couples. |
+     * @enum {string}
+     */
+    BoardCompany: 'person' | 'group' | 'couples';
+    /**
      * BoardGoal
      * @description What a student wants to practise for.
      *     | |
@@ -3160,7 +3171,7 @@ export interface components {
     BoardGoal: 'review' | 'technique' | 'choreography' | 'competition' | 'social';
     /**
      * BoardInterestStatus
-     * @description What came of someone's interest in a post of the partner board.
+     * @description What came of someone's interest in a post of the bulletin board.
      *     | |
      *     |---|
      *     | `pending` <br/> Whoever posted has not answered. |
@@ -3171,7 +3182,7 @@ export interface components {
     BoardInterestStatus: 'pending' | 'accepted' | 'declined';
     /**
      * BoardKind
-     * @description What a student looks for someone for, on the partner board.
+     * @description What a student looks for someone for, on the bulletin board.
      *     | |
      *     |---|
      *     | `class` <br/> To enrol in a class together. |
@@ -3194,6 +3205,7 @@ export interface components {
         id: number;
         name: string;
       } | null;
+      company: components['schemas']['BoardCompany'] | null;
       role: components['schemas']['DanceRole'] | null;
       class: components['schemas']['ClassSummary'] | null;
       term: {
@@ -3468,7 +3480,7 @@ export interface components {
       open_spots_enabled: boolean;
       open_spots_from: number;
       partner_requests_enabled: boolean;
-      partner_board_enabled: boolean;
+      bulletin_board_enabled: boolean;
       currency: string;
       accent_color: string | null;
       skin: string;
@@ -5084,7 +5096,9 @@ export interface operations {
           discipline_id?: number | null;
           /** @description Empty for any level. */
           level_id?: number | null;
+          company?: components['schemas']['BoardCompany'] | null;
           role?: components['schemas']['DanceRole'] | null;
+          /** @description Left empty for no preference. */
           weekdays?: number[];
           times?: components['schemas']['BoardTime'][];
           goals?: components['schemas']['BoardGoal'][];
@@ -12024,7 +12038,7 @@ export interface operations {
               achievements: boolean;
               recaps: boolean;
               partner_requests: boolean;
-              partner_board: boolean;
+              bulletin_board: boolean;
               contact: {
                 phone: string | null;
                 email: string | null;
@@ -12253,7 +12267,7 @@ export interface operations {
           /** @description Students can ask for a partner; off, only managers link partners. */
           partner_requests_enabled?: boolean;
           /** @description The board where students look for someone to enrol or practise with. */
-          partner_board_enabled?: boolean;
+          bulletin_board_enabled?: boolean;
           /** @description Absences a student can report per term; empty for no limit. */
           max_absences_per_term?: number | null;
           /** @description Days after the missed class a recovery can be used; empty for no expiry. */

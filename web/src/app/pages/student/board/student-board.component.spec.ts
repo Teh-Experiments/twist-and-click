@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   boardContact,
   boardPost,
-  partnerBoard,
+  bulletinBoard,
   practicePost,
 } from '../../../../testing/board.fixtures';
 import { school, studentUser } from '../../../../testing/fixtures';
@@ -16,16 +16,16 @@ import {
   textOf,
 } from '../../../../testing/providers';
 import { BoardApiService } from '../../../core/board-api.service';
-import { PartnerBoard } from '../../../core/models/board.model';
+import { BulletinBoard } from '../../../core/models/board.model';
 import { SessionService } from '../../../core/session.service';
 import { PostDialogComponent } from './post-dialog/post-dialog.component';
 import { StudentBoardComponent } from './student-board.component';
 
 describe('StudentBoardComponent', () => {
-  async function render(board: Partial<PartnerBoard> | Error = {}, partner_board = true) {
+  async function render(board: Partial<BulletinBoard> | Error = {}, bulletin_board = true) {
     const answer = vi.fn();
     if (board instanceof Error) answer.mockRejectedValueOnce(board);
-    answer.mockResolvedValue(partnerBoard(board instanceof Error ? {} : board));
+    answer.mockResolvedValue(bulletinBoard(board instanceof Error ? {} : board));
     const api = mockService(BoardApiService, { board: answer });
     const dialogs = mockDialogs(undefined);
     TestBed.configureTestingModule({
@@ -33,7 +33,7 @@ describe('StudentBoardComponent', () => {
     });
     const session = TestBed.inject(SessionService);
     session.user.set(studentUser);
-    session.school.set(school({ partner_board }));
+    session.school.set(school({ bulletin_board }));
     const fixture = TestBed.createComponent(StudentBoardComponent);
     await settle(fixture);
     const el = fixture.nativeElement as HTMLElement;

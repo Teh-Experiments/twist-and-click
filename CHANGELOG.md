@@ -49,9 +49,10 @@ The wizard can load a made-up example school, to look around first.
   time earns a recovery.
 - When a class is short of leaders or followers, students of that level or above
   can take the open spot.
-- Students look for a partner on the school's board, to enrol in a class or to
-  practise. They only choose from options, so there are no messages to
-  supervise, and an email address is given only when its owner says yes.
+- On the school's bulletin board, students look for people to enrol with, to
+  practise with or to create a choreography. They only choose from options, so
+  there are no messages to supervise, and an email address is given only when
+  its owner says yes.
 - Students see their classes, levels, progress and badges, the school's
   challenges and events, and have a link for the calendar of their phone.
 - Teachers see their classes and who is coming, mark who didn't come, and say

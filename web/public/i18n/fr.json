@@ -56,7 +56,7 @@
     "progressShort": "Progrès",
     "events": "Événements",
     "recaps": "Récaps",
-    "board": "Tableau des partenaires",
+    "board": "Tableau d'annonces",
     "myClasses": "Mes cours",
     "classesShort": "Cours",
     "spotCount": {
@@ -632,8 +632,8 @@
     "openSpotsFromHint": "S'il en manque moins, les élèves ne voient pas la place et ne sont pas prévenus. Vous voyez toujours qui manque et pouvez ajouter quelqu'un. Une fois la première prise, les autres restent ouvertes.",
     "partnerRequests": "Les élèves peuvent choisir leur partenaire",
     "partnerRequestsHint": "Dans Mes cours, ils demandent à quelqu'un d'être leur partenaire, par son e-mail ; cette personne accepte et l'école approuve. Si vous désactivez l'option, seule l'école associe les partenaires, dans Inscriptions. Les demandes déjà envoyées suivent leur cours.",
-    "partnerBoard": "Les élèves peuvent utiliser le tableau des partenaires",
-    "partnerBoardHint": "Ils cherchent avec qui s'inscrire à un cours ou pratiquer, en choisissant parmi des options : personne ne peut écrire de message, il n'y a donc rien à surveiller. L'adresse e-mail d'un élève n'est donnée à un autre que s'il dit oui. Si vous désactivez l'option, le tableau disparaît.",
+    "bulletinBoard": "Les élèves peuvent utiliser le tableau d'annonces",
+    "bulletinBoardHint": "Ils cherchent avec qui s'inscrire à un cours, pratiquer ou créer une chorégraphie, en choisissant parmi des options : personne ne peut écrire de message, il n'y a donc rien à surveiller. L'adresse e-mail d'un élève n'est donnée à un autre que s'il dit oui. Si vous désactivez l'option, le tableau disparaît.",
     "push": "Notifications sur le téléphone",
     "pushHint": "Les élèves, les professeurs et les responsables peuvent recevoir les nouvelles sur leur téléphone ou leur ordinateur au lieu d'un e-mail : votre école envoie ainsi moins d'e-mails. Elles passent, chiffrées, par les services de notifications de Google, Apple, Mozilla ou Microsoft. Si vous désactivez cette option, tout part par e-mail.",
     "pushPeople": {
@@ -1360,10 +1360,10 @@
     "rejectHelpOne": "Nous dirons à {{name}} que l'école n'a pas approuvé le couple."
   },
   "board": {
-    "title": "Tableau des partenaires",
-    "subtitle": "Trouvez avec qui vous inscrire ou pratiquer",
+    "title": "Tableau d'annonces",
+    "subtitle": "Trouvez avec qui vous inscrire, pratiquer ou créer une chorégraphie",
     "new": "Nouvelle annonce",
-    "off": "L'école n'utilise pas le tableau des partenaires.",
+    "off": "L'école n'utilise pas le tableau d'annonces.",
     "contacts": "Vous pouvez vous contacter",
     "contactsHelp": "Ces personnes ont dit oui. Écrivez-leur pour vous organiser.",
     "about": {
@@ -1374,16 +1374,21 @@
     "mine": "Vos annonces",
     "classPosts": "Pour s'inscrire ensemble",
     "practicePosts": "Pour pratiquer ensemble",
-    "none": "Personne ne cherche de partenaire en ce moment",
+    "none": "Il n'y a pas d'annonces en ce moment",
     "noneHelp": "Publiez une annonce et nous vous préviendrons quand elle intéressera quelqu'un.",
     "style": "Style de danse",
     "allStyles": "Tous les styles",
     "looksFor": {
       "leader": "Leader, cherche un ou une follower",
       "follower": "Follower, cherche un ou une leader",
-      "both": "Danse les deux rôles, cherche l'un ou l'autre"
+      "both": "Danse les deux rôles, cherche l'un ou l'autre",
+      "person": "Cherche une personne",
+      "group": "Cherche plusieurs personnes",
+      "couples": "Déjà en couple de danse, cherche d'autres couples"
     },
     "anyLevel": "Tous niveaux",
+    "anyDay": "N'importe quel jour",
+    "anyTime": "N'importe quelle heure",
     "times": {
       "morning": "Le matin",
       "afternoon": "L'après-midi",
@@ -1392,7 +1397,7 @@
     "goals": {
       "review": "Revoir les cours",
       "technique": "Technique",
-      "choreography": "Chorégraphie",
+      "choreography": "Créer une chorégraphie",
       "competition": "Compétitions",
       "social": "Danse en soirée"
     },
@@ -1435,7 +1440,7 @@
       "kind": "Que cherchez-vous ?",
       "kinds": {
         "class": "Quelqu'un avec qui m'inscrire à un cours",
-        "practice": "Quelqu'un avec qui pratiquer"
+        "practice": "Des personnes avec qui pratiquer"
       },
       "class": "Cours",
       "classPlaceholder": "Choisissez un cours",
@@ -1443,10 +1448,17 @@
       "style": "Style de danse",
       "stylePlaceholder": "Choisissez un style",
       "level": "Niveau",
+      "company": "Qui cherchez-vous ?",
+      "companies": {
+        "person": "Une personne",
+        "group": "Plusieurs personnes, un groupe",
+        "couples": "D'autres couples : j'ai déjà un ou une partenaire"
+      },
       "role": "Que dansez-vous ?",
       "rolePlaceholder": "Choisissez votre rôle",
       "weekdays": "Quels jours vous conviennent ?",
       "times": "À quel moment de la journée ?",
+      "noPreference": "Sans préférence",
       "goals": "Pour quoi faire ? (facultatif)",
       "privacy": "Les autres verront votre prénom et ce que vous choisissez ici, rien d'autre.",
       "submit": "Publier l'annonce",
@@ -2059,7 +2071,6 @@
   },
   "validation": {
     "required": "Remplissez ce champ.",
-    "chooseOne": "Choisissez au moins une option.",
     "email": "Saisissez une adresse e-mail valide.",
     "invalid": "Vérifiez cette valeur.",
     "min": "Le minimum est {{limit}}.",
@@ -2768,8 +2779,8 @@
       "partner": "Nouvelles de vos partenaires",
       "partnerHint": "Quand un de vos partenaires ne peut pas venir à un cours, ou quand quelqu'un vous demande d'être son partenaire. Vous le voyez toujours dans l'application.",
       "partnerBySchoolHint": "Quand un de vos partenaires ne peut pas venir à un cours. Vous le voyez toujours dans l'application.",
-      "partnerBoardHint": "Quand un de vos partenaires ne peut pas venir à un cours, quand quelqu'un vous demande d'être son partenaire, ou quand il y a du nouveau pour vous sur le tableau des partenaires. Vous le voyez toujours dans l'application.",
-      "partnerBySchoolBoardHint": "Quand un de vos partenaires ne peut pas venir à un cours, ou quand il y a du nouveau pour vous sur le tableau des partenaires. Vous le voyez toujours dans l'application.",
+      "partnerBoardHint": "Quand un de vos partenaires ne peut pas venir à un cours, quand quelqu'un vous demande d'être son partenaire, ou quand il y a du nouveau pour vous sur le tableau d'annonces. Vous le voyez toujours dans l'application.",
+      "partnerBySchoolBoardHint": "Quand un de vos partenaires ne peut pas venir à un cours, ou quand il y a du nouveau pour vous sur le tableau d'annonces. Vous le voyez toujours dans l'application.",
       "events": "Actualité des événements",
       "eventsHint": "Quand l'école en publie, annule ou déplace un.",
       "reminders": "Rappels d'inscription",

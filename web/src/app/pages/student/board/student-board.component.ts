@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { HlmAccordionImports } from '@spartan-ng/helm/accordion';
 import { BoardKind } from '../../../core/models/board.model';
-import { PartnerBoardService } from '../../../core/partner-board.service';
+import { BulletinBoardService } from '../../../core/bulletin-board.service';
 import { DialogService } from '../../../shared/dialog.service';
 import { FORM } from '../../../shared/form.imports';
 import { SelectOption } from '../../../shared/forms/select/select.component';
@@ -14,7 +14,7 @@ import { PostCardComponent } from './post-card/post-card.component';
 import { PostDialogComponent } from './post-dialog/post-dialog.component';
 
 /**
- * The partner board: who said yes to the student and how to write to them,
+ * The bulletin board: who said yes to the student and how to write to them,
  * their own posts with who is interested, then the others' by what they look for.
  */
 @Component({
@@ -25,7 +25,7 @@ import { PostDialogComponent } from './post-dialog/post-dialog.component';
 })
 export class StudentBoardComponent {
   private readonly dialogs = inject(DialogService);
-  protected readonly store = inject(PartnerBoardService);
+  protected readonly store = inject(BulletinBoardService);
 
   protected readonly opening = loader(
     () => this.store.enabled(),

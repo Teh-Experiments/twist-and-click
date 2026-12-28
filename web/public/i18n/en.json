@@ -56,7 +56,7 @@
     "progressShort": "Stats",
     "events": "Events",
     "recaps": "Recaps",
-    "board": "Partner board",
+    "board": "Bulletin board",
     "myClasses": "My classes",
     "classesShort": "Classes",
     "spotCount": {
@@ -632,8 +632,8 @@
     "openSpotsFromHint": "With fewer missing, students don't see the spot and aren't told about it. You still see who is missing and can add someone. Once the first is taken, the rest stay open.",
     "partnerRequests": "Students can choose their partner",
     "partnerRequestsHint": "In My classes they ask someone to be their partner, by email; that person accepts and the school approves it. Turn it off and only the school links partners, in Enrolments. Requests already sent carry on.",
-    "partnerBoard": "Students can use the partner board",
-    "partnerBoardHint": "They look for someone to enrol in a class with or to practise with, by choosing from options: nobody can write messages, so there is nothing to supervise. Someone gets another student's email address only when that student says yes. Turn it off and the board disappears.",
+    "bulletinBoard": "Students can use the bulletin board",
+    "bulletinBoardHint": "They look for people to enrol in a class with, to practise with or to create a choreography, by choosing from options: nobody can write messages, so there is nothing to supervise. Someone gets another student's email address only when that student says yes. Turn it off and the board disappears.",
     "push": "Notifications on phones",
     "pushHint": "Students, teachers and managers can get news on their phone or computer instead of by email, so your school sends fewer emails. They travel encrypted through the notification services of Google, Apple, Mozilla or Microsoft. Off, everything goes by email.",
     "pushPeople": {
@@ -1360,10 +1360,10 @@
     "rejectHelpOne": "We tell {{name}} that the school has not approved the pair."
   },
   "board": {
-    "title": "Partner board",
-    "subtitle": "Find someone to enrol or to practise with",
+    "title": "Bulletin board",
+    "subtitle": "Find people to enrol with, to practise with or to create a choreography",
     "new": "New post",
-    "off": "The school doesn't use the partner board.",
+    "off": "The school doesn't use the bulletin board.",
     "contacts": "You can get in touch",
     "contactsHelp": "They said yes. Write to them to arrange it.",
     "about": {
@@ -1374,16 +1374,21 @@
     "mine": "Your posts",
     "classPosts": "To enrol together",
     "practicePosts": "To practise together",
-    "none": "Nobody is looking for a partner right now",
+    "none": "There are no posts right now",
     "noneHelp": "Put up a post and we'll tell you when someone is interested.",
     "style": "Dance style",
     "allStyles": "All styles",
     "looksFor": {
       "leader": "Leader, looks for a follower",
       "follower": "Follower, looks for a leader",
-      "both": "Dances both roles, looks for either"
+      "both": "Dances both roles, looks for either",
+      "person": "Looks for one person",
+      "group": "Looks for several people",
+      "couples": "Has a partner, looks for other couples"
     },
     "anyLevel": "Any level",
+    "anyDay": "Any day",
+    "anyTime": "Any time",
     "times": {
       "morning": "Mornings",
       "afternoon": "Afternoons",
@@ -1392,7 +1397,7 @@
     "goals": {
       "review": "Go over the classes",
       "technique": "Technique",
-      "choreography": "Choreography",
+      "choreography": "Create a choreography",
       "competition": "Competitions",
       "social": "Social dancing"
     },
@@ -1435,7 +1440,7 @@
       "kind": "What are you looking for?",
       "kinds": {
         "class": "Someone to enrol in a class with",
-        "practice": "Someone to practise with"
+        "practice": "People to practise with"
       },
       "class": "Class",
       "classPlaceholder": "Choose a class",
@@ -1443,10 +1448,17 @@
       "style": "Dance style",
       "stylePlaceholder": "Choose a style",
       "level": "Level",
+      "company": "Who are you looking for?",
+      "companies": {
+        "person": "One person",
+        "group": "Several people, a group",
+        "couples": "Other couples: I have a partner"
+      },
       "role": "What do you dance?",
       "rolePlaceholder": "Choose your role",
       "weekdays": "Which days suit you?",
       "times": "What time of day?",
+      "noPreference": "No preference",
       "goals": "What for? (optional)",
       "privacy": "The others will see your first name and what you choose here, nothing else.",
       "submit": "Put it on the board",
@@ -2059,7 +2071,6 @@
   },
   "validation": {
     "required": "Fill this in.",
-    "chooseOne": "Choose at least one.",
     "email": "Write a valid email address.",
     "invalid": "Check this value.",
     "min": "The lowest allowed is {{limit}}.",
@@ -2768,8 +2779,8 @@
       "partner": "News of your partners",
       "partnerHint": "When a partner of yours can't come to a class, or someone asks to be your partner. You always see it in the app.",
       "partnerBySchoolHint": "When a partner of yours can't come to a class. You always see it in the app.",
-      "partnerBoardHint": "When a partner of yours can't come to a class, someone asks to be your partner, or there is news for you on the partner board. You always see it in the app.",
-      "partnerBySchoolBoardHint": "When a partner of yours can't come to a class, or there is news for you on the partner board. You always see it in the app.",
+      "partnerBoardHint": "When a partner of yours can't come to a class, someone asks to be your partner, or there is news for you on the bulletin board. You always see it in the app.",
+      "partnerBySchoolBoardHint": "When a partner of yours can't come to a class, or there is news for you on the bulletin board. You always see it in the app.",
       "events": "News about events",
       "eventsHint": "When the school publishes, cancels or moves one.",
       "reminders": "Reminders to sign up",

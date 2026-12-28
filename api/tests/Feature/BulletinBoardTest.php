@@ -12,7 +12,7 @@ use App\Models\OutboxMessage;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Mail\Outbox;
-use App\Support\Partners\PartnerBoard;
+use App\Support\Partners\BulletinBoard;
 use App\Support\Privacy\ErasePerson;
 use App\Support\Push\Notices;
 use App\Support\Schedule\SessionScheduler;
@@ -23,7 +23,7 @@ use Tests\Support\FakePushService;
 use Tests\Support\SomeoneElseFirst;
 
 /** Students look for someone to enrol or practise with, and only give their address to those they say yes to. */
-class PartnerBoardTest extends CouplesTestCase
+class BulletinBoardTest extends CouplesTestCase
 {
     use SomeoneElseFirst;
 
@@ -47,7 +47,7 @@ class PartnerBoardTest extends CouplesTestCase
     {
         return $this->actingAs($who)->postJson('/api/student/board', $changes + [
             'kind' => 'practice', 'discipline_id' => $this->lindy->discipline_id, 'level_id' => $this->lindy->level_id,
-            'role' => 'leader', 'weekdays' => [6, 1], 'times' => ['evening'], 'goals' => ['technique'],
+            'company' => 'person', 'role' => 'leader', 'weekdays' => [6, 1], 'times' => ['evening'], 'goals' => ['technique'],
         ]);
     }
 
@@ -70,7 +70,7 @@ class PartnerBoardTest extends CouplesTestCase
 
         $this->show($this->ben, $post)->assertNoContent();
         $this->show($this->ben, $post)->assertNoContent();
-        $this->assertSame(['Ana López: Ben Ruiz is interested in your post on the partner board'], $this->mails());
+        $this->assertSame(['Ana López: Ben Ruiz is interested in your post on the bulletin board'], $this->mails());
         $waiting = $this->board($this->ben)->assertJsonPath('posts.0.interest', 'pending')->assertJsonPath('contacts', []);
         $this->assertStringNotContainsString('ana@example.com', (string) $waiting->getContent());
 
@@ -83,7 +83,7 @@ class PartnerBoardTest extends CouplesTestCase
             ->assertJsonPath('data.interested.0.status', 'accepted');
         $this->putJson("/api/student/board/interests/{$interest}", ['accept' => false])->assertUnprocessable();
 
-        $this->assertSame('Ben Ruiz: Ana López wants to be in touch: partner board', $this->mails()[1]);
+        $this->assertSame('Ben Ruiz: Ana López wants to be in touch: bulletin board', $this->mails()[1]);
         $contact = ['kind' => 'class', 'name' => 'Ana López', 'email' => 'ana@example.com', 'about' => 'Lindy hop Beginners'];
         $this->board($this->ben)->assertJson(['contacts' => [$contact]]);
         // It stays once the post is down.
@@ -104,7 +104,7 @@ class PartnerBoardTest extends CouplesTestCase
 
         [[$asked], [$agreed]] = [$phones->shown('hers'), $phones->shown()];
         $this->assertStringStartsWith('Ben would like to practise Lindy hop Beginners with you.', $asked['body']);
-        $this->assertStringStartsWith('Ana, from the partner board, wants to be in touch', $agreed['body']);
+        $this->assertStringStartsWith('Ana, from the bulletin board, wants to be in touch', $agreed['body']);
         $this->assertStringEndsWith('/student/board', $agreed['navigate']);
         $this->assertStringNotContainsString('ana@example.com', json_encode($agreed).Notice::query()->pluck('body'));
         $this->assertSame(['ben@example.com'], OutboxMessage::query()->where('kind', 'partner')->with('user')->get()->pluck('user.email')->all());
@@ -183,10 +183,15 @@ class PartnerBoardTest extends CouplesTestCase
         $this->forClass($this->ana, ['term_id' => $this->makeTerm('Past', '2026-10-01', '2026-12-31')->id])->assertUnprocessable();
         $this->forClass($this->ana, ['role' => null])->assertJsonValidationErrors('role');
         $this->toPractise($this->ana, ['goals' => ['Call me on 600 111 222']])->assertJsonValidationErrors('goals.0');
-        $this->toPractise($this->ana, ['weekdays' => []])->assertJsonValidationErrors('weekdays');
+        $this->toPractise($this->ana, ['weekdays' => [8]])->assertJsonValidationErrors('weekdays.0');
+        $this->toPractise($this->ana, ['company' => null])->assertJsonValidationErrors('company');
+        $this->toPractise($this->ana, ['company' => 'couples', 'discipline_id' => $this->solo->discipline_id, 'level_id' => null])
+            ->assertJsonPath('message', 'This style is danced alone: look for a person or a group.');
         $this->toPractise($this->ana, ['role' => null])->assertJsonPath('message', 'Choose what you dance.');
         $this->toPractise($this->ana, ['level_id' => $this->balboa->level_id])->assertJsonPath('message', 'Choose a level of this style.');
         $this->assertSame(0, BoardPost::query()->count());
+        // Past the limit of requests a minute.
+        CarbonImmutable::setTestNow(now()->addMinutes(2));
 
         $this->toPractise($this->ana)->assertCreated()->assertJsonPath('data.weekdays', [1, 6])->assertJsonPath('data.times', ['evening'])
             ->assertJsonPath('data.goals', ['technique'])->assertJsonPath('data.until', '2027-03-12');
@@ -195,13 +200,39 @@ class PartnerBoardTest extends CouplesTestCase
             ->assertJsonPath('data.role', null)->assertJsonPath('data.level', null);
     }
 
+    public function test_someone_looks_for_a_group_or_for_other_couples_and_with_no_preference_of_day(): void
+    {
+        // Whatever each one dances, so the role is not asked, nor kept.
+        $this->toPractise($this->ana, ['company' => 'group', 'goals' => ['choreography'], 'weekdays' => [], 'times' => []])->assertCreated()
+            ->assertJsonPath('data.company', 'group')->assertJsonPath('data.role', null)
+            ->assertJsonPath('data.weekdays', [])->assertJsonPath('data.times', []);
+        $this->toPractise($this->ana, ['company' => 'couples', 'role' => null])->assertCreated()->assertJsonPath('data.company', 'couples');
+        // One for each thing they look for in a style.
+        $this->toPractise($this->ana)->assertCreated()->assertJsonPath('data.role', 'leader');
+        $this->toPractise($this->ana, ['company' => 'group'])->assertUnprocessable()
+            ->assertJsonPath('message', 'You already have a post like this for this style. Take it down to put up another one.');
+        $this->toPractise($this->eva, ['company' => 'group', 'discipline_id' => $this->solo->discipline_id, 'level_id' => null])->assertCreated();
+        $this->forClass($this->eva)->assertCreated()->assertJsonPath('data.company', null);
+
+        // Several people can get the address of whoever looks for a group.
+        $group = BoardPost::query()->where('user_id', $this->eva->id)->where('company', 'group')->sole()->id;
+        $this->show($this->ana, $group)->assertNoContent();
+        $this->show($this->ben, $group)->assertNoContent();
+        $this->actingAs($this->eva);
+        foreach (BoardInterest::query()->pluck('id') as $interest) {
+            $this->putJson("/api/student/board/interests/{$interest}", ['accept' => true])->assertOk();
+        }
+        $this->board($this->ana)->assertJsonPath('contacts.0.name', $this->eva->name);
+        $this->board($this->ben)->assertJsonPath('contacts.0.name', $this->eva->name);
+    }
+
     public function test_nobody_fills_the_board(): void
     {
         $this->forClass($this->ana)->assertCreated();
         $this->forClass($this->ana)->assertUnprocessable()->assertJsonPath('message', 'You already have a post for this class.');
         $this->toPractise($this->ana)->assertCreated();
         $this->toPractise($this->ana, ['weekdays' => [2]])->assertUnprocessable();
-        foreach (range(1, PartnerBoard::MAX_POSTS - 2) as $n) {
+        foreach (range(1, BulletinBoard::MAX_POSTS - 2) as $n) {
             BoardPost::query()->create(['user_id' => $this->ana->id, 'kind' => 'practice', 'discipline_id' => $this->makeClass("Style {$n}", weekday: 5, room: "Room {$n}")->discipline_id, 'until' => '2027-02-01']);
         }
         $this->forClass($this->ana, ['dance_class_id' => $this->balboa->id])->assertUnprocessable()->assertJsonPath('message', 'You can have 5 posts at the same time. Take one down first.');
@@ -234,22 +265,22 @@ class PartnerBoardTest extends CouplesTestCase
 
         CarbonImmutable::setTestNow('2027-03-01 10:00:00');
         $this->board($this->ben)->assertJsonPath('posts', [])->assertJsonCount(1, 'contacts');
-        $this->assertSame(0, PartnerBoard::prune());
+        $this->assertSame(0, BulletinBoard::prune());
         // A month later it is deleted, with the address it gave. Eva's is up until 12 March.
         CarbonImmutable::setTestNow('2027-04-02 10:00:00');
-        $this->assertSame(1, PartnerBoard::prune());
+        $this->assertSame(1, BulletinBoard::prune());
         $this->assertSame([1, 0], [BoardPost::query()->count(), BoardInterest::query()->count()]);
     }
 
     public function test_a_school_can_do_without_the_board(): void
     {
-        $this->actingAs($this->ana)->getJson('/api/session')->assertJsonPath('school.partner_board', true);
-        $this->actingAs($this->manager)->putJson('/api/manager/settings', ['partner_board_enabled' => false])->assertOk()->assertJsonPath('partner_board_enabled', false);
+        $this->actingAs($this->ana)->getJson('/api/session')->assertJsonPath('school.bulletin_board', true);
+        $this->actingAs($this->manager)->putJson('/api/manager/settings', ['bulletin_board_enabled' => false])->assertOk()->assertJsonPath('bulletin_board_enabled', false);
 
-        $this->getJson('/api/session')->assertJsonPath('school.partner_board', false);
-        $this->actingAs($this->ana)->getJson('/api/student/board')->assertForbidden()->assertJsonPath('message', 'This school does not use the partner board.');
+        $this->getJson('/api/session')->assertJsonPath('school.bulletin_board', false);
+        $this->actingAs($this->ana)->getJson('/api/student/board')->assertForbidden()->assertJsonPath('message', 'This school does not use the bulletin board.');
         $this->forClass($this->ana)->assertForbidden();
-        $this->assertFalse(Setting::current()->partner_board_enabled);
+        $this->assertFalse(Setting::current()->bulletin_board_enabled);
     }
 
     public function test_managers_and_teachers_have_no_board(): void
@@ -274,7 +305,7 @@ class PartnerBoardTest extends CouplesTestCase
     public function test_interest_in_a_post_taken_down_meanwhile_is_refused(): void
     {
         $post = BoardPost::query()->findOrFail($this->forClass($this->ana)->json('data.id'));
-        $this->someoneElseFirst('board_posts', fn () => app(PartnerBoard::class)->takeDown($post, $this->ana));
+        $this->someoneElseFirst('board_posts', fn () => app(BulletinBoard::class)->takeDown($post, $this->ana));
 
         $this->show($this->ben, $post->id)->assertUnprocessable()->assertJsonPath('message', 'This post is no longer on the board.');
     }
@@ -282,7 +313,7 @@ class PartnerBoardTest extends CouplesTestCase
     public function test_two_taps_leave_one_post(): void
     {
         $this->actingAs($this->ana);
-        $this->someoneElseFirst('users', fn () => app(PartnerBoard::class)->post($this->ana, BoardKind::ClassTogether, [
+        $this->someoneElseFirst('users', fn () => app(BulletinBoard::class)->post($this->ana, BoardKind::ClassTogether, [
             'dance_class_id' => $this->lindy->id, 'term_id' => $this->term->id, 'role' => 'follower',
         ]));
 
@@ -294,7 +325,7 @@ class PartnerBoardTest extends CouplesTestCase
         $post = BoardPost::query()->findOrFail($this->forClass($this->ana)->json('data.id'));
         $this->show($this->ben, $post->id);
         $interest = BoardInterest::query()->sole();
-        $this->someoneElseFirst('board_interests', fn () => app(PartnerBoard::class)->notInterested($post, $this->ben));
+        $this->someoneElseFirst('board_interests', fn () => app(BulletinBoard::class)->notInterested($post, $this->ben));
 
         $this->actingAs($this->ana)->putJson("/api/student/board/interests/{$interest->id}", ['accept' => true])
             ->assertUnprocessable()->assertJsonPath('message', 'This person is no longer waiting for your answer. Reload the page.');

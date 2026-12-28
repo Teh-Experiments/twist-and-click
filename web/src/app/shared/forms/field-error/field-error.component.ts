@@ -13,7 +13,6 @@ import { dropOutdatedError } from '../form-errors.utils';
 /** The translation key for each kind of error a field can have. */
 const KEYS: Record<string, string> = {
   required: 'validation.required',
-  chooseOne: 'validation.chooseOne',
   email: 'validation.email',
   min: 'validation.min',
   max: 'validation.max',

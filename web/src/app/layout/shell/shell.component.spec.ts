@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { SessionService } from '../../core/session.service';
 import { NoticesService } from '../../core/notices.service';
-import { PartnerBoardService } from '../../core/partner-board.service';
+import { BulletinBoardService } from '../../core/bulletin-board.service';
 import { RecapsService } from '../../core/recaps.service';
 import { SchoolEventsService } from '../../core/school-events.service';
 import { StudentSpotsService } from '../../core/student-spots.service';
@@ -20,7 +20,7 @@ class Page {}
 
 describe('ShellComponent', () => {
   let recapsStore: RecapsService;
-  let board: PartnerBoardService;
+  let board: BulletinBoardService;
 
   async function render(user = manager, url = '/') {
     TestBed.configureTestingModule({
@@ -36,7 +36,7 @@ describe('ShellComponent', () => {
     const session = TestBed.inject(SessionService);
     session.user.set(user);
     session.school.set({ name: 'Swing Lab', timezone: 'UTC', locale: 'es' });
-    board = TestBed.inject(PartnerBoardService);
+    board = TestBed.inject(BulletinBoardService);
     vi.spyOn(board, 'refreshQuietly').mockResolvedValue();
     recapsStore = TestBed.inject(RecapsService);
     vi.spyOn(recapsStore, 'refreshQuietly').mockResolvedValue();
@@ -115,11 +115,11 @@ describe('ShellComponent', () => {
     expect(el.querySelector('[data-testid="more-dot"]')).not.toBeNull();
   });
 
-  it('shows the partner board where the school has it, with a dot while someone waits for an answer', async () => {
+  it('shows the bulletin board where the school has it, with a dot while someone waits for an answer', async () => {
     const { fixture, el, session } = await render(studentUser);
     const dot = () => el.querySelector('[data-testid="board-dot"]');
     expect(textOf(el)).not.toContain('nav.board');
-    session.school.update((s) => ({ ...s!, partner_board: true }));
+    session.school.update((s) => ({ ...s!, bulletin_board: true }));
     await settle(fixture);
     expect(board.refreshQuietly).toHaveBeenCalled();
     expect(textOf(el)).toContain('nav.board');

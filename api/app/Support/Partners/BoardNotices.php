@@ -9,7 +9,7 @@ use App\Support\Push\Notices;
 use Carbon\CarbonImmutable;
 
 /**
- * What the partner board tells students: that someone is interested in their
+ * What the bulletin board tells students: that someone is interested in their
  * post, and that whoever posted wants to be in touch, with their email
  * address. A no is only seen on the board. They go the way each one chose for
  * news about partners.

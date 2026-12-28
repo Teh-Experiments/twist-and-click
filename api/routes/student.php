@@ -12,7 +12,7 @@ use App\Http\Controllers\Student\PartnerRequestController;
 use App\Http\Controllers\Student\ProgressController;
 use App\Http\Controllers\Student\SpotAlertController;
 use App\Http\Controllers\Student\SpotController;
-use App\Http\Middleware\EnsurePartnerBoard;
+use App\Http\Middleware\EnsureBulletinBoard;
 use Illuminate\Support\Facades\Route;
 
 // A student's own pages, under /api/student (see api.php).
@@ -29,7 +29,7 @@ Route::get('partner-requests', [PartnerRequestController::class, 'index']);
 Route::post('partner-requests', [PartnerRequestController::class, 'store'])->middleware('throttle:10,1,ask-partner');
 Route::put('partner-requests/{partnerRequest}', [PartnerRequestController::class, 'update']);
 Route::delete('partner-requests/{partnerRequest}', [PartnerRequestController::class, 'destroy']);
-Route::middleware(EnsurePartnerBoard::class)->prefix('board')->group(function () {
+Route::middleware(EnsureBulletinBoard::class)->prefix('board')->group(function () {
     Route::get('/', [BoardController::class, 'index']);
     Route::get('options', [BoardController::class, 'options']);
     Route::post('/', [BoardController::class, 'store'])->middleware('throttle:10,1,board-post');

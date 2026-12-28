@@ -1,5 +1,5 @@
 import { boardPost, practicePost } from '../../../../testing/board.fixtures';
-import { postTitle, postWhen, stylesOf } from './board.utils';
+import { looksForKey, postTitle, postWhen, stylesOf } from './board.utils';
 
 describe('board texts', () => {
   const key = (k: string) => k;
@@ -13,6 +13,20 @@ describe('board texts', () => {
     expect(postWhen(boardPost(), 'en', key)).toBe('Tuesday 19:00–20:00 · Autumn');
     expect(postWhen(practicePost({ times: ['morning', 'evening'] }), 'en', key)).toBe(
       'Mon, Wed · board.times.morning, board.times.evening',
+    );
+  });
+
+  it('says any day and time when they have no preference', () => {
+    expect(postWhen(practicePost({ weekdays: [], times: [] }), 'en', key)).toBe(
+      'board.anyDay · board.anyTime',
+    );
+  });
+
+  it('says who they look for, by role only when it matters', () => {
+    expect(looksForKey(boardPost())).toBe('board.looksFor.leader');
+    expect(looksForKey(practicePost({ role: null }))).toBe('board.looksFor.person');
+    expect(looksForKey(practicePost({ role: null, company: 'couples' }))).toBe(
+      'board.looksFor.couples',
     );
   });
 

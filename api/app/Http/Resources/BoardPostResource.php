@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\BoardCompany;
 use App\Enums\BoardGoal;
 use App\Enums\BoardInterestStatus;
 use App\Enums\BoardKind;
@@ -14,7 +15,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Str;
 
 /**
- * A post of the partner board, as others see it (only a first name, and
+ * A post of the bulletin board, as others see it (only a first name, and
  * whether they are interested) or as whoever posted does (who is).
  *
  * @mixin BoardPost
@@ -38,6 +39,10 @@ class BoardPostResource extends JsonResource
             'discipline' => ['id' => $discipline->id, 'name' => $discipline->name, 'colour' => $discipline->colour],
             /** @var array{id: int, name: string}|null */
             'level' => $level ? ['id' => $level->id, 'name' => $level->name] : null,
+            // Who they look for to practise.
+            /** @var BoardCompany|null */
+            'company' => $post->company,
+            // What they dance, when it matters for that.
             /** @var DanceRole|null */
             'role' => $post->role,
             // Of those to enrol together.
@@ -45,7 +50,7 @@ class BoardPostResource extends JsonResource
             'class' => $post->danceClass ? ClassSummary::of($post->danceClass) : null,
             /** @var array{id: int, name: string}|null */
             'term' => $post->term ? ['id' => $post->term->id, 'name' => $post->term->name] : null,
-            // Of those to practise.
+            // Of those to practise; without days or times, any.
             /** @var list<int> */
             'weekdays' => $post->days(),
             /** @var list<BoardTime> */

@@ -1,14 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { BoardOptions, BoardPost, NewBoardPost, PartnerBoard } from './models/board.model';
+import { BoardOptions, BoardPost, NewBoardPost, BulletinBoard } from './models/board.model';
 
-/** The partner board, for students. */
+/** The bulletin board, for students. */
 @Injectable({ providedIn: 'root' })
 export class BoardApiService {
   private readonly http = inject(HttpClient);
 
-  board = () => firstValueFrom(this.http.get<PartnerBoard>('api/student/board'));
+  board = () => firstValueFrom(this.http.get<BulletinBoard>('api/student/board'));
   /** The classes and styles a post can be about. */
   options = () => firstValueFrom(this.http.get<BoardOptions>('api/student/board/options'));
   post = (post: NewBoardPost) =>

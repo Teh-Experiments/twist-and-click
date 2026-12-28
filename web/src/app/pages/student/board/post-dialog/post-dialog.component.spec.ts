@@ -14,13 +14,13 @@ import {
 } from '../../../../../testing/providers';
 import { BoardApiService } from '../../../../core/board-api.service';
 import { BoardOptions } from '../../../../core/models/board.model';
-import { PartnerBoardService } from '../../../../core/partner-board.service';
+import { BulletinBoardService } from '../../../../core/bulletin-board.service';
 import { PostDialogComponent } from './post-dialog.component';
 
 describe('PostDialogComponent', () => {
   async function render(options: Partial<BoardOptions> = {}, asked = vi.fn()) {
     const post = vi.fn().mockResolvedValue(undefined);
-    const api = mockServices([BoardApiService, PartnerBoardService], {
+    const api = mockServices([BoardApiService, BulletinBoardService], {
       options: asked.mockResolvedValue(boardOptions(options)),
       post,
     });
@@ -58,7 +58,7 @@ describe('PostDialogComponent', () => {
     await settle(fixture);
     submit(el);
     await settle(fixture);
-    expect(textOf(el).match(/validation\.chooseOne/g)).toHaveLength(2);
+    expect(textOf(el).match(/validation\.required/g)).toHaveLength(1);
     expect(post).not.toHaveBeenCalled();
   });
 
@@ -77,6 +77,7 @@ describe('PostDialogComponent', () => {
     await settle(fixture);
     expect(post).toHaveBeenCalledWith({
       kind: 'practice',
+      company: 'person',
       role: 'both',
       discipline_id: 1,
       level_id: 2,
@@ -103,6 +104,37 @@ describe('PostDialogComponent', () => {
     expect(post).toHaveBeenCalledWith(
       expect.objectContaining({ role: null, level_id: null, discipline_id: 2 }),
     );
+  });
+
+  it('looks for a group with no preference of day or time, and asks for no role', async () => {
+    const { fixture, el, post } = await render({ classes: [] });
+    choose(el, '#post-style', 'Lindy Hop');
+    choose(el, '#post-company', 'board.form.companies.group');
+    await settle(fixture);
+    expect(el.querySelector('#post-role')).toBeNull();
+    clickButton(el, 'board.goals.choreography');
+    submit(el);
+    await settle(fixture);
+    expect(post).toHaveBeenCalledWith({
+      kind: 'practice',
+      company: 'group',
+      role: null,
+      discipline_id: 1,
+      level_id: null,
+      weekdays: [],
+      times: [],
+      goals: ['choreography'],
+    });
+  });
+
+  it('offers couples only in a style danced with a partner', async () => {
+    const { fixture, el } = await render({ classes: [] });
+    choose(el, '#post-style', 'Lindy Hop');
+    choose(el, '#post-company', 'board.form.companies.couples');
+    choose(el, '#post-style', 'Solo jazz');
+    await settle(fixture);
+    expect(textOf(el.querySelector('#post-company')!)).toContain('board.form.companies.person');
+    expect(optionsOf(el, '#post-company')).toHaveLength(2);
   });
 
   it('starts on the only style there is', async () => {

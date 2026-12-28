@@ -9,7 +9,7 @@ import { SessionService } from './session.service';
  * by its page, the card on Home and the menu's dot for whoever waits for an answer.
  */
 @Injectable({ providedIn: 'root' })
-export class PartnerBoardService {
+export class BulletinBoardService {
   private readonly api = inject(BoardApiService);
   private readonly session = inject(SessionService);
   private readonly asking = ownAnswers();
@@ -17,7 +17,7 @@ export class PartnerBoardService {
   private asked = 0;
 
   /** Whether the school has the board. */
-  readonly enabled = computed(() => !!this.session.school()?.partner_board);
+  readonly enabled = computed(() => !!this.session.school()?.bulletin_board);
 
   readonly posts = ownSignal<BoardPost[]>([]);
   readonly mine = ownSignal<BoardPost[]>([]);

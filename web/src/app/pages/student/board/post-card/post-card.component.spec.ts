@@ -10,12 +10,12 @@ import {
   textOf,
 } from '../../../../../testing/providers';
 import { BoardPost } from '../../../../core/models/board.model';
-import { PartnerBoardService } from '../../../../core/partner-board.service';
+import { BulletinBoardService } from '../../../../core/bulletin-board.service';
 import { PostCardComponent } from './post-card.component';
 
 describe('PostCardComponent', () => {
   function render(over: Partial<BoardPost> = {}, sure = true) {
-    const board = mockService(PartnerBoardService, {
+    const board = mockService(BulletinBoardService, {
       interested: vi.fn().mockResolvedValue(undefined),
       notInterested: vi.fn().mockResolvedValue(undefined),
     });
