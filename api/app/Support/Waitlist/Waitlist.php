@@ -8,6 +8,7 @@ use App\Mail\PlaceGiven;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Models\Notice;
+use App\Models\Setting;
 use App\Models\Term;
 use App\Models\User;
 use App\Models\WaitlistEntry;
@@ -20,7 +21,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Who waits for a place in a class. Students join the list of a class that is
- * full, or full for their role, themselves, and the school puts anyone on any list. Nobody gets a place by
+ * full, or full for their role, themselves (unless the school turned that off), and the school puts anyone on any list. Nobody gets a place by
  * themselves: a manager enrols whoever they choose, which takes them off it
  * (as any other way of enrolling them does, see Enrolments).
  */
@@ -77,6 +78,8 @@ class Waitlist
     /** A student puts themselves on the list of a class with no place for their role. Twice is once, with the last role. */
     public function join(User $student, DanceClass $class, ?string $role): WaitlistEntry
     {
+        abort_unless(Setting::current()->waitlist_join_enabled, 403, __('waitlist.school_adds'));
+
         return $this->add($student, $class, $role, bySchool: false);
     }
 

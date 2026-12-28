@@ -217,6 +217,7 @@ return [
         'icon' => 'image',
         'tone' => 'couleur',
         'partner_requests_enabled' => 'demandes de partenaire',
+        'waitlist_join_enabled' => 'l\'inscription des élèves sur les listes d\'attente',
         'max_absences_per_term' => 'absences par période',
         'recovery_days' => 'délai pour utiliser un rattrapage',
         'achievements_enabled' => 'badges',

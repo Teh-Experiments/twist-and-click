@@ -326,6 +326,10 @@ Encima de las clases, **Solo con lista de espera** deja las que alguien espera. 
 clase cuya sala no tiene capacidad nunca está llena, así que los alumnos no pueden
 apuntarse a su lista y nada avisa de que tiene plaza.
 
+Si prefieres decidir tú quién entra en las listas, apaga **Los alumnos pueden
+apuntarse a las listas de espera** en **Ajustes > Normas de la escuela**. Entonces
+solo tú añades gente. Quien ya está en una lista sigue en ella y puede salir.
+
 Cada inscripción tiene un primer y un último día, que por defecto son los del
 periodo. Quien entra a mitad empieza el día en que lo añades (o el siguiente
 día de clase si la de hoy ya ha empezado). Quien quitas sale desde la
@@ -822,7 +826,7 @@ Los ajustes tienen seis apartados:
 - **Normas de la escuela**: nombre, teléfono y correo para dudas (los ven alumnos y
   profesorado al entrar, nadie más), zona horaria, idioma por defecto, moneda, horas de
   aviso, máximo de ausencias por periodo, plazo para usar una recuperación,
-  plazas libres, si los alumnos pueden elegir pareja, las notificaciones en el móvil, quién puede o debe usar el
+  plazas libres, si los alumnos pueden elegir pareja o apuntarse a las listas de espera, las notificaciones en el móvil, quién puede o debe usar el
   acceso en dos pasos, al cabo de cuánto tiempo se borran los datos de los
   alumnos que se fueron (mira **Datos personales**) y los logros (mira
   **Progreso e insignias**).

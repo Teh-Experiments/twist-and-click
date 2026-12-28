@@ -135,6 +135,19 @@ describe('RulesTabComponent', () => {
     );
   });
 
+  it('leaves the waiting lists to the school', async () => {
+    const { fixture, el, api } = await render();
+    const box = el.querySelector<HTMLElement>('#st-waitlist')!;
+    expect(box.getAttribute('aria-checked')).toBe('true');
+    box.click();
+    fixture.detectChanges();
+    submit(el);
+    await settle(fixture);
+    expect(api.saveSettings).toHaveBeenCalledWith(
+      expect.objectContaining({ waitlist_join_enabled: false }),
+    );
+  });
+
   it('lets students and teachers use two-step login, each with a switch, off at first', async () => {
     const { fixture, el, api } = await render();
     const flip = (id: string) => el.querySelector<HTMLElement>(`#${id}`)!.click();

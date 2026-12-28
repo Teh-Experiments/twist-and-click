@@ -41,6 +41,8 @@ class SettingsController extends Controller
             'open_spots_from' => ['sometimes', 'integer', 'min:1', 'max:6'],
             // Students can ask for a partner; off, only managers link partners.
             'partner_requests_enabled' => ['sometimes', 'boolean'],
+            // Students can put themselves on the waiting list of a full class; off, only managers do.
+            'waitlist_join_enabled' => ['sometimes', 'boolean'],
             // Absences a student can report per term; empty for no limit.
             'max_absences_per_term' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:99'],
             // Days after the missed class a recovery can be used; empty for no expiry.

@@ -365,6 +365,11 @@ Au-dessus des cours, **Seulement avec une liste d'attente** garde ceux que quelq
 attend. Un cours dont la salle n'a pas de capacité n'est jamais complet : les élèves
 ne peuvent donc pas rejoindre sa liste, et rien ne signale qu'il a une place.
 
+Si vous préférez choisir vous-même qui va sur les listes, désactivez **Les élèves
+peuvent rejoindre les listes d'attente** dans **Paramètres > Règles de l'école**.
+C'est alors toujours vous qui ajoutez les personnes. Celles qui sont déjà sur une liste y
+restent et peuvent encore la quitter.
+
 Chaque inscription a un premier et un dernier jour qui, par défaut, sont ceux de
 la période. Une personne qui arrive en cours de route commence le jour où vous
 l'ajoutez (ou au cours suivant si celui du jour a déjà commencé). Une personne
@@ -907,7 +912,7 @@ Les paramètres ont six sections :
   par les élèves et les professeurs connectés, et personne d'autre), fuseau
   horaire, langue par défaut, devise, délai pour avoir un rattrapage, nombre
   maximum d'absences par période, délai pour utiliser un rattrapage, places
-  libres, si les élèves peuvent choisir leur partenaire, les notifications sur le téléphone, qui peut ou doit
+  libres, si les élèves peuvent choisir leur partenaire ou rejoindre les listes d'attente, les notifications sur le téléphone, qui peut ou doit
   utiliser la connexion en deux étapes, au bout de combien de temps les données
   des élèves partis sont supprimées (voir **Données personnelles**), et
   réussites (voir **Progrès et badges**). Si vous changez le fuseau horaire, les cours à venir

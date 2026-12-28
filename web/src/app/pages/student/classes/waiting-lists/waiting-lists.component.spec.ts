@@ -35,13 +35,17 @@ describe('WaitingListsComponent', () => {
   }
 
   it('is not there while no class is full and they wait for none', async () => {
-    const { el } = await render({ data: [], full: [] });
+    const { el } = await render({ data: [], can_join: true, full: [] });
     expect(textOf(el).trim()).toBe('');
   });
 
   it('lists the classes they wait for, and leaves one after asking', async () => {
     const { fixture, el, api, notify } = await render(
-      { data: [myWaitlistEntry(), myWaitlistEntry({ id: 4, role: null })], full: [] },
+      {
+        data: [myWaitlistEntry(), myWaitlistEntry({ id: 4, role: null })],
+        can_join: true,
+        full: [],
+      },
       false,
       true,
     );
@@ -59,9 +63,24 @@ describe('WaitingListsComponent', () => {
     expect(api.waitlists).toHaveBeenCalledTimes(2);
   });
 
+  it('says that only the school can put them back, when it keeps the lists', async () => {
+    const { fixture, el, dialogs } = await render(
+      { data: [myWaitlistEntry()], can_join: false, full: [] },
+      false,
+    );
+    expect(textOf(el)).toContain('waitlist.mineHelpSchool');
+    clickButton(el, 'waitlist.leave');
+    await settle(fixture);
+    expect(dialogs.open.mock.calls[0][1]).toMatchObject({ message: 'waitlist.leaveHelpSchool' });
+  });
+
   it('offers the full classes to wait for', async () => {
     const full = [fullClass()];
-    const { fixture, el, api, notify, dialogs } = await render({ data: [], full }, false, true);
+    const { fixture, el, api, notify, dialogs } = await render(
+      { data: [], can_join: true, full },
+      false,
+      true,
+    );
     clickButton(el, 'waitlist.join');
     await settle(fixture);
     expect(dialogs.open).toHaveBeenCalledWith(JoinWaitlistDialogComponent, { full });
@@ -76,7 +95,7 @@ describe('WaitingListsComponent', () => {
     const waitlists = vi
       .fn()
       .mockRejectedValueOnce(new Error('x'))
-      .mockResolvedValue({ data: [myWaitlistEntry()], full: [] });
+      .mockResolvedValue({ data: [myWaitlistEntry()], can_join: true, full: [] });
     const { fixture, el } = await render(waitlists);
     el.querySelector<HTMLElement>('app-load-failed button')!.click();
     await settle(fixture);

@@ -217,6 +217,7 @@ return [
         'icon' => 'Bild',
         'tone' => 'Farbe',
         'partner_requests_enabled' => 'Partneranfragen',
+        'waitlist_join_enabled' => 'Eintragen in die Wartelisten',
         'max_absences_per_term' => 'Abwesenheiten pro Kursblock',
         'recovery_days' => 'Frist zum Nachholen',
         'achievements_enabled' => 'Abzeichen',

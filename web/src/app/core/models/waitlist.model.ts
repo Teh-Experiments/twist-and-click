@@ -21,6 +21,8 @@ export interface FullClass {
 
 export interface MyWaitlists {
   data: MyWaitlistEntry[];
+  /** Off when only the school puts students on the lists: then there are no classes to choose. */
+  can_join: boolean;
   full: FullClass[];
 }
 

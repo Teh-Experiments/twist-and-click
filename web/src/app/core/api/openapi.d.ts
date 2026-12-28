@@ -3107,7 +3107,7 @@ export interface paths {
     /**
      * The lists they are on, and the classes they can wait for: full, or full
      *     for some roles, each with those roles and the one they usually have if it
-     *     is one of them
+     *     is one of them. None when the school keeps the lists itself (can_join)
      */
     get: operations['student.waitlist.index'];
     put?: never;
@@ -3403,6 +3403,7 @@ export interface components {
       open_spots_enabled: boolean;
       open_spots_from: number;
       partner_requests_enabled: boolean;
+      waitlist_join_enabled: boolean;
       currency: string;
       accent_color: string | null;
       skin: string;
@@ -11907,6 +11908,8 @@ export interface operations {
           open_spots_from?: number;
           /** @description Students can ask for a partner; off, only managers link partners. */
           partner_requests_enabled?: boolean;
+          /** @description Students can put themselves on the waiting list of a full class; off, only managers do. */
+          waitlist_join_enabled?: boolean;
           /** @description Absences a student can report per term; empty for no limit. */
           max_absences_per_term?: number | null;
           /** @description Days after the missed class a recovery can be used; empty for no expiry. */
@@ -15186,6 +15189,7 @@ export interface operations {
               role: 'leader' | 'follower' | 'both' | null;
               since: string;
             }[];
+            can_join: boolean;
             full: {
               class: components['schemas']['ClassSummary'];
               roles: ('leader' | 'follower' | 'both')[];

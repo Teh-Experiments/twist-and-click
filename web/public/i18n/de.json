@@ -631,6 +631,8 @@
     "openSpotsFromHint": "Fehlen weniger, sehen die Teilnehmenden den Platz nicht und bekommen keine Nachricht. Du siehst weiterhin, wer fehlt, und kannst jemanden hinzufügen. Ist der erste Platz vergeben, bleiben die übrigen offen.",
     "partnerRequests": "Teilnehmende können ihre Partner:innen selbst wählen",
     "partnerRequestsHint": "Unter „Meine Kurse“ fragen sie jemanden per E-Mail-Adresse, ob er oder sie mit ihnen tanzen möchte; die Person nimmt an und die Schule bestätigt. Wenn du das ausschaltest, verbindet nur die Schule Paare, unter „Anmeldungen“. Bereits gesendete Anfragen laufen weiter.",
+    "waitlistJoin": "Teilnehmende können sich auf Wartelisten setzen",
+    "waitlistJoinHint": "Unter Meine Kurse setzen sie sich auf die Liste eines Kurses, der voll ist oder für ihre Rolle voll ist. Schaltest du es aus, fügt nur die Schule Personen hinzu, unter Anmeldungen. Wer schon auf einer Liste steht, bleibt dort.",
     "push": "Mitteilungen auf dem Handy",
     "pushHint": "Teilnehmende, Lehrkräfte und Verwaltung können Neuigkeiten auf dem Handy oder Computer statt per E-Mail bekommen, so verschickt deine Schule weniger E-Mails. Sie laufen verschlüsselt über die Mitteilungsdienste von Google, Apple, Mozilla oder Microsoft. Ausgeschaltet geht alles per E-Mail.",
     "pushPeople": {
@@ -1403,6 +1405,7 @@
     "removed": "Von der Warteliste genommen",
     "mine": "Wartelisten",
     "mineHelp": "Ist der Kurs, den du möchtest, voll, oder voll für deine Rolle? Setz dich auf die Warteliste. Wird ein Platz frei, in diesem Kursblock oder im nächsten, entscheidet die Schule, wer ihn bekommt, und gibt dir Bescheid.",
+    "mineHelpSchool": "Wird ein Platz frei, in diesem Kursblock oder im nächsten, entscheidet die Schule, wer ihn bekommt, und gibt dir Bescheid.",
     "join": "Auf einen vollen Kurs warten",
     "joinHelp": "In diesen Kursen ist kein Platz mehr frei, oder keiner in einer der Rollen. Die Schule sieht, dass du wartest, und meldet dich an, wenn einer frei wird.",
     "yourRole": "Deine Rolle",
@@ -1415,6 +1418,7 @@
     "leave": "Liste verlassen",
     "leaveTitle": "Die Warteliste von {{class}} verlassen?",
     "leaveHelp": "Wenn du dich später wieder einträgst, beginnst du am Ende der Liste.",
+    "leaveHelpSchool": "Nur die Schule kann dich wieder auf die Liste setzen.",
     "left": "Du stehst nicht mehr auf der Warteliste"
   },
   "absences": {

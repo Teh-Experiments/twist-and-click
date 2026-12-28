@@ -631,6 +631,8 @@
     "openSpotsFromHint": "Si faltan menos, los alumnos no ven la plaza ni reciben avisos. Tú sigues viendo quién falta y puedes añadir a alguien. Cuando se coge la primera, las demás siguen abiertas.",
     "partnerRequests": "Los alumnos pueden elegir pareja",
     "partnerRequestsHint": "En Mis clases piden ser pareja de alguien, con su correo; esa persona acepta y la escuela lo aprueba. Si lo apagas, solo la escuela une parejas, en Inscripciones. Las peticiones ya enviadas siguen su curso.",
+    "waitlistJoin": "Los alumnos pueden apuntarse a las listas de espera",
+    "waitlistJoinHint": "En Mis clases se apuntan a la lista de una clase llena, o llena para su rol. Si lo apagas, solo la escuela añade gente, en Inscripciones. Quien ya está en una lista sigue en ella.",
     "push": "Notificaciones en el móvil",
     "pushHint": "Alumnos, profesores y gestores pueden recibir avisos en su móvil u ordenador en lugar de por correo, así tu escuela envía menos correos. Viajan cifrados por los servicios de notificaciones de Google, Apple, Mozilla o Microsoft. Si lo desactivas, todo va por correo.",
     "pushPeople": {
@@ -1403,6 +1405,7 @@
     "removed": "Fuera de la lista de espera",
     "mine": "Listas de espera",
     "mineHelp": "¿La clase que quieres está llena, o llena para tu rol? Apúntate a su lista de espera. Si queda una plaza, este periodo o el siguiente, la escuela decide para quién es y te avisa.",
+    "mineHelpSchool": "Si queda una plaza, este periodo o el siguiente, la escuela decide para quién es y te avisa.",
     "join": "Esperar plaza en una clase llena",
     "joinHelp": "En estas clases no quedan plazas, o no quedan en uno de los roles. La escuela ve que estás esperando y te inscribe si queda una.",
     "yourRole": "Tu rol",
@@ -1415,6 +1418,7 @@
     "leave": "Salir de la lista",
     "leaveTitle": "¿Salir de la lista de espera de {{class}}?",
     "leaveHelp": "Si te apuntas otra vez más adelante, empiezas al final de la lista.",
+    "leaveHelpSchool": "Solo la escuela puede volver a apuntarte.",
     "left": "Ya no estás en la lista de espera"
   },
   "absences": {

@@ -358,6 +358,11 @@ der beiden Rollen bekommen. Kurse ohne Rollen sind voll, wenn der Raum voll ist.
 Kurs, dessen Raum keine Kapazität hat, ist nie voll: Die Teilnehmenden können sich
 dort nicht auf die Liste setzen, und nichts meldet, dass ein Platz frei ist.
 
+Wenn du lieber selbst entscheidest, wer auf die Listen kommt, schalte
+**Teilnehmende können sich auf Wartelisten setzen** unter **Einstellungen > Regeln
+der Schule** aus. Dann fügst nur du Personen hinzu. Wer schon auf einer Liste steht,
+bleibt dort und kann sie weiterhin verlassen.
+
 Jede Anmeldung hat einen ersten und einen letzten Tag, normalerweise die des
 Kursblocks. Wer mittendrin dazukommt, fängt an dem Tag an, an dem du die Person
 hinzufügst (oder am nächsten Kurstag, wenn der heutige Termin schon begonnen
@@ -894,7 +899,7 @@ Die Einstellungen haben sechs Bereiche:
   Teilnehmende und Lehrkräfte sehen sie, sonst niemand), Zeitzone,
   Standardsprache, Währung, Abmeldefrist, Höchstzahl an Abwesenheiten pro
   Kursblock, Frist zum Nachholen, freie Plätze, ob die Teilnehmenden ihre
-  Partner:innen selbst wählen können, Mitteilungen auf dem Handy, wer den Zwei-Schritt-Login nutzen darf oder
+  Partner:innen selbst wählen und sich auf Wartelisten setzen können, Mitteilungen auf dem Handy, wer den Zwei-Schritt-Login nutzen darf oder
   muss, nach wie langer Zeit die Daten ausgetretener Teilnehmender gelöscht
   werden (siehe **Persönliche Daten**), und Erfolge (siehe **Fortschritt und
   Abzeichen**). Wenn du die Zeitzone änderst, behalten kommende Termine ihre

@@ -631,6 +631,8 @@
     "openSpotsFromHint": "S'il en manque moins, les élèves ne voient pas la place et ne sont pas prévenus. Vous voyez toujours qui manque et pouvez ajouter quelqu'un. Une fois la première prise, les autres restent ouvertes.",
     "partnerRequests": "Les élèves peuvent choisir leur partenaire",
     "partnerRequestsHint": "Dans Mes cours, ils demandent à quelqu'un d'être leur partenaire, par son e-mail ; cette personne accepte et l'école approuve. Si vous désactivez l'option, seule l'école associe les partenaires, dans Inscriptions. Les demandes déjà envoyées suivent leur cours.",
+    "waitlistJoin": "Les élèves peuvent rejoindre les listes d'attente",
+    "waitlistJoinHint": "Dans Mes cours, ils se mettent sur la liste d'un cours complet, ou complet pour leur rôle. Si vous le désactivez, seule l'école ajoute des personnes, dans Inscriptions. Les personnes déjà sur une liste y restent.",
     "push": "Notifications sur le téléphone",
     "pushHint": "Les élèves, les professeurs et les responsables peuvent recevoir les nouvelles sur leur téléphone ou leur ordinateur au lieu d'un e-mail : votre école envoie ainsi moins d'e-mails. Elles passent, chiffrées, par les services de notifications de Google, Apple, Mozilla ou Microsoft. Si vous désactivez cette option, tout part par e-mail.",
     "pushPeople": {
@@ -1403,6 +1405,7 @@
     "removed": "Retrait de la liste d'attente fait",
     "mine": "Listes d'attente",
     "mineHelp": "Le cours que vous voulez est complet, ou complet pour votre rôle ? Rejoignez sa liste d'attente. Si une place se libère, cette période ou la suivante, l'école choisit à qui la donner et vous prévient.",
+    "mineHelpSchool": "Si une place se libère, cette période ou la suivante, l'école choisit à qui la donner et vous prévient.",
     "join": "Attendre une place dans un cours complet",
     "joinHelp": "Il n'y a plus de place dans ces cours, ou plus pour l'un des rôles. L'école voit que vous attendez et vous inscrit si une place se libère.",
     "yourRole": "Votre rôle",
@@ -1415,6 +1418,7 @@
     "leave": "Quitter la liste",
     "leaveTitle": "Quitter la liste d'attente de {{class}} ?",
     "leaveHelp": "Si vous revenez plus tard, vous repartez à la fin de la liste.",
+    "leaveHelpSchool": "Seule l'école peut vous y remettre.",
     "left": "Vous n'êtes plus sur la liste d'attente"
   },
   "absences": {

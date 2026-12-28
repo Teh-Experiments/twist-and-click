@@ -19977,6 +19977,10 @@
                                         "type": "boolean",
                                         "description": "Students can ask for a partner; off, only managers link partners."
                                     },
+                                    "waitlist_join_enabled": {
+                                        "type": "boolean",
+                                        "description": "Students can put themselves on the waiting list of a full class; off, only managers do."
+                                    },
                                     "max_absences_per_term": {
                                         "type": [
                                             "integer",
@@ -28030,7 +28034,7 @@
         "/student/waitlist": {
             "get": {
                 "operationId": "student.waitlist.index",
-                "summary": "The lists they are on, and the classes they can wait for: full, or full\nfor some roles, each with those roles and the one they usually have if it\nis one of them",
+                "summary": "The lists they are on, and the classes they can wait for: full, or full\nfor some roles, each with those roles and the one they usually have if it\nis one of them. None when the school keeps the lists itself (can_join)",
                 "tags": [
                     "Waitlist"
                 ],
@@ -28077,6 +28081,9 @@
                                                 ]
                                             }
                                         },
+                                        "can_join": {
+                                            "type": "boolean"
+                                        },
                                         "full": {
                                             "type": "array",
                                             "items": {
@@ -28119,6 +28126,7 @@
                                     },
                                     "required": [
                                         "data",
+                                        "can_join",
                                         "full"
                                     ]
                                 }
@@ -29286,6 +29294,9 @@
                     "partner_requests_enabled": {
                         "type": "boolean"
                     },
+                    "waitlist_join_enabled": {
+                        "type": "boolean"
+                    },
                     "currency": {
                         "type": "string"
                     },
@@ -29396,6 +29407,7 @@
                     "open_spots_enabled",
                     "open_spots_from",
                     "partner_requests_enabled",
+                    "waitlist_join_enabled",
                     "currency",
                     "accent_color",
                     "skin",
