@@ -219,6 +219,7 @@ return [
         'icon' => 'Bild',
         'tone' => 'Farbe',
         'partner_requests_enabled' => 'Partneranfragen',
+        'waitlist_join_enabled' => 'Eintragen in die Wartelisten',
         'bulletin_board_enabled' => 'Schwarzes Brett',
         'company' => 'wen du suchst',
         'weekdays' => 'Wochentage',

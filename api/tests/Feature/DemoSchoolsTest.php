@@ -9,6 +9,7 @@ use App\Models\Enrolment;
 use App\Models\Setting;
 use App\Models\Term;
 use App\Models\User;
+use App\Models\WaitlistEntry;
 use App\Support\Attendance\OpenSpots;
 use App\Support\Demo\DemoSchool;
 use App\Support\Demo\Schools\DemoSchools;
@@ -88,6 +89,18 @@ class DemoSchoolsTest extends TestCase
         app(DemoSchool::class)->build($student);
 
         $this->assertNotEmpty(app(OpenSpots::class)->availableFor($student));
+    }
+
+    public function test_swingeando_has_a_full_class_that_three_wait_for_and_the_student_can_join(): void
+    {
+        $student = User::factory()->create();
+        app(DemoSchool::class)->build($student);
+
+        $waiting = WaitlistEntry::query()->get();
+        $this->assertCount(3, $waiting);
+        $this->assertCount(1, $waiting->pluck('dance_class_id')->unique());
+        $full = $this->actingAs($student)->getJson('/api/student/waitlist')->assertOk()->json('full');
+        $this->assertSame([$waiting[0]->dance_class_id], array_column(array_column($full, 'class'), 'id'));
     }
 
     public function test_cabaret_prices_by_classes_a_week_with_a_hundred_students(): void

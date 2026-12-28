@@ -16,6 +16,7 @@ use App\Models\SessionVisitor;
 use App\Models\Setting;
 use App\Models\StudentPause;
 use App\Models\User;
+use App\Models\WaitlistEntry;
 use App\Support\Mail\Outbox;
 use App\Support\Privacy\FormerStudents;
 use App\Support\Push\Notices;
@@ -53,6 +54,7 @@ class PersonalDataTest extends CouplesTestCase
     {
         StudentPause::query()->create(['user_id' => $this->ana->id, 'starts_on' => '2027-01-05', 'reason' => 'Broken ankle']);
         PartnerRequest::query()->create(['user_id' => $this->ben->id, 'dance_class_id' => $this->lindy->id, 'term_id' => $this->term->id, 'partner_email' => 'ana@example.com']);
+        WaitlistEntry::query()->create(['user_id' => $this->ana->id, 'dance_class_id' => $this->balboa->id, 'role' => 'follower']);
         $this->ana->sendPasswordResetNotification('a-link');
         PushDevice::query()->create(['user_id' => $this->ana->id, 'endpoint' => 'https://fcm.googleapis.com/x', 'endpoint_hash' => 'x', 'public_key' => 'x', 'auth_token' => 'x', 'name' => 'Chrome · Android']);
         Notice::query()->create(['user_id' => $this->ana->id, 'group' => 'classes', 'title' => 'x', 'body' => 'x', 'path' => '', 'available_at' => now()]);
@@ -70,6 +72,7 @@ class PersonalDataTest extends CouplesTestCase
         $this->assertNull(StudentPause::query()->sole()->reason);
         $this->assertSame(['Deleted person', null], array_values(SessionVisitor::query()->sole()->only(['name', 'note'])));
         $this->assertSame(0, PartnerRequest::query()->count());
+        $this->assertSame(0, WaitlistEntry::query()->count());
         $this->assertSame(0, OutboxMessage::query()->where('user_id', $ana->id)->count());
         $this->assertSame([0, 0, 0, null], [PushDevice::query()->count(), PushMessage::query()->count(), Notice::query()->count(), $ana->notice_choices]);
         $this->assertSame([null, null], AuditEvent::query()->where('action', 'login')->get(['user_name', 'ip'])->map->only(['user_name', 'ip'])->flatten()->all());

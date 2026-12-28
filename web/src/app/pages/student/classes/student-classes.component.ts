@@ -14,14 +14,15 @@ import { SessionActionsService } from '../session-actions/session-actions.servic
 import { ClassCardComponent } from './class-card/class-card.component';
 import { byTerm, pastByTerm } from './classes.utils';
 import { DateStripComponent } from './date-strip/date-strip.component';
+import { WaitingListsComponent } from './waiting-lists/waiting-lists.component';
 import { loader } from '../../../shared/loader.utils';
 
 const CODES = LANGUAGES.map((l) => l.code);
 
 /**
  * "My classes": a card for each class the student is in, by term, where they
- * act on its next date and its partner and see how it is going; then what
- * they took before, term by term. Each opens its own page, date by date.
+ * act on its next date and its partner and see how it is going; the full
+ * classes they wait for; then what they took before, term by term. Each opens its own page, date by date.
  */
 @Component({
   selector: 'app-student-classes-page',
@@ -31,6 +32,7 @@ const CODES = LANGUAGES.map((l) => l.code);
     PartnerAsksComponent,
     ClassCardComponent,
     DateStripComponent,
+    WaitingListsComponent,
     SchoolContactComponent,
   ],
   templateUrl: './student-classes.component.html',

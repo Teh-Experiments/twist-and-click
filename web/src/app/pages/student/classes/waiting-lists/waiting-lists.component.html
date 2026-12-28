@@ -1,0 +1,63 @@
+@if (list.value(); as l) {
+  @if (l.data.length || l.full.length) {
+    <section class="mb-8" data-testid="waiting-lists">
+      <h2 class="section-title mb-1 ps-1">{{ 'waitlist.mine' | translate }}</h2>
+      <p class="text-muted-foreground mb-3 ps-1 text-sm">
+        {{ (l.can_join ? 'waitlist.mineHelp' : 'waitlist.mineHelpSchool') | translate }}
+      </p>
+      @if (l.data.length) {
+        <ul hlmCard class="mb-3 gap-0 divide-y overflow-hidden py-0">
+          @for (e of l.data; track e.id) {
+            <li class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+              <span
+                class="tint w-1.5 self-stretch rounded-full bg-(--tint-fill)"
+                [style.--tint]="tint(e.class.discipline)"
+                aria-hidden="true"
+              ></span>
+              <span class="min-w-0 flex-1 basis-48">
+                <span class="block font-semibold">{{ title(e.class) }}</span>
+                <span class="text-muted-foreground block text-sm">
+                  {{ when(e.class) }} · {{ e.class.room.name }}
+                </span>
+                <span class="text-muted-foreground block text-sm">
+                  @if (e.role) {
+                    {{ 'roles.' + e.role | translate }} ·
+                  }
+                  {{ 'waitlist.since' | translate: { date: day(e.since) } }}
+                </span>
+              </span>
+              <button
+                hlmBtn
+                variant="outline"
+                size="sm"
+                type="button"
+                [disabled]="action.busy()"
+                (click)="leave(e)"
+              >
+                {{ 'waitlist.leave' | translate }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      @if (l.full.length) {
+        <button
+          hlmBtn
+          variant="outline"
+          type="button"
+          class="h-auto! min-h-9 max-w-full whitespace-normal!"
+          data-testid="join-waitlist"
+          (click)="join(l.full)"
+        >
+          <ng-icon name="iconoirClock" aria-hidden="true" />
+          {{ 'waitlist.join' | translate }}
+        </button>
+      }
+    </section>
+  }
+} @else if (list.failed()) {
+  <section class="mb-8">
+    <h2 class="section-title mb-3 ps-1">{{ 'waitlist.mine' | translate }}</h2>
+    <app-load-failed inline (retry)="list.reload()" />
+  </section>
+}

@@ -22,6 +22,7 @@ use App\Support\Partners\CoupleDates;
 use App\Support\Partners\Couples;
 use App\Support\Push\Notices;
 use App\Support\Schedule\SessionScheduler;
+use App\Support\Waitlist\WaitlistOverview;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -43,7 +44,8 @@ class EnrolmentController extends Controller
     /**
      * Every class with its numbers for one term: the students in it today
      * (or on the term's first or last day when it has not started or is over),
-     * plus those starting later, and how many of them are couples.
+     * plus those starting later, how many of them are couples and how many
+     * more wait for a place.
      *
      * @response array{
      *   term: array{
@@ -64,11 +66,12 @@ class EnrolmentController extends Controller
      *   classes: list<ClassSummary&array{
      *     capacity: int|null,
      *     counts: array{leader: int, follower: int, both: int, total: int},
-     *     couples: int
+     *     couples: int,
+     *     waiting: int
      *   }>
      * }
      */
-    public function overview(Term $term): JsonResponse
+    public function overview(Term $term, WaitlistOverview $waitlist): JsonResponse
     {
         $counts = Enrolment::query()
             ->where('term_id', $term->id)
@@ -80,6 +83,7 @@ class EnrolmentController extends Controller
             ->groupBy('dance_class_id');
 
         $couples = $this->couples->countByClass($term);
+        $waiting = $waitlist->counts($term);
 
         $classes = DanceClass::query()
             ->with(['discipline', 'level', 'room'])
@@ -87,7 +91,7 @@ class EnrolmentController extends Controller
             ->orderBy('weekday')
             ->orderBy('starts_at')
             ->get()
-            ->map(function (DanceClass $class) use ($counts, $couples) {
+            ->map(function (DanceClass $class) use ($counts, $couples, $waiting) {
                 $rows = $counts->get($class->id, collect());
                 $by = fn (?DanceRole $role) => $rows->filter(fn (Enrolment $e) => $e->role === $role)->count();
 
@@ -96,7 +100,7 @@ class EnrolmentController extends Controller
                     'follower' => $by(DanceRole::Follower),
                     'both' => $by(DanceRole::Both),
                     'total' => $rows->count(),
-                ], 'couples' => $couples[$class->id] ?? 0];
+                ], 'couples' => $couples[$class->id] ?? 0, 'waiting' => $waiting[$class->id] ?? 0];
             });
 
         return response()->json(['term' => $term, 'classes' => $classes]);

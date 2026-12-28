@@ -181,6 +181,29 @@ describe('ManagerHomeService', () => {
       });
     });
 
+    it('names the classes with a free place that someone waits for', () => {
+      const place = {
+        class_id: 10,
+        class: 'Lindy Beginners',
+        weekday: 1,
+        starts_at: '19:00',
+        term: { id: 8, name: 'Winter' },
+        free: 1,
+        waiting: 2,
+      };
+      const [row] = service.attention(
+        [],
+        { pending_invitations: 0, mail_configured: true, waitlist: [place] },
+        '2026-12-18',
+      );
+      expect(row).toMatchObject({
+        text: 'waitlist.place.one',
+        link: '/manager/enrolments',
+        query: { inTerm: '8', openClass: '10' },
+      });
+      expect(row.detail).toContain('19:00 · Winter · waitlist.count.other');
+    });
+
     it('adds pending invitations and a missing email account', () => {
       const items = service.attention(
         [],

@@ -16,6 +16,7 @@ use App\Support\Partners\PartnerRequests;
 use App\Support\Schedule\SessionScheduler;
 use App\Support\Schedule\TeacherAway;
 use App\Support\System\SetupProgress;
+use App\Support\Waitlist\WaitlistOverview;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -31,6 +32,7 @@ class DashboardController extends Controller
         private readonly PartnerRequests $partners,
         private readonly TeacherAway $teachers,
         private readonly TermChange $termChange,
+        private readonly WaitlistOverview $waitlist,
     ) {}
 
     /**
@@ -56,6 +58,7 @@ class DashboardController extends Controller
      *     mail_configured: bool,
      *     partner_requests: int,
      *     teachers_away: list<array{session_id: int, date: string, start: string, class: string, teacher: string}>,
+     *     waitlist: list<array{class_id: int, class: string, weekday: int, starts_at: string, term: array{id: int, name: string}, free: int, waiting: int}>,
      *     term_change: array{term: string, ends_on: string, next: string|null, unanswered: int, to_enrol: int}|null
      *   },
      *   setup: array{
@@ -110,6 +113,8 @@ class DashboardController extends Controller
                 'partner_requests' => $this->partners->toApprove(),
                 // Dates whose teacher can't come, still to sort out.
                 'teachers_away' => $this->teachers->toSortOut(),
+                // Classes with a free place and someone waiting for it.
+                'waitlist' => $this->waitlist->withPlaces(),
                 // The term is ending: what is left of the change to the next one.
                 'term_change' => $this->termChange->attention(),
             ],

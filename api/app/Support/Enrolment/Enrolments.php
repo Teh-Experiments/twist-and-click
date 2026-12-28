@@ -6,6 +6,7 @@ use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Models\Term;
 use App\Models\User;
+use App\Models\WaitlistEntry;
 use App\Support\Attendance\HeldSpots;
 use App\Support\Partners\CoupleDates;
 use App\Support\Partners\Couples;
@@ -64,6 +65,10 @@ class Enrolments
 
         $enrolment = Enrolment::query()->create(['user_id' => $student->id, 'dance_class_id' => $class->id, 'term_id' => $term->id] + $data);
         $this->held->releaseEnrolled($enrolment);
+        // They have the place they were waiting for.
+        if (! $term->ends_on->lessThan($this->scheduler->today())) {
+            WaitlistEntry::query()->where('user_id', $student->id)->where('dance_class_id', $class->id)->delete();
+        }
 
         return $enrolment;
     }
@@ -181,8 +186,8 @@ class Enrolments
 
     /**
      * A deactivated student stops counting from their next class: enrolments
-     * still running end, ones that have not started go, and open spots they
-     * took in classes that have not started are given back.
+     * still running end, ones that have not started go, open spots they took
+     * in classes that have not started are given back, and they wait for no class.
      */
     public function stopAll(User $student, ?User $manager = null): void
     {
@@ -203,16 +208,18 @@ class Enrolments
                 });
 
             $this->held->release($student->id, $manager?->id);
+            WaitlistEntry::query()->where('user_id', $student->id)->delete();
         }, attempts: 3);
     }
 
-    /** Everybody leaves a class that is deactivated, from its next date. */
+    /** Everybody leaves a class that is deactivated, from its next date, and nobody waits for it any more. */
     public function endClass(DanceClass $class): void
     {
         DB::transaction(function () use ($class) {
             User::lock(...$this->running($class)->pluck('user_id')->unique()->all());
             // Read again: while this waited for them, one may have left it or changed role.
             $this->running($class)->each(fn (Enrolment $e) => $this->remove($e));
+            WaitlistEntry::query()->where('dance_class_id', $class->id)->delete();
         }, attempts: 3);
     }
 

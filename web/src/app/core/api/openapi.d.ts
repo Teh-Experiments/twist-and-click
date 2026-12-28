@@ -517,7 +517,7 @@ export interface paths {
       cookie?: never;
     };
     /** The student's link, created the first time it is asked for */
-    get: operations['calendarFeed.link_187'];
+    get: operations['calendarFeed.link_191'];
     put?: never;
     post?: never;
     delete?: never;
@@ -536,7 +536,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** A new link: the old one stops working */
-    post: operations['calendarFeed.reset_188'];
+    post: operations['calendarFeed.reset_192'];
     delete?: never;
     options?: never;
     head?: never;
@@ -551,7 +551,7 @@ export interface paths {
       cookie?: never;
     };
     /** The student's link, created the first time it is asked for */
-    get: operations['calendarFeed.link_211'];
+    get: operations['calendarFeed.link_218'];
     put?: never;
     post?: never;
     delete?: never;
@@ -570,7 +570,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** A new link: the old one stops working */
-    post: operations['calendarFeed.reset_212'];
+    post: operations['calendarFeed.reset_219'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1029,7 +1029,8 @@ export interface paths {
     /**
      * Every class with its numbers for one term: the students in it today
      *     (or on the term's first or last day when it has not started or is over),
-     *     plus those starting later, and how many of them are couples
+     *     plus those starting later, how many of them are couples and how many
+     *     more wait for a place
      */
     get: operations['enrolment.overview'];
     put?: never;
@@ -3196,6 +3197,99 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/manager/classes/{class}/waitlist': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * One class's list, whoever came first at the top, and its places in the
+     *     terms where it still has dates (those of the next one count whoever is
+     *     expected to go on)
+     */
+    get: operations['manager.waitlist.index'];
+    put?: never;
+    /** Puts a student on the list, whether or not the class is full */
+    post: operations['manager.waitlist.store'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/manager/waitlist/{entry}/enrol': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Enrols them from the class's next date in that term, which takes them off the list. With "notify", they are told */
+    post: operations['waitlist.enrol'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/manager/waitlist/{entry}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** The student is not told */
+    delete: operations['manager.waitlist.destroy'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/student/waitlist': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The lists they are on, and the classes they can wait for: full, or full
+     *     for some roles, each with those roles and the one they usually have if it
+     *     is one of them. None when the school keeps the lists itself (can_join)
+     */
+    get: operations['student.waitlist.index'];
+    put?: never;
+    post: operations['student.waitlist.store'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/student/waitlist/{entry}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations['student.waitlist.destroy'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3550,6 +3644,7 @@ export interface components {
       open_spots_enabled: boolean;
       open_spots_from: number;
       partner_requests_enabled: boolean;
+      waitlist_join_enabled: boolean;
       bulletin_board_enabled: boolean;
       currency: string;
       accent_color: string | null;
@@ -5548,7 +5643,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.link_187': {
+  'calendarFeed.link_191': {
     parameters: {
       query?: never;
       header?: never;
@@ -5582,7 +5677,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.reset_188': {
+  'calendarFeed.reset_192': {
     parameters: {
       query?: never;
       header?: never;
@@ -5616,7 +5711,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.link_211': {
+  'calendarFeed.link_218': {
     parameters: {
       query?: never;
       header?: never;
@@ -5650,7 +5745,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.reset_212': {
+  'calendarFeed.reset_219': {
     parameters: {
       query?: never;
       header?: never;
@@ -7036,6 +7131,18 @@ export interface operations {
                 class: string;
                 teacher: string;
               }[];
+              waitlist: {
+                class_id: number;
+                class: string;
+                weekday: number;
+                starts_at: string;
+                term: {
+                  id: number;
+                  name: string;
+                };
+                free: number;
+                waiting: number;
+              }[];
               term_change: {
                 term: string;
                 ends_on: string;
@@ -7612,6 +7719,7 @@ export interface operations {
                 total: number;
               };
               couples: number;
+              waiting: number;
             })[];
           };
         };
@@ -12362,6 +12470,8 @@ export interface operations {
           open_spots_from?: number;
           /** @description Students can ask for a partner; off, only managers link partners. */
           partner_requests_enabled?: boolean;
+          /** @description Students can put themselves on the waiting list of a full class; off, only managers do. */
+          waitlist_join_enabled?: boolean;
           /** @description The board where students look for someone to enrol or practise with. */
           bulletin_board_enabled?: boolean;
           /** @description Absences a student can report per term; empty for no limit. */
@@ -15657,6 +15767,335 @@ export interface operations {
           };
         };
       };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'manager.waitlist.index': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The class ID */
+        class: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              id: number;
+              student: {
+                id: number;
+                name: string;
+              };
+              /** @enum {string|null} */
+              role: 'leader' | 'follower' | 'both' | null;
+              since: string;
+              by_school: boolean;
+            }[];
+            terms: {
+              id: number;
+              name: string;
+              capacity: number | null;
+              taken: number;
+              free: number | null;
+              full_for: ('leader' | 'follower' | 'both')[];
+            }[];
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'manager.waitlist.store': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The class ID */
+        class: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          user_id: number;
+          role?: components['schemas']['DanceRole'] | null;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              id: number;
+              student: {
+                id: number;
+                name: string;
+              };
+              /** @enum {string|null} */
+              role: 'leader' | 'follower' | 'both' | null;
+              since: string;
+              by_school: boolean;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'waitlist.enrol': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The entry ID */
+        entry: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          term_id: number;
+          role?: components['schemas']['DanceRole'] | null;
+          notify?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description `EnrolmentResource` */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['EnrolmentResource'] & Record<string, never>;
+            emails: {
+              sent: number;
+              mail_configured: boolean;
+            } | null;
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'manager.waitlist.destroy': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The entry ID */
+        entry: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'student.waitlist.index': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              id: number;
+              class: components['schemas']['ClassSummary'];
+              /** @enum {string|null} */
+              role: 'leader' | 'follower' | 'both' | null;
+              since: string;
+            }[];
+            can_join: boolean;
+            full: {
+              class: components['schemas']['ClassSummary'];
+              roles: ('leader' | 'follower' | 'both')[];
+              /** @enum {string|null} */
+              role: 'leader' | 'follower' | 'both' | null;
+            }[];
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'student.waitlist.store': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          dance_class_id: number;
+          role?: components['schemas']['DanceRole'] | null;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              id: number;
+              class: components['schemas']['ClassSummary'];
+              /** @enum {string|null} */
+              role: 'leader' | 'follower' | 'both' | null;
+              since: string;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'student.waitlist.destroy': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The entry ID */
+        entry: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
       /** @description Too many requests */
       429: {
         headers: {

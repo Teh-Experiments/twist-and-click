@@ -636,6 +636,8 @@
     "openSpotsFromHint": "Si faltan menos, los alumnos no ven la plaza ni reciben avisos. Tú sigues viendo quién falta y puedes añadir a alguien. Cuando se coge la primera, las demás siguen abiertas.",
     "partnerRequests": "Los alumnos pueden elegir pareja",
     "partnerRequestsHint": "En Mis clases piden ser pareja de alguien, con su correo; esa persona acepta y la escuela lo aprueba. Si lo apagas, solo la escuela une parejas, en Inscripciones. Las peticiones ya enviadas siguen su curso.",
+    "waitlistJoin": "Los alumnos pueden apuntarse a las listas de espera",
+    "waitlistJoinHint": "En Mis clases se apuntan a la lista de una clase llena, o llena para su rol. Si lo apagas, solo la escuela añade gente, en Inscripciones. Quien ya está en una lista sigue en ella.",
     "bulletinBoard": "Los alumnos pueden usar el tablón de anuncios",
     "bulletinBoardHint": "Buscan con quién apuntarse a una clase, practicar o crear una coreografía eligiendo entre opciones: nadie puede escribir mensajes, así que no hay nada que supervisar. Solo se da el correo de un alumno a otro cuando dice que sí. Si lo apagas, el tablón desaparece.",
     "push": "Notificaciones en el móvil",
@@ -783,6 +785,7 @@
         "teacher_away": "Profesor que no puede",
         "covering": "Alumno añadido a un día",
         "class_move": "Cambio de clase de un alumno",
+        "waitlist_place": "Plaza dada de una lista de espera",
         "spot_freed": "Plaza libre retirada por la escuela"
       },
       "state": {
@@ -1362,6 +1365,68 @@
     "rejectTitle": "¿Rechazar a {{one}} y {{other}}?",
     "rejectHelp": "Les avisaremos de que la escuela no ha aprobado la pareja.",
     "rejectHelpOne": "Avisaremos a {{name}} de que la escuela no ha aprobado la pareja."
+  },
+  "waitlist": {
+    "title": "Lista de espera",
+    "count": {
+      "one": "1 en lista de espera",
+      "other": "{{n}} en lista de espera"
+    },
+    "only": "Solo con lista de espera",
+    "empty": "No hay nadie esperando.",
+    "place": {
+      "one": "Queda 1 plaza por cubrir en {{class}}",
+      "other": "Quedan {{n}} plazas por cubrir en {{class}}"
+    },
+    "free": {
+      "one": "queda 1 plaza",
+      "other": "quedan {{n}} plazas"
+    },
+    "full": "llena",
+    "noneFor": {
+      "leader": "{{places}}, ninguna para leaders",
+      "follower": "{{places}}, ninguna para followers"
+    },
+    "since": "Desde el {{date}}",
+    "sinceSchool": "Desde el {{date}} (por la escuela)",
+    "add": "Añadir a la lista de espera",
+    "addDo": "Añadir",
+    "added": "En la lista de espera",
+    "noMatch": "Ningún alumno activo coincide, o ya está en esta lista.",
+    "give": "Dar plaza",
+    "giveTitle": "Dar plaza a {{name}}",
+    "giveHelp": "En {{class}}. Se inscribe desde la próxima fecha y sale de la lista de espera.",
+    "over": "La clase está llena en este periodo: habrá más alumnos que plazas.",
+    "overRole": {
+      "leader": "No quedan plazas para leaders en este periodo: más de la mitad de la clase serán leaders.",
+      "follower": "No quedan plazas para followers en este periodo: más de la mitad de la clase serán followers."
+    },
+    "notifyHint": "Le decimos que tiene plaza, y cuándo y dónde es la clase.",
+    "giveDo": "Inscribir",
+    "given": "Inscripción hecha",
+    "givenTold": "Inscripción hecha. Le avisamos.",
+    "givenMailOff": "Inscripción hecha, pero no se ha enviado ningún correo: el correo de la escuela no está configurado (Ajustes > Correo).",
+    "remove": "Quitar de la lista",
+    "removeTitle": "¿Quitar a {{name}} de la lista de espera?",
+    "removeHelp": "No le avisamos. Si vuelve a apuntarse, empieza al final de la lista.",
+    "removed": "Fuera de la lista de espera",
+    "mine": "Listas de espera",
+    "mineHelp": "¿La clase que quieres está llena, o llena para tu rol? Apúntate a su lista de espera. Si queda una plaza, este periodo o el siguiente, la escuela decide para quién es y te avisa.",
+    "mineHelpSchool": "Si queda una plaza, este periodo o el siguiente, la escuela decide para quién es y te avisa.",
+    "join": "Esperar plaza en una clase llena",
+    "joinHelp": "En estas clases no quedan plazas, o no quedan en uno de los roles. La escuela ve que estás esperando y te inscribe si queda una.",
+    "yourRole": "Tu rol",
+    "placesFor": {
+      "leader": "Aún quedan plazas para leaders. Si quieres una, pídela a la escuela.",
+      "follower": "Aún quedan plazas para followers. Si quieres una, pídela a la escuela."
+    },
+    "joinDo": "Apuntarme",
+    "joined": "Estás en la lista de espera",
+    "leave": "Salir de la lista",
+    "leaveTitle": "¿Salir de la lista de espera de {{class}}?",
+    "leaveHelp": "Si te apuntas otra vez más adelante, empiezas al final de la lista.",
+    "leaveHelpSchool": "Solo la escuela puede volver a apuntarte.",
+    "left": "Ya no estás en la lista de espera"
   },
   "board": {
     "title": "Tablón de anuncios",

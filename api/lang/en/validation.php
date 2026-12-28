@@ -347,6 +347,7 @@ return [
         'icon' => 'picture',
         'tone' => 'colour',
         'partner_requests_enabled' => 'partner requests',
+        'waitlist_join_enabled' => 'students joining waiting lists',
         'bulletin_board_enabled' => 'bulletin board',
         'company' => 'who you look for',
         'weekdays' => 'days of the week',

@@ -29,13 +29,20 @@ export class EnrolmentsService {
     return { role: c.counts.leader < c.counts.follower ? 'leader' : 'follower', count };
   }
 
-  /** The weekdays that have classes, optionally only the classes short of a role. */
-  byWeekday(classes: ClassWithCounts[], onlyUnbalanced: boolean, lang: string): EnrolmentGroup[] {
+  /** The weekdays that have classes, optionally only the classes short of a role or that someone waits for. */
+  byWeekday(
+    classes: ClassWithCounts[],
+    only: { unbalanced: boolean; waited: boolean },
+    lang: string,
+  ): EnrolmentGroup[] {
     return weekdayNames(lang)
       .map((name, i) => ({
         id: `day-${i + 1}`,
         name,
-        classes: classes.filter((c) => c.weekday === i + 1 && (!onlyUnbalanced || this.gap(c))),
+        classes: classes.filter(
+          (c) =>
+            c.weekday === i + 1 && (!only.unbalanced || this.gap(c)) && (!only.waited || c.waiting),
+        ),
       }))
       .filter((d) => d.classes.length);
   }

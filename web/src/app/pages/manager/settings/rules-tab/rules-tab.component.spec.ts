@@ -135,17 +135,18 @@ describe('RulesTabComponent', () => {
     );
   });
 
-  it('takes the bulletin board away', async () => {
+  it.each([
+    ['#st-waitlist', 'waitlist_join_enabled'],
+    ['#st-board', 'bulletin_board_enabled'],
+  ])('takes waiting lists or the bulletin board away from students (%s)', async (id, rule) => {
     const { fixture, el, api } = await render();
-    const box = el.querySelector<HTMLElement>('#st-board')!;
+    const box = el.querySelector<HTMLElement>(id)!;
     expect(box.getAttribute('aria-checked')).toBe('true');
     box.click();
     fixture.detectChanges();
     submit(el);
     await settle(fixture);
-    expect(api.saveSettings).toHaveBeenCalledWith(
-      expect.objectContaining({ bulletin_board_enabled: false }),
-    );
+    expect(api.saveSettings).toHaveBeenCalledWith(expect.objectContaining({ [rule]: false }));
   });
 
   it('lets students and teachers use two-step login, each with a switch, off at first', async () => {

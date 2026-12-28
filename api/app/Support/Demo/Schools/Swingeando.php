@@ -8,7 +8,7 @@ use App\Support\Skins\SkinManifest;
 use Carbon\CarbonImmutable;
 
 /**
- * The app's own example school: four styles, two rooms, eight weekly
+ * The app's own example school: four styles, three rooms, eight weekly
  * classes, calendar quarters at 40 a month or 110 a quarter (the 90-minute
  * class costs more), 24 students, the default skin.
  */
@@ -31,7 +31,7 @@ class Swingeando extends DemoSchoolProfile
 
     public function rooms(): array
     {
-        return ['Sala grande' => 40, 'Sala pequeña' => 20];
+        return ['Sala grande' => 40, 'Sala pequeña' => 20, 'Altillo' => 9];
     }
 
     public function disciplines(): array
@@ -66,7 +66,7 @@ class Swingeando extends DemoSchoolProfile
             ['Lindy hop', 'Intermediate', 'Sala grande', 1, '20:15', 75, ['Marta', 'Pablo']],
             ['Balboa', 'Beginners', 'Sala pequeña', 1, '19:00', 60, ['Lucía']],
             ['Lindy hop', 'Advanced', 'Sala grande', 3, '20:00', 75, ['Ana', 'Jorge']],
-            ['Shag', 'Beginners', 'Sala pequeña', 3, '20:00', 60, ['Jorge']],
+            ['Shag', 'Beginners', 'Altillo', 3, '20:00', 60, ['Jorge']],
             ['Lindy hop', 'Advanced+', 'Sala grande', 4, '20:00', 90, ['Ana', 'Jorge']],
             ['Solo jazz', 'Open level', 'Sala pequeña', 4, '19:00', 60, ['Lucía']],
             ['Balboa', 'Intermediate', 'Sala pequeña', 6, '12:00', 75, ['Lucía']],

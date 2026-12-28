@@ -26,7 +26,7 @@ describe('EnrolmentsService', () => {
     expect(service().gap(solo)).toBeNull();
   });
 
-  it('groups classes by weekday, optionally only the unbalanced ones', () => {
+  it('groups classes by weekday, optionally only the unbalanced ones or those with a waiting list', () => {
     const classes = [
       classWithCounts({ id: 1, weekday: 2 }),
       classWithCounts({
@@ -37,16 +37,19 @@ describe('EnrolmentsService', () => {
       classWithCounts({
         id: 3,
         weekday: 4,
+        waiting: 2,
         counts: { leader: 5, follower: 5, both: 0, total: 10 },
       }),
     ];
-    const all = service().byWeekday(classes, false, 'en');
+    const all = service().byWeekday(classes, { unbalanced: false, waited: false }, 'en');
     expect(all.map((d) => [d.name, d.classes.map((c) => c.id)])).toEqual([
       ['Tuesday', [1, 2]],
       ['Thursday', [3]],
     ]);
-    const short = service().byWeekday(classes, true, 'en');
+    const short = service().byWeekday(classes, { unbalanced: true, waited: false }, 'en');
     expect(short.map((d) => [d.id, d.classes.map((c) => c.id)])).toEqual([['day-2', [1]]]);
+    const waited = service().byWeekday(classes, { unbalanced: false, waited: true }, 'en');
+    expect(waited.map((d) => [d.id, d.classes.map((c) => c.id)])).toEqual([['day-4', [3]]]);
   });
 
   it('groups them by how well they suit a student, naming the role where it matters', () => {

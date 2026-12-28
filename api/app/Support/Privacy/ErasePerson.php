@@ -80,6 +80,7 @@ class ErasePerson
         DB::table('spot_alerts')->where('user_id', $id)->delete();
         // From before they had an account.
         DB::table('session_visitors')->where('name', $name)->update(['name' => self::name(), 'note' => null]);
+        DB::table('waitlist_entries')->where('user_id', $id)->delete();
         // No class shows them as its teacher; the dates they taught stay counted.
         DB::table('class_teacher')->where('user_id', $id)->delete();
         DB::table('outbox_messages')->where('user_id', $id)->delete();
