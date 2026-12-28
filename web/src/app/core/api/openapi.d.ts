@@ -3053,8 +3053,6 @@ export interface paths {
      * They count as coming that day, even over the places of the room. They
      *     pay the class's price for a single class unless it says another one,
      *     which it must when the class has none
-     * @description ⚠️ Cannot generate request documentation: Cannot evaluate validation rules (1 evaluators failed):
-     *       [NodeRulesEvaluator] Cannot access private constant App\Http\Controllers\Manager\VisitorController::PRICE (at /home/user/twist-and-click/api/vendor/dedoc/scramble/src/Support/OperationExtensions/RulesEvaluator/ConstFetchEvaluator.php:42)
      */
     post: operations['manager.visitor.store'];
     delete?: never;
@@ -3076,11 +3074,7 @@ export interface paths {
     delete: operations['manager.visitor.destroy'];
     options?: never;
     head?: never;
-    /**
-     * What they pay: empty is the class's price for a single class
-     * @description ⚠️ Cannot generate request documentation: Cannot evaluate validation rules (1 evaluators failed):
-     *       [NodeRulesEvaluator] Cannot access private constant App\Http\Controllers\Manager\VisitorController::PRICE (at /home/user/twist-and-click/api/vendor/dedoc/scramble/src/Support/OperationExtensions/RulesEvaluator/ConstFetchEvaluator.php:42)
-     */
+    /** What they pay: empty is the class's price for a single class */
     patch: operations['visitor.update'];
     trace?: never;
   };
@@ -14985,10 +14979,23 @@ export interface operations {
     parameters: {
       query?: never;
       header?: never;
-      path?: never;
+      path: {
+        /** @description The session ID */
+        session: number;
+      };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          /** @enum {string|null} */
+          role?: 'leader' | 'follower' | 'both' | null;
+          note?: string | null;
+          price?: number | null;
+        };
+      };
+    };
     responses: {
       201: {
         headers: {
@@ -15003,6 +15010,7 @@ export interface operations {
         };
       };
       401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
       422: components['responses']['ValidationException'];
       /** @description Too many requests */
       429: {
@@ -15057,10 +15065,19 @@ export interface operations {
     parameters: {
       query?: never;
       header?: never;
-      path?: never;
+      path: {
+        /** @description The visitor ID */
+        visitor: number;
+      };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        'application/json': {
+          price: number | null;
+        };
+      };
+    };
     responses: {
       /** @description No content */
       204: {
@@ -15070,6 +15087,7 @@ export interface operations {
         content?: never;
       };
       401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
       422: components['responses']['ValidationException'];
       /** @description Too many requests */
       429: {

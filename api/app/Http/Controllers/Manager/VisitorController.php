@@ -20,7 +20,7 @@ class VisitorController extends Controller
         'note' => ['nullable', 'string', 'max:200'],
     ];
 
-    private const PRICE = ['price' => ['nullable', 'numeric', 'min:0', TermPriceController::MAX]];
+    public const PRICE = ['price' => ['nullable', 'numeric', 'min:0', TermPriceController::MAX]];
 
     public function __construct(private readonly Visitors $visitors) {}
 
