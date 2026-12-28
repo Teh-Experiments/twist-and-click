@@ -71,6 +71,19 @@ export interface Term {
   students_count?: number;
 }
 
+/** A class in the form of a term: its room's capacity, and its own number of students there if it has one. */
+export interface ClassLimit {
+  class: ClassSummary;
+  capacity: number | null;
+  max_students: number | null;
+}
+
+/** The most students a class takes in a term; null for its room's capacity. */
+export type ClassLimitInput = Pick<ClassLimit, 'max_students'> & { dance_class_id: number };
+
+/** What the form of a term saves. The classes left out keep their number. */
+export type TermInput = Partial<Term> & { limits?: ClassLimitInput[] };
+
 export interface Holiday {
   id: number;
   name: string;

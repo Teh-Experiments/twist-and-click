@@ -4161,7 +4161,7 @@
         },
         "/teacher/calendar-link": {
             "get": {
-                "operationId": "calendarFeed.link_186",
+                "operationId": "calendarFeed.link_187",
                 "summary": "The student's link, created the first time it is asked for",
                 "tags": [
                     "CalendarFeed"
@@ -4212,7 +4212,7 @@
         },
         "/teacher/calendar-link/reset": {
             "post": {
-                "operationId": "calendarFeed.reset_187",
+                "operationId": "calendarFeed.reset_188",
                 "summary": "A new link: the old one stops working",
                 "tags": [
                     "CalendarFeed"
@@ -4263,7 +4263,7 @@
         },
         "/student/calendar-link": {
             "get": {
-                "operationId": "calendarFeed.link_213",
+                "operationId": "calendarFeed.link_214",
                 "summary": "The student's link, created the first time it is asked for",
                 "tags": [
                     "CalendarFeed"
@@ -4314,7 +4314,7 @@
         },
         "/student/calendar-link/reset": {
             "post": {
-                "operationId": "calendarFeed.reset_214",
+                "operationId": "calendarFeed.reset_215",
                 "summary": "A new link: the old one stops working",
                 "tags": [
                     "CalendarFeed"
@@ -5682,6 +5682,97 @@
                                         "all_time",
                                         "absence_limit",
                                         "timezone"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/manager/class-limits": {
+            "get": {
+                "operationId": "classLimit.index",
+                "summary": "With each class, its room's capacity and its own number for the term,\nwhen it has one. Without a term, what a new one starts with",
+                "tags": [
+                    "ClassLimit"
+                ],
+                "parameters": [
+                    {
+                        "name": "term_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "class": {
+                                                        "$ref": "#/components/schemas/ClassSummary"
+                                                    },
+                                                    "capacity": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "max_students": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "class",
+                                                    "capacity",
+                                                    "max_students"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
                                     ]
                                 }
                             }
@@ -9286,7 +9377,7 @@
         "/manager/terms/{term}/enrolments": {
             "get": {
                 "operationId": "enrolment.overview",
-                "summary": "Every class with its numbers for one term: the students in it today\n(or on the term's first or last day when it has not started or is over),\nplus those starting later, how many of them are couples and how many\nmore wait for a place",
+                "summary": "Every class with its numbers for one term: the students in it today\n(or on the term's first or last day when it has not started or is over),\nplus those starting later, how many of them are couples, how many more\nwait for a place, and how many it takes in that term (its capacity)",
                 "tags": [
                     "Enrolment"
                 ],

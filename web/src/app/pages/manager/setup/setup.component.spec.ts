@@ -24,11 +24,12 @@ import { SchoolClockService } from '../../../core/school-clock.service';
 import { HolidaysApiService } from '../../../core/holidays-api.service';
 import { HolidayDialogComponent } from './holiday-dialog/holiday-dialog.component';
 import { HolidayRemovalService } from './holiday-dialog/holiday-removal.service';
+import { TermDialogComponent } from './term-dialog/term-dialog.component';
 import { SetupComponent } from './setup.component';
 
 type Configs = {
   rooms: RecordListConfig<{ id: number }>;
-  terms(): RecordListConfig<{ id: number }>;
+  terms: RecordListConfig<{ id: number }>;
   holidays: RecordListConfig<{ id: number }>;
   select(tab: string): void;
   count(key: string, n: number): string;
@@ -170,7 +171,7 @@ describe('SetupComponent', () => {
 
   it('lists terms and saves them', async () => {
     const { page, api } = await render();
-    const c = page.terms();
+    const c = page.terms;
     expect(c.name(term() as never)).toBe('Autumn');
     await c.load();
     await c.create({});
@@ -182,17 +183,26 @@ describe('SetupComponent', () => {
     expect(api.deleteTerm).toHaveBeenCalledWith(7, false);
   });
 
-  it('starts a new term as long as the latest one (it copies its prices)', async () => {
-    const { page, api } = await render();
-    const defaults = () => (page.terms() as unknown as { defaults: unknown }).defaults;
-    expect(page.terms().fields.map((f) => f.key)).not.toContain('price');
-    expect(defaults()).toEqual({ period: 'quarterly' });
+  it('opens the form of a term, a new one as long as the latest', async () => {
+    const { page, api, dialogs } = await render();
+    const save = vi.fn();
+    await page.terms.form!(undefined, save);
+    expect(dialogs.open).toHaveBeenLastCalledWith(TermDialogComponent, {
+      term: undefined,
+      value: { period: 'quarterly' },
+      save,
+    });
     api.terms.mockResolvedValueOnce([
       term({ period: 'monthly' }),
       term({ id: 2, starts_on: '2020-01-01' }),
     ]);
-    await page.terms().load();
-    expect(defaults()).toEqual({ period: 'monthly' });
+    await page.terms.load();
+    await page.terms.form!(term(), save);
+    expect(dialogs.open).toHaveBeenLastCalledWith(TermDialogComponent, {
+      term: term(),
+      value: { period: 'monthly' },
+      save,
+    });
   });
 
   it('shows each term’s price and opens its class prices, reloading after a save', async () => {

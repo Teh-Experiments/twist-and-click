@@ -14,6 +14,7 @@ use App\Models\Enrolment;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Attendance\HeldSpots;
+use App\Support\Enrolment\ClassLimits;
 use App\Support\Enrolment\EnrolmentRules;
 use App\Support\Enrolment\Enrolments;
 use App\Support\Enrolment\RoleChanges;
@@ -44,8 +45,8 @@ class EnrolmentController extends Controller
     /**
      * Every class with its numbers for one term: the students in it today
      * (or on the term's first or last day when it has not started or is over),
-     * plus those starting later, how many of them are couples and how many
-     * more wait for a place.
+     * plus those starting later, how many of them are couples, how many more
+     * wait for a place, and how many it takes in that term (its capacity).
      *
      * @response array{
      *   term: array{
@@ -71,7 +72,7 @@ class EnrolmentController extends Controller
      *   }>
      * }
      */
-    public function overview(Term $term, WaitlistOverview $waitlist): JsonResponse
+    public function overview(Term $term, WaitlistOverview $waitlist, ClassLimits $limits): JsonResponse
     {
         $counts = Enrolment::query()
             ->where('term_id', $term->id)
@@ -90,18 +91,19 @@ class EnrolmentController extends Controller
             ->where(fn ($q) => $q->where('active', true)->orWhereIn('id', $counts->keys()))
             ->orderBy('weekday')
             ->orderBy('starts_at')
-            ->get()
-            ->map(function (DanceClass $class) use ($counts, $couples, $waiting) {
-                $rows = $counts->get($class->id, collect());
-                $by = fn (?DanceRole $role) => $rows->filter(fn (Enrolment $e) => $e->role === $role)->count();
+            ->get();
+        $max = $limits->of($term, $classes->toBase());
+        $classes = $classes->map(function (DanceClass $class) use ($counts, $couples, $waiting, $max) {
+            $rows = $counts->get($class->id, collect());
+            $by = fn (?DanceRole $role) => $rows->filter(fn (Enrolment $e) => $e->role === $role)->count();
 
-                return ClassSummary::of($class)->resolve() + ['capacity' => $class->room->capacity, 'counts' => [
-                    'leader' => $by(DanceRole::Leader),
-                    'follower' => $by(DanceRole::Follower),
-                    'both' => $by(DanceRole::Both),
-                    'total' => $rows->count(),
-                ], 'couples' => $couples[$class->id] ?? 0, 'waiting' => $waiting[$class->id] ?? 0];
-            });
+            return ClassSummary::of($class)->resolve() + ['capacity' => $max[$class->id], 'counts' => [
+                'leader' => $by(DanceRole::Leader),
+                'follower' => $by(DanceRole::Follower),
+                'both' => $by(DanceRole::Both),
+                'total' => $rows->count(),
+            ], 'couples' => $couples[$class->id] ?? 0, 'waiting' => $waiting[$class->id] ?? 0];
+        });
 
         return response()->json(['term' => $term, 'classes' => $classes]);
     }

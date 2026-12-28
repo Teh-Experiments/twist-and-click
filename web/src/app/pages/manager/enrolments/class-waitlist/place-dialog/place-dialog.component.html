@@ -13,7 +13,7 @@
       <app-select id="place-term" [formField]="form.term" [options]="termOptions" />
       @if (over(); as text) {
         <p class="text-muted-foreground text-sm" role="status" data-testid="over">
-          {{ text | translate }}
+          {{ text.key | translate: text.params }}
         </p>
       }
     </div>

@@ -5,6 +5,7 @@ import {
   AvailableSpot,
   CalendarSession,
   ClassSession,
+  ClassLimit,
   ClassStatsDetail,
   ClassSummary,
   ClassWithCounts,
@@ -777,6 +778,11 @@ export function termPrices(over: Partial<TermPrices> = {}): TermPrices {
     ],
     ...over,
   };
+}
+
+/** A class in the form of a term: its room holds 30. */
+export function classLimit(over: Partial<ClassLimit> = {}): ClassLimit {
+  return { class: classSummary(), capacity: 30, max_students: null, ...over };
 }
 
 /** A student's term on one card. */

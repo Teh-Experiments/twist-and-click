@@ -165,6 +165,24 @@ describe('EnrolDialogComponent', () => {
     expect(textOf(el.querySelector('#en-role')!)).toContain('roles.follower');
   });
 
+  it('says that the class is over its limit, and enrols in it all the same', async () => {
+    const { el, api, fixture } = await render();
+    const note = () => el.querySelector('[data-testid=full-class]');
+    api.termOverview.mockResolvedValue({
+      term: running,
+      classes: [classWithCounts({ capacity: 9 })],
+    });
+    choose(el, '#en-term', 'Next');
+    await settle(fixture);
+    expect(note()).toBeNull();
+    choose(el, '#en-class', 'Lindy');
+    await settle(fixture);
+    expect(note()!.textContent).toContain('enrolments.overCapacity');
+    submit(el);
+    await settle(fixture);
+    expect(api.enrol).toHaveBeenCalled();
+  });
+
   it('sends a chosen first day', async () => {
     const { fixture, el, api } = await render();
     choose(el, '#en-class', 'Tango');

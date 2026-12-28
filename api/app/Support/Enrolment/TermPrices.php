@@ -24,22 +24,16 @@ class TermPrices
     public function of(Term $term): array
     {
         $own = $term->classPrices()->get()->groupBy('dance_class_id');
-        $classes = DanceClass::query()->with(['discipline', 'level', 'room'])
-            ->where(fn ($q) => $q->where('active', true)
-                ->orWhereHas('sessions', fn ($s) => $s->where('term_id', $term->id))
-                ->orWhereIn('id', $own->keys()))
-            ->get()
-            ->sortBy(fn (DanceClass $c) => [$c->discipline->name, $c->level->position, $c->weekday, $c->starts_at]);
 
         return [
             'term' => ['id' => $term->id, 'name' => $term->name, 'price_unit' => $term->price_unit],
             'options' => $term->prices,
             'bundles' => $term->bundleOffers(),
-            'classes' => $classes->map(fn (DanceClass $c) => [
+            'classes' => TermClasses::of($term, $own->keys())->map(fn (DanceClass $c) => [
                 'class' => ClassSummary::of($c),
                 'prices' => $own->get($c->id, collect())
                     ->map(fn (ClassPrice $p) => ['price_unit' => $p->price_unit, 'price' => $p->price, 'couple_price' => $p->couple_price])->values(),
-            ])->values(),
+            ]),
         ];
     }
 

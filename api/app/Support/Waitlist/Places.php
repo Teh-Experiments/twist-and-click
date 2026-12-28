@@ -9,6 +9,7 @@ use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Models\RenewalAnswer;
 use App\Models\Term;
+use App\Support\Enrolment\ClassLimits;
 use App\Support\Enrolment\TermChange;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
@@ -24,7 +25,11 @@ use Illuminate\Support\Collection;
  */
 class Places
 {
-    public function __construct(private readonly SessionScheduler $scheduler, private readonly TermChange $change) {}
+    public function __construct(
+        private readonly SessionScheduler $scheduler,
+        private readonly TermChange $change,
+        private readonly ClassLimits $limits,
+    ) {}
 
     /**
      * Only the terms where the class still has a date to come, the soonest first.
@@ -44,11 +49,12 @@ class Places
                 continue;
             }
             $dates = $this->withDatesLeft($term);
+            $limits = $this->limits->of($term, $classes);
             $people = $this->enrolled($term, $classes);
             $staying = $closing !== null && $term->is($next) ? $this->staying($closing, $term, $classes) : [];
             foreach ($classes as $class) {
                 if ($dates->has($class->id)) {
-                    $places[$class->id][] = new TermPlaces($term, $class->room->capacity, $class->discipline->partnered, ($people[$class->id] ?? []) + ($staying[$class->id] ?? []));
+                    $places[$class->id][] = new TermPlaces($term, $limits[$class->id], $class->discipline->partnered, ($people[$class->id] ?? []) + ($staying[$class->id] ?? []));
                 }
             }
         }

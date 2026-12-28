@@ -8,6 +8,7 @@ import {
 import { addDays, fromIsoDate, toIsoDate } from '../../../../shared/dates.utils';
 import { plainText } from '../../../../shared/lists.utils';
 import { RoleGap } from '../enrolments.service';
+import { overLimit } from '../full-class/full-class.utils';
 
 /** Fewer students than these make a class worth a look. */
 export const FEW_STUDENTS = 4;
@@ -40,15 +41,18 @@ export function toEnrol(students: RenewingStudent[]): RenewingStudent[] {
   return students.filter((s) => s.going_on && !s.enrolled && s.classes.some((c) => c.runs));
 }
 
-/** Classes that would hold more students than their room, with those to enrol added. */
+/** Classes that would go over their limit, and by how many, with those to enrol added. */
 export function overfull(
   students: RenewingStudent[],
   classes: ClassWithCounts[],
-): { c: ClassWithCounts; total: number }[] {
+): { c: ClassWithCounts; total: number; over: number }[] {
   const ids = students.flatMap((s) => s.classes.filter((c) => c.runs).map((c) => c.class.id));
   return classes
-    .map((c) => ({ c, total: c.counts.total + ids.filter((id) => id === c.id).length }))
-    .filter(({ c, total }) => !!c.capacity && total > c.capacity && total > c.counts.total);
+    .map((c) => {
+      const total = c.counts.total + ids.filter((id) => id === c.id).length;
+      return { c, total, over: overLimit(c, total) };
+    })
+    .filter(({ c, total, over }) => over && total > c.counts.total);
 }
 
 /** A class of the new term worth a look: short of a role, with few students or with too many. */
@@ -69,7 +73,7 @@ export function classChecks(
       c,
       gap: gap(c),
       few: c.counts.total < FEW_STUDENTS,
-      over: !!c.capacity && c.counts.total > c.capacity,
+      over: overLimit(c) > 0,
     }))
     .filter((x) => x.gap || x.few || x.over);
 }

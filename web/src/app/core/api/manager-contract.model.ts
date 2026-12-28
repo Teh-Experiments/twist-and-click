@@ -150,6 +150,7 @@ export type SetupContract = Checked<
     terms: Ok<'/manager/terms', 'get'>;
     createTerm: Ok<'/manager/terms', 'post'>;
     updateTerm: Ok<'/manager/terms/{term}', 'put'>;
+    classLimits: Ok<'/manager/class-limits', 'get'>;
     termPrices: Ok<'/manager/terms/{term}/prices', 'get'>;
     saveTermPrices: Ok<'/manager/terms/{term}/prices', 'put'>;
   }

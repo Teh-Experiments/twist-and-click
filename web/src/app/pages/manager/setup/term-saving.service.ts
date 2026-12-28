@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { SetupApiService } from '../../../core/setup-api.service';
-import { Term } from '../../../core/school.model';
+import { Term, TermInput } from '../../../core/school.model';
 import { askFirst } from '../../../shared/confirm-dialog/ask-first.utils';
 import { DialogService } from '../../../shared/dialog.service';
 
@@ -13,7 +13,7 @@ export class TermSavingService {
   private readonly api = inject(SetupApiService);
   private readonly dialogs = inject(DialogService);
 
-  update(id: number, term: Partial<Term>): Promise<Term | false> {
+  update(id: number, term: TermInput): Promise<Term | false> {
     return askFirst(
       this.dialogs,
       { title: 'timetable.removesTitle', confirm: 'timetable.removesConfirm' },

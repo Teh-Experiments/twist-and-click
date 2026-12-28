@@ -12,6 +12,7 @@ use App\Http\Controllers\Manager\ActivityController;
 use App\Http\Controllers\Manager\BackupController;
 use App\Http\Controllers\Manager\BadgeController;
 use App\Http\Controllers\Manager\ChallengeController;
+use App\Http\Controllers\Manager\ClassLimitController;
 use App\Http\Controllers\Manager\ClassSessionController;
 use App\Http\Controllers\Manager\ClassStatsController;
 use App\Http\Controllers\Manager\DanceClassController;
@@ -202,6 +203,7 @@ Route::middleware('web')->group(function () {
 
                     Route::apiResource('rooms', RoomController::class)->except('show');
                     Route::apiResource('terms', TermController::class)->except('show');
+                    Route::get('class-limits', [ClassLimitController::class, 'index']);
                     Route::get('terms/{term}/prices', [TermPriceController::class, 'show']);
                     Route::put('terms/{term}/prices', [TermPriceController::class, 'update']);
                     Route::get('holidays/preview', [HolidayController::class, 'preview']);

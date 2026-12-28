@@ -31,6 +31,7 @@ import { StudentSearchComponent } from '../../../../shared/student-search/studen
 import { SessionService } from '../../../../core/session.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
 import { keyedOptions, optionsFrom } from '../../../../shared/forms/select/select.utils';
+import { FullClassComponent } from '../../enrolments/full-class/full-class.component';
 
 /** Adds one student to a class for a term, with their role and, optionally, a partner and their first day. */
 @Component({
@@ -41,6 +42,7 @@ import { keyedOptions, optionsFrom } from '../../../../shared/forms/select/selec
     FORM,
     HlmButton,
     HlmDialogImports,
+    FullClassComponent,
     LoadFailedComponent,
     StudentSearchComponent,
     TranslatePipe,
