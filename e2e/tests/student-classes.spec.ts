@@ -35,11 +35,17 @@ test('a manager moves a student to another class, and marks them as left', async
   await login(page, 'manager');
   await page.goto('/manager/enrolments');
   await page.getByRole('button', { name: /19:00.*Balboa Beginners/ }).click();
+  // Someone who has renewed: other tests need those who have not.
+  const [{ id }] = await (await page.request.get('/api/manager/terms')).json(); // the latest first
+  const { data } = await (await page.request.get(`/api/manager/students?term_id=${id}`)).json();
+  const renewed = data
+    .filter((s: { enrolments_count: number }) => s.enrolments_count)
+    .map((s: { id: number }) => `[href$="/students/${s.id}"]`);
   await page
     .locator('app-roster li')
     .filter({ hasNot: page.getByTestId('partner') })
+    .locator(`a:is(${renewed.join(',')})`)
     .last()
-    .getByRole('link')
     .click();
   // The first class they are still in: the button is off on the ones they left.
   await page.locator('button[aria-label="Cambiar de clase"]:enabled').first().click();
