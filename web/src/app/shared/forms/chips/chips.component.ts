@@ -13,7 +13,7 @@ export interface Chip<T> {
 /**
  * A few choices in sight, any number of them: each one is a button that stays
  * pressed. With `none`, a first button says that no choice is a choice too, and
- * is the one pressed until another is.
+ * is the one pressed until another is. With `single`, one at most is pressed.
  *
  *   <p hlmFieldLabel id="days">Days</p>
  *   <app-chips aria-labelledby="days" [formField]="form.weekdays" [options]="days()" />
@@ -34,6 +34,8 @@ export class ChipsComponent<T = unknown> implements FormValueControl<T[]> {
   readonly value = model<T[]>([]);
   /** Translation key of the button for none of them, such as "No preference". */
   readonly none = input<string>();
+  /** Pressing one lets go of the one before. */
+  readonly single = input(false, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly touched = input(false);
   readonly touch = output<void>();
@@ -45,7 +47,7 @@ export class ChipsComponent<T = unknown> implements FormValueControl<T[]> {
     this.value.set(
       this.options()
         .map((o) => o.value)
-        .filter((v) => (v === value ? on : was.includes(v))),
+        .filter((v) => (v === value ? on : !this.single() && was.includes(v))),
     );
   }
 

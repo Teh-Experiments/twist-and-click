@@ -5,12 +5,19 @@ import { ChipsComponent } from './chips.component';
 
 @Component({
   imports: [ChipsComponent, FormField],
-  template: `<app-chips aria-label="Days" [formField]="form" [options]="options" [none]="none()" />
+  template: `<app-chips
+      aria-label="Days"
+      [formField]="form"
+      [options]="options"
+      [none]="none()"
+      [single]="single()"
+    />
     <button type="button" id="after">After</button>`,
 })
 class HostComponent {
   readonly days = signal<number[]>([]);
   readonly none = signal<string | undefined>(undefined);
+  readonly single = signal(false);
   readonly form = form(this.days);
   readonly options = [
     { value: 1, label: 'Mon' },
@@ -45,6 +52,17 @@ describe('ChipsComponent', () => {
     fixture.detectChanges();
     expect(host.days()).toEqual([]);
     expect(findButton(el, 'Mon').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('lets go of the one before when only one can be pressed', () => {
+    const { fixture, el, host } = renderHost(HostComponent);
+    host.single.set(true);
+    fixture.detectChanges();
+    clickButton(el, 'Mon');
+    clickButton(el, 'Tue');
+    expect(host.days()).toEqual([2]);
+    clickButton(el, 'Tue');
+    expect(host.days()).toEqual([]);
   });
 
   it('is left once the focus goes out of the group, not from one to the next', () => {

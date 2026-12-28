@@ -17,6 +17,7 @@ import {
 } from '../../../../testing/providers';
 import { BoardApiService } from '../../../core/board-api.service';
 import { BulletinBoard } from '../../../core/models/board.model';
+import { BulletinBoardService } from '../../../core/bulletin-board.service';
 import { SessionService } from '../../../core/session.service';
 import { PostDialogComponent } from './post-dialog/post-dialog.component';
 import { StudentBoardComponent } from './student-board.component';
@@ -51,6 +52,29 @@ describe('StudentBoardComponent', () => {
     choose(el, 'app-select', 'Balboa');
     await settle(fixture);
     expect([posts(el, 'class'), posts(el, 'practice')]).toEqual([0, 1]);
+  });
+
+  it('filters by kind, until the board has only one', async () => {
+    const balboa = { id: 9, name: 'Balboa', colour: null };
+    const { fixture, el } = await render({
+      posts: [boardPost(), practicePost(), practicePost({ id: 62, discipline: balboa })],
+    });
+    const chips = () => el.querySelector<HTMLElement>('app-chips')!;
+    clickButton(chips(), 'board.practicePosts');
+    await settle(fixture);
+    expect([posts(el, 'class'), posts(el, 'practice')]).toEqual([0, 2]);
+
+    clickButton(chips(), 'board.classPosts');
+    choose(el, 'app-select', 'Balboa');
+    await settle(fixture);
+    expect([posts(el, 'class'), posts(el, 'practice')]).toEqual([0, 0]);
+    expect(textOf(el)).toContain('board.noneMatch');
+    expect(textOf(el)).not.toContain('board.noneHelp');
+
+    TestBed.inject(BulletinBoardService).posts.set([practicePost()]);
+    await settle(fixture);
+    expect(chips()).toBeNull();
+    expect(posts(el, 'practice')).toBe(1);
   });
 
   it('gives the address of who said yes, and what is left to do for a class', async () => {

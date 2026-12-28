@@ -1376,6 +1376,9 @@
     "practicePosts": "To practise together",
     "none": "There are no posts right now",
     "noneHelp": "Put up a post and we'll tell you when someone is interested.",
+    "noneMatch": "No posts with these filters",
+    "kind": "Kind of post",
+    "allPosts": "All posts",
     "style": "Dance style",
     "allStyles": "All styles",
     "looksFor": {

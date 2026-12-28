@@ -1376,6 +1376,9 @@
     "practicePosts": "Pour pratiquer ensemble",
     "none": "Il n'y a pas d'annonces en ce moment",
     "noneHelp": "Publiez une annonce et nous vous préviendrons quand elle intéressera quelqu'un.",
+    "noneMatch": "Aucune annonce avec ces filtres",
+    "kind": "Type d'annonce",
+    "allPosts": "Toutes les annonces",
     "style": "Style de danse",
     "allStyles": "Tous les styles",
     "looksFor": {

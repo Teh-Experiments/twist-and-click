@@ -1376,6 +1376,9 @@
     "practicePosts": "Gemeinsam üben",
     "none": "Im Moment gibt es keine Anzeigen",
     "noneHelp": "Gib eine Anzeige auf, und wir sagen dir Bescheid, wenn sich jemand dafür interessiert.",
+    "noneMatch": "Keine Anzeigen mit diesen Filtern",
+    "kind": "Art der Anzeige",
+    "allPosts": "Alle Anzeigen",
     "style": "Tanzstil",
     "allStyles": "Alle Tanzstile",
     "looksFor": {

@@ -49,6 +49,25 @@ test('a student looks for a group in a style danced alone, on any day', async ({
   await expect(mine).toHaveCount(before);
 });
 
+test('a student filters the board by kind of post', async ({ page }) => {
+  await login(page, 'student');
+  await page.goto('/student/board');
+  const together = page.getByTestId('posts-class');
+  const practice = page.getByTestId('posts-practice');
+  await expect(together).toBeVisible();
+  await expect(practice).toBeVisible();
+
+  const kinds = page.getByRole('group', { name: 'Tipo de anuncio' });
+  await kinds.getByRole('button', { name: 'Para practicar juntos' }).click();
+  await expect(together).toBeHidden();
+  await expect(practice).toBeVisible();
+  await kinds.getByRole('button', { name: 'Para apuntarse juntos' }).click();
+  await expect(together).toBeVisible();
+  await expect(practice).toBeHidden();
+  await kinds.getByRole('button', { name: 'Todos los anuncios' }).click();
+  await expect(practice).toBeVisible();
+});
+
 test('a student posts by choosing options, takes it down, and says a post interests them', async ({
   page,
 }) => {
