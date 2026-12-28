@@ -10,7 +10,7 @@ function pages(list: Route[]): Route[] {
 describe('routes', () => {
   it('loads a component for every page', async () => {
     const all = pages(routes);
-    expect(all.length).toBe(36);
+    expect(all.length).toBe(37);
     for (const route of all) {
       const component = await (route.loadComponent as () => Promise<unknown>)();
       expect(typeof component).toBe('function');

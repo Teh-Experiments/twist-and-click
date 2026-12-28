@@ -135,6 +135,19 @@ describe('RulesTabComponent', () => {
     );
   });
 
+  it('takes the bulletin board away', async () => {
+    const { fixture, el, api } = await render();
+    const box = el.querySelector<HTMLElement>('#st-board')!;
+    expect(box.getAttribute('aria-checked')).toBe('true');
+    box.click();
+    fixture.detectChanges();
+    submit(el);
+    await settle(fixture);
+    expect(api.saveSettings).toHaveBeenCalledWith(
+      expect.objectContaining({ bulletin_board_enabled: false }),
+    );
+  });
+
   it('lets students and teachers use two-step login, each with a switch, off at first', async () => {
     const { fixture, el, api } = await render();
     const flip = (id: string) => el.querySelector<HTMLElement>(`#${id}`)!.click();

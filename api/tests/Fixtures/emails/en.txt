@@ -566,6 +566,62 @@ On a phone, opens /student
 You have a partner
 The school has put you and Bea together in Lindy hop Intermediate (Winter 2027). When: Tuesday, 19:00–20:00 (Big room); First class together: Tuesday 12 January, 19:00; Your role: follower
 
+=== board, interested in a class together
+Bea is interested in your post on the bulletin board
+
+# Someone is interested in your post
+Bea would like to enrol in Lindy hop Intermediate with you (Winter 2027). You put it on the bulletin board.
+Say in the app whether you want to be in touch. If you say yes, we give them your email address so they can write to you. If you say no, they never get it.
+Open the app: https://school.example/student/board
+You can turn off emails about your partner in your profile.
+Swing BCN
+
+On a phone, opens /student/board
+Someone is interested in your post
+Bea would like to enrol in Lindy hop Intermediate with you (Winter 2027). You put it on the bulletin board. Say in the app whether you want to be in touch. If you say yes, we give them your email address so they can write to you. If you say no, they never get it.
+
+=== board, interested in practising
+Bea is interested in your post on the bulletin board
+
+# Someone is interested in your post
+Bea would like to practise Lindy hop Intermediate with you. You put it on the bulletin board.
+Say in the app whether you want to be in touch. If you say yes, we give them your email address so they can write to you. If you say no, they never get it.
+Open the app: https://school.example/student/board
+You can turn off emails about your partner in your profile.
+Swing BCN
+
+On a phone, opens /student/board
+Someone is interested in your post
+Bea would like to practise Lindy hop Intermediate with you. You put it on the bulletin board. Say in the app whether you want to be in touch. If you say yes, we give them your email address so they can write to you. If you say no, they never get it.
+
+=== board, yes to a class together
+Bea wants to be in touch: bulletin board
+
+# You can get in touch now
+Bea, from the bulletin board, wants to be in touch with you to enrol in Lindy hop Intermediate together (Winter 2027).
+Write to them at bea@example.com to arrange it.
+Open the app: https://school.example/student/board
+You can turn off emails about your partner in your profile.
+Swing BCN
+
+On a phone, opens /student/board
+You can get in touch now
+Bea, from the bulletin board, wants to be in touch with you to enrol in Lindy hop Intermediate together (Winter 2027). Their email address is on the bulletin board, in the app.
+
+=== board, yes to practising
+Bea wants to be in touch: bulletin board
+
+# You can get in touch now
+Bea, from the bulletin board, wants to be in touch with you to practise Lindy hop Intermediate.
+Write to them at bea@example.com to arrange it.
+Open the app: https://school.example/student/board
+You can turn off emails about your partner in your profile.
+Swing BCN
+
+On a phone, opens /student/board
+You can get in touch now
+Bea, from the bulletin board, wants to be in touch with you to practise Lindy hop Intermediate. Their email address is on the bulletin board, in the app.
+
 === event, new
 New event: Winter social
 

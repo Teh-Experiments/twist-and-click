@@ -1,0 +1,27 @@
+@if (none(); as key) {
+  <button
+    type="button"
+    hlmBtn
+    size="sm"
+    [variant]="value().length ? 'outline' : 'default'"
+    [attr.aria-pressed]="!value().length"
+    [disabled]="disabled()"
+    (click)="value.set([])"
+  >
+    {{ key | translate }}
+  </button>
+}
+@for (o of options(); track o.value) {
+  @let on = value().includes(o.value);
+  <button
+    type="button"
+    hlmBtn
+    size="sm"
+    [variant]="on ? 'default' : 'outline'"
+    [attr.aria-pressed]="on"
+    [disabled]="disabled()"
+    (click)="toggle(o.value)"
+  >
+    {{ o.key ? (o.key | translate) : o.label }}
+  </button>
+}

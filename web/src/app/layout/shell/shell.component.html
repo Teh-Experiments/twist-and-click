@@ -48,23 +48,12 @@
                     countKey('nav.spotCount', spotCount()) | translate: { n: spotCount() }
                   }}</span>
                 }
-                @if (item.eventsBadge && newEvents()) {
+                @if (news(item); as new) {
                   <span
                     class="bg-peach-strong size-2.5 rounded-full"
-                    data-testid="events-dot"
+                    [attr.data-testid]="new.dot"
                   ></span>
-                  <span class="sr-only">{{
-                    'events.newCount' | translate: { n: newEvents() }
-                  }}</span>
-                }
-                @if (item.recaps && newRecaps()) {
-                  <span
-                    class="bg-peach-strong size-2.5 rounded-full"
-                    data-testid="recaps-dot"
-                  ></span>
-                  <span class="sr-only">{{
-                    'recaps.newCount' | translate: { n: newRecaps() }
-                  }}</span>
+                  <span class="sr-only">{{ new.key | translate: { n: new.n } }}</span>
                 }
               </a>
             </li>
@@ -161,14 +150,12 @@
                     countKey('nav.spotCount', spotCount()) | translate: { n: spotCount() }
                   }}</span>
                 }
-                @if (item.eventsBadge && newEvents()) {
+                @if (news(item); as new) {
                   <span
                     class="bg-peach-strong ring-bar absolute -end-1 -top-0.5 size-2.5 rounded-full ring-2"
-                    data-testid="events-dot"
+                    [attr.data-testid]="new.dot"
                   ></span>
-                  <span class="sr-only">{{
-                    'events.newCount' | translate: { n: newEvents() }
-                  }}</span>
+                  <span class="sr-only">{{ new.key | translate: { n: new.n } }}</span>
                 }
               </span>
               <span class="max-w-full truncate">{{ item.short ?? item.label | translate }}</span>
@@ -188,21 +175,14 @@
               >
                 <span class="relative flex">
                   <ng-icon name="iconoirMenu" class="text-[1.3rem]" aria-hidden="true" />
-                  @if (newRecaps() || newEventsInMore()) {
+                  @if (newsInMore().length) {
                     <span
                       class="bg-peach-strong ring-bar absolute -end-1 -top-0.5 size-2.5 rounded-full ring-2"
                       data-testid="more-dot"
                     ></span>
                   }
-                  @if (newRecaps()) {
-                    <span class="sr-only">{{
-                      'recaps.newCount' | translate: { n: newRecaps() }
-                    }}</span>
-                  }
-                  @if (newEventsInMore()) {
-                    <span class="sr-only">{{
-                      'events.newCount' | translate: { n: newEvents() }
-                    }}</span>
+                  @for (new of newsInMore(); track new.dot) {
+                    <span class="sr-only">{{ new.key | translate: { n: new.n } }}</span>
                   }
                 </span>
                 <span class="max-w-full truncate">{{ 'nav.more' | translate }}</span>
@@ -234,17 +214,9 @@
                       >
                         <ng-icon [name]="item.icon" class="text-lg" aria-hidden="true" />
                         <span class="flex-1">{{ item.label | translate }}</span>
-                        @if (item.eventsBadge && newEvents()) {
+                        @if (news(item); as new) {
                           <span class="bg-peach-strong size-2.5 rounded-full"></span>
-                          <span class="sr-only">{{
-                            'events.newCount' | translate: { n: newEvents() }
-                          }}</span>
-                        }
-                        @if (item.recaps && newRecaps()) {
-                          <span class="bg-peach-strong size-2.5 rounded-full"></span>
-                          <span class="sr-only">{{
-                            'recaps.newCount' | translate: { n: newRecaps() }
-                          }}</span>
+                          <span class="sr-only">{{ new.key | translate: { n: new.n } }}</span>
                         }
                       </a>
                     }

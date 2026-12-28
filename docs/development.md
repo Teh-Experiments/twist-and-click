@@ -51,7 +51,8 @@ starting a few hours after seeding, past its notice deadline, with three
 leader notices: two leader spots are open and an Advanced+ leader covers a
 third. `student@example.com` is enrolled too, as a leader who can take one of
 those spots. In most partnered classes some students are couples, and three
-partner requests are waiting. Reseed (`php artisan migrate:fresh --seed`) to
+partner requests are waiting, and the bulletin board has posts, with someone
+interested in one of `student@example.com`'s. Reseed (`php artisan migrate:fresh --seed`) to
 move that class to the current time again.
 
 There are three example schools (`App\Support\Demo\Schools\`), each with

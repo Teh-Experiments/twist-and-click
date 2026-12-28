@@ -9,6 +9,7 @@ describe('studentRoutes', () => {
       'absences',
       'recaps',
       'recaps/:id',
+      'board',
       'spots',
       'progress',
       'events',

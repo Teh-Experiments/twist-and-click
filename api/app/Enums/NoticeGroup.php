@@ -9,7 +9,7 @@ enum NoticeGroup: string
     case Classes = 'classes';
     /** A spot opened in a class they asked about. */
     case Spots = 'spots';
-    /** Their partner in a class comes or not, and requests to be partners. */
+    /** Their partner in a class comes or not, requests to be partners, and the bulletin board. */
     case Partner = 'partner';
     /** The school's events. */
     case Events = 'events';
