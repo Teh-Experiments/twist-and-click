@@ -138,6 +138,44 @@ class RareCasesTest extends CouplesTestCase
         $save(['weekday' => 5, 'confirm' => true])->assertOk();
     }
 
+    /** Moves one date, then closes the school that day. Answers with the holiday's address. */
+    private function movedAndThenAHoliday(ClassSession $date, string $at): string
+    {
+        $this->actingAs($this->manager)->putJson("/api/manager/sessions/{$date->id}/times", [
+            'starts_at' => $at, 'duration_minutes' => 60, 'room_id' => $this->lindy->room_id,
+        ])->assertOk();
+        $day = $date->date->toDateString();
+
+        return '/api/manager/holidays/'.$this->postJson('/api/manager/holidays', ['name' => 'Fair', 'starts_on' => $day, 'ends_on' => $day])->assertCreated()->json('id');
+    }
+
+    public function test_a_date_moved_to_a_room_keeps_it_during_a_holiday_that_may_be_deleted(): void
+    {
+        $holiday = $this->movedAndThenAHoliday($this->sessionOn('2027-01-20', $this->solo), '17:00');
+
+        $at = $this->weekly($this->lindy, ['weekday' => 3, 'starts_at' => '17:30']);
+        $taken = 'On 20 January the room is already taken at 17:00 by Solo jazz Beginners.';
+        $this->postJson('/api/manager/classes', $at)->assertUnprocessable()->assertJsonPath('errors.room_id.0', $taken);
+        // Nor a class of that weekday, whose own date the holiday cancels too.
+        $new = $this->postJson('/api/manager/classes', ['starts_at' => '20:30'] + $at)->assertCreated()->json('id');
+        $this->putJson("/api/manager/classes/{$new}", $at)->assertUnprocessable()->assertJsonPath('errors.room_id.0', $taken);
+
+        $this->deleteJson($holiday)->assertOk();
+        $this->assertSame(['17:00', '20:30'], ClassSession::query()->where('date', '2027-01-20')->where('status', 'scheduled')->orderBy('starts_at')
+            ->get()->map(fn (ClassSession $s) => $s->starts_at->setTimezone('Europe/Madrid')->format('H:i'))->all());
+    }
+
+    public function test_a_moved_date_does_not_follow_its_class_into_a_taken_room_during_a_holiday(): void
+    {
+        $small = $this->sameHour()->room_id;
+        $holiday = $this->movedAndThenAHoliday($this->sessionOn('2027-01-19'), '19:15');
+
+        $this->putJson("/api/manager/classes/{$this->lindy->id}", $this->weekly($this->lindy, ['room_id' => $small, 'starts_at' => '21:00']))
+            ->assertUnprocessable()->assertJsonPath('errors.room_id.0', 'On 19 January the room is already taken at 19:30 by Lindy hop Beginners.');
+        $this->deleteJson($holiday)->assertOk();
+        $this->assertSame('Big', $this->sessionOn('2027-01-19')->place()->name);
+    }
+
     public function test_a_couple_separated_by_the_school_stays_apart_when_one_comes_back(): void
     {
         $mine = $this->enrol($this->ana, 'leader');

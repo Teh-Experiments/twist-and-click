@@ -96,6 +96,17 @@ class ClassSession extends Model
         $query->where(fn ($q) => $q->whereNotNull('own_starts_at')->orWhereNotNull('own_duration_minutes')->orWhereNotNull('own_room_id'));
     }
 
+    /**
+     * The dates their room is kept for: the ones that take place, and the ones
+     * a holiday cancels, which are back on when it is moved or deleted.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeKeepsRoom(Builder $query): void
+    {
+        $query->where(fn ($q) => $q->where('status', SessionStatus::Scheduled)->orWhere('cancel_reason', CancelReason::Holiday));
+    }
+
     /** Where it is held. */
     public function place(): Room
     {

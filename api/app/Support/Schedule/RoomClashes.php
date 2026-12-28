@@ -2,7 +2,7 @@
 
 namespace App\Support\Schedule;
 
-use App\Enums\SessionStatus;
+use App\Enums\CancelReason;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Support\Mail\SchoolMail;
@@ -39,10 +39,10 @@ class RoomClashes
     {
         $today = $this->scheduler->today();
         $off = ClassSession::query()->where('dance_class_id', $class->id ?? 0)->where('date', '>=', $today->toDateString())
-            ->where(fn ($q) => $q->where('status', SessionStatus::Cancelled)->orWhere->moved())
+            ->where(fn ($q) => $q->where('cancel_reason', CancelReason::Manual)->orWhere->moved())
             ->get()->map(fn (ClassSession $s) => $s->date->toDateString())->flip();
         $moved = ClassSession::query()->with(['danceClass.discipline', 'danceClass.level', 'danceClass.room', 'room'])
-            ->where('dance_class_id', '!=', $class->id ?? 0)->where('status', SessionStatus::Scheduled)
+            ->where('dance_class_id', '!=', $class->id ?? 0)->keepsRoom()
             ->where('starts_at', '>', CarbonImmutable::now())->moved()->orderBy('starts_at')->get();
         foreach ($moved as $date) {
             $times = $class->timesOn($date->date);
@@ -64,7 +64,7 @@ class RoomClashes
      */
     private function refuseOwnDateClash(DanceClass $class): void
     {
-        $own = ClassSession::query()->where('dance_class_id', $class->id ?? 0)->where('status', SessionStatus::Scheduled)
+        $own = ClassSession::query()->where('dance_class_id', $class->id ?? 0)->keepsRoom()
             ->where('starts_at', '>', CarbonImmutable::now())->moved()->orderBy('starts_at')->get();
         foreach ($own as $date) {
             if ($class->timesOn($date->date)->weekday !== $date->date->isoWeekday()) {
@@ -73,7 +73,7 @@ class RoomClashes
             $new = $this->scheduler->placement($class, $date, $date->date);
             $other = ClassSession::query()->with(['danceClass.discipline', 'danceClass.level', 'danceClass.room', 'room'])
                 ->where('dance_class_id', '!=', $class->id)->where('date', $date->date->toDateString())
-                ->where('status', SessionStatus::Scheduled)
+                ->keepsRoom()
                 ->where('starts_at', '<', $new['ends_at'])->where('ends_at', '>', $new['starts_at'])
                 ->get()->first(fn (ClassSession $s) => $s->place()->id === ($new['room_id'] ?? $class->room_id));
             if ($other) {
