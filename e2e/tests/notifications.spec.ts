@@ -39,7 +39,11 @@ async function withAddress(context: BrowserContext): Promise<void> {
   });
 }
 
-/** What the browser does when its push service brings a message. */
+/**
+ * What the browser does when its push service brings a message. Ends once the
+ * notification is on the screen: Chromium forgets one that a page asks about
+ * between saving it and showing it.
+ */
 async function deliver(page: Page, message: object): Promise<void> {
   const cdp = await page.context().newCDPSession(page);
   const registered = new Promise<string>((resolve) =>
@@ -48,11 +52,27 @@ async function deliver(page: Page, message: object): Promise<void> {
     }),
   );
   await cdp.send('ServiceWorker.enable');
+  const [worker] = page.context().serviceWorkers();
+  await worker.evaluate(() => {
+    const scope = self as unknown as {
+      registration: ServiceWorkerRegistration;
+      onScreen: Promise<void>;
+    };
+    const show = scope.registration.showNotification.bind(scope.registration);
+    scope.onScreen = new Promise((resolve, reject) => {
+      scope.registration.showNotification = (...args) => {
+        const done = show(...args);
+        done.then(resolve, reject);
+        return done;
+      };
+    });
+  });
   await cdp.send('ServiceWorker.deliverPushMessage', {
     origin: new URL(page.url()).origin,
     registrationId: await registered,
     data: JSON.stringify(message),
   });
+  await worker.evaluate(() => (self as unknown as { onScreen: Promise<void> }).onScreen);
 }
 
 const shown = (page: Page) =>
