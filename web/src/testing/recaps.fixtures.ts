@@ -1,7 +1,7 @@
 import { Recap, RecapsList } from '../app/core/models/recap.model';
 import { classSummary } from './fixtures';
 
-/** Example recap videos for tests. */
+/** Example recaps, videos and notes, for tests. */
 
 export function recap(over: Partial<Recap> = {}): Recap {
   return {
@@ -26,4 +26,16 @@ export function recap(over: Partial<Recap> = {}): Recap {
 
 export function recapsList(over: Partial<RecapsList> = {}): RecapsList {
   return { data: [recap()], seen_at: null, days: 60, space: null, ...over };
+}
+
+/** A recap that is only notes, without a video. */
+export function notes(over: Partial<Recap> = {}): Recap {
+  return recap({
+    size: 0,
+    duration_seconds: null,
+    last_day: null,
+    video_url: null,
+    poster_url: null,
+    ...over,
+  });
 }

@@ -113,10 +113,13 @@
           <ng-icon name="iconoirUserXmark" aria-hidden="true" />
           {{ 'teacher.markWho' | translate }}
         </span>
-        @if (s.can_add_recap && !s.has_recap) {
+        @if (!s.has_recap) {
           <span hlmBtn variant="outline" size="sm" data-testid="recap-cta">
-            <ng-icon name="iconoirVideoCamera" aria-hidden="true" />
-            {{ 'recaps.add' | translate }}
+            <ng-icon
+              [name]="s.can_add_recap ? 'iconoirVideoCamera' : 'iconoirEditPencil'"
+              aria-hidden="true"
+            />
+            {{ (s.can_add_recap ? 'recaps.add' : 'recaps.addNotes') | translate }}
           </span>
         }
       </span>

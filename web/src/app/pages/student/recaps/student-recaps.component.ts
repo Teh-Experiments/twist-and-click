@@ -8,7 +8,7 @@ import { loader } from '../../../shared/loader.utils';
 import { classTitle, countKey } from '../../../shared/labels.utils';
 
 /**
- * Recaps: the videos of the student's past classes, newest class first. With
+ * Recaps: the videos and notes of the student's past classes, newest class first. With
  * several classes a list picks one, and "Missed" keeps only the dates they
  * did not come to. Opening the page takes the "new" dot off the menu.
  */

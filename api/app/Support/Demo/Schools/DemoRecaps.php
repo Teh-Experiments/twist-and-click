@@ -14,9 +14,10 @@ use App\Support\System\DataImage;
 use Carbon\CarbonImmutable;
 
 /**
- * Recap videos for the example schools: about one in three classes of the
- * last four weeks has one, and the student who can log in finds a few of
- * their own. They all play the same short drawn clip (resources/demo).
+ * Recaps for the example schools: about one in three classes of the last four
+ * weeks has a video, and the student who can log in finds a few of their own.
+ * They all play the same short drawn clip (resources/demo). As many other
+ * classes have only notes.
  */
 class DemoRecaps
 {
@@ -25,6 +26,11 @@ class DemoRecaps
         'La secuencia completa, primero despacio y luego con música.',
         null,
         'Repaso del ritmo base y las dos variaciones de hoy.',
+    ];
+
+    private const ONLY_NOTES = [
+        "Hoy hemos visto:\n- Charleston de lado a lado\n- Entrada y salida desde el básico\n\nPara casa: practicad el triple step con música lenta.",
+        "Repaso de la conexión y del paso base.\n\nLa semana que viene seguimos con los giros: traed calzado que resbale un poco.",
     ];
 
     /** Returns whether this switched recaps on, so removing the demo can switch them off again. */
@@ -55,6 +61,17 @@ class DemoRecaps
                 'published_at' => $session->ends_at->addMinutes(20)->min($now),
             ]);
             RecapPoster::query()->create(['session_recap_id' => $recap->id, 'image' => $still, 'fingerprint' => DataImage::fingerprint($still)]);
+        }
+
+        foreach ($held->whereNotIn('id', $chosen->pluck('id'))->values()->filter(fn (ClassSession $s, int $i) => $i % 2 === 0)->values() as $i => $session) {
+            SessionRecap::query()->create([
+                'class_session_id' => $session->id,
+                'user_id' => $session->danceClass->teachers->first()?->id,
+                'state' => SessionRecap::READY,
+                'size' => 0,
+                'note' => self::ONLY_NOTES[$i % count(self::ONLY_NOTES)],
+                'published_at' => $session->ends_at->addMinutes(20)->min($now),
+            ]);
         }
 
         $wasOff = ! Setting::current()->recaps_enabled;

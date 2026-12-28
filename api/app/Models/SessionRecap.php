@@ -9,10 +9,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
- * The recap video of a class date. While it uploads, "received" says how
- * many bytes are in; only a "ready" one is shown to anybody. Deleting the
- * row deletes its file. When a class or term is deleted the database drops
- * the row by itself, and the daily cleanup finds the file (RecapFiles).
+ * The recap of a class date: a video, notes, or both. Without a video there
+ * is no "file". While one uploads, "received" says how many bytes are in;
+ * only a "ready" recap is shown to anybody. Deleting the row deletes its
+ * file. When a class or term is deleted the database drops the row by
+ * itself, and the daily cleanup finds the file (RecapFiles).
  */
 #[Fillable(['class_session_id', 'user_id', 'state', 'file', 'size', 'received', 'duration_seconds', 'note', 'published_at'])]
 class SessionRecap extends Model
@@ -35,7 +36,7 @@ class SessionRecap extends Model
 
     protected static function booted(): void
     {
-        static::deleted(fn (self $recap) => app(RecapFiles::class)->delete($recap->file));
+        static::deleted(fn (self $recap) => $recap->file === null ? null : app(RecapFiles::class)->delete($recap->file));
     }
 
     /** @return BelongsTo<ClassSession, $this> */

@@ -76,7 +76,7 @@
               <textarea
                 hlmTextarea
                 [id]="id(field)"
-                rows="3"
+                [rows]="field.rows ?? 3"
                 [formField]="textarea(field.key)"
               ></textarea>
             }

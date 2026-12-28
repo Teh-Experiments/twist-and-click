@@ -8,18 +8,20 @@ import { SessionService } from '../../../core/session.service';
 import { confirm } from '../../confirm-dialog/confirm-dialog.component';
 import { formatDate } from '../../dates.utils';
 import { DialogService } from '../../dialog.service';
-import { openForm } from '../../form-dialog/form-dialog.component';
+import { FORM_REMOVE, openForm } from '../../form-dialog/form-dialog.component';
 import { UI } from '../../ui.imports';
+import { MAX_NOTE } from '../recap.utils';
 import { openRecap } from '../recap-dialog/recap-dialog.component';
 import { RecapPlayerComponent } from '../recap-player/recap-player.component';
 import { actionRunner } from '../../action-runner.utils';
 import { classTitle } from '../../labels.utils';
 
 /**
- * The recap on the page of a class date, for teachers and managers: a button
- * to add one once the class has ended, then the video with who added it,
- * until when it stays, and Replace, Edit note and Delete. Draws nothing for
- * dates that have none and can't get one.
+ * The recap on the page of a class date, for teachers and managers: buttons
+ * to write its notes once it has started and to add a video once it has
+ * ended, then what there is, with who added it, until when the video stays,
+ * and the buttons to change each. Draws nothing for dates that have none and
+ * can't get one.
  */
 @Component({
   selector: 'app-session-recap',
@@ -37,12 +39,19 @@ export class SessionRecapComponent {
 
   readonly session = input.required<Pick<ClassSession, 'id' | 'date' | 'class'>>();
   readonly recap = input<Recap | null>(null);
+  /** A video can be added or replaced. */
   readonly canAdd = input(false);
+  /** Notes can be written, also in a school without videos. */
+  readonly canNote = input(false);
   /** Something changed: load the date again. */
   readonly changed = output<void>();
 
   private readonly action = actionRunner(() => this.changed.emit());
   protected readonly busy = this.action.busy;
+  /** It has a video, though its file may be gone. */
+  protected readonly hasVideo = computed(
+    () => !!this.recap()?.video_url || !!this.recap()?.file_missing,
+  );
   protected readonly lastDay = computed(() => {
     const day = this.recap()?.last_day;
     return day ? formatDate(day, this.language.current(), { day: 'numeric', month: 'long' }) : '';
@@ -58,27 +67,43 @@ export class SessionRecapComponent {
     const added = await openRecap(this.dialogs, {
       sessionId: s.id,
       label: `${classTitle(s.class)} · ${date}`,
-      replacing: !!this.recap(),
-      note: this.recap()?.note ?? null,
+      replacing: this.hasVideo(),
+      hasNotes: !!this.recap()?.note,
     });
     if (!added) return;
     this.notify.success('recaps.published');
     this.changed.emit();
   }
 
-  protected async editNote(r: Recap): Promise<void> {
-    const saved = await openForm(this.dialogs, {
-      title: 'recaps.editNote',
-      fields: [{ key: 'note', label: 'recaps.note', type: 'textarea', maxLength: 300 }],
-      value: { note: r.note ?? '' },
-      save: (v: { note: string }) => this.api.setNote(r.id, v.note.trim() || null),
+  /** Writes the notes, or deletes them from the same dialog. */
+  protected async write(): Promise<void> {
+    const { id } = this.session();
+    const was = this.recap()?.note ?? null;
+    const save = (note: string | null) => this.api.setNote(id, note, was);
+    const saved = await openForm<{ note: string }, unknown>(this.dialogs, {
+      title: was ? 'recaps.editNotes' : 'recaps.addNotes',
+      fields: [
+        { key: 'note', label: 'recaps.notes', type: 'textarea', rows: 8, maxLength: MAX_NOTE },
+      ],
+      value: { note: was ?? '' },
+      save: (v) => save(v.note.trim() || null),
+      sticky: true,
+      removeLabel: was ? 'recaps.deleteNotes' : undefined,
     });
     if (!saved) return;
-    this.notify.success('common.saved');
-    this.changed.emit();
+    if (saved !== FORM_REMOVE) {
+      this.notify.success('common.saved');
+      this.changed.emit();
+      return;
+    }
+    const ok = await confirm(this.dialogs, {
+      title: 'recaps.deleteNotesTitle',
+      message: 'recaps.deleteNotesHelp',
+    });
+    if (ok) await this.action.run(() => save(null), 'common.deleted');
   }
 
-  protected async remove(r: Recap): Promise<void> {
+  protected async removeVideo(r: Recap): Promise<void> {
     const ok = await confirm(this.dialogs, {
       title: 'recaps.deleteTitle',
       message: 'recaps.deleteHelp',

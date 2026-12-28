@@ -153,6 +153,7 @@ return [
         'with_partner' => 'con su pareja',
         'used_on' => 'día en que se usó',
         'note' => 'nota',
+        'was' => 'nota',
         'message' => 'mensaje',
         'reason' => 'motivo',
         'done' => 'hecho',

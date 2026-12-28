@@ -66,8 +66,10 @@ export interface TeacherSessionDetail extends Omit<TeacherSession, 'counts'> {
   paused?: { user_id: number; name: string }[];
   previous_id: number | null;
   next_id: number | null;
-  /** Its recap video, if it has one. */
+  /** Its recap, a video or notes, if it has one. */
   recap?: Recap | null;
+  /** It has started: its notes can be written. */
+  can_add_note?: boolean;
   /** Their own word that they can't teach it. */
   my_absence?: TeacherAbsence | null;
 }

@@ -731,6 +731,19 @@ perfil**). Publicar, cancelar y eliminar eventos queda en la **Actividad**.
 Los alumnos ven los eventos pasados durante 30 días después de su última
 fecha.
 
+## Notas de clase
+
+El profesorado y los gestores pueden escribir lo que se ha visto en una clase,
+en su fecha: los pasos, la música, qué practicar. Abre la fecha de la clase
+(desde **Calendario** u **Hoy**) cuando haya empezado y pulsa **Escribir
+notas**. Con **Editar las notas** se cambian, y desde la misma ventana se
+eliminan. Si dos personas escriben a la vez, la aplicación avisa a la segunda en
+lugar de perder el texto de la primera.
+
+Las leen en su sección **Resúmenes** los alumnos de la lista de esa fecha,
+también los que faltaron, y quien cogió una plaza libre. No hay que activar nada,
+no se envía ningún correo y las notas no caducan.
+
 ## Vídeos resumen
 
 El profesorado y los gestores pueden añadir un vídeo corto a una fecha de
@@ -740,12 +753,13 @@ Es opcional: actívalo en **Ajustes > Resúmenes**; una fecha sin vídeo se ve i
 que siempre.
 
 Para añadirlo, abre la fecha de la clase (desde **Calendario** u **Hoy**) y pulsa
-**Añadir el resumen**. Elige un vídeo del móvil o del ordenador, escribe una nota
-si ayuda («Swingout desde cerrado y luego el giro nuevo») y pulsa **Publicar**.
+**Añadir un vídeo**. Elige un vídeo del móvil o del ordenador, escribe unas notas
+si ayudan («Swingout desde cerrado y luego el giro nuevo») y pulsa **Publicar**.
 La aplicación hace el vídeo más ligero en ese mismo móvil u ordenador y después
 lo envía: deja la página abierta hasta que termine. Si se corta la conexión,
 sigue por donde iba. Un vídeo puede durar hasta 5 minutos. En el mismo sitio se
-ve después el vídeo, con **Cambiar el vídeo**, **Editar la nota** y **Eliminar**.
+ve después el vídeo, con **Cambiar el vídeo** y **Eliminar el vídeo**. Si la
+fecha tiene notas, se quedan aunque el vídeo se vaya.
 
 - **Quién lo ve**: los alumnos de la lista de esa fecha, también los que
   avisaron de que no iban o estaban en pausa, y los que cogieron una plaza
@@ -785,7 +799,7 @@ Los ajustes tienen seis apartados:
 - **Resúmenes**: el interruptor de los vídeos resumen, cuánto tiempo se guardan,
   el espacio que pueden ocupar y el que ocupan, y la lista de vídeos de mayor a
   menor, para eliminar algunos (mira **Vídeos resumen**). Al desactivarlos se
-  ocultan, no se borran.
+  ocultan, no se borran, y las notas de clase siguen igual.
 - **Apariencia**: el estilo de la escuela (todo el aspecto: letras, colores y
   esquinas; no cambia nada más), el logo de la escuela (PNG, JPEG o WebP; se
   reduce solo) y el color de acento de botones y enlaces, o los colores del
@@ -992,7 +1006,9 @@ móvil.
 - **No puedo dar esta clase**, en sus clases que aún no han empezado: te avisa,
   con una nota si quiere. **Sí puedo darla** lo retira, mientras no elijas a otra
   persona.
-- **Vídeos resumen**, si la escuela los usa: **Añadir el resumen** en una clase
+- **Notas de clase**: **Escribir notas** en una clase que ha empezado, también
+  desde **Inicio** el mismo día (mira **Notas de clase**).
+- **Vídeos resumen**, si la escuela los usa: **Añadir un vídeo** en una clase
   que ha terminado, también desde **Inicio** el mismo día.
 - **Eventos**: los eventos de la escuela, solo para ver, y los próximos en
   Inicio.
@@ -1021,8 +1037,8 @@ móvil.
   de la escuela para apuntarse o comprar entradas y **Añadir a mi
   calendario**. Los tres próximos del mes que viene salen también en Inicio, y
   sus fechas en la lista de 14 días.
-- **Resúmenes**, si la escuela los usa: los vídeos de sus clases pasadas, los más
-  recientes primero, con un filtro por clase y otro para las clases que se
+- **Resúmenes**, cuando haya alguno: los vídeos y las notas de sus clases pasadas,
+  los más recientes primero, con un filtro por clase y otro para las clases que se
   perdieron. Un punto en el menú marca los nuevos, e **Inicio** muestra los de los
   últimos 7 días.
 - **Plazas libres**: las plazas que pueden coger ahora mismo y las que ya han
@@ -1034,7 +1050,7 @@ móvil.
 - **Mis ausencias**: las recuperaciones que les quedan (con su último día, si
   caducan), las usadas, el límite de ausencias de la escuela si lo hay, los
   próximos avisos y los pasados por mes, marcados **A tiempo** o **Fuera de
-  plazo**, con un enlace al vídeo resumen si lo hay.
+  plazo**, con un enlace al resumen si lo hay.
 - **Progreso**: sus clases bailadas, su calendario de actividad, estilos,
   **Mis niveles** (su nivel en cada estilo y en cada rol) y mejores marcas, y todas las insignias con lo que falta para la
   siguiente (mira **Progreso e insignias**), su objetivo del periodo y los

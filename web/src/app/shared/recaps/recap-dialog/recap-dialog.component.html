@@ -1,6 +1,6 @@
 <div hlmDialogHeader>
   <h2 hlmDialogTitle class="text-lg">
-    {{ (data.replacing ? 'recaps.replaceTitle' : 'recaps.add') | translate }}
+    {{ (data.replacing ? 'recaps.replaceTitle' : 'recaps.addVideo') | translate }}
   </h2>
   <p hlmDialogDescription class="text-muted-foreground">{{ data.label }}</p>
 </div>
@@ -49,13 +49,13 @@
         <ng-icon name="iconoirInfoCircle" class="mt-0.5 shrink-0" aria-hidden="true" />
         <span>{{ 'recaps.onCamera' | translate }}</span>
       </p>
-      @if (file()) {
+      @if (file() && !data.hasNotes) {
         <div hlmField>
           <label hlmFieldLabel for="recap-note">{{ 'recaps.note' | translate }}</label>
           <textarea
             hlmTextarea
             id="recap-note"
-            rows="2"
+            rows="3"
             [formField]="form.note"
             [placeholder]="'recaps.notePlaceholder' | translate"
           ></textarea>

@@ -23,11 +23,11 @@ describe('RecapsApiService', () => {
     http.expectOne({ method: 'POST', url: 'api/recaps/seen' }).flush({ seen_at: 'now' });
     expect((await seen).seen_at).toBe('now');
 
-    const note = api.setNote(5, null);
-    const put = http.expectOne({ method: 'PUT', url: 'api/recaps/5' });
-    expect(put.request.body).toEqual({ note: null });
-    put.flush({ data: recap({ note: null }) });
-    await note;
+    const note = api.setNote(100, 'New', 'Old');
+    const put = http.expectOne({ method: 'PUT', url: 'api/sessions/100/note' });
+    expect(put.request.body).toEqual({ note: 'New', was: 'Old' });
+    put.flush({ data: recap({ note: 'New' }) });
+    expect((await note).data?.note).toBe('New');
 
     const gone = api.remove(5);
     http.expectOne({ method: 'DELETE', url: 'api/recaps/5' }).flush(null);

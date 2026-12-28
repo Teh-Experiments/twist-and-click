@@ -29,7 +29,7 @@ class RecapFiles
 
     private const CLEANED = 'recaps:cleaned';
 
-    public function __construct(private readonly SessionScheduler $scheduler) {}
+    public function __construct(private readonly SessionScheduler $scheduler, private readonly RecapChanges $changes) {}
 
     public function dir(): string
     {
@@ -124,7 +124,7 @@ class RecapFiles
     }
 
     /**
-     * Deletes the recaps past their last day, the uploads nobody finished,
+     * Deletes the videos past their last day (the notes stay), the uploads nobody finished,
      * and the files left behind when a class or term was deleted (the ones
      * an older database copy left behind, later: see spareLeftBehind).
      */
@@ -135,9 +135,9 @@ class RecapFiles
             ->get()->each->delete();
         $firstDay = RecapAccess::firstDay($this->scheduler->today())?->toDateString();
         if ($firstDay !== null) {
-            SessionRecap::query()->where('state', SessionRecap::READY)
+            SessionRecap::query()->where('state', SessionRecap::READY)->whereNotNull('file')
                 ->whereHas('session', fn ($q) => $q->where('date', '<', $firstDay))
-                ->get()->each->delete();
+                ->get()->each(fn (SessionRecap $r) => $this->changes->removeVideo($r));
         }
 
         foreach ($this->leftBehind() as $path) {
@@ -162,7 +162,7 @@ class RecapFiles
     /** @return list<string> the videos no recap has */
     private function leftBehind(): array
     {
-        $known = SessionRecap::query()->pluck('file')->flip();
+        $known = SessionRecap::query()->whereNotNull('file')->pluck('file')->flip();
 
         return array_values(array_filter(glob($this->dir().'/*.mp4') ?: [], fn (string $path) => ! $known->has(basename($path))));
     }

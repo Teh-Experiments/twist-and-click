@@ -6,4 +6,6 @@ return [
     'too_big' => 'The video is too big: at most :mb MB.',
     'too_long' => 'The video is too long: at most :minutes minutes.',
     'not_a_video' => 'The video did not arrive complete, or it is not an MP4 or MOV with H.264 video.',
+    'notes_not_open' => 'The notes can be written once the class has started.',
+    'notes_changed' => 'Someone else has changed these notes in the meantime. Copy your text, close this window and open the notes again to add it.',
 ];
