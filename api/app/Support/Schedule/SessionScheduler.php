@@ -21,12 +21,15 @@ use Illuminate\Support\Facades\DB;
  *
  * Only sessions that have not started yet are touched, so the ones already
  * held, earlier today too, keep their history when a class, term or holiday
- * changes.
+ * changes. A date that goes and is there again later comes back cancelled if
+ * it was (RemovedDates).
  */
 class SessionScheduler
 {
     /** @var Collection<int, Holiday>|null */
     private ?Collection $holidays = null;
+
+    public function __construct(private readonly RemovedDates $removed) {}
 
     public function timezone(): string
     {
@@ -90,7 +93,7 @@ class SessionScheduler
     {
         $this->holidays = null;
         DB::transaction(function () use ($term) {
-            DanceClass::query()->each(fn (DanceClass $class) => $this->sync($class, $term));
+            DanceClass::query()->each(fn (DanceClass $class) => $this->sync($class, $term, studentsToo: true));
         });
     }
 
@@ -168,9 +171,11 @@ class SessionScheduler
         return $existing->except(array_map(fn (CarbonImmutable $d) => $d->toDateString(), $wanted))->values();
     }
 
-    private function sync(DanceClass $class, Term $term): void
+    /** @param  bool  $studentsToo  their notices for a date that goes come back with it */
+    private function sync(DanceClass $class, Term $term, bool $studentsToo = false): void
     {
         [$existing, $wanted] = $this->plan($class, $term);
+        $before = $wanted === [] ? collect() : $this->removed->of($class);
 
         $keep = [];
         foreach ($wanted as $date) {
@@ -185,10 +190,13 @@ class SessionScheduler
             if ($session->cancel_reason !== CancelReason::Manual) {
                 $session->fill($this->holidayState($date));
             }
-            $session->save();
+            $was = $session->exists ? null : $before->get($key);
+            $was === null ? $session->save() : $this->removed->restore($session, $was);
         }
 
-        $existing->except(array_keys($keep))->each->delete();
+        $gone = $existing->except(array_keys($keep));
+        $this->removed->keep($class, $gone->values(), $studentsToo, $this->today());
+        $gone->each->delete();
     }
 
     /**

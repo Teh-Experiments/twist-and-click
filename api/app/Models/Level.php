@@ -28,4 +28,10 @@ class Level extends Model
     {
         return $this->hasMany(DanceClass::class);
     }
+
+    /** @return HasMany<ClassSession, $this> dates held at this level by a class that has another now */
+    public function keptDates(): HasMany
+    {
+        return $this->hasMany(ClassSession::class, 'kept_level_id');
+    }
 }

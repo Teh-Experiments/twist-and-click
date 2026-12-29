@@ -111,6 +111,9 @@ class ClassAtAnotherHourTest extends CouplesTestCase
             ->assertOk()->assertJsonPath('spots_freed', 0)->assertJsonPath('emails.sent', 1);
         $this->assertSame([], SpotClaim::query()->active()->pluck('user_id')->all());
         $this->assertSame([$this->ana->id], OutboxMessage::query()->where('kind', 'date_change')->pluck('user_id')->all());
+        // He was coming, and nobody else will tell him.
+        $lost = OutboxMessage::query()->where('kind', 'spot_freed')->sole();
+        $this->assertSame([$this->ben->id, 'You no longer have a spot: Lindy hop Beginners, Tuesday 12 January, 21:00'], [$lost->user_id, $lost->subject]);
     }
 
     public function test_it_says_when_todays_class_stays_at_its_hour(): void

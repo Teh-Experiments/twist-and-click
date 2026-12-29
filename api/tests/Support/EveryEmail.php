@@ -118,6 +118,7 @@ class EveryEmail
             'helping out, leader' => new CoveringForSchool($first, 'leader'),
             'helping out, follower' => new CoveringForSchool($first, 'follower'),
             'spot freed by the school' => new SpotFreed($first),
+            'spot lost to another class at that hour' => (new SpotFreed($first))->busy(),
             'moved to another class' => new MovedToClass($this->enrolment('leader'), $this->class),
             'moved to another class, both roles' => new MovedToClass($this->enrolment('both'), $this->class),
             'place from the waiting list' => new PlaceGiven($this->enrolment('follower')),
@@ -169,6 +170,8 @@ class EveryEmail
             'partner there after all, away again with no end' => new PartnerNews('unpaused', 'Bea', $this->class, $first, awayFrom: '2027-02-01'),
             'partner asks' => new PartnerNews('asked', 'Bea', $this->class, term: 'Winter 2027'),
             'partner does not ask any more' => new PartnerNews('withdrawn', 'Bea', $this->class, term: 'Winter 2027'),
+            'partner says no' => new PartnerNews('declined', 'Bea', $this->class, term: 'Winter 2027'),
+            'partner left the class' => new PartnerNews('left', 'Bea', $this->class, term: 'Winter 2027'),
             'partner turned down by the school' => new PartnerNews('rejected', 'Bea', $this->class, term: 'Winter 2027'),
             'partner linked' => (new PartnerNews('linked', 'Bea', $this->class, term: 'Winter 2027'))->starting($this->enrolment('follower'), $this->term->starts_on),
         ];

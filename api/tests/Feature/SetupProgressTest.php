@@ -71,6 +71,13 @@ class SetupProgressTest extends TestCase
 
         $student->forceFill(['invited_at' => now()])->save();
         $this->assertTrue($this->steps()['invitations']);
+        // One who has their password does not stand for those nobody has invited.
+        $student->forceFill(['invited_at' => null, 'remember_token' => 'x'])->save();
+        $other = User::factory()->create(['remember_token' => null]);
+        $this->assertFalse($this->steps()['invitations']);
+        $other->update(['active' => false]);
+        $this->assertTrue($this->steps()['invitations']);
+        $student->forceFill(['invited_at' => now(), 'remember_token' => null])->save();
 
         config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'mail.example.org']);
         Cache::forever(SpotAlerts::CRON_SEEN, now()->getTimestamp());

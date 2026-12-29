@@ -27,7 +27,8 @@ use Illuminate\Queue\SerializesModels;
  * coming to several dates), "paused" (away from one day to another),
  * "unpaused" (there after all, from a day on), "asked" (someone wants to be
  * linked with them), "withdrawn" (not any more), "rejected" (the school said
- * no) or "linked" (the school did it).
+ * no), "declined" (the partner said no), "linked" (the school did it) or
+ * "left" (not in the class any more, so they go on there alone).
  */
 class PartnerNews extends Mailable implements GoesToPhones, LooksAgain
 {

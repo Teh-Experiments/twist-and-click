@@ -16,6 +16,7 @@ return [
     'hand_inactive' => 'Vous ne pouvez ajouter que des élèves actifs.',
     'hand_listed' => ':name est déjà sur la liste de ce cours.',
     'hand_none_missing' => 'Il ne manque plus personne dans ce cours : il y a autant de leaders que de followers, ou il est terminé.',
+    'hand_cancelled' => 'Ce cours est annulé : vous ne pouvez y ajouter personne.',
     'hand_busy' => ':name a un autre cours à cette heure-là.',
     'hand_paused' => ':name est en pause ce jour-là.',
     'alert_not_eligible' => 'Vous ne pouvez recevoir des e-mails que pour les cours où vous pourriez prendre une place.',

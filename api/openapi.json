@@ -6909,6 +6909,9 @@
                                                     "name": {
                                                         "type": "string"
                                                     },
+                                                    "deleted": {
+                                                        "type": "boolean"
+                                                    },
                                                     "active": {
                                                         "type": "boolean"
                                                     },
@@ -6958,6 +6961,7 @@
                                                 "required": [
                                                     "user_id",
                                                     "name",
+                                                    "deleted",
                                                     "active",
                                                     "role",
                                                     "joined_on",
@@ -6981,6 +6985,9 @@
                                                     "name": {
                                                         "type": "string"
                                                     },
+                                                    "deleted": {
+                                                        "type": "boolean"
+                                                    },
                                                     "taken": {
                                                         "type": "integer"
                                                     },
@@ -6994,6 +7001,7 @@
                                                 "required": [
                                                     "user_id",
                                                     "name",
+                                                    "deleted",
                                                     "taken",
                                                     "leader",
                                                     "follower"
@@ -7390,7 +7398,7 @@
         "/manager/classes/{class}": {
             "put": {
                 "operationId": "classes.update",
-                "summary": "The day, time, length and room change from the date asked for (from),\nor from today; everything else changes at once. Changing the weekday\nor deactivating the class removes its future dates; deactivated, its\nstudents leave it. When any of the dates has absence notices, taken spots or an hour of its own, or someone would have two classes at\nonce, it is only saved once the manager confirms, after seeing it. With \"notify\", the students\nand teachers are told when the day, time, length or room\nchanges, and so is each teacher who is new in the class or leaves it. \"spots_freed\": students who gave back a spot in a class at the\nhour this one now has. \"today_at\": the hour today's class keeps, if another",
+                "summary": "The day, time, length and room change from the date asked for (from),\nor from today; everything else changes at once, and the dates already held stay as they were. Changing the weekday\nor deactivating the class removes its future dates; deactivated, its\nstudents leave it. When any of the dates has absence notices, taken spots or an hour of its own, or someone would have two classes at\nonce, it is only saved once the manager confirms, after seeing it. With \"notify\", the students\nand teachers are told when the day, time, length or room\nchanges, and so is each teacher who is new in the class or leaves it. \"spots_freed\": students who gave back a spot in a class at the\nhour this one now has. \"today_at\": the hour today's class keeps, if another",
                 "tags": [
                     "DanceClass"
                 ],
@@ -8752,22 +8760,41 @@
                         "description": "No content"
                     },
                     "422": {
-                        "description": "An error",
+                        "description": "An error\n\nAn error",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "This discipline has classes. Remove them or deactivate the discipline instead."
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Error overview.",
+                                                    "examples": [
+                                                        "This discipline has classes. Remove them or deactivate the discipline instead."
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Error overview.",
+                                                    "examples": [
+                                                        "Classes of this discipline were already held, so it can't be deleted. Deactivate it instead."
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
                                             ]
                                         }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
@@ -9056,7 +9083,7 @@
         "/student/goal": {
             "put": {
                 "operationId": "engagement.goal",
-                "summary": "Their goal for the current term (null takes it away)",
+                "summary": "Their goal for the current term (null takes it away). The term it was\ntyped for goes with it, in case another has begun since",
                 "tags": [
                     "Engagement"
                 ],
@@ -9074,10 +9101,14 @@
                                         ],
                                         "minimum": 1,
                                         "maximum": 500
+                                    },
+                                    "term_id": {
+                                        "type": "integer"
                                     }
                                 },
                                 "required": [
-                                    "classes"
+                                    "classes",
+                                    "term_id"
                                 ]
                             }
                         }
@@ -15228,22 +15259,41 @@
                         "description": "No content"
                     },
                     "422": {
-                        "description": "An error",
+                        "description": "An error\n\nAn error",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "This level has classes. Move them to another level first."
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Error overview.",
+                                                    "examples": [
+                                                        "This level has classes. Move them to another level first."
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Error overview.",
+                                                    "examples": [
+                                                        "Classes were already held at this level, so it can't be deleted."
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
                                             ]
                                         }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
@@ -22082,6 +22132,9 @@
                                                     "name": {
                                                         "type": "string"
                                                     },
+                                                    "deleted": {
+                                                        "type": "boolean"
+                                                    },
                                                     "sessions": {
                                                         "type": "integer"
                                                     },
@@ -22107,6 +22160,7 @@
                                                 "required": [
                                                     "user_id",
                                                     "name",
+                                                    "deleted",
                                                     "sessions",
                                                     "absences",
                                                     "in_time",
@@ -27437,8 +27491,7 @@
                                                                         "term",
                                                                         "quarter",
                                                                         "month",
-                                                                        "week",
-                                                                        "class"
+                                                                        "week"
                                                                     ]
                                                                 },
                                                                 "price": {
@@ -27705,7 +27758,14 @@
                                                         "type": "object",
                                                         "properties": {
                                                             "price_unit": {
-                                                                "$ref": "#/components/schemas/PriceUnit"
+                                                                "type": "string",
+                                                                "description": "Not per class date: a bundle is a price for so many classes a week.",
+                                                                "enum": [
+                                                                    "term",
+                                                                    "quarter",
+                                                                    "month",
+                                                                    "week"
+                                                                ]
                                                             },
                                                             "price": {
                                                                 "type": [
@@ -27840,8 +27900,7 @@
                                                                         "term",
                                                                         "quarter",
                                                                         "month",
-                                                                        "week",
-                                                                        "class"
+                                                                        "week"
                                                                     ]
                                                                 },
                                                                 "price": {
@@ -29757,6 +29816,10 @@
                     "late": {
                         "type": "boolean"
                     },
+                    "no_show": {
+                        "type": "boolean",
+                        "description": "They gave no notice: the teacher marked afterwards that they didn't come."
+                    },
                     "noticed_at": {
                         "type": "string"
                     },
@@ -30857,7 +30920,7 @@
                             "object",
                             "null"
                         ],
-                        "description": "When someone else teaches this date alone: who does every other week,\nand the name of whoever teaches it without an account.",
+                        "description": "When someone else teaches this date alone: who does every other week,\nand the name of whoever teaches it without an account. Not on a\ndate held before the class changed teachers: who was usual then is not known.",
                         "properties": {
                             "usual": {
                                 "type": [

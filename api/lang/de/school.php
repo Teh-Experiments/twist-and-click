@@ -2,8 +2,10 @@
 
 return [
     'discipline_in_use' => 'Dieser Tanzstil hat Kurse. Entferne sie oder deaktiviere stattdessen den Tanzstil.',
+    'discipline_has_history' => 'In diesem Tanzstil fanden schon Kurse statt, deshalb kann er nicht gelöscht werden. Deaktiviere ihn stattdessen.',
     'discipline_has_partners' => 'In den Kursen gibt es Paare oder Partneranfragen. Löse oder beantworte sie, bevor du die Art änderst.',
     'level_in_use' => 'Dieses Level hat Kurse. Verschiebe sie zuerst in ein anderes Level.',
+    'level_has_history' => 'Auf diesem Level fanden schon Kurse statt, deshalb kann es nicht gelöscht werden.',
     'levels_mismatch' => 'Die Liste der Level hat sich geändert. Lade die Seite neu und versuche es noch einmal.',
     'room_in_use' => 'In diesem Raum finden Kurse statt. Verschiebe sie in einen anderen Raum oder deaktiviere stattdessen den Raum.',
     'term_overlap' => 'Die Daten überschneiden sich mit dem Kursblock „:name“.',
@@ -30,6 +32,7 @@ return [
     'class_has_partners' => 'In diesem Kurs gibt es Paare oder Partneranfragen. Löse oder beantworte sie, bevor du ihn einem Solo-Tanzstil zuordnest.',
     'class_change_removes' => 'Diese Änderung entfernt aus dem Kurs: :what.',
     'class_change_own_dates' => 'Dabei entfällt auch ein Termin mit eigener Uhrzeit, eigenem Raum oder eigener Lehrkraft: :dates.|Dabei entfallen auch :count Termine mit eigener Uhrzeit, eigenem Raum oder eigener Lehrkraft: :dates.',
+    'class_without_roles' => 'Eine Person darin hat keine Rolle: Gib unter Anmeldungen an, ob sie führt oder folgt. Bis dahin kann die App nicht sagen, ob der Kurs ausgeglichen ist.|:count Personen darin haben keine Rolle: Gib unter Anmeldungen an, ob sie führen oder folgen. Bis dahin kann die App nicht sagen, ob der Kurs ausgeglichen ist.',
     'class_people_busy' => 'Diese Personen haben dann zwei Kurse zur selben Zeit.',
     'class_people_busy_in' => ':class, um :time Uhr: :names',
     'class_people_more' => 'und :n weitere',

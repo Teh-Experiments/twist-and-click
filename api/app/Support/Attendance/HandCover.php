@@ -94,6 +94,7 @@ class HandCover
             $student = User::lock($student->id)[$student->id] ?? $student;
             abort_unless($student->role === Role::Student && $student->active, 422, __('spots.hand_inactive'));
             $session = ClassSession::query()->lockForUpdate()->findOrFail($session->id);
+            abort_if($session->status === SessionStatus::Cancelled, 422, __('spots.hand_cancelled'));
             $session->load(['danceClass.discipline', 'danceClass.level']);
             $r = $this->roster->of($session);
             abort_if($this->listed($r)->contains($student->id), 422, __('spots.hand_listed', ['name' => $student->name]));

@@ -13,6 +13,7 @@ return [
     'hand_inactive' => 'Solo puedes añadir a alumnos activos.',
     'hand_listed' => ':name ya está en la lista de esta clase.',
     'hand_none_missing' => 'A esta clase ya no le falta nadie: hay los mismos leaders que followers, o ya ha terminado.',
+    'hand_cancelled' => 'Esta clase está cancelada, así que no se puede añadir a nadie.',
     'hand_busy' => ':name tiene otra clase a esa hora.',
     'hand_paused' => ':name está en pausa ese día.',
     'alert_not_eligible' => 'Solo puedes recibir avisos de clases en las que podrías coger una plaza.',

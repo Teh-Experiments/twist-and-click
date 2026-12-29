@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PartnerRequestStatus;
+use App\Enums\Role;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
@@ -46,6 +47,14 @@ class PartnerRequest extends Model
     public function term(): BelongsTo
     {
         return $this->belongsTo(Term::class);
+    }
+
+    /** The active student it is for, if the address is one's. */
+    public function askedOf(): ?User
+    {
+        return $this->partner_id !== null
+            ? $this->partner
+            : User::query()->whereRaw('lower(email) = ?', [$this->partner_email])->where('role', Role::Student->value)->where('active', true)->first();
     }
 
     /**

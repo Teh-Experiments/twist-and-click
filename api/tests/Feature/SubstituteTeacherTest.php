@@ -192,6 +192,7 @@ class SubstituteTeacherTest extends CouplesTestCase
         $later = $this->sessionOn('2027-01-26');
         $this->actingAs($this->lucy)->postJson("/api/teacher/sessions/{$this->date->id}/away")->assertCreated();
         $this->teach([$this->marc])->assertOk();
+        TeacherAbsence::query()->update(['handled_at' => CarbonImmutable::now()]); // marked as sorted out: Marc goes
         $this->putJson("/api/manager/sessions/{$later->id}/teachers", ['teacher_ids' => [$this->marc->id]])->assertOk();
         $this->getJson('/api/manager/teachers')->assertJsonPath('data.1.covers', ['2027-01-19', '2027-01-26']);
 

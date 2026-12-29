@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Support\Attendance\AttendanceCache;
 use App\Support\Attendance\OpenSpots;
 use App\Support\Attendance\SessionRoster;
+use App\Support\Schedule\PastTimes;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 
@@ -27,6 +28,7 @@ class ClassStats
         private readonly SessionRoster $roster,
         private readonly OpenSpots $spots,
         private readonly AttendanceCache $cache,
+        private readonly PastTimes $past,
     ) {}
 
     /**
@@ -44,8 +46,8 @@ class ClassStats
      *     sessions_cancelled: int,
      *     totals: array{sessions: int, expected: int, absences: int, in_time: int, late: int, spots_offered: int, spots_taken: int, unbalanced: int, attendance: float|null},
      *     sessions: list<array{id: int, date: string, start: string, expected: int, coming: int, absences: int, in_time: int, late: int, leaders: int|null, followers: int|null, both: int|null, spots_offered: int, spots_taken: int, visitors: int, missing: array{role: 'leader'|'follower', count: int}|null}>,
-     *     students: list<array{user_id: int, name: string, active: bool, role: 'leader'|'follower'|'both'|null, joined_on: string|null, left_on: string|null, attendance: float|null, sessions: int, absences: int, in_time: int, late: int}>,
-     *     coverers: list<array{user_id: int, name: string, taken: int, leader: int, follower: int}>
+     *     students: list<array{user_id: int, name: string, deleted: bool, active: bool, role: 'leader'|'follower'|'both'|null, joined_on: string|null, left_on: string|null, attendance: float|null, sessions: int, absences: int, in_time: int, late: int}>,
+     *     coverers: list<array{user_id: int, name: string, deleted: bool, taken: int, leader: int, follower: int}>
      * }
      */
     public function of(DanceClass $class, Term $term): array
@@ -54,17 +56,19 @@ class ClassStats
         $counted = $this->counted($class, $term);
 
         $day = $this->scheduler->referenceDay($term);
+        // As it was, in a term that is over.
+        $was = $this->past->of($class, $term);
 
         return [
             'term' => ['id' => $term->id, 'name' => $term->name],
-            'class' => ClassSummary::in($class, $term),
-            'partnered' => $class->discipline->partnered,
+            'class' => ClassSummary::of($was),
+            'partnered' => $was->discipline->partnered,
             'enrolled' => Enrolment::query()->where('dance_class_id', $class->id)->where('term_id', $term->id)->covering($day)->distinct()->count('user_id'),
             'sessions_planned' => $counted['planned'],
             'sessions_cancelled' => $counted['cancelled'],
             'totals' => $counted['totals'],
             'sessions' => $counted['sessions'],
-            /** @var list<array{user_id: int, name: string, active: bool, role: 'leader'|'follower'|'both'|null, joined_on: string|null, left_on: string|null, attendance: float|null, sessions: int, absences: int, in_time: int, late: int}> */
+            /** @var list<array{user_id: int, name: string, deleted: bool, active: bool, role: 'leader'|'follower'|'both'|null, joined_on: string|null, left_on: string|null, attendance: float|null, sessions: int, absences: int, in_time: int, late: int}> */
             'students' => $this->students($class, $term, $counted['students']),
             'coverers' => $this->coverers($counted['coverers']),
         ];
@@ -75,11 +79,11 @@ class ClassStats
      * them yet, with their own attendance; the most absences first.
      *
      * @param  array<int, array{sessions: int, absences: int, in_time: int, late: int}>  $tallies  by user id
-     * @return list<array{user_id: int, name: string, active: bool, role: 'leader'|'follower'|'both'|null, joined_on: string|null, left_on: string|null, attendance: float|null, sessions: int, absences: int, in_time: int, late: int}>
+     * @return list<array{user_id: int, name: string, deleted: bool, active: bool, role: 'leader'|'follower'|'both'|null, joined_on: string|null, left_on: string|null, attendance: float|null, sessions: int, absences: int, in_time: int, late: int}>
      */
     private function students(DanceClass $class, Term $term, array $tallies): array
     {
-        $enrolments = Enrolment::query()->with('user:id,name,active')
+        $enrolments = Enrolment::query()->with('user:id,name,active,erased_at')
             ->where('dance_class_id', $class->id)->where('term_id', $term->id)
             ->orderBy('starts_on')->get()->groupBy('user_id');
 
@@ -92,6 +96,8 @@ class ClassStats
             $rows[] = [
                 'user_id' => (int) $userId,
                 'name' => $last->user->name,
+                // Their data was deleted: they have no page to go to.
+                'deleted' => $last->user->erased_at !== null,
                 'active' => (bool) $last->user->active,
                 'role' => $last->role?->value,
                 // Set when they joined after the term began or left before it ended.
@@ -109,15 +115,15 @@ class ClassStats
      * Students from other classes who took an open spot, the most first.
      *
      * @param  array<int, array{taken: int, leader: int, follower: int}>  $tallies  by user id
-     * @return list<array{user_id: int, name: string, taken: int, leader: int, follower: int}>
+     * @return list<array{user_id: int, name: string, deleted: bool, taken: int, leader: int, follower: int}>
      */
     private function coverers(array $tallies): array
     {
-        $names = User::query()->whereIn('id', array_keys($tallies))->pluck('name', 'id');
+        $people = User::query()->whereIn('id', array_keys($tallies))->get(['id', 'name', 'erased_at'])->keyBy('id');
         $rows = [];
         foreach ($tallies as $id => $r) {
             // The casts are for the API docs (Scramble), which cannot read the tallies' types.
-            $rows[] = ['user_id' => (int) $id, 'name' => (string) ($names[$id] ?? '?'), 'taken' => (int) $r['taken'], 'leader' => (int) $r['leader'], 'follower' => (int) $r['follower']];
+            $rows[] = ['user_id' => (int) $id, 'name' => (string) ($people->get($id)->name ?? '?'), 'deleted' => $people->get($id)?->erased_at !== null, 'taken' => (int) $r['taken'], 'leader' => (int) $r['leader'], 'follower' => (int) $r['follower']];
         }
         usort($rows, fn (array $a, array $b) => [$b['taken'], $a['name']] <=> [$a['taken'], $b['name']]);
 
@@ -153,7 +159,6 @@ class ClassStats
      */
     private function count(DanceClass $class, Term $term): array
     {
-        $partnered = $class->discipline->partnered;
         $spotsFrom = $this->spots->from();
         $tz = $this->scheduler->timezone();
 
@@ -169,6 +174,7 @@ class ClassStats
         foreach ($held as $s) {
             $r = $rosters[$s->id];
             $counts = $r->counts();
+            $partnered = $s->danceClass->discipline->partnered;
             $absent = $counts->absent->total;
             $late = $counts->late;
             $taken = $counts->claimed->total;

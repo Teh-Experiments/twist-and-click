@@ -107,7 +107,7 @@ class StatsByClassTest extends TestCase
             ->assertJsonPath('students.1.sessions', 1)
             ->assertJsonPath('students.3.left_on', '2027-01-06')
             ->assertJsonPath('students.2.joined_on', null)
-            ->assertJsonPath('coverers', [['user_id' => $sol->id, 'name' => 'Sol', 'taken' => 1, 'leader' => 0, 'follower' => 1]]);
+            ->assertJsonPath('coverers', [['user_id' => $sol->id, 'name' => 'Sol', 'deleted' => false, 'taken' => 1, 'leader' => 0, 'follower' => 1]]);
     }
 
     public function test_a_class_without_sessions_held_and_the_default_term(): void

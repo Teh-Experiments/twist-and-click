@@ -13,6 +13,7 @@ return [
     'hand_inactive' => 'You can only add active students.',
     'hand_listed' => ':name is already on the list of this class.',
     'hand_none_missing' => 'This class is not missing anyone any more: leaders and followers match, or it is over.',
+    'hand_cancelled' => 'This class is cancelled, so nobody can be added to it.',
     'hand_busy' => ':name has another class at that time.',
     'hand_paused' => ':name is on a pause that day.',
     'alert_not_eligible' => 'You can only get emails for classes where you could take a spot.',

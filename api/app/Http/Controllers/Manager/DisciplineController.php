@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Manager;
 
 use App\Http\Controllers\Controller;
+use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Discipline;
 use App\Models\Level;
@@ -95,6 +96,7 @@ class DisciplineController extends Controller
     public function destroy(Discipline $discipline): JsonResponse
     {
         abort_if($discipline->classes()->exists(), 422, __('school.discipline_in_use'));
+        abort_if(ClassSession::query()->whereIn('kept_level_id', $discipline->levels()->select('id'))->exists(), 422, __('school.discipline_has_history'));
         $discipline->delete();
 
         return response()->json(null, 204);

@@ -1,7 +1,7 @@
 <x-mail::message>
-# {{ __('mail.spot_freed_title') }}
+# {{ $title }}
 
-{{ __('mail.spot_freed_body', ['class' => $class, 'when' => $when]) }}
+{{ __($body, ['class' => $class, 'when' => $when]) }}
 
 {{ __('mail.spot_freed_wrong') }}
 

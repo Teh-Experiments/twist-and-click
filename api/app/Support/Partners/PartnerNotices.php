@@ -22,7 +22,8 @@ use Illuminate\Support\Facades\RateLimiter;
 /**
  * What a student is told about their partner in a class: that they cannot
  * come to one (or can after all), never why (pauses are in PauseNotices); that
- * someone asks to be linked with them; and that the school has linked them.
+ * someone asks to be linked with them, or answers no; that the school has
+ * linked them; and that their partner has left the class.
  * By notification or email, unless they turned those off in their profile, and
  * on Home. A student can only cause so many a day; the screens always tell.
  */
@@ -131,18 +132,49 @@ class PartnerNotices
         $this->repeated->forget($partner, $about);
     }
 
+    /**
+     * The partner said no, or no longer yes. Whoever asked reads the address
+     * they typed, unless the partner had said yes and they know who it is.
+     */
+    public function declined(PartnerRequest $request, User $partner, bool $agreed): void
+    {
+        $this->sendFrom($partner, $request->user, new PartnerNews('declined', $agreed ? $partner->name : $request->partner_email, $request->danceClass, term: $request->term->name));
+    }
+
+    /**
+     * This student is no longer in a class where they had a partner.
+     *
+     * @param  Collection<int, ClassCouple>  $couples  theirs with one partner in one class, one per term
+     */
+    public function left(User $student, Collection $couples): void
+    {
+        $couple = $couples->first();
+        $this->send($couple->partnerOf($student->id), new PartnerNews('left', $student->name, $couple->danceClass, term: $this->terms($couples)));
+    }
+
+    /** @param  Collection<int, ClassCouple>  $couples */
+    private function terms(Collection $couples): string
+    {
+        return $couples->map(fn (ClassCouple $c) => $c->term->name)->unique()->implode(', ');
+    }
+
     private function request(User $asker, int $classId, int $termId): string
     {
         return "partner-request|{$asker->id}|{$classId}|{$termId}";
     }
 
-    /** The school linked them, after they both agreed. */
-    public function linked(ClassCouple $couple): void
+    /**
+     * The school linked them, after they both agreed.
+     *
+     * @param  Collection<int, ClassCouple>  $later  the same two, in the terms they had signed up for after that one
+     */
+    public function linked(ClassCouple $couple, Collection $later): void
     {
+        $terms = $this->terms(collect([$couple])->concat($later));
         foreach ([$couple->first, $couple->second] as $student) {
             // Settled: if they ask again one day, it is news.
             $this->repeated->forget($student, $this->request($couple->partnerOf($student->id), $couple->dance_class_id, $couple->term_id));
-            $news = new PartnerNews('linked', $couple->partnerOf($student->id)->name, $couple->danceClass, term: $couple->term->name);
+            $news = new PartnerNews('linked', $couple->partnerOf($student->id)->name, $couple->danceClass, term: $terms);
             $this->send($student, $news->starting($this->couples->enrolmentOf($student->id, $couple->danceClass, $couple->term), $couple->firstDay()));
         }
     }

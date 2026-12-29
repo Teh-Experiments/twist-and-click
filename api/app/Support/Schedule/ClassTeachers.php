@@ -17,17 +17,19 @@ class ClassTeachers
         private readonly Substitutes $substitutes,
         private readonly Notices $notices,
         private readonly RepeatedNews $repeated,
+        private readonly HeldDates $held,
     ) {}
 
     /**
      * Gives the class these teacher accounts. Once it has any, the old
-     * free-text name has done its job and goes.
+     * free-text name has done its job and goes. The dates already held stay with those who had it.
      *
      * @param  list<int>  $ids
      * @return array{added: list<int>, removed: list<int>}
      */
     public function change(DanceClass $class, array $ids): array
     {
+        $this->held->keepTeachers($class, $ids);
         $changed = $class->teachers()->sync($ids);
         if ($ids !== [] && $class->teacher_name !== null) {
             $class->forceFill(['teacher_name' => null])->save();

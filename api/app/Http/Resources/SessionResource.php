@@ -41,11 +41,12 @@ class SessionResource extends JsonResource
             'usual' => app(DateChanges::class)->usual($this->resource),
             /**
              * When someone else teaches this date alone: who does every other week,
-             * and the name of whoever teaches it without an account.
+             * and the name of whoever teaches it without an account. Not on a
+             * date held before the class changed teachers: who was usual then is not known.
              *
              * @var array{usual: string|null, guest: string|null}|null
              */
-            'own_teachers' => $this->hasOwnTeachers() ? ['usual' => $this->danceClass->teacherLabel(), 'guest' => $this->own_teacher_name] : null,
+            'own_teachers' => $this->hasOwnTeachers() && ! $this->teachers_kept ? ['usual' => $this->danceClass->teacherLabel(), 'guest' => $this->own_teacher_name] : null,
             'class' => ClassSummary::on($this->resource),
         ];
     }

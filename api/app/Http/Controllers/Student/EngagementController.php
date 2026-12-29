@@ -16,15 +16,18 @@ use Illuminate\Http\Request;
 class EngagementController extends Controller
 {
     /**
-     * Their goal for the current term (null takes it away).
+     * Their goal for the current term (null takes it away). The term it was
+     * typed for goes with it, in case another has begun since.
      *
      * @response array{classes: int|null}
      */
     public function goal(Request $request, SessionScheduler $scheduler, TermGoal $goals): JsonResponse
     {
-        $data = $request->validate(['classes' => ['present', 'nullable', 'integer', 'min:1', 'max:'.TermGoal::MAX]]);
+        $data = $request->validate(['classes' => ['present', 'nullable', 'integer', 'min:1', 'max:'.TermGoal::MAX], 'term_id' => ['required', 'integer']]);
         $term = $scheduler->currentTerm();
         abort_if($term === null, 422, __('students.no_term'));
+        // Typed before midnight for a term that is over since.
+        abort_if($term->id !== (int) $data['term_id'], 422, __('students.goal_term_over'));
         $goals->set($request->user(), $term, $data['classes']);
 
         return response()->json(['classes' => $data['classes']]);

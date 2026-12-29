@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
 #[Fillable(['name', 'email', 'phone', 'password', 'role', 'active', 'locale', 'teacher_scope'])]
 #[Hidden(['password', 'remember_token', 'calendar_token', 'calendar_secret', 'two_factor_secret', 'two_factor_recovery_codes', 'pivot'])]
@@ -98,6 +99,14 @@ class User extends Authenticatable
                 PartnerRequest::query()->whereNull('partner_id')
                     ->where('partner_email', mb_strtolower((string) $user->getPrevious()['email']))
                     ->update(['partner_id' => $user->id]);
+            }
+            // The links to choose a password go by email address: with a new
+            // password or address, one sent before must open nothing, least of
+            // all the account of whoever has that address next.
+            if ($user->wasChanged(['email', 'password'])) {
+                foreach (config('auth.passwords') as ['table' => $table]) {
+                    DB::table($table)->whereIn('email', [$user->email, $user->getPrevious()['email'] ?? $user->email])->delete();
+                }
             }
         });
     }

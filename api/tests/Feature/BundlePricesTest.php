@@ -63,6 +63,14 @@ class BundlePricesTest extends TestCase
         return $user;
     }
 
+    public function test_a_bundle_has_no_price_per_class_date(): void
+    {
+        $this->actingAs($this->manager)->putJson("/api/manager/terms/{$this->term->id}/prices", [
+            'options' => [['price_unit' => 'month', 'price' => 45], ['price_unit' => 'class', 'price' => 12]], 'price_unit' => 'class', 'classes' => [],
+            'bundles' => [['name' => 'Pass', 'classes' => 3, 'prices' => [['price_unit' => 'class', 'price' => 9]]]],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['bundles.0.prices.0.price_unit']);
+    }
+
     public function test_bundles_are_saved_with_the_prices_and_shown_grouped(): void
     {
         $this->saveBundles();

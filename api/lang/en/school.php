@@ -2,8 +2,10 @@
 
 return [
     'discipline_in_use' => 'This discipline has classes. Remove them or deactivate the discipline instead.',
+    'discipline_has_history' => 'Classes of this discipline were already held, so it can\'t be deleted. Deactivate it instead.',
     'discipline_has_partners' => 'Its classes have couples or partner requests. Undo or answer them before changing the type.',
     'level_in_use' => 'This level has classes. Move them to another level first.',
+    'level_has_history' => 'Classes were already held at this level, so it can\'t be deleted.',
     'levels_mismatch' => 'The list of levels has changed. Reload the page and try again.',
     'room_in_use' => 'This room has classes. Move them to another room or deactivate the room instead.',
     'term_overlap' => 'The dates overlap with the term ":name".',
@@ -30,6 +32,7 @@ return [
     'class_has_partners' => 'This class has couples or partner requests. Undo or answer them before moving it to a discipline danced alone.',
     'class_change_removes' => 'This change removes from the class: :what.',
     'class_change_own_dates' => 'It also removes a date with its own time, room or teacher: :dates.|It also removes :count dates with their own time, room or teacher: :dates.',
+    'class_without_roles' => 'One of its students has no role: say in Enrolments whether they lead or follow. Until then the app can\'t tell whether the class is balanced.|:count of its students have no role: say in Enrolments whether they lead or follow. Until then the app can\'t tell whether the class is balanced.',
     'class_people_busy' => 'These people will have two classes at the same time.',
     'class_people_busy_in' => ':class, at :time: :names',
     'class_people_more' => 'and :n more',

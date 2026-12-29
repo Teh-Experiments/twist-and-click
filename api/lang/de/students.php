@@ -13,6 +13,7 @@ return [
     'date_outside_term' => 'Wähle ein Datum innerhalb des Kursblocks „:term“.',
     'ends_before_start' => 'Der letzte Tag darf nicht vor dem ersten liegen.',
     'no_term' => 'Die Schule hat noch keinen Kursblock.',
+    'goal_term_over' => 'Dieser Kursblock ist nicht mehr der aktuelle. Lade die Seite neu, um dir für den neuen ein Ziel zu setzen.',
     'pause_overlaps' => 'Diese Person hat an einigen dieser Tage schon eine Pause.',
     'term_ended' => 'Dieser Kursblock ist beendet: Wähle einen aktuellen oder späteren.',
     'mail_failed' => 'Die E-Mail konnte nicht gesendet werden. Prüfe das E-Mail-Konto unter Einstellungen > E-Mail und versuche es noch einmal.',

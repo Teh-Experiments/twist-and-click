@@ -2,12 +2,16 @@
 
 namespace App\Support\Attendance;
 
+use App\Enums\NoticeGroup;
 use App\Enums\SessionStatus;
+use App\Mail\SpotFreed;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Models\SpotClaim;
 use App\Models\StudentPause;
+use App\Models\User;
+use App\Support\Push\Notices;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,7 +24,7 @@ use Illuminate\Support\Collection;
  */
 class HeldSpots
 {
-    public function __construct(private readonly SessionRoster $roster, private readonly Availability $availability) {}
+    public function __construct(private readonly SessionRoster $roster, private readonly Availability $availability, private readonly Notices $notices) {}
 
     /**
      * @param  ?int  $by  the manager whose change it was
@@ -71,7 +75,8 @@ class HeldSpots
      * These dates take place after all, or at another hour. Whoever is in the
      * class and holds a spot in another one at that hour gives it back: they
      * can't be at both. Someone who only covers here, and is expected
-     * somewhere else at that hour, gives this one back.
+     * somewhere else at that hour, gives this one back. Each is told that the
+     * spot is no longer theirs.
      *
      * @param  Collection<int, ClassSession>  $sessions
      * @return int how many of its students gave back a spot in another class
@@ -87,15 +92,28 @@ class HeldSpots
             $elsewhere = array_keys($this->availability->unavailable($date->session, $covering->values()->all()), 'busy', true);
             foreach ($elsewhere as $id) {
                 $this->release($id, $by, fn (Builder $q) => $q->whereKey($date->session->id));
+                $this->tell($id, $date->session);
             }
             $claims = SpotClaim::query()->active()->whereIn('user_id', $students)
                 ->whereHas('session', fn ($q) => $q->whereKeyNot($date->session->id)->where('status', SessionStatus::Scheduled)
                     ->where('starts_at', '<', $date->session->ends_at)->where('ends_at', '>', $date->session->starts_at));
-            $freed += (clone $claims)->distinct()->count('user_id');
-            $claims->update(['released_at' => CarbonImmutable::now(), 'released_by' => $by]);
+            $given = $claims->with('session')->get();
+            $freed += $given->unique('user_id')->count();
+            SpotClaim::query()->whereKey($given->modelKeys())->update(['released_at' => CarbonImmutable::now(), 'released_by' => $by]);
+            $given->each(fn (SpotClaim $c) => $this->tell($c->user_id, $c->session));
         }
 
         return $freed;
+    }
+
+    /** The spot they had in this class went to another one of theirs. */
+    private function tell(int $userId, ClassSession $session): void
+    {
+        $student = User::query()->with('pushDevices')->find($userId);
+        if ($student?->active) {
+            // Pointless once the class has started.
+            $this->notices->tell($student, (new SpotFreed($session))->busy(), NoticeGroup::Classes, 'spot_freed', $session->starts_at);
+        }
     }
 
     /** In the class themselves now: a spot they had taken there would count them twice. */

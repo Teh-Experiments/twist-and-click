@@ -103,6 +103,27 @@ class PasswordResetTest extends TestCase
         $this->assertTrue(Hash::check('New-password-1', $user->fresh()->password));
     }
 
+    public function test_a_link_dies_when_the_password_or_the_address_changes(): void
+    {
+        $reset = fn (string $token, string $email) => $this->postJson('/api/auth/reset-password', [
+            'token' => $token, 'email' => $email, 'password' => 'New-password-1', 'password_confirmation' => 'New-password-1',
+        ]);
+        $user = User::factory()->create(['email' => 'ana@example.com']);
+        $token = Password::createToken($user);
+        $user->update(['name' => 'Ana']);
+        $this->assertTrue(Password::tokenExists($user, $token));
+        $user->update(['password' => 'Another-password-2']);
+        $reset($token, 'ana@example.com')->assertUnprocessable();
+
+        // Nor does it open the account of whoever has that address next.
+        [$token, $invite] = [Password::createToken($user), Password::broker('invites')->createToken($user)];
+        $user->update(['email' => 'ana.new@example.com']);
+        $next = User::factory()->create(['email' => 'ana@example.com']);
+        $this->assertFalse(Password::tokenExists($next, $token));
+        $this->assertFalse(Password::broker('invites')->tokenExists($next, $invite));
+        $reset($token, 'ana@example.com')->assertUnprocessable();
+    }
+
     public function test_invalid_token_is_rejected(): void
     {
         User::factory()->create(['email' => 'ana@example.com']);

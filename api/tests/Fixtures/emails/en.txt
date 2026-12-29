@@ -304,6 +304,19 @@ On a phone, opens /student/spots
 The school has freed your spot
 You no longer have the spot you were going to fill in Lindy hop Intermediate on Tuesday 12 January, 19:00, so we are not expecting you that day. If you think this is a mistake, tell the school.
 
+=== spot lost to another class at that hour
+You no longer have a spot: Lindy hop Intermediate, Tuesday 12 January, 19:00
+
+# You have another class at that hour
+The school has changed its classes, and you now have another one at the hour of Lindy hop Intermediate on Tuesday 12 January, 19:00. The spot you were going to fill there is no longer yours, so we are not expecting you in it.
+If you think this is a mistake, tell the school.
+Open the app: https://school.example/student/spots
+Swing BCN
+
+On a phone, opens /student/spots
+You have another class at that hour
+The school has changed its classes, and you now have another one at the hour of Lindy hop Intermediate on Tuesday 12 January, 19:00. The spot you were going to fill there is no longer yours, so we are not expecting you in it. If you think this is a mistake, tell the school.
+
 === moved to another class
 You are now in Lindy hop Intermediate
 
@@ -543,15 +556,41 @@ Bea wants to be your partner in Lindy hop Intermediate (Winter 2027). Accept or 
 === partner does not ask any more
 Bea no longer asks to be your partner in Lindy hop Intermediate
 
-# A partner request was taken back
-Bea has taken back the request to be your partner in Lindy hop Intermediate (Winter 2027). There is nothing you need to do.
+# A partner request no longer stands
+Bea no longer asks to be your partner in Lindy hop Intermediate (Winter 2027). There is nothing you need to do.
 Open the app: https://school.example/student
 You can turn off emails about your partner in your profile.
 Swing BCN
 
 On a phone, opens /student
-A partner request was taken back
-Bea has taken back the request to be your partner in Lindy hop Intermediate (Winter 2027). There is nothing you need to do.
+A partner request no longer stands
+Bea no longer asks to be your partner in Lindy hop Intermediate (Winter 2027). There is nothing you need to do.
+
+=== partner says no
+You won't have Bea as your partner: Lindy hop Intermediate
+
+# The answer to your partner request is no
+Bea won't be your partner in Lindy hop Intermediate (Winter 2027). You stay in your classes as you were.
+Open the app: https://school.example/student
+You can turn off emails about your partner in your profile.
+Swing BCN
+
+On a phone, opens /student
+The answer to your partner request is no
+Bea won't be your partner in Lindy hop Intermediate (Winter 2027). You stay in your classes as you were.
+
+=== partner left the class
+Bea is no longer in Lindy hop Intermediate
+
+# You no longer have a partner in one of your classes
+Bea is no longer in Lindy hop Intermediate (Winter 2027), so from now on you go there without a partner. Your place in the class hasn't changed. If you have questions, talk to the school.
+Open the app: https://school.example/student
+You can turn off emails about your partner in your profile.
+Swing BCN
+
+On a phone, opens /student
+You no longer have a partner in one of your classes
+Bea is no longer in Lindy hop Intermediate (Winter 2027), so from now on you go there without a partner. Your place in the class hasn't changed. If you have questions, talk to the school.
 
 === partner turned down by the school
 The school has not approved the pair with Bea: Lindy hop Intermediate

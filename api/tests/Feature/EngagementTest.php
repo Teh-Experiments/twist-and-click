@@ -239,19 +239,28 @@ class EngagementTest extends TestCase
         $this->actingAs($this->s['Ana'])->getJson('/api/manager/students/drifting')->assertForbidden();
     }
 
+    private function term(string $name): int
+    {
+        return Term::query()->where('name', $name)->valueOrFail('id');
+    }
+
     public function test_a_student_sets_a_goal_for_the_term(): void
     {
         $fede = $this->s['Fede'];
         $this->actingAs($fede)->getJson('/api/student/progress')
             ->assertJsonPath('goal', ['classes' => null, 'planned' => 4, 'danced' => 3, 'reached' => false]);
 
-        $this->putJson('/api/student/goal', ['classes' => 3])->assertOk();
+        $this->putJson('/api/student/goal', ['classes' => 3, 'term_id' => $this->term('January')])->assertOk();
         $this->getJson('/api/student/progress')->assertJsonPath('goal.classes', 3)->assertJsonPath('goal.reached', true);
         $this->getJson('/api/student/progress?period=year')->assertJsonPath('goal', null);
 
-        $this->putJson('/api/student/goal', ['classes' => 0])->assertStatus(422);
-        $this->putJson('/api/student/goal', ['classes' => null])->assertOk();
+        $this->putJson('/api/student/goal', ['classes' => 0, 'term_id' => $this->term('January')])->assertStatus(422);
+        $this->putJson('/api/student/goal', ['classes' => null, 'term_id' => $this->term('January')])->assertOk();
         $this->getJson('/api/student/progress')->assertJsonPath('goal.classes', null);
+
+        // Typed for a term that has given way to another since.
+        $this->putJson('/api/student/goal', ['classes' => 3, 'term_id' => $this->term('December')])
+            ->assertUnprocessable()->assertJsonPath('message', __('students.goal_term_over'));
     }
 
     public function test_a_challenge_counts_the_classes_danced_together(): void
@@ -286,7 +295,7 @@ class EngagementTest extends TestCase
         $fede = $this->s['Fede'];
         Achievement::query()->create(['user_id' => $fede->id, 'badge' => 'classes', 'step' => 10, 'earned_at' => '2027-01-12 19:00:00']);
         Achievement::query()->create(['user_id' => $fede->id, 'badge' => 'classes', 'step' => 1, 'earned_at' => '2026-12-01 19:00:00']);
-        $this->actingAs($fede)->putJson('/api/student/goal', ['classes' => 3]);
+        $this->actingAs($fede)->putJson('/api/student/goal', ['classes' => 3, 'term_id' => $this->term('January')]);
 
         // January ends in six days, so Home offers its card.
         $this->getJson('/api/student/term-summary')->assertOk()
