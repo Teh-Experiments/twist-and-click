@@ -78,14 +78,17 @@ export class SessionService {
   /**
    * The API refuses what is on this page: perhaps, in another tab of the same
    * browser, someone else has logged in since. The page is then theirs to load.
+   * Otherwise the school's settings may have changed since this page opened.
    */
   async checkWhoIsHere(): Promise<void> {
     const mine = this.user()?.id;
     if (this.checking || !mine) return;
     this.checking = true;
     try {
-      const { user } = await firstValueFrom(this.http.get<SessionInfo>('api/session'));
+      const { user, school } = await firstValueFrom(this.http.get<SessionInfo>('api/session'));
       if (user && user.id !== mine) this.reload();
+      // Or the school has switched off what this page is for: then the page says so.
+      else if (user) this.school.set(school);
     } catch {
       // The refusal is still said on the page.
     } finally {

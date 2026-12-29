@@ -60,20 +60,31 @@ export function hasStarted(s: { status: string; starts_at: string }, now: number
   return s.status === 'scheduled' && new Date(s.starts_at).getTime() <= now;
 }
 
+export interface ComingFigures {
+  /** Students, those covering open spots included, and never the visitors. */
+  total: number;
+  enrolled: number;
+  spots: number;
+  visitors: number;
+}
+
 /** How many are coming to a class, in words and in figures. */
 export interface ComingInfo {
   key: string;
-  params: { total: number; enrolled: number; spots: number; visitors: number };
+  /** The same once the class is over: how many came. */
+  came: string;
+  params: ComingFigures;
   /** More are coming than are enrolled, so "16 of 13" would make no sense: the total goes alone. */
   beyond: boolean;
 }
 
 /**
- * How many are coming, in words, students covering open spots and visitors
- * included: "7 of 10 coming", "8 of 10 coming (including 1 from open spots)",
- * "9 of 10 coming (including 1 from open spots and 1 visiting)", or, when they
- * are more than the enrolled, "12 coming (including 3 visiting)". Every
- * screen takes its figures from here, so that they agree about a class.
+ * How many are coming, in words, students covering open spots included and
+ * visitors apart, since they are not among the enrolled: "7 of 10 coming",
+ * "8 of 10 coming (including 1 from open spots)", "7 of 10 coming, plus 1
+ * visiting", or, when open spots bring more than are enrolled, "12 coming
+ * (including 3 from open spots)". Every screen takes its figures from here,
+ * so that they agree about a class.
  */
 export function comingText(counts: {
   enrolled: { total: number } | number;
@@ -83,7 +94,7 @@ export function comingText(counts: {
 }): ComingInfo {
   const n = (v: { total: number } | number) => (typeof v === 'number' ? v : v.total);
   const params = {
-    total: n(counts.coming),
+    total: n(counts.coming) - counts.visitors,
     enrolled: n(counts.enrolled),
     spots: n(counts.claimed),
     visitors: counts.visitors,
@@ -101,5 +112,11 @@ export function comingText(counts: {
     : extra
       ? 'dashboard.comingWith'
       : 'dashboard.coming';
-  return { key: countKey(base + extra, params.total), params, beyond };
+  const came = params.visitors ? 'teacher.cameWithVisitors' : 'teacher.came';
+  return {
+    key: countKey(base + extra, params.total),
+    came: countKey(came, params.total),
+    params,
+    beyond,
+  };
 }

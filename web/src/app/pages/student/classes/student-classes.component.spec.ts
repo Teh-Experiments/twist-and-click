@@ -82,6 +82,14 @@ describe('StudentClassesComponent', () => {
     expect(textOf(past).trim()).toBe('Enero – junio 2026');
   });
 
+  it('says that nothing counted in a past class spent on a pause', async () => {
+    const none = { held: 0, danced: 0, attendance: null, minutes: 0 };
+    const { el } = await render(myClasses({ past: [pastClass(none)] }));
+    const past = textOf(el.querySelector('[data-testid="past-classes"]')!);
+    expect(past).toContain('myClasses.noneCounted');
+    expect(past).not.toContain('myClasses.danced');
+  });
+
   it('reports an absence from a card after asking, and withdraws one', async () => {
     const reported = studentSession({
       id: 3,

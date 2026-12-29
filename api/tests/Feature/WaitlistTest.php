@@ -150,7 +150,7 @@ class WaitlistTest extends CouplesTestCase
         $this->actingAs($this->manager)->putJson('/api/manager/settings', ['waitlist_join_enabled' => false])
             ->assertOk()->assertJsonPath('waitlist_join_enabled', false);
 
-        $this->join($this->eva)->assertForbidden()->assertJsonPath('message', 'At this school, the school itself puts students on the waiting lists.');
+        $this->join($this->eva)->assertForbidden()->assertJsonPath('message', 'At this school, the school itself puts students on the waiting lists.')->assertJsonPath('switched_off', true);
         $this->actingAs($this->eva)->getJson('/api/student/waitlist')->assertJsonPath('can_join', false)->assertJsonPath('full', []);
         $this->putOnList($this->eva)->assertCreated();
 

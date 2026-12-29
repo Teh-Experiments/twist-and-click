@@ -64,7 +64,11 @@ describe('ClassCardComponent', () => {
   it('counts the dates left only once the term has started', () => {
     const term = { ...enrolment().term!, starts_on: '2999-01-07', ends_on: '2999-03-31' };
     const { el } = render(
-      myClass({ enrolment: enrolment({ term }), stats: myClassStats({ held: 0, left: 13 }) }),
+      myClass({
+        enrolment: enrolment({ term }),
+        stats: myClassStats({ held: 0, left: 13 }),
+        dates: [{ id: 1, date: '2999-01-12', state: 'ahead' }],
+      }),
     );
     expect(textOf(el)).toContain('myClasses.notStarted');
     expect(textOf(el)).not.toContain('myClasses.left');
@@ -76,6 +80,7 @@ describe('ClassCardComponent', () => {
         enrolment: enrolment({ role: null }),
         next: null,
         stats: myClassStats({ held: 0, left: 0 }),
+        dates: [{ id: 1, date: '2020-01-07', state: 'cancelled' }],
       }),
     );
     const text = textOf(el);
@@ -83,5 +88,19 @@ describe('ClassCardComponent', () => {
     expect(text).toContain('myClasses.notStarted');
     expect(text).not.toContain('myClasses.left');
     expect(text).not.toContain('roles.');
+  });
+
+  it('does not say that a class has not started when a pause left its dates out', () => {
+    const { el } = render(
+      myClass({
+        stats: myClassStats({ held: 0, danced: 0, left: 1 }),
+        dates: [
+          { id: 1, date: '2020-01-07', state: 'away' },
+          { id: 2, date: '2999-01-14', state: 'ahead' },
+        ],
+      }),
+    );
+    expect(textOf(el)).toContain('myClasses.noneCounted');
+    expect(textOf(el)).not.toContain('myClasses.notStarted');
   });
 });

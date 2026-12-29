@@ -15,6 +15,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { provideTestApp, textOf } from '../../../../testing/providers';
+import { longText } from '../long-text.validators';
 import { strongPassword } from '../password.validators';
 import { sendForm } from '../form-errors.utils';
 import { FieldErrorComponent } from './field-error.component';
@@ -29,16 +30,18 @@ import { FieldErrorComponent } from './field-error.component';
     <app-field-error id="password" [field]="f.password" />
     <app-field-error id="age" [field]="f.age" />
     <app-field-error id="seats" [field]="f.seats" />
+    <app-field-error id="note" [field]="f.note" />
   `,
 })
 class HostComponent {
-  readonly model = signal({ email: '', password: 'weak', age: 3, seats: 5 });
+  readonly model = signal({ email: '', password: 'weak', age: 3, seats: 5, note: 'ok' });
   readonly f = form(this.model, (p) => {
     required(p.email);
     email(p.email);
     strongPassword(p.password);
     min(p.seats, 10);
     max(p.seats, 500);
+    longText(p.note, 5);
     validate(p.age, ({ value }) => (value() < 18 ? { kind: 'tooYoung' } : undefined));
   });
 }
@@ -104,9 +107,25 @@ describe('FieldErrorComponent', () => {
     expect(said.mock.calls.map((call) => call[1])).toEqual([{ limit: 10 }, { limit: 500 }]);
   });
 
+  it('says how many letters a long text takes', () => {
+    const { host, fixture, text } = render();
+    const said = vi.spyOn(TestBed.inject(TranslateService), 'getParsedResult');
+    host.f.note().value.set('too long');
+    host.f.note().markAsTouched();
+    fixture.detectChanges();
+    expect(text('note')).toBe('validation.tooLong');
+    expect(said.mock.calls.map((call) => call[1])).toEqual([{ limit: 5 }]);
+  });
+
   it("shows the server's own words", async () => {
     const { fixture, host, text } = render();
-    host.model.set({ email: 'ana@example.com', password: 'Strong-pass-1', age: 20, seats: 20 });
+    host.model.set({
+      email: 'ana@example.com',
+      password: 'Strong-pass-1',
+      age: 20,
+      seats: 20,
+      note: '',
+    });
     await submit(host.f, async (f) => [{ fieldTree: f.email, kind: 'server', message: 'Taken' }]);
     fixture.detectChanges();
     expect(text('email')).toBe('Taken');
@@ -114,7 +133,13 @@ describe('FieldErrorComponent', () => {
 
   it("takes the server's words off when another field changes, so the form can be sent again", async () => {
     const { fixture, host, text } = render();
-    host.model.set({ email: 'ana@example.com', password: 'Strong-pass-1', age: 20, seats: 20 });
+    host.model.set({
+      email: 'ana@example.com',
+      password: 'Strong-pass-1',
+      age: 20,
+      seats: 20,
+      note: '',
+    });
     const refusal = new HttpErrorResponse({ status: 422, error: { errors: { email: ['Taken'] } } });
     const send = vi.fn().mockRejectedValueOnce(refusal).mockResolvedValue('ok');
     const sendIt = () =>

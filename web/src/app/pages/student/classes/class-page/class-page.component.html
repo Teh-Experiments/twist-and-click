@@ -91,7 +91,8 @@
           >
             <ng-icon name="iconoirInfoCircle" class="mt-0.5 shrink-0" aria-hidden="true" />
             <span>{{
-              (l.used >= l.max ? 'absences.limitReachedTerm' : 'absences.limitUsed') | translate: l
+              countKey(l.used >= l.max ? 'absences.limitReachedTerm' : 'absences.limitUsed', l.max)
+                | translate: l
             }}</span>
           </p>
         }
@@ -111,7 +112,12 @@
                   <span class="min-w-0">
                     <span class="block font-semibold">{{ t.name }}</span>
                     <span class="text-muted-foreground block">{{
-                      (t.held ? 'myClasses.danced' : 'myClasses.notStarted') | translate: t
+                      (t.held
+                        ? 'myClasses.danced'
+                        : t.begun
+                          ? 'myClasses.noneCounted'
+                          : 'myClasses.notStarted'
+                      ) | translate: t
                     }}</span>
                   </span>
                   @if (t.held) {
@@ -126,7 +132,7 @@
           </ul>
           @if (total(); as all) {
             <p class="text-muted-foreground border-t pt-3 text-sm" data-testid="all-time">
-              {{ 'myClasses.total' | translate: all }}
+              {{ countKey('myClasses.total', all.n) | translate: all }}
             </p>
           }
         </section>

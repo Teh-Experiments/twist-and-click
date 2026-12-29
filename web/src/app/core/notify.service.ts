@@ -48,8 +48,8 @@ export function errorMessage(err: unknown, translate: TranslateService): string 
     if (err.status === 0) return translate.instant('errors.network');
     if (err.status === 419) return translate.instant('errors.expired');
     if (err.status === 403) {
-      // The public demo says which settings it keeps closed.
-      return body?.demo_locked && body.message
+      // The public demo says which settings it keeps closed, and a school's switched off parts say so.
+      return (body?.demo_locked || body?.switched_off) && body.message
         ? body.message
         : translate.instant('errors.forbidden');
     }

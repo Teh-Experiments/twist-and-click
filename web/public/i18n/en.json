@@ -228,6 +228,7 @@
     "noNext": "No more dates in this term.",
     "danced": "{{danced}} of {{held}} danced",
     "notStarted": "Not started yet",
+    "noneCounted": "No classes counted",
     "left": {
       "one": "{{n}} to go",
       "other": "{{n}} to go"
@@ -270,7 +271,10 @@
     "partner": "Your partner in this class",
     "partnerHelp": "Coming with someone? Ask them to be your partner and the school confirms it.",
     "terms": "Term by term",
-    "total": "In all, {{n}} danced and {{time}} on the floor since {{since}}.",
+    "total": {
+      "one": "In all, {{n}} danced and {{time}} on the floor since {{since}}.",
+      "other": "In all, {{n}} danced and {{time}} on the floor since {{since}}."
+    },
     "changes": "Changes on {{date}}: {{times}}"
   },
   "profile": {
@@ -369,8 +373,14 @@
       },
       "hours": "{{hours}} a week",
       "busiest": "Busiest class this term",
-      "fill": "{{n}} of {{max}} places taken",
-      "enrolled": "{{n}} enrolled",
+      "fill": {
+        "one": "{{n}} of {{max}} places taken",
+        "other": "{{n}} of {{max}} places taken"
+      },
+      "enrolled": {
+        "one": "{{n}} enrolled",
+        "other": "{{n}} enrolled"
+      },
       "calendar": "See in the calendar"
     },
     "term": {
@@ -469,7 +479,7 @@
       "perVisit": "{{price}} for a single class"
     },
     "holiday": {
-      "help": "There are no classes on holidays. Sessions on those days are cancelled automatically, and come back if you remove the holiday.",
+      "help": "There are no classes on holidays. The classes of those days that are still to come are cancelled on their own, and come back if you remove the holiday.",
       "add": "New holiday",
       "edit": "Edit holiday",
       "empty": "No holidays yet.",
@@ -493,6 +503,7 @@
         "other": "This puts {{n}} classes back on:"
       },
       "cancelsNone": "There are no classes on those days.",
+      "alreadyHeld": "Classes already held are not cancelled.",
       "cancelsNoMore": "It cancels no more classes.",
       "savedUnseen": "You can still save the holiday, but nobody will be told.",
       "more": "and {{n}} more",
@@ -1057,7 +1068,7 @@
       "follower": "F",
       "both": "Both"
     },
-    "balanceLabel": "{{leaders}} leaders and {{followers}} followers",
+    "balanceLabel": "Leaders: {{leaders}}. Followers: {{followers}}.",
     "is": "Role: {{role}}",
     "help": {
       "leader": "You suggest the moves and your partner follows them. If this isn't your role, tell the school.",
@@ -1188,7 +1199,7 @@
     },
     "deactivate": "Mark as left",
     "deactivateConfirm": "Mark {{name}} as left?",
-    "deactivateHelp": "They leave all their classes from the next date, their places are free again and they can no longer sign in. Their history is kept, and you can reactivate the account when they come back.",
+    "deactivateHelp": "They leave all their classes from the next date, their places are free again, they come off the waiting lists and they can no longer sign in. Their history is kept, and you can reactivate the account when they come back; they don't go back on the waiting lists by themselves.",
     "deactivated": "Marked as left. Their history is kept.",
     "reactivate": "Reactivate",
     "reactivated": "Account reactivated. Enrol this person in their classes again."
@@ -1234,7 +1245,10 @@
     "untilDate": "Until {{date}}",
     "leftOn": "Left after {{date}}",
     "changedRole": "Changed role after {{date}}",
-    "places": "{{n}} of {{max}} places",
+    "places": {
+      "one": "{{n}} of {{max}} places",
+      "other": "{{n}} of {{max}} places"
+    },
     "full": "Full: {{n}} of {{max}} places",
     "fullExpected": {
       "one": "Full: {{n}} of {{max}} places, 1 more kept for someone going on from the term before",
@@ -1588,10 +1602,19 @@
     "inTimeShort": "Reported in time",
     "lateShort": "Reported late",
     "noneHelp": "When you can't come to a class, tell the school from Home or My classes with \"I can't attend\". For several days, use \"I'll be away\".",
-    "limitReached": "You've used the {{max}} absences the school allows this term.",
+    "limitReached": {
+      "one": "You've used the one absence the school allows this term.",
+      "other": "You've used the {{max}} absences the school allows this term."
+    },
     "limitShort": "Limit reached",
-    "limitUsed": "{{used}} of {{max}} absences used in {{term}}.",
-    "limitReachedTerm": "You've used all {{max}} absences allowed in {{term}}. Talk to the school if you can't come.",
+    "limitUsed": {
+      "one": "{{used}} of {{max}} absence used in {{term}}.",
+      "other": "{{used}} of {{max}} absences used in {{term}}."
+    },
+    "limitReachedTerm": {
+      "one": "You've used the one absence allowed in {{term}}. Talk to the school if you can't come.",
+      "other": "You've used all {{max}} absences allowed in {{term}}. Talk to the school if you can't come."
+    },
     "older": "Earlier absences ({{n}})",
     "noShowShort": "Didn't come, no notice",
     "confirmPartner": "We'll tell {{name}}, who can still come.",
@@ -1636,7 +1659,10 @@
     "mailMissingHelp": "Invitations and password links are not being sent.",
     "noAbsences": "No absences",
     "comingToday": "coming today",
-    "ofEnrolled": "of {{n}} enrolled",
+    "ofEnrolled": {
+      "one": "of {{n}} enrolled",
+      "other": "of {{n}} enrolled"
+    },
     "classesShort": {
       "one": "class",
       "other": "classes"
@@ -1648,24 +1674,20 @@
       "other": "{{total}} of {{enrolled}} coming (including {{spots}} from open spots)"
     },
     "comingWithVisitors": {
-      "one": "{{total}} of {{enrolled}} coming (including {{visitors}} visiting)",
-      "other": "{{total}} of {{enrolled}} coming (including {{visitors}} visiting)"
+      "one": "{{total}} of {{enrolled}} coming, plus {{visitors}} visiting",
+      "other": "{{total}} of {{enrolled}} coming, plus {{visitors}} visiting"
     },
     "comingWithBoth": {
-      "one": "{{total}} of {{enrolled}} coming (including {{spots}} from open spots and {{visitors}} visiting)",
-      "other": "{{total}} of {{enrolled}} coming (including {{spots}} from open spots and {{visitors}} visiting)"
+      "one": "{{total}} of {{enrolled}} coming (including {{spots}} from open spots), plus {{visitors}} visiting",
+      "other": "{{total}} of {{enrolled}} coming (including {{spots}} from open spots), plus {{visitors}} visiting"
     },
     "comingBeyondSpots": {
       "one": "{{total}} coming (including {{spots}} from open spots)",
       "other": "{{total}} coming (including {{spots}} from open spots)"
     },
-    "comingBeyondVisitors": {
-      "one": "{{total}} coming (including {{visitors}} visiting)",
-      "other": "{{total}} coming (including {{visitors}} visiting)"
-    },
     "comingBeyondBoth": {
-      "one": "{{total}} coming (including {{spots}} from open spots and {{visitors}} visiting)",
-      "other": "{{total}} coming (including {{spots}} from open spots and {{visitors}} visiting)"
+      "one": "{{total}} coming (including {{spots}} from open spots), plus {{visitors}} visiting",
+      "other": "{{total}} coming (including {{spots}} from open spots), plus {{visitors}} visiting"
     },
     "missingLeaderToday": "Leaders short today: {{n}}",
     "missingFollowerToday": "Followers short today: {{n}}",
@@ -1684,7 +1706,8 @@
         "one": "1 to enrol",
         "other": "{{n}} to enrol"
       }
-    }
+    },
+    "finished": "Finished"
   },
   "session": {
     "roster": "Attendees",
@@ -1905,8 +1928,8 @@
     "remove": "Remove",
     "removeConfirm": "Remove {{name}} from this class?",
     "count": {
-      "one": "including {{n}} visitor",
-      "other": "including {{n}} visitors"
+      "one": "plus {{n}} visitor",
+      "other": "plus {{n}} visitors"
     },
     "short": {
       "one": "1 visitor",
@@ -1925,7 +1948,9 @@
     "priceOfClass": "Leave it empty for the price of a single class: {{price}}.",
     "priceNeeded": "This class has no price for a single class. Write what they pay, or 0 if nothing.",
     "changePrice": "What {{name}} pays",
-    "noPrice": "No price"
+    "noPrice": "No price",
+    "sameName": "Is it somebody else?",
+    "addAnyway": "Yes, add the visitor"
   },
   "stats": {
     "title": "Statistics",
@@ -1946,7 +1971,10 @@
     "class": "Class",
     "sessions": "Classes held",
     "enrolled": "Enrolled",
-    "unbalanced": "{{n}} unbalanced",
+    "unbalanced": {
+      "one": "{{n}} unbalanced",
+      "other": "{{n}} unbalanced"
+    },
     "covered": "Spots covered",
     "time": "Time",
     "students": "Student attendance",
@@ -1957,7 +1985,14 @@
     "byWeekHelp": "Share of enrolled students who came, week by week.",
     "balanceShort": "L / F",
     "balanceAvg": "Avg. L/F",
-    "weekDetail": "{{sessions}} classes · {{absences}} absences",
+    "weekClasses": {
+      "one": "{{n}} class",
+      "other": "{{n}} classes"
+    },
+    "weekAbsences": {
+      "one": "{{n}} absence",
+      "other": "{{n}} absences"
+    },
     "allTerms": "All terms",
     "spotsTaken": "Spots taken",
     "spotsOffered": "Spots offered",
@@ -1968,7 +2003,10 @@
     "role": "Role",
     "joined": "Joined",
     "left": "Left",
-    "classHeld": "{{held}} of {{planned}} classes held so far",
+    "classHeld": {
+      "one": "{{held}} of {{planned}} classes held so far",
+      "other": "{{held}} of {{planned}} classes held so far"
+    },
     "cancelledCount": "Cancelled: {{n}}",
     "inTerm": "{{n}} in the term in all",
     "bySession": "Class by class",
@@ -2134,7 +2172,14 @@
     "noShowLater": "Has a student told you they won't come? Record it next to their name: it counts as if they gave notice now, and in time they can recover the class.",
     "seesAll": "You see every class of the school. Yours are outlined.",
     "seesOwn": "You see the classes you teach.",
-    "came": "{{total}} came",
+    "came": {
+      "one": "{{total}} came",
+      "other": "{{total}} came"
+    },
+    "cameWithVisitors": {
+      "one": "{{total}} came, plus {{visitors}} visiting",
+      "other": "{{total}} came, plus {{visitors}} visiting"
+    },
     "calendarLink": "Add them to your calendar",
     "notOnList": "Did someone come who isn’t on the list? Add them as a visitor, for this class only.",
     "noticeByStudent": "Once the class starts, you can mark here who didn't come.",
@@ -2152,7 +2197,8 @@
     "canTitle": "You can teach it after all?",
     "canHelp": "We will tell the school. If it had already found someone else, talk to them.",
     "canSent": "The school knows you can",
-    "notTheirs": "The student gave this notice: only they or the school can take it back.",
+    "notTheirs": "Absences you didn't mark yourself can only be taken back by the student or the school.",
+    "tooLate": "Once the class has started, only the school can take back an absence you noted before it.",
     "cannotReplaced": "{{name}} teaches it. If you can after all, talk to the school."
   },
   "recoveries": {
@@ -2224,6 +2270,11 @@
     "invalid": "Check this value.",
     "min": "The lowest allowed is {{limit}}.",
     "max": "The highest allowed is {{limit}}.",
+    "tooLong": "It is too long: {{limit}} letters at most.",
+    "lettersOver": {
+      "one": "1 letter over the limit",
+      "other": "{{n}} letters over the limit"
+    },
     "endsThatNight": "It ends before it starts. Correct the end time or, if it ends on another day, fill in the last day.",
     "order": "It can't be before the first date."
   },
@@ -2582,8 +2633,14 @@
       "running": "On now",
       "ended": "Ended"
     },
-    "progress": "{{n}} of {{target}} classes",
-    "people": "{{n}} dancing",
+    "progress": {
+      "one": "{{n}} of {{target}} class",
+      "other": "{{n}} of {{target}} classes"
+    },
+    "people": {
+      "one": "{{n}} dancing",
+      "other": "{{n}} dancing"
+    },
     "deleteConfirm": "Delete this challenge?",
     "deleteHelp": "Students stop seeing it. Nothing they danced is lost.",
     "mine": "You've danced {{n}} of them",
@@ -2594,10 +2651,16 @@
     },
     "startsOn": "Starts on {{date}}",
     "endedOn": "Ended on {{date}}",
-    "ofTarget": "of {{target}} classes",
+    "ofTarget": {
+      "one": "of {{target}} class",
+      "other": "of {{target}} classes"
+    },
     "ofSchool": "A challenge for the whole school",
     "ofClass": "A challenge for the class {{class}}",
-    "how": "Everyone together, up to {{n}} classes. Each class you go to adds one."
+    "how": {
+      "one": "Everyone together, up to {{n}} class. Each class you go to adds one.",
+      "other": "Everyone together, up to {{n}} classes. Each class you go to adds one."
+    }
   },
   "wrapUp": {
     "make": "My term in a picture",
@@ -2626,8 +2689,14 @@
       "one": "badge earned",
       "other": "badges earned"
     },
-    "goal": "Goal: {{n}} classes",
-    "goalReached": "Goal of {{n}} classes: reached!",
+    "goal": {
+      "one": "Goal: {{n}} class",
+      "other": "Goal: {{n}} classes"
+    },
+    "goalReached": {
+      "one": "Goal of {{n}} class: reached!",
+      "other": "Goal of {{n}} classes: reached!"
+    },
     "offer": "Your {{term}} in one picture",
     "offerHelp": {
       "one": "{{n}} class danced. Share it or keep it.",
@@ -3010,8 +3079,14 @@
     "lateHelp": "Late ones can't be recovered, and you can't take the notice back.",
     "owedHelp": "You have already recovered a class in advance. Notices in time make up for it, and you can't take back the ones that do.",
     "partners": "We will tell {{names}}.",
-    "over": "The school allows {{max}} absences per term and you ticked more than you have left. Untick some and talk to the school.",
-    "limit": "The school allows {{max}} absences per term, so you can't tell it about all of them here. For the rest, talk to the school.",
+    "over": {
+      "one": "The school allows 1 absence per term and you ticked more than you have left. Untick some and talk to the school.",
+      "other": "The school allows {{max}} absences per term and you ticked more than you have left. Untick some and talk to the school."
+    },
+    "limit": {
+      "one": "The school allows 1 absence per term, so you can't tell it about all of them here. For the rest, talk to the school.",
+      "other": "The school allows {{max}} absences per term, so you can't tell it about all of them here. For the rest, talk to the school."
+    },
     "pause": "An injury or a long trip? The school can pause you: those classes don't count as absences.",
     "submit": {
       "one": "Tell about 1 class",
@@ -3118,7 +3193,7 @@
     "noNewPeople": "Students, teachers and managers cannot be added in the demo. In your school, they can.",
     "noEmail": "The email account cannot be changed in the demo, and no email is sent.",
     "notSent": "No email is sent in the demo. In your school, it is.",
-    "expired": "Your copy of the demo has been deleted: it happens after two hours without use, and every night. Go in again to start with a new one."
+    "expired": "You have been signed out. A copy of the demo is deleted after two hours without use, and every night: if yours is gone, you start with a new one when you go in."
   },
   "notices": {
     "title": "Notices",

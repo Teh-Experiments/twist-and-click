@@ -57,10 +57,8 @@ export class StatsService {
       value: w.attendance,
       bar: w.spots,
       detail: [
-        this.translate.instant('stats.weekDetail', {
-          sessions: w.sessions,
-          absences: w.absences,
-        }),
+        this.translate.instant(countKey('stats.weekClasses', w.sessions), { n: w.sessions }),
+        this.translate.instant(countKey('stats.weekAbsences', w.absences), { n: w.absences }),
         ...(w.spots
           ? [this.translate.instant(countKey('stats.weekSpots', w.spots), { n: w.spots })]
           : []),

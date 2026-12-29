@@ -7,7 +7,7 @@ import { StudentSession } from '../../../../core/school.model';
 import { StudentApiService } from '../../../../core/student-api.service';
 import { StudentPartnersService } from '../../../../core/student-partners.service';
 import { formatDate } from '../../../../shared/dates.utils';
-import { changeTexts, classTitle } from '../../../../shared/labels.utils';
+import { countKey, changeTexts, classTitle } from '../../../../shared/labels.utils';
 import { keepFocus } from '../../../../shared/keep-focus.utils';
 import { loader } from '../../../../shared/loader.utils';
 import { hasStarted } from '../../../../shared/sessions/session-status.utils';
@@ -42,9 +42,11 @@ import { classLine } from '../classes.utils';
   styleUrl: './class-page.component.scss',
 })
 export class ClassPageComponent {
+  protected readonly countKey = countKey;
   private readonly api = inject(StudentApiService);
   private readonly language = inject(LanguageService);
   private readonly clock = inject(SchoolClockService);
+  private readonly today = this.clock.today;
   protected readonly actions = inject(SessionActionsService);
   protected readonly partners = inject(StudentPartnersService);
 
@@ -109,7 +111,7 @@ export class ClassPageComponent {
   protected readonly starts = computed(() => {
     const d = this.data();
     const first = d?.sessions.find((s) => s.status === 'scheduled');
-    return d && !d.stats.held && first ? this.day(first.date) : null;
+    return first && !d?.stats.held && first.date >= this.today() ? this.day(first.date) : null;
   });
   /** The absences used in this term, when the school has a limit. */
   protected readonly limit = computed(() => {
@@ -133,6 +135,7 @@ export class ClassPageComponent {
       shown: t.id === d.enrolment.term_id,
     }));
   });
+
   protected readonly total = computed(() => {
     const all = this.data()?.all_time;
     if (!all?.since) return null;

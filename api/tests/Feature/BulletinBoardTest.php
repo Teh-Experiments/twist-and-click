@@ -279,7 +279,8 @@ class BulletinBoardTest extends CouplesTestCase
         $this->actingAs($this->manager)->putJson('/api/manager/settings', ['bulletin_board_enabled' => false])->assertOk()->assertJsonPath('bulletin_board_enabled', false);
 
         $this->getJson('/api/session')->assertJsonPath('school.bulletin_board', false);
-        $this->actingAs($this->ana)->getJson('/api/student/board')->assertForbidden()->assertJsonPath('message', 'This school does not use the bulletin board.');
+        $this->actingAs($this->ana)->getJson('/api/student/board')->assertForbidden()
+            ->assertExactJson(['message' => 'This school does not use the bulletin board.', 'switched_off' => true]);
         $this->forClass($this->ana)->assertForbidden();
         $this->assertFalse(Setting::current()->bulletin_board_enabled);
     }

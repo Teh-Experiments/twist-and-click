@@ -95,11 +95,9 @@ describe('TeacherSessionComponent', () => {
     expect(
       [...el.querySelectorAll('button')]
         .filter((b) => b.textContent?.includes('session.undoNoShow'))
-        .map((b) => [b.disabled, b.title]),
-    ).toEqual([
-      [false, ''],
-      [true, 'teacher.notTheirs'],
-    ]);
+        .map((b) => b.disabled),
+    ).toEqual([false]);
+    expect(textOf(el.querySelector('[data-testid=not-theirs]')!)).toContain('teacher.notTheirs');
 
     clickButton(el, 'session.markNoShow');
     await settle(fixture);

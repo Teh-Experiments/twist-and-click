@@ -94,17 +94,18 @@ una sola vez, como un visitante de otra ciudad. Está en el mismo diálogo, y un
 clase que cueste distinto puede tener el suyo. Si lo dejas vacío, es el precio
 por clase (cada fecha), cuando lo ofreces.
 
-**Festivos.** Los días festivos no hay clase: sus sesiones salen como
-canceladas y se recuperan solas si quitas el festivo. Cada festivo muestra sus
-fechas, cuántos días dura, su periodo y cuántas clases quita. Primero salen los
-próximos; los pasados quedan plegados. Al añadir o cambiar uno, el formulario
-te dice antes de guardar qué clases se cancelan y a cuántos alumnos y
-profesores afecta. Si dejas marcada la casilla, cada uno recibe un solo aviso
-con sus clases canceladas. Si acortas o eliminas un festivo, puedes avisar igual
-de las clases que al final sí se dan. El último día se rellena solo con el
-primero; cámbialo si el festivo dura más. Una fecha que habías pasado a otra hora
-o a otra sala conserva esa sala, por si eliminas el festivo. Para dejarla libre,
-abre la fecha y elige **Cancelar esta fecha del todo** en su menú.
+**Festivos.** Los días festivos no hay clase: sus sesiones salen como canceladas
+y se recuperan solas si quitas el festivo. Cada festivo muestra sus fechas,
+cuántos días dura, su periodo y cuántas clases quita. Las clases que ya se han
+dado nunca se cancelan. Primero salen los próximos; los pasados quedan plegados.
+Al añadir o cambiar uno, el formulario te dice antes de guardar qué clases se
+cancelan y a cuántos alumnos y profesores afecta. Si dejas marcada la casilla,
+cada uno recibe un solo aviso con sus clases canceladas. Si acortas o eliminas
+un festivo, puedes avisar igual de las clases que al final sí se dan. El último
+día se rellena solo con el primero; cámbialo si el festivo dura más. Una fecha
+que habías pasado a otra hora o a otra sala conserva esa sala, por si eliminas
+el festivo. Para dejarla libre, abre la fecha y elige **Cancelar esta fecha del
+todo** en su menú.
 
 **Profesorado.** Cada profesor tiene una cuenta y recibe un correo para crear
 su contraseña. Elige qué ve: **Solo sus clases** o **Todo el calendario** (para
@@ -118,10 +119,11 @@ antes de que hubiera cuentas salen en **Nombres de profesor sin cuenta**:
 **Insignias.** Las insignias propias de la escuela, que entregas tú (mira
 **Progreso e insignias**).
 
-Para cambiar una sala, un periodo o un festivo, haz clic en su tarjeta.
-**Eliminar** está dentro de ese formulario. Si acortar las fechas de un periodo,
-o eliminarlo, se lleva alumnos, avisos de ausencia o plazas ocupadas, la
-aplicación te dice cuántos y pregunta antes.
+Para cambiar una sala, un periodo o un festivo, haz clic en su tarjeta; la de un
+periodo tiene además el botón **Editar**. **Eliminar** está dentro de ese
+formulario. Si acortar las fechas de un periodo, o eliminarlo, se lleva alumnos,
+avisos de ausencia o plazas ocupadas, la aplicación te dice cuántos y pregunta
+antes.
 
 ## Calendario
 
@@ -223,14 +225,16 @@ recibe un aviso.
 **Alguien que viene solo a una clase.** Por ejemplo, si alguien está de visita
 desde otra ciudad, pulsa **Añadir visitante** en la fecha de la clase y escribe
 su nombre, su rol en las clases en pareja y, si quieres, una nota. No necesita
-cuenta. Sale con la etiqueta **Visitante** y cuenta como que viene solo ese día:
-en el número de personas, en el equilibrio de _leaders_ y _followers_ y, por
-tanto, en las plazas libres. En el calendario semanal, una marca de mapa junto a
-la cifra lo indica. La clase puede pasar de su límite (la capacidad de su sala,
-o su propio número en **Alumnos por clase**): la aplicación te dice por cuántas
-personas, pero nunca te lo impide. También puedes apuntarlo después de la clase.
-Su visita sale en las estadísticas de la clase, no en la asistencia de los
-alumnos. **Quitar** lo borra de la lista. La aplicación no escribe a los
+cuenta. Sale con la etiqueta **Visitante** y cuenta solo ese día, en el
+equilibrio de _leaders_ y _followers_ y, por tanto, en las plazas libres. En el
+número de personas sale aparte de tus alumnos: «Vienen 11 de 12, más 1 de
+visita». En el calendario semanal es una marca de mapa con **+1** junto a la
+cifra. Si un alumno de esa clase se llama igual, la aplicación pregunta si es
+otra persona antes de añadirlo. La clase puede pasar de su límite (la capacidad
+de su sala, o su propio número en **Alumnos por clase**): la aplicación te dice
+por cuántas personas, pero nunca te lo impide. También puedes apuntarlo después
+de la clase. Su visita sale en las estadísticas de la clase, no en la asistencia
+de los alumnos. **Quitar** lo borra de la lista. La aplicación no escribe a los
 visitantes: si cancelas o cambias una fecha, cambias la clase semanal o añades
 un festivo, te recuerda a quién tienes que avisar tú.
 
@@ -296,11 +300,11 @@ pasó: los niveles por los que ha pasado en cada rol y cada periodo anterior,
 del más reciente al más antiguo, con las clases en las que estuvo, sus
 ausencias (plegadas) y un enlace a las estadísticas de ese periodo.
 
-Cuando alguien deja la escuela, pulsa **Dar de baja** en su ficha. Sale de
-todas sus clases desde la próxima fecha, así que ya no cuenta en las listas, el
-equilibrio ni las estadísticas, se liberan las plazas libres que hubiera
-cogido, y no puede entrar ni ser inscrito. Su historial se conserva. Si vuelve,
-pulsa **Reactivar** e inscríbelo de nuevo en sus clases.
+Cuando alguien deja la escuela, pulsa **Dar de baja** en su ficha. Sale de todas
+sus clases desde la próxima fecha, así que ya no cuenta en las listas, el
+equilibrio ni las estadísticas, se liberan las plazas libres que hubiera cogido,
+sale de las listas de espera, y no puede entrar ni ser inscrito. Su historial se
+conserva. Si vuelve, pulsa **Reactivar** e inscríbelo de nuevo en sus clases.
 
 Las **pausas** (en la página del alumno) son para una lesión o un viaje
 largo: indica el primer día, el último si lo sabes y un motivo que solo ven
@@ -588,7 +592,8 @@ Es lo primero que ves al entrar. En el móvil va en este orden:
 - **Peticiones de pareja**, cuando hay alguna: apruébalas o recházalas ahí mismo.
   Más en **Peticiones de pareja**, en Inscripciones.
 - **Hoy**: una tarjeta por clase con cuántos vienen, el equilibrio entre
-  _leaders_ y _followers_, su estado y quién cubre plazas libres.
+  _leaders_ y _followers_, su estado y quién cubre plazas libres. Cuando la
+  clase ha terminado, la tarjeta lo dice, con cuántos vinieron.
 - **Se están alejando**: alumnos que podrían estar a punto de dejarlo, cada uno
   con el motivo: han faltado a sus últimas 3 clases o más, han venido a muchas
   menos clases en las últimas 4 semanas que en las 4 anteriores, aún no están en
@@ -834,8 +839,10 @@ El profesorado y los gestores pueden escribir lo que se ha visto en una clase,
 en su fecha: los pasos, la música, qué practicar. Abre la fecha de la clase
 (desde **Calendario** u **Hoy**) cuando haya empezado y pulsa **Escribir
 notas**. Con **Editar las notas** se cambian, y desde la misma ventana se
-eliminan. Si dos personas escriben a la vez, la aplicación avisa a la segunda en
-lugar de perder el texto de la primera.
+eliminan. Las notas pueden tener hasta 2.000 letras; si las tuyas pasan, el
+formulario dice por cuántas y conserva tu texto hasta que lo acortes. Si dos
+personas escriben a la vez, la aplicación avisa a la segunda en lugar de perder
+el texto de la primera.
 
 Las leen en su sección **Resúmenes** los alumnos de la lista de esa fecha,
 también los que faltaron, y quien cogió una plaza libre. No hay que activar nada,
@@ -1020,7 +1027,8 @@ empresa (mira más abajo).
   gestor), pulsa **Borrar datos personales** y escribe tu contraseña. Su nombre,
   correo, teléfono, notas y solicitudes se borran para siempre, y la cuenta no
   podrá volver a usarse. Las clases que hizo y su asistencia siguen en las
-  estadísticas como «Persona eliminada». No se puede deshacer.
+  estadísticas como «Persona eliminada», en el idioma de quien las lee. No se
+  puede deshacer.
 - **Alumnos que se fueron hace tiempo.** En **Ajustes > Normas de la escuela >
   Datos personales**, elige al cabo de cuántos años la aplicación los borra
   sola. Al principio está desactivado. Cuenta desde su último periodo y desde
@@ -1101,12 +1109,12 @@ móvil.
 - **Calendario**: la semana de las clases que ve, con cuántos vienen. Si ve
   todo el calendario, las suyas están remarcadas.
 - **Una fecha de clase**: quién viene por rol y quién ha avisado, solo con el
-  nombre (sin correos ni teléfonos), y con la pareja de cada uno. Cuando la clase ha empezado, **No vino**
-  marca a un alumno que faltó sin avisar: cuenta como ausencia fuera de plazo
-  (sin recuperación) y en tu vista de esa fecha sale como **No vino, sin
-  avisar**. **Deshacer** quita una marca puesta por error; un aviso que dio el
-  propio alumno se queda. Antes de la clase, **Anotar ausencia** apunta a quien
-  le ha dicho que no vendrá.
+  nombre (sin correos ni teléfonos), y con la pareja de cada uno. Cuando la
+  clase ha empezado, **No vino** marca a un alumno que faltó sin avisar: cuenta
+  como ausencia fuera de plazo (sin recuperación) y en tu vista de esa fecha
+  sale como **No vino, sin avisar**. **Deshacer** quita una marca puesta por
+  error; un aviso que dieron el propio alumno o la escuela se queda. Antes de la
+  clase, **Anotar ausencia** apunta a quien le ha dicho que no vendrá.
 - **Añadir visitante**, en las fechas que ve: alguien que viene solo a esa clase.
   Puede quitar a quienes añadió; tú puedes quitar a cualquiera.
 - **No puedo dar esta clase**, en sus clases que aún no han empezado: te avisa,

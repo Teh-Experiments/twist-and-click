@@ -65,7 +65,7 @@
           }
           @if (row.price; as only) {
             <p class="text-muted-foreground text-sm" data-testid="price">
-              {{ 'setup.term.per.' + only.price_unit | translate: { price: money(only.price) } }}
+              {{ 'setup.term.per.' + only.unit | translate: { price: money(only.amount) } }}
             </p>
           }
           @if (dates.ended) {

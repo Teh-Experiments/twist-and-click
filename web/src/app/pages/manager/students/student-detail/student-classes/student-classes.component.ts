@@ -10,7 +10,11 @@ import { SelectComponent } from '../../../../../shared/forms/select/select.compo
 import { keyedOptions } from '../../../../../shared/forms/select/select.utils';
 import { ROLES } from '../../../../../shared/labels.utils';
 import { formatMoney, priceUnitOf } from '../../../../../shared/money.utils';
-import { classPriceOptions, planChoices } from '../../../../../shared/plan-options.utils';
+import {
+  classPriceOptions,
+  planChoices,
+  priceEach,
+} from '../../../../../shared/plan-options.utils';
 import { UI } from '../../../../../shared/ui.imports';
 
 /**
@@ -57,6 +61,7 @@ export class StudentClassesComponent {
       const term = this.terms().find((t) => t.id === e.term_id);
       const prices = classPriceOptions(term, e.dance_class_id);
       const open = this.editable() && !dates.ended;
+      const partner = !dates.ended ? (e.partner ?? null) : null;
       return {
         e,
         tint: disciplineTint(e.class!.discipline),
@@ -68,10 +73,13 @@ export class StudentClassesComponent {
           : 'enrolments.leftOn',
         pickRole: open && e.role !== null,
         /** Partnered and still running: its partner shows, and can be chosen when editable. */
-        partner: !dates.ended ? (e.partner ?? null) : null,
-        plans: open && prices.length > 1 ? planChoices(prices, this.money) : null,
+        partner,
+        plans: open && prices.length > 1 ? planChoices(prices, this.money, !!partner) : null,
         /** The only price there is, when there is nothing to choose. */
-        price: open && prices.length === 1 ? prices[0] : null,
+        price:
+          open && prices.length === 1
+            ? { unit: prices[0].price_unit, amount: priceEach(prices[0], !!partner) }
+            : null,
         plan: priceUnitOf(e, term),
       };
     }),

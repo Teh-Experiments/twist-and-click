@@ -268,8 +268,8 @@ class PushTest extends TestCase
         $this->assertSame(2, OutboxMessage::query()->count());
 
         $this->actingAs($this->ana)->getJson('/api/push')->assertJsonPath('enabled', false)->assertJsonPath('key', null);
-        $this->postJson('/api/push/devices', $this->service->browser())->assertForbidden();
-        $this->postJson('/api/push/test')->assertForbidden();
+        $this->postJson('/api/push/devices', $this->service->browser())->assertForbidden()->assertJsonPath('switched_off', true);
+        $this->postJson('/api/push/test')->assertForbidden()->assertJsonPath('switched_off', true);
     }
 
     public function test_a_phone_that_is_no_longer_there_is_forgotten_and_the_email_leaves(): void

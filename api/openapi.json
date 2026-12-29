@@ -5589,6 +5589,9 @@
                                                     "name": {
                                                         "type": "string"
                                                     },
+                                                    "begun": {
+                                                        "type": "boolean"
+                                                    },
                                                     "held": {
                                                         "type": "integer"
                                                     },
@@ -5608,6 +5611,7 @@
                                                 "required": [
                                                     "id",
                                                     "name",
+                                                    "begun",
                                                     "held",
                                                     "danced",
                                                     "attendance",
@@ -18342,28 +18346,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "An error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "The school does not use notifications."
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "429": {
                         "description": "Too many requests",
                         "content": {
@@ -18569,28 +18551,6 @@
                                     },
                                     "required": [
                                         "sent"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "An error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "The school does not use notifications."
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
@@ -28516,7 +28476,7 @@
         "/manager/sessions/{session}/visitors": {
             "post": {
                 "operationId": "manager.visitor.store",
-                "summary": "They count as coming that day, even over the places of the room. They\npay the class's price for a single class unless it says another one,\nwhich it must when the class has none",
+                "summary": "They count as coming that day, even over the places of the room. They\npay the class's price for a single class unless it says another one,\nwhich it must when the class has none. Someone called like one of the\nstudents on the list is only added with `confirm`",
                 "tags": [
                     "Visitor"
                 ],
@@ -28561,6 +28521,9 @@
                                         ],
                                         "maxLength": 200
                                     },
+                                    "confirm": {
+                                        "type": "boolean"
+                                    },
                                     "price": {
                                         "type": [
                                             "number",
@@ -28599,6 +28562,31 @@
                                     },
                                     "required": [
                                         "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "confirm_required": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "confirm_required"
                                     ]
                                 }
                             }
@@ -28804,6 +28792,9 @@
                                             "null"
                                         ],
                                         "maxLength": 200
+                                    },
+                                    "confirm": {
+                                        "type": "boolean"
                                     }
                                 },
                                 "required": [
@@ -28835,6 +28826,31 @@
                                     },
                                     "required": [
                                         "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "confirm_required": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "confirm_required"
                                     ]
                                 }
                             }
@@ -30634,6 +30650,10 @@
                     "class": {
                         "$ref": "#/components/schemas/ClassSummary"
                     },
+                    "cancelled": {
+                        "type": "boolean",
+                        "description": "Called off after somebody wrote its notes."
+                    },
                     "note": {
                         "type": [
                             "string",
@@ -30690,6 +30710,7 @@
                     "start",
                     "end",
                     "class",
+                    "cancelled",
                     "note",
                     "author",
                     "size",

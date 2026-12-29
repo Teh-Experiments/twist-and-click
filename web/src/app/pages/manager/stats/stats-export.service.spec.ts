@@ -126,7 +126,8 @@ describe('StatsExportService', () => {
       '2026-12-01',
       '19:00',
       '4',
-      '4',
+      // Without the one from an open spot, who has a column.
+      '3',
       '1',
       '1',
       '0',

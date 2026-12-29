@@ -23,7 +23,7 @@ import {
 } from '../../../../core/school.model';
 import { loader } from '../../../../shared/loader.utils';
 import { formatMoney } from '../../../../shared/money.utils';
-import { classPriceOptions, planChoices } from '../../../../shared/plan-options.utils';
+import { classPriceOptions, planChoices, priceEach } from '../../../../shared/plan-options.utils';
 import { usualRole } from '../../../../shared/usual-role.utils';
 import { ROLES, classLabel, currentTerm } from '../../../../shared/labels.utils';
 import { LoadFailedComponent } from '../../../../shared/ui/load-failed/load-failed.component';
@@ -109,7 +109,6 @@ export class EnrolDialogComponent {
   protected readonly options = computed(() =>
     classPriceOptions(this.term(), this.form.class_id().value()),
   );
-  protected readonly planOptions = computed(() => planChoices(this.options(), this.money));
   protected readonly money = (amount: number) =>
     formatMoney(amount, this.session.school()?.currency ?? 'EUR', this.language.current());
   /** Who can come as their partner, in a partnered class. */
@@ -125,6 +124,21 @@ export class EnrolDialogComponent {
   protected readonly selected = computed(() =>
     this.classes().find((c) => c.id === this.form.class_id().value()),
   );
+
+  /** With a partner chosen, the prices are each one's half. */
+  private readonly withPartner = computed(
+    () => !!this.selected()?.discipline.partnered && !!this.partner(),
+  );
+  protected readonly planOptions = computed(() =>
+    planChoices(this.options(), this.money, this.withPartner()),
+  );
+  /** The only price there is, when there is nothing to choose. */
+  protected readonly onlyPrice = computed(() => {
+    const [only, another] = this.options();
+    return only && !another
+      ? { unit: only.price_unit, amount: priceEach(only, this.withPartner()) }
+      : null;
+  });
 
   /** Partnered and no role chosen yet. */
   protected readonly needsRole = computed(

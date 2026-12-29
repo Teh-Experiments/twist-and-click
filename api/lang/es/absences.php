@@ -6,7 +6,7 @@ return [
     'not_enrolled' => 'El alumno no está inscrito en esta clase en este periodo.',
     'already' => 'La ausencia ya está avisada.',
     'too_late_to_withdraw' => 'El plazo ha terminado y ya no se puede retirar el aviso. Si al final puedes venir, díselo a la escuela.',
-    'limit_reached' => 'Has llegado al límite de :max ausencias por periodo de la escuela. Ponte en contacto con la escuela.',
+    'limit_reached' => '{1} Ya has usado la única ausencia por periodo que permite la escuela. Ponte en contacto con la escuela.|[2,*] Has llegado al límite de :max ausencias por periodo de la escuela. Ponte en contacto con la escuela.',
     'recovery_used' => 'La escuela ya ha marcado como usada la recuperación de este aviso, así que solo la escuela puede retirarlo. Si al final puedes venir, díselo.',
     'no_recoveries' => 'No quedan recuperaciones por usar.',
     'recovery_day' => 'Como muy tarde, el :date: es cuando acaba el último periodo.',

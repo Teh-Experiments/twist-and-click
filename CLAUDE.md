@@ -179,6 +179,8 @@ only through `@spartan-ng/helm/<name>`.
   a request) is forgotten in `App\Support\Privacy\ErasePerson`, with a line in
   `PersonalDataTest`. Someone whose data was deleted (`users.erased_at`) is in
   no list.
+- What a school can switch off refuses with `App\Support\System\SwitchedOff`, never
+  a bare 403: a page left open then says why.
 - Whatever takes the school's data out or can't be undone (a copy of the
   database, deleting a person's data) asks for the manager's password
   (`current_password` in the request; `withPassword` in the web app).

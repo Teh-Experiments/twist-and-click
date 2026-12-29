@@ -9,6 +9,7 @@ use App\Models\Enrolment;
 use App\Models\Room;
 use App\Models\SessionVisitor;
 use App\Models\Setting;
+use App\Models\SpotClaim;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Privacy\FormerStudents;
@@ -132,10 +133,42 @@ class VisitorsTest extends TestCase
         $this->add([], $this->on($this->lindy, '2027-01-12'))->assertCreated();
     }
 
+    public function test_the_spaces_of_a_name_make_no_other_person(): void
+    {
+        $this->add(['name' => 'Rui  Costa'])->assertCreated();
+        $this->assertSame('Rui Costa', SessionVisitor::query()->sole()->name);
+        $this->add(['name' => 'rui   costa'])->assertJsonValidationErrors('name');
+        // One written down with two spaces before they were tidied.
+        $this->tuesday->visitors()->create(['name' => 'Eva  Paz', 'role' => 'follower']);
+        $this->add(['name' => 'Eva Paz'])->assertJsonValidationErrors('name');
+        $this->assertSame(2, SessionVisitor::query()->count());
+    }
+
+    public function test_the_name_of_a_student_of_the_class_is_asked_about_and_never_refused(): void
+    {
+        $asked = ['message' => 'This class already has a student called Fay. Is this somebody else with the same name?', 'confirm_required' => true];
+        foreach ([$this->manager, $this->teacher] as $i => $by) {
+            $this->add(['name' => ' fay '], by: $by)->assertStatus(409)->assertExactJson($asked);
+            $this->assertSame($i, SessionVisitor::query()->count());
+            $this->add(['name' => 'Fay', 'confirm' => true], $i ? $this->on($this->lindy, '2027-01-12') : null, $by)->assertCreated();
+        }
+
+        // Someone covering a spot, or on a pause that day, is on the list too.
+        $cover = User::factory()->create(['name' => 'Gil']);
+        SpotClaim::query()->create(['user_id' => $cover->id, 'class_session_id' => $this->on($this->lindy, '2027-01-12')->id, 'role' => 'leader', 'claimed_at' => now()]);
+        User::query()->where('name', 'Leo')->sole()->pauses()->create(['starts_on' => '2027-01-11', 'ends_on' => '2027-01-17']);
+        foreach (['Gil', 'Leo'] as $name) {
+            $this->add(['name' => $name], $this->on($this->lindy, '2027-01-12'))->assertStatus(409);
+        }
+        // Gil only comes that day.
+        $this->add(['name' => 'Gil'], $this->on($this->lindy, '2027-01-19'))->assertCreated();
+    }
+
     public function test_nobody_is_added_to_a_cancelled_class_but_they_are_after_it_was_held(): void
     {
         $this->tuesday->update(['status' => 'cancelled']);
         $this->add()->assertUnprocessable()->assertJsonPath('message', 'This class is cancelled. Undo the cancellation to add someone.');
+        $this->add(['name' => 'Fay'])->assertUnprocessable();
         $this->tuesday->update(['status' => 'scheduled']);
         CarbonImmutable::setTestNow('2027-01-06 10:00:00');
         $attendance = fn () => app(ClassStats::class)->of($this->lindy, $this->winter);

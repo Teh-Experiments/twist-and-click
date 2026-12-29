@@ -22,7 +22,8 @@
     <div class="transition-opacity" [class.opacity-60]="loading()">
       <p class="text-muted-foreground mb-4 text-sm">
         {{
-          'stats.classHeld' | translate: { held: d.totals.sessions, planned: d.sessions_planned }
+          countKey('stats.classHeld', d.totals.sessions)
+            | translate: { held: d.totals.sessions, planned: d.sessions_planned }
         }}
         @if (d.sessions_cancelled) {
           · {{ 'stats.cancelledCount' | translate: { n: d.sessions_cancelled } }}
@@ -67,7 +68,11 @@
                 | translate: { taken: d.totals.spots_taken, offered: d.totals.spots_offered }
             }}
             @if (d.totals.unbalanced) {
-              · {{ 'stats.unbalanced' | translate: { n: d.totals.unbalanced } }}
+              ·
+              {{
+                countKey('stats.unbalanced', d.totals.unbalanced)
+                  | translate: { n: d.totals.unbalanced }
+              }}
             }
           }
         </app-number-tile>

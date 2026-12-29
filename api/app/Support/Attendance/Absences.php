@@ -139,7 +139,7 @@ class Absences
             abort_if(
                 $staff === null && $max !== null && $this->countInTerm($student, $session->term_id) >= $max,
                 422,
-                __('absences.limit_reached', ['max' => $max]),
+                trans_choice('absences.limit_reached', (int) $max, ['max' => $max]),
             );
 
             try {

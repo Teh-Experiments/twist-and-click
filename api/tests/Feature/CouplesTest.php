@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\SessionStatus;
 use App\Models\ClassCouple;
+use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Models\PartnerRequest;
@@ -28,6 +30,19 @@ class CouplesTest extends CouplesTestCase
         $this->travelTo('2027-03-01 10:00:00');
         CarbonImmutable::setTestNow('2027-03-01 10:00:00');
         $save($this->lindy, false)->assertOk();
+    }
+
+    public function test_a_couple_whose_dates_were_all_cancelled_leaves_no_trace(): void
+    {
+        $this->enrol($this->ana, 'follower');
+        $this->enrol($this->ben, 'leader');
+        $id = $this->link($this->ana, $this->ben);
+        ClassSession::query()->where('date', '<', '2027-01-20')->update(['status' => SessionStatus::Cancelled]);
+        CarbonImmutable::setTestNow('2027-01-20 10:00:00');
+
+        // They never danced together, so they don't owe the price for two.
+        $this->deleteJson("/api/manager/couples/{$id}")->assertNoContent();
+        $this->assertSame(0, ClassCouple::query()->count());
     }
 
     public function test_two_students_are_enrolled_and_linked_at_once(): void

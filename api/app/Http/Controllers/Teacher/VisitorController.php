@@ -24,7 +24,11 @@ class VisitorController extends Controller
     public function store(Request $request, ClassSession $session): JsonResponse
     {
         $this->access->ensureCanSee($request->user(), $session);
-        $visitor = $this->visitors->add($session, $request->validate(ManagerVisitorController::RULES), $request->user());
+        $data = $request->validate(ManagerVisitorController::RULES);
+        if (! $request->boolean('confirm') && $question = $this->visitors->question($session, $data['name'])) {
+            return response()->json(['message' => $question, 'confirm_required' => true], 409);
+        }
+        $visitor = $this->visitors->add($session, $data, $request->user());
 
         return response()->json(['data' => ['id' => $visitor->id]], 201);
     }

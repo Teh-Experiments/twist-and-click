@@ -64,11 +64,13 @@ export class StudentCalendarService {
     return days;
   }
 
+  isOver(s: Pick<StudentSession, 'ends_at'>): boolean {
+    return Date.parse(s.ends_at) <= this.clock.now();
+  }
+
   /** The next class that hasn't ended and isn't cancelled. */
   next(sessions: StudentSession[]): StudentSession | undefined {
-    return sessions.find(
-      (s) => s.status === 'scheduled' && !s.paused && Date.parse(s.ends_at) > this.clock.now(),
-    );
+    return sessions.find((s) => s.status === 'scheduled' && !s.paused && !this.isOver(s));
   }
 
   inTime(s: StudentSession): boolean {

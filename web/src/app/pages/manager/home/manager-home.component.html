@@ -28,10 +28,10 @@
                 {{ 'dashboard.comingToday' | translate }}
               </p>
               <p class="display-num text-[3.4rem] sm:text-7xl">{{ t.coming }}</p>
-              <!-- Open spots and visitors can bring more people than are enrolled: then the total goes alone -->
+              <!-- Open spots can bring more people than are enrolled: then the total goes alone -->
               @if (t.coming <= t.enrolled) {
                 <p class="text-stage-muted">
-                  {{ 'dashboard.ofEnrolled' | translate: { n: t.enrolled } }}
+                  {{ countKey('dashboard.ofEnrolled', t.enrolled) | translate: { n: t.enrolled } }}
                 </p>
               }
               @if (t.spots) {

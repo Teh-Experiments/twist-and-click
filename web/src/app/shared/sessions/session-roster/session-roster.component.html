@@ -30,9 +30,7 @@
         <div hlmCard class="gap-0 overflow-hidden py-0">
           <div class="flex items-center justify-between border-b px-4 py-3">
             <h3 class="font-bold">{{ col.label | translate }}</h3>
-            <span hlmBadge variant="accent" class="tabular">{{
-              col.students.length + col.covering.length + col.visitors.length
-            }}</span>
+            <span hlmBadge variant="accent" class="tabular">{{ figure(col) }}</span>
           </div>
           <ul class="divide-y">
             @for (st of col.students; track st.user_id) {
@@ -234,24 +232,35 @@
               }
             </app-status>
           }
-          <button
-            hlmBtn
-            variant="ghost"
-            size="sm"
-            (click)="removeAbsence.emit(st)"
-            [disabled]="busy() || !canRemove(st)"
-            [title]="canRemove(st) ? '' : ('teacher.notTheirs' | translate)"
-            [attr.aria-label]="
-              ((teacher() ? 'session.undoNoShow' : 'session.removeAbsence') | translate) +
-              ': ' +
-              st.name
-            "
-          >
-            {{ (teacher() ? 'session.undoNoShow' : 'session.removeAbsence') | translate }}
-          </button>
+          @if (canRemove(st)) {
+            <button
+              hlmBtn
+              variant="ghost"
+              size="sm"
+              (click)="removeAbsence.emit(st)"
+              [disabled]="busy()"
+              [attr.aria-label]="
+                ((teacher() ? 'session.undoNoShow' : 'session.removeAbsence') | translate) +
+                ': ' +
+                st.name
+              "
+            >
+              {{ (teacher() ? 'session.undoNoShow' : 'session.removeAbsence') | translate }}
+            </button>
+          }
         </li>
       }
     </ul>
+    @if (notTheirs()) {
+      <p class="text-muted-foreground mt-2 text-xs" data-testid="not-theirs">
+        {{ 'teacher.notTheirs' | translate }}
+      </p>
+    }
+    @if (tooLate()) {
+      <p class="text-muted-foreground mt-2 text-xs" data-testid="too-late">
+        {{ 'teacher.tooLate' | translate }}
+      </p>
+    }
   </section>
 }
 

@@ -12,6 +12,7 @@ import { actionRunner } from '../../../shared/action-runner.utils';
 import { UI } from '../../../shared/ui.imports';
 import { AwayService } from '../away/away.service';
 import { loader } from '../../../shared/loader.utils';
+import { countKey } from '../../../shared/labels.utils';
 
 /** Recoveries (with those used), the school's limit if any, then upcoming notices (which can be withdrawn), then past ones by month. */
 @Component({
@@ -21,6 +22,7 @@ import { loader } from '../../../shared/loader.utils';
   styleUrl: './student-absences.component.scss',
 })
 export class StudentAbsencesComponent {
+  protected readonly countKey = countKey;
   private readonly api = inject(StudentApiService);
   private readonly away = inject(AwayService);
   protected readonly language = inject(LanguageService);

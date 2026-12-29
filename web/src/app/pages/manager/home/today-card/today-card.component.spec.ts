@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { counts, dashboardSession } from '../../../../../testing/fixtures';
+import { counts, dashboardSession, inHours } from '../../../../../testing/fixtures';
 import { provideTestApp, textOf } from '../../../../../testing/providers';
 import { TodayCardComponent } from './today-card.component';
 
@@ -57,5 +57,25 @@ describe('TodayCardComponent', () => {
     TestBed.resetTestingModule();
     const cancelled = render(dashboardSession({ status: 'cancelled', cancel_reason: 'manual' }));
     expect(textOf(cancelled)).not.toContain('dashboard.noAbsences');
+  });
+
+  it('says how many came once it is over, and nothing about roles or spots to fill', () => {
+    const el = render(
+      dashboardSession({
+        ends_at: inHours(-1),
+        open_spots: { role: 'follower', count: 1 },
+        counts: counts({ missing: { role: 'follower', count: 1 }, visitors: 1 }),
+      }),
+    );
+    const text = textOf(el);
+    expect(text).toContain('dashboard.finished');
+    // The visitor apart, as before the class.
+    expect(text).toContain('teacher.cameWithVisitors');
+    for (const gone of ['dashboard.missing', 'spots.openNow', 'dashboard.coming'])
+      expect(text).not.toContain(gone);
+    TestBed.resetTestingModule();
+    const cancelled = render(dashboardSession({ status: 'cancelled', ends_at: inHours(-1) }));
+    expect(textOf(cancelled)).toContain('calendar.cancelled');
+    expect(textOf(cancelled)).not.toContain('dashboard.finished');
   });
 });

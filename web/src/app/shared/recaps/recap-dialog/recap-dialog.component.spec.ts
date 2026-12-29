@@ -148,6 +148,7 @@ describe('RecapDialogComponent', () => {
     fill(el, '#recap-note', 'x'.repeat(MAX_NOTE + 1));
     await settle(fixture);
     expect((findButton(el, 'recaps.publish') as HTMLButtonElement).disabled).toBe(true);
+    expect(textOf(el.querySelector('[data-testid=letters]')!)).toContain('lettersOver.one');
   });
 
   it('opens as a dialog a stray tap does not close', async () => {

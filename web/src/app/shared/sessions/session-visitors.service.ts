@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { RosterSession, SessionVisitor, VisitorInput } from '../../core/school.model';
 import { LanguageService } from '../../core/language.service';
 import { SessionService } from '../../core/session.service';
+import { askFirst } from '../confirm-dialog/ask-first.utils';
 import { confirm } from '../confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../dialog.service';
 import { FormDialogField, openForm } from '../form-dialog/form-dialog.component';
@@ -56,8 +57,18 @@ export class SessionVisitorsService {
         },
       ],
       submitLabel: 'visitors.add',
+      // The name of a student of the class is asked about; a "no" goes back to the form.
       save: async (v: VisitorInput) => {
-        await save({ ...v, note: v.note || null });
+        const visitor = { ...v, note: v.note || null };
+        const question = {
+          title: 'visitors.sameName',
+          confirm: 'visitors.addAnyway',
+          tone: 'default',
+        } as const;
+        const answer = await askFirst(this.dialogs, question, (confirmed) =>
+          save(confirmed ? { ...visitor, confirm: true } : visitor),
+        );
+        return answer !== false;
       },
     });
     return !!added;

@@ -169,8 +169,8 @@ class StudentClassesTest extends CouplesTestCase
             ->assertJsonPath('enrolment.term.name', 'Winter')
             ->assertJsonPath('stats.danced', 2)
             ->assertJsonPath('all_time', ['since' => '2027-01-05', 'held' => 4, 'danced' => 2, 'attendance' => 0.5, 'minutes' => 120])
-            ->assertJsonPath('terms.0', ['id' => $spring->id, 'name' => 'Spring', 'held' => 0, 'danced' => 0, 'attendance' => null, 'minutes' => 0])
-            ->assertJsonPath('terms.1.name', 'Winter')
+            ->assertJsonPath('terms.0', ['id' => $spring->id, 'name' => 'Spring', 'begun' => false, 'held' => 0, 'danced' => 0, 'attendance' => null, 'minutes' => 0])
+            ->assertJsonPath('terms.1.name', 'Winter')->assertJsonPath('terms.1.begun', true)
             ->assertJsonPath('sessions.1.absence.late', false);
         $this->assertSame(['danced', 'notice', 'late', 'danced', null, null, null, null], array_column($res->json('sessions'), 'outcome'));
 
@@ -190,6 +190,20 @@ class StudentClassesTest extends CouplesTestCase
             ->assertJsonPath('absence_limit', ['max' => 2, 'used' => [$this->term->id => 2]])
             ->assertJsonPath('sessions.4.limit_reached', true)
             ->assertJsonPath('sessions.4.can_report', false);
+    }
+
+    public function test_a_term_has_begun_with_their_first_class_held_or_once_it_is_over(): void
+    {
+        $this->spring();
+        $begun = fn (): array => array_column($this->actingAs($this->ana)->getJson("/api/student/classes/{$this->lindy->id}")->assertOk()->json('terms'), 'begun');
+        $this->assertSame([true], $begun());
+        // The term runs, but hers starts later: every date so far was called off.
+        ClassSession::query()->where('starts_at', '<', CarbonImmutable::now())->update(['status' => SessionStatus::Cancelled]);
+        $this->assertSame([false], $begun());
+        ClassSession::query()->update(['status' => SessionStatus::Cancelled]);
+        CarbonImmutable::setTestNow('2027-03-10 10:00:00');
+        $this->travelTo('2027-03-10 10:00:00');
+        $this->assertSame([true], $begun());
     }
 
     public function test_only_their_own_classes_and_terms(): void

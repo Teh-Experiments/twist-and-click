@@ -213,6 +213,8 @@ export interface SessionVisitor {
 }
 
 export interface VisitorInput {
+  /** They said yes to a visitor with the name of a student of the class. */
+  confirm?: boolean;
   name: string;
   role?: DanceRole | null;
   note: string | null;

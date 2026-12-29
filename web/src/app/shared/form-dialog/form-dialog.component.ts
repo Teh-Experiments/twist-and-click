@@ -13,6 +13,8 @@ import {
   injectDialogRef,
 } from '../dialog.service';
 import { FORM } from '../form.imports';
+import { LetterCountComponent } from '../forms/letter-count/letter-count.component';
+import { longText } from '../forms/long-text.validators';
 import { ColourPickerComponent } from '../forms/colour-picker/colour-picker.component';
 import { SelectOption } from '../forms/select/select.component';
 import { Tone } from '../ui/tone.utils';
@@ -36,7 +38,7 @@ export interface FormDialogField {
     | 'colour'
     | 'password';
   required?: boolean;
-  /** For a text or a textarea: the most letters it takes. */
+  /** For a text or a textarea: the most letters it takes. A textarea takes more and says so, a text stops there. */
   maxLength?: number;
   /** For a textarea: how many lines show, 3 unless said. */
   rows?: number;
@@ -99,7 +101,14 @@ let nextId = 0;
   selector: 'app-form-dialog',
   // The dialog frame spaces its direct children; this host is its only child.
   host: { class: 'flex flex-col gap-6' },
-  imports: [FORM, ColourPickerComponent, HlmButton, HlmDialogImports, TranslatePipe],
+  imports: [
+    FORM,
+    ColourPickerComponent,
+    LetterCountComponent,
+    HlmButton,
+    HlmDialogImports,
+    TranslatePipe,
+  ],
   templateUrl: './form-dialog.component.html',
   styleUrl: './form-dialog.component.scss',
 })
@@ -127,7 +136,8 @@ export class FormDialogComponent<T> {
       for (const f of this.data.fields) {
         // "No" is an answer: required() alone takes false for an empty field.
         if (f.required) required(p[f.key]!, { when: ({ value }) => value() !== false });
-        if (f.maxLength) maxLength(p[f.key] as SchemaPath<string>, f.maxLength);
+        const limit = f.type === 'textarea' ? longText : maxLength;
+        if (f.maxLength) limit(p[f.key] as SchemaPath<string>, f.maxLength);
         const { notBefore } = f;
         if (notBefore)
           validate(p[f.key]!, ({ value, valueOf }) => {

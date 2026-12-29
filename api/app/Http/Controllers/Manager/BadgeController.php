@@ -149,7 +149,7 @@ class BadgeController extends Controller
             'student_ids.*' => ['integer'],
             'class_id' => ['sometimes', 'integer', Rule::exists('dance_classes', 'id')],
             'note' => ['sometimes', 'nullable', 'string', 'max:200'],
-        ], [], ['note' => __('validation.attributes.message')]);
+        ]);
         $ids = $request->collect('student_ids')->map(fn (mixed $id): int => (int) $id)->values();
         if (isset($data['class_id'])) {
             $class = DanceClass::query()->findOrFail((int) $data['class_id']);

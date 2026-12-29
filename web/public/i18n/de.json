@@ -228,6 +228,7 @@
     "noNext": "Keine weiteren Termine in diesem Kursblock.",
     "danced": "{{danced}} von {{held}} getanzt",
     "notStarted": "Noch nicht gestartet",
+    "noneCounted": "Keine Termine gezählt",
     "left": {
       "one": "noch {{n}}",
       "other": "noch {{n}}"
@@ -270,7 +271,10 @@
     "partner": "Dein:e Partner:in in diesem Kurs",
     "partnerHelp": "Kommst du mit jemandem? Frag die Person, ob sie mit dir tanzen will, und die Schule bestätigt es.",
     "terms": "Kursblock für Kursblock",
-    "total": "Insgesamt {{n}} Termine getanzt und {{time}} auf der Tanzfläche seit {{since}}.",
+    "total": {
+      "one": "Insgesamt {{n}} Termin getanzt und {{time}} auf der Tanzfläche seit {{since}}.",
+      "other": "Insgesamt {{n}} Termine getanzt und {{time}} auf der Tanzfläche seit {{since}}."
+    },
     "changes": "Ändert sich am {{date}}: {{times}}"
   },
   "profile": {
@@ -369,8 +373,14 @@
       },
       "hours": "{{hours}} pro Woche",
       "busiest": "Vollster Kurs in diesem Kursblock",
-      "fill": "{{n}} von {{max}} Plätzen belegt",
-      "enrolled": "{{n}} angemeldet",
+      "fill": {
+        "one": "{{n}} von {{max}} Plätzen belegt",
+        "other": "{{n}} von {{max}} Plätzen belegt"
+      },
+      "enrolled": {
+        "one": "{{n}} angemeldet",
+        "other": "{{n}} angemeldet"
+      },
       "calendar": "Im Kalender ansehen"
     },
     "term": {
@@ -469,7 +479,7 @@
       "perVisit": "{{price}} für einen einzelnen Termin"
     },
     "holiday": {
-      "help": "An freien Tagen findet kein Kurs statt. Termine an diesen Tagen fallen automatisch aus und kommen zurück, wenn du den freien Tag entfernst.",
+      "help": "An freien Tagen findet kein Kurs statt. Termine an diesen Tagen, die noch bevorstehen, fallen automatisch aus und kommen zurück, wenn du den freien Tag entfernst.",
       "add": "Neuer freier Tag",
       "edit": "Freien Tag bearbeiten",
       "empty": "Noch keine freien Tage.",
@@ -493,6 +503,7 @@
         "other": "Dadurch finden {{n}} Kurse wieder statt:"
       },
       "cancelsNone": "An diesen Tagen gibt es keine Kurse.",
+      "alreadyHeld": "Kurse, die schon stattgefunden haben, fallen nicht aus.",
       "cancelsNoMore": "Es fallen keine weiteren Kurse aus.",
       "savedUnseen": "Du kannst den freien Tag trotzdem speichern, aber niemand wird benachrichtigt.",
       "more": "und {{n}} weitere",
@@ -1057,7 +1068,7 @@
       "follower": "F",
       "both": "Beide"
     },
-    "balanceLabel": "{{leaders}} Leader und {{followers}} Follower",
+    "balanceLabel": "Leader: {{leaders}}. Follower: {{followers}}.",
     "is": "Rolle: {{role}}",
     "help": {
       "leader": "Du schlägst die Bewegungen vor und dein:e Partner:in folgt. Wenn das nicht deine Rolle ist, sag der Schule Bescheid.",
@@ -1188,7 +1199,7 @@
     },
     "deactivate": "Als ausgetreten markieren",
     "deactivateConfirm": "{{name}} als ausgetreten markieren?",
-    "deactivateHelp": "Die Person verlässt ab dem nächsten Termin alle ihre Kurse, ihre Plätze werden frei und sie kann sich nicht mehr einloggen. Ihr Verlauf bleibt erhalten, und du kannst das Konto reaktivieren, wenn sie zurückkommt.",
+    "deactivateHelp": "Die Person verlässt ab dem nächsten Termin alle ihre Kurse, ihre Plätze werden frei, sie verlässt die Wartelisten und kann sich nicht mehr einloggen. Ihr Verlauf bleibt erhalten, und du kannst das Konto reaktivieren, wenn sie zurückkommt; auf die Wartelisten kommt sie nicht von selbst zurück.",
     "deactivated": "Als ausgetreten markiert. Der Verlauf bleibt erhalten.",
     "reactivate": "Reaktivieren",
     "reactivated": "Konto reaktiviert. Melde die Person wieder in ihren Kursen an."
@@ -1234,7 +1245,10 @@
     "untilDate": "Bis {{date}}",
     "leftOn": "Ausgestiegen nach {{date}}",
     "changedRole": "Rolle gewechselt nach {{date}}",
-    "places": "{{n}} von {{max}} Plätzen",
+    "places": {
+      "one": "{{n}} von {{max}} Plätzen",
+      "other": "{{n}} von {{max}} Plätzen"
+    },
     "full": "Voll: {{n}} von {{max}} Plätzen",
     "fullExpected": {
       "one": "Voll: {{n}} von {{max}} Plätzen, 1 weiterer für eine Person, die aus dem Kursblock davor weitermacht",
@@ -1588,10 +1602,19 @@
     "inTimeShort": "Rechtzeitig gemeldet",
     "lateShort": "Zu spät gemeldet",
     "noneHelp": "Wenn du nicht zu einem Kurs kommen kannst, sag der Schule über „Start“ oder „Meine Kurse“ mit „Ich kann nicht“ Bescheid. Für mehrere Tage nutze „Ich bin nicht da“.",
-    "limitReached": "Du hast die {{max}} Abwesenheiten aufgebraucht, die die Schule in diesem Kursblock erlaubt.",
+    "limitReached": {
+      "one": "Du hast die eine Abwesenheit aufgebraucht, die die Schule in diesem Kursblock erlaubt.",
+      "other": "Du hast die {{max}} Abwesenheiten aufgebraucht, die die Schule in diesem Kursblock erlaubt."
+    },
     "limitShort": "Grenze erreicht",
-    "limitUsed": "{{used}} von {{max}} Abwesenheiten genutzt in {{term}}.",
-    "limitReachedTerm": "Du hast alle {{max}} erlaubten Abwesenheiten in {{term}} aufgebraucht. Sprich mit der Schule, wenn du nicht kommen kannst.",
+    "limitUsed": {
+      "one": "{{used}} von {{max}} Abwesenheit genutzt in {{term}}.",
+      "other": "{{used}} von {{max}} Abwesenheiten genutzt in {{term}}."
+    },
+    "limitReachedTerm": {
+      "one": "Du hast die eine erlaubte Abwesenheit in {{term}} aufgebraucht. Sprich mit der Schule, wenn du nicht kommen kannst.",
+      "other": "Du hast alle {{max}} erlaubten Abwesenheiten in {{term}} aufgebraucht. Sprich mit der Schule, wenn du nicht kommen kannst."
+    },
     "older": "Frühere Abwesenheiten ({{n}})",
     "noShowShort": "Nicht gekommen, nicht abgemeldet",
     "confirmPartner": "Wir sagen {{name}} Bescheid. Diese Person kann trotzdem kommen.",
@@ -1636,7 +1659,10 @@
     "mailMissingHelp": "Einladungen und Passwort-Links werden nicht verschickt.",
     "noAbsences": "Keine Abwesenheiten",
     "comingToday": "kommen heute",
-    "ofEnrolled": "von {{n}} angemeldet",
+    "ofEnrolled": {
+      "one": "von {{n}} angemeldet",
+      "other": "von {{n}} angemeldet"
+    },
     "classesShort": {
       "one": "Kurs",
       "other": "Kurse"
@@ -1648,24 +1674,20 @@
       "other": "{{total}} von {{enrolled}} kommen (davon {{spots}} auf freien Plätzen)"
     },
     "comingWithVisitors": {
-      "one": "{{total}} von {{enrolled}} kommt (davon {{visitors}} zu Gast)",
-      "other": "{{total}} von {{enrolled}} kommen (davon {{visitors}} zu Gast)"
+      "one": "{{total}} von {{enrolled}} kommt, dazu {{visitors}} zu Gast",
+      "other": "{{total}} von {{enrolled}} kommen, dazu {{visitors}} zu Gast"
     },
     "comingWithBoth": {
-      "one": "{{total}} von {{enrolled}} kommt (davon {{spots}} auf freien Plätzen und {{visitors}} zu Gast)",
-      "other": "{{total}} von {{enrolled}} kommen (davon {{spots}} auf freien Plätzen und {{visitors}} zu Gast)"
+      "one": "{{total}} von {{enrolled}} kommt (davon {{spots}} auf freien Plätzen), dazu {{visitors}} zu Gast",
+      "other": "{{total}} von {{enrolled}} kommen (davon {{spots}} auf freien Plätzen), dazu {{visitors}} zu Gast"
     },
     "comingBeyondSpots": {
       "one": "{{total}} kommt (davon {{spots}} auf freien Plätzen)",
       "other": "{{total}} kommen (davon {{spots}} auf freien Plätzen)"
     },
-    "comingBeyondVisitors": {
-      "one": "{{total}} kommt (davon {{visitors}} zu Gast)",
-      "other": "{{total}} kommen (davon {{visitors}} zu Gast)"
-    },
     "comingBeyondBoth": {
-      "one": "{{total}} kommt (davon {{spots}} auf freien Plätzen und {{visitors}} zu Gast)",
-      "other": "{{total}} kommen (davon {{spots}} auf freien Plätzen und {{visitors}} zu Gast)"
+      "one": "{{total}} kommt (davon {{spots}} auf freien Plätzen), dazu {{visitors}} zu Gast",
+      "other": "{{total}} kommen (davon {{spots}} auf freien Plätzen), dazu {{visitors}} zu Gast"
     },
     "missingLeaderToday": "Heute fehlende Leader: {{n}}",
     "missingFollowerToday": "Heute fehlende Follower: {{n}}",
@@ -1684,7 +1706,8 @@
         "one": "1 anzumelden",
         "other": "{{n}} anzumelden"
       }
-    }
+    },
+    "finished": "Beendet"
   },
   "session": {
     "roster": "Teilnehmende",
@@ -1905,8 +1928,8 @@
     "remove": "Entfernen",
     "removeConfirm": "{{name}} aus diesem Termin entfernen?",
     "count": {
-      "one": "davon {{n}} Gast",
-      "other": "davon {{n}} Gäste"
+      "one": "dazu {{n}} Gast",
+      "other": "dazu {{n}} Gäste"
     },
     "short": {
       "one": "1 Gast",
@@ -1925,7 +1948,9 @@
     "priceOfClass": "Leer lassen für den Preis eines einzelnen Termins: {{price}}.",
     "priceNeeded": "Dieser Kurs hat keinen Preis für einen einzelnen Termin. Gib ein, was die Person zahlt, oder 0, wenn nichts.",
     "changePrice": "Was {{name}} zahlt",
-    "noPrice": "Kein Preis"
+    "noPrice": "Kein Preis",
+    "sameName": "Ist es eine andere Person?",
+    "addAnyway": "Ja, als Gast hinzufügen"
   },
   "stats": {
     "title": "Statistik",
@@ -1946,7 +1971,10 @@
     "class": "Kurs",
     "sessions": "Bisherige Termine",
     "enrolled": "Angemeldet",
-    "unbalanced": "{{n}} unausgeglichen",
+    "unbalanced": {
+      "one": "{{n}} unausgeglichen",
+      "other": "{{n}} unausgeglichen"
+    },
     "covered": "Übernommene Plätze",
     "time": "Uhrzeit",
     "students": "Anwesenheit der Teilnehmenden",
@@ -1957,7 +1985,14 @@
     "byWeekHelp": "Anteil der Angemeldeten, die da waren, Woche für Woche.",
     "balanceShort": "L / F",
     "balanceAvg": "Ø L/F",
-    "weekDetail": "{{sessions}} Termine · {{absences}} Abwesenheiten",
+    "weekClasses": {
+      "one": "{{n}} Termin",
+      "other": "{{n}} Termine"
+    },
+    "weekAbsences": {
+      "one": "{{n}} Abwesenheit",
+      "other": "{{n}} Abwesenheiten"
+    },
     "allTerms": "Alle Kursblöcke",
     "spotsTaken": "Übernommene Plätze",
     "spotsOffered": "Angebotene Plätze",
@@ -1968,7 +2003,10 @@
     "role": "Rolle",
     "joined": "Eingestiegen",
     "left": "Ausgestiegen",
-    "classHeld": "Bisher {{held}} von {{planned}} Terminen",
+    "classHeld": {
+      "one": "Bisher {{held}} von {{planned}} Terminen",
+      "other": "Bisher {{held}} von {{planned}} Terminen"
+    },
     "cancelledCount": "Ausgefallen: {{n}}",
     "inTerm": "{{n}} im ganzen Kursblock",
     "bySession": "Termin für Termin",
@@ -2134,7 +2172,14 @@
     "noShowLater": "Hat dir jemand gesagt, dass er oder sie nicht kommt? Trag es neben dem Namen ein: Es zählt, als käme die Abmeldung jetzt, und wenn sie rechtzeitig ist, kann der Termin nachgeholt werden.",
     "seesAll": "Du siehst alle Kurse der Schule. Deine sind umrandet.",
     "seesOwn": "Du siehst die Kurse, die du unterrichtest.",
-    "came": "Anwesend: {{total}}",
+    "came": {
+      "one": "Anwesend: {{total}}",
+      "other": "Anwesend: {{total}}"
+    },
+    "cameWithVisitors": {
+      "one": "Anwesend: {{total}}, dazu {{visitors}} zu Gast",
+      "other": "Anwesend: {{total}}, dazu {{visitors}} zu Gast"
+    },
     "calendarLink": "Zu deinem Kalender hinzufügen",
     "notOnList": "Ist jemand gekommen, der nicht auf der Liste steht? Füge die Person als Gast hinzu, nur für diesen Termin.",
     "noticeByStudent": "Sobald der Kurs beginnt, kannst du hier markieren, wer nicht gekommen ist.",
@@ -2152,7 +2197,8 @@
     "canTitle": "Du kannst doch unterrichten?",
     "canHelp": "Wir sagen der Schule Bescheid. Falls sie schon eine Vertretung gefunden hat, sprich mit ihr.",
     "canSent": "Die Schule weiß, dass du kannst",
-    "notTheirs": "Diese Abmeldung kam von der Person selbst: Nur sie oder die Schule kann sie zurückziehen.",
+    "notTheirs": "Abwesenheiten, die du nicht selbst eingetragen hast, können nur die Person selbst oder die Schule zurücknehmen.",
+    "tooLate": "Sobald der Kurs begonnen hat, kann nur die Schule eine Abwesenheit zurücknehmen, die du vorher eingetragen hast.",
     "cannotReplaced": "{{name}} unterrichtet. Wenn du doch kannst, sprich mit der Schule."
   },
   "recoveries": {
@@ -2224,6 +2270,11 @@
     "invalid": "Prüfe diesen Wert.",
     "min": "Mindestens {{limit}}.",
     "max": "Höchstens {{limit}}.",
+    "tooLong": "Der Text ist zu lang: höchstens {{limit}} Zeichen.",
+    "lettersOver": {
+      "one": "1 Zeichen zu viel",
+      "other": "{{n}} Zeichen zu viel"
+    },
     "endsThatNight": "Das Ende liegt vor dem Beginn. Korrigiere die Endzeit oder gib den letzten Tag an, wenn es an einem anderen Tag endet.",
     "order": "Darf nicht vor dem ersten Datum liegen."
   },
@@ -2504,7 +2555,7 @@
       "give": "Abzeichen vergeben",
       "giveName": "Abzeichen an {{name}} vergeben",
       "badge": "Abzeichen",
-      "note": "Nachricht",
+      "note": "Notiz",
       "noteHint": "Optional. Ein paar Worte, die beim Abzeichen stehen.",
       "given": "Abzeichen vergeben",
       "nobody": "In diesem Kurs ist gerade niemand.",
@@ -2582,8 +2633,14 @@
       "running": "Läuft",
       "ended": "Beendet"
     },
-    "progress": "{{n}} von {{target}} Terminen",
-    "people": "{{n}} tanzen mit",
+    "progress": {
+      "one": "{{n}} von {{target}} Termin",
+      "other": "{{n}} von {{target}} Terminen"
+    },
+    "people": {
+      "one": "{{n}} tanzt mit",
+      "other": "{{n}} tanzen mit"
+    },
     "deleteConfirm": "Diese Challenge löschen?",
     "deleteHelp": "Die Teilnehmenden sehen sie dann nicht mehr. Nichts Getanztes geht verloren.",
     "mine": "Du hast {{n}} davon getanzt",
@@ -2594,10 +2651,16 @@
     },
     "startsOn": "Beginnt am {{date}}",
     "endedOn": "Endete am {{date}}",
-    "ofTarget": "von {{target}} Terminen",
+    "ofTarget": {
+      "one": "von {{target}} Termin",
+      "other": "von {{target}} Terminen"
+    },
     "ofSchool": "Eine Challenge für die ganze Schule",
     "ofClass": "Eine Challenge für den Kurs {{class}}",
-    "how": "Alle zusammen, bis zu {{n}} Termine. Jeder Termin, zu dem du kommst, zählt einen dazu."
+    "how": {
+      "one": "Alle zusammen, bis zu {{n}} Termin. Jeder Termin, zu dem du kommst, zählt einen dazu.",
+      "other": "Alle zusammen, bis zu {{n}} Termine. Jeder Termin, zu dem du kommst, zählt einen dazu."
+    }
   },
   "wrapUp": {
     "make": "Mein Kursblock als Bild",
@@ -2626,8 +2689,14 @@
       "one": "Abzeichen bekommen",
       "other": "Abzeichen bekommen"
     },
-    "goal": "Ziel: {{n}} Termine",
-    "goalReached": "Ziel von {{n}} Terminen: erreicht!",
+    "goal": {
+      "one": "Ziel: {{n}} Termin",
+      "other": "Ziel: {{n}} Termine"
+    },
+    "goalReached": {
+      "one": "Ziel von {{n}} Termin: erreicht!",
+      "other": "Ziel von {{n}} Terminen: erreicht!"
+    },
     "offer": "{{term}} in einem Bild",
     "offerHelp": {
       "one": "{{n}} Termin getanzt. Teile das Bild oder behalte es.",
@@ -3010,8 +3079,14 @@
     "lateHelp": "Zu späte Abmeldungen können nicht nachgeholt und nicht zurückgezogen werden.",
     "owedHelp": "Du hast schon im Voraus einen Termin nachgeholt. Rechtzeitige Abmeldungen gleichen ihn aus, und diese kannst du nicht selbst zurückziehen.",
     "partners": "Wir sagen {{names}} Bescheid.",
-    "over": "Die Schule erlaubt {{max}} Abwesenheiten pro Kursblock, und du hast mehr angekreuzt, als du noch übrig hast. Entferne einige Häkchen und sprich mit der Schule.",
-    "limit": "Die Schule erlaubt {{max}} Abwesenheiten pro Kursblock, deshalb kannst du dich hier nicht von allen abmelden. Sprich wegen der übrigen mit der Schule.",
+    "over": {
+      "one": "Die Schule erlaubt 1 Abwesenheit pro Kursblock, und du hast mehr angekreuzt, als du noch übrig hast. Entferne einige Häkchen und sprich mit der Schule.",
+      "other": "Die Schule erlaubt {{max}} Abwesenheiten pro Kursblock, und du hast mehr angekreuzt, als du noch übrig hast. Entferne einige Häkchen und sprich mit der Schule."
+    },
+    "limit": {
+      "one": "Die Schule erlaubt 1 Abwesenheit pro Kursblock, deshalb kannst du dich hier nicht von allen abmelden. Sprich wegen der übrigen mit der Schule.",
+      "other": "Die Schule erlaubt {{max}} Abwesenheiten pro Kursblock, deshalb kannst du dich hier nicht von allen abmelden. Sprich wegen der übrigen mit der Schule."
+    },
     "pause": "Eine Verletzung oder eine lange Reise? Die Schule kann dich pausieren: Diese Termine zählen dann nicht als Abwesenheit.",
     "submit": {
       "one": "Von 1 Kurs abmelden",
@@ -3118,7 +3193,7 @@
     "noNewPeople": "In der Demo können keine Teilnehmenden, Lehrkräfte oder Verwaltungskonten hinzugefügt werden. In deiner Schule geht das.",
     "noEmail": "In der Demo kann das E-Mail-Konto nicht geändert werden, und es werden keine E-Mails verschickt.",
     "notSent": "In der Demo werden keine E-Mails verschickt. In deiner Schule schon.",
-    "expired": "Deine Kopie der Demo wurde gelöscht: Das passiert nach zwei Stunden ohne Nutzung und jede Nacht. Geh noch einmal hinein, um mit einer neuen zu beginnen."
+    "expired": "Du wurdest abgemeldet. Kopien der Demo werden nach zwei Stunden ohne Nutzung und jede Nacht gelöscht: Gibt es deine nicht mehr, beginnst du beim Öffnen mit einer neuen."
   },
   "notices": {
     "title": "Nachrichten",

@@ -337,4 +337,23 @@ describe('StudentCalendarComponent', () => {
     expect(open).toHaveBeenCalledTimes(2);
     expect(api.sessions).toHaveBeenCalled();
   });
+
+  it('leaves a class of today that is over to the month', async () => {
+    const over = studentSession({ id: 9, date: today, ends_at: inHours(-1) });
+    const { el, fixture } = await render({
+      sessions: vi.fn().mockResolvedValue({
+        data: [over, next],
+        holidays: [],
+        timezone: 'Europe/Madrid',
+        notice_hours: 4,
+      }),
+    });
+    const classes = () => el.querySelectorAll('[data-testid=agenda] app-session-actions').length;
+    expect(classes()).toBe(1);
+    clickButton(el, 'student.fullMonth');
+    await settle(fixture);
+    // Tomorrow's may fall in the next month.
+    const both = next.date.slice(0, 7) === today.slice(0, 7) ? 2 : 1;
+    expect(classes()).toBe(both);
+  });
 });

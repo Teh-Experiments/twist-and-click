@@ -43,7 +43,7 @@
               variant="inline"
               class="me-1"
               data-testid="plan"
-              [options]="planOptions()"
+              [options]="e.partner && !dates.ended ? planOptionsWithPartner() : planOptions()"
               [value]="planOf(e)"
               (valueChange)="changePlan(e, $event!)"
               [disabled]="dates.ended"

@@ -24,8 +24,8 @@ import { SchoolClockService } from '../../../core/school-clock.service';
 import { HolidaysApiService } from '../../../core/holidays-api.service';
 import { HolidayDialogComponent } from './holiday-dialog/holiday-dialog.component';
 import { HolidayRemovalService } from './holiday-dialog/holiday-removal.service';
-import { TermDialogComponent } from './term-dialog/term-dialog.component';
 import { SetupComponent } from './setup.component';
+import { TermDialogComponent } from './term-dialog/term-dialog.component';
 
 type Configs = {
   rooms: RecordListConfig<{ id: number }>;
@@ -235,6 +235,17 @@ describe('SetupComponent', () => {
     api.termPrices.mockRejectedValueOnce(new Error('down'));
     cards[0].querySelector<HTMLButtonElement>('[data-testid=term-prices]')!.click();
     await settle(fixture);
+  });
+
+  it('has a button to edit a term beside its prices', async () => {
+    const { el, fixture } = await render('terms');
+    const open = vi.spyOn(TestBed.inject(DialogService), 'open').mockResolvedValue(undefined);
+    const edit = el.querySelector<HTMLButtonElement>('[data-testid=term-edit]')!;
+    // Not called the same as the card, which is a button too.
+    expect(edit.getAttribute('aria-label')).toMatch(/^common\.edit \(./);
+    edit.click();
+    await settle(fixture);
+    expect(open).toHaveBeenCalledWith(TermDialogComponent, expect.anything());
   });
 
   it('shows what a single class costs in a term, also when it is the only price', async () => {

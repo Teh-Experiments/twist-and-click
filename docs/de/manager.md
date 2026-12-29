@@ -104,17 +104,18 @@ haben. Bleibt das Feld leer, gilt der Preis pro Termin, wenn du ihn anbietest.
 **Freie Tage.** An freien Tagen findet kein Kurs statt: Die Termine erscheinen
 als abgesagt und kommen von selbst zurück, wenn du den freien Tag löschst. Jeder
 Eintrag zeigt seine Daten, wie viele Tage er dauert, seinen Kursblock und wie
-viele Termine ausfallen. Die nächsten stehen zuerst; vergangene sind
-eingeklappt. Wenn du einen hinzufügst oder änderst, sagt dir das Formular vor
-dem Speichern, welche Termine ausfallen und wie viele Teilnehmende und
-Lehrkräfte das betrifft. Lass das Häkchen gesetzt, dann bekommen alle eine
-einzige Nachricht mit ihren ausgefallenen Terminen. Wenn du freie Tage verkürzt
-oder löschst, kannst du auf dieselbe Weise Bescheid geben, welche Termine doch
-stattfinden. Der letzte Tag füllt sich von selbst mit dem ersten aus; ändere ihn,
-wenn es mehr Tage sind. Ein Termin, den du auf eine andere Zeit oder in einen
-anderen Raum verschoben hattest, behält diesen Raum, falls du den freien Tag
-löschst. Um ihn freizugeben, öffne den Termin und wähle im Menü **Diesen Termin
-endgültig absagen**.
+viele Termine ausfallen. Termine, die schon stattgefunden haben, fallen nie aus.
+Die nächsten stehen zuerst; vergangene sind eingeklappt. Wenn du einen
+hinzufügst oder änderst, sagt dir das Formular vor dem Speichern, welche Termine
+ausfallen und wie viele Teilnehmende und Lehrkräfte das betrifft. Lass das
+Häkchen gesetzt, dann bekommen alle eine einzige Nachricht mit ihren
+ausgefallenen Terminen. Wenn du freie Tage verkürzt oder löschst, kannst du auf
+dieselbe Weise Bescheid geben, welche Termine doch stattfinden. Der letzte Tag
+füllt sich von selbst mit dem ersten aus; ändere ihn, wenn es mehr Tage sind.
+Ein Termin, den du auf eine andere Zeit oder in einen anderen Raum verschoben
+hattest, behält diesen Raum, falls du den freien Tag löschst. Um ihn
+freizugeben, öffne den Termin und wähle im Menü **Diesen Termin endgültig
+absagen**.
 
 **Lehrkräfte.** Jede Lehrkraft bekommt ein Konto und eine E-Mail, um ihr
 Passwort festzulegen. Wähle, was sie sieht: **Nur eigene Kurse** oder **Der
@@ -129,10 +130,11 @@ macht aus einem Namen eine Lehrkraft, die diese Kurse übernimmt.
 **Abzeichen.** Die eigenen Abzeichen der Schule, die du selbst vergibst (siehe
 **Fortschritt und Abzeichen**).
 
-Um einen Raum, einen Kursblock oder freie Tage zu ändern, klick auf die Karte.
-**Löschen** ist in diesem Formular. Wenn kürzere Daten oder das Löschen eines
-Kursblocks Teilnehmende, Abmeldungen oder belegte freie Plätze mitnehmen, sagt
-dir die App, wie viele, und fragt vorher.
+Um einen Raum, einen Kursblock oder freie Tage zu ändern, klick auf die Karte;
+die eines Kursblocks hat auch einen Knopf **Bearbeiten**. **Löschen** ist in
+diesem Formular. Wenn kürzere Daten oder das Löschen eines Kursblocks
+Teilnehmende, Abmeldungen oder belegte freie Plätze mitnehmen, sagt dir die App,
+wie viele, und fragt vorher.
 
 ## Kalender
 
@@ -246,16 +248,19 @@ dem Termin frei, bekommt die Person Bescheid.
 anderen Stadt zu Besuch ist: Klick beim Termin auf **Gast hinzufügen** und gib
 den Namen, bei Paartanz die Rolle und, wenn du magst, eine Notiz ein. Ein Konto
 ist nicht nötig. Die Person erscheint mit dem Schild **Gast** und zählt nur an
-diesem Tag mit: bei der Zahl der Leute, beim Verhältnis von _Leadern_ und
-_Followern_ und damit auch bei den freien Plätzen. Im Wochenkalender zeigt es
-eine Kartennadel neben der Zahl. Der Termin darf über das Limit des Kurses
-hinausgehen (die Kapazität des Raums oder die eigene Zahl unter **Teilnehmende
-pro Kurs**): Die App sagt dir, um wie viele, hindert dich aber nie daran. Du
-kannst Gäste auch nach dem Termin eintragen. Der Besuch steht in der Statistik
-des Kurses, aber nicht in der Anwesenheit der Teilnehmenden. **Entfernen** nimmt
-die Person von der Liste. Die App schreibt Gästen nicht: Wenn du einen Termin
-absagst oder änderst, den wöchentlichen Kurs änderst oder einen freien Tag
-hinzufügst, erinnert sie dich daran, wem du selbst Bescheid sagen musst.
+diesem Tag mit, beim Verhältnis von _Leadern_ und _Followern_ und damit auch bei
+den freien Plätzen. Bei der Zahl der Leute steht sie getrennt von deinen
+Teilnehmenden: „11 von 12 kommen, dazu 1 zu Gast“. Im Wochenkalender ist das
+eine Kartennadel mit **+1** neben der Zahl. Heißt jemand aus dem Kurs genauso,
+fragt die App vor dem Hinzufügen, ob es jemand anderes ist. Der Termin darf über
+das Limit des Kurses hinausgehen (die Kapazität des Raums oder die eigene Zahl
+unter **Teilnehmende pro Kurs**): Die App sagt dir, um wie viele, hindert dich
+aber nie daran. Du kannst Gäste auch nach dem Termin eintragen. Der Besuch steht
+in der Statistik des Kurses, aber nicht in der Anwesenheit der Teilnehmenden.
+**Entfernen** nimmt die Person von der Liste. Die App schreibt Gästen nicht:
+Wenn du einen Termin absagst oder änderst, den wöchentlichen Kurs änderst oder
+einen freien Tag hinzufügst, erinnert sie dich daran, wem du selbst Bescheid
+sagen musst.
 
 **Was ein Gast zahlt**, ist der Preis für einen einzelnen Termin aus den
 **Preisen** des Kursblocks. Du kannst beim Hinzufügen einen anderen eingeben
@@ -328,10 +333,10 @@ dieses Kursblocks.
 Wenn jemand die Schule verlässt, klick auf der Seite der Person auf **Als
 ausgetreten markieren**. Sie verlässt ab dem nächsten Termin alle ihre Kurse und
 zählt damit nicht mehr in Listen, beim Ausgleich der Rollen oder in der
-Statistik. Freie Plätze, die sie übernommen hatte, werden freigegeben, und sie
-kann sich weder einloggen noch angemeldet werden. Ihr Verlauf bleibt erhalten.
-Wenn sie zurückkommt, klick auf **Reaktivieren** und melde sie wieder in ihren
-Kursen an.
+Statistik. Freie Plätze, die sie übernommen hatte, werden freigegeben, sie
+verlässt die Wartelisten und kann sich weder einloggen noch angemeldet werden.
+Ihr Verlauf bleibt erhalten. Wenn sie zurückkommt, klick auf **Reaktivieren**
+und melde sie wieder in ihren Kursen an.
 
 **Pausen** (auf der Seite der Person) sind für eine Verletzung oder eine lange
 Reise: Gib den ersten Tag an, den letzten, wenn du ihn kennst, und einen Grund,
@@ -649,7 +654,8 @@ Reihenfolge:
 - **Partneranfragen**, wenn es welche gibt: Bestätige sie oder lehne sie gleich
   dort ab. Siehe **Partneranfragen** unter Anmeldungen.
 - **Heute**: eine Karte pro Kurs mit der Zahl derer, die kommen, dem Verhältnis
-  von _Leadern_ und _Followern_, dem Status und wer freie Plätze übernimmt.
+  von _Leadern_ und _Followern_, dem Status und wer freie Plätze übernimmt. Ist
+  der Termin vorbei, sagt die Karte das und wie viele da waren.
 - **Drohen abzuspringen**: Teilnehmende, die vielleicht bald aufhören, jeweils
   mit dem Grund: Sie haben ihre letzten 3 oder mehr Termine verpasst, sie waren
   in den letzten 4 Wochen bei viel weniger ihrer Termine als in den 4 davor, sie
@@ -905,10 +911,12 @@ Termin.
 
 Lehrkräfte und Verwaltung können zu jedem Termin aufschreiben, was dran war: die
 Schritte, die Musik, was geübt werden soll. Öffne den Termin (über **Kalender**
-oder **Heute**), sobald er begonnen hat, und klick auf **Notizen schreiben**. Mit
-**Notizen bearbeiten** änderst du sie, und im selben Fenster löschst du sie. Wenn
-zwei Personen gleichzeitig schreiben, sagt die App der zweiten Bescheid, statt
-den Text der ersten zu verlieren.
+oder **Heute**), sobald er begonnen hat, und klick auf **Notizen schreiben**.
+Mit **Notizen bearbeiten** änderst du sie, und im selben Fenster löschst du sie.
+Notizen dürfen bis zu 2.000 Zeichen lang sein; sind deine länger, sagt das
+Formular, um wie viele, und behält deinen Text, bis du ihn kürzt. Wenn zwei
+Personen gleichzeitig schreiben, sagt die App der zweiten Bescheid, statt den
+Text der ersten zu verlieren.
 
 Alle, die bei diesem Termin auf der Kursliste stehen, lesen sie in ihrem Bereich
 **Recaps**, auch wer nicht da war, und ebenso, wer einen freien Platz übernommen
@@ -1115,7 +1123,8 @@ eine andere Firma (siehe unten).
   **Persönliche Daten löschen** und gib dein Passwort ein. Name, E-Mail-Adresse,
   Telefonnummer, Notizen und Anfragen werden endgültig gelöscht, und das Konto
   kann nie wieder benutzt werden. Besuchte Kurse und Anwesenheit bleiben als
-  „Gelöschte Person“ in den Statistiken. Das lässt sich nicht rückgängig machen.
+  „Gelöschte Person“ in den Statistiken, in der Sprache der Person, die sie
+  liest. Das lässt sich nicht rückgängig machen.
 - **Teilnehmende, die schon lange weg sind.** Wähle unter **Einstellungen >
   Regeln der Schule > Persönliche Daten**, nach wie vielen Jahren die App sie von
   selbst löscht. Am Anfang ist das ausgeschaltet. Gezählt wird ab ihrem letzten
@@ -1202,8 +1211,9 @@ dieser Seite in den Einstellungen des Browsers oder Handys wieder erlauben.
   gefehlt hat: Das zählt als zu späte Abmeldung (kein Nachholtermin) und
   erscheint in deiner Ansicht des Termins als **Nicht gekommen, nicht
   abgemeldet**. **Rückgängig** nimmt eine falsche Markierung zurück; eine
-  Abmeldung der Person selbst bleibt. Vor dem Termin hält **Abwesenheit
-  eintragen** fest, wer gesagt hat, nicht zu kommen.
+  Abmeldung, die von der Person selbst oder von der Schule kommt, bleibt. Vor
+  dem Termin hält **Abwesenheit eintragen** fest, wer gesagt hat, nicht zu
+  kommen.
 - **Gast hinzufügen**, bei den Terminen, die sie sehen: jemand, der nur zu diesem
   Termin kommt. Sie können entfernen, wen sie selbst eingetragen haben; du
   kannst alle entfernen.

@@ -1,10 +1,12 @@
 import { Component, OnDestroy, inject, signal } from '@angular/core';
-import { form, maxLength } from '@angular/forms/signals';
+import { form } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { NotifyService, errorMessage } from '../../../core/notify.service';
 import { DialogService, injectDialogData, injectDialogRef } from '../../dialog.service';
 import { FORM } from '../../form.imports';
+import { LetterCountComponent } from '../../forms/letter-count/letter-count.component';
+import { longText } from '../../forms/long-text.validators';
 import { MeterComponent } from '../../ui/meter/meter.component';
 import { UI } from '../../ui.imports';
 import { RecapPublishService } from '../recap-publish.service';
@@ -28,7 +30,7 @@ export interface RecapDialogData {
 @Component({
   selector: 'app-recap-dialog',
   host: { class: 'flex flex-col gap-6' },
-  imports: [UI, FORM, HlmDialogImports, MeterComponent],
+  imports: [UI, FORM, HlmDialogImports, LetterCountComponent, MeterComponent],
   providers: [RecapPublishService],
   templateUrl: './recap-dialog.component.html',
   styleUrl: './recap-dialog.component.scss',
@@ -40,13 +42,14 @@ export class RecapDialogComponent implements OnDestroy {
   private readonly notify = inject(NotifyService);
   protected readonly publishing = inject(RecapPublishService);
 
+  protected readonly maxNote = MAX_NOTE;
   protected readonly file = signal<File | null>(null);
   /** Address of the chosen file for the preview; null when the browser cannot show it. */
   protected readonly preview = signal<string | null>(null);
   protected readonly error = signal('');
 
   private readonly model = signal({ note: '' });
-  protected readonly form = form(this.model, (p) => maxLength(p.note, MAX_NOTE));
+  protected readonly form = form(this.model, (p) => longText(p.note, MAX_NOTE));
 
   /** Going back in the browser closes the dialog too: what was being sent is lost, so it says so. */
   ngOnDestroy(): void {

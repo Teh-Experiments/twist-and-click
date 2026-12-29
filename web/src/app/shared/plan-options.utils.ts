@@ -11,14 +11,20 @@ export function classPriceOptions(term: Term | undefined, classId: number | null
   return priceOptions(term).map((o) => own.find((p) => p.price_unit === o.price_unit) ?? o);
 }
 
-/** The ways of paying as options of an <app-select>, each with its price. */
+/** What one student pays: with a partner in the class, half of the price for a couple where there is one. */
+export function priceEach(option: PriceOption, withPartner: boolean): number {
+  return withPartner && option.couple_price != null ? option.couple_price / 2 : option.price;
+}
+
+/** The ways of paying as options of an <app-select>, each with what this student pays. */
 export function planChoices(
   options: PriceOption[],
   money: (amount: number) => string,
+  withPartner = false,
 ): SelectOption<PriceUnit>[] {
   return options.map((o) => ({
     value: o.price_unit,
     key: `setup.term.units.${o.price_unit}`,
-    detail: money(o.price),
+    detail: money(priceEach(o, withPartner)),
   }));
 }

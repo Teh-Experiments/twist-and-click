@@ -7,9 +7,11 @@
  * - the code picks between them, with countKey('x', n) from
  *   shared/labels.utils.ts or with both keys in sight, and never uses one
  *   form for every number;
- * - the French x.one writes no "1": it is for 0 too ("0 élève").
+ * - the French x.one writes no "1": it is for 0 too ("0 élève");
+ * - a Spanish or French text with only one form has no {{n}} right before a
+ *   word in the plural ("{{n}} inscritos"), unless its number can't be 1.
  *
- * It can't tell that a new text with a number needs two forms: that is for
+ * It can't tell every new text with a number that needs two forms: that is for
  * whoever writes it.
  *
  *   node scripts/check-count-texts.mjs   (or: pnpm lint:counts)
@@ -62,6 +64,39 @@ for (const [language, texts] of languages) {
       problems.push(`${language}.json: ${key} has no ${pair}`);
   }
 }
+
+/** Texts whose number is never 1, or that have a key of their own for 1. */
+const NEVER_ONE = new Set([
+  // xOne or oneX says it for 1.
+  "dashboard.absences",
+  "dashboard.openSpotsCount",
+  "recoveries.soonMany",
+  "settings.weeks",
+  "spots.open",
+  // Over a limit of at least one, or a choice of 30 days or more.
+  "enrolments.overCapacity",
+  "termChange.enrol.over",
+  "waitlist.over",
+  "settings.recaps.daysOption",
+  // From three missed classes, or among several dates.
+  "drifting.reasons.missed_row",
+  "session.lowest",
+  "session.position",
+]);
+const PLURAL = {
+  es: /\{\{\s*n\s*\}\} (?!más\b)\p{Ll}+s(?!\p{L})/u,
+  fr: /\{\{\s*n\s*\}\} (?!(plus|sans|dans|hors|cours)(?!\p{L}))\p{Ll}+[sx](?!\p{L})/u,
+};
+for (const [language, texts] of languages)
+  for (const [key, text] of texts)
+    if (
+      PLURAL[language]?.test(text) &&
+      !NEVER_ONE.has(key) &&
+      !counted.has(key.replace(/\.(one|other)$/, ""))
+    )
+      problems.push(
+        `${language}.json: ${key} says "1 …s": give it x.one and x.other`,
+      );
 
 const keys = [...languages[0][1].keys()];
 /** Is this the start of keys that all have two forms? */

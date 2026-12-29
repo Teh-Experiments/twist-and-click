@@ -18,6 +18,7 @@ class VisitorController extends Controller
         'name' => ['required', 'string', 'max:120'],
         'role' => ['nullable', 'in:leader,follower,both'],
         'note' => ['nullable', 'string', 'max:200'],
+        'confirm' => ['sometimes', 'boolean'],
     ];
 
     public const PRICE = ['price' => ['nullable', 'numeric', 'min:0', TermPriceController::MAX]];
@@ -27,11 +28,16 @@ class VisitorController extends Controller
     /**
      * They count as coming that day, even over the places of the room. They
      * pay the class's price for a single class unless it says another one,
-     * which it must when the class has none.
+     * which it must when the class has none. Someone called like one of the
+     * students on the list is only added with `confirm`.
      */
     public function store(Request $request, ClassSession $session): JsonResponse
     {
-        $visitor = $this->visitors->add($session, $request->validate(self::RULES + self::PRICE), $request->user(), priced: true);
+        $data = $request->validate(self::RULES + self::PRICE);
+        if (! $request->boolean('confirm') && $question = $this->visitors->question($session, $data['name'])) {
+            return response()->json(['message' => $question, 'confirm_required' => true], 409);
+        }
+        $visitor = $this->visitors->add($session, $data, $request->user(), priced: true);
 
         return response()->json(['data' => ['id' => $visitor->id]], 201);
     }

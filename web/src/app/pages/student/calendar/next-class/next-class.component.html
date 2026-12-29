@@ -120,7 +120,9 @@
     } @else if (s.limit_reached) {
       <p class="text-stage-muted flex items-start gap-2 text-sm">
         <ng-icon name="iconoirInfoCircle" class="mt-0.5 shrink-0" aria-hidden="true" />
-        <span>{{ 'absences.limitReached' | translate: { max: absenceMax() } }}</span>
+        <span>{{
+          countKey('absences.limitReached', absenceMax() ?? 0) | translate: { max: absenceMax() }
+        }}</span>
       </p>
     }
   </div>

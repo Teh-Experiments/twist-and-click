@@ -62,6 +62,8 @@ export interface MyClassDate extends StudentSession {
 export interface MyClassTerm extends ClassTally {
   id: number;
   name: string;
+  /** Classes of theirs have gone by, though none may count: all on a pause, or cancelled. */
+  begun: boolean;
 }
 
 /** One class in one term, date by date, with every term they took it. */

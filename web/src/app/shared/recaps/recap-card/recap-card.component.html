@@ -43,12 +43,16 @@
     @if (recap().note) {
       <span class="text-muted-foreground line-clamp-2 text-sm">{{ recap().note }}</span>
     }
-    @if (fresh() || recap().missed) {
+    @if (fresh() || recap().missed || recap().cancelled) {
       <span class="flex flex-wrap gap-2 pt-0.5">
         @if (fresh()) {
           <app-status tone="accent">{{ 'recaps.new' | translate }}</app-status>
         }
-        @if (recap().missed) {
+        @if (recap().cancelled) {
+          <app-status tone="danger" icon="iconoirProhibition">{{
+            'calendar.cancelled' | translate
+          }}</app-status>
+        } @else if (recap().missed) {
           <app-status tone="warning" icon="iconoirCalendarXmark">{{
             'recaps.missed' | translate
           }}</app-status>

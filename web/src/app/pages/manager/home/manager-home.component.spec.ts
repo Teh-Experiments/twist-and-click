@@ -136,7 +136,9 @@ describe('ManagerHomeComponent', () => {
     expect(beyond).not.toContain('dashboard.ofEnrolled');
     expect(beyond).toContain('spots.claimedCount.other');
     expect(await stage(12, 11, 0)).not.toMatch(/spots\.claimedCount|visitors\.count/);
-    expect(await stage(12, 13, 0, 1)).toContain('visitors.count.one');
+    const visited = await stage(12, 13, 0, 1);
+    expect(visited).toMatch(/dashboard\.comingToday\s*12\s*dashboard\.ofEnrolled/);
+    expect(visited).toContain('visitors.count.one');
   });
 
   it('shows the next events but not drafts, and nothing when they cannot be loaded', async () => {

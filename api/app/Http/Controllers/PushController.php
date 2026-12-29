@@ -13,6 +13,7 @@ use App\Support\Push\PushDevices;
 use App\Support\Push\PushKeys;
 use App\Support\Push\PushQueue;
 use App\Support\Push\PushServices;
+use App\Support\System\SwitchedOff;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -50,7 +51,7 @@ class PushController extends Controller
     /** Turns them on in this browser, or says again that they are (its address can change). */
     public function store(Request $request, PushDevices $devices): JsonResponse
     {
-        abort_unless(PushDevices::enabled(), 403, __('push.off'));
+        SwitchedOff::unless(PushDevices::enabled(), __('push.off'));
         $data = $request->validate([
             'endpoint' => ['bail', 'required', 'string', 'max:2000', fn (string $attribute, mixed $value, Closure $fail) => PushServices::knows($value) || $fail(__('push.unknown_service'))],
             'public_key' => ['bail', 'required', 'string', 'max:100', BrowserKey::public()],
@@ -92,7 +93,7 @@ class PushController extends Controller
     /** One to each of their devices now. "sent" says how many took it. */
     public function test(Request $request, PushQueue $phones): JsonResponse
     {
-        abort_unless(PushDevices::enabled(), 403, __('push.off'));
+        SwitchedOff::unless(PushDevices::enabled(), __('push.off'));
 
         return response()->json(['sent' => $phones->test($request->user())]);
     }

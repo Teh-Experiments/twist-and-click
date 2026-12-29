@@ -37,7 +37,9 @@
   <span
     class="text-muted-foreground text-xs"
     tabindex="0"
-    [hlmTooltip]="'absences.limitReached' | translate: { max: absenceMax() }"
+    [hlmTooltip]="
+      countKey('absences.limitReached', absenceMax() ?? 0) | translate: { max: absenceMax() }
+    "
   >
     {{ 'absences.limitShort' | translate }}
   </span>

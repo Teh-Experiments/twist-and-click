@@ -78,13 +78,13 @@
                 data-testid="has-spots"
               />
             }
-            @if (come.params.visitors) {
-              <ng-icon
-                name="iconoirMapPin"
-                class="shrink-0"
+            @if (come.params.visitors; as n) {
+              <span
+                class="inline-flex items-center gap-0.5"
                 aria-hidden="true"
                 data-testid="has-visitors"
-              />
+                ><ng-icon name="iconoirMapPin" class="shrink-0" />+{{ n }}</span
+              >
             }
             <span class="sr-only">{{ come.key | translate: come.params }}</span>
           } @else {

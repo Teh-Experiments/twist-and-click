@@ -133,6 +133,29 @@ describe('RosterComponent', () => {
     expect(host.changes).toBe(1);
   });
 
+  it('gives whoever has a partner their half of the price for a couple', async () => {
+    const partner = { couple_id: 1, user_id: 21, name: 'Iván' };
+    const roster = vi.fn().mockResolvedValue({
+      data: [enrolment({ id: 30, partner }), enrolment({ id: 31, user_id: 22, partner: null })],
+    });
+    const { fixture, el, host } = await render(roster);
+    host.term.set(
+      term({
+        price_unit: 'month',
+        prices: [
+          { price_unit: 'month', price: 40, couple_price: 70 },
+          { price_unit: 'quarter', price: 110, couple_price: 200 },
+        ],
+      }),
+    );
+    await settle(fixture);
+    const plans = [...el.querySelectorAll<HTMLElement>('[data-testid=plan]')];
+    expect(plans.map((p) => textOf(p).trim())).toEqual([
+      expect.stringMatching(/ · .*35/),
+      expect.stringMatching(/ · .*40/),
+    ]);
+  });
+
   it('lists who is enrolled', async () => {
     const { el, api } = await render();
     expect(api.roster).toHaveBeenCalledWith(10, 7);

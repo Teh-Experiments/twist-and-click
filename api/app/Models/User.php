@@ -10,10 +10,12 @@ use App\Enums\TeacherScope;
 use App\Notifications\PasswordReset;
 use App\Support\Demo\DemoSchool;
 use App\Support\Mail\Outbox;
+use App\Support\Privacy\ErasePerson;
 use App\Support\Push\PushDevices;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -27,6 +29,16 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /**
+     * Someone whose data was deleted is called so in the reader's language.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::get(fn (?string $value) => ErasePerson::shown((string) $value));
+    }
 
     protected function casts(): array
     {

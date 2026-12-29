@@ -66,14 +66,14 @@ class Couples
         }, attempts: 3);
     }
 
-    /** Both stay in the class, each on their own from its next date. */
+    /** Both stay in the class, each on their own from its next date. With no class held together, they were never a couple there. */
     public function unlink(ClassCouple $couple): void
     {
         DB::transaction(function () use ($couple) {
             User::lock($couple->first_user_id, $couple->second_user_id);
             $couple = ClassCouple::query()->findOrFail($couple->id);
             $next = $this->nextDay($couple->dance_class_id, $couple->term);
-            if (! $couple->firstDay()->lessThan($next)) {
+            if (! $couple->hadClassBefore($next)) {
                 $couple->delete();
             } else {
                 $couple->update(['ends_on' => $couple->lastDay()->min($next->subDay()), 'unlinked' => true]);

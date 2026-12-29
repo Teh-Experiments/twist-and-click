@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Support\Schedule\Substitutes;
 use App\Support\Security\TwoFactor;
+use App\Support\System\Languages;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -81,7 +82,7 @@ class ErasePerson
         DB::table('spot_alerts')->where('user_id', $id)->delete();
         // From before they had an account. A name is all there is to go by, and a
         // visitor since then is somebody else who has the same one.
-        DB::table('session_visitors')->where('name', $name)
+        DB::table('session_visitors')->whereIn('name', [$name, Str::squish($name)])
             ->whereIn('class_session_id', ClassSession::query()->select('id')->where('starts_at', '<', $person->created_at))
             ->update(['name' => self::name(), 'note' => null]);
         DB::table('waitlist_entries')->where('user_id', $id)->delete();
@@ -103,5 +104,17 @@ class ErasePerson
     public static function name(): string
     {
         return __('privacy.deleted_person', [], Setting::current()->locale);
+    }
+
+    /**
+     * A name as whoever is reading should see it: the words kept in place of a
+     * deleted one, which are in the school's language on the day it was
+     * deleted, in theirs.
+     */
+    public static function shown(string $name): string
+    {
+        $words = array_map(fn (string $language) => __('privacy.deleted_person', [], $language), Languages::ALL);
+
+        return in_array($name, $words, true) ? __('privacy.deleted_person') : $name;
     }
 }

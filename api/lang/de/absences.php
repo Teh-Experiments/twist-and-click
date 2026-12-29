@@ -6,7 +6,7 @@ return [
     'not_enrolled' => 'Diese Person ist für diesen Kursblock nicht in diesem Kurs angemeldet.',
     'already' => 'Die Abwesenheit ist schon eingetragen.',
     'too_late_to_withdraw' => 'Die Frist ist vorbei, die Abmeldung kann nicht mehr zurückgezogen werden. Wenn du doch kommen kannst, sag der Schule Bescheid.',
-    'limit_reached' => 'Du hast die Grenze der Schule erreicht: :max Abwesenheiten in diesem Kursblock. Bitte wende dich an die Schule.',
+    'limit_reached' => '{1} Du hast die eine Abwesenheit, die die Schule pro Kursblock erlaubt, schon genutzt. Bitte wende dich an die Schule.|[2,*] Du hast die Grenze der Schule erreicht: :max Abwesenheiten in diesem Kursblock. Bitte wende dich an die Schule.',
     'recovery_used' => 'Die Schule hat den Nachholtermin aus dieser Abmeldung schon als genutzt markiert, deshalb kann nur sie die Abmeldung zurückziehen. Wenn du doch kommen kannst, sag ihr Bescheid.',
     'no_recoveries' => 'Es sind keine Nachholtermine mehr übrig.',
     'recovery_day' => 'Spätestens am :date, wenn der letzte Kursblock endet.',

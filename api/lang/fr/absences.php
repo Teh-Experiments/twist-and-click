@@ -6,7 +6,7 @@ return [
     'not_enrolled' => 'Cet élève n\'est pas inscrit à ce cours pour cette période.',
     'already' => 'L\'absence est déjà notée.',
     'too_late_to_withdraw' => 'Le délai est passé : l\'absence ne peut plus être retirée. Si vous pouvez finalement venir, dites-le à l\'école.',
-    'limit_reached' => 'Vous avez atteint la limite de l\'école : :max absences pour cette période. Contactez l\'école.',
+    'limit_reached' => '{1} Vous avez déjà utilisé la seule absence que l\'école autorise pour cette période. Contactez l\'école.|[2,*] Vous avez atteint la limite de l\'école : :max absences pour cette période. Contactez l\'école.',
     'recovery_used' => 'L\'école a déjà marqué comme utilisé le rattrapage de cette absence : elle seule peut la retirer. Si vous pouvez finalement venir, dites-le-lui.',
     'no_recoveries' => 'Il ne reste aucun rattrapage à utiliser.',
     'recovery_day' => 'Au plus tard le :date, fin de la dernière période.',

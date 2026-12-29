@@ -66,4 +66,13 @@ describe('RecapPageComponent', () => {
     await settle(failed.fixture);
     expect(failed.el.querySelector('video')).not.toBeNull();
   });
+
+  it('says that its class was cancelled', async () => {
+    const { el } = await render(
+      '5',
+      recapsList({ data: [notes({ cancelled: true, missed: true })] }),
+    );
+    expect(textOf(el)).toContain('calendar.cancelled');
+    expect(textOf(el)).not.toContain('recaps.missed');
+  });
 });

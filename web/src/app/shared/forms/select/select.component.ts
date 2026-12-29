@@ -24,6 +24,8 @@ export interface SelectOption<T = unknown> {
   params?: Record<string, unknown>;
   /** Already written text after the label, such as a price: "Por mes · 45 €". */
   detail?: string;
+  /** Already written text on a line of its own under the label, for what tells two long ones apart. */
+  sub?: string;
   /** An icon drawn in a small tile before the label (an ng-icon name). */
   icon?: string;
   /** A flag before the label, with no tile (a name in flag-icons.config.ts). */
@@ -108,7 +110,7 @@ export class SelectComponent<T = unknown> implements FormValueControl<T | null> 
     const o = this.options()[i];
     if (!o) return '';
     const text = o.key ? (this.translator.instant(o.key, o.params) as string) : (o.label ?? '');
-    return o.detail ? `${text} · ${o.detail}` : text;
+    return [text, o.detail, o.sub].filter(Boolean).join(' · ');
   };
 
   constructor() {
@@ -116,6 +118,12 @@ export class SelectComponent<T = unknown> implements FormValueControl<T | null> 
       this.variant() === 'inline' ? 'inline-block max-w-full' : 'block w-full min-w-0',
     );
   }
+
+  /** The button, which grows for an option of two lines. */
+  protected readonly triggerClass = computed(() => {
+    if (this.variant() === 'inline') return 'select-inline';
+    return this.selected()?.sub ? 'select-trigger h-auto! min-h-11 py-1.5' : 'select-trigger';
+  });
 
   /** The icon tile: the option's colour, or a plain one; smaller on the button. */
   protected tileClass(o: SelectOption<T>, small: boolean): string {

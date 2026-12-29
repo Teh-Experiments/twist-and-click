@@ -51,6 +51,7 @@ describe('comingText', () => {
   it('counts everyone who is coming, and says how many are from open spots', () => {
     expect(comingText({ enrolled: 10, coming: 7, claimed: 0, visitors: 0 })).toEqual({
       key: 'dashboard.coming.other',
+      came: 'teacher.came.other',
       params: { total: 7, enrolled: 10, spots: 0, visitors: 0 },
       beyond: false,
     });
@@ -63,6 +64,7 @@ describe('comingText', () => {
       }),
     ).toEqual({
       key: 'dashboard.comingWithSpots.other',
+      came: 'teacher.came.other',
       params: { total: 8, enrolled: 10, spots: 1, visitors: 0 },
       beyond: false,
     });
@@ -77,6 +79,7 @@ describe('comingText', () => {
   it('gives the total alone when more are coming than are enrolled', () => {
     expect(comingText({ enrolled: 13, coming: 16, claimed: 3, visitors: 0 })).toEqual({
       key: 'dashboard.comingBeyondSpots.other',
+      came: 'teacher.came.other',
       params: { total: 16, enrolled: 13, spots: 3, visitors: 0 },
       beyond: true,
     });
@@ -87,12 +90,22 @@ describe('comingText with visitors', () => {
   const key = (enrolled: number, coming: number, claimed: number, visitors: number) =>
     comingText({ enrolled, coming, claimed, visitors }).key;
 
-  it('says how many are visiting, apart from the open spots', () => {
+  it('says how many are visiting, apart from those of the class', () => {
     expect(key(10, 9, 0, 1)).toBe('dashboard.comingWithVisitors.other');
+    expect(key(10, 2, 0, 1)).toBe('dashboard.comingWithVisitors.one');
     expect(key(10, 9, 1, 1)).toBe('dashboard.comingWithBoth.other');
-    expect(key(10, 11, 0, 1)).toBe('dashboard.comingBeyondVisitors.other');
-    expect(key(10, 12, 1, 1)).toBe('dashboard.comingBeyondBoth.other');
-    expect(key(0, 1, 0, 1)).toBe('dashboard.comingBeyondVisitors.one');
+    expect(key(10, 13, 2, 1)).toBe('dashboard.comingBeyondBoth.other');
+  });
+
+  it('never counts them against the enrolled: ten of ten and a visitor is not eleven', () => {
+    const full = comingText({ enrolled: 10, coming: 11, claimed: 0, visitors: 1 });
+    expect(full).toEqual({
+      key: 'dashboard.comingWithVisitors.other',
+      came: 'teacher.cameWithVisitors.other',
+      params: { total: 10, enrolled: 10, spots: 0, visitors: 1 },
+      beyond: false,
+    });
+    expect(key(0, 1, 0, 1)).toBe('dashboard.comingWithVisitors.other');
   });
 });
 

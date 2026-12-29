@@ -113,7 +113,7 @@ class PartnerRequestsTest extends CouplesTestCase
         ])->assertOk()->assertJsonPath('partner_requests_enabled', false);
 
         $this->enrol($this->eva, 'leader');
-        $this->ask($this->eva, 'ben@example.com')->assertForbidden()->assertJsonPath('message', 'At this school, the school itself links partners.');
+        $this->ask($this->eva, 'ben@example.com')->assertForbidden()->assertJsonPath('message', 'At this school, the school itself links partners.')->assertJsonPath('switched_off', true);
         $this->getJson('/api/session')->assertJsonPath('school.partner_requests', false);
 
         // The ones already sent carry on, and managers still link whoever they want.

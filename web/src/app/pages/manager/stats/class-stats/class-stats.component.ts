@@ -13,6 +13,7 @@ import { StatsExportService } from '../stats-export.service';
 import { StatsDetailService } from '../stats-detail.service';
 import { StatsService } from '../stats.service';
 import { optionsFrom } from '../../../../shared/forms/select/select.utils';
+import { countKey } from '../../../../shared/labels.utils';
 
 /**
  * Statistics of one weekly class in a term: headline figures, every session
@@ -27,6 +28,7 @@ import { optionsFrom } from '../../../../shared/forms/select/select.utils';
   styleUrl: './class-stats.component.scss',
 })
 export class ClassStatsComponent {
+  protected readonly countKey = countKey;
   private readonly setupApi = inject(SetupApiService);
   private readonly statsApi = inject(StatsApiService);
   private readonly router = inject(Router);

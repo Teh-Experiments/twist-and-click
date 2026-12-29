@@ -102,10 +102,11 @@ export class ManagerHomeComponent {
     let open = 0;
     let absent = 0;
     for (const s of live) {
-      coming += s.counts.coming.total;
-      enrolled += s.counts.enrolled.total;
-      spots += s.counts.claimed.total;
-      visitors += s.counts.visitors;
+      const { params } = comingText(s.counts);
+      coming += params.total;
+      enrolled += params.enrolled;
+      spots += params.spots;
+      visitors += params.visitors;
       open += s.open_spots?.count ?? 0;
       absent += s.counts.absent.total;
     }

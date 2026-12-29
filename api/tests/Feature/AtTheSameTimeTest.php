@@ -50,7 +50,7 @@ class AtTheSameTimeTest extends CouplesTestCase
         $this->someoneElseFirst('users', fn () => app(Absences::class)->report($this->ana, $next));
 
         $this->actingAs($this->ana)->postJson("/api/student/sessions/{$this->sessionOn('2027-01-12')->id}/absence")
-            ->assertUnprocessable()->assertJsonPath('message', "You have reached the school's limit of 1 absences this term. Please contact the school.");
+            ->assertUnprocessable()->assertJsonPath('message', 'You have used the one absence the school allows this term. Please contact the school.');
     }
 
     public function test_a_student_is_not_enrolled_twice(): void
