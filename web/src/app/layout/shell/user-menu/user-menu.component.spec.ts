@@ -40,6 +40,15 @@ describe('UserMenuComponent', () => {
     return { item, session };
   }
 
+  /** The texts of a language arrive when it is chosen. */
+  function shows(code: string) {
+    const language = TestBed.inject(LanguageService);
+    vi.spyOn(language, 'use').mockImplementation(async () => {
+      language.current.set(code);
+      return true;
+    });
+  }
+
   it('leads to the profile and to how to reach the school, which a manager knows', async () => {
     const { item } = await open(studentUser);
     expect(item('nav.profile')!.getAttribute('href')).toBe('/profile');
@@ -70,7 +79,7 @@ describe('UserMenuComponent', () => {
     expect(flag('English')).toContain('flag-united-kingdom');
     expect(flag('Français')).toContain('flag-france');
     expect(flag('Deutsch')).toContain('flag-germany');
-    const use = vi.spyOn(TestBed.inject(LanguageService), 'use').mockResolvedValue();
+    const use = vi.spyOn(TestBed.inject(LanguageService), 'use').mockResolvedValue(true);
     const save = vi.spyOn(TestBed.inject(SessionService), 'saveLocale');
     item('Français')!.click();
     expect(use).toHaveBeenCalledWith('fr');
@@ -81,16 +90,26 @@ describe('UserMenuComponent', () => {
 
   it('changes the language chosen in the profile too, which comes first', async () => {
     const { item, session } = await open({ ...studentUser, locale: 'es' });
-    vi.spyOn(TestBed.inject(LanguageService), 'use').mockResolvedValue();
+    shows('fr');
     const save = vi.spyOn(session, 'saveLocale').mockResolvedValue();
     item('Français')!.click();
     await new Promise((r) => setTimeout(r));
     expect(save).toHaveBeenCalledWith('fr');
   });
 
+  it('leaves the profile alone when the texts of the language do not come', async () => {
+    const { item, session } = await open({ ...studentUser, locale: 'es' });
+    // The page stays in Spanish.
+    vi.spyOn(TestBed.inject(LanguageService), 'use').mockResolvedValue(false);
+    const save = vi.spyOn(session, 'saveLocale');
+    item('Français')!.click();
+    await new Promise((r) => setTimeout(r));
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it('says when the profile could not be changed', async () => {
     const { item, session } = await open({ ...studentUser, locale: 'es' });
-    vi.spyOn(TestBed.inject(LanguageService), 'use').mockResolvedValue();
+    shows('de');
     const failure = new Error('x');
     vi.spyOn(session, 'saveLocale').mockRejectedValue(failure);
     const error = vi.spyOn(TestBed.inject(NotifyService), 'error').mockReturnValue();

@@ -233,9 +233,6 @@ importers:
       '@ngx-translate/core':
         specifier: 18.2.0
         version: 18.2.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2)
-      '@ngx-translate/http-loader':
-        specifier: 18.2.0
-        version: 18.2.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@ngx-translate/core@18.2.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))
       '@spartan-ng/brain':
         specifier: 1.11.3
         version: 1.11.3(572a49a0a9c56ca9c801eefe5e0e7da2)
@@ -1245,13 +1242,6 @@ packages:
       '@angular/common': '>=18'
       '@angular/core': '>=18'
       rxjs: '>=7'
-
-  '@ngx-translate/http-loader@18.2.0':
-    resolution: {integrity: sha512-IPFJYiVH32xOO2hhyTkys9oxnBsXsKiFjps7otKsX0yG0ugbv51G2pQFY9iCYvv51w7bxGprlnuGP7Kh+SZW9Q==}
-    peerDependencies:
-      '@angular/common': '>=18'
-      '@angular/core': '>=18'
-      '@ngx-translate/core': '>=18.2.0'
 
   '@oxc-parser/binding-android-arm-eabi@0.158.0':
     resolution: {integrity: sha512-eZ4sHtg/u9mzPaRPWXZ7MmJ3tSFYPDCoDrnAJEXBOIQfdAy0TnzlaJx7nq0HZwE8DkYLQg6GqGZlcjaJrnijKg==}
@@ -4478,13 +4468,6 @@ snapshots:
       '@angular/common': 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
       rxjs: 7.8.2
-      tslib: 2.9.1
-
-  '@ngx-translate/http-loader@18.2.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@ngx-translate/core@18.2.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))':
-    dependencies:
-      '@angular/common': 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2)
-      '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
-      '@ngx-translate/core': 18.2.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2)
       tslib: 2.9.1
 
   '@oxc-parser/binding-android-arm-eabi@0.158.0':

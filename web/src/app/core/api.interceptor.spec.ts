@@ -137,8 +137,8 @@ describe('apiInterceptor and expired sessions', () => {
   });
 
   it('does not add API headers to other requests', async () => {
-    const call = firstValueFrom(http.get('i18n/es.json'));
-    const req = backend.expectOne('i18n/es.json');
+    const call = firstValueFrom(http.get('guides/es/manager.html'));
+    const req = backend.expectOne('guides/es/manager.html');
     expect(req.request.headers.has('X-Requested-With')).toBe(false);
     req.flush({});
     await call;

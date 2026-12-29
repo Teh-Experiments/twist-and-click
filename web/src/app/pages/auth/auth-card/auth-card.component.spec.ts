@@ -36,7 +36,7 @@ describe('AuthCardComponent', () => {
 
   it('switches the language', () => {
     const { el } = setupAuthPage(CardHost);
-    const use = vi.spyOn(TestBed.inject(LanguageService), 'use').mockResolvedValue();
+    const use = vi.spyOn(TestBed.inject(LanguageService), 'use').mockResolvedValue(true);
     clickButton(el, 'English');
     expect(use).toHaveBeenCalledWith('en');
   });

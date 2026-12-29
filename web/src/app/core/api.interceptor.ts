@@ -34,7 +34,7 @@ export const apiInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((err: unknown) => {
       const isAuthCall = req.url.startsWith('api/auth/') || req.url === 'api/session';
       if (err instanceof HttpErrorResponse && err.status === 401 && !isAuthCall) {
-        // Asked for only now: the texts it needs come through here too.
+        // Asked for only now: hardly any answer needs it.
         if (session.demo() && session.user()) injector.get(NotifyService).info('demo.expired');
         session.user.set(null);
         // One left open would cover the login page.

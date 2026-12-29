@@ -1,6 +1,8 @@
 import { ApplicationInitStatus, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 import { LanguageService } from './core/language.service';
 import { NotifyService } from './core/notify.service';
 import { PageTitleService } from './core/page-title.service';
@@ -68,6 +70,20 @@ describe('app start-up', () => {
       await TestBed.inject(ApplicationInitStatus).donePromise;
       return router;
     }
+
+    it('has the texts of every language', async () => {
+      await start();
+      const translate = TestBed.inject(TranslateService);
+      for (const [lang, add] of Object.entries({
+        es: 'Añadir visitante',
+        en: 'Add a visitor',
+        fr: 'Ajouter un visiteur',
+        de: 'Gast hinzufügen',
+      })) {
+        await firstValueFrom(translate.use(lang));
+        expect(translate.instant('visitors.add')).toBe(add);
+      }
+    });
 
     it('names the browser tab after each page', async () => {
       const router = await start();

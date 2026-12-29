@@ -24,7 +24,6 @@
     "@ng-icons/core": "33.4.0",
     "@ng-icons/iconoir": "33.4.0",
     "@ngx-translate/core": "18.2.0",
-    "@ngx-translate/http-loader": "18.2.0",
     "@spartan-ng/brain": "1.11.3",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
