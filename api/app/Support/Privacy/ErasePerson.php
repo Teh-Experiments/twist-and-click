@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Support\Schedule\Substitutes;
 use App\Support\Security\TwoFactor;
+use App\Support\System\Languages;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -103,5 +104,17 @@ class ErasePerson
     public static function name(): string
     {
         return __('privacy.deleted_person', [], Setting::current()->locale);
+    }
+
+    /**
+     * A name as whoever is reading should see it: the words kept in place of a
+     * deleted one, which are in the school's language on the day it was
+     * deleted, in theirs.
+     */
+    public static function shown(string $name): string
+    {
+        $words = array_map(fn (string $language) => __('privacy.deleted_person', [], $language), Languages::ALL);
+
+        return in_array($name, $words, true) ? __('privacy.deleted_person') : $name;
     }
 }

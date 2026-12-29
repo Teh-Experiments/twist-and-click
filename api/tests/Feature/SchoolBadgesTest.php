@@ -166,10 +166,10 @@ class SchoolBadgesTest extends TestCase
         $this->getJson("/api/manager/students/{$this->beto->id}/achievements")->assertForbidden();
     }
 
-    public function test_a_message_that_is_too_long_is_called_what_the_form_calls_it(): void
+    public function test_a_note_that_is_too_long_is_called_what_the_form_calls_it(): void
     {
         $this->actingAs($this->manager)->withHeader('Accept-Language', 'de')
             ->postJson("/api/manager/badges/{$this->badge()->id}/awards", ['student_ids' => [$this->ana->id], 'note' => str_repeat('x', 201)])
-            ->assertUnprocessable()->assertJsonPath('errors.note.0', fn (string $said) => str_contains($said, 'Nachricht'));
+            ->assertUnprocessable()->assertJsonPath('errors.note.0', fn (string $said) => str_contains($said, 'Notiz'));
     }
 }

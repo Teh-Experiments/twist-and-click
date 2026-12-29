@@ -43,6 +43,7 @@ return [
     'date_time_past' => 'Cette heure est déjà passée.',
     'visitor_cancelled' => 'Ce cours est annulé. Revenez sur l\'annulation pour ajouter quelqu\'un.',
     'visitor_listed' => ':name est déjà dans la liste des visiteurs de ce cours. S\'il s\'agit de deux personnes, ajoutez un nom de famille.',
+    'visitor_is_student' => 'Ce cours a déjà un élève qui s\'appelle :name. S\'agit-il d\'une autre personne du même nom ?',
     'visitor_not_yours' => 'Seule l\'école ou la personne qui a ajouté ce visiteur peut le retirer.',
     'visitors_untold' => 'L\'application ne peut pas écrire aux visiteurs. Prévenez vous-même : :who.',
     'visitor_price' => 'Ce cours n\'a pas de prix pour une seule séance. Indiquez ce que la personne paie, ou 0 si c\'est gratuit.',

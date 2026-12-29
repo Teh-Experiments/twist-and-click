@@ -25,6 +25,7 @@ use App\Support\Push\Notices;
 use App\Support\Security\Audit;
 use App\Support\System\DatabaseBackup;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Tests\Support\FakePushService;
@@ -111,6 +112,26 @@ class PersonalDataTest extends CouplesTestCase
 
         $left = SessionVisitor::query()->orderBy('id')->get()->map->only(['name', 'note'])->all();
         $this->assertSame([['name' => 'Deleted person', 'note' => null], ['name' => 'Ana', 'note' => 'From Lisbon']], $left);
+    }
+
+    public function test_she_is_called_so_in_the_language_of_whoever_reads(): void
+    {
+        $session = $this->lindy->sessions()->orderBy('starts_at')->firstOrFail();
+        $session->visitors()->create(['name' => 'Ana', 'role' => 'follower']);
+        $this->ana->forceFill(['created_at' => '2027-02-08 10:00:00'])->save();
+        $this->deleteData($this->ana)->assertNoContent();
+        // Deleted while the school wrote in English, and the school has changed since.
+        Setting::current()->update(['locale' => 'fr']);
+
+        foreach (['es' => 'Persona eliminada', 'en' => 'Deleted person', 'de' => 'Gelöschte Person', 'fr' => 'Personne supprimée'] as $language => $words) {
+            $page = $this->withHeader('Accept-Language', $language)->getJson("/api/manager/sessions/{$session->id}")->assertOk();
+            $this->assertSame([$words, $words], [
+                collect($page->json('data.students'))->firstWhere('user_id', $this->ana->id)['name'],
+                $page->json('data.visitors.0.name'),
+            ]);
+        }
+        $this->assertSame('Deleted person', DB::table('users')->where('id', $this->ana->id)->value('name'));
+        $this->assertSame('Ben', $this->ben->refresh()->name);
     }
 
     public function test_the_emails_to_others_no_longer_name_her(): void

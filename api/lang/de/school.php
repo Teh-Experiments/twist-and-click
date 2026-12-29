@@ -43,6 +43,7 @@ return [
     'date_time_past' => 'Diese Uhrzeit ist schon vorbei.',
     'visitor_cancelled' => 'Dieser Termin ist abgesagt. Mach die Absage rückgängig, um jemanden hinzuzufügen.',
     'visitor_listed' => ':name steht schon auf der Gästeliste dieses Kurses. Wenn es zwei Personen sind, ergänze einen Nachnamen.',
+    'visitor_is_student' => 'In diesem Kurs ist schon jemand namens :name angemeldet. Ist das eine andere Person mit demselben Namen?',
     'visitor_not_yours' => 'Nur die Schule oder wer diesen Gast hinzugefügt hat, kann ihn entfernen.',
     'visitors_untold' => 'Die App kann Gästen nicht schreiben. Sag selbst Bescheid: :who.',
     'visitor_price' => 'Dieser Kurs hat keinen Preis für einen einzelnen Termin. Gib ein, was die Person zahlt, oder 0, wenn nichts.',

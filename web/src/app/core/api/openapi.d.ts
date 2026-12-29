@@ -3160,7 +3160,8 @@ export interface paths {
     /**
      * They count as coming that day, even over the places of the room. They
      *     pay the class's price for a single class unless it says another one,
-     *     which it must when the class has none
+     *     which it must when the class has none. Someone called like one of the
+     *     students on the list is only added with `confirm`
      */
     post: operations['manager.visitor.store'];
     delete?: never;
@@ -3593,6 +3594,8 @@ export interface components {
       start: string;
       end: string;
       class: components['schemas']['ClassSummary'];
+      /** @description Called off after somebody wrote its notes. */
+      cancelled: boolean;
       note: string | null;
       author: string | null;
       size: number;
@@ -6198,6 +6201,7 @@ export interface operations {
             terms: {
               id: number;
               name: string;
+              starts_on: string;
               held: number;
               danced: number;
               attendance: number | null;
@@ -15642,6 +15646,7 @@ export interface operations {
           /** @enum {string|null} */
           role?: 'leader' | 'follower' | 'both' | null;
           note?: string | null;
+          confirm?: boolean;
           price?: number | null;
         };
       };
@@ -15661,6 +15666,17 @@ export interface operations {
       };
       401: components['responses']['AuthenticationException'];
       404: components['responses']['ModelNotFoundException'];
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            message: string | null;
+            confirm_required: boolean;
+          };
+        };
+      };
       422: components['responses']['ValidationException'];
       /** @description Too many requests */
       429: {
@@ -15770,6 +15786,7 @@ export interface operations {
           /** @enum {string|null} */
           role?: 'leader' | 'follower' | 'both' | null;
           note?: string | null;
+          confirm?: boolean;
         };
       };
     };
@@ -15788,6 +15805,17 @@ export interface operations {
       };
       401: components['responses']['AuthenticationException'];
       404: components['responses']['ModelNotFoundException'];
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            message: string | null;
+            confirm_required: boolean;
+          };
+        };
+      };
       422: components['responses']['ValidationException'];
       /** @description Too many requests */
       429: {

@@ -43,6 +43,7 @@ return [
     'date_time_past' => 'Esa hora ya ha pasado.',
     'visitor_cancelled' => 'Esta clase está cancelada. Deshaz la cancelación para añadir a alguien.',
     'visitor_listed' => ':name ya está en la lista de visitantes de esta clase. Si son dos personas, añade un apellido.',
+    'visitor_is_student' => 'En esta clase ya hay un alumno que se llama :name. ¿Es otra persona con el mismo nombre?',
     'visitor_not_yours' => 'Solo la escuela o quien añadió a este visitante puede quitarlo.',
     'visitors_untold' => 'La aplicación no puede escribir a los visitantes. Avisa tú a: :who.',
     'visitor_price' => 'Esta clase no tiene precio para venir una sola vez. Escribe lo que paga, o 0 si nada.',

@@ -141,8 +141,12 @@ class RecapsTest extends TestCase
             ->assertJsonPath('data.0.date', '2027-01-12')
             ->assertJsonPath('data.0.start', '19:00')
             ->assertJsonPath('data.0.missed', true)
+            ->assertJsonPath('data.0.cancelled', false)
             ->assertJsonPath('seen_at', null)
             ->assertJsonPath('space', null);
+        $session->update(['status' => 'cancelled']);
+        $this->getJson('/api/recaps')->assertJsonPath('data.0.cancelled', true);
+        $session->update(['status' => 'scheduled']);
         // On a pause that day, they missed it too.
         Absence::query()->delete();
         $this->getJson('/api/recaps')->assertJsonPath('data.0.missed', false);

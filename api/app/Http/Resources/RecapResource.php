@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\SessionStatus;
 use App\Models\SessionRecap;
 use App\Support\Recaps\RecapAccess;
 use App\Support\Recaps\RecapFiles;
@@ -32,6 +33,8 @@ class RecapResource extends JsonResource
             'start' => $session->starts_at->setTimezone($zone)->format('H:i'),
             'end' => $session->ends_at->setTimezone($zone)->format('H:i'),
             'class' => ClassSummary::on($session),
+            // Called off after somebody wrote its notes.
+            'cancelled' => $session->status === SessionStatus::Cancelled,
             'note' => $this->note,
             'author' => $this->author?->name,
             'size' => $this->size,

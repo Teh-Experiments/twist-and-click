@@ -135,6 +135,18 @@ class EnrolmentDatesTest extends TestCase
         $this->assertSame([], $this->roster('2027-01-12'));
     }
 
+    public function test_removing_someone_before_a_class_was_held_leaves_nothing_behind(): void
+    {
+        // The only date gone by was a holiday: she never had a class to keep, or to pay.
+        Holiday::query()->create(['name' => 'Reyes', 'starts_on' => '2027-01-05', 'ends_on' => '2027-01-06']);
+        app(SessionScheduler::class)->syncAll();
+        $id = $this->enrol($this->lola)->json('data.id');
+
+        CarbonImmutable::setTestNow('2027-01-07 10:00:00');
+        $this->deleteJson("/api/manager/enrolments/$id")->assertNoContent();
+        $this->assertDatabaseMissing('enrolments', ['id' => $id]);
+    }
+
     public function test_changing_role_mid_term_keeps_the_old_role_in_past_classes(): void
     {
         $id = $this->enrol($this->lola)->json('data.id');

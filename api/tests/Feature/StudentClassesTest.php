@@ -169,7 +169,7 @@ class StudentClassesTest extends CouplesTestCase
             ->assertJsonPath('enrolment.term.name', 'Winter')
             ->assertJsonPath('stats.danced', 2)
             ->assertJsonPath('all_time', ['since' => '2027-01-05', 'held' => 4, 'danced' => 2, 'attendance' => 0.5, 'minutes' => 120])
-            ->assertJsonPath('terms.0', ['id' => $spring->id, 'name' => 'Spring', 'held' => 0, 'danced' => 0, 'attendance' => null, 'minutes' => 0])
+            ->assertJsonPath('terms.0', ['id' => $spring->id, 'name' => 'Spring', 'starts_on' => $spring->starts_on->toDateString(), 'held' => 0, 'danced' => 0, 'attendance' => null, 'minutes' => 0])
             ->assertJsonPath('terms.1.name', 'Winter')
             ->assertJsonPath('sessions.1.absence.late', false);
         $this->assertSame(['danced', 'notice', 'late', 'danced', null, null, null, null], array_column($res->json('sessions'), 'outcome'));

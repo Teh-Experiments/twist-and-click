@@ -12,7 +12,10 @@ class EnsureBulletinBoard
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless(BulletinBoard::enabled(), 403, __('board.off'));
+        if (! BulletinBoard::enabled()) {
+            // A page open since before it was switched off says this, not that they are not allowed.
+            return response()->json(['message' => __('board.off'), 'switched_off' => true], 403);
+        }
 
         return $next($request);
     }

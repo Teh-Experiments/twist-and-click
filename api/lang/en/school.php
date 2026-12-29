@@ -43,6 +43,7 @@ return [
     'date_time_past' => 'That time has already passed.',
     'visitor_cancelled' => 'This class is cancelled. Undo the cancellation to add someone.',
     'visitor_listed' => ':name is already on this class\'s list of visitors. If they are two people, add a surname.',
+    'visitor_is_student' => 'This class already has a student called :name. Is this somebody else with the same name?',
     'visitor_not_yours' => 'Only the school or whoever added this visitor can remove them.',
     'visitors_untold' => 'The app can\'t write to visitors. Tell them yourself: :who.',
     'visitor_price' => 'This class has no price for a single class. Write what they pay, or 0 if nothing.',

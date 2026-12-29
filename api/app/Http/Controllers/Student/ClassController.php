@@ -118,7 +118,7 @@ class ClassController extends Controller
      *     usual: array{start: string, end: string, duration_minutes: int, room: array{id: int, name: string}}|null,
      *     class: ClassSummary
      *   }>,
-     *   terms: list<array{id: int, name: string, held: int, danced: int, attendance: float|null, minutes: int}>,
+     *   terms: list<array{id: int, name: string, starts_on: string, held: int, danced: int, attendance: float|null, minutes: int}>,
      *   all_time: array{held: int, danced: int, attendance: float|null, minutes: int, since: string|null},
      *   absence_limit: array{max: int, used: array<string, int>}|null,
      *   timezone: string

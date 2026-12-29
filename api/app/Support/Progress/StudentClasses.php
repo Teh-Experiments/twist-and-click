@@ -100,7 +100,7 @@ class StudentClasses
             'sessions' => collect($this->sessions->present($student, $sessions, $spans))
                 ->map(fn (array $s) => $s + ['outcome' => $outcomes->get($s['id'])]),
             // Every term they took this class, the latest first.
-            'terms' => $terms->map(fn (Term $t) => ['id' => $t->id, 'name' => $t->name]
+            'terms' => $terms->map(fn (Term $t) => ['id' => $t->id, 'name' => $t->name, 'starts_on' => $t->starts_on->toDateString()]
                 + $this->tally($all->filter(fn (HistoryEntry $e) => $e->session->term_id === $t->id))),
             'all_time' => ['since' => $danced->first()?->date] + $this->tally($all),
             ...$this->rules($student, $sessions),
