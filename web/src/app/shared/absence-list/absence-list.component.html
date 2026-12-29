@@ -30,7 +30,14 @@
         }}</app-status>
       } @else {
         <app-status [tone]="a.late ? 'warning' : 'success'">
-          {{ (a.late ? 'absences.lateShort' : 'absences.inTimeShort') | translate }}
+          {{
+            (a.no_show
+              ? 'absences.noShowShort'
+              : a.late
+                ? 'absences.lateShort'
+                : 'absences.inTimeShort'
+            ) | translate
+          }}
         </app-status>
       }
       @if (a.recap) {

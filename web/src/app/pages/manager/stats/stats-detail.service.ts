@@ -95,7 +95,7 @@ export class StatsDetailService {
         label: 'stats.student',
         type: 'name',
         value: (s) => s.name,
-        link: (s) => studentLink(s.user_id, d.term.id),
+        link: (s) => studentLink(s, d.term.id),
         note: (s) => (s.active ? null : { key: 'setup.accountInactive', tone: 'muted' }),
         detail: (s) =>
           [
@@ -130,7 +130,7 @@ export class StatsDetailService {
         label: 'stats.student',
         type: 'name',
         value: (c) => c.name,
-        link: (c) => studentLink(c.user_id, d.term.id),
+        link: (c) => studentLink(c, d.term.id),
       },
       { key: 'taken', label: 'stats.spotsTaken', type: 'count', value: (c) => c.taken, main: true },
       { key: 'leader', label: 'stats.asLeader', type: 'count', value: (c) => c.leader },

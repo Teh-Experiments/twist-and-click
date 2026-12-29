@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Role, School, SessionInfo, User } from './session.model';
+import { noteAccount, onAccountNoted, someoneElse } from './signed-in.utils';
 
 /**
  * Holds who is logged in and the basic school information.
@@ -23,12 +24,27 @@ export class SessionService {
     this.user() && !this.isManager() ? (this.school()?.contact ?? null) : null,
   );
 
+  constructor() {
+    onAccountNoted(() => this.leaveToSomeoneElse());
+  }
+
+  /**
+   * Someone else has logged in, in another tab of this browser: this page
+   * would act in their name, so it loads again as theirs.
+   */
+  leaveToSomeoneElse(): boolean {
+    const gone = someoneElse(this.user()?.id);
+    if (gone) this.reload();
+    return gone;
+  }
+
   async load(): Promise<void> {
     const info = await firstValueFrom(this.http.get<SessionInfo>('api/session'));
     this.installed.set(info.installed);
     this.updateRequired.set(!!info.update_required);
     this.demo.set(!!info.demo);
     this.user.set(info.user);
+    if (info.user) noteAccount(info.user.id);
     this.school.set(info.school);
   }
 
@@ -62,6 +78,7 @@ export class SessionService {
   /** Someone has logged in: what the school only tells its own people is asked for now. */
   private enter(user: User): User {
     this.user.set(user);
+    noteAccount(user.id);
     // In the demo, the school is now the visitor's own copy.
     if (user.role !== 'manager' || this.demo()) void this.refreshSchool();
     return user;

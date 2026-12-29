@@ -41,12 +41,14 @@ export class ClassPartnerComponent {
   private readonly answers = inject(PartnerAnswersService);
 
   readonly enrolment = input.required<Enrolment>();
+  /** False when no class is left to dance together: nobody can be asked any more. */
+  readonly goesOn = input(true);
 
   private readonly action = actionRunner();
   protected readonly busy = this.action.busy;
   protected readonly ready = this.partners.loaded;
   protected readonly states = STATES;
-  protected readonly canAsk = this.partners.canAsk;
+  protected readonly canAsk = computed(() => this.goesOn() && this.partners.canAsk());
   protected readonly request = computed(() => this.partners.sentFor(this.enrolment()));
   /** Someone who asked and got a yes: the school confirms it next. */
   protected readonly accepted = computed(() => this.partners.acceptedFor(this.enrolment()));

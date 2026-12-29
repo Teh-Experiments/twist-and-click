@@ -124,6 +124,11 @@
               </span>
               <span class="justify-self-end">
                 @if (c.discipline.partnered && c.counts.total) {
+                  @if (withoutRole(c); as n) {
+                    <app-status tone="warning" data-testid="without-role">{{
+                      countKey('dashboard.withoutRole', n) | translate: { n }
+                    }}</app-status>
+                  }
                   @if (gap(c); as g) {
                     <app-status tone="warning">{{
                       (g.role === 'leader'
@@ -131,7 +136,7 @@
                         : 'enrolments.missingFollower'
                       ) | translate: { n: g.count }
                     }}</app-status>
-                  } @else {
+                  } @else if (!withoutRole(c)) {
                     <app-status tone="success">{{ 'dashboard.balanced' | translate }}</app-status>
                   }
                 }

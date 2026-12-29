@@ -57,6 +57,8 @@ export interface TermStats {
 export interface StudentAttendance {
   user_id: number;
   name: string;
+  /** Their data was deleted: they have no page. */
+  deleted?: boolean;
   sessions: number;
   absences: number;
   in_time: number;
@@ -92,6 +94,8 @@ export interface ClassSessionStats {
 export interface ClassStudentStats {
   user_id: number;
   name: string;
+  /** Their data was deleted: they have no page. */
+  deleted?: boolean;
   active: boolean;
   role: DanceRole | null;
   /** Set when they joined after the term began. */
@@ -121,7 +125,14 @@ export interface ClassStatsDetail {
   sessions: ClassSessionStats[];
   students: ClassStudentStats[];
   /** Students from other classes who covered open spots here. */
-  coverers: { user_id: number; name: string; taken: number; leader: number; follower: number }[];
+  coverers: {
+    user_id: number;
+    name: string;
+    deleted?: boolean;
+    taken: number;
+    leader: number;
+    follower: number;
+  }[];
 }
 
 /** One student's statistics, in a term or (term null) in every term. */

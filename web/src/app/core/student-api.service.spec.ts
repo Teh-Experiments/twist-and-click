@@ -41,7 +41,7 @@ const CALLS: Call[] = [
     'PUT',
     'achievements/preferences',
   ],
-  ['setGoal', (a) => a.setGoal(20), 'PUT', 'goal'],
+  ['setGoal', (a) => a.setGoal(1, 20), 'PUT', 'goal'],
   ['partnerRequests', (a) => a.partnerRequests(), 'GET', 'partner-requests'],
   [
     'askPartner',

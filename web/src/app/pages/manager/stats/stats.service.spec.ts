@@ -76,6 +76,10 @@ describe('StatsService', () => {
       tab: 'stats',
       term: 7,
     });
+    // Nowhere, once their data was deleted.
+    expect(service.studentColumns(7)[0].link!({ ...st.students[0], deleted: true })).toBeNull();
+    const erased = { ...d.students[0], deleted: true };
+    expect(detail.classStudentColumns(d)[0].link!(erased)).toBeNull();
     expect(show(service.studentColumns(7), st.students[0]).map((c) => c[0])).toEqual([
       'Eva Ruiz',
       0.7,

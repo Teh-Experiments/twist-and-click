@@ -6,7 +6,7 @@ import { SchoolClockService } from '../../../core/school-clock.service';
 import { SessionDetail, TeacherSessionDetail } from '../../../core/school.model';
 import { formatDate } from '../../dates.utils';
 import { STAGE, UI } from '../../ui.imports';
-import { sessionStatus } from '../session-status.utils';
+import { FINISHED, isFinished, sessionStatus } from '../session-status.utils';
 
 /**
  * The top of a class date's page, for managers and teachers: Back, arrows to
@@ -39,7 +39,10 @@ export class SessionHeadComponent {
 
   protected readonly status = computed(() => {
     const s = this.session();
-    return s ? sessionStatus(s, s.counts, s.date === this.clock.today()) : null;
+    if (!s) return null;
+    return isFinished(s, this.clock.now())
+      ? FINISHED
+      : sessionStatus(s, s.counts, s.date === this.clock.today());
   });
 
   protected readonly dateLabel = computed(() => {

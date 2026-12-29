@@ -464,7 +464,7 @@
       "couplePrice": "Price for a couple",
       "perCouple": "per couple",
       "bundles": "Bundles: several classes a week",
-      "bundlesHint": "One price for taking several weekly classes together, for example 2 classes for €80 a month. Each student is charged the bundle for their number of classes (the biggest that fits, and another for any left over). Classes with their own price are charged apart.",
+      "bundlesHint": "One price for taking several weekly classes together, for example 2 classes for €80 a month. Each student is charged the bundle for their number of classes (the biggest that fits, and another for any left over). Classes with their own price are charged apart. A bundle has no price per class date.",
       "bundleName": "Name",
       "bundleClasses": "Classes",
       "addBundle": "Add bundle",
@@ -1286,6 +1286,7 @@
     "price": "Price:",
     "priceHint": "What this class costs for each way of paying.",
     "priceHintBundles": "What this class costs on its own. With several classes a week, the term's bundles apply.",
+    "bundled": "That is this class on its own. Together with their other classes, a bundle is charged.",
     "move": "Move to another class",
     "moveTitle": "Move {{name}} to another class",
     "moveHelp": "Now in {{from}}. They leave that class and join the new one from the next date of each. Classes already held stay as they were, and they keep paying the same way.",
@@ -1634,6 +1635,10 @@
     "balanced": "Balanced",
     "missingLeader": "Leaders short: {{n}}",
     "missingFollower": "Followers short: {{n}}",
+    "withoutRole": {
+      "one": "1 student without a role",
+      "other": "{{n}} students without a role"
+    },
     "deadlineOpen": "In-time notices until {{time}}",
     "deadlineClosed": "Notice deadline passed",
     "absenceOne": "1 absence",
@@ -1771,6 +1776,7 @@
       }
     },
     "balancedHint": "Leaders and followers coming are balanced, counting those who dance both roles.",
+    "withoutRoleHint": "Say in Enrolments whether they lead or follow. Until then the app can't tell whether the class is balanced.",
     "came": "Came",
     "didNotCome": "Didn't come",
     "markNoShow": "Didn't come",
@@ -2658,8 +2664,8 @@
     "ofSchool": "A challenge for the whole school",
     "ofClass": "A challenge for the class {{class}}",
     "how": {
-      "one": "Everyone together, up to {{n}} class. Each class you go to adds one.",
-      "other": "Everyone together, up to {{n}} classes. Each class you go to adds one."
+      "one": "Together you want to reach {{n}} class. Each class you go to adds one.",
+      "other": "Together you want to reach {{n}} classes. Each class you go to adds one."
     }
   },
   "wrapUp": {
@@ -2818,8 +2824,8 @@
       "fortnight": "Every two weeks",
       "month": "Every month, same weekday",
       "monthHint": "Monthly takes the weekday of the first date: the first Friday, the last Sunday…",
-      "from": "From",
-      "until": "Until",
+      "from": "First day",
+      "until": "Last day",
       "none": "The event already has all those dates: none was added."
     },
     "form": {

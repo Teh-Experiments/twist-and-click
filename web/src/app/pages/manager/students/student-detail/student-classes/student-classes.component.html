@@ -47,6 +47,7 @@
                   data-testid="role"
                   [options]="roleOptions"
                   [value]="e.role"
+                  [placeholder]="'enrolments.role' | translate"
                   (valueChange)="changeRole.emit({ e, role: $event! })"
                   [aria-label]="'enrolments.role' | translate"
                 />
@@ -66,6 +67,11 @@
           @if (row.price; as only) {
             <p class="text-muted-foreground text-sm" data-testid="price">
               {{ 'setup.term.per.' + only.unit | translate: { price: money(only.amount) } }}
+            </p>
+          }
+          @if (row.bundled) {
+            <p class="text-muted-foreground text-xs" data-testid="bundled">
+              {{ 'enrolments.bundled' | translate }}
             </p>
           }
           @if (dates.ended) {
@@ -93,6 +99,7 @@
               variant="ghost"
               size="icon-sm"
               [class.text-primary]="!!row.partner"
+              [disabled]="!e.role"
               (click)="editPartner.emit(e)"
               [attr.aria-label]="(row.partner ? 'partners.options' : 'partners.add') | translate"
               [hlmTooltip]="(row.partner ? 'partners.options' : 'partners.add') | translate"

@@ -80,7 +80,7 @@ export class TopStudentsComponent {
         label: 'stats.student',
         type: 'name',
         value: (s) => s.name,
-        link: (s) => studentLink(s.user_id, this.termId() || undefined),
+        link: (s) => studentLink(s, this.termId() || undefined),
         note: (s) =>
           !s.active
             ? { key: 'income.top.left', tone: 'muted' }

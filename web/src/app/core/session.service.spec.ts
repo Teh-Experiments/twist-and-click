@@ -16,7 +16,10 @@ describe('SessionService', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    localStorage.clear();
+  });
 
   it('loads installation state, user and school', async () => {
     const loading = service.load();
@@ -31,6 +34,24 @@ describe('SessionService', () => {
     expect(service.isManager()).toBe(true);
     expect(service.school()?.name).toBe('Swing');
     expect(service.updateRequired()).toBe(false);
+  });
+
+  it('loads the page again once someone else has logged in, in another tab', async () => {
+    const reload = vi.spyOn(service, 'reload').mockImplementation(() => {});
+    const loading = service.load();
+    http.expectOne('api/session').flush({
+      installed: true,
+      user: { id: 1, name: 'Ana', email: 'ana@example.com', role: 'manager', locale: 'es' },
+      school: null,
+    });
+    await loading;
+    const key = localStorage.key(0)!;
+    dispatchEvent(new StorageEvent('storage', { key }));
+    expect(service.leaveToSomeoneElse()).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+    localStorage.setItem(key, '2');
+    dispatchEvent(new StorageEvent('storage', { key }));
+    expect(reload).toHaveBeenCalledOnce();
   });
 
   it('knows when a new version needs a database update', async () => {

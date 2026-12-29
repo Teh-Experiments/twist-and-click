@@ -464,7 +464,7 @@
       "couplePrice": "Preis für ein Paar",
       "perCouple": "pro Paar",
       "bundles": "Pakete: mehrere Kurse pro Woche",
-      "bundlesHint": "Ein Preis für mehrere wöchentliche Kurse zusammen, zum Beispiel 2 Kurse für 80 € im Monat. Allen wird das Paket für ihre Anzahl an Kursen berechnet (das größte passende, und ein weiteres für den Rest). Kurse mit eigenem Preis werden getrennt berechnet.",
+      "bundlesHint": "Ein Preis für mehrere wöchentliche Kurse zusammen, zum Beispiel 2 Kurse für 80 € im Monat. Allen wird das Paket für ihre Anzahl an Kursen berechnet (das größte passende, und ein weiteres für den Rest). Kurse mit eigenem Preis werden getrennt berechnet. Einen Preis pro Termin gibt es für Pakete nicht.",
       "bundleName": "Name",
       "bundleClasses": "Kurse",
       "addBundle": "Paket hinzufügen",
@@ -1286,6 +1286,7 @@
     "price": "Preis:",
     "priceHint": "Was dieser Kurs bei jeder Zahlungsweise kostet.",
     "priceHintBundles": "Was dieser Kurs einzeln kostet. Bei mehreren Kursen pro Woche gelten die Pakete des Kursblocks.",
+    "bundled": "So viel kostet dieser Kurs allein. Zusammen mit den anderen Kursen wird ein Paket berechnet.",
     "move": "In anderen Kurs wechseln",
     "moveTitle": "{{name}} in einen anderen Kurs wechseln",
     "moveHelp": "Jetzt in {{from}}. Die Person verlässt diesen Kurs und kommt in den neuen, jeweils ab dem nächsten Termin. Bereits stattgefundene Termine bleiben, wie sie waren, und die Zahlungsweise bleibt gleich.",
@@ -1634,6 +1635,10 @@
     "balanced": "Ausgeglichen",
     "missingLeader": "Fehlende Leader: {{n}}",
     "missingFollower": "Fehlende Follower: {{n}}",
+    "withoutRole": {
+      "one": "1 Person ohne Rolle",
+      "other": "{{n}} Personen ohne Rolle"
+    },
     "deadlineOpen": "Rechtzeitig abmelden bis {{time}}",
     "deadlineClosed": "Abmeldefrist vorbei",
     "absenceOne": "1 Abwesenheit",
@@ -1771,6 +1776,7 @@
       }
     },
     "balancedHint": "Es kommen gleich viele Leader und Follower, wenn man alle mitzählt, die beide Rollen tanzen.",
+    "withoutRoleHint": "Gib unter Anmeldungen an, ob sie führen oder folgen. Bis dahin kann die App nicht sagen, ob der Kurs ausgeglichen ist.",
     "came": "Waren da",
     "didNotCome": "Waren nicht da",
     "markNoShow": "War nicht da",
@@ -2658,8 +2664,8 @@
     "ofSchool": "Eine Challenge für die ganze Schule",
     "ofClass": "Eine Challenge für den Kurs {{class}}",
     "how": {
-      "one": "Alle zusammen, bis zu {{n}} Termin. Jeder Termin, zu dem du kommst, zählt einen dazu.",
-      "other": "Alle zusammen, bis zu {{n}} Termine. Jeder Termin, zu dem du kommst, zählt einen dazu."
+      "one": "Zusammen wollt ihr {{n}} Termin schaffen. Jeder Termin, zu dem du kommst, zählt dazu.",
+      "other": "Zusammen wollt ihr {{n}} Termine schaffen. Jeder Termin, zu dem du kommst, zählt dazu."
     }
   },
   "wrapUp": {
@@ -2818,8 +2824,8 @@
       "fortnight": "Alle zwei Wochen",
       "month": "Jeden Monat, gleicher Wochentag",
       "monthHint": "Monatlich richtet sich nach dem Wochentag des ersten Termins: der erste Freitag, der letzte Sonntag…",
-      "from": "Von",
-      "until": "Bis",
+      "from": "Erster Tag",
+      "until": "Letzter Tag",
       "none": "Das Event hat all diese Termine schon: Es wurde keiner hinzugefügt."
     },
     "form": {

@@ -327,7 +327,7 @@ describe('StudentProgressComponent: goal and term card', () => {
     expect(form.value).toEqual({ classes: 12 });
     expect(form.removeLabel).toBeUndefined();
     expect(form.fields[0].hint).toBe('goal.hint.other');
-    expect(api.setGoal).toHaveBeenCalledWith(10);
+    expect(api.setGoal).toHaveBeenCalledWith(1, 10);
     expect(notify.success).toHaveBeenCalledWith('goal.saved');
     expect(api.progress).toHaveBeenCalledTimes(2);
   });
@@ -349,7 +349,7 @@ describe('StudentProgressComponent: goal and term card', () => {
 
     el.querySelector<HTMLElement>('[data-testid=goal]')!.click();
     await settle(fixture);
-    expect(api.setGoal).toHaveBeenCalledWith(null);
+    expect(api.setGoal).toHaveBeenCalledWith(1, null);
     expect(notify.success).toHaveBeenCalledWith('goal.removed');
 
     api.setGoal.mockRejectedValueOnce(new Error('x'));

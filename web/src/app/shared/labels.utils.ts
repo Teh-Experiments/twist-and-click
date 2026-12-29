@@ -1,4 +1,4 @@
-import { ClassTimes, ScheduleChange, Term } from '../core/school.model';
+import { ClassTimes, RoleTally, ScheduleChange, Term } from '../core/school.model';
 import { addMinutes, formatDate, weekdayNames } from './dates.utils';
 
 /** The term running today, else the next one, else the most recent one. */
@@ -23,6 +23,11 @@ export const ROLES = ['leader', 'follower', 'both'] as const;
 export function countKey(key: string, n: number): string {
   const one = n === 1 || (n === 0 && document.documentElement.lang === 'fr');
   return `${key}.${one ? 'one' : 'other'}`;
+}
+
+/** How many have no role, as when a class danced alone gets partners: only the total has them. */
+export function withoutRole(t: RoleTally): number {
+  return t.total - t.leader - t.follower - t.both;
 }
 
 /** The parts of a class that name it. */

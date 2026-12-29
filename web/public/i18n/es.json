@@ -464,7 +464,7 @@
       "couplePrice": "Precio de la pareja",
       "perCouple": "por pareja",
       "bundles": "Bonos: varias clases a la semana",
-      "bundlesHint": "Un precio por tomar varias clases semanales juntas, por ejemplo 2 clases por 80 € al mes. A cada alumno se le cobra el bono de su número de clases (el mayor que quepa, y otro para las que sobren). Las clases con precio propio van aparte.",
+      "bundlesHint": "Un precio por tomar varias clases semanales juntas, por ejemplo 2 clases por 80 € al mes. A cada alumno se le cobra el bono de su número de clases (el mayor que quepa, y otro para las que sobren). Las clases con precio propio van aparte. Un bono no tiene precio por clase suelta (cada fecha).",
       "bundleName": "Nombre",
       "bundleClasses": "Clases",
       "addBundle": "Añadir bono",
@@ -1286,6 +1286,7 @@
     "price": "Precio:",
     "priceHint": "Lo que cuesta esta clase en cada forma de pago.",
     "priceHintBundles": "Lo que cuesta esta clase sola. Con varias clases a la semana se aplican los bonos del periodo.",
+    "bundled": "Es lo que cuesta esta clase sola. Junto con sus otras clases se le cobra un bono.",
     "move": "Cambiar de clase",
     "moveTitle": "Cambiar de clase a {{name}}",
     "moveHelp": "Ahora está en {{from}}. Deja esa clase y entra en la nueva desde la próxima fecha de cada una. Las clases ya dadas se quedan como estaban, y sigue pagando de la misma forma.",
@@ -1634,6 +1635,10 @@
     "balanced": "Equilibrada",
     "missingLeader": "Faltan leaders: {{n}}",
     "missingFollower": "Faltan followers: {{n}}",
+    "withoutRole": {
+      "one": "1 alumno sin rol",
+      "other": "{{n}} alumnos sin rol"
+    },
     "deadlineOpen": "Avisos a tiempo hasta las {{time}}",
     "deadlineClosed": "Plazo de aviso cerrado",
     "absenceOne": "1 ausencia",
@@ -1771,6 +1776,7 @@
       }
     },
     "balancedHint": "Los leaders y followers que vienen están equilibrados, contando a quien baila ambos roles.",
+    "withoutRoleHint": "Di en Inscripciones si son leaders o followers. Hasta entonces la aplicación no puede saber si la clase está equilibrada.",
     "came": "Vinieron",
     "didNotCome": "No vinieron",
     "markNoShow": "No vino",
@@ -2818,8 +2824,8 @@
       "fortnight": "Cada dos semanas",
       "month": "Cada mes, el mismo día de la semana",
       "monthHint": "Cada mes toma el día de la primera fecha: el primer viernes, el último domingo…",
-      "from": "Desde",
-      "until": "Hasta",
+      "from": "Primer día",
+      "until": "Último día",
       "none": "El evento ya tiene todas esas fechas: no se ha añadido ninguna."
     },
     "form": {

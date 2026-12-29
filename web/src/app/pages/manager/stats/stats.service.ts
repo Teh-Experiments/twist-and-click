@@ -23,9 +23,16 @@ interface WeekFigures {
   spots: number;
 }
 
-/** Where a student's name leads: their statistics tab, for that term or all terms. */
-export function studentLink(userId: number, termId?: number): StatsLink {
-  return { path: ['/manager/students', userId], query: { tab: 'stats', term: termId ?? 'all' } };
+/** Where a student's name leads: their statistics tab, for that term or all terms. None once their data was deleted. */
+export function studentLink(
+  student: { user_id: number; deleted?: boolean },
+  termId?: number,
+): StatsLink | null {
+  if (student.deleted) return null;
+  return {
+    path: ['/manager/students', student.user_id],
+    query: { tab: 'stats', term: termId ?? 'all' },
+  };
 }
 
 /** Where a class leads: its statistics for that term, or the current one. */
@@ -117,7 +124,7 @@ export class StatsService {
         label: 'stats.student',
         type: 'name',
         value: (s) => s.name,
-        link: (s) => studentLink(s.user_id, termId),
+        link: (s) => studentLink(s, termId),
       },
       { key: 'attendance', label: 'stats.attendance', type: 'percent', value: (s) => s.attendance },
       { key: 'sessions', label: 'stats.sessions', type: 'count', value: (s) => s.sessions },

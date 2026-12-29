@@ -26,6 +26,16 @@ describe('EnrolmentsService', () => {
     expect(service().gap(solo)).toBeNull();
   });
 
+  it('counts the students without a role, but not where nobody has one', () => {
+    const counts = { leader: 4, follower: 4, both: 0, total: 9 };
+    const unsaid = classWithCounts({ weekday: 2, counts });
+    expect(service().withoutRole(unsaid)).toBe(1);
+    const solo = classSummary({ discipline: { id: 2, name: 'Tango', partnered: false } });
+    expect(service().withoutRole(classWithCounts({ ...solo, counts }))).toBe(0);
+    const only = { unbalanced: true, waited: false };
+    expect(service().byWeekday([unsaid], only, 'en')).toHaveLength(1);
+  });
+
   it('groups classes by weekday, optionally only the unbalanced ones or those with a waiting list', () => {
     const classes = [
       classWithCounts({ id: 1, weekday: 2 }),

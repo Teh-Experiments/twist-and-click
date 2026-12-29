@@ -241,6 +241,33 @@ describe('TermPricesComponent', () => {
     );
   });
 
+  it('has no price per class for a bundle, and none at all when that is the only option', async () => {
+    const { el, fixture, api } = await render(
+      termPrices({
+        bundles: [{ name: 'Regular', classes: 2, prices: [{ price_unit: 'month', price: 60 }] }],
+      }),
+    );
+    fill(el, '#tp-price-class', '9');
+    fixture.detectChanges();
+    expect(el.querySelector('#tp-class-9-class')).not.toBeNull();
+    expect(el.querySelector('#tp-bundle-0-class')).toBeNull();
+    submit(el);
+    await settle(fixture);
+    const sent = () => api.saveTermPrices.mock.lastCall![1];
+    expect(sent().bundles[0].prices).toEqual([
+      { price_unit: 'quarter', price: null },
+      { price_unit: 'month', price: 60 },
+    ]);
+
+    fill(el, '#tp-price-month', '');
+    fill(el, '#tp-price-quarter', '');
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid=bundles]')).toBeNull();
+    submit(el);
+    await settle(fixture);
+    expect(sent().bundles).toEqual([]);
+  });
+
   it('needs a name for each bundle', async () => {
     const { el, fixture, api } = await render();
     el.querySelector<HTMLButtonElement>('[data-testid=add-bundle]')!.click();

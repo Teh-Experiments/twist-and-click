@@ -3,7 +3,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SessionDetail } from '../../../core/school.model';
-import { sessionDetail } from '../../../../testing/fixtures';
+import { counts, inHours, sessionDetail } from '../../../../testing/fixtures';
 import { clickButton, renderHost, textOf } from '../../../../testing/providers';
 import { SessionHeadComponent } from './session-head.component';
 
@@ -40,6 +40,17 @@ describe('SessionHeadComponent', () => {
     expect(el.querySelector('header h1')!.closest('.justify-between')!.textContent).toContain(
       'Edit',
     );
+  });
+
+  it('says that a class is over, not that a role is missing', () => {
+    const short = counts({ missing: { role: 'leader', count: 2 } });
+    expect(textOf(render(sessionDetail({ counts: short })).el)).toContain('missingLeader');
+    TestBed.resetTestingModule();
+    const { el } = render(
+      sessionDetail({ counts: short, starts_at: inHours(-2), ends_at: inHours(-1) }),
+    );
+    expect(textOf(el)).toContain('dashboard.finished');
+    expect(textOf(el)).not.toContain('missingLeader');
   });
 
   it('steps to the dates before and after, in its own section', () => {

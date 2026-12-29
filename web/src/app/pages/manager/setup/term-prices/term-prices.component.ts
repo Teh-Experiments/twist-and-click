@@ -148,10 +148,10 @@ export class TermPricesComponent {
                   couple_price: isSet(c.prices[u]) ? (c.couples[u] ?? null) : null,
                 })),
               })),
-              bundles: bundles.map((b) => ({
+              bundles: (this.bundled().length ? bundles : []).map((b) => ({
                 name: b.name.trim(),
                 classes: Number(b.classes),
-                prices: offered.map((u) => ({ price_unit: u, price: b.prices[u] ?? null })),
+                prices: this.bundled().map((u) => ({ price_unit: u, price: b.prices[u] ?? null })),
               })),
             };
             // Asks before students are moved from a price that is no longer offered.
@@ -173,6 +173,9 @@ export class TermPricesComponent {
   protected readonly offered = computed(() =>
     PRICE_UNITS.filter((u) => isSet(this.model().options[u])),
   );
+
+  /** The ones a bundle can have a price for: not each class date, since it is for so many a week. */
+  protected readonly bundled = computed(() => this.offered().filter((u) => u !== 'class'));
 
   protected readonly partnered = this.classes.some((c) => c.discipline.partnered);
   /** A class with its own price can have its own price for two; the rest use the term's. */

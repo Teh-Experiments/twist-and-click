@@ -5,13 +5,14 @@ import { SessionService } from '../../../../../core/session.service';
 import { DanceRole, Enrolment, PriceUnit, Term } from '../../../../../core/school.model';
 import { weekdayNames } from '../../../../../shared/dates.utils';
 import { disciplineTint } from '../../../../../shared/discipline-colour.utils';
-import { changedRole, enrolmentSpan } from '../../../../../shared/enrolment.utils';
+import { changedRole, enrolmentSpan, isEnded } from '../../../../../shared/enrolment.utils';
 import { SelectComponent } from '../../../../../shared/forms/select/select.component';
 import { keyedOptions } from '../../../../../shared/forms/select/select.utils';
 import { ROLES } from '../../../../../shared/labels.utils';
 import { formatMoney, priceUnitOf } from '../../../../../shared/money.utils';
 import {
   classPriceOptions,
+  inBundle,
   planChoices,
   priceEach,
 } from '../../../../../shared/plan-options.utils';
@@ -55,10 +56,29 @@ export class StudentClassesComponent {
   protected readonly roleOptions = keyedOptions(ROLES, 'roles.');
 
   private readonly weekdays = computed(() => weekdayNames(this.language.current(), 'short'));
+  /** Their classes that count towards a bundle of the term, by term and way of paying. */
+  private readonly bundled = computed(() => {
+    const today = this.today();
+    const together = this.items().filter((e) => !isEnded(e, today) && inBundle(e, this.termOf(e)));
+    return new Set(
+      together
+        .filter((e) => {
+          const term = this.termOf(e);
+          const unit = priceUnitOf(e, term);
+          const n = new Set(
+            together
+              .filter((o) => o.term_id === e.term_id && priceUnitOf(o, term) === unit)
+              .map((o) => o.dance_class_id),
+          ).size;
+          return term?.bundles?.some((b) => b.price_unit === unit && b.classes <= n);
+        })
+        .map((e) => e.id),
+    );
+  });
   protected readonly rows = computed(() =>
     this.items().map((e) => {
       const dates = enrolmentSpan(e, this.language.current(), this.today());
-      const term = this.terms().find((t) => t.id === e.term_id);
+      const term = this.termOf(e);
       const prices = classPriceOptions(term, e.dance_class_id);
       const open = this.editable() && !dates.ended;
       const partner = !dates.ended ? (e.partner ?? null) : null;
@@ -71,7 +91,7 @@ export class StudentClassesComponent {
         leftKey: changedRole(e, this.items(), this.today())
           ? 'enrolments.changedRole'
           : 'enrolments.leftOn',
-        pickRole: open && e.role !== null,
+        pickRole: open && e.class!.discipline.partnered,
         /** Partnered and still running: its partner shows, and can be chosen when editable. */
         partner,
         plans: open && prices.length > 1 ? planChoices(prices, this.money, !!partner) : null,
@@ -80,8 +100,14 @@ export class StudentClassesComponent {
           open && prices.length === 1
             ? { unit: prices[0].price_unit, amount: priceEach(prices[0], !!partner) }
             : null,
+        /** Charged with their other classes, so not what this one costs alone. */
+        bundled: open && this.bundled().has(e.id),
         plan: priceUnitOf(e, term),
       };
     }),
   );
+
+  private termOf(e: Enrolment): Term | undefined {
+    return this.terms().find((t) => t.id === e.term_id);
+  }
 }

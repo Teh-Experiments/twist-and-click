@@ -1,5 +1,5 @@
-import { ClassSession, SessionCounts } from '../../core/school.model';
-import { countKey } from '../labels.utils';
+import { ClassSession, RoleTally, SessionCounts } from '../../core/school.model';
+import { countKey, withoutRole } from '../labels.utils';
 import { StatusTone } from '../ui/status-badge/status-badge.component';
 
 export interface SessionStatusInfo {
@@ -14,13 +14,14 @@ export interface SessionStatusInfo {
 
 /**
  * The one status a session shows on cards and in lists: cancelled, short of a
- * role, or balanced. Classes without partner roles have no balance, so they
- * show nothing unless cancelled. With today's date given, a class of today
- * says so ("Today, leaders missing"), apart from the enrolments of the class.
+ * role, with students whose role nobody has said, or balanced. Classes without
+ * partner roles have no balance, so they show nothing unless cancelled. With
+ * today's date given, a class of today says so ("Today, leaders missing"),
+ * apart from the enrolments of the class.
  */
 export function sessionStatus(
   s: Pick<ClassSession, 'status' | 'cancel_reason' | 'class'>,
-  counts?: Pick<SessionCounts, 'missing'> & { enrolled: { total: number } | number },
+  counts?: Pick<SessionCounts, 'missing'> & { enrolled: RoleTally | number },
   today = false,
 ): SessionStatusInfo | null {
   if (s.status === 'cancelled') {
@@ -31,6 +32,17 @@ export function sessionStatus(
   if (!counts || !s.class.discipline.partnered) return null;
   const enrolled = typeof counts.enrolled === 'number' ? counts.enrolled : counts.enrolled.total;
   if (!enrolled) return null;
+  const unknown = typeof counts.enrolled === 'number' ? 0 : withoutRole(counts.enrolled);
+  // Short of a role whichever way those would dance: that comes first.
+  if (unknown && !((counts.missing?.count ?? 0) > unknown)) {
+    return {
+      tone: 'warning',
+      icon: 'iconoirWarningTriangle',
+      key: countKey('dashboard.withoutRole', unknown),
+      params: { n: unknown },
+      hint: 'session.withoutRoleHint',
+    };
+  }
   if (counts.missing) {
     const leader = counts.missing.role === 'leader';
     return {
@@ -53,6 +65,18 @@ export function sessionStatus(
     key: 'dashboard.balanced',
     hint: 'session.balancedHint',
   };
+}
+
+/** A class that is over has no balance to fix. */
+export const FINISHED: SessionStatusInfo = {
+  tone: 'muted',
+  icon: 'iconoirCheckCircle',
+  key: 'dashboard.finished',
+};
+
+/** Went ahead and is over. */
+export function isFinished(s: { status: string; ends_at: string }, now: number): boolean {
+  return s.status === 'scheduled' && Date.parse(s.ends_at) <= now;
 }
 
 /** Goes ahead and has started: the moment to mark who didn't come, and to look back on it. */

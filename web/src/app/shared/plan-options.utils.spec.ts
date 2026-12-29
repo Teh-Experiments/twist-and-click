@@ -1,5 +1,5 @@
-import { term } from '../../testing/fixtures';
-import { classPriceOptions, planChoices } from './plan-options.utils';
+import { enrolment, term } from '../../testing/fixtures';
+import { classPriceOptions, inBundle, planChoices } from './plan-options.utils';
 
 describe('plan options', () => {
   const priced = term({
@@ -40,5 +40,30 @@ describe('plan options', () => {
     expect(each(true)).toEqual(['35 €', '110 €']);
     expect(each(false)).toEqual(['40 €', '110 €']);
     expect(each()).toEqual(['40 €', '110 €']);
+  });
+
+  it('counts a class towards a bundle unless it has its own price or is paid as a couple', () => {
+    const bundled = term({
+      price_unit: 'month',
+      prices: [
+        { price_unit: 'month', price: 40, couple_price: 70 },
+        { price_unit: 'quarter', price: 110 },
+      ],
+      class_prices: [{ dance_class_id: 11, price_unit: 'month', price: 55 }],
+      bundles: [
+        { name: 'Two', classes: 2, price_unit: 'month', price: 60 },
+        { name: 'Two', classes: 2, price_unit: 'quarter', price: 160 },
+      ],
+    });
+    const partner = { couple_id: 1, user_id: 21, name: 'Iván' };
+    const counts = (over: Parameters<typeof enrolment>[0], of = bundled) =>
+      inBundle(enrolment({ dance_class_id: 10, price_unit: 'month', ...over }), of);
+    expect(counts({})).toBe(true);
+    expect(counts({ dance_class_id: 11 })).toBe(false);
+    expect(counts({ dance_class_id: 11, price_unit: 'quarter' })).toBe(true);
+    expect(counts({ partner })).toBe(false);
+    expect(counts({ partner, price_unit: 'quarter' })).toBe(true);
+    expect(counts({}, { ...bundled, bundles: [] })).toBe(false);
+    expect(inBundle(enrolment(), undefined)).toBe(false);
   });
 });

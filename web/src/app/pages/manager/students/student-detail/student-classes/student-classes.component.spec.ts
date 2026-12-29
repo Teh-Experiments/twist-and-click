@@ -73,6 +73,8 @@ describe('StudentClassesComponent', () => {
     expect(removed.map((e) => e.id)).toEqual([1, 2]);
   });
 
+  const solo = classSummary({ discipline: { id: 2, name: 'Tango', partnered: false } });
+
   const prices = [
     { price_unit: 'month' as const, price: 40 },
     { price_unit: 'quarter' as const, price: 110 },
@@ -131,7 +133,7 @@ describe('StudentClassesComponent', () => {
   it('offers only what applies: no role without partners, no price with one, only dates once ended', () => {
     const { rows } = render(
       [
-        enrolment({ id: 1, role: null }),
+        enrolment({ id: 1, role: null, class: solo }),
         enrolment({ id: 2, ends_on: '2026-10-01' }),
         enrolment({ id: 3 }),
       ],
@@ -161,7 +163,7 @@ describe('StudentClassesComponent', () => {
         enrolment({ id: 1, partner }),
         enrolment({ id: 2 }),
         enrolment({ id: 3, partner, ends_on: '2026-10-01' }),
-        enrolment({ id: 4, role: null }),
+        enrolment({ id: 4, role: null, class: solo }),
       ],
       { editable: true },
     );
@@ -173,5 +175,46 @@ describe('StudentClassesComponent', () => {
     expect(opened).toEqual([1, 2, 1]);
     expect(textOf(rows[2])).not.toContain('partners.');
     expect(rows[3].querySelector('[aria-label="partners.add"]')).toBeNull();
+  });
+
+  it('lets someone without a role be given one, as when their class got partners', () => {
+    const { rows, component } = render([enrolment({ role: null })], { editable: true });
+    const seen: unknown[] = [];
+    component.changeRole.subscribe(({ role }) => seen.push(role));
+    const partner = rows[0].querySelector<HTMLButtonElement>('[aria-label="partners.add"]')!;
+    expect(partner.disabled).toBe(true);
+    choose(rows[0], '[data-testid=role]', 'roles.follower');
+    expect(seen).toEqual(['follower']);
+  });
+
+  it('says which prices a bundle takes the place of', () => {
+    const month = { price_unit: 'month' as const };
+    const inClass = (id: number, over: Partial<Enrolment> = {}) =>
+      enrolment({ id, dance_class_id: id, ...over });
+    const bundled = (items: Enrolment[], over: Parameters<typeof term>[0] = {}) => {
+      TestBed.resetTestingModule();
+      const { rows } = render(items, {
+        editable: true,
+        terms: [
+          term({
+            ...month,
+            prices: [{ ...month, price: 40 }],
+            bundles: [{ name: 'Two', classes: 2, ...month, price: 60 }],
+            ...over,
+          }),
+        ],
+      });
+      return rows.map((r) => !!r.querySelector('[data-testid=bundled]'));
+    };
+    expect(bundled([inClass(1), inClass(2)])).toEqual([true, true]);
+    expect(bundled([inClass(1)])).toEqual([false]);
+    // Two rows of one class, as after a change of role, are one class.
+    expect(bundled([inClass(1), enrolment({ id: 9, dance_class_id: 1 })])).toEqual([false, false]);
+    expect(bundled([inClass(1), inClass(2, { ends_on: '2026-10-01' })])).toEqual([false, false]);
+    expect(
+      bundled([inClass(1), inClass(2), inClass(3)], {
+        class_prices: [{ dance_class_id: 3, ...month, price: 55 }],
+      }),
+    ).toEqual([true, true, false]);
   });
 });

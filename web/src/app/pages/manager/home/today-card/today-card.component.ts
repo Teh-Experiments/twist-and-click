@@ -7,18 +7,12 @@ import { UI } from '../../../../shared/ui.imports';
 import { BalanceBarComponent } from '../../../../shared/ui/balance-bar/balance-bar.component';
 import { MeterComponent } from '../../../../shared/ui/meter/meter.component';
 import {
-  SessionStatusInfo,
+  FINISHED,
   comingText,
+  isFinished,
   sessionStatus,
 } from '../../../../shared/sessions/session-status.utils';
 import { ManagerHomeService } from '../manager-home.service';
-
-/** A class that is over has no balance to fix. */
-const FINISHED: SessionStatusInfo = {
-  tone: 'muted',
-  icon: 'iconoirCheckCircle',
-  key: 'dashboard.finished',
-};
 
 /**
  * One of today's classes on the manager's Today, tinted by its discipline:
@@ -40,10 +34,7 @@ export class TodayCardComponent {
   readonly timezone = input('UTC');
 
   /** Over and not cancelled: who came, and nothing left to fix. */
-  protected readonly finished = computed(() => {
-    const { status, ends_at } = this.session();
-    return status === 'scheduled' && Date.parse(ends_at) <= this.clock.now();
-  });
+  protected readonly finished = computed(() => isFinished(this.session(), this.clock.now()));
   protected readonly status = computed(() => {
     const s = this.session();
     return this.finished() ? FINISHED : sessionStatus(s, s.counts, true);
