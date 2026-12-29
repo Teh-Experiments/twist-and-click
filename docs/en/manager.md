@@ -30,7 +30,9 @@ hop or Tango. It can be:
 
 - **Partnered**: students dance as _leader_, _follower_ or both. The app counts
   how many of each role every class has.
-- **Individual**: no roles, for example Solo jazz.
+- **Individual**: no roles, for example Solo jazz. If you make it partnered
+  later, its students have no role yet: the app asks you first, and
+  **Enrolments** marks those classes until you say who leads and who follows.
 
 Each discipline has its levels. Drag them into order from easiest to hardest:
 the order matters for open spots. Each discipline shows its weekly classes and
@@ -73,10 +75,11 @@ is chosen in **Settings > School rules**.
 **Bundles** price by how many classes a week a student takes, as many schools
 do: for example Single (1 class) 45 € a month, Double (2 classes) 80 € and Full
 (3 classes) 110 €. Add them under **Bundles** in the same dialog, with a price
-for each way to pay. A student in more classes than the biggest bundle gets
-the biggest one plus the bundles that fit the rest (5 classes = Full + Double),
-and classes no bundle covers cost the normal price. Classes with a price of
-their own stay outside the bundles.
+for each way to pay except per class: a bundle is for so many classes a week,
+not for each date. A student in more classes than the biggest bundle gets the
+biggest one plus the bundles that fit the rest (5 classes = Full + Double), and
+classes no bundle covers cost the normal price. Classes with a price of their
+own stay outside the bundles.
 
 **Couples** can pay less than two people on their own. Under **Couples: two
 partners together**, in the same dialog, type what the two pay together for one
@@ -121,7 +124,9 @@ badges**).
 To change a room, term or holiday, click its card; a term's card also has an
 **Edit** button. **Delete** is inside that form. When shorter term dates, or
 deleting a term, would take students, absence notices or taken spots with them,
-the app says how many and asks first.
+the app says how many and asks first. If you did it by mistake, put the old
+dates back: the classes you had cancelled come back cancelled, and so do the
+absence notices.
 
 ## Calendar
 
@@ -138,12 +143,13 @@ teacher without one). The class repeats every week in every term, from the
 date in **From which date** (the week you are looking at, or today). The
 pencil on a class edits that weekly class: the change applies every week.
 
-- **Changing the day, time, length or room from a date.** Choose in **From
-  which date** when the change starts; the dates before it stay as they are.
-  The rest (level, teachers, open spots) changes today. The form says how many
-  students it affects and, if you leave the box ticked, they and the teachers
-  with an account are told, with the before and after. Students also see the
-  change in **My classes**.
+- **Changing the day, time, length or room from a date.** Choose in **From which
+  date** when the change starts; the dates before it stay as they are. The rest
+  (level, teachers, open spots) changes today, and the dates already held keep
+  the level and teachers they had. The form says how many students it affects
+  and, if you leave the box ticked, they and the teachers with an account are
+  told, with the before and after. Students also see the change in **My
+  classes**.
 - **Changing who teaches it every week.** Tick or untick teachers in the same
   form. The ones who join or leave the class are told, unless you untick the box.
 - Each class can have one change waiting for its date. When you edit the class
@@ -193,11 +199,11 @@ rest:
   type the name of someone without an account. The list says who teaches another
   class at that time and who said they can't come. Students see the new name.
   Whoever takes over sees that date in their calendar, with who is coming, even
-  if they only see their own classes, and is told about its changes. With the box
-  ticked, the teachers it changes for are told. **Back to the usual** undoes
-  it.
-  If that teacher is later deactivated, their dates go back to the usual
-  teachers, who are told.
+  if they only see their own classes, and is told about its changes. With the
+  box ticked, the teachers it changes for are told. **Back to the usual** undoes
+  it. If that teacher is later deactivated, their dates go back to the usual
+  teachers, who are told. If the usual teacher had said they can't come, that
+  date is under **Needs attention** again.
 - **Cancel this class** (for example when a teacher is ill), or **Undo the
   cancellation**. You can add a note and keep **Tell the students and teachers
   of this class** ticked, so those enrolled (and whoever took an open spot) and
@@ -409,7 +415,7 @@ another partner in another class, or go alone.
 - Two partners cannot both be leaders or both followers. Changing the role of
   one offers to swap the two.
 - When you take one out, tick the box to take their partner out too. Otherwise
-  the partner stays, on their own.
+  the partner stays, on their own, and is told.
 - Changes count from the class's next date; the dates already held keep the
   couples they had. **Copy from another term** keeps a couple when both go on.
 
@@ -420,14 +426,15 @@ recoveries. For what a couple pays, see **Couples** in School.
 classes**, with the partner's email. The partner says yes or no in the app, and
 then it is up to you: the requests are on **Today**, under **Needs attention**,
 and at the top of **Enrolments**. **Approve** joins them and enrols whoever is
-not in the class yet, and both are told; **Decline** asks you first,
-and then tells them that the school has not approved the pair. While
-the partner has not answered, the button says **Approve without their answer**
-and asks you first: use it if they told you in person. When no student has that
-email, only you see it; the student who asked is only told if you decline it. Until you approve it,
+not in the class yet, and both are told; **Decline** asks you first, and then
+tells them that the school has not approved the pair. While the partner has not
+answered, the button says **Approve without their answer** and asks you first:
+use it if they told you in person. When no student has that email, only you see
+it; the student who asked is only told if you decline it. Until you approve it,
 whoever said yes can change to no, and whoever asked can take the request back:
-the other one is told. If the term ends first, the request expires and the
-student who asked sees it on their Home.
+the other one is told, also when the partner says no. When someone leaves the
+class, what they had asked for there goes too. If the term ends first, the
+request expires and the student who asked sees it on their Home.
 
 If you would rather link partners yourself, turn off **Students can choose their
 partner** in **Settings > School rules**. Students can no longer ask, and you
@@ -568,11 +575,12 @@ The first to take a spot gets it, and can release it if their plans change.
 
 This is the first screen after logging in. On a phone it goes in this order:
 
-- **Needs attention**: classes whose teacher can't come, classes short of a role, late absence notices, open
-  spots nobody has taken, classes with a place that someone on the waiting list
-  wants, pending invitations, and email not being set up.
-  Each class takes one line, today's first, and **Show more** opens the rest.
-  Click a line to go and sort it out. When there is nothing, it says so.
+- **Needs attention**: classes whose teacher can't come, classes short of a role
+  or with students who have none, late absence notices, open spots nobody has
+  taken, classes with a place that someone on the waiting list wants, pending
+  invitations, and email not being set up. Each class takes one line, today's
+  first, and **Show more** opens the rest. Click a line to go and sort it out.
+  When there is nothing, it says so.
 - **Partner requests**, when there are any: approve or decline them right there.
   See **Partner requests** in Enrolments.
 - **Today**: a card per class with how many are coming, the balance of _leaders_

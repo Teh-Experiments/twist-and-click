@@ -32,7 +32,10 @@ kann so sein:
 
 - **Paartanz**: Die Teilnehmenden tanzen als _Leader_, _Follower_ oder beides.
   Die App zählt für jeden Kurs, wie viele es von jeder Rolle gibt.
-- **Solo**: ohne Rollen, zum Beispiel Solo Jazz.
+- **Solo**: ohne Rollen, zum Beispiel Solo Jazz. Machst du daraus später einen
+  Paartanz, haben die Teilnehmenden noch keine Rolle: Die App fragt vorher nach,
+  und **Anmeldungen** markiert diese Kurse, bis du sagst, wer führt und wer
+  folgt.
 
 Jeder Tanzstil hat seine Level. Zieh sie in die richtige Reihenfolge, vom
 leichtesten zum schwersten: Die Reihenfolge ist für die freien Plätze wichtig.
@@ -81,9 +84,10 @@ Die Währung wählst du unter **Einstellungen > Regeln der Schule**.
 **Pakete** richten den Preis danach, wie viele Kurse pro Woche jemand macht, wie
 es viele Schulen tun: zum Beispiel Einzel (1 Kurs) für 45 € im Monat, Doppel (2
 Kurse) für 80 € und Voll (3 Kurse) für 110 €. Füge sie unter **Pakete** im
-selben Dialog hinzu, mit einem Preis für jede Zahlungsweise. Wer mehr Kurse
-macht, als das größte Paket hat, zahlt das größte und dazu die Pakete, die zum
-Rest passen (5 Kurse = Voll + Doppel); Kurse, die kein Paket abdeckt, kosten
+selben Dialog hinzu, mit einem Preis für jede Zahlungsweise außer pro Termin:
+Ein Paket gilt für so viele Kurse pro Woche, nicht für jeden Termin. Wer mehr
+Kurse macht, als das größte Paket hat, zahlt das größte und dazu die Pakete, die
+zum Rest passen (5 Kurse = Voll + Doppel); Kurse, die kein Paket abdeckt, kosten
 den normalen Preis. Kurse mit eigenem Preis bleiben außerhalb der Pakete.
 
 **Paare** können weniger zahlen als zwei einzelne Personen. Trage unter **Paare:
@@ -134,7 +138,9 @@ Um einen Raum, einen Kursblock oder freie Tage zu ändern, klick auf die Karte;
 die eines Kursblocks hat auch einen Knopf **Bearbeiten**. **Löschen** ist in
 diesem Formular. Wenn kürzere Daten oder das Löschen eines Kursblocks
 Teilnehmende, Abmeldungen oder belegte freie Plätze mitnehmen, sagt dir die App,
-wie viele, und fragt vorher.
+wie viele, und fragt vorher. War es ein Versehen, trag die alten Daten wieder
+ein: Abgesagte Termine kommen abgesagt zurück, und auch die Abmeldungen sind
+wieder da.
 
 ## Kalender
 
@@ -154,11 +160,11 @@ diesen wöchentlichen Kurs: Die Änderung gilt für jede Woche.
 
 - **Tag, Uhrzeit, Dauer oder Raum ab einem Datum ändern.** Wähle unter **Ab
   welchem Datum**, wann die Änderung beginnt; die Termine davor bleiben, wie sie
-  sind. Der Rest (Level, Lehrkräfte, freie Plätze) ändert sich heute. Das
-  Formular sagt dir, wie viele Teilnehmende das betrifft, und wenn du das
-  Häkchen gesetzt lässt, bekommen sie und die Lehrkräfte mit Konto eine
-  Nachricht mit Vorher und Nachher. Die Teilnehmenden sehen die Änderung auch unter
-  **Meine Kurse**.
+  sind. Der Rest (Level, Lehrkräfte, freie Plätze) ändert sich heute; vergangene
+  Termine behalten das Level und die Lehrkräfte, die sie hatten. Das Formular
+  sagt dir, wie viele Teilnehmende das betrifft, und wenn du das Häkchen gesetzt
+  lässt, bekommen sie und die Lehrkräfte mit Konto eine Nachricht mit Vorher und
+  Nachher. Die Teilnehmenden sehen die Änderung auch unter **Meine Kurse**.
 - **Ändern, wer ihn jede Woche gibt.** Setze oder entferne im selben Formular die
   Häkchen bei den Lehrkräften. Wer neu dazukommt oder den Kurs abgibt, bekommt
   Bescheid, außer du entfernst das Häkchen.
@@ -215,11 +221,12 @@ dem Rest:
   Liste zeigt, wer zu dieser Zeit einen anderen Kurs unterrichtet und wer
   gemeldet hat, nicht zu können. Die Teilnehmenden sehen den neuen Namen. Wer
   übernimmt, sieht den Termin im eigenen Kalender, mit allen, die kommen, auch
-  wenn dort sonst nur die eigenen Kurse stehen, und bekommt die Nachrichten dazu.
-  Mit gesetztem Häkchen bekommen die betroffenen Lehrkräfte Bescheid.
-  **Zurück zum Üblichen** macht es rückgängig.
-  Wird diese Lehrkraft später deaktiviert, gehen ihre Termine an die üblichen
-  Lehrkräfte zurück, die Bescheid bekommen.
+  wenn dort sonst nur die eigenen Kurse stehen, und bekommt die Nachrichten
+  dazu. Mit gesetztem Häkchen bekommen die betroffenen Lehrkräfte Bescheid.
+  **Zurück zum Üblichen** macht es rückgängig. Wird diese Lehrkraft später
+  deaktiviert, gehen ihre Termine an die üblichen Lehrkräfte zurück, die
+  Bescheid bekommen. Hatte die übliche Lehrkraft gesagt, dass sie nicht kann,
+  steht der Termin wieder unter **Braucht Aufmerksamkeit**.
 - **Diesen Termin absagen** (zum Beispiel, wenn eine Lehrkraft krank ist) oder
   **Absage rückgängig machen**. Du kannst eine Notiz hinzufügen und das Häkchen
   bei **Teilnehmende und Lehrkräfte dieses Kurses informieren**
@@ -461,7 +468,7 @@ in einem anderen Kurs mit jemand anderem tanzen oder allein kommen.
   Wenn du bei einer Person die Rolle änderst, bietet dir die App an, die Rollen
   der beiden zu tauschen.
 - Wenn du eine Person herausnimmst, setze das Häkchen, um auch die andere
-  herauszunehmen. Sonst bleibt sie allein im Kurs.
+  herauszunehmen. Sonst bleibt sie allein im Kurs und bekommt Bescheid.
 - Änderungen zählen ab dem nächsten Termin des Kurses; schon vergangene Termine
   behalten ihre Paare. **Aus anderem Kursblock kopieren** behält ein Paar, wenn
   beide weitermachen.
@@ -474,14 +481,15 @@ einer Partnerin oder einem Partner fragen, mit der E-Mail der Person. Diese sagt
 in der App ja oder nein, danach entscheidest du: Die Anfragen stehen auf
 **Heute** unter **Braucht Aufmerksamkeit** und oben bei **Anmeldungen**.
 **Bestätigen** verbindet die beiden und meldet an, wer noch nicht im Kurs ist,
-und beide bekommen Bescheid; **Ablehnen** fragt vorher nach und teilt
-ihnen dann mit, dass die Schule das Paar nicht bestätigt hat. Solange
-die andere Person nicht geantwortet hat, heißt der Knopf **Ohne Antwort
-bestätigen** und fragt vorher nach: Benutze ihn, wenn sie es dir persönlich
-gesagt hat. Wenn niemand mit dieser E-Mail an der Schule ist, siehst nur du das;
-wer gefragt hat, bekommt nur Bescheid, wenn du ablehnst. Solange du nicht bestätigt hast, kann die
+und beide bekommen Bescheid; **Ablehnen** fragt vorher nach und teilt ihnen dann
+mit, dass die Schule das Paar nicht bestätigt hat. Solange die andere Person
+nicht geantwortet hat, heißt der Knopf **Ohne Antwort bestätigen** und fragt
+vorher nach: Benutze ihn, wenn sie es dir persönlich gesagt hat. Wenn niemand
+mit dieser E-Mail an der Schule ist, siehst nur du das; wer gefragt hat, bekommt
+nur Bescheid, wenn du ablehnst. Solange du nicht bestätigt hast, kann die
 Person, die ja gesagt hat, doch ablehnen, und wer gefragt hat, kann die Anfrage
-zurückziehen: Die andere Person bekommt Bescheid. Endet der Kursblock vorher,
+zurückziehen: Die andere Person bekommt Bescheid, auch bei einem Nein. Wer den
+Kurs verlässt, dessen Anfragen dort fallen weg. Endet der Kursblock vorher,
 verfällt die Anfrage, und wer gefragt hat, sieht das auf der Startseite.
 
 Wenn du die Paare lieber selbst verbindest, schalte **Teilnehmende können ihre
@@ -645,12 +653,12 @@ Das ist der erste Bildschirm nach dem Einloggen. Auf dem Handy hat er diese
 Reihenfolge:
 
 - **Braucht Aufmerksamkeit**: Kurse, deren Lehrkraft nicht kann, Kurse, in denen
-  eine Rolle fehlt, zu späte Abmeldungen, freie Plätze, die niemand übernommen
-  hat, Kurse mit einem Platz, auf den jemand auf der Warteliste wartet, offene
-  Einladungen und ob E-Mail noch nicht eingerichtet ist. Jeder Kurs
-  braucht eine Zeile, die von heute zuerst, und ein Knopf zeigt die übrigen.
-  Klick auf eine Zeile, um dich darum zu kümmern. Wenn nichts ansteht, steht das
-  da.
+  eine Rolle fehlt oder jemand keine hat, zu späte Abmeldungen, freie Plätze,
+  die niemand übernommen hat, Kurse mit einem Platz, auf den jemand auf der
+  Warteliste wartet, offene Einladungen und ob E-Mail noch nicht eingerichtet
+  ist. Jeder Kurs braucht eine Zeile, die von heute zuerst, und ein Knopf zeigt
+  die übrigen. Klick auf eine Zeile, um dich darum zu kümmern. Wenn nichts
+  ansteht, steht das da.
 - **Partneranfragen**, wenn es welche gibt: Bestätige sie oder lehne sie gleich
   dort ab. Siehe **Partneranfragen** unter Anmeldungen.
 - **Heute**: eine Karte pro Kurs mit der Zahl derer, die kommen, dem Verhältnis
