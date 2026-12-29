@@ -51,7 +51,8 @@ describe('comingText', () => {
   it('counts everyone who is coming, and says how many are from open spots', () => {
     expect(comingText({ enrolled: 10, coming: 7, claimed: 0, visitors: 0 })).toEqual({
       key: 'dashboard.coming.other',
-      params: { total: 7, enrolled: 10, spots: 0, visitors: 0, everyone: 7 },
+      came: 'teacher.came.other',
+      params: { total: 7, enrolled: 10, spots: 0, visitors: 0 },
       beyond: false,
     });
     expect(
@@ -63,7 +64,8 @@ describe('comingText', () => {
       }),
     ).toEqual({
       key: 'dashboard.comingWithSpots.other',
-      params: { total: 8, enrolled: 10, spots: 1, visitors: 0, everyone: 8 },
+      came: 'teacher.came.other',
+      params: { total: 8, enrolled: 10, spots: 1, visitors: 0 },
       beyond: false,
     });
   });
@@ -77,7 +79,8 @@ describe('comingText', () => {
   it('gives the total alone when more are coming than are enrolled', () => {
     expect(comingText({ enrolled: 13, coming: 16, claimed: 3, visitors: 0 })).toEqual({
       key: 'dashboard.comingBeyondSpots.other',
-      params: { total: 16, enrolled: 13, spots: 3, visitors: 0, everyone: 16 },
+      came: 'teacher.came.other',
+      params: { total: 16, enrolled: 13, spots: 3, visitors: 0 },
       beyond: true,
     });
   });
@@ -98,7 +101,8 @@ describe('comingText with visitors', () => {
     const full = comingText({ enrolled: 10, coming: 11, claimed: 0, visitors: 1 });
     expect(full).toEqual({
       key: 'dashboard.comingWithVisitors.other',
-      params: { total: 10, enrolled: 10, spots: 0, visitors: 1, everyone: 11 },
+      came: 'teacher.cameWithVisitors.other',
+      params: { total: 10, enrolled: 10, spots: 0, visitors: 1 },
       beyond: false,
     });
     expect(key(0, 1, 0, 1)).toBe('dashboard.comingWithVisitors.other');

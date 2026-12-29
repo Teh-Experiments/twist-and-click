@@ -34,7 +34,7 @@
     <div class="flex flex-col gap-3">
       <div>
         @let come = coming();
-        @let words = (finished() ? 'teacher.came' : come.key) | translate: come.params;
+        @let words = (finished() ? come.came : come.key) | translate: come.params;
         <p class="mb-1.5 text-sm font-semibold" data-testid="coming">{{ words }}</p>
         <app-meter
           [value]="come.params.total"

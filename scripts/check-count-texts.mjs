@@ -82,10 +82,6 @@ const NEVER_ONE = new Set([
   "drifting.reasons.missed_row",
   "session.lowest",
   "session.position",
-  // A goal for a term or for the whole school.
-  "challenges.how",
-  "wrapUp.goal",
-  "wrapUp.goalReached",
 ]);
 const PLURAL = {
   es: /\{\{\s*n\s*\}\} (?!más\b)\p{Ll}+s(?!\p{L})/u,

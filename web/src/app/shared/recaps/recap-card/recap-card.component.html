@@ -52,8 +52,7 @@
           <app-status tone="danger" icon="iconoirProhibition">{{
             'calendar.cancelled' | translate
           }}</app-status>
-        }
-        @if (recap().missed) {
+        } @else if (recap().missed) {
           <app-status tone="warning" icon="iconoirCalendarXmark">{{
             'recaps.missed' | translate
           }}</app-status>

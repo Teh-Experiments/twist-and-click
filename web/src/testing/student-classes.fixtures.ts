@@ -99,7 +99,7 @@ export function myClassDetail(over: Partial<MyClassDetail> = {}): MyClassDetail 
       {
         id: 7,
         name: 'Autumn',
-        starts_on: '2026-10-01',
+        begun: true,
         held: 9,
         danced: 7,
         attendance: 0.7778,
@@ -108,7 +108,7 @@ export function myClassDetail(over: Partial<MyClassDetail> = {}): MyClassDetail 
       {
         id: 6,
         name: 'Summer',
-        starts_on: '2026-07-01',
+        begun: true,
         held: 4,
         danced: 4,
         attendance: 1,

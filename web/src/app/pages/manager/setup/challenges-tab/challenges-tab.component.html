@@ -43,10 +43,16 @@
             <app-meter
               [value]="r.c.total"
               [max]="r.c.target"
-              [label]="'challenges.progress' | translate: { n: r.c.total, target: r.c.target }"
+              [label]="
+                countKey('challenges.progress', r.c.target)
+                  | translate: { n: r.c.total, target: r.c.target }
+              "
             />
             <p class="text-sm tabular">
-              {{ 'challenges.progress' | translate: { n: r.c.total, target: r.c.target } }}
+              {{
+                countKey('challenges.progress', r.c.target)
+                  | translate: { n: r.c.total, target: r.c.target }
+              }}
               · {{ countKey('challenges.people', r.c.people) | translate: { n: r.c.people } }}
             </p>
           </div>

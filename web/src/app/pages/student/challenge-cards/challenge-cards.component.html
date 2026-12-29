@@ -27,16 +27,22 @@
     <p class="flex items-baseline gap-2">
       <span class="display-num text-3xl">{{ card.c.total }}</span>
       <span class="text-muted-foreground text-sm">{{
-        'challenges.ofTarget' | translate: { target: card.c.target }
+        countKey('challenges.ofTarget', card.c.target) | translate: { target: card.c.target }
       }}</span>
     </p>
     <app-meter
       [value]="card.c.total"
       [max]="card.c.target"
-      [label]="'challenges.progress' | translate: { n: card.c.total, target: card.c.target }"
+      [label]="
+        countKey('challenges.progress', card.c.target)
+          | translate: { n: card.c.total, target: card.c.target }
+      "
     />
     <p class="text-sm" [class.font-semibold]="card.done">
-      {{ (card.done ? 'challenges.reached' : 'challenges.how') | translate: { n: card.c.target } }}
+      {{
+        (card.done ? 'challenges.reached' : countKey('challenges.how', card.c.target))
+          | translate: { n: card.c.target }
+      }}
     </p>
     @if (card.c.mine) {
       <p class="text-muted-foreground -mt-2 text-sm">

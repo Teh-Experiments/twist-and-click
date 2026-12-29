@@ -18,7 +18,7 @@ describe('TermCardService', () => {
     expect(t.heroLabel).toBe('wrapUp.danced.other');
     expect(t.tiles.map((x) => x.value)).toEqual(['4 h', 'Lindy hop', 'wrapUp.weeks.other', '1']);
     expect(t.tiles[3].label).toBe('wrapUp.badges.one');
-    expect(t.note).toBe('wrapUp.goalReached');
+    expect(t.note).toBe('wrapUp.goalReached.other');
   });
 
   it('fills in with open spots when there is no style or badge, and no goal', () => {
@@ -36,6 +36,6 @@ describe('TermCardService', () => {
     expect(t.tiles[3]).toEqual({ value: '1', label: 'wrapUp.spots' });
     expect(t.note).toBeNull();
     TestBed.resetTestingModule();
-    expect(texts(wrapUp({ goal: { classes: 9, reached: false } })).note).toBe('wrapUp.goal');
+    expect(texts(wrapUp({ goal: { classes: 9, reached: false } })).note).toBe('wrapUp.goal.other');
   });
 });

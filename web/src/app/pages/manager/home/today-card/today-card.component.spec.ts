@@ -69,7 +69,8 @@ describe('TodayCardComponent', () => {
     );
     const text = textOf(el);
     expect(text).toContain('dashboard.finished');
-    expect(text).toContain('teacher.came');
+    // The visitor apart, as before the class.
+    expect(text).toContain('teacher.cameWithVisitors');
     for (const gone of ['dashboard.missing', 'spots.openNow', 'dashboard.coming'])
       expect(text).not.toContain(gone);
     TestBed.resetTestingModule();

@@ -2172,7 +2172,14 @@
     "noShowLater": "Has a student told you they won't come? Record it next to their name: it counts as if they gave notice now, and in time they can recover the class.",
     "seesAll": "You see every class of the school. Yours are outlined.",
     "seesOwn": "You see the classes you teach.",
-    "came": "{{everyone}} came",
+    "came": {
+      "one": "{{total}} came",
+      "other": "{{total}} came"
+    },
+    "cameWithVisitors": {
+      "one": "{{total}} came, plus {{visitors}} visiting",
+      "other": "{{total}} came, plus {{visitors}} visiting"
+    },
     "calendarLink": "Add them to your calendar",
     "notOnList": "Did someone come who isn’t on the list? Add them as a visitor, for this class only.",
     "noticeByStudent": "Once the class starts, you can mark here who didn't come.",
@@ -2191,6 +2198,7 @@
     "canHelp": "We will tell the school. If it had already found someone else, talk to them.",
     "canSent": "The school knows you can",
     "notTheirs": "Absences you didn't mark yourself can only be taken back by the student or the school.",
+    "tooLate": "Once the class has started, only the school can take back an absence you noted before it.",
     "cannotReplaced": "{{name}} teaches it. If you can after all, talk to the school."
   },
   "recoveries": {
@@ -2625,7 +2633,10 @@
       "running": "On now",
       "ended": "Ended"
     },
-    "progress": "{{n}} of {{target}} classes",
+    "progress": {
+      "one": "{{n}} of {{target}} class",
+      "other": "{{n}} of {{target}} classes"
+    },
     "people": {
       "one": "{{n}} dancing",
       "other": "{{n}} dancing"
@@ -2640,10 +2651,16 @@
     },
     "startsOn": "Starts on {{date}}",
     "endedOn": "Ended on {{date}}",
-    "ofTarget": "of {{target}} classes",
+    "ofTarget": {
+      "one": "of {{target}} class",
+      "other": "of {{target}} classes"
+    },
     "ofSchool": "A challenge for the whole school",
     "ofClass": "A challenge for the class {{class}}",
-    "how": "Everyone together, up to {{n}} classes. Each class you go to adds one."
+    "how": {
+      "one": "Everyone together, up to {{n}} class. Each class you go to adds one.",
+      "other": "Everyone together, up to {{n}} classes. Each class you go to adds one."
+    }
   },
   "wrapUp": {
     "make": "My term in a picture",
@@ -2672,8 +2689,14 @@
       "one": "badge earned",
       "other": "badges earned"
     },
-    "goal": "Goal: {{n}} classes",
-    "goalReached": "Goal of {{n}} classes: reached!",
+    "goal": {
+      "one": "Goal: {{n}} class",
+      "other": "Goal: {{n}} classes"
+    },
+    "goalReached": {
+      "one": "Goal of {{n}} class: reached!",
+      "other": "Goal of {{n}} classes: reached!"
+    },
     "offer": "Your {{term}} in one picture",
     "offerHelp": {
       "one": "{{n}} class danced. Share it or keep it.",

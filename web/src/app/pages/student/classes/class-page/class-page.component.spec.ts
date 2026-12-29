@@ -126,7 +126,7 @@ describe('ClassPageComponent', () => {
       myClassDetail({
         stats: myClassStats({ ...none, notices: 0, late: 0, left: 1 }),
         sessions: [myClassDate({ date: '2999-01-12' })],
-        terms: [{ id: 7, name: 'Autumn', starts_on: '2026-10-01', ...none }],
+        terms: [{ id: 7, name: 'Autumn', begun: false, ...none }],
         all_time: { since: null, ...none },
         absence_limit: { max: 2, used: { 7: 2 } },
       }),
@@ -146,9 +146,9 @@ describe('ClassPageComponent', () => {
         stats: myClassStats({ ...none, notices: 0, late: 0, left: 1 }),
         sessions: [heldDate({ id: 1, date: '2020-01-07', paused: true }), myClassDate({ id: 2 })],
         terms: [
-          { id: 7, name: 'Autumn', starts_on: '2020-01-01', ...none },
-          { id: 8, name: 'Winter', starts_on: '2999-01-01', ...none },
-          { id: 6, name: 'Summer', starts_on: '2019-07-01', ...none },
+          { id: 7, name: 'Autumn', begun: true, ...none },
+          { id: 8, name: 'Winter', begun: false, ...none },
+          { id: 6, name: 'Summer', begun: true, ...none },
         ],
         all_time: { since: null, ...none },
       }),

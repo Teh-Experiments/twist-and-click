@@ -34,7 +34,9 @@ export class TermCardService {
       heroLabel: t(countKey('wrapUp.danced', w.summary.danced)),
       tiles,
       note: w.goal
-        ? t(w.goal.reached ? 'wrapUp.goalReached' : 'wrapUp.goal', { n: w.goal.classes })
+        ? t(countKey(w.goal.reached ? 'wrapUp.goalReached' : 'wrapUp.goal', w.goal.classes), {
+            n: w.goal.classes,
+          })
         : null,
     };
   }

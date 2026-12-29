@@ -221,7 +221,8 @@ describe('HolidayDialogComponent', () => {
     expect(textOf(box(page.el)!)).not.toContain('setup.holiday.cancelsNone');
     await write(page, '2020-01-07', '2999-01-08');
     expect(held(page)).not.toBeNull();
-    expect(textOf(box(page.el)!)).toContain('setup.holiday.cancelsNone');
+    expect(textOf(box(page.el)!)).toContain('setup.holiday.cancelsNoMore');
+    expect(textOf(box(page.el)!)).not.toContain('setup.holiday.cancelsNone');
     await write(page, '2999-01-07', '2999-01-08');
     expect(held(page)).toBeNull();
   });

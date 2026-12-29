@@ -66,13 +66,13 @@ export interface ComingFigures {
   enrolled: number;
   spots: number;
   visitors: number;
-  /** Students and visitors together: how many are in the room. */
-  everyone: number;
 }
 
 /** How many are coming to a class, in words and in figures. */
 export interface ComingInfo {
   key: string;
+  /** The same once the class is over: how many came. */
+  came: string;
   params: ComingFigures;
   /** More are coming than are enrolled, so "16 of 13" would make no sense: the total goes alone. */
   beyond: boolean;
@@ -93,13 +93,11 @@ export function comingText(counts: {
   visitors: number;
 }): ComingInfo {
   const n = (v: { total: number } | number) => (typeof v === 'number' ? v : v.total);
-  const everyone = n(counts.coming);
   const params = {
-    total: everyone - counts.visitors,
+    total: n(counts.coming) - counts.visitors,
     enrolled: n(counts.enrolled),
     spots: n(counts.claimed),
     visitors: counts.visitors,
-    everyone,
   };
   const beyond = params.total > params.enrolled;
   const extra = params.visitors
@@ -114,5 +112,11 @@ export function comingText(counts: {
     : extra
       ? 'dashboard.comingWith'
       : 'dashboard.coming';
-  return { key: countKey(base + extra, params.total), params, beyond };
+  const came = params.visitors ? 'teacher.cameWithVisitors' : 'teacher.came';
+  return {
+    key: countKey(base + extra, params.total),
+    came: countKey(came, params.total),
+    params,
+    beyond,
+  };
 }

@@ -103,7 +103,7 @@
                       >{{ c.class.discipline.name }} · {{ c.class.level.name }}</span
                     >
                     <span class="text-muted-foreground self-center text-sm">{{
-                      'myClasses.danced' | translate: c
+                      (c.held ? 'myClasses.danced' : 'myClasses.noneCounted') | translate: c
                     }}</span>
                   </span>
                   <ng-icon

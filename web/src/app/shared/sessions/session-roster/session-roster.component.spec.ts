@@ -68,6 +68,29 @@ describe('SessionRosterComponent', () => {
     expect(add).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps visitors apart in the figure of a class without roles', () => {
+    const solo = sessionDetail({ covering: [], visitors: [visitor()] });
+    solo.class = { ...solo.class, discipline: { ...solo.class.discipline, partnered: false } };
+    const { el } = render(solo);
+    const coming = solo.students.filter((st) => !st.absence).length;
+    expect(textOf(el.querySelector('[hlmBadge]')!)).toMatch(new RegExp(`^${coming} ?\\+1$`));
+  });
+
+  it('tells a teacher that their own note cannot be taken back once the class starts', () => {
+    const away = sessionDetail().students.find((st) => st.absence)!;
+    const own = { ...away, absence: { ...away.absence!, mine: true, no_show: false } };
+    const said = (starts_at: string) => {
+      TestBed.resetTestingModule();
+      const { el, fixture } = render(sessionDetail({ students: [own], starts_at }));
+      fixture.componentRef.setInput('teacher', true);
+      fixture.componentRef.setInput('held', starts_at.startsWith('2020'));
+      fixture.detectChanges();
+      return el.querySelector<HTMLElement>('[data-testid=too-late]');
+    };
+    expect(said('2999-01-05T18:00:00Z')).toBeNull();
+    expect(textOf(said('2020-01-07T18:00:00Z')!)).toContain('teacher.tooLate');
+  });
+
   it('shows a manager what each visitor pays, and who has no price', () => {
     const visitors = [
       visitor({ price: 9 }),

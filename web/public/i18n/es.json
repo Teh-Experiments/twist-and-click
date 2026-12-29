@@ -2172,7 +2172,14 @@
     "noShowLater": "¿Un alumno te dice que no vendrá? Anótalo junto a su nombre: cuenta como si avisara ahora, y a tiempo puede recuperar la clase.",
     "seesAll": "Ves todas las clases de la escuela. Las tuyas están remarcadas.",
     "seesOwn": "Ves las clases que impartes.",
-    "came": "Vinieron {{everyone}}",
+    "came": {
+      "one": "Vino {{total}}",
+      "other": "Vinieron {{total}}"
+    },
+    "cameWithVisitors": {
+      "one": "Vino {{total}}, más {{visitors}} de visita",
+      "other": "Vinieron {{total}}, más {{visitors}} de visita"
+    },
     "calendarLink": "Añádelas a tu calendario",
     "notOnList": "¿Ha venido alguien que no está en la lista? Añádelo como visitante, solo para esta clase.",
     "noticeByStudent": "Cuando empiece la clase, podrás marcar aquí quién no ha venido.",
@@ -2191,6 +2198,7 @@
     "canHelp": "Se lo diremos a la escuela. Si ya había buscado a otra persona, habla con ella.",
     "canSent": "La escuela sabe que sí puedes",
     "notTheirs": "Los avisos que no has puesto tú solo pueden retirarlos el alumno o la escuela.",
+    "tooLate": "Cuando la clase ha empezado, los avisos que apuntaste antes solo puede quitarlos la escuela.",
     "cannotReplaced": "La da {{name}}. Si al final puedes, habla con la escuela."
   },
   "recoveries": {
@@ -2625,7 +2633,10 @@
       "running": "En marcha",
       "ended": "Terminado"
     },
-    "progress": "{{n}} de {{target}} clases",
+    "progress": {
+      "one": "{{n}} de {{target}} clase",
+      "other": "{{n}} de {{target}} clases"
+    },
     "people": {
       "one": "{{n}} bailando",
       "other": "{{n}} bailando"
@@ -2640,10 +2651,16 @@
     },
     "startsOn": "Empieza el {{date}}",
     "endedOn": "Terminó el {{date}}",
-    "ofTarget": "de {{target}} clases",
+    "ofTarget": {
+      "one": "de {{target}} clase",
+      "other": "de {{target}} clases"
+    },
     "ofSchool": "Reto de toda la escuela",
     "ofClass": "Reto de la clase {{class}}",
-    "how": "Entre todos, llegar a {{n}} clases. Cada clase a la que vas suma."
+    "how": {
+      "one": "Entre todos, llegar a {{n}} clase. Cada clase a la que vas suma.",
+      "other": "Entre todos, llegar a {{n}} clases. Cada clase a la que vas suma."
+    }
   },
   "wrapUp": {
     "make": "Mi periodo en una imagen",
@@ -2672,8 +2689,14 @@
       "one": "insignia ganada",
       "other": "insignias ganadas"
     },
-    "goal": "Objetivo: {{n}} clases",
-    "goalReached": "Objetivo de {{n}} clases: ¡conseguido!",
+    "goal": {
+      "one": "Objetivo: {{n}} clase",
+      "other": "Objetivo: {{n}} clases"
+    },
+    "goalReached": {
+      "one": "Objetivo de {{n}} clase: ¡conseguido!",
+      "other": "Objetivo de {{n}} clases: ¡conseguido!"
+    },
     "offer": "Tu {{term}} en una imagen",
     "offerHelp": {
       "one": "{{n}} clase bailada. Compártela o guárdala.",

@@ -29,6 +29,7 @@ export class ChallengeCardsComponent implements OnInit {
   private readonly language = inject(LanguageService);
   private readonly today = inject(SchoolClockService).today;
 
+  protected readonly countKey = countKey;
   protected readonly list = signal<Challenge[]>([]);
 
   protected readonly cards = computed(() => {

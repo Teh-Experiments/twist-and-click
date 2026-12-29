@@ -64,6 +64,14 @@ export class SessionRosterComponent {
     () => new Set(this.session().paused?.map((st) => st.user_id)),
   );
 
+  /** How many a column has. Without roles that is the class's own figure, which keeps the visitors apart. */
+  protected figure(col: ReturnType<typeof rosterColumns>[number]): string {
+    const own = col.students.length + col.covering.length;
+    const visitors = col.visitors.length;
+    if (this.columns().length > 1) return String(own + visitors);
+    return visitors ? `${own} +${visitors}` : String(own);
+  }
+
   /** What a visitor pays: their own price, else the class's for a single class; null = neither. */
   protected paid(v: SessionVisitor): number | null {
     return v.price ?? this.session().visit_price ?? null;
@@ -72,6 +80,11 @@ export class SessionRosterComponent {
   /** Some absences are for the student or the school to take back, and the teacher is told. */
   protected readonly notTheirs = computed(() =>
     this.absent().some((st) => !st.absence!.mine && !this.canRemove(st)),
+  );
+
+  /** A notice they wrote down themselves can be taken back only until the class starts. */
+  protected readonly tooLate = computed(() =>
+    this.absent().some((st) => st.absence!.mine && !this.canRemove(st)),
   );
 
   /** A notice the student gave is for them or the school to take back. */

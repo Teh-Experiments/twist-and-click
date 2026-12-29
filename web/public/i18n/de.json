@@ -2172,7 +2172,14 @@
     "noShowLater": "Hat dir jemand gesagt, dass er oder sie nicht kommt? Trag es neben dem Namen ein: Es zählt, als käme die Abmeldung jetzt, und wenn sie rechtzeitig ist, kann der Termin nachgeholt werden.",
     "seesAll": "Du siehst alle Kurse der Schule. Deine sind umrandet.",
     "seesOwn": "Du siehst die Kurse, die du unterrichtest.",
-    "came": "Anwesend: {{everyone}}",
+    "came": {
+      "one": "Anwesend: {{total}}",
+      "other": "Anwesend: {{total}}"
+    },
+    "cameWithVisitors": {
+      "one": "Anwesend: {{total}}, dazu {{visitors}} zu Gast",
+      "other": "Anwesend: {{total}}, dazu {{visitors}} zu Gast"
+    },
     "calendarLink": "Zu deinem Kalender hinzufügen",
     "notOnList": "Ist jemand gekommen, der nicht auf der Liste steht? Füge die Person als Gast hinzu, nur für diesen Termin.",
     "noticeByStudent": "Sobald der Kurs beginnt, kannst du hier markieren, wer nicht gekommen ist.",
@@ -2191,6 +2198,7 @@
     "canHelp": "Wir sagen der Schule Bescheid. Falls sie schon eine Vertretung gefunden hat, sprich mit ihr.",
     "canSent": "Die Schule weiß, dass du kannst",
     "notTheirs": "Abwesenheiten, die du nicht selbst eingetragen hast, können nur die Person selbst oder die Schule zurücknehmen.",
+    "tooLate": "Sobald der Kurs begonnen hat, kann nur die Schule eine Abwesenheit zurücknehmen, die du vorher eingetragen hast.",
     "cannotReplaced": "{{name}} unterrichtet. Wenn du doch kannst, sprich mit der Schule."
   },
   "recoveries": {
@@ -2547,7 +2555,7 @@
       "give": "Abzeichen vergeben",
       "giveName": "Abzeichen an {{name}} vergeben",
       "badge": "Abzeichen",
-      "note": "Nachricht",
+      "note": "Notiz",
       "noteHint": "Optional. Ein paar Worte, die beim Abzeichen stehen.",
       "given": "Abzeichen vergeben",
       "nobody": "In diesem Kurs ist gerade niemand.",
@@ -2625,7 +2633,10 @@
       "running": "Läuft",
       "ended": "Beendet"
     },
-    "progress": "{{n}} von {{target}} Terminen",
+    "progress": {
+      "one": "{{n}} von {{target}} Termin",
+      "other": "{{n}} von {{target}} Terminen"
+    },
     "people": {
       "one": "{{n}} tanzt mit",
       "other": "{{n}} tanzen mit"
@@ -2640,10 +2651,16 @@
     },
     "startsOn": "Beginnt am {{date}}",
     "endedOn": "Endete am {{date}}",
-    "ofTarget": "von {{target}} Terminen",
+    "ofTarget": {
+      "one": "von {{target}} Termin",
+      "other": "von {{target}} Terminen"
+    },
     "ofSchool": "Eine Challenge für die ganze Schule",
     "ofClass": "Eine Challenge für den Kurs {{class}}",
-    "how": "Alle zusammen, bis zu {{n}} Termine. Jeder Termin, zu dem du kommst, zählt einen dazu."
+    "how": {
+      "one": "Alle zusammen, bis zu {{n}} Termin. Jeder Termin, zu dem du kommst, zählt einen dazu.",
+      "other": "Alle zusammen, bis zu {{n}} Termine. Jeder Termin, zu dem du kommst, zählt einen dazu."
+    }
   },
   "wrapUp": {
     "make": "Mein Kursblock als Bild",
@@ -2672,8 +2689,14 @@
       "one": "Abzeichen bekommen",
       "other": "Abzeichen bekommen"
     },
-    "goal": "Ziel: {{n}} Termine",
-    "goalReached": "Ziel von {{n}} Terminen: erreicht!",
+    "goal": {
+      "one": "Ziel: {{n}} Termin",
+      "other": "Ziel: {{n}} Termine"
+    },
+    "goalReached": {
+      "one": "Ziel von {{n}} Termin: erreicht!",
+      "other": "Ziel von {{n}} Terminen: erreicht!"
+    },
     "offer": "{{term}} in einem Bild",
     "offerHelp": {
       "one": "{{n}} Termin getanzt. Teile das Bild oder behalte es.",

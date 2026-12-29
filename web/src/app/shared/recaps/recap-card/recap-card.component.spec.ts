@@ -47,8 +47,10 @@ describe('RecapCardComponent', () => {
   });
 
   it('says that its class was cancelled', () => {
-    const el = render(notes({ cancelled: true }));
+    const el = render(notes({ cancelled: true, missed: true }));
     expect(textOf(el)).toContain('calendar.cancelled');
+    // Nobody misses a class that was not held.
+    expect(textOf(el)).not.toContain('recaps.missed');
     TestBed.resetTestingModule();
     expect(textOf(render(notes()))).not.toContain('calendar.cancelled');
   });

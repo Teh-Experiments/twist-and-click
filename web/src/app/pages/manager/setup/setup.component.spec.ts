@@ -241,7 +241,8 @@ describe('SetupComponent', () => {
     const { el, fixture } = await render('terms');
     const open = vi.spyOn(TestBed.inject(DialogService), 'open').mockResolvedValue(undefined);
     const edit = el.querySelector<HTMLButtonElement>('[data-testid=term-edit]')!;
-    expect(edit.getAttribute('aria-label')).toMatch(/^common\.edit: ./);
+    // Not called the same as the card, which is a button too.
+    expect(edit.getAttribute('aria-label')).toMatch(/^common\.edit \(./);
     edit.click();
     await settle(fixture);
     expect(open).toHaveBeenCalledWith(TermDialogComponent, expect.anything());

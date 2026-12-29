@@ -2172,7 +2172,14 @@
     "noShowLater": "Un élève vous a dit qu'il ne viendrait pas ? Notez-le à côté de son nom : cela compte comme s'il prévenait maintenant et, dans les délais, il peut rattraper le cours.",
     "seesAll": "Vous voyez tous les cours de l'école. Les vôtres sont encadrés.",
     "seesOwn": "Vous voyez les cours que vous donnez.",
-    "came": "Présents : {{everyone}}",
+    "came": {
+      "one": "Présents : {{total}}",
+      "other": "Présents : {{total}}"
+    },
+    "cameWithVisitors": {
+      "one": "Présents : {{total}}, plus {{visitors}} en visite",
+      "other": "Présents : {{total}}, plus {{visitors}} en visite"
+    },
     "calendarLink": "Ajoutez-les à votre calendrier",
     "notOnList": "Quelqu'un est venu sans être sur la liste ? Ajoutez cette personne comme visiteur, pour ce cours seulement.",
     "noticeByStudent": "Une fois le cours commencé, vous pourrez marquer ici les absents.",
@@ -2191,6 +2198,7 @@
     "canHelp": "Nous préviendrons l'école. Si elle avait déjà trouvé quelqu'un d'autre, voyez avec elle.",
     "canSent": "L'école sait que vous pouvez",
     "notTheirs": "Les absences que vous n'avez pas notées vous-même ne peuvent être retirées que par l'élève ou l'école.",
+    "tooLate": "Une fois le cours commencé, seule l'école peut retirer une absence que vous aviez notée avant.",
     "cannotReplaced": "C'est {{name}} qui le donne. Si finalement vous pouvez, parlez-en à l'école."
   },
   "recoveries": {
@@ -2547,7 +2555,7 @@
       "give": "Donner un badge",
       "giveName": "Donner un badge à {{name}}",
       "badge": "Badge",
-      "note": "Message",
+      "note": "Note",
       "noteHint": "Facultatif. Quelques mots visibles avec le badge.",
       "given": "Badge remis",
       "nobody": "Ce cours n'a pas d'élèves en ce moment.",
@@ -2625,7 +2633,10 @@
       "running": "En cours",
       "ended": "Terminé"
     },
-    "progress": "{{n}} cours sur {{target}}",
+    "progress": {
+      "one": "{{n}} cours sur {{target}}",
+      "other": "{{n}} cours sur {{target}}"
+    },
     "people": {
       "one": "{{n}} qui danse",
       "other": "{{n}} qui dansent"
@@ -2640,10 +2651,16 @@
     },
     "startsOn": "Commence le {{date}}",
     "endedOn": "Terminé le {{date}}",
-    "ofTarget": "sur {{target}} cours",
+    "ofTarget": {
+      "one": "sur {{target}} cours",
+      "other": "sur {{target}} cours"
+    },
     "ofSchool": "Un défi pour toute l'école",
     "ofClass": "Un défi pour le cours {{class}}",
-    "how": "Tous ensemble, jusqu'à {{n}} cours. Chaque cours auquel vous allez en ajoute un."
+    "how": {
+      "one": "Tous ensemble, jusqu'à {{n}} cours. Chaque cours auquel vous allez en ajoute un.",
+      "other": "Tous ensemble, jusqu'à {{n}} cours. Chaque cours auquel vous allez en ajoute un."
+    }
   },
   "wrapUp": {
     "make": "Mon bilan en image",
@@ -2672,8 +2689,14 @@
       "one": "badge gagné",
       "other": "badges gagnés"
     },
-    "goal": "Objectif : {{n}} cours",
-    "goalReached": "Objectif de {{n}} cours : atteint !",
+    "goal": {
+      "one": "Objectif : {{n}} cours",
+      "other": "Objectif : {{n}} cours"
+    },
+    "goalReached": {
+      "one": "Objectif de {{n}} cours : atteint !",
+      "other": "Objectif de {{n}} cours : atteint !"
+    },
     "offer": "Votre bilan en image : {{term}}",
     "offerHelp": {
       "one": "{{n}} cours dansé. Partagez-la ou gardez-la.",

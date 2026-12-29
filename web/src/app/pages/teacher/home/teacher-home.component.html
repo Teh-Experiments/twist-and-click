@@ -97,7 +97,7 @@
         >
           <ng-icon name="iconoirGroup" class="shrink-0" aria-hidden="true" />
           <!-- A class that is over: how many came -->
-          {{ (over(s) ? 'teacher.came' : come.key) | translate: come.params }}
+          {{ (over(s) ? come.came : come.key) | translate: come.params }}
         </p>
       }
     </div>

@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../../core/language.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
 import { StudentSession } from '../../../../core/school.model';
-import { MyClassTerm } from '../../../../core/models/student-classes.model';
 import { StudentApiService } from '../../../../core/student-api.service';
 import { StudentPartnersService } from '../../../../core/student-partners.service';
 import { formatDate } from '../../../../shared/dates.utils';
@@ -134,17 +133,8 @@ export class ClassPageComponent {
       percent: percent(t.attendance),
       time: duration(t.minutes, lang),
       shown: t.id === d.enrolment.term_id,
-      begun: this.begun(t),
     }));
   });
-  /** Classes of the term have gone by, though none may count: all on a pause, or cancelled. */
-  private begun(t: MyClassTerm): boolean {
-    const d = this.data()!;
-    const today = this.today();
-    return t.id === d.enrolment.term_id
-      ? d.sessions.some((s) => s.status === 'scheduled' && s.date < today)
-      : t.starts_on <= today;
-  }
 
   protected readonly total = computed(() => {
     const all = this.data()?.all_time;

@@ -23,7 +23,10 @@ import { RecapsTabComponent } from './recaps-tab.component';
 describe('RecapsTabComponent', () => {
   const MB = 1024 * 1024;
   const full = recapsList({
-    data: [recap({ id: 1, size: 20 * MB }), recap({ id: 2, size: 90 * MB, file_missing: true })],
+    data: [
+      recap({ id: 1, size: 20 * MB }),
+      recap({ id: 2, size: 90 * MB, file_missing: true, cancelled: true }),
+    ],
     space: { used: 4900 * MB, limit: 5120 * MB },
   });
 
@@ -119,6 +122,8 @@ describe('RecapsTabComponent', () => {
     );
     expect(rows[0]).toContain('90 MB');
     expect(rows[0]).toContain('recaps.fileMissingShort');
+    expect(rows[0]).toContain('calendar.cancelled');
+    expect(rows[1]).not.toContain('calendar.cancelled');
     expect(rows[1]).toContain('20 MB');
     expect(el.querySelector('app-meter .bg-warning')).not.toBeNull();
   });

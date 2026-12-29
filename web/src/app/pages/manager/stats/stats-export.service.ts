@@ -100,7 +100,8 @@ export class StatsExportService {
         s.date,
         s.start,
         s.expected,
-        s.coming,
+        // As the table on screen: open spots and visitors have a column each.
+        s.coming - s.spots_taken - s.visitors,
         s.absences,
         s.in_time,
         s.late,
