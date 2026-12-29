@@ -14,6 +14,7 @@ import {
 import { provideTranslateService } from '@ngx-translate/core';
 import { routes } from './app.routes';
 import { apiInterceptor } from './core/api.interceptor';
+import { HomeScreenService } from './core/home-screen.service';
 import { LanguageService } from './core/language.service';
 import { openMissingPage } from './core/missing-page.utils';
 import { PageScrollService } from './core/page-scroll.service';
@@ -39,6 +40,7 @@ export async function initApp(): Promise<void> {
   inject(PageScrollService).start();
   inject(PreviousPageService).start();
   inject(PushService).start();
+  inject(HomeScreenService).start();
   void loadAppIcons();
   try {
     await session.load();

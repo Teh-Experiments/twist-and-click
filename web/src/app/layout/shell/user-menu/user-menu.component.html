@@ -11,6 +11,12 @@
       {{ 'contact.title' | translate }}
     </a>
   }
+  @if (install.way()) {
+    <button hlmDropdownMenuItem (click)="install.install()">
+      <ng-icon name="iconoirSmartphoneDevice" aria-hidden="true" />
+      {{ 'installApp.action' | translate }}
+    </button>
+  }
   @if (!theme.lock()) {
     <hlm-dropdown-menu-separator />
     <hlm-dropdown-menu-label class="text-muted-foreground text-xs font-normal">{{

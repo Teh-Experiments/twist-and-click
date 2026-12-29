@@ -10,7 +10,7 @@ import {
 } from '../../../../testing/providers';
 import { PushHere } from '../../../core/models/push.model';
 import { PushService } from '../../../core/push.service';
-import { InstallGuideComponent } from '../install-guide/install-guide.component';
+import { InstallGuideComponent } from '../../install-app/install-guide/install-guide.component';
 import { PushHereComponent } from './push-here.component';
 
 describe('PushHereComponent', () => {
@@ -75,7 +75,10 @@ describe('PushHereComponent', () => {
   it('shows an iPhone how to have them', () => {
     const { el, dialogs } = render('install');
     clickButton(el, 'push.seeHow');
-    expect(dialogs.open).toHaveBeenCalledWith(InstallGuideComponent, {}, 'md');
+    expect(dialogs.open).toHaveBeenCalledWith(InstallGuideComponent, {
+      steps: 'apple',
+      push: true,
+    });
   });
 
   it('is quiet once they are on, where the page is about something else', () => {

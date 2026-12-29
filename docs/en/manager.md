@@ -1153,5 +1153,9 @@ On a phone, the bar at the bottom has **Home**, **Classes**, **Spots** and
 **Stats** (the Progress page); **Events**, **Recaps**, **My absences**, **My profile** and
 **Contact the school** are under **More**.
 
-The app works on phones in the browser; there is nothing to install. Only an
-iPhone needs it on the home screen to get notifications: the app itself explains how.
+The app works on phones in the browser, with nothing to download from an app
+store. Whoever wants it beside their other apps presses **Install the app**, in
+the menu behind their initials at the top or under **More**. On Android the
+browser usually asks and does the rest; on an iPhone, and in some Android
+browsers, the app shows the steps. **Home** also suggests it once. An iPhone
+needs it there to get notifications.

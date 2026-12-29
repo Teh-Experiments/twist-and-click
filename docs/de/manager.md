@@ -1306,5 +1306,9 @@ Auf dem Handy hat die untere Leiste **Start**, **Kurse**, **Plätze** und
 **Stand** (die Seite Fortschritt); **Events**, **Recaps**, **Meine Abwesenheiten**, **Mein
 Profil** und **Schule kontaktieren** stehen unter **Mehr**.
 
-Die App läuft auf dem Handy im Browser; es gibt nichts zu installieren. Nur auf
-einem iPhone muss sie für Mitteilungen auf den Home-Bildschirm: Die App erklärt, wie.
+Die App läuft auf dem Handy im Browser, ohne etwas aus einem App Store zu laden.
+Wer sie neben den anderen Apps haben will, drückt auf **App installieren**, oben
+im Menü hinter den Initialen oder unter **Mehr**. Auf Android fragt meistens der
+Browser und macht den Rest; auf einem iPhone und in manchen Android-Browsern
+zeigt die App die Schritte. Auch **Start** schlägt es einmal vor. Auf einem
+iPhone ist es für Mitteilungen nötig.

@@ -3060,6 +3060,27 @@
       "leaveOff": "Ausgeschaltet lassen"
     }
   },
+  "installApp": {
+    "action": "App installieren",
+    "title": "Leg die App auf deinen Startbildschirm",
+    "why": "Du öffnest sie mit einem Tippen, wie jede andere App. Aus einem App Store wird nichts geladen.",
+    "menu": {
+      "title": "Öffne das Menü deines Browsers",
+      "text": "Drei Punkte oder drei Striche, oben oder unten auf dem Bildschirm."
+    },
+    "add": {
+      "title": "Wähle „Zum Startbildschirm hinzufügen“",
+      "text": "Es kann auch „App installieren“ heißen. Wenn du beides nicht siehst, öffne diese Seite in Chrome."
+    },
+    "open": {
+      "title": "Öffne die App vom Startbildschirm",
+      "text": "Such nach dem Namen deiner Schule."
+    },
+    "offer": {
+      "title": "Die App direkt auf deinem Handy",
+      "text": "Öffne sie mit einem Tippen, wie jede andere App. Aus einem App Store wird nichts geladen."
+    }
+  },
   "contact": {
     "title": "Schule kontaktieren",
     "help": "Für alles, was du in der App nicht erledigen kannst.",

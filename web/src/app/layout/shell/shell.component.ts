@@ -13,6 +13,7 @@ import { BulletinBoardService } from '../../core/bulletin-board.service';
 import { RecapsService } from '../../core/recaps.service';
 import { SchoolEventsService } from '../../core/school-events.service';
 import { StudentSpotsService } from '../../core/student-spots.service';
+import { InstallAppService } from '../../shared/install-app/install-app.service';
 import { countKey } from '../../shared/labels.utils';
 import { SchoolLogoComponent } from '../../shared/ui/school-logo/school-logo.component';
 import { UpdatePanelComponent } from '../update-panel/update-panel.component';
@@ -76,6 +77,7 @@ export class ShellComponent {
   private readonly recaps = inject(RecapsService);
   private readonly board = inject(BulletinBoardService);
   private readonly notices = inject(NoticesService);
+  protected readonly install = inject(InstallAppService);
   private readonly router = inject(Router);
 
   private readonly role = computed(() => NAV[this.session.user()?.role ?? 'student']);
@@ -156,6 +158,15 @@ export class ShellComponent {
   protected readonly onMorePage = computed(
     () => this.onProfile() || this.moreGroups().some((g) => g.items.some((i) => this.isActive(i))),
   );
+
+  /** "Install the app" was pressed in the More sheet. */
+  protected installNext = false;
+
+  /** Once the sheet is gone and More has the focus back, which the steps return on closing. */
+  protected moreClosed(): void {
+    if (this.installNext) void this.install.install();
+    this.installNext = false;
+  }
 
   constructor() {
     effect(() => {

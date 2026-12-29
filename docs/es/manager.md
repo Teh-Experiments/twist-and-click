@@ -1197,6 +1197,9 @@ En el móvil, la barra de abajo tiene **Inicio**, **Clases**, **Plazas** y
 **Avance** (la página Progreso); **Eventos**, **Resúmenes**, **Mis ausencias**, **Mi perfil** y
 **Contactar con la escuela** están en **Más**.
 
-La aplicación funciona en el móvil desde el navegador; no hay que instalar
-nada. Solo en un iPhone, para recibir notificaciones, hay que ponerla en la pantalla
-de inicio: la propia aplicación explica cómo.
+La aplicación funciona en el móvil desde el navegador, sin descargar nada de una
+tienda de aplicaciones. Quien la quiera junto a sus otras aplicaciones pulsa
+**Instalar la aplicación**, en el menú de sus iniciales, arriba, o en **Más**. En
+Android el navegador suele preguntar y hace el resto; en un iPhone, y en algunos
+navegadores de Android, la aplicación enseña los pasos. **Inicio** también lo
+propone una vez. En un iPhone hace falta para recibir notificaciones.

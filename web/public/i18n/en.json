@@ -3060,6 +3060,27 @@
       "leaveOff": "Leave them off"
     }
   },
+  "installApp": {
+    "action": "Install the app",
+    "title": "Put the app on your home screen",
+    "why": "You open it with one tap, like any other app. Nothing is downloaded from an app store.",
+    "menu": {
+      "title": "Open your browser's menu",
+      "text": "Three dots or three lines, at the top or the bottom of the screen."
+    },
+    "add": {
+      "title": "Choose \"Add to Home screen\"",
+      "text": "It may be called \"Install app\". If you see neither, open this page in Chrome."
+    },
+    "open": {
+      "title": "Open the app from your home screen",
+      "text": "Look for your school's name."
+    },
+    "offer": {
+      "title": "The app on your home screen",
+      "text": "Open it with one tap, like any other app. Nothing is downloaded from an app store."
+    }
+  },
   "contact": {
     "title": "Contact the school",
     "help": "For what you can't do in the app.",

@@ -164,7 +164,7 @@
         }
         @if (hasMore()) {
           <li class="flex h-full min-w-0 flex-1">
-            <hlm-sheet side="bottom" class="block h-full w-full">
+            <hlm-sheet side="bottom" class="block h-full w-full" (closed)="moreClosed()">
               <button
                 hlmSheetTrigger
                 type="button"
@@ -244,6 +244,16 @@
                       <ng-icon name="iconoirPhone" class="text-lg" aria-hidden="true" />
                       {{ 'contact.title' | translate }}
                     </a>
+                  }
+                  @if (install.way()) {
+                    <button
+                      type="button"
+                      (click)="installNext = true; ctx.close()"
+                      class="hover:bg-muted flex h-12 w-full items-center gap-3 rounded-pill px-4 text-start"
+                    >
+                      <ng-icon name="iconoirSmartphoneDevice" class="text-lg" aria-hidden="true" />
+                      {{ 'installApp.action' | translate }}
+                    </button>
                   }
                 </div>
               </hlm-sheet-content>

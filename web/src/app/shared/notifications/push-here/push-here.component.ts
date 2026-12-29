@@ -4,7 +4,10 @@ import { PushService } from '../../../core/push.service';
 import { actionRunner } from '../../action-runner.utils';
 import { DialogService } from '../../dialog.service';
 import { UI } from '../../ui.imports';
-import { InstallGuideComponent } from '../install-guide/install-guide.component';
+import {
+  InstallGuideComponent,
+  InstallGuideData,
+} from '../../install-app/install-guide/install-guide.component';
 
 /**
  * Notifications in this browser: the button that turns them on, the way to
@@ -45,6 +48,9 @@ export class PushHereComponent {
   }
 
   protected guide(): void {
-    void this.dialogs.open(InstallGuideComponent, {}, 'md');
+    void this.dialogs.open<void, InstallGuideData>(InstallGuideComponent, {
+      steps: 'apple',
+      push: true,
+    });
   }
 }

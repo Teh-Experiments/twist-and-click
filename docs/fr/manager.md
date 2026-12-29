@@ -1318,6 +1318,10 @@ Sur un téléphone, la barre du bas contient **Accueil**, **Cours**, **Places** 
 **Progrès** ; **Événements**, **Récaps**, **Mes absences**, **Mon profil** et
 **Contacter l'école** sont sous **Plus**.
 
-L'application marche sur téléphone dans le navigateur ; il n'y a rien à
-installer. Sur un iPhone seulement, pour recevoir des notifications, il faut la
-mettre sur l'écran d'accueil : l'application explique comment.
+L'application marche sur téléphone dans le navigateur, sans rien télécharger
+depuis une boutique d'applications. Pour l'avoir à côté des autres applications,
+on appuie sur **Installer l'application**, dans le menu des initiales, en haut,
+ou sous **Plus**. Sur Android, le navigateur pose en général la question et fait
+le reste ; sur un iPhone, et dans certains navigateurs Android, l'application
+montre les étapes. L'**Accueil** le propose aussi une fois. Sur un iPhone, c'est
+nécessaire pour recevoir des notifications.

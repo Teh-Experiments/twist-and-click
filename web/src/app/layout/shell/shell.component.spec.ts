@@ -12,7 +12,8 @@ import { availableSpot, manager, studentUser } from '../../../testing/fixtures';
 import { boardInterested, boardPost } from '../../../testing/board.fixtures';
 import { notes, recap } from '../../../testing/recaps.fixtures';
 import { teacherUser } from '../../../testing/teacher.fixtures';
-import { provideTestApp, settle, textOf } from '../../../testing/providers';
+import { clickButton, provideTestApp, settle, textOf } from '../../../testing/providers';
+import { InstallAppService } from '../../shared/install-app/install-app.service';
 import { ShellComponent } from './shell.component';
 
 @Component({ template: 'page' })
@@ -164,6 +165,18 @@ describe('ShellComponent', () => {
     fixture.detectChanges();
     const more = el.querySelector<HTMLElement>('[data-testid="more-tab"]')!;
     expect(more.className).toContain('!bg-bar-active');
+  });
+
+  it('installs the app from More, on a phone', async () => {
+    const browser = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Linux; Android 16');
+    const { fixture, el } = await render(studentUser);
+    const install = vi.spyOn(TestBed.inject(InstallAppService), 'install').mockResolvedValue();
+    el.querySelector<HTMLElement>('[data-testid="more-tab"]')!.click();
+    await settle(fixture);
+    clickButton(document.querySelector('hlm-sheet-content')!, 'installApp.action');
+    await settle(fixture);
+    expect(install).toHaveBeenCalled();
+    browser.mockRestore();
   });
 
   it("shows the teacher's home and calendar only", async () => {

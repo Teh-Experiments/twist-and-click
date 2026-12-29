@@ -1,0 +1,25 @@
+<section
+  hlmCard
+  class="flex-row items-start gap-4 px-5 py-4"
+  aria-labelledby="install-offer-title"
+  data-testid="install-offer"
+>
+  <app-icon-circle icon="iconoirSmartphoneDevice" tone="sky" class="max-sm:hidden" />
+  <div class="flex min-w-0 flex-1 flex-col gap-3">
+    <div class="flex flex-col gap-1">
+      <h2 id="install-offer-title" class="font-display text-lg leading-snug font-bold">
+        {{ 'installApp.offer.title' | translate }}
+      </h2>
+      <p class="text-sm">{{ 'installApp.offer.text' | translate }}</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button hlmBtn type="button" (click)="install()" [disabled]="busy()">
+        <ng-icon name="iconoirSmartphoneDevice" aria-hidden="true" />
+        {{ (app.way() === 'apple' ? 'push.seeHow' : 'installApp.action') | translate }}
+      </button>
+      <button hlmBtn variant="ghost" type="button" (click)="app.later()">
+        {{ 'push.offer.later' | translate }}
+      </button>
+    </div>
+  </div>
+</section>
