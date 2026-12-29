@@ -9,7 +9,9 @@ export function renewing(over: Partial<RenewingStudent> = {}): RenewingStudent {
     going_on: null,
     enrolled: false,
     reminded_at: null,
-    classes: [{ class: classSummary(), role: 'leader', runs: true, added_later: false }],
+    classes: [
+      { class: classSummary(), role: 'leader', runs: true, enrolled: false, added_later: false },
+    ],
     ...over,
   };
 }

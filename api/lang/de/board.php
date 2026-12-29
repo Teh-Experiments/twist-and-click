@@ -7,6 +7,7 @@ return [
     'too_many_posts' => 'Du kannst :max Anzeigen gleichzeitig haben. Nimm zuerst eine heraus.',
     'own_post' => 'Das ist deine eigene Anzeige.',
     'too_many_interests' => 'Du hast heute schon bei vielen Anzeigen Interesse gezeigt. Versuch es morgen wieder.',
+    'answered' => 'Du hast zu dieser Anzeige schon eine Antwort: Sie steht am Schwarzen Brett.',
     'gone' => 'Diese Anzeige ist nicht mehr am Schwarzen Brett.',
     'not_waiting' => 'Diese Person wartet nicht mehr auf deine Antwort. Lade die Seite neu.',
     'other_level' => 'Wähle ein Level dieses Tanzstils.',

@@ -73,7 +73,8 @@ class RenewalReminderController extends Controller
             ->whereIn('id', $ids)
             ->where('role', Role::Student)
             ->where('active', true)
-            ->whereDoesntHave('enrolments', fn ($q) => $list->inTerm($q, $term, $today))
+            // A place given from a waiting list says nothing of their other classes (TermChange).
+            ->whereDoesntHave('enrolments', fn ($q) => $list->inTerm($q, $term, $today)->where('from_waitlist', false))
             ->when($previous, fn ($q) => $q->whereNotIn('id', RenewalAnswer::query()
                 ->where('term_id', $previous->id)
                 ->where(fn ($w) => $w->where('going_on', false)->orWhere('reminded_at', '>', CarbonImmutable::now()->subMinute()))

@@ -80,12 +80,14 @@ describe('ShellComponent', () => {
     const { el, session } = await render();
     expect(el.querySelector('[data-testid="notices-bell"]')).not.toBeNull();
     expect(notices.refreshQuietly).toHaveBeenCalledTimes(1);
+    expect(board.refreshQuietly).not.toHaveBeenCalled();
     const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
     document.dispatchEvent(new Event('visibilitychange'));
     expect(notices.refreshQuietly).toHaveBeenCalledTimes(1);
     hidden.mockReturnValue(false);
     document.dispatchEvent(new Event('visibilitychange'));
     expect(notices.refreshQuietly).toHaveBeenCalledTimes(2);
+    expect(board.refreshQuietly).toHaveBeenCalledTimes(1);
     session.updateRequired.set(true);
     document.dispatchEvent(new Event('visibilitychange'));
     expect(notices.refreshQuietly).toHaveBeenCalledTimes(2);

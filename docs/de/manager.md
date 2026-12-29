@@ -106,7 +106,10 @@ Lehrkräfte das betrifft. Lass das Häkchen gesetzt, dann bekommen alle eine
 einzige Nachricht mit ihren ausgefallenen Terminen. Wenn du freie Tage verkürzt
 oder löschst, kannst du auf dieselbe Weise Bescheid geben, welche Termine doch
 stattfinden. Der letzte Tag füllt sich von selbst mit dem ersten aus; ändere ihn,
-wenn es mehr Tage sind.
+wenn es mehr Tage sind. Ein Termin, den du auf eine andere Zeit oder in einen
+anderen Raum verschoben hattest, behält diesen Raum, falls du den freien Tag
+löschst. Um ihn freizugeben, öffne den Termin und wähle im Menü **Diesen Termin
+endgültig absagen**.
 
 **Lehrkräfte.** Jede Lehrkraft bekommt ein Konto und eine E-Mail, um ihr
 Passwort festzulegen. Wähle, was sie sieht: **Nur eigene Kurse** oder **Der
@@ -360,7 +363,11 @@ wenn sie ihr Limit erreichen.
   Kurs ist.
 - Im nächsten Kursblock behalten alle ihren Platz, die bis zum Ende von diesem im
   Kurs sind, außer du hast sie unter **Blockwechsel** mit **Hört auf** markiert oder
-  sie sind im neuen Kursblock nur in anderen Kursen.
+  sie sind im neuen Kursblock nur in anderen Kursen. Die Liste sagt, wie viele der
+  Plätze für sie freigehalten werden.
+- Ein Platz für den nächsten Kursblock sagt nichts über die anderen Kurse der
+  Person: Markiere unter **Blockwechsel**, ob sie weitermacht, wie bei allen anderen.
+  Ersetzt der neue Kurs den bisherigen, wähle **Hört auf**: Der Platz bleibt.
 - **Von der Liste nehmen** (das Kreuz) gibt niemandem Bescheid. Wer auf einem
   anderen Weg im Kurs angemeldet wird, verlässt die Liste ebenfalls.
 
@@ -475,7 +482,8 @@ klappen zu einer Zeile mit Häkchen zusammen, und du kannst jeden wieder öffnen
    beginnt mit den Preisen und den Teilnehmenden pro Kurs des vorigen.
 2. **Wer macht weiter?** Markiere alle mit **Macht weiter** oder **Hört auf**,
    je nachdem, was sie dir sagen; ein zweiter Klick nimmt die Markierung zurück.
-   Wer schon in einem Kurs des neuen Kursblocks ist, zählt als weitermachend.
+   Wer schon in einem Kurs des neuen Kursblocks ist, zählt als weitermachend,
+   außer der Platz kam von einer Warteliste und es bleiben andere Kurse offen.
    Die Erinnerung geht an alle ohne Antwort, und bei jeder Person
    steht der Tag der letzten Erinnerung. Wer mit „Hört auf“ markiert ist,
    bekommt keine mehr. Die Teilnehmenden sehen davon nichts.
@@ -487,7 +495,7 @@ klappen zu einer Zeile mit Häkchen zusammen, und du kannst jeden wieder öffnen
    zum Beispiel weil zwei der Kurse jetzt zur gleichen Zeit sind, steht das dort
    mit dem Grund.
 4. **Kurse prüfen.** Die, in denen eine Rolle fehlt, die weniger als 4
-   Teilnehmende haben oder mehr, als in den Raum passen, und die offenen
+   Teilnehmende haben oder mehr, als ihr Limit erlaubt, und die offenen
    Partneranfragen, jeweils mit einem Link dorthin. Außerdem, wer nach der
    Anmeldung für den neuen Kursblock noch in einen anderen Kurs kam: Dieser Kurs
    fehlt im neuen Kursblock, bis du die Person dort anmeldest.

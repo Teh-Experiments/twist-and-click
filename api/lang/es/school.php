@@ -41,6 +41,7 @@ return [
     'date_started_teachers' => 'Esta clase ya ha empezado: no se puede cambiar quién la da.',
     'date_time_past' => 'Esa hora ya ha pasado.',
     'class_closed_quietly' => 'No se avisa a sus alumnos: díselo tú.',
+    'class_waitlist_goes' => '1 persona espera una plaza en ella: la lista de espera se borra.|:count personas esperan una plaza en ella: la lista de espera se borra.',
     'teacher_inactive' => 'Este profesor está desactivado. Elige otro.',
     'prices_moved' => '1 alumno paga con una forma de pago que vas a quitar. Pasaría a pagar con la de las inscripciones nuevas.|:count alumnos pagan con una forma de pago que vas a quitar. Pasarían a pagar con la de las inscripciones nuevas.',
     'prices_none_left' => '1 alumno está inscrito en este periodo. Sin ninguna tarifa, la aplicación no contaría lo que paga.|:count alumnos están inscritos en este periodo. Sin ninguna tarifa, la aplicación no contaría lo que pagan.',

@@ -61,14 +61,15 @@ class RecapPresenter
     }
 
     /**
-     * For a calendar: which of these dates have a recap, a video or notes.
+     * For a calendar: which of these dates have a recap, and whether it has a video or only notes.
      *
      * @param  Collection<int, ClassSession>  $sessions
-     * @return Collection<int, int> keyed by session id
+     * @return Collection<int, bool> keyed by session id
      */
     public function among(Collection $sessions): Collection
     {
-        return $this->access->shown(RecapAccess::enabled())->whereIn('class_session_id', $sessions->pluck('id'))->pluck('id', 'class_session_id');
+        return $this->access->shown(RecapAccess::enabled())->whereIn('class_session_id', $sessions->pluck('id'))->orderBy('id')
+            ->get(['id', 'class_session_id', 'file'])->toBase()->mapWithKeys(fn (SessionRecap $r) => [$r->class_session_id => $r->file !== null]);
     }
 
     public function canAdd(ClassSession $session): bool

@@ -23,6 +23,8 @@ use App\Support\Partners\CoupleDates;
 use App\Support\Partners\Couples;
 use App\Support\Push\Notices;
 use App\Support\Schedule\SessionScheduler;
+use App\Support\Waitlist\Places;
+use App\Support\Waitlist\Waitlist;
 use App\Support\Waitlist\WaitlistOverview;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -46,7 +48,8 @@ class EnrolmentController extends Controller
      * Every class with its numbers for one term: the students in it today
      * (or on the term's first or last day when it has not started or is over),
      * plus those starting later, how many of them are couples, how many more
-     * wait for a place, and how many it takes in that term (its capacity).
+     * wait for a place, how many it takes in that term (its capacity), and how
+     * many are expected to go on from the term before and are not enrolled yet.
      *
      * @response array{
      *   term: array{
@@ -68,11 +71,12 @@ class EnrolmentController extends Controller
      *     capacity: int|null,
      *     counts: array{leader: int, follower: int, both: int, total: int},
      *     couples: int,
-     *     waiting: int
+     *     waiting: int,
+     *     expected: int
      *   }>
      * }
      */
-    public function overview(Term $term, WaitlistOverview $waitlist, ClassLimits $limits): JsonResponse
+    public function overview(Term $term, WaitlistOverview $waitlist, ClassLimits $limits, Places $places): JsonResponse
     {
         $counts = Enrolment::query()
             ->where('term_id', $term->id)
@@ -93,7 +97,8 @@ class EnrolmentController extends Controller
             ->orderBy('starts_at')
             ->get();
         $max = $limits->of($term, $classes->toBase());
-        $classes = $classes->map(function (DanceClass $class) use ($counts, $couples, $waiting, $max) {
+        $expected = $places->expected($term, $classes->toBase());
+        $classes = $classes->map(function (DanceClass $class) use ($counts, $couples, $waiting, $max, $expected) {
             $rows = $counts->get($class->id, collect());
             $by = fn (?DanceRole $role) => $rows->filter(fn (Enrolment $e) => $e->role === $role)->count();
 
@@ -102,7 +107,7 @@ class EnrolmentController extends Controller
                 'follower' => $by(DanceRole::Follower),
                 'both' => $by(DanceRole::Both),
                 'total' => $rows->count(),
-            ], 'couples' => $couples[$class->id] ?? 0, 'waiting' => $waiting[$class->id] ?? 0];
+            ], 'couples' => $couples[$class->id] ?? 0, 'waiting' => $waiting[$class->id] ?? 0, 'expected' => $expected[$class->id] ?? 0];
         });
 
         return response()->json(['term' => $term, 'classes' => $classes]);
@@ -183,7 +188,7 @@ class EnrolmentController extends Controller
      * Change the role, from the next date on (classes already held keep the
      * old one), or correct the dates.
      */
-    public function update(Request $request, Enrolment $enrolment, RoleChanges $roles, HeldSpots $held): JsonResponse
+    public function update(Request $request, Enrolment $enrolment, RoleChanges $roles, HeldSpots $held, Waitlist $waitlist): JsonResponse
     {
         $data = $request->validate([
             'role' => ['sometimes', 'nullable', Rule::enum(DanceRole::class)],
@@ -193,7 +198,7 @@ class EnrolmentController extends Controller
         ]);
 
         // All of it or nothing: a refused date must not leave a new price behind.
-        $enrolment = DB::transaction(function () use ($data, $enrolment, $roles, $held) {
+        $enrolment = DB::transaction(function () use ($data, $enrolment, $roles, $held, $waitlist) {
             User::lock($enrolment->user_id);
             // As it is now: another change may have been saved while this one waited.
             $enrolment->unsetRelation('couple')->refresh()->load(['term', 'user', 'danceClass.discipline']);
@@ -215,6 +220,9 @@ class EnrolmentController extends Controller
                     $this->rules->assertEnrollable($enrolment->user);
                 }
                 $enrolment->save();
+                if ($enrolment->lastDay()->greaterThan($before->lastDay()) && ! $enrolment->lastDay()->lessThan($enrolment->term->ends_on)) {
+                    $waitlist->leaveOnceIn($enrolment);
+                }
                 $this->coupleDates->trim($enrolment->user_id, $enrolment->dance_class_id, $enrolment->term_id, $before);
                 $held->releaseEnrolled($enrolment);
             }

@@ -36,7 +36,7 @@ class Enrolments
      * has started joins from the class's next date, so the classes already
      * held stay as they were.
      *
-     * @param  array<string, mixed>  $data  role, price_unit, and optionally starts_on and ends_on
+     * @param  array<string, mixed>  $data  role, price_unit, and optionally starts_on, ends_on and from_waitlist
      */
     public function enrol(User $student, DanceClass $class, Term $term, array $data): Enrolment
     {
@@ -66,7 +66,7 @@ class Enrolments
         $enrolment = Enrolment::query()->create(['user_id' => $student->id, 'dance_class_id' => $class->id, 'term_id' => $term->id] + $data);
         $this->held->releaseEnrolled($enrolment);
         // They have the place they were waiting for.
-        if (! $term->ends_on->lessThan($this->scheduler->today())) {
+        if (! $enrolment->lastDay()->lessThan($this->scheduler->today())) {
             WaitlistEntry::query()->where('user_id', $student->id)->where('dance_class_id', $class->id)->delete();
         }
 
@@ -121,7 +121,7 @@ class Enrolments
             foreach ($next as $e) {
                 $this->remove($e);
                 if (! $this->couples->enrolmentOf($e->user_id, $class, $e->term)) {
-                    $this->enrol($enrolment->user, $class, $e->term, ['role' => $role, 'price_unit' => $this->priceStillOffered($e)]);
+                    $this->enrol($enrolment->user, $class, $e->term, ['role' => $role, 'price_unit' => $this->priceStillOffered($e), 'from_waitlist' => $e->from_waitlist]);
                 }
             }
 
@@ -130,7 +130,7 @@ class Enrolments
             $price = $this->priceStillOffered($enrolment);
             // Out first: the two classes may be at the same time.
             $this->remove($enrolment);
-            $new = $this->enrol($enrolment->user, $class, $enrolment->term, ['role' => $role, 'price_unit' => $price, 'ends_on' => $until] + $from);
+            $new = $this->enrol($enrolment->user, $class, $enrolment->term, ['role' => $role, 'price_unit' => $price, 'ends_on' => $until, 'from_waitlist' => $enrolment->from_waitlist] + $from);
 
             return [$new, $next->count()];
         }, attempts: 3);

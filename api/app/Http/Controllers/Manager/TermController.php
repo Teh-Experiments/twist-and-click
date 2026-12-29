@@ -176,10 +176,12 @@ class TermController extends Controller
     /**
      * A new term starts with the prices of the term before it (its options,
      * the default one, the classes' own and its bundles) and with how many
-     * students its classes take, so a school that keeps them sets nothing.
+     * students its classes take in the latest one, so a school that keeps
+     * them sets nothing.
      */
     private function copyFromBefore(Term $term): void
     {
+        $this->limits->start($term);
         $previous = Term::query()->whereKeyNot($term->id)
             ->where('starts_on', '<', $term->starts_on)
             ->orderByDesc('starts_on')
@@ -190,7 +192,6 @@ class TermController extends Controller
         $term->update(['price_unit' => $previous->price_unit]);
         $previous->prices->each(fn ($p) => $term->prices()->create($p->only(['price_unit', 'price', 'couple_price'])));
         $previous->classPrices()->each(fn ($p) => $term->classPrices()->create($p->only(['dance_class_id', 'price_unit', 'price', 'couple_price'])));
-        $this->limits->copy($previous, $term);
         $previous->bundles->each(fn ($b) => $term->bundles()->create($b->only(['name', 'classes', 'price_unit', 'price'])));
     }
 

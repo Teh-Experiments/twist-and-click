@@ -269,4 +269,18 @@ class RareCasesTest extends CouplesTestCase
         CarbonImmutable::setTestNow('2027-01-11 10:02:00');
         $remind()->assertJsonPath('sent', 1);
     }
+
+    public function test_a_moved_date_cancelled_during_a_holiday_gives_its_room_back_for_good(): void
+    {
+        $date = $this->sessionOn('2027-01-20', $this->solo);
+        $holiday = $this->movedAndThenAHoliday($date, '17:00');
+        $at = $this->weekly($this->lindy, ['weekday' => 3, 'starts_at' => '17:30']);
+        $this->postJson('/api/manager/classes', $at)->assertUnprocessable();
+
+        $this->patchJson("/api/manager/sessions/{$date->id}", ['status' => 'cancelled'])->assertOk();
+        $this->assertNull($date->refresh()->holiday_id);
+        $this->postJson('/api/manager/classes', $at)->assertCreated();
+        $this->deleteJson($holiday)->assertOk();
+        $this->assertSame(['cancelled', 'manual', null], [$date->refresh()->status->value, $date->cancel_reason->value, $date->holiday_id]);
+    }
 }

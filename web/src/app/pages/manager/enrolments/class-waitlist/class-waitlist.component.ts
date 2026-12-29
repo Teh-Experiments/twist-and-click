@@ -23,7 +23,7 @@ import {
   PlaceDialogData,
   Placed,
 } from './place-dialog/place-dialog.component';
-import { placeLabel } from './waitlist-places.utils';
+import { placeLabel, termsFor } from './waitlist-places.utils';
 
 /**
  * Who waits for a place in one class, whoever came first at the top, under
@@ -53,16 +53,21 @@ export class ClassWaitlistComponent {
   private readonly clock = inject(SchoolClockService);
   protected readonly action = actionRunner(() => this.list.reload());
 
-  /** Again when someone joins or leaves the class: they may have been on the list, or leave a place. */
+  /** Again when someone joins or leaves the class, or changes role: they may have been on the list, or leave a place. */
   protected readonly list = loader(
     () => {
       const c = this.danceClass();
-      return `${c.id}:${c.waiting}:${c.counts.total}:${this.version()}`;
+      const { leader, follower, both, total } = c.counts;
+      return [c.id, c.waiting, c.expected, leader, follower, both, total, this.version()].join(':');
     },
     () => this.api.list(this.danceClass().id),
     { keep: true },
   );
   protected readonly entries = computed<WaitlistEntry[]>(() => this.list.value()?.data ?? []);
+  /** Where each one can get a place. */
+  protected readonly terms = computed(
+    () => new Map(this.entries().map((e) => [e.id, termsFor(e, this.list.value()!.terms)])),
+  );
   protected readonly titleId = computed(() => `waitlist-${this.danceClass().id}`);
   protected readonly placesText = computed(() => {
     this.language.current();
@@ -112,7 +117,7 @@ export class ClassWaitlistComponent {
     const data: PlaceDialogData = {
       entry,
       danceClass: this.danceClass(),
-      terms: this.list.value()!.terms,
+      terms: this.terms().get(entry.id)!,
     };
     const placed = await this.dialogs.open<Placed>(PlaceDialogComponent, data);
     if (!placed) {

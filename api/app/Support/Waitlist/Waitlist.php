@@ -120,6 +120,16 @@ class Waitlist
         }, attempts: 3);
     }
 
+    /** Whoever stays in the class to the end of the term after all waits no more, unless they still have no place in the next one. */
+    public function leaveOnceIn(Enrolment $enrolment): void
+    {
+        $waiting = WaitlistEntry::query()->where('user_id', $enrolment->user_id)->where('dance_class_id', $enrolment->dance_class_id)->first();
+        $class = $enrolment->danceClass;
+        if ($waiting && $this->hasPlace($enrolment->user, $this->places->of(collect([$class]))[$class->id])) {
+            $waiting->delete();
+        }
+    }
+
     /** Off the list; nothing happens to someone who is not on it any more. */
     public function leave(WaitlistEntry $entry): void
     {
@@ -138,10 +148,11 @@ class Waitlist
         abort_if($term->ends_on->lessThan($this->scheduler->today()), 422, __('waitlist.term_over', ['term' => $term->name]));
         $enrolment = DB::transaction(function () use ($entry, $term, $role) {
             $student = User::lock($entry->user_id)->findOrFail($entry->user_id);
-            // They may have left the list, or another manager enrolled them, while this page was open.
-            abort_unless(WaitlistEntry::query()->whereKey($entry->id)->exists(), 422, __('waitlist.gone', ['name' => $student->name]));
+            // They may have left the list, or another manager enrolled them, while this page was open. Held, so they can't leave now.
+            $entry = WaitlistEntry::query()->whereKey($entry->id)->lockForUpdate()->first();
+            abort_if($entry === null, 422, __('waitlist.gone', ['name' => $student->name]));
 
-            return $this->enrolments->enrol($student, $entry->danceClass, $term, ['role' => $role ?? $entry->role?->value]);
+            return $this->enrolments->enrol($student, $entry->danceClass, $term, ['role' => $role ?? $entry->role?->value, 'from_waitlist' => true]);
         }, attempts: 3);
         $enrolment->load(['user', 'term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room']);
         $told = $tell ? $this->notices->tell($enrolment->user, new PlaceGiven($enrolment), NoticeGroup::Classes, 'waitlist_place') : null;

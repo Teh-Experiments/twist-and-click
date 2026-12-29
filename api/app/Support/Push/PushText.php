@@ -4,6 +4,7 @@ namespace App\Support\Push;
 
 use App\Models\ClassSession;
 use App\Support\Mail\SchoolMail;
+use App\Support\Privacy\FirstName;
 use Illuminate\Support\Str;
 
 /**
@@ -69,6 +70,6 @@ class PushText
         $text = SchoolMail::line($text);
         $name = SchoolMail::line($this->person);
 
-        return $name === '' ? $text : str_replace($name, Str::before($name, ' '), $text);
+        return $name === '' ? $text : str_replace($name, FirstName::of($name), $text);
     }
 }

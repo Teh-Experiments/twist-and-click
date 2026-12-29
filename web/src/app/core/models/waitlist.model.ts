@@ -34,6 +34,8 @@ export interface WaitlistEntry {
   since: string;
   /** A manager put them on it, not themselves. */
   by_school: boolean;
+  /** The terms, of the list's, where they are in the class already. */
+  in_terms: number[];
 }
 
 /** The places of a class in one term; those of the next one count whoever is expected to go on. */
@@ -42,6 +44,8 @@ export interface TermPlaces {
   name: string;
   capacity: number | null;
   taken: number;
+  /** Of those taken, by people who are expected to go on and are not enrolled yet. */
+  expected: number;
   /** Null in a room without a capacity. */
   free: number | null;
   /** The roles with no place left: each has half of them. */

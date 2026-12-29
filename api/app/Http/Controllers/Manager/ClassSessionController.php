@@ -38,6 +38,7 @@ class ClassSessionController extends Controller
      *   data: list<SessionResource&array{
      *     counts: array{enrolled: int, coming: int, claimed: int, missing: array{role: 'leader'|'follower', count: int}|null},
      *     has_recap: bool,
+     *     has_video: bool,
      *     can_add_recap: bool
      *   }>,
      *   timezone: string
@@ -169,7 +170,7 @@ class ClassSessionController extends Controller
         if (isset($data['status'])) {
             $status = SessionStatus::from($data['status']);
             if ($status === SessionStatus::Cancelled) {
-                $session->fill(['status' => $status, 'cancel_reason' => CancelReason::Manual]);
+                $session->fill(['status' => $status, 'cancel_reason' => CancelReason::Manual, 'holiday_id' => null]);
             } else {
                 abort_if($this->scheduler->holidayOn($session->date) !== null, 422, __('school.session_on_holiday'));
                 // Another class may have been moved there meanwhile.

@@ -41,6 +41,7 @@ return [
     'date_started_teachers' => 'Ce cours a déjà commencé : on ne peut plus changer qui le donne.',
     'date_time_past' => 'Cette heure est déjà passée.',
     'class_closed_quietly' => 'Ses élèves ne sont pas prévenus : dites-le-leur vous-même.',
+    'class_waitlist_goes' => '1 personne y attend une place : la liste d\'attente est supprimée.|:count personnes y attendent une place : la liste d\'attente est supprimée.',
     'teacher_inactive' => 'Ce professeur est désactivé. Choisissez-en un autre.',
     'prices_moved' => '1 élève paie selon une formule que vous supprimez. Il paierait selon celle des nouvelles inscriptions.|:count élèves paient selon une formule que vous supprimez. Ils paieraient selon celle des nouvelles inscriptions.',
     'prices_none_left' => '1 élève est inscrit à cette période. Sans aucun tarif, l\'application ne compterait pas ce qu\'il paie.|:count élèves sont inscrits à cette période. Sans aucun tarif, l\'application ne compterait pas ce qu\'ils paient.',

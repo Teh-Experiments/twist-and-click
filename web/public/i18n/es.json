@@ -593,6 +593,10 @@
     "cancelConfirmHelp": "Los alumnos la verán cancelada y sus avisos de ausencia para ella dejan de contar. Puedes recuperarla más tarde.",
     "cancelPastConfirm": "¿Marcar que esta clase no se dio?",
     "cancelPastHelp": "Ya ha pasado, así que no se avisa a nadie. Saldrá cancelada, y sus ausencias y plazas dejan de contar. Puedes recuperarla más tarde.",
+    "cancelForGood": "Cancelar esta fecha del todo",
+    "cancelForGoodConfirm": "¿Cancelar esta fecha del todo?",
+    "cancelForGoodHelp": "Ya no hay clase por el festivo, así que no se avisa a nadie. Si la cancelas del todo, su sala queda libre para otras clases y seguirá cancelada si eliminas el festivo. Después podrás recuperarla.",
+    "cancelForGoodYes": "Cancelarla del todo",
     "noClasses": "Sin clases",
     "cancelNote": "Nota para los alumnos y profesores (opcional)",
     "cancelNoteHint": "Por ejemplo: el profesor está enfermo. Lo leerán con el aviso.",
@@ -1229,6 +1233,10 @@
     "changedRole": "Cambió de rol después del {{date}}",
     "places": "{{n}} de {{max}} plazas",
     "full": "Llena: {{n}} de {{max}} plazas",
+    "fullExpected": {
+      "one": "Llena: {{n}} de {{max}} plazas, 1 más para alguien que sigue del periodo anterior",
+      "other": "Llena: {{n}} de {{max}} plazas, {{expected}} más para quienes siguen del periodo anterior"
+    },
     "overCapacity": "{{n}} alumnos, {{over}} por encima del límite de {{max}}",
     "fullAnyway": "Puedes añadir alumnos igualmente.",
     "plan": "Forma de pago",
@@ -1392,6 +1400,10 @@
       "leader": "{{places}}, ninguna para leaders",
       "follower": "{{places}}, ninguna para followers"
     },
+    "expected": {
+      "one": "contando 1 persona que se espera que siga",
+      "other": "contando {{n}} personas que se espera que sigan"
+    },
     "since": "Desde el {{date}}",
     "sinceSchool": "Desde el {{date}} (por la escuela)",
     "add": "Añadir a la lista de espera",
@@ -1401,6 +1413,7 @@
     "give": "Dar plaza",
     "giveTitle": "Dar plaza a {{name}}",
     "giveHelp": "En {{class}}. Se inscribe desde la próxima fecha y sale de la lista de espera.",
+    "noTerm": "Aún no hay un periodo en el que inscribirle.",
     "over": "La clase está llena en este periodo: habrá {{n}} alumnos, {{over}} por encima del límite de {{max}}.",
     "overRole": {
       "leader": "No quedan plazas para leaders en este periodo: más de la mitad de la clase serán leaders.",
@@ -1501,7 +1514,7 @@
     "shared": "{{name}} tiene tu correo y puede escribirte",
     "takeDown": "Quitar",
     "takeDownTitle": "¿Quitar este anuncio?",
-    "takeDownConfirm": "Ya no lo verá nadie. A quienes dijiste que sí conservan tu correo.",
+    "takeDownConfirm": "Ya no lo verá nadie. Las personas a las que dijiste que sí conservan tu correo.",
     "takenDown": "Anuncio quitado",
     "howItWorks": "Cómo funciona el tablón",
     "help": "Aquí nadie escribe mensajes: un anuncio se hace eligiendo opciones. Los demás ven tu nombre de pila y lo que has elegido, nada más.",

@@ -181,6 +181,11 @@ export class SessionDetailComponent {
     if (await this.changes.cancel(this.detail()!)) await this.loaded.reload();
   }
 
+  /** A date with a time or room of its own keeps it during a holiday, unless it is cancelled too. */
+  async cancelForGood(): Promise<void> {
+    if (await this.changes.cancelForGood(this.detail()!)) await this.loaded.reload();
+  }
+
   /** Put a cancelled date back on; once it is over there is nobody left to tell. */
   async restore(): Promise<void> {
     const s = this.detail()!;
