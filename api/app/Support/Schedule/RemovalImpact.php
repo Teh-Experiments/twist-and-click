@@ -6,6 +6,7 @@ use App\Enums\SessionStatus;
 use App\Models\Absence;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
+use App\Models\Discipline;
 use App\Models\SessionVisitor;
 use App\Models\SpotClaim;
 use App\Models\Term;
@@ -116,6 +117,19 @@ class RemovalImpact
         $n = $this->enrolments->running($class)->whereNull('role')->unique('user_id')->count();
 
         return $n ? trans_choice('school.class_without_roles', $n) : null;
+    }
+
+    /**
+     * The same for a whole style that gets partners.
+     *
+     * @return array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}}|null
+     */
+    public function ofPartnering(Discipline $discipline): ?array
+    {
+        $n = $discipline->classes()->where('active', true)->get()->toBase()
+            ->flatMap(fn (DanceClass $class) => $this->enrolments->running($class)->whereNull('role')->pluck('user_id'))->unique()->count();
+
+        return $n ? ['message' => trans_choice('school.class_without_roles', $n), 'confirm_required' => true, 'impact' => $this->of(collect(), $n)] : null;
     }
 
     /**

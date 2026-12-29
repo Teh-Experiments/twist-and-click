@@ -1,6 +1,7 @@
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { autoColour } from '../../../../shared/discipline-colour.utils';
 import { FormDialogData } from '../../../../shared/form-dialog/form-dialog.component';
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { Level } from '../../../../core/school.model';
@@ -84,7 +85,7 @@ describe('DisciplinesTabComponent', () => {
     expect(api.createDiscipline).toHaveBeenCalledWith({ name: 'Balboa' });
     clickButton(el, 'common.edit: Lindy Hop');
     await settle(fixture);
-    expect(api.updateDiscipline).toHaveBeenCalledWith(1, { name: 'Lindy' });
+    expect(api.updateDiscipline).toHaveBeenCalledWith(1, { name: 'Lindy' }, false);
     expect(api.disciplineUsage).toHaveBeenCalledTimes(3);
     // The colour field: automatic for a new discipline, showing its own automatic colour on edit.
     const colourField = (call: number) =>
@@ -96,6 +97,19 @@ describe('DisciplinesTabComponent', () => {
     expect((dialogs.mock.open.mock.calls[0][1] as FormDialogData<unknown>).value).toMatchObject({
       colour: null,
     });
+  });
+
+  it('asks before a style whose students have no role gets partners', async () => {
+    const asked = new HttpErrorResponse({
+      status: 409,
+      error: { message: '2 without a role', confirm_required: true, impact: {} },
+    });
+    const dialogs = formDialogs({ partnered: true }, true);
+    const { page, api } = await render(dialogs);
+    api.updateDiscipline.mockRejectedValueOnce(asked);
+    await page.editDiscipline(discipline());
+    expect(dialogs.mock.open.mock.calls[1][1]).toMatchObject({ message: '2 without a role' });
+    expect(api.updateDiscipline).toHaveBeenLastCalledWith(1, { partnered: true }, true);
   });
 
   it("tints each discipline's icon with its chosen or automatic colour", async () => {

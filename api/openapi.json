@@ -8653,6 +8653,7 @@
         "/manager/disciplines/{discipline}": {
             "put": {
                 "operationId": "disciplines.update",
+                "summary": "Danced alone until now and with partners from now on, its students have\nno role yet: it is only saved once the manager confirms, after seeing how many",
                 "tags": [
                     "Discipline"
                 ],

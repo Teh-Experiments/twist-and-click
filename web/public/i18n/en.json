@@ -1286,7 +1286,7 @@
     "price": "Price:",
     "priceHint": "What this class costs for each way of paying.",
     "priceHintBundles": "What this class costs on its own. With several classes a week, the term's bundles apply.",
-    "bundled": "That is this class on its own. Together with their other classes, a bundle is charged.",
+    "bundled": "The price of this class on its own. This student gets the term's bundles instead.",
     "move": "Move to another class",
     "moveTitle": "Move {{name}} to another class",
     "moveHelp": "Now in {{from}}. They leave that class and join the new one from the next date of each. Classes already held stay as they were, and they keep paying the same way.",
@@ -1776,7 +1776,7 @@
       }
     },
     "balancedHint": "Leaders and followers coming are balanced, counting those who dance both roles.",
-    "withoutRoleHint": "Say in Enrolments whether they lead or follow. Until then the app can't tell whether the class is balanced.",
+    "withoutRoleHint": "Until they have one, the app can't tell whether the class is balanced. Managers give it to them in Enrolments.",
     "came": "Came",
     "didNotCome": "Didn't come",
     "markNoShow": "Didn't come",

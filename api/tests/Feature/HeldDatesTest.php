@@ -156,4 +156,46 @@ class HeldDatesTest extends CouplesTestCase
             ->assertJsonPath('message', 'Classes were already held at this level, so it can\'t be deleted.');
         $this->deleteJson('/api/manager/disciplines/'.Level::query()->findOrFail($old)->discipline_id)->assertUnprocessable();
     }
+
+    public function test_a_teacher_without_an_account_keeps_the_dates_too(): void
+    {
+        $this->lindy->update(['teacher_name' => 'Lucy']);
+        CarbonImmutable::setTestNow('2027-01-14 10:00:00');
+        $this->change($this->lindy, ['teacher_name' => 'Mark']);
+        $this->assertSame(['Lucy', 'Mark'], [$this->shown('2027-01-12')[1], $this->shown('2027-01-19')[1]]);
+
+        CarbonImmutable::setTestNow('2027-01-20 10:00:00');
+        $marta = $this->teacher('Marta');
+        $this->change($this->lindy, ['teacher_name' => null, 'teacher_ids' => [$marta->id]]);
+        $this->assertSame(['Lucy', 'Mark', 'Marta'], [$this->shown('2027-01-12')[1], $this->shown('2027-01-19')[1], $this->shown('2027-01-26')[1]]);
+        $this->actingAs($marta)->getJson('/api/teacher/sessions/'.$this->sessionOn('2027-01-19')->id)->assertNotFound();
+    }
+
+    public function test_an_account_with_the_name_the_class_had_is_the_same_person(): void
+    {
+        $this->lindy->update(['teacher_name' => 'Lucy']);
+        CarbonImmutable::setTestNow('2027-01-14 10:00:00');
+        $lucy = $this->teacher('Lucy Smith');
+        $this->change($this->lindy, ['teacher_ids' => [$lucy->id]]);
+        $this->assertSame('Lucy Smith', $this->shown('2027-01-05')[1]);
+        $this->actingAs($lucy)->getJson('/api/teacher/sessions/'.$this->sessionOn('2027-01-05')->id)->assertOk();
+    }
+
+    public function test_the_students_list_has_the_style_they_danced_in_the_term_before(): void
+    {
+        $this->enrol($this->ana, 'leader');
+        $spring = $this->term->replicate()->fill(['name' => 'Spring', 'starts_on' => '2027-03-01', 'ends_on' => '2027-05-30']);
+        $spring->save();
+        CarbonImmutable::setTestNow('2027-03-02 10:00:00');
+        $old = $this->lindy->discipline_id;
+        $tango = $this->level('Tango', 'Open', 1);
+        $this->change($this->lindy, $tango);
+
+        $ana = fn (string $query) => collect($this->actingAs($this->manager)->getJson('/api/manager/students'.$query)->assertOk()->json('data'))->firstWhere('name', 'Ana');
+        $this->assertSame([$old], $ana('')['previous_discipline_ids']);
+        $this->assertSame([['discipline_id' => $old, 'role' => 'leader']], $ana('')['roles']);
+        $this->assertSame([['discipline_id' => $old, 'name' => 'Beginners']], $ana("?term_id={$this->term->id}")['class_levels']);
+        $this->enrol($this->ana, 'follower', $this->lindy, $spring);
+        $this->assertSame([$tango['discipline_id']], $ana('')['discipline_ids']);
+    }
 }

@@ -7,6 +7,7 @@ use App\Enums\SessionStatus;
 use App\Models\Absence;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
+use App\Models\Enrolment;
 use App\Models\RemovedDate;
 use App\Models\RemovedDateNotice;
 use App\Models\TeacherAbsence;
@@ -39,8 +40,10 @@ class RemovedDates
         $away = $students ? Absence::query()->whereIn('class_session_id', $ids)->get()->toBase()->groupBy('class_session_id') : collect();
         foreach ($sessions as $session) {
             $cancelled = $session->cancel_reason === CancelReason::Manual;
+            // Whoever was going to teach it instead does not come back with it, so it is to be sorted out again.
+            $sorted = $session->hasOwnTeachers() ? ['handled_at' => null] : [];
             $notices = [
-                ...$teachers->get($session->id, collect())->map(fn (TeacherAbsence $a) => ['teaches' => true] + $a->only(['user_id', 'note', 'handled_at'])),
+                ...$teachers->get($session->id, collect())->map(fn (TeacherAbsence $a) => ['teaches' => true] + $sorted + $a->only(['user_id', 'note', 'handled_at'])),
                 ...$away->get($session->id, collect())->map(fn (Absence $a) => ['teaches' => false] + $a->only(['user_id', 'noticed_at', 'late', 'recorded_by'])),
             ];
             if ($cancelled || $notices !== []) {
@@ -65,10 +68,23 @@ class RemovedDates
         $session->save();
         foreach ($was->notices as $notice) {
             /** @var RemovedDateNotice $notice */
+            if (! $notice->teaches && ! $this->comes($notice->user_id, $session)) {
+                continue;
+            }
             $notice->teaches
                 ? TeacherAbsence::query()->create(['class_session_id' => $session->id] + $notice->only(['user_id', 'note', 'handled_at']))
                 : Absence::query()->create(['class_session_id' => $session->id] + $notice->only(['user_id', 'noticed_at', 'late', 'recorded_by']));
         }
         $was->delete();
+    }
+
+    /** Is the student still in the class that day? */
+    private function comes(int $userId, ClassSession $session): bool
+    {
+        $day = $session->date->toDateString();
+
+        return Enrolment::query()->where('user_id', $userId)->where('dance_class_id', $session->dance_class_id)->where('term_id', $session->term_id)
+            ->where(fn ($q) => $q->whereNull('starts_on')->orWhere('starts_on', '<=', $day))
+            ->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $day))->exists();
     }
 }

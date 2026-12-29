@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Absence;
+use App\Models\Enrolment;
 use App\Models\Holiday;
 use App\Models\RemovedDate;
 use App\Models\TeacherAbsence;
@@ -85,5 +86,31 @@ class TermPutBackTest extends CouplesTestCase
         CarbonImmutable::setTestNow('2027-02-05 10:00:00');
         $this->endOn('2027-01-30');
         $this->assertSame(['2027-02-09'], RemovedDate::query()->get()->map(fn (RemovedDate $r) => $r->date->toDateString())->all());
+    }
+
+    public function test_a_date_someone_else_was_going_to_teach_is_to_be_sorted_out_again(): void
+    {
+        $day = $this->sessionOn('2027-02-09');
+        $day->ownTeachers()->attach(User::factory()->teacher()->create(['name' => 'Zoe']));
+        TeacherAbsence::query()->update(['handled_at' => CarbonImmutable::now()]);
+        $this->endOn('2027-01-31');
+        $this->endOn('2027-02-28');
+        $this->assertNull(TeacherAbsence::query()->sole()->handled_at);
+    }
+
+    public function test_one_sorted_out_in_another_way_stays_so(): void
+    {
+        TeacherAbsence::query()->update(['handled_at' => CarbonImmutable::now()]);
+        $this->endOn('2027-01-31');
+        $this->endOn('2027-02-28');
+        $this->assertNotNull(TeacherAbsence::query()->sole()->handled_at);
+    }
+
+    public function test_the_notice_of_a_student_who_has_left_meanwhile_does_not_come_back(): void
+    {
+        $this->endOn('2027-01-31');
+        Enrolment::query()->update(['ends_on' => '2027-01-20']);
+        $this->endOn('2027-02-28');
+        $this->assertSame(0, Absence::query()->count());
     }
 }

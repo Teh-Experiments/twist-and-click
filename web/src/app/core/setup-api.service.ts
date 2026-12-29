@@ -22,8 +22,9 @@ export class SetupApiService {
   /** Disciplines with their classes and students now, for the School page. */
   disciplineUsage = () => this.http.get<Discipline[]>('disciplines?usage=1');
   createDiscipline = (d: Partial<Discipline>) => this.http.post<Discipline>('disciplines', d);
-  updateDiscipline = (id: number, d: Partial<Discipline>) =>
-    this.http.put<Discipline>(`disciplines/${id}`, d);
+  /** Asks first when its students need a role from now on (409, see askFirst); `confirm` goes ahead. */
+  updateDiscipline = (id: number, d: Partial<Discipline>, confirm = false) =>
+    this.http.put<Discipline>(`disciplines/${id}`, confirm ? { ...d, confirm } : d);
   deleteDiscipline = (id: number) => this.http.delete(`disciplines/${id}`);
   createLevel = (disciplineId: number, name: string) =>
     this.http.post<Level>(`disciplines/${disciplineId}/levels`, { name });

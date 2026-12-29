@@ -2,6 +2,7 @@ import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-
 import { Component, inject } from '@angular/core';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { Discipline, Level } from '../../../../core/school.model';
+import { askFirst } from '../../../../shared/confirm-dialog/ask-first.utils';
 import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../../../../shared/dialog.service';
 import {
@@ -80,7 +81,12 @@ export class DisciplinesTabComponent {
       title: 'setup.discipline.edit',
       fields: disciplineFields(d.id),
       value: d,
-      save: (v: Partial<Discipline>) => this.api.updateDiscipline(d.id, v),
+      save: (v: Partial<Discipline>) =>
+        askFirst(
+          this.dialogs,
+          { title: 'timetable.busyTitle', confirm: 'timetable.busyConfirm', tone: 'default' },
+          (yes) => this.api.updateDiscipline(d.id, v, yes),
+        ),
       onlyChanged: true,
       removeLabel: 'common.delete',
     });

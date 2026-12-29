@@ -7,6 +7,7 @@ use App\Models\PartnerRequest;
 use App\Models\User;
 use App\Support\Partners\Couples;
 use App\Support\Schedule\SessionScheduler;
+use Carbon\CarbonImmutable;
 
 /** Whoever loses their partner, or gets a no from one they asked, hears of it. */
 class PartnerLeavesTest extends CouplesTestCase
@@ -131,5 +132,45 @@ class PartnerLeavesTest extends CouplesTestCase
             + $this->lindy->only(['discipline_id', 'level_id', 'room_id', 'weekday', 'starts_at', 'duration_minutes']))->assertOk();
         $this->assertSame(0, PartnerRequest::query()->count());
         $this->actingAs($this->ben)->getJson('/api/student/partner-requests')->assertJsonPath('received', []);
+    }
+
+    public function test_deleting_the_time_before_a_change_of_role_is_not_leaving(): void
+    {
+        $this->pair();
+        $id = PartnerRequest::query()->create(['user_id' => $this->ana->id, 'partner_email' => 'eva@example.com', 'partner_id' => $this->eva->id,
+            'dance_class_id' => $this->lindy->id, 'term_id' => $this->term->id, 'status' => 'pending'])->id;
+        $before = Enrolment::query()->create(['user_id' => $this->ana->id, 'dance_class_id' => $this->lindy->id, 'term_id' => $this->term->id, 'role' => 'leader', 'ends_on' => '2027-01-08']);
+        $this->anas->update(['starts_on' => '2027-01-09']);
+        CarbonImmutable::setTestNow('2027-01-14 10:00:00');
+        $this->actingAs($this->manager)->deleteJson("/api/manager/enrolments/{$before->id}?confirm=1")->assertSuccessful();
+        $this->assertModelMissing($before);
+        $this->assertSame([], $this->mails());
+        $this->assertModelExists(PartnerRequest::query()->findOrFail($id));
+    }
+
+    public function test_nobody_hears_of_requests_for_a_term_that_is_over(): void
+    {
+        $id = $this->ask();
+        $this->answer($id, true);
+        CarbonImmutable::setTestNow($this->term->ends_on->addMonth()->setTime(10, 0));
+        $told = count($this->mails());
+        $this->deactivate($this->ben);
+        $this->actingAs($this->manager)->putJson("/api/manager/classes/{$this->lindy->id}", ['active' => false, 'confirm' => true]
+            + $this->lindy->only(['discipline_id', 'level_id', 'room_id', 'weekday', 'starts_at', 'duration_minutes']))->assertOk();
+        $this->assertCount($told, $this->mails());
+        $this->assertSame('accepted', PartnerRequest::query()->findOrFail($id)->status->value);
+    }
+
+    public function test_the_school_asks_before_a_whole_style_gets_partners(): void
+    {
+        $this->enrol($this->ben, null, $this->solo);
+        $url = "/api/manager/disciplines/{$this->solo->discipline_id}";
+        $this->actingAs($this->manager)->putJson($url, ['name' => 'Solo'])->assertOk();
+        $this->putJson($url, ['partnered' => true])->assertConflict()->assertJsonPath('confirm_required', true)
+            ->assertJsonPath('message', trans_choice('school.class_without_roles', 1))->assertJsonPath('impact.students', 1);
+        $this->assertFalse($this->solo->discipline->fresh()?->partnered);
+        $this->putJson($url, ['partnered' => true, 'confirm' => true])->assertOk()->assertJsonPath('partnered', true);
+        // Nothing to ask when it already has them.
+        $this->putJson($url, ['partnered' => true])->assertOk();
     }
 }

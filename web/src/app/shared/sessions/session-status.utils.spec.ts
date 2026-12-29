@@ -46,6 +46,13 @@ describe('sessionStatus', () => {
       });
     expect(of(9)).toMatchObject({ key: 'dashboard.withoutRole.one', params: { n: 1 } });
     expect(of(10)).toMatchObject({ key: 'dashboard.withoutRole.other', tone: 'warning' });
+    // Those without one who are not coming can't make up for anybody.
+    const enrolled = { leader: 0, follower: 2, both: 0, total: 4 };
+    const missing = { role: 'leader' as const, count: 2 };
+    const short = (coming: typeof enrolled) =>
+      sessionStatus(session(), { enrolled, missing, coming })?.key;
+    expect(short({ ...enrolled, total: 2 })).toBe('dashboard.missingLeader');
+    expect(short(enrolled)).toBe('dashboard.withoutRole.other');
     // One more can't make up for three missing leaders.
     expect(of(9, { role: 'leader', count: 3 })?.key).toBe('dashboard.missingLeader');
   });

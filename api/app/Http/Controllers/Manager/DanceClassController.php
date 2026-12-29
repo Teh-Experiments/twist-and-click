@@ -117,6 +117,7 @@ class DanceClassController extends Controller
         $from = $before === null ? $from->max($class->starts_on ?? $from) : $from;
         $students = $this->changes->students($class, $from);
         $removed = $this->changes->removed($class);
+        $this->teachers->keepName($class, $data['teacher_ids'] ?? null);
         $freed = $this->changes->save($class, $request->user()->id);
         $teachers = isset($data['teacher_ids']) ? $this->teachers->change($class, $data['teacher_ids']) : ['added' => [], 'removed' => []];
         $class->refresh()->load(DanceClassResource::WITH);

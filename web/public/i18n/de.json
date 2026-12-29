@@ -1286,7 +1286,7 @@
     "price": "Preis:",
     "priceHint": "Was dieser Kurs bei jeder Zahlungsweise kostet.",
     "priceHintBundles": "Was dieser Kurs einzeln kostet. Bei mehreren Kursen pro Woche gelten die Pakete des Kursblocks.",
-    "bundled": "So viel kostet dieser Kurs allein. Zusammen mit den anderen Kursen wird ein Paket berechnet.",
+    "bundled": "Das ist der Preis dieses Kurses allein. Für diese Person gelten die Pakete des Kursblocks.",
     "move": "In anderen Kurs wechseln",
     "moveTitle": "{{name}} in einen anderen Kurs wechseln",
     "moveHelp": "Jetzt in {{from}}. Die Person verlässt diesen Kurs und kommt in den neuen, jeweils ab dem nächsten Termin. Bereits stattgefundene Termine bleiben, wie sie waren, und die Zahlungsweise bleibt gleich.",
@@ -1776,7 +1776,7 @@
       }
     },
     "balancedHint": "Es kommen gleich viele Leader und Follower, wenn man alle mitzählt, die beide Rollen tanzen.",
-    "withoutRoleHint": "Gib unter Anmeldungen an, ob sie führen oder folgen. Bis dahin kann die App nicht sagen, ob der Kurs ausgeglichen ist.",
+    "withoutRoleHint": "Bis sie eine haben, kann die App nicht sagen, ob der Kurs ausgeglichen ist. Die Schule trägt sie unter Anmeldungen ein.",
     "came": "Waren da",
     "didNotCome": "Waren nicht da",
     "markNoShow": "War nicht da",

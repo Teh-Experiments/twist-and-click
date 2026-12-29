@@ -4,6 +4,7 @@ namespace App\Support\Schedule;
 
 use App\Models\ClassSession;
 use App\Models\DanceClass;
+use App\Models\User;
 use App\Support\Attendance\AttendanceCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -26,8 +27,29 @@ class HeldDates
     }
 
     /**
-     * Before the class gets other teacher accounts. A class that had none is
-     * only getting an account for whoever taught it, so its dates follow it.
+     * Before saving a class whose teacher has no account, only a name, when
+     * somebody else is to teach it. An account of that name is the same person.
+     *
+     * @param  list<int>|null  $ids  the accounts it will have, or null when they stay
+     */
+    public function keepName(DanceClass $class, ?array $ids): void
+    {
+        $was = trim((string) $class->getOriginal('teacher_name'));
+        if (! $class->exists || $was === '' || $class->teachers()->exists()) {
+            return;
+        }
+        $now = $ids ? User::query()->whereIn('id', $ids)->pluck('name') : collect([(string) $class->teacher_name]);
+        // "Lucy" is "Lucy Smith" too.
+        if ($now->contains(fn (string $name) => str_starts_with(mb_strtolower($name).' ', mb_strtolower($was).' '))) {
+            return;
+        }
+        $this->held($class)->where('teachers_kept', false)->whereNull('own_teacher_name')->whereDoesntHave('ownTeachers')->update(['own_teacher_name' => $was]);
+        $this->held($class)->update(['teachers_kept' => true]);
+    }
+
+    /**
+     * Before the class gets other teacher accounts. One that had none has
+     * already kept the name of whoever taught it (keepName).
      *
      * @param  list<int>  $ids  the ones it will have
      */

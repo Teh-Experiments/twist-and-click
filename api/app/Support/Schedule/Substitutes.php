@@ -89,8 +89,10 @@ class Substitutes
             }
         }
         // Cancelled dates too: they may be put back on.
-        DB::table('class_session_teacher')->where('user_id', $teacher->id)
-            ->whereIn('class_session_id', ClassSession::query()->where('starts_at', '>', now())->select('id'))->delete();
+        $off = DB::table('class_session_teacher')->where('user_id', $teacher->id)
+            ->whereIn('class_session_id', ClassSession::query()->where('starts_at', '>', now())->select('id'))->pluck('class_session_id');
+        DB::table('class_session_teacher')->where('user_id', $teacher->id)->whereIn('class_session_id', $off)->delete();
+        TeacherAbsence::query()->whereIn('class_session_id', $off)->update(['handled_at' => null]);
     }
 
     /**

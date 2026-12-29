@@ -21,7 +21,10 @@ export interface SessionStatusInfo {
  */
 export function sessionStatus(
   s: Pick<ClassSession, 'status' | 'cancel_reason' | 'class'>,
-  counts?: Pick<SessionCounts, 'missing'> & { enrolled: RoleTally | number },
+  counts?: Pick<SessionCounts, 'missing'> & {
+    enrolled: RoleTally | number;
+    coming?: RoleTally | number;
+  },
   today = false,
 ): SessionStatusInfo | null {
   if (s.status === 'cancelled') {
@@ -33,8 +36,10 @@ export function sessionStatus(
   const enrolled = typeof counts.enrolled === 'number' ? counts.enrolled : counts.enrolled.total;
   if (!enrolled) return null;
   const unknown = typeof counts.enrolled === 'number' ? 0 : withoutRole(counts.enrolled);
-  // Short of a role whichever way those would dance: that comes first.
-  if (unknown && !((counts.missing?.count ?? 0) > unknown)) {
+  // Short of a role whichever way those of them who come would dance: that is said first.
+  const { coming } = counts;
+  const couldBe = typeof coming === 'object' ? withoutRole(coming) : unknown;
+  if (unknown && (counts.missing?.count ?? 0) <= couldBe) {
     return {
       tone: 'warning',
       icon: 'iconoirWarningTriangle',

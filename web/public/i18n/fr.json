@@ -1286,7 +1286,7 @@
     "price": "Prix :",
     "priceHint": "Ce que coûte ce cours pour chaque mode de paiement.",
     "priceHintBundles": "Ce que coûte ce cours seul. Avec plusieurs cours par semaine, les forfaits de la période s'appliquent.",
-    "bundled": "C'est le prix de ce cours seul. Avec ses autres cours, un forfait est facturé.",
+    "bundled": "C'est le prix de ce cours seul. Pour cet élève, les forfaits de la période s'appliquent.",
     "move": "Changer de cours",
     "moveTitle": "Changer {{name}} de cours",
     "moveHelp": "Actuellement dans {{from}}. L'élève quitte ce cours et rejoint le nouveau à partir de la prochaine date de chacun. Les cours déjà donnés ne changent pas, et le mode de paiement reste le même.",
@@ -1776,7 +1776,7 @@
       }
     },
     "balancedHint": "Les leaders et les followers présents sont équilibrés, en comptant ceux qui dansent les deux rôles.",
-    "withoutRoleHint": "Indiquez dans Inscriptions s'ils sont leaders ou followers. D'ici là, l'application ne peut pas savoir si le cours est équilibré.",
+    "withoutRoleHint": "Tant qu'ils n'en ont pas, l'application ne peut pas savoir si le cours est équilibré. L'école le leur donne dans Inscriptions.",
     "came": "Venus",
     "didNotCome": "Pas venus",
     "markNoShow": "Pas venu",

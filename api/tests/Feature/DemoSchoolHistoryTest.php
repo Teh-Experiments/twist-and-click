@@ -4,8 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Absence;
 use App\Models\ClassSession;
+use App\Models\DanceClass;
+use App\Models\Discipline;
 use App\Models\Enrolment;
 use App\Models\RecoveryUse;
+use App\Models\Room;
 use App\Models\Setting;
 use App\Models\Term;
 use App\Models\User;
@@ -119,5 +122,22 @@ class DemoSchoolHistoryTest extends TestCase
         $this->assertSame(0, Term::query()->count());
         $this->assertSame(0, Enrolment::query()->count());
         $this->assertSame(0, RecoveryUse::query()->count());
+    }
+
+    public function test_a_style_a_class_of_the_school_was_held_in_stays(): void
+    {
+        $was = Discipline::query()->firstOrFail();
+        $own = Discipline::query()->create(['name' => 'Our own', 'partnered' => true]);
+        $level = $own->levels()->create(['name' => 'Open', 'position' => 1]);
+        $term = Term::query()->create(['name' => 'Ours', 'starts_on' => '2030-01-01', 'ends_on' => '2030-03-31', 'period' => 'quarterly']);
+        $class = DanceClass::query()->create(['discipline_id' => $own->id, 'level_id' => $level->id, 'room_id' => Room::query()->firstOrFail()->id,
+            'weekday' => 1, 'starts_at' => '10:00', 'duration_minutes' => 60]);
+        $held = $class->sessions()->create(['term_id' => $term->id, 'date' => '2030-01-07', 'starts_at' => '2030-01-07 10:00', 'ends_at' => '2030-01-07 11:00']);
+        $held->forceFill(['kept_level_id' => $was->levels()->firstOrFail()->id])->save();
+
+        app(DemoSchool::class)->remove();
+
+        $this->assertSame([$was->name, 'Our own'], Discipline::query()->orderBy('id')->pluck('name')->all());
+        $this->assertSame($was->name, $held->fresh()?->danceClass->discipline->name);
     }
 }

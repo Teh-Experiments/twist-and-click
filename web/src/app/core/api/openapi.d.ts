@@ -938,6 +938,10 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
+    /**
+     * Danced alone until now and with partners from now on, its students have
+     *     no role yet: it is only saved once the manager confirms, after seeing how many
+     */
     put: operations['disciplines.update'];
     post?: never;
     delete: operations['disciplines.destroy'];

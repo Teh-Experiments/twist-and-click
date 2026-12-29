@@ -1286,7 +1286,7 @@
     "price": "Precio:",
     "priceHint": "Lo que cuesta esta clase en cada forma de pago.",
     "priceHintBundles": "Lo que cuesta esta clase sola. Con varias clases a la semana se aplican los bonos del periodo.",
-    "bundled": "Es lo que cuesta esta clase sola. Junto con sus otras clases se le cobra un bono.",
+    "bundled": "Es el precio de esta clase sola. A este alumno se le aplican los bonos del periodo.",
     "move": "Cambiar de clase",
     "moveTitle": "Cambiar de clase a {{name}}",
     "moveHelp": "Ahora está en {{from}}. Deja esa clase y entra en la nueva desde la próxima fecha de cada una. Las clases ya dadas se quedan como estaban, y sigue pagando de la misma forma.",
@@ -1776,7 +1776,7 @@
       }
     },
     "balancedHint": "Los leaders y followers que vienen están equilibrados, contando a quien baila ambos roles.",
-    "withoutRoleHint": "Di en Inscripciones si son leaders o followers. Hasta entonces la aplicación no puede saber si la clase está equilibrada.",
+    "withoutRoleHint": "Hasta que lo tengan, la aplicación no puede saber si la clase está equilibrada. Se lo pone la escuela en Inscripciones.",
     "came": "Vinieron",
     "didNotCome": "No vinieron",
     "markNoShow": "No vino",

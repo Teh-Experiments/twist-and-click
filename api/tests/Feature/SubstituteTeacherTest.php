@@ -207,6 +207,16 @@ class SubstituteTeacherTest extends CouplesTestCase
         Mail::assertSent(TeacherForDate::class, fn (TeacherForDate $m) => $m->hasTo($this->lucy->email) && $m->teaching && $m->session->is($later));
     }
 
+    public function test_a_cancelled_date_whose_substitute_leaves_is_to_be_sorted_out_if_it_is_back_on(): void
+    {
+        $this->actingAs($this->lucy)->postJson("/api/teacher/sessions/{$this->date->id}/away")->assertCreated();
+        $this->teach([$this->marc])->assertOk();
+        TeacherAbsence::query()->update(['handled_at' => CarbonImmutable::now()]);
+        $this->date->update(['status' => 'cancelled']);
+        $this->putJson("/api/manager/teachers/{$this->marc->id}", ['active' => false])->assertOk();
+        $this->assertNull(TeacherAbsence::query()->sole()->handled_at);
+    }
+
     public function test_someone_who_covers_with_others_leaves_it_to_them_and_keeps_what_they_taught(): void
     {
         $zoe = User::factory()->teacher()->create(['name' => 'Zoe']);
