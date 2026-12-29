@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ClassWithCounts } from '../../../core/school.model';
 import { weekdayNames } from '../../../shared/dates.utils';
+import { withoutRole } from '../../../shared/labels.utils';
 import { RoomSearch, roomGroups } from './room-finder/room-finder.utils';
 
 export interface RoleGap {
@@ -29,7 +30,12 @@ export class EnrolmentsService {
     return { role: c.counts.leader < c.counts.follower ? 'leader' : 'follower', count };
   }
 
-  /** The weekdays that have classes, optionally only the classes short of a role or that someone waits for. */
+  /** Students whose role nobody has said, so it can't be told whether the class is balanced. */
+  withoutRole(c: ClassWithCounts): number {
+    return c.discipline.partnered ? withoutRole(c.counts) : 0;
+  }
+
+  /** The weekdays that have classes, optionally only the classes short of a role (or with students without one) or that someone waits for. */
   byWeekday(
     classes: ClassWithCounts[],
     only: { unbalanced: boolean; waited: boolean },
@@ -41,7 +47,9 @@ export class EnrolmentsService {
         name,
         classes: classes.filter(
           (c) =>
-            c.weekday === i + 1 && (!only.unbalanced || this.gap(c)) && (!only.waited || c.waiting),
+            c.weekday === i + 1 &&
+            (!only.unbalanced || this.gap(c) || this.withoutRole(c)) &&
+            (!only.waited || c.waiting),
         ),
       }))
       .filter((d) => d.classes.length);

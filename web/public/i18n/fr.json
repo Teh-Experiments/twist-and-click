@@ -464,7 +464,7 @@
       "couplePrice": "Prix pour un couple",
       "perCouple": "par couple",
       "bundles": "Forfaits : plusieurs cours par semaine",
-      "bundlesHint": "Un seul prix pour plusieurs cours hebdomadaires, par exemple 2 cours pour 80 € par mois. Chaque élève paie le forfait correspondant à son nombre de cours (le plus grand possible, puis un autre pour le reste). Les cours avec leur propre prix sont comptés à part.",
+      "bundlesHint": "Un seul prix pour plusieurs cours hebdomadaires, par exemple 2 cours pour 80 € par mois. Chaque élève paie le forfait correspondant à son nombre de cours (le plus grand possible, puis un autre pour le reste). Les cours avec leur propre prix sont comptés à part. Un forfait n'a pas de prix par séance.",
       "bundleName": "Nom",
       "bundleClasses": "Cours",
       "addBundle": "Ajouter un forfait",
@@ -1286,6 +1286,7 @@
     "price": "Prix :",
     "priceHint": "Ce que coûte ce cours pour chaque mode de paiement.",
     "priceHintBundles": "Ce que coûte ce cours seul. Avec plusieurs cours par semaine, les forfaits de la période s'appliquent.",
+    "bundled": "C'est le prix de ce cours seul. Pour cet élève, les forfaits de la période s'appliquent.",
     "move": "Changer de cours",
     "moveTitle": "Changer {{name}} de cours",
     "moveHelp": "Actuellement dans {{from}}. L'élève quitte ce cours et rejoint le nouveau à partir de la prochaine date de chacun. Les cours déjà donnés ne changent pas, et le mode de paiement reste le même.",
@@ -1634,6 +1635,10 @@
     "balanced": "Équilibré",
     "missingLeader": "Leaders manquants : {{n}}",
     "missingFollower": "Followers manquants : {{n}}",
+    "withoutRole": {
+      "one": "{{n}} élève sans rôle",
+      "other": "{{n}} élèves sans rôle"
+    },
     "deadlineOpen": "Absences à temps jusqu'à {{time}}",
     "deadlineClosed": "Délai de signalement passé",
     "absenceOne": "1 absence",
@@ -1771,6 +1776,7 @@
       }
     },
     "balancedHint": "Les leaders et les followers présents sont équilibrés, en comptant ceux qui dansent les deux rôles.",
+    "withoutRoleHint": "Tant qu'ils n'en ont pas, l'application ne peut pas savoir si le cours est équilibré. L'école le leur donne dans Inscriptions.",
     "came": "Venus",
     "didNotCome": "Pas venus",
     "markNoShow": "Pas venu",
@@ -2658,8 +2664,8 @@
     "ofSchool": "Un défi pour toute l'école",
     "ofClass": "Un défi pour le cours {{class}}",
     "how": {
-      "one": "Tous ensemble, jusqu'à {{n}} cours. Chaque cours auquel vous allez en ajoute un.",
-      "other": "Tous ensemble, jusqu'à {{n}} cours. Chaque cours auquel vous allez en ajoute un."
+      "one": "Tous ensemble, l'objectif est d'atteindre {{n}} cours. Chaque cours auquel vous allez en ajoute un.",
+      "other": "Tous ensemble, l'objectif est d'atteindre {{n}} cours. Chaque cours auquel vous allez en ajoute un."
     }
   },
   "wrapUp": {
@@ -2818,8 +2824,8 @@
       "fortnight": "Toutes les deux semaines",
       "month": "Chaque mois, le même jour de la semaine",
       "monthHint": "Chaque mois reprend le jour de la première date : le premier vendredi, le dernier dimanche…",
-      "from": "Du",
-      "until": "Au",
+      "from": "Premier jour",
+      "until": "Dernier jour",
       "none": "L'événement a déjà toutes ces dates : aucune n'a été ajoutée."
     },
     "form": {

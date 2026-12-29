@@ -50,7 +50,7 @@
     </fieldset>
   }
 
-  @if (offered().length) {
+  @if (bundled().length) {
     <fieldset class="flex flex-col gap-2" data-testid="bundles">
       <legend class="mb-1 text-sm font-semibold">{{ 'setup.term.bundles' | translate }}</legend>
       <p class="text-muted-foreground text-sm">{{ 'setup.term.bundlesHint' | translate }}</p>
@@ -77,7 +77,7 @@
                 />
                 <app-field-error [field]="b.classes" />
               </div>
-              @for (u of offered(); track u) {
+              @for (u of bundled(); track u) {
                 <div hlmField class="w-28">
                   <label hlmFieldLabel [for]="'tp-bundle-' + i + '-' + u">{{
                     'setup.term.each.' + u | translate

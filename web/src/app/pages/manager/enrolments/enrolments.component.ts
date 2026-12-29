@@ -126,7 +126,7 @@ export class EnrolmentsComponent {
   private readonly expanded = signal<Set<number>>(new Set());
 
   protected readonly unbalancedCount = computed(
-    () => this.classes().filter((c) => this.gap(c)).length,
+    () => this.classes().filter((c) => this.gap(c) || this.withoutRole(c)).length,
   );
 
   /** The level and role of a student someone asks about. */
@@ -147,6 +147,10 @@ export class EnrolmentsComponent {
   /** Which role is short, and by how many, counting students who dance both roles as flexible. */
   protected gap(c: ClassWithCounts): RoleGap | null {
     return this.enrolments.gap(c);
+  }
+
+  protected withoutRole(c: ClassWithCounts): number {
+    return this.enrolments.withoutRole(c);
   }
 
   protected isOpen(id: number): boolean {

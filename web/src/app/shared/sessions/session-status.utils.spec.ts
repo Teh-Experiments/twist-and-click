@@ -1,5 +1,6 @@
+import { SessionCounts } from '../../core/school.model';
 import { classSummary, counts, session } from '../../../testing/fixtures';
-import { comingText, hasStarted, sessionStatus } from './session-status.utils';
+import { comingText, hasStarted, isFinished, sessionStatus } from './session-status.utils';
 
 describe('sessionStatus', () => {
   it('shows cancelled sessions, with holidays apart', () => {
@@ -35,6 +36,25 @@ describe('sessionStatus', () => {
     expect(sessionStatus(session(), { enrolled: 4, missing: null })?.key).toBe(
       'dashboard.balanced',
     );
+  });
+
+  it('says how many have no role instead of calling it balanced', () => {
+    const of = (total: number, missing: SessionCounts['missing'] = null) =>
+      sessionStatus(session(), {
+        enrolled: { leader: 4, follower: 4, both: 0, total },
+        missing,
+      });
+    expect(of(9)).toMatchObject({ key: 'dashboard.withoutRole.one', params: { n: 1 } });
+    expect(of(10)).toMatchObject({ key: 'dashboard.withoutRole.other', tone: 'warning' });
+    // Those without one who are not coming can't make up for anybody.
+    const enrolled = { leader: 0, follower: 2, both: 0, total: 4 };
+    const missing = { role: 'leader' as const, count: 2 };
+    const short = (coming: typeof enrolled) =>
+      sessionStatus(session(), { enrolled, missing, coming })?.key;
+    expect(short({ ...enrolled, total: 2 })).toBe('dashboard.missingLeader');
+    expect(short(enrolled)).toBe('dashboard.withoutRole.other');
+    // One more can't make up for three missing leaders.
+    expect(of(9, { role: 'leader', count: 3 })?.key).toBe('dashboard.missingLeader');
   });
 
   it('shows nothing without counts, partner roles or students', () => {
@@ -116,5 +136,16 @@ describe('hasStarted', () => {
     expect(hasStarted(s, at)).toBe(true);
     expect(hasStarted(s, at - 1)).toBe(false);
     expect(hasStarted({ ...s, status: 'cancelled' }, at)).toBe(false);
+  });
+});
+
+describe('isFinished', () => {
+  it('is for the classes that went ahead and are over', () => {
+    const ends_at = '2026-12-18T20:00:00Z';
+    const at = (time: string, status = 'scheduled') =>
+      isFinished({ status, ends_at }, Date.parse(time));
+    expect(at('2026-12-18T19:59:00Z')).toBe(false);
+    expect(at('2026-12-18T20:00:00Z')).toBe(true);
+    expect(at('2026-12-19T20:00:00Z', 'cancelled')).toBe(false);
   });
 });

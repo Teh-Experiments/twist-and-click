@@ -171,6 +171,19 @@ class EventsTest extends TestCase
         $this->assertSame(2, Event::query()->sole()->dates()->count());
     }
 
+    public function test_a_party_that_goes_on_past_midnight_is_not_over_until_it_ends(): void
+    {
+        $this->actingAs($this->manager);
+        foreach (['Late' => ['starts_at' => '22:00', 'ends_at' => '03:00'], 'All day' => []] as $name => $times) {
+            $this->postJson('/api/manager/events', ['name' => $name, 'kind' => 'party', 'state' => 'published', 'dates' => [['starts_on' => '2027-01-16'] + $times]])->assertCreated();
+        }
+        $past = fn () => collect($this->actingAs($this->ana)->getJson('/api/events')->assertOk()->json('data'))->map(fn (array $e) => [$e['past'], $e['next'] === null])->all();
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2027-01-17 01:30', 'Europe/Madrid'));
+        $this->assertSame([[false, false], [true, true]], $past());
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2027-01-17 03:01', 'Europe/Madrid'));
+        $this->assertSame([[true, true], [true, true]], $past());
+    }
+
     public function test_students_see_published_and_cancelled_events_but_not_drafts(): void
     {
         $this->actingAs($this->manager);

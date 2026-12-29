@@ -10,6 +10,7 @@ import {
   currentTerm,
   weeklyStart,
   weeklyTime,
+  withoutRole,
 } from './labels.utils';
 
 const term = (id: number, starts_on: string, ends_on: string): Term => ({
@@ -28,6 +29,11 @@ describe('currentTerm', () => {
   it('else the next one', () => expect(currentTerm(terms, '2026-12-20')?.id).toBe(1));
   it('else the latest one', () => expect(currentTerm(terms, '2027-08-01')?.id).toBe(2));
   it('handles no terms', () => expect(currentTerm([], '2027-01-01')).toBeUndefined());
+});
+
+it('counts who has no role as what the total has over the rest', () => {
+  expect(withoutRole({ leader: 3, follower: 2, both: 1, total: 8 })).toBe(2);
+  expect(withoutRole({ leader: 3, follower: 2, both: 1, total: 6 })).toBe(0);
 });
 
 describe('countKey', () => {

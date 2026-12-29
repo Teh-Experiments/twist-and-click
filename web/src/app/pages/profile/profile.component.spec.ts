@@ -129,11 +129,8 @@ describe('ProfileComponent', () => {
     fill(el, '#p-name', 'Ana María');
     forms[0].dispatchEvent(new Event('submit'));
     await settle(fixture);
-    expect(profile.saveDetails).toHaveBeenCalledWith({
-      name: 'Ana María',
-      email: 'ana@example.com',
-      locale: 'es',
-    });
+    // Not the rest, which another tab may have changed since.
+    expect(profile.saveDetails).toHaveBeenCalledWith({ name: 'Ana María' });
     expect(session.user()?.name).toBe('Ana María');
     expect(use).toHaveBeenCalledWith('en');
     expect(notify.success).toHaveBeenCalledWith('common.saved');
@@ -153,9 +150,7 @@ describe('ProfileComponent', () => {
     forms[0].dispatchEvent(new Event('submit'));
     await settle(fixture);
     expect(profile.saveDetails).toHaveBeenCalledWith({
-      name: 'Ana Gil',
       email: 'ana.gil@example.com',
-      locale: 'es',
       current_password: 'Old-pass-1',
     });
     expect(el.querySelector('#p-email-pass')).toBeNull();

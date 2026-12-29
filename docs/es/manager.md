@@ -29,7 +29,10 @@ Lindy hop o Tango. Puede ser:
 
 - **En pareja**: los alumnos bailan como _leader_, _follower_ o ambos roles.
   La aplicación cuenta cuántos hay de cada rol en cada clase.
-- **Individual**: sin roles, por ejemplo Solo jazz.
+- **Individual**: sin roles, por ejemplo Solo jazz. Si más tarde la pones en
+  pareja, sus alumnos aún no tienen rol: la aplicación te lo pregunta antes, e
+  **Inscripciones** señala esas clases hasta que digas quién es leader y quién
+  follower.
 
 Cada disciplina tiene sus niveles. Arrástralos para ordenarlos del más fácil al
 más difícil: el orden importa para las plazas libres. Cada disciplina muestra
@@ -72,12 +75,13 @@ pago. Un periodo nuevo copia los precios del anterior. Con los precios,
 moneda se elige en **Ajustes > Normas de la escuela**.
 
 Los **bonos** ponen precio según cuántas clases a la semana hace cada alumno,
-como hacen muchas escuelas: por ejemplo Uno (1 clase) 45 € al mes, Doble
-(2 clases) 80 € y Total (3 clases) 110 €. Se añaden en **Bonos**, en el mismo
-diálogo, con un precio para cada forma de pago. Quien hace más clases que el
-bono más grande paga ese bono más los que quepan en el resto (5 clases = Total y
-Doble), y las clases que ningún bono cubre cuestan el precio normal. Las
-clases con precio propio quedan fuera de los bonos.
+como hacen muchas escuelas: por ejemplo Uno (1 clase) 45 € al mes, Doble (2
+clases) 80 € y Total (3 clases) 110 €. Se añaden en **Bonos**, en el mismo
+diálogo, con un precio para cada forma de pago menos por clase: un bono es para
+tantas clases a la semana, no para cada fecha. Quien hace más clases que el bono
+más grande paga ese bono más los que quepan en el resto (5 clases = Total y
+Doble), y las clases que ningún bono cubre cuestan el precio normal. Las clases
+con precio propio quedan fuera de los bonos.
 
 Las **parejas** pueden pagar menos que dos personas por separado. En
 **Parejas: dos personas juntas**, en el mismo diálogo, pon lo que pagan los dos
@@ -123,7 +127,8 @@ Para cambiar una sala, un periodo o un festivo, haz clic en su tarjeta; la de un
 periodo tiene además el botón **Editar**. **Eliminar** está dentro de ese
 formulario. Si acortar las fechas de un periodo, o eliminarlo, se lleva alumnos,
 avisos de ausencia o plazas ocupadas, la aplicación te dice cuántos y pregunta
-antes.
+antes. Si fue sin querer, pon otra vez las fechas de antes: las clases que
+habías cancelado vuelven canceladas, y también vuelven los avisos de ausencia.
 
 ## Calendario
 
@@ -143,10 +148,11 @@ para todas las semanas.
 
 - **Cambiar el día, la hora, la duración o la sala desde una fecha.** Elige en
   **Desde qué fecha** cuándo empieza el cambio; las fechas anteriores se quedan
-  como están. El resto (nivel, profesorado, plazas libres) cambia hoy. El
-  formulario te dice a cuántos alumnos afecta y, si dejas marcada la casilla,
-  ellos y el profesorado con cuenta reciben un aviso con el antes y el después.
-  Los alumnos ven el cambio también en **Mis clases**.
+  como están. El resto (nivel, profesorado, plazas libres) cambia hoy, y las
+  clases ya dadas conservan el nivel y el profesorado que tenían. El formulario
+  te dice a cuántos alumnos afecta y, si dejas marcada la casilla, ellos y el
+  profesorado con cuenta reciben un aviso con el antes y el después. Los alumnos
+  ven el cambio también en **Mis clases**.
 - **Cambiar quién la da todas las semanas.** Marca o desmarca profesores en el
   mismo formulario. Los que entran o salen de la clase reciben un aviso, salvo que
   desmarques la casilla.
@@ -197,9 +203,9 @@ resto:
   Quien la da ese día ve la fecha en su calendario, con quién viene, aunque solo
   vea sus clases, y recibe los avisos sobre ella. Con la casilla marcada, los
   profesores a los que afecta reciben un aviso. **Volver a lo habitual** lo
-  deshace.
-  Si luego desactivas a quien la iba a dar, sus fechas vuelven a los profesores
-  de siempre, que reciben un aviso.
+  deshace. Si luego desactivas a quien la iba a dar, sus fechas vuelven a los
+  profesores de siempre, que reciben un aviso. Si quien la da siempre había
+  dicho que no puede, esa fecha vuelve a salir en **Requiere atención**.
 - **Cancelar esta clase** (por ejemplo si falta el profesor) o **Deshacer la
   cancelación**. Puedes añadir una nota y dejar marcado **Avisar a los alumnos
   y profesores de esta clase**, para que los inscritos (y quien cogió
@@ -417,7 +423,7 @@ otra pareja en otra clase, o ir por su cuenta.
 - Una pareja no puede ser de dos _leaders_ ni de dos _followers_. Al cambiar el
   rol de uno, la aplicación ofrece intercambiar los dos.
 - Al sacar a uno, marca la casilla para sacar también a su pareja. Si no, la
-  pareja sigue en la clase por su cuenta.
+  pareja sigue en la clase por su cuenta y recibe un aviso.
 - Los cambios cuentan desde la próxima fecha de la clase; las ya dadas conservan
   las parejas que tenían. **Copiar de otro periodo** mantiene la pareja cuando
   siguen los dos.
@@ -429,13 +435,14 @@ recuperaciones. Lo que paga una pareja está en **Escuela**, en los precios del 
 **Mis clases**, con el correo de la otra persona. Esa persona dice sí o no en la
 aplicación y después decides tú: las peticiones están en **Hoy**, debajo de
 **Requiere atención**, y arriba en **Inscripciones**. **Aprobar** los une,
-inscribe a quien aún no esté en la clase y avisa a los dos;
-**Rechazar** te lo pregunta antes y les avisa de que la escuela no ha aprobado la
-pareja. Si la otra persona aún no ha contestado, el botón dice
-**Aprobar sin su respuesta** y te lo pregunta antes: úsalo si te lo ha dicho en
-persona. Si ningún alumno tiene ese correo solo lo ves tú; a quien lo pidió
-solo se le avisa si la rechazas. Mientras no la apruebes, quien dijo que sí puede cambiar a no, y
-quien la envió puede retirarla: la otra persona recibe un aviso. Si el periodo
+inscribe a quien aún no esté en la clase y avisa a los dos; **Rechazar** te lo
+pregunta antes y les avisa de que la escuela no ha aprobado la pareja. Si la
+otra persona aún no ha contestado, el botón dice **Aprobar sin su respuesta** y
+te lo pregunta antes: úsalo si te lo ha dicho en persona. Si ningún alumno tiene
+ese correo solo lo ves tú; a quien lo pidió solo se le avisa si la rechazas.
+Mientras no la apruebes, quien dijo que sí puede cambiar a no, y quien la envió
+puede retirarla: la otra persona recibe un aviso, también cuando la respuesta es
+no. Si alguien deja la clase, lo que había pedido allí se retira. Si el periodo
 termina antes, la petición caduca y quien la envió lo ve en su inicio.
 
 Si prefieres unir tú las parejas, apaga **Los alumnos pueden elegir pareja** en
@@ -583,12 +590,13 @@ de idea.
 
 Es lo primero que ves al entrar. En el móvil va en este orden:
 
-- **Requiere atención**: clases cuyo profesor no puede ir, clases a las que les falta un rol, avisos de ausencia
-  fuera de plazo, plazas libres que nadie ha cogido, clases con una plaza que espera
-  alguien de la lista de espera, invitaciones pendientes y
-  si el correo no está configurado. Cada clase ocupa una sola línea, las de hoy
-  primero, y **Ver más** muestra el resto. Pulsa una línea para ir a
-  resolverla. Si no hay nada, lo dice.
+- **Requiere atención**: clases cuyo profesor no puede ir, clases a las que les
+  falta un rol o con alumnos que no tienen ninguno, avisos de ausencia fuera de
+  plazo, plazas libres que nadie ha cogido, clases con una plaza que espera
+  alguien de la lista de espera, invitaciones pendientes y si el correo no está
+  configurado. Cada clase ocupa una sola línea, las de hoy primero, y **Ver
+  más** muestra el resto. Pulsa una línea para ir a resolverla. Si no hay nada,
+  lo dice.
 - **Peticiones de pareja**, cuando hay alguna: apruébalas o recházalas ahí mismo.
   Más en **Peticiones de pareja**, en Inscripciones.
 - **Hoy**: una tarjeta por clase con cuántos vienen, el equilibrio entre

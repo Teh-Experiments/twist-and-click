@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ScheduleChanges
 {
-    /** What a change is about; everything else in a class changes at once. */
+    /** What a change is about; everything else in a class changes from its next date (HeldDates). */
     public const FIELDS = ['weekday', 'starts_at', 'duration_minutes', 'room_id'];
 
     /** The day applyDueOnce() last ran. */
@@ -40,6 +40,7 @@ class ScheduleChanges
         private readonly HeldSpots $held,
         private readonly Enrolments $enrolments,
         private readonly ClassPage $page,
+        private readonly HeldDates $heldDates,
     ) {}
 
     /**
@@ -91,6 +92,7 @@ class ScheduleChanges
             if ($class->exists && $class->isDirty('room_id')) {
                 $this->keepRoom($class, (int) $class->getOriginal('room_id'), $this->scheduler->firstOpenDay($class->id));
             }
+            $this->heldDates->keepLevel($class);
             $class->save();
             if ($class->wasChanged('active') && ! $class->active) {
                 $this->enrolments->endClass($class);

@@ -130,6 +130,20 @@ describe('ManagerHomeService', () => {
       expect(items[2].text).toBe('dashboard.pendingInvitations.one');
     });
 
+    it('warns of students without a role, less loudly than of a role that is short', () => {
+      const enrolled = { leader: 5, follower: 5, both: 0, total: 11 };
+      const [row] = service.attention(
+        [dashboardSession({ date: '2026-12-18', counts: counts({ enrolled }) })],
+        null,
+        '2026-12-18',
+      );
+      expect(row).toMatchObject({
+        tone: 'warning',
+        icon: 'iconoirWarningTriangle',
+        detail: 'dashboard.withoutRole.one',
+      });
+    });
+
     it('skips cancelled, finished and unpartnered classes', () => {
       const items = service.attention(
         [

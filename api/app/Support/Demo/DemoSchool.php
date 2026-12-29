@@ -188,7 +188,9 @@ class DemoSchool
             RecoveryUse::query()->where('note', DemoSchoolHistory::RECOVERY_NOTE)->delete();
             Holiday::query()->where('id', '<=', $max['Holiday'])->delete();
             // The school may have made classes of its own with these: they keep them.
-            Discipline::query()->where('id', '<=', $max['Discipline'])->whereDoesntHave('classes')->delete();
+            Discipline::query()->where('id', '<=', $max['Discipline'])->whereDoesntHave('classes')
+                // Nor one they were of when a date was held.
+                ->whereDoesntHave('levels', fn ($q) => $q->has('keptDates'))->delete();
             Room::query()->where('id', '<=', $max['Room'])->whereDoesntHave('classes')
                 ->whereNotIn('id', ClassScheduleChange::query()->select('room_id'))
                 ->whereNotIn('id', ClassSession::query()->whereNotNull('room_id')->select('room_id'))

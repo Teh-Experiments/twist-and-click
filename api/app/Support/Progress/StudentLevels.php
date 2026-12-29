@@ -3,10 +3,12 @@
 namespace App\Support\Progress;
 
 use App\Enums\DanceRole;
+use App\Models\ClassSession;
 use App\Models\Enrolment;
 use App\Models\Level;
 use App\Models\User;
 use App\Support\Schedule\SessionScheduler;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
@@ -18,6 +20,8 @@ use Illuminate\Support\Collection;
  *
  * It reads their enrolments, not their attendance: being in the class is
  * what gives the level. Open spots covered in another level do not count.
+ * A class that changed level or style while they were in it counts as what it
+ * was until then, and as what it is from its next date.
  */
 class StudentLevels
 {
@@ -36,16 +40,9 @@ class StudentLevels
         $today = $this->scheduler->today()->toDateString();
         $now = $this->scheduler->currentEnrolments()?->where('user_id', $student->id)->pluck('id')->flip() ?? collect();
         // What has started by today, plus the classes of a term about to start.
-        $lines = $enrolments
-            ->filter(fn (Enrolment $e) => $now->has($e->id) || $this->from($e) <= $today)
-            ->flatMap(fn (Enrolment $e) => array_map(fn (?string $role) => new LevelLine(
-                $role,
-                $e->danceClass->discipline,
-                $e->danceClass->level,
-                $this->from($e),
-                min($e->ends_on?->toDateString() ?? $e->term->ends_on->toDateString(), $today),
-                $now->has($e->id),
-            ), $this->roles($e)))->toBase();
+        $started = $enrolments->filter(fn (Enrolment $e) => $now->has($e->id) || $this->from($e) <= $today)->toBase();
+        $changed = $this->datesOfChanged($started);
+        $lines = $started->flatMap(fn (Enrolment $e) => $this->lines($e, $changed->get($e->dance_class_id.'-'.$e->term_id, collect()), $now->has($e->id), $today));
         $ladders = Level::query()->whereIn('discipline_id', $lines->map(fn (LevelLine $l) => $l->discipline->id)->unique())
             ->orderBy('position')->orderBy('id')->get()->groupBy('discipline_id');
 
@@ -55,6 +52,68 @@ class StudentLevels
             ->sortBy([['active', 'desc'], ['since', 'asc']])
             ->map(fn (array $style) => collect($style)->except('since')->all())
             ->values()->all();
+    }
+
+    /**
+     * The dates of the classes that have changed level since one of them was
+     * held, by class and term; nothing for the rest, which are nearly all.
+     *
+     * @param  Collection<int, Enrolment>  $enrolments
+     * @return Collection<string, Collection<int, ClassSession>>
+     */
+    private function datesOfChanged(Collection $enrolments): Collection
+    {
+        $dates = fn () => ClassSession::query()->whereIn('dance_class_id', $enrolments->pluck('dance_class_id')->unique())
+            ->whereIn('term_id', $enrolments->pluck('term_id')->unique());
+        $changed = $enrolments->isEmpty() ? collect() : $dates()->whereNotNull('kept_level_id')->distinct()->pluck('dance_class_id');
+
+        return $changed->isEmpty() ? collect() : $dates()->whereIn('dance_class_id', $changed)->orderBy('date')->get()->toBase()
+            ->groupBy(fn (ClassSession $s) => $s->dance_class_id.'-'.$s->term_id);
+    }
+
+    /**
+     * What one enrolment counts for: a line per role, and per level the class had meanwhile.
+     *
+     * @param  Collection<int, ClassSession>  $dates  the class's in that term, when it has changed level
+     * @return list<LevelLine>
+     */
+    private function lines(Enrolment $enrolment, Collection $dates, bool $current, string $today): array
+    {
+        $now = $enrolment->danceClass;
+        $spans = [['class' => $now, 'since' => $this->from($enrolment)]];
+        $before = null;
+        foreach ($dates->filter(fn (ClassSession $s) => $enrolment->includes($s)) as $date) {
+            $was = $date->asHeld($now);
+            if ($before === null) {
+                $spans[0]['class'] = $was;
+            } elseif (! end($spans)['class']->level->is($was->level)) {
+                $spans[] = ['class' => $was, 'since' => $before->addDay()->toDateString()];
+            }
+            $before = $date->date;
+        }
+        // Changed after its last date of a term that goes on: they are in it, at the level it has now.
+        if ($current && $enrolment->lastDay()->toDateString() >= $today && $before !== null && ! end($spans)['class']->level->is($now->level)) {
+            $spans[] = ['class' => $now, 'since' => $before->addDay()->toDateString()];
+        }
+        // Without the ones still to come.
+        $spans = array_values(array_filter($spans, fn (array $s, int $i) => $i === 0 || $s['since'] <= $today, ARRAY_FILTER_USE_BOTH));
+        $until = min($enrolment->ends_on?->toDateString() ?? $enrolment->term->ends_on->toDateString(), $today);
+        $lines = [];
+        foreach ($spans as $i => $span) {
+            $next = $spans[$i + 1]['since'] ?? null;
+            foreach ($this->roles($enrolment) as $role) {
+                $lines[] = new LevelLine(
+                    $role,
+                    $span['class']->discipline,
+                    $span['class']->level,
+                    $span['since'],
+                    $next === null ? $until : CarbonImmutable::parse($next)->subDay()->toDateString(),
+                    $current && $next === null,
+                );
+            }
+        }
+
+        return $lines;
     }
 
     /**

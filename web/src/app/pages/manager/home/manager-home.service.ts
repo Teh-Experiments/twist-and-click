@@ -113,20 +113,19 @@ export class ManagerHomeService {
     }));
   }
 
-  /** What is wrong with one class: no teacher, short of a role, open spots not taken, late notices. */
+  /** What is wrong with one class: no teacher, short of a role or roles nobody has said, open spots not taken, late notices. */
   private classRow(
     s: DashboardSession,
     today: string,
     away: TeacherAwayDate[],
   ): AttentionItem | null {
     const t = (key: string, params?: object) => this.translate.instant(key, params);
-    const missing =
-      s.class.discipline.partnered && s.counts.enrolled.total ? s.counts.missing : null;
+    const status = sessionStatus(s, s.counts);
+    // Short of a role, or with students whose role nobody has said.
+    const uneven = status && status.tone !== 'success' ? status : null;
+    const missing = uneven?.tone === 'danger';
     const details = away.map((a) => t('dashboard.teacherAway', { name: a.teacher }) as string);
-    if (missing) {
-      const status = sessionStatus(s, s.counts)!;
-      details.push(t(status.key, status.params));
-    }
+    if (uneven) details.push(t(uneven.key, uneven.params));
     if (s.open_spots) {
       details.push(
         t('dashboard.spotsUntaken', {
@@ -143,7 +142,7 @@ export class ManagerHomeService {
       tone: missing || away.length ? 'danger' : 'warning',
       icon: away.length
         ? 'iconoirUserXmark'
-        : missing
+        : uneven
           ? 'iconoirWarningTriangle'
           : s.open_spots
             ? 'iconoirFlash'

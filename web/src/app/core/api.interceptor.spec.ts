@@ -42,6 +42,22 @@ describe('apiInterceptor', () => {
     expect(session.updateRequired()).toBe(true);
   });
 
+  it('sends nothing from a page of someone who is no longer the one logged in', () => {
+    const gone = vi.spyOn(session, 'leaveToSomeoneElse').mockReturnValue(true);
+    const done = vi.fn();
+    http.put('api/profile', {}).subscribe({ next: done, error: done });
+    backend.expectNone('api/profile');
+    expect(done).not.toHaveBeenCalled();
+    // Looking, and logging in or out, still work.
+    http.get('api/manager/dashboard').subscribe();
+    http.post('api/auth/login', {}).subscribe();
+    backend.expectOne('api/manager/dashboard').flush({});
+    backend.expectOne('api/auth/login').flush({});
+    gone.mockReturnValue(false);
+    http.put('api/profile', {}).subscribe();
+    backend.expectOne('api/profile').flush({});
+  });
+
   it('ignores other 503 errors', async () => {
     const call = firstValueFrom(http.get('api/manager/dashboard')).catch(() => undefined);
     backend

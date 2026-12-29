@@ -35,6 +35,17 @@ class EventDate extends Model
         return ($this->ends_on ?? $this->starts_on)->toDateString();
     }
 
+    /** Is it over? The day after its last one, or later if it goes on past midnight. */
+    public function over(string $today, string $timezone): bool
+    {
+        if ($this->lastDay() >= $today) {
+            return false;
+        }
+        $times = $this->instants($timezone);
+
+        return $times === null || $times[1]->isPast();
+    }
+
     /**
      * When it starts and ends, as instants; null for a date with no times.
      * Without an end time it lasts two hours.

@@ -112,6 +112,12 @@ class HandCoverTest extends TestCase
         $this->assertSame(['follower', 'leader'], $data['students'][2]['roles']);
     }
 
+    public function test_nobody_is_added_to_a_date_cancelled_since_and_it_says_why(): void
+    {
+        $this->tuesday->update(['status' => 'cancelled', 'cancel_reason' => 'manual']);
+        $this->add($this->student('Zoe', 'advanced', 'leader'))->assertUnprocessable()->assertJsonPath('message', __('spots.hand_cancelled'));
+    }
+
     public function test_what_a_student_danced_in_an_earlier_term_counts_as_not_now(): void
     {
         $autumn = $this->makeTerm('Autumn', '2026-10-01', '2026-12-20', 'quarterly');

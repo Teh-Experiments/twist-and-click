@@ -287,9 +287,9 @@ class EnrolmentController extends Controller
             if (! ($data['confirm'] ?? false) && $this->enrolments->isOver($enrolment)) {
                 return response()->json(['message' => __('students.delete_past'), 'confirm_required' => true], 409);
             }
-            $kept = $this->enrolments->remove($enrolment);
+            $kept = $this->enrolments->remove($enrolment, tell: $partner === null);
             if ($partner) {
-                $this->enrolments->remove($partner);
+                $this->enrolments->remove($partner, tell: false);
             }
 
             return $kept

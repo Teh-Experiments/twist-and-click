@@ -85,7 +85,7 @@
     </div>
 
     <div class="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3">
-      <app-class-partner [enrolment]="e" />
+      <app-class-partner [enrolment]="e" [goesOn]="!!next()" />
       <a
         class="text-primary ms-auto inline-flex min-h-9 items-center gap-1 rounded-sm text-sm font-semibold outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
         [routerLink]="['/student/classes', class().id]"

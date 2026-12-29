@@ -88,6 +88,7 @@
             class="me-auto w-40 sm:me-0"
             [options]="roleOptions"
             [value]="e.role"
+            [placeholder]="'enrolments.role' | translate"
             (valueChange)="changeRole(e, $event!)"
             [disabled]="dates.ended"
             [aria-label]="'enrolments.role' | translate"

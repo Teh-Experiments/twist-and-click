@@ -235,8 +235,9 @@ class RecapsTest extends TestCase
         CarbonImmutable::setTestNow('2027-03-08 10:00:00');
         $post($balboa)->assertJsonValidationErrors('size');
         CarbonImmutable::setTestNow('2027-01-12 20:00:00');
+        // Switched off with the page still open: it says so, not that the class isn't over.
         Setting::current()->update(['recaps_enabled' => false]);
-        $post($balboa)->assertJsonValidationErrors('size');
+        $post($balboa)->assertForbidden()->assertJsonPath('switched_off', true)->assertJsonPath('message', __('recaps.off'));
     }
 
     public function test_a_cut_off_upload_goes_on_where_it_stopped(): void

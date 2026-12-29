@@ -36,6 +36,7 @@ class StatsController extends Controller
      *   students: list<array{
      *     user_id: int,
      *     name: string,
+     *     deleted: bool,
      *     sessions: int,
      *     absences: int,
      *     in_time: int,

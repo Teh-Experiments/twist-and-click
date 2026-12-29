@@ -54,7 +54,7 @@ class TermStats
      *     totals: array{expected: int, absences: int, in_time: int, late: int, attendance: float|null},
      *     spots: array{offered: int, taken: int},
      *     classes: list<array{class: ClassSummary, enrolled: int, sessions: int, expected: int, absences: int, in_time: int, late: int, attendance: float|null, claimed: int, balance: array{avg_leaders: float, avg_followers: float, unbalanced_sessions: int}|null, spots_offered: int}>,
-     *     students: list<array{user_id: int, name: string, sessions: int, absences: int, in_time: int, late: int, spots_taken: int, attendance: float|null}>,
+     *     students: list<array{user_id: int, name: string, deleted: bool, sessions: int, absences: int, in_time: int, late: int, spots_taken: int, attendance: float|null}>,
      *     weeks: list<array{week: string, sessions: int, expected: int, absences: int, attendance: float|null, spots: int}>,
      *     enrolments: array{terms: list<array{id: int, name: string}>, rows: list<array{class: ClassSummary, counts: array<int, int>, roles: array{leader: int, follower: int, both: int}|null}>},
      * }
@@ -67,8 +67,13 @@ class TermStats
         $classes = DanceClass::query()->with(['discipline', 'level', 'room', 'teachers'])->whereIn('id', $ids)->get()->keyBy('id');
 
         // Most absences first (the page shows ten until "Show all").
-        $names = User::query()->whereIn('id', array_column($stats['students'], 'user_id'))->pluck('name', 'id');
-        $students = array_map(fn (array $r) => ['user_id' => $r['user_id'], 'name' => $names[$r['user_id']] ?? '?'] + $r, $stats['students']);
+        $people = User::query()->whereIn('id', array_column($stats['students'], 'user_id'))->get(['id', 'name', 'erased_at'])->keyBy('id');
+        $students = array_map(fn (array $r) => [
+            'user_id' => $r['user_id'],
+            'name' => $people->get($r['user_id'])->name ?? '?',
+            // Their data was deleted: they have no page to go to.
+            'deleted' => $people->get($r['user_id'])?->erased_at !== null,
+        ] + $r, $stats['students']);
         usort($students, fn (array $a, array $b) => [$b['absences'], $b['late'], $a['name']] <=> [$a['absences'], $a['late'], $b['name']]);
 
         // The class itself in place of its id.
@@ -112,6 +117,7 @@ class TermStats
             $counts = $rosters[$s->id]->counts();
             $dates[] = [
                 'class_id' => $s->dance_class_id,
+                'partnered' => $s->danceClass->discipline->partnered,
                 'week' => $s->date->startOfWeek(CarbonImmutable::MONDAY)->toDateString(),
                 'expected' => $counts->enrolled->total,
                 'absences' => $counts->absent->total,
@@ -128,12 +134,10 @@ class TermStats
             }
         }
 
-        $classModels = DanceClass::query()->with('discipline')->get()->keyBy('id');
+        $classModels = DanceClass::query()->get()->keyBy('id');
         $day = $this->scheduler->referenceDay($term);
         $enrolledNow = Enrolment::query()->where('term_id', $term->id)->covering($day)->selectRaw('dance_class_id, count(*) as n')
             ->groupBy('dance_class_id')->pluck('n', 'dance_class_id');
-
-        $partnered = fn (int $classId) => $classModels[$classId]->discipline->partnered;
 
         $classRows = collect($dates)->groupBy('class_id')->map(fn (Collection $held, int $id) => [
             'class_id' => $id,
@@ -141,11 +145,7 @@ class TermStats
             'sessions' => $held->count(),
             ...$this->attendance($held),
             'claimed' => (int) $held->sum('claimed'),
-            'balance' => $partnered($id) ? [
-                'avg_leaders' => round($held->sum('leaders') / $held->count(), 1),
-                'avg_followers' => round($held->sum('followers') / $held->count(), 1),
-                'unbalanced_sessions' => (int) $held->sum('unbalanced'),
-            ] : null,
+            'balance' => $this->balance($held->where('partnered', true)),
             'spots_offered' => (int) $held->sum('offered'),
         ])->sortBy(fn (array $r) => [$r['attendance'] ?? 2, $classModels[$r['class_id']]->weekday, $classModels[$r['class_id']]->starts_at])
             ->values()->all();
@@ -165,7 +165,7 @@ class TermStats
             'totals' => $this->attendance(collect($dates)),
             'spots' => [
                 'offered' => (int) collect($dates)->sum('offered'),
-                'taken' => (int) collect($dates)->filter(fn (array $d) => $partnered($d['class_id']))->sum('claimed'),
+                'taken' => (int) collect($dates)->where('partnered', true)->sum('claimed'),
             ],
             'classes' => $classRows,
             'students' => $students,
@@ -179,6 +179,23 @@ class TermStats
                 'spots' => (int) $held->sum('claimed'),
             ])->values()->all(),
             'enrolments' => $this->enrolmentTrend($term),
+        ];
+    }
+
+    /**
+     * The roles on the dates danced in couples; null when none was.
+     *
+     * @template T of array{leaders: int, followers: int, unbalanced: int, ...}
+     *
+     * @param  Collection<int, T>  $dates
+     * @return array{avg_leaders: float, avg_followers: float, unbalanced_sessions: int}|null
+     */
+    private function balance(Collection $dates): ?array
+    {
+        return $dates->isEmpty() ? null : [
+            'avg_leaders' => round($dates->sum('leaders') / $dates->count(), 1),
+            'avg_followers' => round($dates->sum('followers') / $dates->count(), 1),
+            'unbalanced_sessions' => (int) $dates->sum('unbalanced'),
         ];
     }
 

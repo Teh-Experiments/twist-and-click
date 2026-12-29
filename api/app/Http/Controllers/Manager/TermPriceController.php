@@ -39,7 +39,7 @@ class TermPriceController extends Controller
      *   bundles: list<array{
      *     name: string,
      *     classes: int,
-     *     prices: list<array{price_unit: 'term'|'quarter'|'month'|'week'|'class', price: float}>
+     *     prices: list<array{price_unit: 'term'|'quarter'|'month'|'week', price: float}>
      *   }>,
      *   classes: list<array{
      *     class: ClassSummary,
@@ -61,7 +61,7 @@ class TermPriceController extends Controller
      *   bundles: list<array{
      *     name: string,
      *     classes: int,
-     *     prices: list<array{price_unit: 'term'|'quarter'|'month'|'week'|'class', price: float}>
+     *     prices: list<array{price_unit: 'term'|'quarter'|'month'|'week', price: float}>
      *   }>,
      *   classes: list<array{
      *     class: ClassSummary,
@@ -97,7 +97,8 @@ class TermPriceController extends Controller
             'bundles.*.name' => ['required', 'string', 'max:60'],
             'bundles.*.classes' => ['required', 'integer', 'min:1', 'max:7', 'distinct'],
             'bundles.*.prices' => ['present', 'array'],
-            'bundles.*.prices.*.price_unit' => ['required', Rule::enum(PriceUnit::class)],
+            // Not per class date: a bundle is a price for so many classes a week.
+            'bundles.*.prices.*.price_unit' => ['required', Rule::enum(PriceUnit::class)->except(PriceUnit::Lesson)],
             // Empty: the bundle has no price for that option.
             'bundles.*.prices.*.price' => ['present', 'nullable', 'numeric', 'min:0', self::MAX],
             // Accepts that whoever paid by an option that goes will pay another way.

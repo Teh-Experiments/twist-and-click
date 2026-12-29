@@ -23,10 +23,13 @@ use Illuminate\Support\Collection;
 #[Hidden(['created_at', 'updated_at'])]
 class ClassSession extends Model
 {
-    /** What a date has of its own: see place() and teachersThatDay(). */
-    protected $with = ['room', 'ownTeachers'];
+    /** What a date has of its own: see place(), teachersThatDay() and asHeld(). */
+    protected $with = ['room', 'ownTeachers', 'keptLevel.discipline'];
 
-    protected $attributes = ['status' => 'scheduled', 'open_spots_blocked' => false];
+    protected $attributes = ['status' => 'scheduled', 'open_spots_blocked' => false, 'teachers_kept' => false];
+
+    /** @var array{0: DanceClass, 1: DanceClass}|null the class as it is now, and as it was on this date */
+    private ?array $held = null;
 
     protected function casts(): array
     {
@@ -39,6 +42,7 @@ class ClassSession extends Model
             'open_spots_blocked' => 'boolean',
             'own_duration_minutes' => 'integer',
             'own_room_id' => 'integer',
+            'teachers_kept' => 'boolean',
         ];
     }
 
@@ -67,6 +71,53 @@ class ClassSession extends Model
     public function danceClass(): BelongsTo
     {
         return $this->belongsTo(DanceClass::class);
+    }
+
+    /**
+     * $session->danceClass is the class as it was that day, wherever it is
+     * read: a date already held keeps the level, style and teachers it had.
+     *
+     * @param  string  $key
+     */
+    public function getRelationValue($key): mixed
+    {
+        $value = parent::getRelationValue($key);
+        if ($key !== 'danceClass' || ! $value instanceof DanceClass) {
+            return $value;
+        }
+        // The same copy each time, so what is loaded on it stays.
+        if ($this->held === null || $this->held[0] !== $value) {
+            $this->held = [$value, $this->asHeld($value)];
+        }
+
+        return $this->held[1];
+    }
+
+    /** This class with what this date kept of it (HeldDates); the class itself when that is nothing. */
+    public function asHeld(DanceClass $class): DanceClass
+    {
+        $level = $this->hasAttribute('kept_level_id') && $this->kept_level_id !== null ? $this->keptLevel : null;
+        $teachers = $this->hasAttribute('teachers_kept') && $this->teachers_kept;
+        if ($level === null && ! $teachers) {
+            return $class;
+        }
+        $was = clone $class;
+        if ($level !== null) {
+            $was->forceFill(['level_id' => $level->id, 'discipline_id' => $level->discipline_id])
+                ->setRelation('level', $level)->setRelation('discipline', $level->discipline);
+        }
+        if ($teachers) {
+            $was->forceFill(['teacher_name' => $this->own_teacher_name])->setRelation('teachers', $this->ownTeachers);
+        }
+
+        // Nothing to save: it is the class of another day.
+        return $was->syncOriginal();
+    }
+
+    /** @return BelongsTo<Level, $this> */
+    public function keptLevel(): BelongsTo
+    {
+        return $this->belongsTo(Level::class, 'kept_level_id');
     }
 
     /**
@@ -126,10 +177,10 @@ class ClassSession extends Model
             ->orderBy('users.name');
     }
 
-    /** Someone else teaches this date alone. */
+    /** Its teachers are not the class's of now: someone else taught this date alone, or the class has changed them since. */
     public function hasOwnTeachers(): bool
     {
-        return $this->own_teacher_name !== null || $this->ownTeachers->isNotEmpty();
+        return $this->teachers_kept || $this->own_teacher_name !== null || $this->ownTeachers->isNotEmpty();
     }
 
     /**
@@ -165,7 +216,7 @@ class ClassSession extends Model
     {
         $query->where(fn (Builder $q) => $q
             ->whereHas('ownTeachers', fn ($t) => $t->whereKey($teacher->id))
-            ->orWhere(fn (Builder $usual) => $usual->whereNull('own_teacher_name')->whereDoesntHave('ownTeachers')
+            ->orWhere(fn (Builder $usual) => $usual->where('teachers_kept', false)->whereNull('own_teacher_name')->whereDoesntHave('ownTeachers')
                 ->whereHas('danceClass.teachers', fn ($t) => $t->whereKey($teacher->id))));
     }
 

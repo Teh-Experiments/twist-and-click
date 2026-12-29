@@ -823,7 +823,7 @@ export interface paths {
     get?: never;
     /**
      * The day, time, length and room change from the date asked for (from),
-     *     or from today; everything else changes at once. Changing the weekday
+     *     or from today; everything else changes at once, and the dates already held stay as they were. Changing the weekday
      *     or deactivating the class removes its future dates; deactivated, its
      *     students leave it. When any of the dates has absence notices, taken spots or an hour of its own, or someone would have two classes at
      *     once, it is only saved once the manager confirms, after seeing it. With "notify", the students
@@ -938,6 +938,10 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
+    /**
+     * Danced alone until now and with partners from now on, its students have
+     *     no role yet: it is only saved once the manager confirms, after seeing how many
+     */
     put: operations['disciplines.update'];
     post?: never;
     delete: operations['disciplines.destroy'];
@@ -990,7 +994,10 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** Their goal for the current term (null takes it away) */
+    /**
+     * Their goal for the current term (null takes it away). The term it was
+     *     typed for goes with it, in case another has begun since
+     */
     put: operations['engagement.goal'];
     post?: never;
     delete?: never;
@@ -3322,6 +3329,8 @@ export interface components {
       id: number;
       user_id: number;
       late: boolean;
+      /** @description They gave no notice: the teacher marked afterwards that they didn't come. */
+      no_show?: boolean;
       noticed_at: string;
       by_manager: boolean;
       session?: components['schemas']['SessionResource'];
@@ -3643,7 +3652,8 @@ export interface components {
       } | null;
       /**
        * @description When someone else teaches this date alone: who does every other week,
-       *     and the name of whoever teaches it without an account.
+       *     and the name of whoever teaches it without an account. Not on a
+       *     date held before the class changed teachers: who was usual then is not known.
        */
       own_teachers: {
         usual: string | null;
@@ -6633,6 +6643,7 @@ export interface operations {
             students: {
               user_id: number;
               name: string;
+              deleted: boolean;
               active: boolean;
               /** @enum {string|null} */
               role: 'leader' | 'follower' | 'both' | null;
@@ -6647,6 +6658,7 @@ export interface operations {
             coverers: {
               user_id: number;
               name: string;
+              deleted: boolean;
               taken: number;
               leader: number;
               follower: number;
@@ -7437,19 +7449,31 @@ export interface operations {
       };
       401: components['responses']['AuthenticationException'];
       404: components['responses']['ModelNotFoundException'];
-      /** @description An error */
+      /**
+       * @description An error
+       *
+       *     An error
+       */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': {
-            /**
-             * @description Error overview.
-             * @example This discipline has classes. Remove them or deactivate the discipline instead.
-             */
-            message: string;
-          };
+          'application/json':
+            | {
+                /**
+                 * @description Error overview.
+                 * @example This discipline has classes. Remove them or deactivate the discipline instead.
+                 */
+                message: string;
+              }
+            | {
+                /**
+                 * @description Error overview.
+                 * @example Classes of this discipline were already held, so it can't be deleted. Deactivate it instead.
+                 */
+                message: string;
+              };
         };
       };
       /** @description Too many requests */
@@ -7586,6 +7610,7 @@ export interface operations {
       content: {
         'application/json': {
           classes: number | null;
+          term_id: number;
         };
       };
     };
@@ -9863,19 +9888,31 @@ export interface operations {
       };
       401: components['responses']['AuthenticationException'];
       404: components['responses']['ModelNotFoundException'];
-      /** @description An error */
+      /**
+       * @description An error
+       *
+       *     An error
+       */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': {
-            /**
-             * @description Error overview.
-             * @example This level has classes. Move them to another level first.
-             */
-            message: string;
-          };
+          'application/json':
+            | {
+                /**
+                 * @description Error overview.
+                 * @example This level has classes. Move them to another level first.
+                 */
+                message: string;
+              }
+            | {
+                /**
+                 * @description Error overview.
+                 * @example Classes were already held at this level, so it can't be deleted.
+                 */
+                message: string;
+              };
         };
       };
       /** @description Too many requests */
@@ -13094,6 +13131,7 @@ export interface operations {
             students: {
               user_id: number;
               name: string;
+              deleted: boolean;
               sessions: number;
               absences: number;
               in_time: number;
@@ -15194,7 +15232,7 @@ export interface operations {
               classes: number;
               prices: {
                 /** @enum {string} */
-                price_unit: 'term' | 'quarter' | 'month' | 'week' | 'class';
+                price_unit: 'term' | 'quarter' | 'month' | 'week';
                 price: number;
               }[];
             }[];
@@ -15266,7 +15304,11 @@ export interface operations {
             name: string;
             classes: number;
             prices: {
-              price_unit: components['schemas']['PriceUnit'];
+              /**
+               * @description Not per class date: a bundle is a price for so many classes a week.
+               * @enum {string}
+               */
+              price_unit: 'term' | 'quarter' | 'month' | 'week';
               /** @description Empty: the bundle has no price for that option. */
               price: number | null;
             }[];
@@ -15301,7 +15343,7 @@ export interface operations {
               classes: number;
               prices: {
                 /** @enum {string} */
-                price_unit: 'term' | 'quarter' | 'month' | 'week' | 'class';
+                price_unit: 'term' | 'quarter' | 'month' | 'week';
                 price: number;
               }[];
             }[];

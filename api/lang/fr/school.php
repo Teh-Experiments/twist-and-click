@@ -2,8 +2,10 @@
 
 return [
     'discipline_in_use' => 'Cette discipline a des cours. Supprimez-les ou désactivez plutôt la discipline.',
+    'discipline_has_history' => 'Des cours de cette discipline ont déjà eu lieu : elle ne peut pas être supprimée. Désactivez-la plutôt.',
     'discipline_has_partners' => 'Ses cours ont des couples ou des demandes de partenaire. Séparez-les ou répondez-y avant de changer le type.',
     'level_in_use' => 'Ce niveau a des cours. Déplacez-les d\'abord vers un autre niveau.',
+    'level_has_history' => 'Des cours de ce niveau ont déjà eu lieu : il ne peut pas être supprimé.',
     'levels_mismatch' => 'La liste des niveaux a changé. Rechargez la page et réessayez.',
     'room_in_use' => 'Cette salle a des cours. Déplacez-les vers une autre salle ou désactivez plutôt la salle.',
     'term_overlap' => 'Les dates chevauchent la période « :name ».',
@@ -30,6 +32,7 @@ return [
     'class_has_partners' => 'Ce cours a des couples ou des demandes de partenaire. Séparez-les ou répondez-y avant de le passer dans une discipline individuelle.',
     'class_change_removes' => 'Ce changement supprime du cours : :what.',
     'class_change_own_dates' => 'Il supprime aussi une date qui avait son propre horaire, sa propre salle ou son propre professeur : :dates.|Il supprime aussi :count dates qui avaient leur propre horaire, leur propre salle ou leur propre professeur : :dates.',
+    'class_without_roles' => 'Un de ses élèves n\'a pas de rôle : indiquez dans Inscriptions s\'il est leader ou follower. D\'ici là, l\'application ne peut pas savoir si le cours est équilibré.|:count de ses élèves n\'ont pas de rôle : indiquez dans Inscriptions s\'ils sont leaders ou followers. D\'ici là, l\'application ne peut pas savoir si le cours est équilibré.',
     'class_people_busy' => 'Ces personnes auront deux cours à la même heure.',
     'class_people_busy_in' => ':class, à :time : :names',
     'class_people_more' => 'et :n de plus',

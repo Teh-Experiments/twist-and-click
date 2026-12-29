@@ -77,7 +77,7 @@ class DanceClassController extends Controller
 
     /**
      * The day, time, length and room change from the date asked for (from),
-     * or from today; everything else changes at once. Changing the weekday
+     * or from today; everything else changes at once, and the dates already held stay as they were. Changing the weekday
      * or deactivating the class removes its future dates; deactivated, its
      * students leave it. When any of the dates has absence notices, taken spots or an hour of its own, or someone would have two classes at
      * once, it is only saved once the manager confirms, after seeing it. With "notify", the students
@@ -117,6 +117,7 @@ class DanceClassController extends Controller
         $from = $before === null ? $from->max($class->starts_on ?? $from) : $from;
         $students = $this->changes->students($class, $from);
         $removed = $this->changes->removed($class);
+        $this->teachers->keepName($class, $data['teacher_ids'] ?? null);
         $freed = $this->changes->save($class, $request->user()->id);
         $teachers = isset($data['teacher_ids']) ? $this->teachers->change($class, $data['teacher_ids']) : ['added' => [], 'removed' => []];
         $class->refresh()->load(DanceClassResource::WITH);

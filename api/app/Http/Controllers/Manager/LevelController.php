@@ -65,6 +65,7 @@ class LevelController extends Controller
     public function destroy(Level $level): JsonResponse
     {
         abort_if($level->classes()->exists(), 422, __('school.level_in_use'));
+        abort_if($level->keptDates()->exists(), 422, __('school.level_has_history'));
         DB::transaction(function () use ($level) {
             BulletinBoard::forgetLevel($level);
             $level->delete();

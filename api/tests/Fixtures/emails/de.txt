@@ -300,6 +300,19 @@ On a phone, opens /student/spots
 Die Schule hat deinen Platz freigegeben
 Deinen Platz in Lindy hop Intermediate am Dienstag, 12. Januar, 19:00 hast du nicht mehr, daher rechnen wir an diesem Tag nicht mit dir. Wenn du glaubst, dass das ein Irrtum ist, sag der Schule Bescheid.
 
+=== spot lost to another class at that hour
+Du hast keinen Platz mehr: Lindy hop Intermediate, Dienstag, 12. Januar, 19:00
+
+# Du hast um diese Zeit einen anderen Kurs
+Die Schule hat ihre Kurse geändert, und du hast jetzt einen anderen zur Zeit von Lindy hop Intermediate am Dienstag, 12. Januar, 19:00. Der Platz, den du dort übernehmen wolltest, ist nicht mehr deiner: Wir erwarten dich dort nicht.
+Wenn du glaubst, dass das ein Irrtum ist, sag der Schule Bescheid.
+App öffnen: https://school.example/student/spots
+Swing BCN
+
+On a phone, opens /student/spots
+Du hast um diese Zeit einen anderen Kurs
+Die Schule hat ihre Kurse geändert, und du hast jetzt einen anderen zur Zeit von Lindy hop Intermediate am Dienstag, 12. Januar, 19:00. Der Platz, den du dort übernehmen wolltest, ist nicht mehr deiner: Wir erwarten dich dort nicht. Wenn du glaubst, dass das ein Irrtum ist, sag der Schule Bescheid.
+
 === moved to another class
 Du bist jetzt in Lindy hop Intermediate
 
@@ -539,15 +552,41 @@ Bea möchte in Lindy hop Intermediate (Winter 2027) mit dir tanzen. Nimm in der 
 === partner does not ask any more
 Bea fragt nicht mehr, ob ihr in Lindy hop Intermediate zusammen tanzt
 
-# Eine Paar-Anfrage wurde zurückgezogen
-Bea hat die Anfrage zurückgezogen, in Lindy hop Intermediate (Winter 2027) mit dir zu tanzen. Du musst nichts tun.
+# Eine Paar-Anfrage gilt nicht mehr
+Bea fragt nicht mehr, ob ihr in Lindy hop Intermediate (Winter 2027) zusammen tanzt. Du musst nichts tun.
 App öffnen: https://school.example/student
 In deinem Profil kannst du E-Mails zu deinen Partner:innen ausschalten.
 Swing BCN
 
 On a phone, opens /student
-Eine Paar-Anfrage wurde zurückgezogen
-Bea hat die Anfrage zurückgezogen, in Lindy hop Intermediate (Winter 2027) mit dir zu tanzen. Du musst nichts tun.
+Eine Paar-Anfrage gilt nicht mehr
+Bea fragt nicht mehr, ob ihr in Lindy hop Intermediate (Winter 2027) zusammen tanzt. Du musst nichts tun.
+
+=== partner says no
+Bea tanzt nicht mit dir: Lindy hop Intermediate
+
+# Die Antwort auf deine Paar-Anfrage ist Nein
+Bea tanzt in Lindy hop Intermediate (Winter 2027) nicht mit dir. An deinen Kursen ändert sich nichts.
+App öffnen: https://school.example/student
+In deinem Profil kannst du E-Mails zu deinen Partner:innen ausschalten.
+Swing BCN
+
+On a phone, opens /student
+Die Antwort auf deine Paar-Anfrage ist Nein
+Bea tanzt in Lindy hop Intermediate (Winter 2027) nicht mit dir. An deinen Kursen ändert sich nichts.
+
+=== partner left the class
+Bea ist nicht mehr in Lindy hop Intermediate
+
+# In einem deiner Kurse hast du niemanden mehr, mit dem du tanzt
+Bea ist nicht mehr in Lindy hop Intermediate (Winter 2027). Du gehst ab jetzt allein hin. Dein Platz im Kurs bleibt dir. Wenn du Fragen hast, sprich mit der Schule.
+App öffnen: https://school.example/student
+In deinem Profil kannst du E-Mails zu deinen Partner:innen ausschalten.
+Swing BCN
+
+On a phone, opens /student
+In einem deiner Kurse hast du niemanden mehr, mit dem du tanzt
+Bea ist nicht mehr in Lindy hop Intermediate (Winter 2027). Du gehst ab jetzt allein hin. Dein Platz im Kurs bleibt dir. Wenn du Fragen hast, sprich mit der Schule.
 
 === partner turned down by the school
 Die Schule hat das Paar mit Bea nicht bestätigt: Lindy hop Intermediate

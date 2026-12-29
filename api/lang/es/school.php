@@ -2,8 +2,10 @@
 
 return [
     'discipline_in_use' => 'Esta disciplina tiene clases. Elimínalas o desactiva la disciplina.',
+    'discipline_has_history' => 'Ya se han dado clases de esta disciplina, así que no se puede eliminar. Desactívala.',
     'discipline_has_partners' => 'En sus clases hay parejas o peticiones de pareja. Deshazlas o respóndelas antes de cambiar el tipo.',
     'level_in_use' => 'Este nivel tiene clases. Pásalas antes a otro nivel.',
+    'level_has_history' => 'Ya se han dado clases de este nivel, así que no se puede eliminar.',
     'levels_mismatch' => 'La lista de niveles ha cambiado. Recarga la página e inténtalo de nuevo.',
     'room_in_use' => 'Esta sala tiene clases. Pásalas a otra sala o desactiva la sala.',
     'term_overlap' => 'Las fechas se solapan con el periodo «:name».',
@@ -30,6 +32,7 @@ return [
     'class_has_partners' => 'En esta clase hay parejas o peticiones de pareja. Deshazlas o respóndelas antes de pasarla a una disciplina individual.',
     'class_change_removes' => 'Este cambio elimina de la clase: :what.',
     'class_change_own_dates' => 'También se elimina una fecha que tenía su propia hora, sala o profesor: :dates.|También se eliminan :count fechas que tenían su propia hora, sala o profesor: :dates.',
+    'class_without_roles' => 'Uno de sus alumnos no tiene rol: di en Inscripciones si es leader o follower. Hasta entonces la aplicación no puede saber si la clase está equilibrada.|:count de sus alumnos no tienen rol: di en Inscripciones si son leaders o followers. Hasta entonces la aplicación no puede saber si la clase está equilibrada.',
     'class_people_busy' => 'Estas personas tendrán dos clases a la misma hora.',
     'class_people_busy_in' => ':class, a las :time: :names',
     'class_people_more' => 'y :n más',

@@ -10,6 +10,7 @@ use App\Models\WaitlistEntry;
 use App\Support\Attendance\HeldSpots;
 use App\Support\Partners\CoupleDates;
 use App\Support\Partners\Couples;
+use App\Support\Partners\Partings;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -29,6 +30,7 @@ class Enrolments
         private readonly Couples $couples,
         private readonly CoupleDates $coupleDates,
         private readonly HeldSpots $held,
+        private readonly Partings $partings,
     ) {}
 
     /**
@@ -104,7 +106,7 @@ class Enrolments
      * the old one from its own, keeping how they pay. With $later, the same in
      * the terms after this one where they are in the old class too; a term
      * where they already are in the new class only loses the old one. Their
-     * partner stays where they were.
+     * partner stays where they were, and is told.
      *
      * @return array{0: Enrolment, 1: int} the new enrolment, and the later terms changed
      */
@@ -118,8 +120,9 @@ class Enrolments
                 throw ValidationException::withMessages(['dance_class_id' => __('students.enrolment_over')]);
             }
             $next = $later ? $this->inLaterTerms($enrolment) : collect();
+            $left = $this->partings->of(collect([$enrolment])->concat($next));
             foreach ($next as $e) {
-                $this->remove($e);
+                $this->remove($e, tell: false);
                 if (! $this->couples->enrolmentOf($e->user_id, $class, $e->term)) {
                     $this->enrol($enrolment->user, $class, $e->term, ['role' => $role, 'price_unit' => $this->priceStillOffered($e), 'from_waitlist' => $e->from_waitlist]);
                 }
@@ -129,7 +132,8 @@ class Enrolments
             $from = $enrolment->starts_on?->greaterThan($this->scheduler->today()) ? ['starts_on' => $enrolment->starts_on->toDateString()] : [];
             $price = $this->priceStillOffered($enrolment);
             // Out first: the two classes may be at the same time.
-            $this->remove($enrolment);
+            $this->remove($enrolment, tell: false);
+            $this->partings->tell($enrolment->user, $left);
             $new = $this->enrol($enrolment->user, $class, $enrolment->term, ['role' => $role, 'price_unit' => $price, 'ends_on' => $until, 'from_waitlist' => $enrolment->from_waitlist] + $from);
 
             return [$new, $next->count()];
@@ -167,10 +171,13 @@ class Enrolments
      * Take a student out of a class from its next date. An enrolment with no
      * class held yet is deleted; one already over is deleted too, with its past
      * classes, so whoever calls asks first (isOver). Returns the enrolment if it was kept.
+     *
+     * @param  bool  $tell  tell the partner they had there, who stays: not when both leave
      */
-    public function remove(Enrolment $enrolment): ?Enrolment
+    public function remove(Enrolment $enrolment, bool $tell = true): ?Enrolment
     {
-        $enrolment->loadMissing('term');
+        $enrolment->loadMissing(['term', 'user']);
+        $left = $tell ? $this->partings->of(collect([$enrolment])) : collect();
         $next = $this->scheduler->firstOpenDay($enrolment->dance_class_id, $enrolment->term_id);
         $kept = null;
         if ($enrolment->lastDay()->lessThan($next)) {
@@ -180,6 +187,8 @@ class Enrolments
         }
         // Their partner stays, alone.
         $this->coupleDates->trim($enrolment->user_id, $enrolment->dance_class_id, $enrolment->term_id);
+        $this->partings->dropRequests(collect([$enrolment]));
+        $this->partings->tell($enrolment->user, $left);
 
         return $kept;
     }
@@ -188,37 +197,45 @@ class Enrolments
      * A deactivated student stops counting from their next class: enrolments
      * still running end, ones that have not started go, open spots they took
      * in classes that have not started are given back, and they wait for no class.
+     * With the manager who did it, the partners they leave are told: not when an old copy is put back.
      */
     public function stopAll(User $student, ?User $manager = null): void
     {
         DB::transaction(function () use ($student, $manager) {
             User::lock($student->id);
-            Enrolment::query()
+            $enrolments = Enrolment::query()
                 ->with('term')
                 ->where('user_id', $student->id)
                 ->notEndedBy($this->scheduler->today())
-                ->get()
-                ->each(function (Enrolment $e) {
-                    $next = $this->scheduler->firstOpenDay($e->dance_class_id, $e->term_id);
-                    if ($e->lastDay()->lessThan($next)) {
-                        return; // already over: history
-                    }
-                    $this->endBefore($e, $next);
-                    $this->coupleDates->trim($e->user_id, $e->dance_class_id, $e->term_id);
-                });
+                ->get();
+            $left = $this->partings->of($enrolments);
+            $enrolments->each(function (Enrolment $e) {
+                $next = $this->scheduler->firstOpenDay($e->dance_class_id, $e->term_id);
+                if ($e->lastDay()->lessThan($next)) {
+                    return; // already over: history
+                }
+                $this->endBefore($e, $next);
+                $this->coupleDates->trim($e->user_id, $e->dance_class_id, $e->term_id);
+            });
 
+            if ($manager !== null) {
+                $this->partings->dropRequests($enrolments);
+                $this->partings->dropAgreed($student);
+                $this->partings->tell($student, $left);
+            }
             $this->held->release($student->id, $manager?->id);
             WaitlistEntry::query()->where('user_id', $student->id)->delete();
         }, attempts: 3);
     }
 
-    /** Everybody leaves a class that is deactivated, from its next date, and nobody waits for it any more. */
+    /** Everybody leaves a class that is deactivated, from its next date, and nobody waits for it, or for a partner in it, any more. */
     public function endClass(DanceClass $class): void
     {
         DB::transaction(function () use ($class) {
             User::lock(...$this->running($class)->pluck('user_id')->unique()->all());
             // Read again: while this waited for them, one may have left it or changed role.
-            $this->running($class)->each(fn (Enrolment $e) => $this->remove($e));
+            $this->running($class)->each(fn (Enrolment $e) => $this->remove($e, tell: false));
+            $this->partings->dropRequestsIn($class);
             WaitlistEntry::query()->where('dance_class_id', $class->id)->delete();
         }, attempts: 3);
     }

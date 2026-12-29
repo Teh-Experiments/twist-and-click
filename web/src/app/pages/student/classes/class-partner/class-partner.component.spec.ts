@@ -52,6 +52,14 @@ describe('ClassPartnerComponent', () => {
     expect(textOf((await render([], { role: null })).el).trim()).toBe('');
   });
 
+  it('offers nobody to ask once no class is left', async () => {
+    const { fixture, el } = await render();
+    expect(textOf(el)).toContain('partners.');
+    fixture.componentRef.setInput('goesOn', false);
+    await settle(fixture);
+    expect(textOf(el).trim()).toBe('');
+  });
+
   it('says that a request they accepted waits for the school', async () => {
     const { el, fixture } = await render();
     const waiting = partnerRequest({ from: 'Ana', status: 'accepted' });

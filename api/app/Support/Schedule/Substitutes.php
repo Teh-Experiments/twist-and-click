@@ -70,8 +70,8 @@ class Substitutes
     /**
      * A teacher who leaves the school: the dates to come they took over go
      * back to whoever else teaches them, or to the class's usual teachers,
-     * who are told unless they said that they can't (then the date is under
-     * "Needs attention" again). Dates already taught stay theirs.
+     * who are told unless they said that they can't: then the date is under
+     * "Needs attention" again, also when it was marked as sorted out. Dates already taught stay theirs.
      */
     public function release(User $teacher, bool $notify = true): void
     {
@@ -80,14 +80,19 @@ class Substitutes
             $session->ownTeachers()->detach($teacher->id);
             $session->load('ownTeachers');
             $away = TeacherAbsence::query()->where('class_session_id', $session->id)->pluck('user_id')->all();
-            $added = array_values(array_diff($session->teachersThatDay()->pluck('id')->all(), $before, $away));
+            $back = array_diff($session->teachersThatDay()->pluck('id')->all(), $before);
+            // What had sorted it out was the substitute.
+            TeacherAbsence::query()->where('class_session_id', $session->id)->whereIn('user_id', $back)->update(['handled_at' => null]);
+            $added = array_values(array_diff($back, $away));
             if ($notify && $added !== []) {
                 $this->notify($session, ['added' => $added, 'removed' => []], null);
             }
         }
         // Cancelled dates too: they may be put back on.
-        DB::table('class_session_teacher')->where('user_id', $teacher->id)
-            ->whereIn('class_session_id', ClassSession::query()->where('starts_at', '>', now())->select('id'))->delete();
+        $off = DB::table('class_session_teacher')->where('user_id', $teacher->id)
+            ->whereIn('class_session_id', ClassSession::query()->where('starts_at', '>', now())->select('id'))->pluck('class_session_id');
+        DB::table('class_session_teacher')->where('user_id', $teacher->id)->whereIn('class_session_id', $off)->delete();
+        TeacherAbsence::query()->whereIn('class_session_id', $off)->update(['handled_at' => null]);
     }
 
     /**

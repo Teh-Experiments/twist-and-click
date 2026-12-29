@@ -131,7 +131,7 @@ class RefusalsTest extends CouplesTestCase
         $this->actingAs($this->manager);
         $this->getJson('/api/manager/stats')->assertNotFound();
         $this->getJson('/api/manager/stats/classes/'.$this->lindy->id)->assertNotFound();
-        $this->actingAs($this->ana)->putJson('/api/student/goal', ['classes' => 5])
+        $this->actingAs($this->ana)->putJson('/api/student/goal', ['classes' => 5, 'term_id' => 1])
             ->assertUnprocessable()->assertJsonPath('message', __('students.no_term'));
     }
 

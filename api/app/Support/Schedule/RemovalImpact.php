@@ -6,6 +6,7 @@ use App\Enums\SessionStatus;
 use App\Models\Absence;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
+use App\Models\Discipline;
 use App\Models\SessionVisitor;
 use App\Models\SpotClaim;
 use App\Models\Term;
@@ -77,8 +78,8 @@ class RemovalImpact
      * What saving a weekly class does to people: the notices and spots that
      * go with its dates, the students of one that is deactivated and those
      * who wait for it, the dates changed on their own (their students were
-     * told of another hour or room), the visitors to tell in person and who
-     * would have two classes at once.
+     * told of another hour or room), the visitors to tell in person, who
+     * would have two classes at once, and who would need a role.
      *
      * @param  DanceClass  $class  prepared, not saved yet
      * @param  list<int>|null  $teacherIds  the teachers it will have, or null when they stay
@@ -101,9 +102,34 @@ class RemovalImpact
             $own->isEmpty() ? null : trans_choice('school.class_change_own_dates', $own->count(), ['dates' => $this->days($own)]),
             UntoldVisitors::text($removed->concat($this->moved($class, $removed))),
             $busy['people'] ? $busy['message'] : null,
+            $this->withoutRole($class),
         ]);
 
         return $texts === [] ? null : ['message' => implode("\n\n", $texts), 'confirm_required' => true, 'impact' => $impact];
+    }
+
+    /** Danced alone until now and with a partner from now on: nobody has said who leads. */
+    private function withoutRole(DanceClass $class): ?string
+    {
+        if (! $class->exists || ! $class->active || ! $class->isDirty('discipline_id') || ! $class->discipline()->value('partnered')) {
+            return null;
+        }
+        $n = $this->enrolments->running($class)->whereNull('role')->unique('user_id')->count();
+
+        return $n ? trans_choice('school.class_without_roles', $n) : null;
+    }
+
+    /**
+     * The same for a whole style that gets partners.
+     *
+     * @return array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}}|null
+     */
+    public function ofPartnering(Discipline $discipline): ?array
+    {
+        $n = $discipline->classes()->where('active', true)->get()->toBase()
+            ->flatMap(fn (DanceClass $class) => $this->enrolments->running($class)->whereNull('role')->pluck('user_id'))->unique()->count();
+
+        return $n ? ['message' => trans_choice('school.class_without_roles', $n), 'confirm_required' => true, 'impact' => $this->of(collect(), $n)] : null;
     }
 
     /**

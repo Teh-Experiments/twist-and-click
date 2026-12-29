@@ -300,6 +300,19 @@ On a phone, opens /student/spots
 L'école a libéré votre place
 Vous n'avez plus la place que vous deviez occuper au cours Lindy hop Intermediate du mardi 12 janvier, 19:00 : nous ne vous attendons donc pas ce jour-là. Si vous pensez qu'il s'agit d'une erreur, dites-le à l'école.
 
+=== spot lost to another class at that hour
+Vous n'avez plus de place : Lindy hop Intermediate, mardi 12 janvier, 19:00
+
+# Vous avez un autre cours à cette heure
+L'école a modifié ses cours et vous en avez maintenant un autre à l'heure de Lindy hop Intermediate, mardi 12 janvier, 19:00. La place que vous alliez y prendre n'est plus la vôtre : nous ne vous y attendons pas.
+Si vous pensez qu'il s'agit d'une erreur, dites-le à l'école.
+Ouvrir l'application: https://school.example/student/spots
+Swing BCN
+
+On a phone, opens /student/spots
+Vous avez un autre cours à cette heure
+L'école a modifié ses cours et vous en avez maintenant un autre à l'heure de Lindy hop Intermediate, mardi 12 janvier, 19:00. La place que vous alliez y prendre n'est plus la vôtre : nous ne vous y attendons pas. Si vous pensez qu'il s'agit d'une erreur, dites-le à l'école.
+
 === moved to another class
 Vous êtes maintenant dans Lindy hop Intermediate
 
@@ -539,15 +552,41 @@ Bea souhaite être votre partenaire dans le cours Lindy hop Intermediate (Winter
 === partner does not ask any more
 Bea ne souhaite plus être votre partenaire : Lindy hop Intermediate
 
-# Une demande de partenaire a été retirée
-Bea a retiré sa demande pour être votre partenaire dans le cours Lindy hop Intermediate (Winter 2027). Vous n'avez rien à faire.
+# Une demande de partenaire ne tient plus
+Bea ne demande plus à être votre partenaire dans le cours Lindy hop Intermediate (Winter 2027). Vous n'avez rien à faire.
 Ouvrir l'application: https://school.example/student
 Vous pouvez désactiver les e-mails sur votre partenaire dans votre profil.
 Swing BCN
 
 On a phone, opens /student
-Une demande de partenaire a été retirée
-Bea a retiré sa demande pour être votre partenaire dans le cours Lindy hop Intermediate (Winter 2027). Vous n'avez rien à faire.
+Une demande de partenaire ne tient plus
+Bea ne demande plus à être votre partenaire dans le cours Lindy hop Intermediate (Winter 2027). Vous n'avez rien à faire.
+
+=== partner says no
+Bea ne sera pas votre partenaire : Lindy hop Intermediate
+
+# La réponse à votre demande de partenaire est non
+Bea ne sera pas votre partenaire dans le cours Lindy hop Intermediate (Winter 2027). Vos inscriptions ne changent pas.
+Ouvrir l'application: https://school.example/student
+Vous pouvez désactiver les e-mails sur votre partenaire dans votre profil.
+Swing BCN
+
+On a phone, opens /student
+La réponse à votre demande de partenaire est non
+Bea ne sera pas votre partenaire dans le cours Lindy hop Intermediate (Winter 2027). Vos inscriptions ne changent pas.
+
+=== partner left the class
+Bea n'est plus dans le cours Lindy hop Intermediate
+
+# Vous n'avez plus de partenaire dans l'un de vos cours
+Bea n'est plus dans le cours Lindy hop Intermediate (Winter 2027) : vous y allez désormais sans partenaire. Votre place dans le cours ne change pas. Si vous avez des questions, parlez-en à l'école.
+Ouvrir l'application: https://school.example/student
+Vous pouvez désactiver les e-mails sur votre partenaire dans votre profil.
+Swing BCN
+
+On a phone, opens /student
+Vous n'avez plus de partenaire dans l'un de vos cours
+Bea n'est plus dans le cours Lindy hop Intermediate (Winter 2027) : vous y allez désormais sans partenaire. Votre place dans le cours ne change pas. Si vous avez des questions, parlez-en à l'école.
 
 === partner turned down by the school
 L'école n'a pas accepté Bea comme partenaire : Lindy hop Intermediate

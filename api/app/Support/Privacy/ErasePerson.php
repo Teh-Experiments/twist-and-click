@@ -3,8 +3,10 @@
 namespace App\Support\Privacy;
 
 use App\Models\ClassSession;
+use App\Models\DanceClass;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Schedule\HeldDates;
 use App\Support\Schedule\Substitutes;
 use App\Support\Security\TwoFactor;
 use App\Support\System\Languages;
@@ -23,7 +25,7 @@ use Illuminate\Support\Str;
  */
 class ErasePerson
 {
-    public function __construct(private readonly TwoFactor $twoFactor, private readonly Substitutes $substitutes, private readonly NameInEmails $emails) {}
+    public function __construct(private readonly TwoFactor $twoFactor, private readonly Substitutes $substitutes, private readonly NameInEmails $emails, private readonly HeldDates $held) {}
 
     /** False when there was nothing to do: still active, or deleted already. */
     public function erase(User $person): bool
@@ -74,6 +76,7 @@ class ErasePerson
         DB::table('recovery_uses')->where('user_id', $id)->update(['note' => null]);
         DB::table('school_badge_awards')->where('user_id', $id)->update(['note' => null]);
         DB::table('teacher_absences')->where('user_id', $id)->update(['note' => null]);
+        DB::table('removed_date_notices')->where('user_id', $id)->delete();
         // What they asked for and never got, and the emails written to them.
         DB::table('partner_requests')->where('user_id', $id)->orWhere('partner_id', $id)->orWhere('partner_email', $email)->delete();
         // Their posts on the bulletin board, with who was interested, and their interest in others'.
@@ -86,7 +89,8 @@ class ErasePerson
             ->whereIn('class_session_id', ClassSession::query()->select('id')->where('starts_at', '<', $person->created_at))
             ->update(['name' => self::name(), 'note' => null]);
         DB::table('waitlist_entries')->where('user_id', $id)->delete();
-        // No class shows them as its teacher; the dates they taught stay counted.
+        // No class shows them as its teacher; the dates they taught stay theirs, without the name.
+        $person->taughtClasses()->get()->each(fn (DanceClass $class) => $this->held->keepTeachers($class, array_values(array_diff($class->teachers->modelKeys(), [$id]))));
         DB::table('class_teacher')->where('user_id', $id)->delete();
         DB::table('outbox_messages')->where('user_id', $id)->delete();
         // Their phones, and what was on its way to them.

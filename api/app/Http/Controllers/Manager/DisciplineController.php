@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Manager;
 
 use App\Http\Controllers\Controller;
+use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Discipline;
 use App\Models\Level;
 use App\Support\Partners\Couples;
+use App\Support\Schedule\RemovalImpact;
 use App\Support\Schedule\SessionScheduler;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 
 class DisciplineController extends Controller
 {
-    public function __construct(private readonly SessionScheduler $scheduler, private readonly Couples $couples) {}
+    public function __construct(private readonly SessionScheduler $scheduler, private readonly Couples $couples, private readonly RemovalImpact $impact) {}
 
     /**
      * Every discipline with its levels. With ?usage=1, each discipline and level
@@ -72,6 +74,9 @@ class DisciplineController extends Controller
     }
 
     /**
+     * Danced alone until now and with partners from now on, its students have
+     * no role yet: it is only saved once the manager confirms, after seeing how many.
+     *
      * @response array{
      *   id: int,
      *   name: string,
@@ -87,6 +92,10 @@ class DisciplineController extends Controller
         if ($discipline->partnered && ! $request->boolean('partnered', true) && $this->couples->anyIn($discipline->classes)) {
             throw ValidationException::withMessages(['partnered' => __('school.discipline_has_partners')]);
         }
+        $question = ! $discipline->partnered && $request->boolean('partnered') && ! $request->boolean('confirm') ? $this->impact->ofPartnering($discipline) : null;
+        if ($question !== null) {
+            return $this->impact->ask($question);
+        }
         $discipline->update($data);
 
         return response()->json($discipline->load('levels'));
@@ -95,6 +104,7 @@ class DisciplineController extends Controller
     public function destroy(Discipline $discipline): JsonResponse
     {
         abort_if($discipline->classes()->exists(), 422, __('school.discipline_in_use'));
+        abort_if(ClassSession::query()->whereIn('kept_level_id', $discipline->levels()->select('id'))->exists(), 422, __('school.discipline_has_history'));
         $discipline->delete();
 
         return response()->json(null, 204);
@@ -110,7 +120,9 @@ class DisciplineController extends Controller
             'active' => ['sometimes', 'boolean'],
             // #rrggbb, or null to let the app pick the colour.
             'colour' => ['sometimes', 'nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'confirm' => ['sometimes', 'boolean'],
         ]);
+        unset($data['confirm']);
         if (isset($data['colour'])) {
             $data['colour'] = strtolower($data['colour']);
         }

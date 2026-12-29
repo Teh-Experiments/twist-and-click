@@ -4,8 +4,10 @@ import { LanguageService } from '../../core/language.service';
 import { LogoutService } from '../../core/logout.service';
 import { NotifyService } from '../../core/notify.service';
 import { PushService } from '../../core/push.service';
+import { User } from '../../core/session.model';
 import { SessionService } from '../../core/session.service';
 import { ThemeService } from '../../core/theme.service';
+import { changesOf } from '../../shared/changes.utils';
 import { FORM } from '../../shared/form.imports';
 import { focusFirstError, sendFormOrNotify } from '../../shared/forms/form-errors.utils';
 import { matchingPassword, strongPassword } from '../../shared/forms/password.validators';
@@ -17,12 +19,17 @@ import { ThemeModesComponent } from '../../shared/theme-modes/theme-modes.compon
 import { UI } from '../../shared/ui.imports';
 import { CalendarLinkComponent } from './calendar-link/calendar-link.component';
 import { NotificationsCardComponent } from './notifications-card/notifications-card.component';
-import { ProfileService } from './profile.service';
+import { ProfileDetails, ProfileService } from './profile.service';
 import { TwoFactorComponent } from './two-factor/two-factor.component';
 import { languageOptions } from '../../shared/forms/select/select.utils';
 import { initials } from '../../shared/student-avatar.utils';
 
 const EMPTY_PASSWORD = { current_password: '', password: '', password_confirmation: '' };
+
+/** Without a language of their own, any they save is a change. */
+function shownOf(user: User | null): Omit<ProfileDetails, 'current_password'> {
+  return { name: user?.name ?? '', email: user?.email ?? '', locale: user?.locale ?? '' };
+}
 
 /**
  * Who is signed in (with logging out), personal details and language,
@@ -63,9 +70,10 @@ export class ProfileComponent {
   });
   private readonly user = this.session.user();
 
+  /** What the account had when it was last read, to send only what changes here. */
+  private shown = shownOf(this.user);
   private readonly detailsModel = signal({
-    name: this.user?.name ?? '',
-    email: this.user?.email ?? '',
+    ...this.shown,
     locale: this.user?.locale ?? this.language.current(),
     current_password: '',
   });
@@ -90,10 +98,17 @@ export class ProfileComponent {
         action: (f) =>
           sendFormOrNotify(f, this.notify, async () => {
             const { current_password, ...details } = this.detailsModel();
+            // Only what they changed here: the rest may have been changed in another tab since.
+            const changed = changesOf(details, this.shown);
             const user = await this.profile.saveDetails(
-              this.emailChanged() ? { ...details, current_password } : details,
+              this.emailChanged() ? { ...changed, current_password } : changed,
             );
-            this.detailsModel.update((m) => ({ ...m, current_password: '' }));
+            this.shown = shownOf(user);
+            this.detailsModel.set({
+              ...this.shown,
+              locale: user.locale ?? details.locale,
+              current_password: '',
+            });
             this.session.user.set(user);
             if (user.locale) await this.language.use(user.locale);
             this.notify.success('common.saved');

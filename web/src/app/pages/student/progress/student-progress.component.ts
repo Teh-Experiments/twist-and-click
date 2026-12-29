@@ -170,21 +170,22 @@ export class StudentProgressComponent {
 
   /** Set, change or remove their own goal of classes for this term. */
   protected async editGoal(goal: TermGoal): Promise<void> {
-    const term = this.data()?.term?.name ?? '';
+    const term = this.data()?.term;
+    if (!term) return;
     const hint = this.translate.instant(countKey('goal.hint', goal.planned), {
       n: goal.planned,
     }) as string;
     let removed = false;
     const done = await openForm(this.dialogs, {
-      title: this.translate.instant('goal.title', { term }) as string,
+      title: this.translate.instant('goal.title', { term: term.name }) as string,
       fields: [{ key: 'classes', label: 'goal.classes', type: 'number', required: true, hint }],
       value: { classes: goal.classes ?? (goal.planned || 10) },
-      save: (v: { classes: number }) => this.api.setGoal(Number(v.classes)),
+      save: (v: { classes: number }) => this.api.setGoal(term.id, Number(v.classes)),
       removeLabel: goal.classes ? 'goal.remove' : undefined,
     });
     if (done === FORM_REMOVE) {
       try {
-        await this.api.setGoal(null);
+        await this.api.setGoal(term.id, null);
         removed = true;
       } catch (err) {
         return this.notify.error(err);

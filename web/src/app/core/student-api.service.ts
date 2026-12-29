@@ -99,9 +99,11 @@ export class StudentApiService {
   achievementsSeen = () => firstValueFrom(this.http.post('api/student/achievements/seen', {}));
   achievementPreferences = (body: { hidden?: boolean; pinned?: string[] }) =>
     firstValueFrom(this.http.put<Achievements>('api/student/achievements/preferences', body));
-  /** Their own goal of classes for this term; null takes it away. */
-  setGoal = (classes: number | null) =>
-    firstValueFrom(this.http.put<{ classes: number | null }>('api/student/goal', { classes }));
+  /** Their own goal of classes for a term, the one running; null takes it away. */
+  setGoal = (termId: number, classes: number | null) =>
+    firstValueFrom(
+      this.http.put<{ classes: number | null }>('api/student/goal', { term_id: termId, classes }),
+    );
   /** The school's challenges they are part of, with their own share. */
   challenges = () => firstValueFrom(this.http.get<{ data: Challenge[] }>('api/student/challenges'));
   /** Their term on one card: the one asked for, or the one Home offers now. */

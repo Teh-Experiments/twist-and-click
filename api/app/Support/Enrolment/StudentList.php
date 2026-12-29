@@ -3,6 +3,7 @@
 namespace App\Support\Enrolment;
 
 use App\Enums\Role;
+use App\Models\ClassSession;
 use App\Models\Enrolment;
 use App\Models\Term;
 use App\Models\User;
@@ -89,13 +90,12 @@ class StudentList
      */
     private function roles(): array
     {
-        $rows = Enrolment::query()
-            ->join('dance_classes', 'dance_classes.id', '=', 'enrolments.dance_class_id')
+        $rows = $this->inTheirLevel(Enrolment::query())
             ->join('terms', 'terms.id', '=', 'enrolments.term_id')
             ->whereNotNull('enrolments.role')
             ->orderBy('terms.starts_on')->orderBy('enrolments.id')
             ->toBase()
-            ->get(['enrolments.user_id', 'dance_classes.discipline_id', 'enrolments.role']);
+            ->get(['enrolments.user_id', 'levels.discipline_id', 'enrolments.role']);
 
         $latest = [];
         foreach ($rows as $row) {
@@ -103,6 +103,26 @@ class StudentList
         }
 
         return array_map('array_values', $latest);
+    }
+
+    /**
+     * With the level of each class, and so its discipline, as "levels": as it
+     * was at the end of the term when the class has changed it since (HeldDates).
+     *
+     * @param  Builder<Enrolment>  $enrolments
+     * @return Builder<Enrolment>
+     */
+    private function inTheirLevel(Builder $enrolments): Builder
+    {
+        $kept = ClassSession::query()->toBase()->from('class_sessions as last')->whereNotNull('kept_level_id')
+            ->whereNotExists(fn ($q) => $q->from('class_sessions as later')->whereColumn('later.dance_class_id', 'last.dance_class_id')
+                ->whereColumn('later.term_id', 'last.term_id')->whereColumn('later.date', '>', 'last.date'))
+            ->select(['dance_class_id', 'term_id', 'kept_level_id']);
+
+        return $enrolments
+            ->join('dance_classes', 'dance_classes.id', '=', 'enrolments.dance_class_id')
+            ->leftJoinSub($kept, 'kept', fn ($j) => $j->on('kept.dance_class_id', '=', 'enrolments.dance_class_id')->on('kept.term_id', '=', 'enrolments.term_id'))
+            ->join('levels', 'levels.id', '=', DB::raw('coalesce(kept.kept_level_id, dance_classes.level_id)'));
     }
 
     /**
@@ -123,15 +143,13 @@ class StudentList
      */
     private function classes(Builder $enrolments): array
     {
-        $rows = $enrolments
-            ->join('dance_classes', 'dance_classes.id', '=', 'enrolments.dance_class_id')
-            ->join('levels', 'levels.id', '=', 'dance_classes.level_id')
+        $rows = $this->inTheirLevel($enrolments)
             ->distinct()
-            ->orderBy('dance_classes.discipline_id')
+            ->orderBy('levels.discipline_id')
             ->orderBy('levels.position')
             ->orderBy('levels.name')
             ->toBase()
-            ->get(['enrolments.user_id', 'dance_classes.discipline_id', 'levels.name as level', 'levels.position']);
+            ->get(['enrolments.user_id', 'levels.discipline_id', 'levels.name as level', 'levels.position']);
 
         $classes = [];
         foreach ($rows as $row) {

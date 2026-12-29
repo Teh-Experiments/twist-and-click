@@ -104,7 +104,7 @@ class Income
             $termRows[] = $row;
         }
 
-        $byDiscipline = IncomeDisciplines::of($classes);
+        $byDiscipline = IncomeDisciplines::of($classes, $year);
 
         return [
             'year' => $year,

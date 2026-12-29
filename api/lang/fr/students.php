@@ -13,6 +13,7 @@ return [
     'date_outside_term' => 'Choisissez une date dans la période « :term ».',
     'ends_before_start' => 'Le dernier jour doit être le premier jour ou après.',
     'no_term' => 'L\'école n\'a pas encore de période.',
+    'goal_term_over' => 'Cette période n\'est plus la période en cours. Rechargez la page pour vous fixer un objectif dans la nouvelle.',
     'pause_overlaps' => 'Cet élève a déjà une pause à certaines de ces dates.',
     'term_ended' => 'Cette période est terminée : choisissez-en une en cours ou à venir.',
     'mail_failed' => 'L\'e-mail n\'a pas pu être envoyé. Vérifiez le compte e-mail dans Paramètres > E-mail et réessayez.',

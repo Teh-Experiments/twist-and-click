@@ -13,6 +13,7 @@ return [
     'date_outside_term' => 'Elige una fecha dentro del periodo «:term».',
     'ends_before_start' => 'El último día debe ser igual o posterior al primero.',
     'no_term' => 'La escuela aún no tiene ningún periodo.',
+    'goal_term_over' => 'Ese periodo ya no es el actual. Recarga la página para ponerte un objetivo en el nuevo.',
     'pause_overlaps' => 'Este alumno ya tiene una pausa en alguna de estas fechas.',
     'term_ended' => 'Este periodo ya ha terminado: elige el actual o uno posterior.',
     'mail_failed' => 'No se ha podido enviar el correo. Revisa la cuenta de correo en Ajustes > Correo y vuelve a intentarlo.',

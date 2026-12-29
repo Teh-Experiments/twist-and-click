@@ -13,6 +13,7 @@ return [
     'date_outside_term' => 'Choose a date inside the term ":term".',
     'ends_before_start' => 'The last day must be on or after the first day.',
     'no_term' => 'The school has no term yet.',
+    'goal_term_over' => 'That term is not the current one any more. Reload the page to set a goal for the new one.',
     'pause_overlaps' => 'This student already has a pause on some of these dates.',
     'term_ended' => 'This term has ended: choose a current or later one.',
     'mail_failed' => 'The email could not be sent. Check the email account in Settings > Email and try again.',

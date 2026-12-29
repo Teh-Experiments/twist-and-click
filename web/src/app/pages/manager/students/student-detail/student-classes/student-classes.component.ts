@@ -11,6 +11,7 @@ import { keyedOptions } from '../../../../../shared/forms/select/select.utils';
 import { ROLES } from '../../../../../shared/labels.utils';
 import { formatMoney, priceUnitOf } from '../../../../../shared/money.utils';
 import {
+  bundledClasses,
   classPriceOptions,
   planChoices,
   priceEach,
@@ -55,10 +56,13 @@ export class StudentClassesComponent {
   protected readonly roleOptions = keyedOptions(ROLES, 'roles.');
 
   private readonly weekdays = computed(() => weekdayNames(this.language.current(), 'short'));
+  private readonly bundled = computed(() =>
+    bundledClasses(this.items(), (e) => this.termOf(e), this.today()),
+  );
   protected readonly rows = computed(() =>
     this.items().map((e) => {
       const dates = enrolmentSpan(e, this.language.current(), this.today());
-      const term = this.terms().find((t) => t.id === e.term_id);
+      const term = this.termOf(e);
       const prices = classPriceOptions(term, e.dance_class_id);
       const open = this.editable() && !dates.ended;
       const partner = !dates.ended ? (e.partner ?? null) : null;
@@ -71,7 +75,7 @@ export class StudentClassesComponent {
         leftKey: changedRole(e, this.items(), this.today())
           ? 'enrolments.changedRole'
           : 'enrolments.leftOn',
-        pickRole: open && e.role !== null,
+        pickRole: open && e.class!.discipline.partnered,
         /** Partnered and still running: its partner shows, and can be chosen when editable. */
         partner,
         plans: open && prices.length > 1 ? planChoices(prices, this.money, !!partner) : null,
@@ -80,8 +84,14 @@ export class StudentClassesComponent {
           open && prices.length === 1
             ? { unit: prices[0].price_unit, amount: priceEach(prices[0], !!partner) }
             : null,
+        /** A bundle of the term is charged instead of what this class costs alone. */
+        bundled: open && this.bundled().has(e.id),
         plan: priceUnitOf(e, term),
       };
     }),
   );
+
+  private termOf(e: Enrolment): Term | undefined {
+    return this.terms().find((t) => t.id === e.term_id);
+  }
 }

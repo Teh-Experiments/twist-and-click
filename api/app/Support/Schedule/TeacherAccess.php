@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * What a teacher may see and do. Each teacher sees the whole calendar or only
  * the classes they are assigned to and the dates they take over from someone
- * else, as the managers chose. On any date they
+ * else, as the managers chose; a class that changes teachers leaves the dates
+ * already held to those who had it. On any date they
  * see, they can record that a student told them they can't come, and, once it
  * has started, mark a student as not come. They can take back such a mark (a
  * teacher's or a manager's) and, before the class, a notice they recorded
@@ -34,7 +35,8 @@ class TeacherAccess
     {
         return $this->seesAll($teacher)
             ? $sessions
-            : $sessions->where(fn ($q) => $q->whereHas('danceClass.teachers', fn ($t) => $t->whereKey($teacher->id))
+            : $sessions->where(fn ($q) => $q
+                ->where(fn ($c) => $c->where('teachers_kept', false)->whereHas('danceClass.teachers', fn ($t) => $t->whereKey($teacher->id)))
                 ->orWhereHas('ownTeachers', fn ($t) => $t->whereKey($teacher->id)));
     }
 

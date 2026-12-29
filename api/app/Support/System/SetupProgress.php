@@ -48,9 +48,8 @@ class SetupProgress
             // Optional: without it the open spot emails still go out, only later.
             'scheduled_task' => Cache::has(SpotAlerts::CRON_SEEN),
             'students' => (clone $students)->exists(),
-            // A student is waiting for an invitation (invited_at) or has set
-            // their own password from one, which sets a remember token.
-            'invitations' => (clone $students)->where(fn ($q) => $q->whereNotNull('invited_at')->orWhereNotNull('remember_token'))->exists(),
+            // There are students, and none is left without an invitation (User::neverInvited).
+            'invitations' => (clone $students)->exists() && ! (clone $students)->whereNull('invited_at')->whereNull('remember_token')->exists(),
             'example_removed' => $this->demo->isLoaded() ? false : null,
         ];
     }

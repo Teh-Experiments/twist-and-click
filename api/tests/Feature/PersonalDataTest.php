@@ -13,6 +13,8 @@ use App\Models\OutboxMessage;
 use App\Models\PartnerRequest;
 use App\Models\PushDevice;
 use App\Models\PushMessage;
+use App\Models\RemovedDate;
+use App\Models\RemovedDateNotice;
 use App\Models\SchoolBadge;
 use App\Models\SessionVisitor;
 use App\Models\Setting;
@@ -58,6 +60,8 @@ class PersonalDataTest extends CouplesTestCase
         StudentPause::query()->create(['user_id' => $this->ana->id, 'starts_on' => '2027-01-05', 'reason' => 'Broken ankle']);
         PartnerRequest::query()->create(['user_id' => $this->ben->id, 'dance_class_id' => $this->lindy->id, 'term_id' => $this->term->id, 'partner_email' => 'ana@example.com']);
         WaitlistEntry::query()->create(['user_id' => $this->ana->id, 'dance_class_id' => $this->balboa->id, 'role' => 'follower']);
+        // What she had said about a class of a term that was shortened since.
+        RemovedDate::query()->create(['dance_class_id' => $this->lindy->id, 'date' => '2027-02-02'])->notices()->create(['user_id' => $this->ana->id, 'teaches' => false, 'noticed_at' => now()]);
         // On the board, her post with who is interested, and her interest in another one.
         foreach ([[$this->ana, $this->ben], [$this->ben, $this->ana]] as [$posted, $interested]) {
             BoardPost::query()->create(['user_id' => $posted->id, 'kind' => 'practice', 'discipline_id' => $this->lindy->discipline_id, 'until' => '2027-02-01'])
@@ -81,7 +85,7 @@ class PersonalDataTest extends CouplesTestCase
         $this->assertNull(StudentPause::query()->sole()->reason);
         $this->assertSame(['Deleted person', null], array_values(SessionVisitor::query()->sole()->only(['name', 'note'])));
         $this->assertSame(0, PartnerRequest::query()->count());
-        $this->assertSame(0, WaitlistEntry::query()->count());
+        $this->assertSame([0, 0], [WaitlistEntry::query()->count(), RemovedDateNotice::query()->count()]);
         $this->assertSame([[$this->ben->id], 0], [BoardPost::query()->pluck('user_id')->all(), BoardInterest::query()->count()]);
         $this->assertSame(0, OutboxMessage::query()->where('user_id', $ana->id)->count());
         $this->assertSame([0, 0, 0, null], [PushDevice::query()->count(), PushMessage::query()->count(), Notice::query()->count(), $ana->notice_choices]);
@@ -90,6 +94,9 @@ class PersonalDataTest extends CouplesTestCase
         // The log says that it was done, and to whom only as "a student".
         $this->assertSame('student', AuditEvent::query()->where('action', 'personal_data_deleted')->value('detail'));
         $this->assertSame(1, Enrolment::query()->where('user_id', $ana->id)->count());
+
+        // In the statistics she has no page to go to.
+        $this->assertContains(true, array_column($this->getJson("/api/manager/stats/classes/{$this->lindy->id}?term_id={$this->term->id}")->assertOk()->json('students'), 'deleted'));
 
         // She is nobody to look up, change or invite; her old address is free for a new account.
         $this->getJson('/api/manager/students')->assertOk()->assertJsonMissing(['id' => $ana->id]);

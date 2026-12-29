@@ -3,7 +3,6 @@
 namespace App\Support\Partners;
 
 use App\Enums\PartnerRequestStatus as Status;
-use App\Enums\Role;
 use App\Enums\SessionStatus;
 use App\Models\ClassCouple;
 use App\Models\ClassSession;
@@ -75,7 +74,7 @@ class PartnerRequests
             ]);
         }, attempts: 3);
 
-        if ($partner = $this->partnerFor($request)) {
+        if ($partner = $request->askedOf()) {
             $this->notices->asked($request, $partner);
         }
 
@@ -128,7 +127,7 @@ class PartnerRequests
             return $now;
         }, attempts: 3);
         $over = $request->term->ends_on->lessThan($this->scheduler->today());
-        if (in_array($request->status, Status::open(), true) && ! $over && $partner = $this->partnerFor($request)) {
+        if (in_array($request->status, Status::open(), true) && ! $over && $partner = $request->askedOf()) {
             $this->notices->withdrawn($request, $partner);
         }
     }
@@ -146,17 +145,20 @@ class PartnerRequests
         return $this->current()->where('status', Status::Accepted)->count();
     }
 
-    /** The partner's yes or no. A yes can become a no until the school confirms it. */
+    /** The partner's yes or no. A yes can become a no until the school confirms it. Whoever asked is told of a no. */
     public function answer(PartnerRequest $request, User $partner, bool $accept): PartnerRequest
     {
         // As if it did not exist, for anyone but the person asked.
         $theirs = $request->partner_id !== null ? $request->partner_id === $partner->id : $request->partner_email === mb_strtolower($partner->email);
         abort_unless($theirs, 404);
 
-        return DB::transaction(function () use ($request, $partner, $accept) {
+        $agreed = false;
+        $request = DB::transaction(function () use ($request, $partner, $accept, &$agreed) {
             // The students before the request, like approve(): the other way round, the two would block each other.
             User::lock($request->user_id, $partner->id);
-            abort_unless(in_array($this->statusNow($request), $accept ? [Status::Pending] : Status::open(), true), 404);
+            $now = $this->statusNow($request);
+            abort_unless(in_array($now, $accept ? [Status::Pending] : Status::open(), true), 404);
+            $agreed = $now === Status::Accepted;
             if ($accept) {
                 $this->assertCanAccept($request, $partner);
             }
@@ -164,6 +166,11 @@ class PartnerRequests
 
             return $request;
         }, attempts: 3);
+        if (! $accept) {
+            $this->notices->declined($request, $partner, $agreed);
+        }
+
+        return $request;
     }
 
     /** Refuses a yes that no manager could confirm. */
@@ -210,7 +217,7 @@ class PartnerRequests
      */
     public function approve(PartnerRequest $request, ?string $role, ?string $priceUnit): ClassCouple
     {
-        $partner = $this->partnerFor($request);
+        $partner = $request->askedOf();
         abort_if($partner === null, 422, __('couples.no_student', ['email' => $request->partner_email]));
 
         $couple = DB::transaction(function () use ($request, $partner, $role, $priceUnit) {
@@ -227,7 +234,11 @@ class PartnerRequests
             return ClassCouple::query()->withStudent($partner->id)->withStudent($request->user_id)
                 ->where('dance_class_id', $class->id)->where('term_id', $term->id)->latest('id')->firstOrFail();
         }, attempts: 3);
-        $this->notices->linked($couple);
+        $later = ClassCouple::query()->with('term')->withStudent($partner->id)->withStudent($request->user_id)
+            ->where('dance_class_id', $couple->dance_class_id)->get()
+            ->filter(fn (ClassCouple $c) => $c->term->starts_on->greaterThan($request->term->ends_on))
+            ->sortBy(fn (ClassCouple $c) => $c->term->starts_on->toDateString())->values();
+        $this->notices->linked($couple, $later);
 
         return $couple;
     }
@@ -240,15 +251,7 @@ class PartnerRequests
 
             return $before;
         }, attempts: 3);
-        $this->notices->rejected($request, $this->partnerFor($request->refresh()), agreed: $before === Status::Accepted);
-    }
-
-    /** The active student the request is for, if the address is one's. */
-    private function partnerFor(PartnerRequest $request): ?User
-    {
-        return $request->partner_id !== null
-            ? $request->partner
-            : User::query()->whereRaw('lower(email) = ?', [$request->partner_email])->where('role', Role::Student->value)->where('active', true)->first();
+        $this->notices->rejected($request, $request->refresh()->askedOf(), agreed: $before === Status::Accepted);
     }
 
     /** Is there a class left to dance together before the term, or their time in it, is over? */

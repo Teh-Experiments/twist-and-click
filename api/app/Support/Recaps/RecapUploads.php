@@ -7,6 +7,7 @@ use App\Models\RecapPoster;
 use App\Models\SessionRecap;
 use App\Models\User;
 use App\Support\System\DataImage;
+use App\Support\System\SwitchedOff;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +37,7 @@ class RecapUploads
 
     public function start(User $by, ClassSession $session, int $size, ?string $note): SessionRecap
     {
+        SwitchedOff::unless(RecapAccess::enabled(), __('recaps.off'));
         if (! $this->access->open($session)) {
             $this->fail('size', __('recaps.not_open'));
         }

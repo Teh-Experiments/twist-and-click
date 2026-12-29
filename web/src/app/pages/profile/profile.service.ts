@@ -22,7 +22,7 @@ export interface PasswordChange {
 export class ProfileService {
   private readonly http = inject(HttpClient);
 
-  async saveDetails(details: ProfileDetails): Promise<User> {
+  async saveDetails(details: Partial<ProfileDetails>): Promise<User> {
     return (await firstValueFrom(this.http.put<{ user: User }>('api/profile', details))).user;
   }
 

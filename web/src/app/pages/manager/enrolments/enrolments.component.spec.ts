@@ -132,6 +132,21 @@ describe('EnrolmentsComponent', () => {
     expect(rows()).toBe(1);
   });
 
+  it('says which classes have students without a role, not that they are balanced', async () => {
+    const classes = [
+      { ...balanced, counts: { leader: 5, follower: 5, both: 0, total: 11 } },
+      balanced,
+    ];
+    const { el } = await render({
+      termOverview: vi.fn().mockResolvedValue({ term: current, classes }),
+    });
+    expect(
+      [...el.querySelectorAll('[data-testid=without-role]')].map((c) => c.textContent),
+    ).toEqual(['dashboard.withoutRole.one']);
+    expect(textOf(el).split('dashboard.balanced')).toHaveLength(2);
+    expect(textOf(el)).toContain('(1)');
+  });
+
   it('shows only the classes someone waits for when asked, with their list', async () => {
     const { fixture, el, api } = await render(
       {

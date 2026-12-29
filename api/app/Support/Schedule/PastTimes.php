@@ -10,9 +10,9 @@ use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
 
 /**
- * When and where a weekly class was held in a term that is over: a class that
- * moves to Thursdays was still on Wednesdays last year. Read from the last
- * date it had there.
+ * What a weekly class was in a term that is over: one that moves to Thursdays
+ * was still on Wednesdays last year, and one that is Intermediate now was
+ * Beginners then. Read from the last date it had there.
  */
 class PastTimes
 {
@@ -33,7 +33,7 @@ class PastTimes
         if ($session === null) {
             return $class;
         }
-        $was = clone $class;
+        $was = clone $session->asHeld($class);
         $was->forceFill([
             'weekday' => $session->date->isoWeekday(),
             'starts_at' => $session->starts_at->setTimezone($this->scheduler->timezone())->format('H:i'),
@@ -70,7 +70,7 @@ class PastTimes
         $last = ClassSession::query()->tap($weekly)->groupBy('dance_class_id')
             ->selectRaw('dance_class_id as class_id, max(date) as last_date');
 
-        return ClassSession::query()->with('room')->tap($weekly)
+        return ClassSession::query()->tap($weekly)
             ->joinSub($last, 'last', fn (JoinClause $join) => $join->on('last.class_id', '=', 'class_sessions.dance_class_id')
                 ->on('last.last_date', '=', 'class_sessions.date'))
             ->select('class_sessions.*')->get()->toBase()->keyBy('dance_class_id');

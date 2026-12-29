@@ -4,6 +4,7 @@ namespace App\Support\Events;
 
 use App\Models\Event;
 use App\Models\EventDate;
+use App\Models\Setting;
 
 /**
  * An event as the app shows it: its fields, its dates, the next date still
@@ -19,7 +20,8 @@ class EventPresenter
     {
         $event->loadMissing(self::WITH);
         $dates = $event->dates;
-        $next = $dates->first(fn (EventDate $d) => ! $d->cancelled && $d->lastDay() >= $today);
+        $timezone = Setting::loaded()->timezone ?? config('app.timezone');
+        $next = $dates->first(fn (EventDate $d) => ! $d->cancelled && ! $d->over($today, $timezone));
         $lastDay = $dates->map(fn (EventDate $d) => $d->lastDay())->max();
 
         return [
@@ -48,7 +50,7 @@ class EventPresenter
             /** @var string|null */
             'last_day' => $lastDay,
             // Every date is behind us. An event with no dates yet is never past.
-            'past' => $lastDay !== null && $lastDay < $today,
+            'past' => $dates->isNotEmpty() && $dates->every(fn (EventDate $d) => $d->over($today, $timezone)),
         ];
     }
 

@@ -41,6 +41,14 @@ describe('AbsenceListComponent', () => {
     expect(textOf(el)).toContain('Lindy Hop');
   });
 
+  it('says when they gave no notice at all', () => {
+    const { fixture, el, host } = render();
+    host.absences.set([absence({ late: true, no_show: true })]);
+    fixture.detectChanges();
+    expect(textOf(el)).toContain('absences.noShowShort');
+    expect(textOf(el)).not.toContain('absences.lateShort');
+  });
+
   it('links to the recap video of the dates that have one', () => {
     const { el } = render();
     expect(el.querySelector('[data-testid="watch-recap"]')!.getAttribute('href')).toBe(

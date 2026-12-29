@@ -33,7 +33,10 @@ Lindy hop ou le tango. Elle peut être :
 
 - **À deux** : les élèves dansent comme _leader_, comme _follower_ ou les deux.
   L'application compte combien il y en a dans chaque rôle, pour chaque cours.
-- **Individuelle** : sans rôles, par exemple le Solo jazz.
+- **Individuelle** : sans rôles, par exemple le Solo jazz. Si vous la passez à
+  deux plus tard, ses élèves n'ont pas encore de rôle : l'application vous le
+  demande avant, et **Inscriptions** signale ces cours jusqu'à ce que vous
+  disiez qui est leader et qui est follower.
 
 Chaque discipline a ses niveaux. Faites-les glisser pour les ranger du plus
 facile au plus difficile : l'ordre compte pour les places libres. Chaque
@@ -82,11 +85,12 @@ l'école**.
 Les **forfaits** fixent le prix selon le nombre de cours par semaine de chaque
 élève, comme le font beaucoup d'écoles : par exemple Solo (1 cours) à 45 € par
 mois, Double (2 cours) à 80 € et Complet (3 cours) à 110 €. Ajoutez-les sous
-**Forfaits**, dans la même fenêtre, avec un prix pour chaque mode de paiement.
-Un élève inscrit à plus de cours que le plus grand forfait paie celui-ci, plus
-les forfaits qui conviennent au reste (5 cours = Complet + Double), et les cours
-qu'aucun forfait ne couvre coûtent le prix normal. Les cours qui ont leur propre
-prix restent en dehors des forfaits.
+**Forfaits**, dans la même fenêtre, avec un prix pour chaque mode de paiement
+sauf par cours : un forfait vaut pour tant de cours par semaine, pas pour chaque
+date. Un élève inscrit à plus de cours que le plus grand forfait paie celui-ci,
+plus les forfaits qui conviennent au reste (5 cours = Complet + Double), et les
+cours qu'aucun forfait ne couvre coûtent le prix normal. Les cours qui ont leur
+propre prix restent en dehors des forfaits.
 
 Les **couples** peuvent payer moins que deux personnes séparées. Sous
 **Couples : deux partenaires ensemble**, dans la même fenêtre, saisissez ce que
@@ -137,7 +141,9 @@ Pour modifier une salle, une période ou un congé, cliquez sur sa carte ; cell
 d'une période a aussi un bouton **Modifier**. **Supprimer** se trouve dans ce
 formulaire. Si raccourcir une période, ou la supprimer, emporte des élèves, des
 absences annoncées ou des places prises, l'application vous dit combien et
-demande avant.
+demande avant. Si c'était une erreur, remettez les anciennes dates : les cours
+que vous aviez annulés reviennent annulés, et les absences annoncées reviennent
+aussi.
 
 ## Calendrier
 
@@ -160,7 +166,8 @@ cours hebdomadaire : le changement s'applique à toutes les semaines.
 - **Changer le jour, l'heure, la durée ou la salle à partir d'une date.**
   Choisissez dans **À partir de quelle date** quand le changement commence ; les
   dates d'avant restent comme elles sont. Le reste (niveau, professeurs, places
-  libres) change dès aujourd'hui. Le formulaire dit combien d'élèves sont
+  libres) change dès aujourd'hui, et les cours déjà donnés gardent le niveau et
+  les professeurs qu'ils avaient. Le formulaire dit combien d'élèves sont
   concernés et, si vous laissez la case cochée, ces élèves et les professeurs
   qui ont un compte sont prévenus, avec l'ancien et le nouvel horaire. Les
   élèves voient aussi le changement dans **Mes cours**.
@@ -223,9 +230,9 @@ petit, ils sont sous **Plus**, avec le reste :
   date dans son calendrier, avec qui vient, même si elle ne voit que ses propres
   cours, et est prévenue de ses changements. Si la case est cochée, les
   professeurs concernés sont prévenus. **Revenir à l'habitude** annule le
-  changement.
-  Si vous désactivez ensuite cette personne, ses dates reviennent aux
-  professeurs habituels, qui sont prévenus.
+  changement. Si vous désactivez ensuite cette personne, ses dates reviennent
+  aux professeurs habituels, qui sont prévenus. Si le professeur habituel avait
+  dit qu'il ne peut pas venir, la date revient sous **À surveiller**.
 - **Annuler ce cours** (par exemple quand un professeur est malade), ou
   **Revenir sur l'annulation**. Vous pouvez ajouter une note et laisser cochée
   la case **Prévenir les élèves et les professeurs de ce cours** :
@@ -465,7 +472,7 @@ même élève peut avoir un autre partenaire dans un autre cours, ou y aller seu
   followers. Si vous changez le rôle de l'un, l'application propose d'échanger
   les deux.
 - Quand vous retirez l'un, cochez la case pour retirer aussi son partenaire.
-  Sinon, le partenaire reste, seul.
+  Sinon, le partenaire reste, seul, et il est prévenu.
 - Les changements comptent à partir de la prochaine date du cours ; les dates
   déjà passées gardent les couples qu'elles avaient. **Copier d'une autre
   période** garde un couple quand les deux continuent.
@@ -479,15 +486,16 @@ depuis **Mes cours**, avec son e-mail. Le partenaire dit oui ou non dans
 l'application, puis c'est à vous de décider : les demandes sont dans
 **Aujourd'hui**, sous **À surveiller**, et en haut d'**Inscriptions**.
 **Approuver** les associe et inscrit celui qui n'est pas encore dans le cours,
-et les deux sont prévenus ; **Refuser** vous demande de confirmer, puis
-leur dit que l'école n'a pas approuvé le couple. Tant que le
-partenaire n'a pas répondu, le bouton dit **Approuver sans sa réponse** et vous
-demande de confirmer : utilisez-le si on vous l'a dit en personne. Quand aucun
-élève n'a cet e-mail, vous seul le voyez ; l'élève qui a fait la demande n'est
-prévenu que si vous la refusez. Tant que vous n'avez pas approuvé, la personne qui a dit oui
-peut changer pour non, et celle qui a demandé peut retirer sa demande : l'autre
-est prévenu. Si la période se termine avant, la demande expire et l'élève
-qui l'a faite le voit sur son accueil.
+et les deux sont prévenus ; **Refuser** vous demande de confirmer, puis leur dit
+que l'école n'a pas approuvé le couple. Tant que le partenaire n'a pas répondu,
+le bouton dit **Approuver sans sa réponse** et vous demande de confirmer :
+utilisez-le si on vous l'a dit en personne. Quand aucun élève n'a cet e-mail,
+vous seul le voyez ; l'élève qui a fait la demande n'est prévenu que si vous la
+refusez. Tant que vous n'avez pas approuvé, la personne qui a dit oui peut
+changer pour non, et celle qui a demandé peut retirer sa demande : l'autre est
+prévenu, y compris quand la réponse est non. Si quelqu'un quitte le cours, ce
+qu'il y avait demandé est retiré. Si la période se termine avant, la demande
+expire et l'élève qui l'a faite le voit sur son accueil.
 
 Si vous préférez associer vous-même les partenaires, désactivez **Les élèves
 peuvent choisir leur partenaire** dans **Paramètres > Règles de l'école**. Les
@@ -654,12 +662,12 @@ et peut la libérer si ses plans changent.
 C'est le premier écran après la connexion. Sur un téléphone, il suit cet ordre :
 
 - **À surveiller** : les cours dont le professeur ne peut pas venir, ceux où il
-  manque un rôle, les absences signalées hors délai, les places libres que
-  personne n'a prises, les cours avec une place que quelqu'un attend sur la liste
-  d'attente, les invitations en attente et l'e-mail non configuré.
-  Chaque cours prend une ligne, ceux du jour d'abord, et un bouton affiche les
-  autres. Cliquez sur une ligne pour aller régler la question. Quand il n'y a
-  rien, l'écran le dit.
+  manque un rôle ou dont des élèves n'en ont pas, les absences signalées hors
+  délai, les places libres que personne n'a prises, les cours avec une place que
+  quelqu'un attend sur la liste d'attente, les invitations en attente et
+  l'e-mail non configuré. Chaque cours prend une ligne, ceux du jour d'abord, et
+  un bouton affiche les autres. Cliquez sur une ligne pour aller régler la
+  question. Quand il n'y a rien, l'écran le dit.
 - **Demandes de partenaire**, quand il y en a : approuvez-les ou refusez-les sur
   place. Voir **Demandes de partenaire** dans Inscriptions.
 - **Aujourd'hui** : une carte par cours avec le nombre de présents, l'équilibre
