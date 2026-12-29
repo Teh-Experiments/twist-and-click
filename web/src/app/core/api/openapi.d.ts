@@ -651,7 +651,7 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * With each class, its room's capacity and its own number for the term,
+     * With each class, the capacity of its room then and its own number for the term,
      *     when it has one. Without a term, what a new one starts with
      */
     get: operations['classLimit.index'];
@@ -1050,7 +1050,8 @@ export interface paths {
      * Every class with its numbers for one term: the students in it today
      *     (or on the term's first or last day when it has not started or is over),
      *     plus those starting later, how many of them are couples, how many more
-     *     wait for a place, and how many it takes in that term (its capacity)
+     *     wait for a place, how many it takes in that term (its capacity), and how
+     *     many are expected to go on from the term before and are not enrolled yet
      */
     get: operations['enrolment.overview'];
     put?: never;
@@ -3227,7 +3228,8 @@ export interface paths {
     /**
      * One class's list, whoever came first at the top, and its places in the
      *     terms where it still has dates (those of the next one count whoever is
-     *     expected to go on)
+     *     expected to go on). With each person, the terms where they are in the
+     *     class already
      */
     get: operations['manager.waitlist.index'];
     put?: never;
@@ -6308,6 +6310,7 @@ export interface operations {
                 } | null;
               };
               has_recap: boolean;
+              has_video: boolean;
               can_add_recap: boolean;
             })[];
             timezone: string;
@@ -7782,6 +7785,7 @@ export interface operations {
               };
               couples: number;
               waiting: number;
+              expected: number;
             })[];
           };
         };
@@ -14593,6 +14597,7 @@ export interface operations {
                 } | null;
               };
               has_recap: boolean;
+              has_video: boolean;
               can_add_recap: boolean;
               mine: boolean;
               away: boolean;
@@ -15049,6 +15054,7 @@ export interface operations {
                 /** @enum {string|null} */
                 role: 'leader' | 'follower' | 'both' | null;
                 runs: boolean;
+                enrolled: boolean;
                 added_later: boolean;
               }[];
             }[];
@@ -15875,12 +15881,14 @@ export interface operations {
               role: 'leader' | 'follower' | 'both' | null;
               since: string;
               by_school: boolean;
+              in_terms: number[];
             }[];
             terms: {
               id: number;
               name: string;
               capacity: number | null;
               taken: number;
+              expected: number;
               free: number | null;
               full_for: ('leader' | 'follower' | 'both')[];
             }[];
@@ -15938,6 +15946,7 @@ export interface operations {
               role: 'leader' | 'follower' | 'both' | null;
               since: string;
               by_school: boolean;
+              in_terms: number[];
             };
           };
         };

@@ -596,6 +596,10 @@
     "cancelConfirmHelp": "Les élèves le verront annulé et leurs absences signalées pour ce cours ne compteront plus. Vous pourrez le rétablir plus tard.",
     "cancelPastConfirm": "Indiquer que ce cours n'a pas eu lieu ?",
     "cancelPastHelp": "Il est déjà passé, donc personne n'est prévenu. Il apparaîtra annulé, et ses absences et ses places ne compteront plus. Vous pourrez le rétablir plus tard.",
+    "cancelForGood": "Annuler cette date pour de bon",
+    "cancelForGoodConfirm": "Annuler cette date pour de bon ?",
+    "cancelForGoodHelp": "Elle est déjà annulée à cause du congé, donc personne n'est prévenu. Annulée pour de bon, elle libère sa salle pour d'autres cours et reste annulée si vous supprimez le congé. Vous pourrez la rétablir ensuite.",
+    "cancelForGoodYes": "L'annuler pour de bon",
     "noClasses": "Pas de cours",
     "cancelNote": "Message pour les élèves et les professeurs (facultatif)",
     "cancelNoteHint": "Par exemple : le professeur est malade. Les personnes prévenues le liront.",
@@ -1232,6 +1236,10 @@
     "changedRole": "A changé de rôle après le {{date}}",
     "places": "{{n}} places sur {{max}}",
     "full": "Complet : {{n}} places sur {{max}}",
+    "fullExpected": {
+      "one": "Complet : {{n}} places sur {{max}}, {{expected}} de plus gardée pour une personne qui continue de la période précédente",
+      "other": "Complet : {{n}} places sur {{max}}, {{expected}} de plus gardées pour les personnes qui continuent de la période précédente"
+    },
     "overCapacity": "{{n}} élèves, {{over}} au-dessus de la limite de {{max}}",
     "fullAnyway": "Vous pouvez quand même ajouter des élèves.",
     "plan": "Paiement",
@@ -1395,6 +1403,10 @@
       "leader": "{{places}}, aucune pour les leaders",
       "follower": "{{places}}, aucune pour les followers"
     },
+    "expected": {
+      "one": "en comptant {{n}} personne qui devrait continuer",
+      "other": "en comptant {{n}} personnes qui devraient continuer"
+    },
     "since": "Depuis le {{date}}",
     "sinceSchool": "Depuis le {{date}} (par l'école)",
     "add": "Ajouter à la liste d'attente",
@@ -1404,6 +1416,7 @@
     "give": "Donner une place",
     "giveTitle": "Donner une place à {{name}}",
     "giveHelp": "Dans {{class}}. L'inscription compte à partir de la prochaine date, et cette personne quitte la liste d'attente.",
+    "noTerm": "Il n'y a pas encore de période pour inscrire cette personne.",
     "over": "Le cours est complet pour cette période : il y aura {{n}} élèves, {{over}} au-dessus de la limite de {{max}}.",
     "overRole": {
       "leader": "Il n'y a plus de place pour les leaders pour cette période : ils seront plus de la moitié du cours.",

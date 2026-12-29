@@ -21,15 +21,22 @@ export interface RenewingStudent {
   name: string;
   /** What a manager marked; null: no answer yet. */
   going_on: boolean | null;
-  /** In some class of the next term already. */
+  /** In the next term already: not only with a place from a waiting list, unless no class of theirs is left. */
   enrolled: boolean;
   reminded_at: string | null;
   /**
    * Their classes in the term that ends. runs: the class is still taught;
+   * enrolled: they are in it in the next term already;
    * added_later: they joined it after being enrolled in the next term, where
    * they are not in it.
    */
-  classes: { class: ClassSummary; role: DanceRole | null; runs: boolean; added_later: boolean }[];
+  classes: {
+    class: ClassSummary;
+    role: DanceRole | null;
+    runs: boolean;
+    enrolled: boolean;
+    added_later: boolean;
+  }[];
 }
 
 /** What is left of the change, for "Needs attention". */

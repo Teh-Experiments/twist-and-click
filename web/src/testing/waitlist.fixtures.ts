@@ -14,6 +14,7 @@ export function waitlistEntry(over: Partial<WaitlistEntry> = {}): WaitlistEntry 
     role: 'follower',
     since: '2026-12-20T10:00:00Z',
     by_school: false,
+    in_terms: [],
     ...over,
   };
 }
@@ -24,6 +25,7 @@ export function termPlaces(over: Partial<TermPlaces> = {}): TermPlaces {
     name: 'Autumn',
     capacity: 10,
     taken: 10,
+    expected: 0,
     free: 0,
     full_for: over.free === undefined ? ['leader', 'follower', 'both'] : [],
     ...over,

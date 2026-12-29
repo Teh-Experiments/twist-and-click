@@ -9,6 +9,7 @@ use App\Models\DanceClass;
 use App\Models\SessionVisitor;
 use App\Models\SpotClaim;
 use App\Models\Term;
+use App\Models\WaitlistEntry;
 use App\Support\Attendance\UntoldVisitors;
 use App\Support\Enrolment\Enrolments;
 use App\Support\Mail\SchoolMail;
@@ -74,9 +75,10 @@ class RemovalImpact
 
     /**
      * What saving a weekly class does to people: the notices and spots that
-     * go with its dates, the students of one that is deactivated, the dates
-     * changed on their own (their students were told of another hour or room),
-     * the visitors to tell in person and who would have two classes at once.
+     * go with its dates, the students of one that is deactivated and those
+     * who wait for it, the dates changed on their own (their students were
+     * told of another hour or room), the visitors to tell in person and who
+     * would have two classes at once.
      *
      * @param  DanceClass  $class  prepared, not saved yet
      * @param  list<int>|null  $teacherIds  the teachers it will have, or null when they stay
@@ -88,12 +90,14 @@ class RemovalImpact
         $own = $removed->filter(fn (ClassSession $s) => $s->status === SessionStatus::Scheduled && ($s->hasOwnTimes() || $s->hasOwnTeachers()));
         $busy = $this->people->of($class, $teacherIds);
         // Everybody leaves a class that is deactivated.
-        $leaving = $class->isDirty('active') && ! $class->active ? $this->enrolments->running($class)->unique('user_id')->count() : 0;
+        $closing = $class->isDirty('active') && ! $class->active;
+        $leaving = $closing ? $this->enrolments->running($class)->unique('user_id')->count() : 0;
         $impact = [...$this->of($removed, $leaving), 'busy' => $busy['people'], 'changed' => $own->count()];
         $texts = array_filter([
             $this->question($impact, 'school.class_change_removes')['message'] ?? null,
             // A new hour can be emailed; the end of the class is for the school to say.
             $leaving ? trans_choice('school.class_closed_quietly', $leaving) : null,
+            $closing ? $this->waiting($class) : null,
             $own->isEmpty() ? null : trans_choice('school.class_change_own_dates', $own->count(), ['dates' => $this->days($own)]),
             UntoldVisitors::text($removed->concat($this->moved($class, $removed))),
             $busy['people'] ? $busy['message'] : null,
@@ -134,13 +138,23 @@ class RemovalImpact
             $record = $record->newQuery()->findOrFail($record->id);
             $sessions = $record->sessions()->get()->toBase();
             $impact = $this->of($sessions, $record->enrolments()->distinct()->count('user_id'));
-            $question = $confirmed ? null : $this->question($impact, $text, $sessions);
+            $waiting = $record instanceof DanceClass ? $this->waiting($record) : null;
+            $texts = array_filter([$this->question($impact, $text, $sessions)['message'] ?? null, $waiting]);
+            $question = $confirmed || $texts === [] ? null : ['message' => implode("\n\n", $texts), 'confirm_required' => true, 'impact' => $impact];
             if ($question === null) {
                 $record->delete();
             }
 
             return $question;
         });
+    }
+
+    /** The list of those who wait for a class goes with it. */
+    private function waiting(DanceClass $class): ?string
+    {
+        $n = WaitlistEntry::query()->waiting()->where('dance_class_id', $class->id)->count();
+
+        return $n ? trans_choice('school.class_waitlist_goes', $n) : null;
     }
 
     /** @param  Collection<int, ClassSession>  $sessions */

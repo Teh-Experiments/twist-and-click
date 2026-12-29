@@ -9,6 +9,7 @@ use App\Models\Room;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Schedule\SessionScheduler;
+use App\Support\Stats\IncomeForecast;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -259,5 +260,46 @@ class TermChangeTest extends CouplesTestCase
         $this->balboa->update(['active' => true]);
         $this->enrol($this->ana, 'follower', $balboa->danceClass, $spring);
         $this->assertNotContains(true, array_column($first(), 'added_later'));
+    }
+
+    /** A place from a waiting list says nothing about the student's other classes. */
+    public function test_a_place_from_a_waiting_list_is_not_a_renewal(): void
+    {
+        $spring = $this->spring();
+        $this->enrol($this->ana, 'follower', $this->balboa);
+        $given = function (User $student, DanceClass $class) use ($spring) {
+            $id = $this->postJson("/api/manager/classes/{$class->id}/waitlist", ['user_id' => $student->id, 'role' => 'follower'])->assertCreated()->json('data.id');
+            $this->postJson("/api/manager/waitlist/{$id}/enrol", ['term_id' => $spring->id])->assertCreated();
+        };
+        $given($this->ana, $this->lindy);
+
+        $student = $this->getJson('/api/manager/term-change')->assertOk()->json('students.0');
+        $this->assertSame(['Ana', false], [$student['name'], $student['enrolled']]);
+        // She is asked about Balboa, and its income is still expected.
+        $this->postJson('/api/manager/students/reminders', ['term_id' => $spring->id, 'ids' => [$this->ana->id]])->assertOk()->assertJsonPath('sent', 1);
+        $expected = app(IncomeForecast::class)->renewals($spring);
+        $this->assertSame([$this->balboa->id], $expected->pluck('dance_class_id')->all());
+        $this->mark($this->ana, true)->assertOk();
+        $this->postJson("/api/manager/term-change/{$this->term->id}/enrol")->assertOk()->assertExactJson(['students' => 1, 'enrolments' => 1, 'skipped' => []]);
+        $this->assertSame(['Ana' => null], $this->partners($this->balboa, $spring));
+        $this->getJson('/api/manager/term-change')->assertJsonPath('students.0.enrolled', true);
+    }
+
+    public function test_whoever_got_a_place_in_all_their_classes_has_nothing_left_to_enrol(): void
+    {
+        $spring = $this->spring();
+        $this->enrol($this->ana, 'follower');
+        $this->mark($this->ana, false)->assertOk();
+        $id = $this->postJson("/api/manager/classes/{$this->lindy->id}/waitlist", ['user_id' => $this->ana->id, 'role' => 'follower'])->assertCreated()->json('data.id');
+        $this->postJson("/api/manager/waitlist/{$id}/enrol", ['term_id' => $spring->id])->assertCreated();
+        $this->mark($this->ana, true)->assertOk();
+        $this->getJson('/api/manager/term-change')->assertJsonPath('students.0.enrolled', true)->assertJsonPath('students.0.classes.0.enrolled', true);
+        $this->assertCount(0, app(IncomeForecast::class)->renewals($spring));
+        $this->assertNull($this->attention('2027-02-15'));
+
+        // With another class, that one is left.
+        $this->enrol($this->ana, 'follower', $this->balboa);
+        $this->getJson('/api/manager/term-change')->assertJsonPath('students.0.enrolled', false)
+            ->assertJsonPath('students.0.classes.0.enrolled', true)->assertJsonPath('students.0.classes.1.enrolled', false);
     }
 }

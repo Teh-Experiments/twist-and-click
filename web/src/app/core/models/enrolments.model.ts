@@ -121,6 +121,8 @@ export type ClassWithCounts = ClassSummary & {
   couples?: number;
   /** Students waiting for a place in it. */
   waiting?: number;
+  /** Students of the term before who are expected to go on and are not enrolled yet: their places are not free. */
+  expected?: number;
 };
 
 /** An enrolment the rules refuse to copy into another term, such as two classes at the same time. */

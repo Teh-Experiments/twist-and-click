@@ -103,6 +103,33 @@ describe('ClassWaitlistComponent', () => {
     fixture.componentRef.setInput('version', 1);
     await settle(fixture);
     expect(api.list).toHaveBeenCalledTimes(3);
+    // As many as before, and another role has places.
+    const counts = { ...classWithCounts().counts };
+    [counts.leader, counts.follower] = [counts.leader + 1, counts.follower - 1];
+    fixture.componentRef.setInput('danceClass', classWithCounts({ waiting: 0, counts }));
+    await settle(fixture);
+    expect(api.list).toHaveBeenCalledTimes(4);
+    fixture.componentRef.setInput(
+      'danceClass',
+      classWithCounts({ waiting: 0, counts, expected: 2 }),
+    );
+    await settle(fixture);
+    expect(api.list).toHaveBeenCalledTimes(5);
+  });
+
+  it('gives a place only in the terms where they are not in the class yet', async () => {
+    const list = classWaitlist({
+      data: [waitlistEntry({ in_terms: [7] }), waitlistEntry({ id: 4, in_terms: [7, 8] })],
+      terms: [termPlaces(), termPlaces({ id: 8 })],
+    });
+    const { fixture, el, dialogs } = await render({ list });
+    const [one, none] = el.querySelectorAll<HTMLElement>('ol > li');
+    expect(textOf(one)).not.toContain('waitlist.noTerm');
+    expect(textOf(none)).toContain('waitlist.noTerm');
+    expect(textOf(none)).not.toContain('waitlist.give');
+    clickButton(one, 'waitlist.give');
+    await settle(fixture);
+    expect(dialogs.open.mock.calls[0][1]).toMatchObject({ terms: [termPlaces({ id: 8 })] });
   });
 
   it('gives a place, and says whether the student hears of it', async () => {

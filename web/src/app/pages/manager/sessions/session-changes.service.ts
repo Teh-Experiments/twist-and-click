@@ -11,7 +11,7 @@ import {
   UsualTimes,
 } from '../../../core/school.model';
 import { DateTimes, SessionDatesApiService } from '../../../core/session-dates-api.service';
-import { confirm } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import { ConfirmData, confirm } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../../../shared/dialog.service';
 import { countKey } from '../../../shared/labels.utils';
 import { sayTold } from '../../../shared/told.utils';
@@ -179,11 +179,27 @@ export class SessionChangesService {
     return this.done(result, 'calendar.cancelled');
   }
 
-  private async cancelPast(s: SessionDetail): Promise<boolean> {
-    const sure = await confirm(this.dialogs, {
+  private cancelPast(s: SessionDetail): Promise<boolean> {
+    return this.cancelQuietly(s, {
       title: 'calendar.cancelPastConfirm',
       message: 'calendar.cancelPastHelp',
       confirm: 'calendar.cancelYes',
+    });
+  }
+
+  /** Off already because of a holiday: it stays so without it, and its room is free. Its students know that it is off. */
+  cancelForGood(s: SessionDetail): Promise<boolean> {
+    return this.cancelQuietly(s, {
+      title: 'calendar.cancelForGoodConfirm',
+      message: 'calendar.cancelForGoodHelp',
+      confirm: 'calendar.cancelForGoodYes',
+    });
+  }
+
+  /** After asking, and telling nobody. */
+  private async cancelQuietly(s: SessionDetail, question: ConfirmData): Promise<boolean> {
+    const sure = await confirm(this.dialogs, {
+      ...question,
       dismiss: 'calendar.cancelNo',
       tone: 'danger',
     });

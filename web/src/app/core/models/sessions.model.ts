@@ -119,6 +119,8 @@ export interface CalendarSession extends ClassSession {
     missing: { role: 'leader' | 'follower'; count: number } | null;
   };
   has_recap?: boolean;
+  /** Not only notes. */
+  has_video?: boolean;
   /** The class has ended and its recap video can still be added or replaced. */
   can_add_recap?: boolean;
 }

@@ -15,7 +15,9 @@ use App\Support\Recaps\RecapFiles;
 use App\Support\Recaps\RecapUploads;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\MakesSchool;
@@ -242,5 +244,67 @@ class ClassNotesTest extends TestCase
         $send('Swingout')->assertJsonPath('data.note', 'Swingout');
         $send('Texas Tommy')->assertJsonPath('data.note', "Swingout\n\nTexas Tommy");
         $this->assertSame(1, SessionRecap::query()->count());
+    }
+
+    public function test_notes_without_a_video_have_no_last_day(): void
+    {
+        Setting::current()->update(['recaps_enabled' => true]);
+        $recap = $this->video($this->today, 'Swingout');
+        $this->actingAs($this->ana)->getJson("/api/teacher/sessions/{$this->today->id}")->assertJsonPath('data.recap.last_day', '2027-03-13');
+        File::cleanDirectory(config('dance.recap_path'));
+        $this->actingAs($this->lola)->getJson('/api/recaps')->assertJsonPath('data.0.id', $recap->id)->assertJsonPath('data.0.last_day', null);
+        Setting::current()->update(['recaps_enabled' => false]);
+        $this->getJson('/api/recaps')->assertJsonPath('data.0.last_day', null);
+    }
+
+    public function test_the_calendar_tells_a_video_from_notes_alone(): void
+    {
+        Setting::current()->update(['recaps_enabled' => true]);
+        $day = fn () => $this->actingAs($this->ana)->getJson('/api/teacher/sessions?from=2027-01-12&to=2027-01-12')->assertOk()->json('data.0');
+        $this->write($this->ana, $this->today, 'Swingout')->assertOk();
+        $this->assertSame([true, false], [$day()['has_recap'], $day()['has_video']]);
+        SessionRecap::query()->delete();
+        $this->video($this->today);
+        $this->assertSame([true, true], [$day()['has_recap'], $day()['has_video']]);
+        Setting::current()->update(['recaps_enabled' => false]);
+        $this->assertSame([false, false], [$day()['has_recap'], $day()['has_video']]);
+    }
+
+    public function test_notes_joined_past_the_limit_can_still_be_edited(): void
+    {
+        $long = str_repeat('a', RecapChanges::MAX_NOTE)."\n\n".str_repeat('b', 500);
+        $this->video($this->today, $long);
+        $this->write($this->ana, $this->today, 'c'.$long, $long)->assertJsonValidationErrors('note');
+        $this->write($this->ana, $this->today, 'c'.substr($long, 1), $long)->assertOk();
+        $this->write($this->ana, $this->today, 'Short', 'c'.substr($long, 1))->assertOk();
+        $this->write($this->ana, $this->today, $long, 'Short')->assertJsonValidationErrors('note');
+    }
+
+    public function test_no_notes_on_a_date_cancelled_just_then(): void
+    {
+        $this->someoneElseFirst('class_sessions', fn () => ClassSession::query()->whereKey($this->today->id)->update(['status' => 'cancelled']));
+        $this->write($this->ana, $this->today, 'x')->assertJsonValidationErrors(['note' => 'has started']);
+    }
+
+    public function test_the_video_replaced_goes_in_the_same_step_as_its_notes_are_read(): void
+    {
+        Setting::current()->update(['recaps_enabled' => true]);
+        CarbonImmutable::setTestNow('2027-01-12 20:00:00');
+        $old = $this->video($this->today, 'Swingout');
+        $video = (string) file_get_contents(resource_path('demo/recap.mp4'));
+        $id = $this->actingAs($this->ana)->postJson("/api/sessions/{$this->today->id}/recap", ['size' => strlen($video), 'note' => null])->assertCreated()->json('id');
+        app(RecapUploads::class)->append(SessionRecap::query()->findOrFail($id), 0, $video);
+        // Its rows used to go after the date was let go, with any notes written meanwhile.
+        $left = null;
+        $depth = DB::transactionLevel();
+        DB::listen(function (QueryExecuted $q) use (&$left, $depth) {
+            if (str_starts_with($q->sql, 'delete from') && str_contains($q->sql, 'session_recaps')) {
+                $left ??= DB::transactionLevel() > $depth;
+            }
+        });
+        $this->postJson("/api/recaps/{$id}/finish")->assertOk()->assertJsonPath('data.note', 'Swingout');
+        $this->assertTrue($left);
+        $this->assertModelMissing($old);
+        $this->assertFileDoesNotExist(app(RecapFiles::class)->path((string) $old->file));
     }
 }

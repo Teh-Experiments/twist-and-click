@@ -96,9 +96,14 @@ class VisitorsTest extends TestCase
         $this->assertSame([12, 12], [$limit($this->manager), $limit($this->teacher)], 'more than its own room holds');
 
         foreach ([['Large', 30, 12], ['Tiny', 8, 8], ['Open air', null, 12]] as [$name, $capacity, $expected]) {
-            $this->tuesday->update(['room_id' => Room::query()->create(['name' => $name, 'capacity' => $capacity])->id]);
+            $room = Room::query()->create(['name' => $name, 'capacity' => $capacity])->id;
+            $this->tuesday->update(['room_id' => $room, 'own_room_id' => $room]);
             $this->assertSame($expected, $limit($this->manager), $name);
         }
+
+        // The class itself moves to a small room later on: its own number still says it.
+        $this->tuesday->update(['room_id' => Room::query()->where('name', 'Tiny')->sole()->id, 'own_room_id' => null]);
+        $this->assertSame(12, $limit($this->manager));
     }
 
     public function test_the_role_of_a_visitor_opens_a_spot_and_another_one_fills_it(): void

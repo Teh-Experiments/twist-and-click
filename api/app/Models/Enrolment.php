@@ -9,6 +9,7 @@ use App\Models\Concerns\RunsInTerm;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -18,8 +19,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property-read ?ClassCouple $couple Set by Couples::attach(), not a real relation.
  */
-#[Fillable(['user_id', 'dance_class_id', 'term_id', 'role', 'starts_on', 'ends_on', 'price_unit'])]
-#[Hidden(['created_at', 'updated_at'])]
+#[Fillable(['user_id', 'dance_class_id', 'term_id', 'role', 'starts_on', 'ends_on', 'price_unit', 'from_waitlist'])]
+#[Hidden(['created_at', 'updated_at', 'from_waitlist'])]
 class Enrolment extends Model
 {
     use RunsInTerm;
@@ -32,7 +33,20 @@ class Enrolment extends Model
             'ends_on' => PlainDate::class,
             // The term's price option the student pays; null for its default.
             'price_unit' => PriceUnit::class,
+            // A place given from a waiting list.
+            'from_waitlist' => 'boolean',
         ];
+    }
+
+    /**
+     * Those that say what the student does in a new term. A place given from a
+     * waiting list does not: their other classes are still to be enrolled.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeRenewing(Builder $query): void
+    {
+        $query->where('from_waitlist', false);
     }
 
     /** Was there a class on a day it covers, before the given one? */

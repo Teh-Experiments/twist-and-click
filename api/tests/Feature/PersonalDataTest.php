@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Enums\NoticeGroup;
 use App\Mail\PartnerNews;
 use App\Models\AuditEvent;
+use App\Models\BoardInterest;
+use App\Models\BoardPost;
 use App\Models\Enrolment;
 use App\Models\Notice;
 use App\Models\OutboxMessage;
@@ -55,6 +57,11 @@ class PersonalDataTest extends CouplesTestCase
         StudentPause::query()->create(['user_id' => $this->ana->id, 'starts_on' => '2027-01-05', 'reason' => 'Broken ankle']);
         PartnerRequest::query()->create(['user_id' => $this->ben->id, 'dance_class_id' => $this->lindy->id, 'term_id' => $this->term->id, 'partner_email' => 'ana@example.com']);
         WaitlistEntry::query()->create(['user_id' => $this->ana->id, 'dance_class_id' => $this->balboa->id, 'role' => 'follower']);
+        // On the board, her post with who is interested, and her interest in another one.
+        foreach ([[$this->ana, $this->ben], [$this->ben, $this->ana]] as [$posted, $interested]) {
+            BoardPost::query()->create(['user_id' => $posted->id, 'kind' => 'practice', 'discipline_id' => $this->lindy->discipline_id, 'until' => '2027-02-01'])
+                ->interests()->create(['user_id' => $interested->id, 'status' => 'accepted']);
+        }
         $this->ana->sendPasswordResetNotification('a-link');
         PushDevice::query()->create(['user_id' => $this->ana->id, 'endpoint' => 'https://fcm.googleapis.com/x', 'endpoint_hash' => 'x', 'public_key' => 'x', 'auth_token' => 'x', 'name' => 'Chrome · Android']);
         Notice::query()->create(['user_id' => $this->ana->id, 'group' => 'classes', 'title' => 'x', 'body' => 'x', 'path' => '', 'available_at' => now()]);
@@ -74,6 +81,7 @@ class PersonalDataTest extends CouplesTestCase
         $this->assertSame(['Deleted person', null], array_values(SessionVisitor::query()->sole()->only(['name', 'note'])));
         $this->assertSame(0, PartnerRequest::query()->count());
         $this->assertSame(0, WaitlistEntry::query()->count());
+        $this->assertSame([[$this->ben->id], 0], [BoardPost::query()->pluck('user_id')->all(), BoardInterest::query()->count()]);
         $this->assertSame(0, OutboxMessage::query()->where('user_id', $ana->id)->count());
         $this->assertSame([0, 0, 0, null], [PushDevice::query()->count(), PushMessage::query()->count(), Notice::query()->count(), $ana->notice_choices]);
         $this->assertSame([null, null], AuditEvent::query()->where('action', 'login')->get(['user_name', 'ip'])->map->only(['user_name', 'ip'])->flatten()->all());

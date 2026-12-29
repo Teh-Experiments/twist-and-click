@@ -372,6 +372,25 @@ describe('openForm', () => {
     expect(ref.close).toHaveBeenCalledWith(FORM_REMOVE);
   });
 
+  it('can ask before deleting, and a no goes back to what was typed', async () => {
+    const confirmRemove = { title: 'sure', message: 'gone' };
+    const data = { title: 't', fields, save: vi.fn(), removeLabel: 'common.delete', confirmRemove };
+    const { fixture, el, ref } = await render(data);
+    const open = vi
+      .spyOn(TestBed.inject(DialogService), 'open')
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(true);
+    fill(el, 'input', 'Half typed');
+    clickButton(el, 'common.delete');
+    await settle(fixture);
+    expect(open.mock.calls[0][1]).toBe(confirmRemove);
+    expect(ref.close).not.toHaveBeenCalled();
+    expect(el.querySelector<HTMLInputElement>('input')!.value).toBe('Half typed');
+    clickButton(el, 'common.delete');
+    await settle(fixture);
+    expect(ref.close).toHaveBeenCalledWith(FORM_REMOVE);
+  });
+
   it('labels the submit button as asked, Save otherwise', async () => {
     const { el } = await render({ title: 't', fields, save: vi.fn(), submitLabel: 'common.send' });
     expect(el.querySelector('button[type="submit"]')!.textContent!.trim()).toBe('common.send');

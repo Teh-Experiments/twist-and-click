@@ -34,7 +34,7 @@ class Places
     /**
      * Only the terms where the class still has a date to come, the soonest first.
      *
-     * @param  Collection<int, DanceClass>  $classes  with their rooms and disciplines
+     * @param  Collection<int, DanceClass>  $classes  with their disciplines
      * @return array<int, list<TermPlaces>> by class id
      */
     public function of(Collection $classes): array
@@ -54,12 +54,33 @@ class Places
             $staying = $closing !== null && $term->is($next) ? $this->staying($closing, $term, $classes) : [];
             foreach ($classes as $class) {
                 if ($dates->has($class->id)) {
-                    $places[$class->id][] = new TermPlaces($term, $limits[$class->id], $class->discipline->partnered, ($people[$class->id] ?? []) + ($staying[$class->id] ?? []));
+                    $there = $people[$class->id] ?? [];
+                    $expected = array_diff_key($staying[$class->id] ?? [], $there);
+                    $places[$class->id][] = new TermPlaces($term, $limits[$class->id], $class->discipline->partnered, $there + $expected, array_keys($expected));
                 }
             }
         }
 
         return $places;
+    }
+
+    /**
+     * How many are expected to go on in each class of a term and are not
+     * enrolled there yet: none but in the next one, until the change of term is over.
+     *
+     * @param  Collection<int, DanceClass>  $classes
+     * @return array<int, int> by class id
+     */
+    public function expected(Term $term, Collection $classes): array
+    {
+        $closing = $this->change->closing();
+        if ($closing === null || ! $this->change->next($closing)?->is($term)) {
+            return [];
+        }
+        $there = $this->enrolled($term, $classes);
+
+        return collect($this->staying($closing, $term, $classes))
+            ->map(fn (array $people, int $class) => count(array_diff_key($people, $there[$class] ?? [])))->filter()->all();
     }
 
     /** Before the school's first term has started. */
@@ -90,7 +111,8 @@ class Places
     }
 
     /**
-     * Whoever goes on from the old term, as far as the school knows, and is not enrolled in the new one yet.
+     * Whoever goes on from the old term, as far as the school knows, and is not enrolled in the new one yet
+     * (but for a place from a waiting list, which leaves theirs in their other classes).
      *
      * @param  Collection<int, DanceClass>  $classes
      * @return array<int, array<int, DanceRole|null>>
@@ -99,7 +121,7 @@ class Places
     {
         return $this->byClass(Enrolment::query()->where('term_id', $old->id)->whereIn('dance_class_id', $classes->pluck('id'))->toTermEnd()
             ->whereHas('user', fn ($q) => $q->where('active', true))
-            ->whereNotIn('user_id', Enrolment::query()->where('term_id', $new->id)->select('user_id'))
+            ->whereNotIn('user_id', Enrolment::query()->where('term_id', $new->id)->renewing()->select('user_id'))
             ->whereNotIn('user_id', RenewalAnswer::query()->where('term_id', $old->id)->where('going_on', false)->select('user_id'))
             ->get());
     }

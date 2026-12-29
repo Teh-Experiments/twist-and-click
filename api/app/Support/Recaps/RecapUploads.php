@@ -106,7 +106,7 @@ class RecapUploads
 
         // One at a time for a class date: of two recaps finished at once, the later
         // one replaces the earlier one, and they do not delete each other.
-        $replaced = DB::transaction(function () use ($recap, $poster, $duration) {
+        DB::transaction(function () use ($recap, $poster, $duration) {
             ClassSession::query()->whereKey($recap->class_session_id)->lockForUpdate()->first();
             $before = SessionRecap::query()->where('class_session_id', $recap->class_session_id)->where('state', SessionRecap::READY)
                 ->whereKeyNot($recap->id)->get();
@@ -120,10 +120,10 @@ class RecapUploads
                 }
             }
 
-            return $before;
+            // While the date is held, so nobody writes notes on one that goes. Their files, only once the new one is saved for good.
+            SessionRecap::query()->whereKey($before->modelKeys())->delete();
+            DB::afterCommit(fn () => $before->pluck('file')->filter()->each($this->files->delete(...)));
         }, attempts: 3);
-        // Their files go with them, so only once the new one is saved for good.
-        $replaced->each->delete();
 
         return $recap;
     }

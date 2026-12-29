@@ -108,7 +108,7 @@ class RecapController extends Controller
     {
         $this->ensureManages($request, $session);
         $data = $request->validate([
-            'note' => ['present', 'nullable', 'string', 'max:'.RecapChanges::MAX_NOTE],
+            'note' => ['present', 'nullable', 'string', 'max:'.RecapChanges::maxNote($session)],
             'was' => ['present', 'nullable', 'string'],
         ]);
         $recap = $this->changes->write($request->user(), $session, $data['note'], $data['was']);

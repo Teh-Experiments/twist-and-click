@@ -115,7 +115,10 @@ Laissez la case cochée et chacun est prévenu une seule fois, avec tous ses cou
 annulés.
 Si vous raccourcissez ou supprimez un congé, les cours qui ont finalement lieu
 peuvent être annoncés de la même façon. Le dernier jour se remplit tout seul avec
-le premier ; changez-le si le congé dure plus longtemps.
+le premier ; changez-le si le congé dure plus longtemps. Une date que vous aviez
+déplacée à une autre heure ou dans une autre salle garde cette salle, au cas où
+vous supprimeriez le congé. Pour la libérer, ouvrez la date et choisissez
+**Annuler cette date pour de bon** dans son menu.
 
 **Professeurs.** Chaque professeur a un compte et reçoit un e-mail pour créer
 son mot de passe. Choisissez ce qu'il voit : **Seulement ses cours** ou **Tout
@@ -397,7 +400,11 @@ rôles sont complets quand ils atteignent leur limite.
 - Pour la période suivante, les élèves qui sont dans le cours jusqu'à la fin de
   celle-ci gardent leur place, sauf si vous les avez marqués **Arrête** dans
   **Changement de période** ou s'ils sont seulement dans d'autres cours de la nouvelle
-  période.
+  période. La liste dit combien de places leur sont gardées.
+- Une place donnée pour la période suivante ne dit rien des autres cours de
+  l'élève : indiquez dans **Changement de période** s'il continue, comme pour
+  tous les autres. Si le nouveau cours remplace celui qu'il avait, choisissez
+  **Arrête** : la place reste.
 - **Retirer de la liste** (la croix) ne prévient personne. Inscrire quelqu'un au
   cours d'une autre façon le retire aussi de la liste.
 
@@ -514,7 +521,9 @@ coche, et vous pouvez rouvrir n'importe laquelle :
    commence avec les prix et les élèves par cours de la précédente.
 2. **Qui continue ?** Marquez chaque élève **Continue** ou **Arrête** d'après ce
    qu'il vous dit ; cliquez à nouveau pour enlever la marque. Une personne déjà
-   inscrite à un cours de la nouvelle période compte comme continuant. **Envoyer
+   inscrite à un cours de la nouvelle période compte comme continuant, sauf si
+   cette place vient d'une liste d'attente et qu'il lui reste d'autres cours à
+   renouveler. **Envoyer
    un rappel** écrit à ceux qui n'ont pas de réponse, et chacun montre le jour
    de son dernier rappel. Une personne marquée comme arrêtant n'en reçoit plus.
    Les élèves ne voient rien de tout cela.
@@ -526,7 +535,7 @@ coche, et vous pouvez rouvrir n'importe laquelle :
    inscrit, par exemple parce que deux de ses cours sont maintenant à la même
    heure, l'application l'indique avec la raison.
 4. **Vérifier les cours.** Ceux où il manque un rôle, ceux de moins de 4 élèves
-   ou avec plus d'élèves que la salle n'en accueille, et les demandes de
+   ou avec plus d'élèves que leur limite, et les demandes de
    partenaire en attente, chacun avec un lien pour y aller. Et aussi qui a rejoint
    un autre cours après son inscription dans la nouvelle période : ce cours n'y
    figure pas tant que vous n'y inscrivez pas l'élève.

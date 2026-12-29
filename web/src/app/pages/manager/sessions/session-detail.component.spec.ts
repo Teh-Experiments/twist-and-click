@@ -382,6 +382,37 @@ describe('SessionDetailComponent', () => {
     expect(over.api.updateSession).toHaveBeenCalledWith(100, { status: 'scheduled' });
   });
 
+  it('offers to cancel for good a date with its own time that a holiday calls off', async () => {
+    const usual = {
+      start: '19:00',
+      end: '20:15',
+      duration_minutes: 75,
+      room: room(),
+    };
+    const off = { status: 'cancelled' as const, cancel_reason: 'holiday' as const };
+    const next = sessionDetail({ ...off, usual });
+    const { fixture, el, api } = await render(next);
+    const menu = async (root: HTMLElement) => {
+      root.querySelector<HTMLElement>('button[aria-label="nav.more"]')!.click();
+      await settle(fixture);
+      return textOf(document.body);
+    };
+    const good = vi
+      .spyOn(TestBed.inject(SessionChangesService), 'cancelForGood')
+      .mockResolvedValueOnce(false)
+      .mockResolvedValue(true);
+    api.session.mockClear();
+    expect(await menu(el)).toContain('calendar.cancelForGood');
+    clickButton(document.body, 'calendar.cancelForGood');
+    await settle(fixture);
+    expect(good).toHaveBeenCalledWith(next);
+    expect(api.session).not.toHaveBeenCalled();
+    await menu(el);
+    clickButton(document.body, 'calendar.cancelForGood');
+    await settle(fixture);
+    expect(api.session).toHaveBeenCalledTimes(1);
+  });
+
   it('offers to fill the missing role until the class ends', async () => {
     const counts = { ...sessionDetail().counts, missing: { role: 'leader' as const, count: 1 } };
     const { el, page, api } = await render(sessionDetail({ counts }));

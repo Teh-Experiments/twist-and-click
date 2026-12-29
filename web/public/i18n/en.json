@@ -596,6 +596,10 @@
     "cancelConfirmHelp": "Students will see it as cancelled and their absence notices for it no longer count. You can restore it later.",
     "cancelPastConfirm": "Mark this class as not held?",
     "cancelPastHelp": "It is already over, so nobody is told. It will show as cancelled, and its absences and spots no longer count. You can restore it later.",
+    "cancelForGood": "Cancel this date for good",
+    "cancelForGoodConfirm": "Cancel this date for good?",
+    "cancelForGoodHelp": "It is already off because of the holiday, so nobody is told. Cancelled for good, its room is free for other classes, and it stays cancelled if you delete the holiday. You can put it back on after that.",
+    "cancelForGoodYes": "Cancel it for good",
     "noClasses": "No classes",
     "cancelNote": "Note for the students and teachers (optional)",
     "cancelNoteHint": "For example: the teacher is ill. They read it with the news.",
@@ -1232,6 +1236,10 @@
     "changedRole": "Changed role after {{date}}",
     "places": "{{n}} of {{max}} places",
     "full": "Full: {{n}} of {{max}} places",
+    "fullExpected": {
+      "one": "Full: {{n}} of {{max}} places, 1 more kept for someone going on from the term before",
+      "other": "Full: {{n}} of {{max}} places, {{expected}} more kept for those going on from the term before"
+    },
     "overCapacity": "{{n}} students, {{over}} over the limit of {{max}}",
     "fullAnyway": "You can add students all the same.",
     "plan": "Pays",
@@ -1395,6 +1403,10 @@
       "leader": "{{places}}, none for leaders",
       "follower": "{{places}}, none for followers"
     },
+    "expected": {
+      "one": "counting 1 person expected to go on",
+      "other": "counting {{n}} people expected to go on"
+    },
     "since": "Since {{date}}",
     "sinceSchool": "Since {{date}}, added by the school",
     "add": "Add to the waiting list",
@@ -1404,6 +1416,7 @@
     "give": "Give a place",
     "giveTitle": "Give {{name}} a place",
     "giveHelp": "In {{class}}. They are enrolled from its next date and leave the waiting list.",
+    "noTerm": "There is no term to enrol them in yet.",
     "over": "The class is full in this term: there will be {{n}} students, {{over}} over the limit of {{max}}.",
     "overRole": {
       "leader": "There are no places left for leaders in this term: more than half of the class will be leaders.",

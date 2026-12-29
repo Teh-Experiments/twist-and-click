@@ -79,28 +79,25 @@ export class SessionRecapComponent {
   protected async write(): Promise<void> {
     const { id } = this.session();
     const was = this.recap()?.note ?? null;
+    // Two people's, joined when a video arrived, can be longer than one's.
+    const maxLength = Math.max(MAX_NOTE, was?.length ?? 0);
     const save = (note: string | null) => this.api.setNote(id, note, was);
     const saved = await openForm<{ note: string }, unknown>(this.dialogs, {
       title: was ? 'recaps.editNotes' : 'recaps.addNotes',
-      fields: [
-        { key: 'note', label: 'recaps.notes', type: 'textarea', rows: 8, maxLength: MAX_NOTE },
-      ],
+      fields: [{ key: 'note', label: 'recaps.notes', type: 'textarea', rows: 8, maxLength }],
       value: { note: was ?? '' },
       save: (v) => save(v.note.trim() || null),
       sticky: true,
       removeLabel: was ? 'recaps.deleteNotes' : undefined,
+      confirmRemove: { title: 'recaps.deleteNotesTitle', message: 'recaps.deleteNotesHelp' },
     });
-    if (!saved) return;
-    if (saved !== FORM_REMOVE) {
-      this.notify.success('common.saved');
-      this.changed.emit();
+    if (saved === FORM_REMOVE) {
+      await this.action.run(() => save(null), 'common.deleted');
       return;
     }
-    const ok = await confirm(this.dialogs, {
-      title: 'recaps.deleteNotesTitle',
-      message: 'recaps.deleteNotesHelp',
-    });
-    if (ok) await this.action.run(() => save(null), 'common.deleted');
+    if (saved) this.notify.success('common.saved');
+    // Closed without saving too: refused because someone else had written, maybe, and the next try starts from theirs.
+    this.changed.emit();
   }
 
   protected async removeVideo(r: Recap): Promise<void> {

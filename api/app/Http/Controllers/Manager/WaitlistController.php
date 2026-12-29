@@ -27,11 +27,12 @@ class WaitlistController extends Controller
     /**
      * One class's list, whoever came first at the top, and its places in the
      * terms where it still has dates (those of the next one count whoever is
-     * expected to go on).
+     * expected to go on). With each person, the terms where they are in the
+     * class already.
      *
      * @response array{
-     *   data: list<array{id: int, student: array{id: int, name: string}, role: 'leader'|'follower'|'both'|null, since: string, by_school: bool}>,
-     *   terms: list<array{id: int, name: string, capacity: int|null, taken: int, free: int|null, full_for: list<'leader'|'follower'|'both'>}>
+     *   data: list<array{id: int, student: array{id: int, name: string}, role: 'leader'|'follower'|'both'|null, since: string, by_school: bool, in_terms: list<int>}>,
+     *   terms: list<array{id: int, name: string, capacity: int|null, taken: int, expected: int, free: int|null, full_for: list<'leader'|'follower'|'both'>}>
      * }
      */
     public function index(DanceClass $class, WaitlistOverview $overview): JsonResponse
@@ -39,12 +40,14 @@ class WaitlistController extends Controller
         ['entries' => $entries, 'terms' => $terms] = $overview->of($class);
 
         return response()->json([
-            'data' => $entries->map($this->present(...)),
+            'data' => $entries->map(fn (WaitlistEntry $e) => $this->present($e, $terms)),
             'terms' => array_map(fn (TermPlaces $t) => [
                 'id' => $t->term->id,
                 'name' => $t->term->name,
                 'capacity' => $t->capacity,
                 'taken' => count($t->people),
+                // Of those, how many are only expected to go on.
+                'expected' => count($t->expected),
                 'free' => $t->free(),
                 // In a partnered class, the roles without a place: each has half of them.
                 'full_for' => array_column($t->fullFor(), 'value'),
@@ -55,7 +58,7 @@ class WaitlistController extends Controller
     /**
      * Puts a student on the list, whether or not the class is full.
      */
-    public function store(Request $request, DanceClass $class): JsonResponse
+    public function store(Request $request, DanceClass $class, WaitlistOverview $overview): JsonResponse
     {
         $data = $request->validate([
             'user_id' => ['required', 'integer', 'exists:users,id'],
@@ -63,7 +66,7 @@ class WaitlistController extends Controller
         ]);
         $entry = $this->waitlist->put(User::query()->findOrFail((int) $data['user_id']), $class->load('discipline'), $data['role'] ?? null);
 
-        return response()->json(['data' => $this->present($entry->load('user'))], 201);
+        return response()->json(['data' => $this->present($entry->load('user'), $overview->of($class)['terms'])], 201);
     }
 
     /** Enrols them from the class's next date in that term, which takes them off the list. With "notify", they are told. */
@@ -92,8 +95,11 @@ class WaitlistController extends Controller
         return response()->noContent();
     }
 
-    /** @return array{id: int, student: array{id: int, name: string}, role: 'leader'|'follower'|'both'|null, since: string, by_school: bool} */
-    private function present(WaitlistEntry $entry): array
+    /**
+     * @param  list<TermPlaces>  $terms
+     * @return array{id: int, student: array{id: int, name: string}, role: 'leader'|'follower'|'both'|null, since: string, by_school: bool, in_terms: list<int>}
+     */
+    private function present(WaitlistEntry $entry, array $terms): array
     {
         return [
             'id' => $entry->id,
@@ -101,6 +107,8 @@ class WaitlistController extends Controller
             'role' => $entry->role?->value,
             'since' => $entry->created_at->toIso8601ZuluString(),
             'by_school' => $entry->by_school,
+            /** @var list<int> */
+            'in_terms' => array_map(fn (TermPlaces $t) => $t->term->id, array_values(array_filter($terms, fn (TermPlaces $t) => $t->hasEnrolled($entry->user_id)))),
         ];
     }
 }

@@ -42,17 +42,24 @@
                   | translate: { date: day(e.since) }
               }}
             </span>
+            @if (!terms().get(e.id)?.length) {
+              <span class="text-muted-foreground block text-xs" data-testid="no-term">{{
+                'waitlist.noTerm' | translate
+              }}</span>
+            }
           </div>
-          <button
-            hlmBtn
-            variant="outline"
-            size="sm"
-            type="button"
-            [disabled]="action.busy()"
-            (click)="give(e)"
-          >
-            {{ 'waitlist.give' | translate }}
-          </button>
+          @if (terms().get(e.id)?.length) {
+            <button
+              hlmBtn
+              variant="outline"
+              size="sm"
+              type="button"
+              [disabled]="action.busy()"
+              (click)="give(e)"
+            >
+              {{ 'waitlist.give' | translate }}
+            </button>
+          }
           <button
             hlmBtn
             variant="ghost"

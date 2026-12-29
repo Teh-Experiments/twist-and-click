@@ -46,7 +46,10 @@ export function overfull(
   students: RenewingStudent[],
   classes: ClassWithCounts[],
 ): { c: ClassWithCounts; total: number; over: number }[] {
-  const ids = students.flatMap((s) => s.classes.filter((c) => c.runs).map((c) => c.class.id));
+  // Not those where they are already, with a place from the waiting list: they are in its total.
+  const ids = students.flatMap((s) =>
+    s.classes.filter((c) => c.runs && !c.enrolled).map((c) => c.class.id),
+  );
   return classes
     .map((c) => {
       const total = c.counts.total + ids.filter((id) => id === c.id).length;

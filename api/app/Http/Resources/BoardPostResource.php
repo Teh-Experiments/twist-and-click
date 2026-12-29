@@ -10,9 +10,9 @@ use App\Enums\BoardTime;
 use App\Enums\DanceRole;
 use App\Models\BoardInterest;
 use App\Models\BoardPost;
+use App\Support\Privacy\FirstName;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Str;
 
 /**
  * A post of the bulletin board, as others see it (only a first name, and
@@ -35,7 +35,7 @@ class BoardPostResource extends JsonResource
             /** @var BoardKind */
             'kind' => $post->kind,
             // Never the whole name before they agree to be in touch.
-            'name' => self::firstName($post),
+            'name' => FirstName::of($post->user->name),
             'discipline' => ['id' => $discipline->id, 'name' => $discipline->name, 'colour' => $discipline->colour],
             /** @var array{id: int, name: string}|null */
             'level' => $level ? ['id' => $level->id, 'name' => $level->name] : null,
@@ -66,10 +66,5 @@ class BoardPostResource extends JsonResource
             'interested' => $mine ? $post->interests->reject(fn (BoardInterest $i) => $i->status === BoardInterestStatus::Declined)
                 ->map(fn (BoardInterest $i) => ['id' => $i->id, 'name' => $i->user->name, 'status' => $i->status->value])->values()->all() : [],
         ];
-    }
-
-    private static function firstName(BoardPost $post): string
-    {
-        return Str::before(trim($post->user->name), ' ');
     }
 }

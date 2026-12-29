@@ -194,8 +194,8 @@ class DemoSchool
                 ->whereNotIn('id', ClassSession::query()->whereNotNull('room_id')->select('room_id'))
                 ->whereNotIn('id', ClassSession::query()->whereNotNull('own_room_id')->select('own_room_id'))
                 ->delete();
-            // Recaps stay on if the school has added its own since.
-            $recapsOff = ($demo['recaps_switched_on'] ?? false) && SessionRecap::query()->doesntExist();
+            // Videos stay on if the school has added its own since; notes don't need them on.
+            $recapsOff = ($demo['recaps_switched_on'] ?? false) && SessionRecap::query()->whereNotNull('file')->doesntExist();
             Setting::current()->update(['demo_data' => null] + ($recapsOff ? ['recaps_enabled' => false] : []));
         });
     }

@@ -84,11 +84,13 @@ describe('WaitingListsComponent', () => {
     clickButton(el, 'waitlist.join');
     await settle(fixture);
     expect(dialogs.open).toHaveBeenCalledWith(JoinWaitlistDialogComponent, { full });
-    expect(api.waitlists).toHaveBeenCalledTimes(1);
+    // Not joined, maybe because the class had a place meanwhile.
+    expect(notify.success).not.toHaveBeenCalled();
+    expect(api.waitlists).toHaveBeenCalledTimes(2);
     clickButton(el, 'waitlist.join');
     await settle(fixture);
     expect(notify.success).toHaveBeenCalledWith('waitlist.joined');
-    expect(api.waitlists).toHaveBeenCalledTimes(2);
+    expect(api.waitlists).toHaveBeenCalledTimes(3);
   });
 
   it('lets them try again when it could not be loaded', async () => {

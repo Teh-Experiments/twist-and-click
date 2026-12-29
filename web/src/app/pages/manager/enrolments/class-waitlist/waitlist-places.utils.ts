@@ -1,10 +1,11 @@
 import { TranslateService } from '@ngx-translate/core';
-import { DanceRole, TermPlaces } from '../../../../core/school.model';
+import { DanceRole, TermPlaces, WaitlistEntry } from '../../../../core/school.model';
 import { countKey } from '../../../../shared/labels.utils';
 
 /**
  * "Winter: 2 places free", "Winter: 2 places free, none for followers",
- * "Winter: full", or only the term for a room without a capacity.
+ * "Winter: full", with "counting 3 expected to go on" when some of its places
+ * are theirs, or only the term for a room without a capacity.
  */
 export function placeLabel(t: TermPlaces, translate: TranslateService): string {
   if (t.free === null) return t.name;
@@ -12,9 +13,19 @@ export function placeLabel(t: TermPlaces, translate: TranslateService): string {
     ? translate.instant(countKey('waitlist.free', t.free), { n: t.free })
     : translate.instant('waitlist.full');
   // With places left, only one of the two roles can be out of them.
-  return t.free && t.full_for.length
-    ? `${t.name}: ${translate.instant('waitlist.noneFor.' + t.full_for[0], { places })}`
-    : `${t.name}: ${places}`;
+  const left: string =
+    t.free && t.full_for.length
+      ? translate.instant('waitlist.noneFor.' + t.full_for[0], { places })
+      : places;
+  const { expected: n } = t;
+  return n
+    ? `${t.name}: ${left}, ${translate.instant(countKey('waitlist.expected', n), { n })}`
+    : `${t.name}: ${left}`;
+}
+
+/** The terms where someone on the list can get a place: not those where they are in the class already. */
+export function termsFor(entry: WaitlistEntry, terms: TermPlaces[]): TermPlaces[] {
+  return terms.filter((t) => !entry.in_terms.includes(t.id));
 }
 
 /** Is there no place left for someone of this role? */

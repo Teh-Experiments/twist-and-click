@@ -82,6 +82,7 @@ class RoleChanges
             'starts_on' => $next,
             'ends_on' => $until,
             'price_unit' => $enrolment->price_unit,
+            'from_waitlist' => $enrolment->from_waitlist,
         ]);
     }
 

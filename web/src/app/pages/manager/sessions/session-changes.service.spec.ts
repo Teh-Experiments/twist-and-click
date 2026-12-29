@@ -156,6 +156,23 @@ describe('SessionChangesService', () => {
     expect(notify.error).toHaveBeenCalledTimes(1);
   });
 
+  it('cancels for good a date that a holiday had already called off, telling nobody', async () => {
+    const { changes, api, dialogs } = setup(false, true);
+    expect(await changes.cancelForGood(detail)).toBe(false);
+    expect(api.updateSession).not.toHaveBeenCalled();
+    expect(await changes.cancelForGood(detail)).toBe(true);
+    expect(dialogs.open.mock.lastCall![1]).toMatchObject({
+      message: 'calendar.cancelForGoodHelp',
+      confirm: 'calendar.cancelForGoodYes',
+      dismiss: 'calendar.cancelNo',
+    });
+    expect(api.updateSession).toHaveBeenCalledWith(100, {
+      status: 'cancelled',
+      note: null,
+      notify: false,
+    });
+  });
+
   it('puts a cancelled date back on, and says who is told', async () => {
     const { changes, api, notify, dialogs } = setup({ note: 'She is well again', notify: true });
     api.updateSession.mockResolvedValueOnce({

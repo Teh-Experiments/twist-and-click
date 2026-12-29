@@ -13,11 +13,17 @@ use App\Models\Term;
  * odd number). With 10 followers and 8 leaders in a class for 20, a leader can
  * still join and a follower has to wait. Whoever dances both roles takes
  * a place of the side that has one.
+ *
+ * Some of them are only expected: they go on from the old term, as far as the
+ * school knows, and are not enrolled in this one yet.
  */
 final readonly class TermPlaces
 {
-    /** @param  array<int, DanceRole|null>  $people  the role of whoever has a place, by student id */
-    public function __construct(public Term $term, public ?int $capacity, public bool $partnered, public array $people) {}
+    /**
+     * @param  array<int, DanceRole|null>  $people  the role of whoever has a place, by student id
+     * @param  list<int>  $expected  the ids of those not enrolled yet
+     */
+    public function __construct(public Term $term, public ?int $capacity, public bool $partnered, public array $people, public array $expected = []) {}
 
     /** Places left; null in a class without a limit, which is never full. */
     public function free(): ?int
@@ -44,6 +50,11 @@ final readonly class TermPlaces
     public function has(int $studentId): bool
     {
         return array_key_exists($studentId, $this->people);
+    }
+
+    public function hasEnrolled(int $studentId): bool
+    {
+        return $this->has($studentId) && ! in_array($studentId, $this->expected, true);
     }
 
     /** Whether one more of this role leaves leaders and followers no further apart than by one. */

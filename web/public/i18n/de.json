@@ -596,6 +596,10 @@
     "cancelConfirmHelp": "Die Teilnehmenden sehen, dass er ausfällt, und ihre Abmeldungen dafür zählen nicht mehr. Du kannst ihn später wieder stattfinden lassen.",
     "cancelPastConfirm": "Eintragen, dass dieser Termin nicht stattfand?",
     "cancelPastHelp": "Er ist schon vorbei, deshalb wird niemand informiert. Er erscheint als ausgefallen, und seine Abmeldungen und Plätze zählen nicht mehr. Du kannst ihn später wieder stattfinden lassen.",
+    "cancelForGood": "Diesen Termin endgültig absagen",
+    "cancelForGoodConfirm": "Diesen Termin endgültig absagen?",
+    "cancelForGoodHelp": "Er fällt wegen des freien Tags schon aus, deshalb wird niemand informiert. Endgültig abgesagt, ist sein Raum für andere Kurse frei, und er fällt auch dann aus, wenn du den freien Tag löschst. Danach kannst du ihn wieder stattfinden lassen.",
+    "cancelForGoodYes": "Endgültig absagen",
     "noClasses": "Keine Kurse",
     "cancelNote": "Nachricht an Teilnehmende und Lehrkräfte (optional)",
     "cancelNoteHint": "Zum Beispiel: Die Lehrkraft ist krank. Der Text steht in der Nachricht.",
@@ -1232,6 +1236,10 @@
     "changedRole": "Rolle gewechselt nach {{date}}",
     "places": "{{n}} von {{max}} Plätzen",
     "full": "Voll: {{n}} von {{max}} Plätzen",
+    "fullExpected": {
+      "one": "Voll: {{n}} von {{max}} Plätzen, 1 weiterer für eine Person, die aus dem Kursblock davor weitermacht",
+      "other": "Voll: {{n}} von {{max}} Plätzen, {{expected}} weitere für die, die aus dem Kursblock davor weitermachen"
+    },
     "overCapacity": "{{n}} Personen, {{over}} über dem Limit von {{max}}",
     "fullAnyway": "Du kannst trotzdem Personen hinzufügen.",
     "plan": "Zahlt",
@@ -1395,6 +1403,10 @@
       "leader": "{{places}}, keiner für Leader",
       "follower": "{{places}}, keiner für Follower"
     },
+    "expected": {
+      "one": "mit 1 Person, die voraussichtlich weitermacht",
+      "other": "mit {{n}} Personen, die voraussichtlich weitermachen"
+    },
     "since": "Seit {{date}}",
     "sinceSchool": "Seit {{date}}, von der Schule eingetragen",
     "add": "Auf die Warteliste setzen",
@@ -1404,6 +1416,7 @@
     "give": "Platz geben",
     "giveTitle": "{{name}} einen Platz geben",
     "giveHelp": "In {{class}}. Die Anmeldung gilt ab dem nächsten Termin, und die Person verlässt die Warteliste.",
+    "noTerm": "Es gibt noch keinen Kursblock, um diese Person anzumelden.",
     "over": "Der Kurs ist in diesem Kursblock voll: Es werden {{n}} Personen, {{over}} über dem Limit von {{max}}.",
     "overRole": {
       "leader": "In diesem Kursblock ist kein Platz für Leader mehr frei: Sie werden mehr als die Hälfte des Kurses sein.",

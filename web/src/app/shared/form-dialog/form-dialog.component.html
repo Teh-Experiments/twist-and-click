@@ -121,7 +121,7 @@
         data-testid="form-remove"
         class="text-destructive hover:text-destructive hover:bg-destructive-soft! sm:me-auto"
         [disabled]="held()"
-        (click)="ref.close(remove)"
+        (click)="remove()"
       >
         {{ data.removeLabel | translate }}
       </button>

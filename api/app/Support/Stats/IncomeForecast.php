@@ -40,13 +40,17 @@ class IncomeForecast
         if ($before === null) {
             return collect();
         }
-        $here = Enrolment::query()->where('term_id', $term->id)->pluck('user_id');
+        // A place given from a waiting list says nothing of their other classes (TermChange).
+        $there = Enrolment::query()->where('term_id', $term->id)->get(['user_id', 'dance_class_id', 'from_waitlist']);
+        $here = $there->where('from_waitlist', false)->pluck('user_id');
+        $key = fn (Enrolment $e) => $e->user_id.'-'.$e->dance_class_id;
+        $counted = $there->map($key)->flip();
         $leaving = RenewalAnswer::query()->where('term_id', $before->id)->where('going_on', false)->pluck('user_id');
         $out = $here->concat($leaving)->flip();
 
         return $this->toItsEnd($before)->concat($this->renewals($before))
-            ->reject(fn (Enrolment $e) => $out->has($e->user_id))
-            ->unique(fn (Enrolment $e) => $e->user_id.'-'.$e->dance_class_id)
+            ->reject(fn (Enrolment $e) => $out->has($e->user_id) || $counted->has($key($e)))
+            ->unique($key)
             ->values();
     }
 
