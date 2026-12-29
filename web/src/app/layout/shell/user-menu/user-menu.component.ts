@@ -9,10 +9,11 @@ import { NotifyService } from '../../../core/notify.service';
 import { SessionService } from '../../../core/session.service';
 import { THEME_MODES } from '../../../core/theme-modes.config';
 import { ThemeService } from '../../../core/theme.service';
+import { InstallAppService } from '../../../shared/install-app/install-app.service';
 
 /**
  * The menu behind the user's name: their profile, how to reach the school,
- * the theme (unless the school set one for everyone), the language and the way out.
+ * installing the app (on a phone), the theme (unless the school set one for everyone), the language and the way out.
  *
  * The host is "contents" so the popup lays out the menu itself: inside a host
  * box the menu would be inline and lose its background and width.
@@ -29,6 +30,7 @@ export class UserMenuComponent {
   protected readonly language = inject(LanguageService);
   protected readonly theme = inject(ThemeService);
   private readonly notify = inject(NotifyService);
+  protected readonly install = inject(InstallAppService);
   protected readonly leaving = inject(LogoutService);
 
   protected readonly themeModes = THEME_MODES;

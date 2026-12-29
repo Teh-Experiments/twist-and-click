@@ -135,6 +135,12 @@ and posts it to the address that browser gave.
   shows the notification and opens its page. It caches nothing.
 - iPhones only allow them from the home screen (iOS 16.4 or later), hence
   `display: standalone` in the manifest and the guide in `push-here`.
+- "Install the app" is `HomeScreenService` (what the browser can do) and
+  `shared/install-app/`. Android browsers send `beforeinstallprompt` when they
+  can ask the person, in Chrome after a tap and half a minute of use; until then,
+  and in Firefox, people get the steps. To see the real event on a computer, start
+  Chrome with `--bypass-app-banner-engagement-checks` and emulate a phone; a
+  private window never sends it.
 
 Browsers only allow them on `https` or `localhost`. On `localhost:4200` with
 Chrome they work for real, and the server does write to Google's service. To

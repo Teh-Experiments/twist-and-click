@@ -3060,6 +3060,27 @@
       "leaveOff": "Dejarlas desactivadas"
     }
   },
+  "installApp": {
+    "action": "Instalar la aplicación",
+    "title": "Pon la aplicación en tu pantalla de inicio",
+    "why": "La abres con un toque, como cualquier otra. No se descarga nada de una tienda de aplicaciones.",
+    "menu": {
+      "title": "Abre el menú de tu navegador",
+      "text": "Tres puntos o tres rayas, arriba o abajo en la pantalla."
+    },
+    "add": {
+      "title": "Elige «Añadir a pantalla de inicio»",
+      "text": "Puede llamarse «Instalar aplicación». Si no ves ninguna de las dos, abre esta página en Chrome."
+    },
+    "open": {
+      "title": "Abre la aplicación desde la pantalla de inicio",
+      "text": "Busca el nombre de tu escuela."
+    },
+    "offer": {
+      "title": "La aplicación, en tu pantalla de inicio",
+      "text": "Ábrela con un toque, como cualquier otra. No se descarga nada de una tienda de aplicaciones."
+    }
+  },
   "contact": {
     "title": "Contactar con la escuela",
     "help": "Para lo que no puedas hacer desde la aplicación.",

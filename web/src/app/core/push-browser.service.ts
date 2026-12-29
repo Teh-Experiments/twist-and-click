@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { isAppleTouch, isOnHomeScreen } from './device.utils';
 import { PushAddress, PushSupport } from './models/push.model';
 
 /**
@@ -73,19 +74,4 @@ function keyOf(subscription: PushSubscription): string {
     .replaceAll('+', '-')
     .replaceAll('/', '_')
     .replaceAll('=', '');
-}
-
-/** An iPhone or an iPad, which says it is a Mac but has a touch screen. */
-function isAppleTouch(): boolean {
-  const { userAgent, maxTouchPoints } = navigator;
-  return (
-    /iPhone|iPad|iPod/.test(userAgent) || (userAgent.includes('Macintosh') && maxTouchPoints > 1)
-  );
-}
-
-function isOnHomeScreen(): boolean {
-  return (
-    (navigator as { standalone?: boolean }).standalone === true ||
-    matchMedia('(display-mode: standalone)').matches
-  );
 }
