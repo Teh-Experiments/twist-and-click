@@ -119,7 +119,13 @@ describe('FieldErrorComponent', () => {
 
   it("shows the server's own words", async () => {
     const { fixture, host, text } = render();
-    host.model.set({ email: 'ana@example.com', password: 'Strong-pass-1', age: 20, seats: 20, note: '' });
+    host.model.set({
+      email: 'ana@example.com',
+      password: 'Strong-pass-1',
+      age: 20,
+      seats: 20,
+      note: '',
+    });
     await submit(host.f, async (f) => [{ fieldTree: f.email, kind: 'server', message: 'Taken' }]);
     fixture.detectChanges();
     expect(text('email')).toBe('Taken');
@@ -127,7 +133,13 @@ describe('FieldErrorComponent', () => {
 
   it("takes the server's words off when another field changes, so the form can be sent again", async () => {
     const { fixture, host, text } = render();
-    host.model.set({ email: 'ana@example.com', password: 'Strong-pass-1', age: 20, seats: 20, note: '' });
+    host.model.set({
+      email: 'ana@example.com',
+      password: 'Strong-pass-1',
+      age: 20,
+      seats: 20,
+      note: '',
+    });
     const refusal = new HttpErrorResponse({ status: 422, error: { errors: { email: ['Taken'] } } });
     const send = vi.fn().mockRejectedValueOnce(refusal).mockResolvedValue('ok');
     const sendIt = () =>
