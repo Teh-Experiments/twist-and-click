@@ -95,15 +95,16 @@ price per class (each date), when you offer it.
 
 **Holidays.** There is no class on holidays: their sessions show as cancelled,
 and come back by themselves if you remove the holiday. Each holiday shows its
-dates, how many days it lasts, its term and how many classes it cancels. The
-next ones come first; past ones are folded away. When you add or change one,
-the form says before you save which classes it cancels and how many students and
-teachers that touches. Keep the box ticked and each of them is told once, with
-all their cancelled classes. If you shorten or delete a holiday, you can say in
-the same way which classes take place after all. The last day fills itself
-in with the first; change it for a longer holiday. A date you had moved to
-another time or room keeps that room, in case you delete the holiday. To free
-it, open the date and choose **Cancel this date for good** in its menu.
+dates, how many days it lasts, its term and how many classes it cancels. Classes
+already held are never cancelled. The next ones come first; past ones are folded
+away. When you add or change one, the form says before you save which classes it
+cancels and how many students and teachers that touches. Keep the box ticked and
+each of them is told once, with all their cancelled classes. If you shorten or
+delete a holiday, you can say in the same way which classes take place after
+all. The last day fills itself in with the first; change it for a longer
+holiday. A date you had moved to another time or room keeps that room, in case
+you delete the holiday. To free it, open the date and choose **Cancel this date
+for good** in its menu.
 
 **Teachers.** Each teacher gets an account and an email to create their
 password. Choose what they see: **Only their classes** or **The whole
@@ -117,9 +118,10 @@ there were accounts are listed under **Teacher names without an account**:
 **Badges.** The school's own badges, handed out by you (see **Progress and
 badges**).
 
-To change a room, term or holiday, click its card. **Delete** is inside that
-form. When shorter term dates, or deleting a term, would take students, absence
-notices or taken spots with them, the app says how many and asks first.
+To change a room, term or holiday, click its card; a term's card also has an
+**Edit** button. **Delete** is inside that form. When shorter term dates, or
+deleting a term, would take students, absence notices or taken spots with them,
+the app says how many and asks first.
 
 ## Calendar
 
@@ -219,15 +221,18 @@ they are told.
 **Someone who comes to one class only.** For a dancer visiting from another
 city, for example, click **Add a visitor** on the class date and type their
 name, their role in partnered classes and, if you like, a note. They need no
-account. They show with a **Visitor** tag and count as coming on that day only:
-in the number of people, in the balance of _leaders_ and _followers_, and so in
-the open spots too. In the week calendar a map pin beside the figure shows it.
-The class can go over its limit (the room's capacity, or its own number in
-**Students per class**): the app says by how many, and never stops you. You can
-write them down after the class as well. Their visit appears in the statistics
-of the class, not in the attendance of the students. **Remove** takes them off.
-The app doesn't write to visitors: if you cancel or change a date, change the
-weekly class or add a holiday, it reminds you of whom to tell yourself.
+account. They show with a **Visitor** tag and count on that day only, in the
+balance of _leaders_ and _followers_ and so in the open spots too. The number of
+people shows them apart from your students: "11 of 12 coming, plus 1 visiting".
+In the week calendar that is a map pin with **+1** beside the figure. If a
+student of that class has the same name, the app asks whether it is somebody
+else before it adds them. The class can go over its limit (the room's capacity,
+or its own number in **Students per class**): the app says by how many, and
+never stops you. You can write them down after the class as well. Their visit
+appears in the statistics of the class, not in the attendance of the students.
+**Remove** takes them off. The app doesn't write to visitors: if you cancel or
+change a date, change the weekly class or add a holiday, it reminds you of whom
+to tell yourself.
 
 **What a visitor pays** is the price of a single class, set in the term's
 **Prices**. You can type another one when you add them, or click the amount
@@ -290,9 +295,10 @@ absences (folded) and a link to that term's statistics.
 
 When someone leaves the school, press **Mark as left** on their page. They leave
 all their classes from the next date, so they no longer count in rosters,
-balances or statistics, any open spots they had taken are released, and they
-cannot log in or be enrolled. Their history is kept. If they come back, press
-**Reactivate** and enrol them in their classes again.
+balances or statistics, any open spots they had taken are released, they come
+off the waiting lists, and they cannot log in or be enrolled. Their history is
+kept. If they come back, press **Reactivate** and enrol them in their classes
+again.
 
 **Pauses** (on the student's page) are for an injury or a long trip: give the
 first day, the last one if you know it, and a reason only managers see. On
@@ -569,8 +575,9 @@ This is the first screen after logging in. On a phone it goes in this order:
   Click a line to go and sort it out. When there is nothing, it says so.
 - **Partner requests**, when there are any: approve or decline them right there.
   See **Partner requests** in Enrolments.
-- **Today**: a card per class with how many are coming, the balance of
-  _leaders_ and _followers_, its status and who covers open spots.
+- **Today**: a card per class with how many are coming, the balance of _leaders_
+  and _followers_, its status and who covers open spots. Once the class is over,
+  the card says so and how many came.
 - **Drifting away**: students who may be about to quit, each with why: they
   missed their last 3 classes or more, they have come to far fewer of their
   classes in the last 4 weeks than in the 4 before, they are not in the next
@@ -806,9 +813,10 @@ profile**). Publishing, cancelling and deleting events are in the
 Teachers and managers can write what a class covered, on its date: the steps,
 the music, what to practise. Open the class date (from **Calendar** or
 **Today**) once the class has started and press **Write notes**. **Edit the
-notes** changes them, and deletes them from the same window. If two people
-write at once, the app tells the second one instead of losing the first one's
-text.
+notes** changes them, and deletes them from the same window. Notes can have up
+to 2,000 letters; if yours are longer, the form says by how many and keeps your
+text until you shorten it. If two people write at once, the app tells the second
+one instead of losing the first one's text.
 
 The students on the class list of that date read them in their **Recaps**
 section, also those who missed it, and so does whoever took an open spot. There
@@ -981,8 +989,9 @@ if someone turns them on, pass through another company (see below).
   left** on a student's page, **Deactivate** beside a teacher or a manager),
   click **Delete personal data** and type your password. Their name, email,
   phone, notes and requests are deleted for good, and the account can never be
-  used again. The classes they took and their attendance stay in the
-  statistics as "Deleted person". It cannot be undone.
+  used again. The classes they took and their attendance stay in the statistics
+  as "Deleted person", in the language of whoever reads them. It cannot be
+  undone.
 - **Students who left long ago.** In **Settings > School rules > Personal
   data**, choose after how many years the app deletes them by itself. It is off
   at first. It counts from their last term and from when they were marked as
@@ -1058,11 +1067,12 @@ of that page again in the settings of their browser or phone.
 - **Calendar**: the week of the classes they see, with who is coming. Their
   own are outlined when they see the whole calendar.
 - **A class date**: who is coming by role and who gave notice, names only (no
-  emails or phone numbers), with each one's partner. Once the class has started, **Didn't come** marks
-  a student who missed it without notice: it counts as a late absence (no
-  recovery) and shows as **Didn't come, no notice** in your view of that
-  date. **Undo** takes a mistaken mark back; a notice the student gave stays.
-  Before the class, **Note absence** notes who told them they won't come.
+  emails or phone numbers), with each one's partner. Once the class has started,
+  **Didn't come** marks a student who missed it without notice: it counts as a
+  late absence (no recovery) and shows as **Didn't come, no notice** in your
+  view of that date. **Undo** takes a mistaken mark back; a notice the student
+  or the school gave stays. Before the class, **Note absence** notes who told
+  them they won't come.
 - **Add a visitor**, on the dates they see: someone who comes to that class only.
   They can remove the ones they added; you can remove any.
 - **I can't teach this class**, on their own classes that have not started: tells

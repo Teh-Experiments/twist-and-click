@@ -108,17 +108,17 @@ proposez.
 **Congés.** Il n'y a pas cours pendant les congés : les séances apparaissent
 annulées, et reviennent toutes seules si vous supprimez le congé. Chaque congé
 montre ses dates, sa durée en jours, sa période et le nombre de cours qu'il
-annule. Les prochains viennent d'abord ; ceux qui sont passés sont repliés.
-Quand vous en ajoutez ou modifiez un, le formulaire dit avant d'enregistrer
-quels cours il annule et combien d'élèves et de professeurs sont concernés.
-Laissez la case cochée et chacun est prévenu une seule fois, avec tous ses cours
-annulés.
-Si vous raccourcissez ou supprimez un congé, les cours qui ont finalement lieu
-peuvent être annoncés de la même façon. Le dernier jour se remplit tout seul avec
-le premier ; changez-le si le congé dure plus longtemps. Une date que vous aviez
-déplacée à une autre heure ou dans une autre salle garde cette salle, au cas où
-vous supprimeriez le congé. Pour la libérer, ouvrez la date et choisissez
-**Annuler cette date pour de bon** dans son menu.
+annule. Les cours déjà donnés ne sont jamais annulés. Les prochains viennent
+d'abord ; ceux qui sont passés sont repliés. Quand vous en ajoutez ou modifiez
+un, le formulaire dit avant d'enregistrer quels cours il annule et combien
+d'élèves et de professeurs sont concernés. Laissez la case cochée et chacun est
+prévenu une seule fois, avec tous ses cours annulés. Si vous raccourcissez ou
+supprimez un congé, les cours qui ont finalement lieu peuvent être annoncés de
+la même façon. Le dernier jour se remplit tout seul avec le premier ; changez-le
+si le congé dure plus longtemps. Une date que vous aviez déplacée à une autre
+heure ou dans une autre salle garde cette salle, au cas où vous supprimeriez le
+congé. Pour la libérer, ouvrez la date et choisissez **Annuler cette date pour
+de bon** dans son menu.
 
 **Professeurs.** Chaque professeur a un compte et reçoit un e-mail pour créer
 son mot de passe. Choisissez ce qu'il voit : **Seulement ses cours** ou **Tout
@@ -133,10 +133,11 @@ transforme un nom en un professeur qui reprend ces cours.
 **Badges.** Les badges propres à l'école, que vous donnez vous-même (voir
 **Progrès et badges**).
 
-Pour modifier une salle, une période ou un congé, cliquez sur sa carte.
-**Supprimer** se trouve dans ce formulaire. Si raccourcir une période, ou la
-supprimer, emporte des élèves, des absences annoncées ou des places prises,
-l'application vous dit combien et demande avant.
+Pour modifier une salle, une période ou un congé, cliquez sur sa carte ; celle
+d'une période a aussi un bouton **Modifier**. **Supprimer** se trouve dans ce
+formulaire. Si raccourcir une période, ou la supprimer, emporte des élèves, des
+absences annoncées ou des places prises, l'application vous dit combien et
+demande avant.
 
 ## Calendrier
 
@@ -253,17 +254,19 @@ prévenue.
 passage qui vient d'une autre ville, cliquez sur **Ajouter un visiteur** à la
 date du cours et saisissez son nom, son rôle dans les cours en couple et, si
 vous voulez, une note. Elle n'a pas besoin de compte. Elle apparaît avec
-l'étiquette **Visiteur** et compte parmi les personnes attendues ce jour-là
-seulement : dans leur nombre, dans l'équilibre entre _leaders_ et _followers_,
-et donc dans les places libres. Dans le calendrier de la semaine, un repère de
-carte à côté du chiffre l'indique. Le cours peut dépasser sa limite (la capacité
-de sa salle, ou son propre nombre dans **Élèves par cours**) : l'application
-vous dit de combien, sans jamais vous en empêcher. Vous pouvez aussi la noter
-après le cours. Sa visite apparaît dans les statistiques du cours, mais pas dans
-les présences des élèves. **Retirer** l'enlève de la liste. L'application
-n'écrit pas aux visiteurs : si vous annulez ou modifiez une date, changez le
-cours hebdomadaire ou ajoutez un congé, elle vous rappelle qui prévenir
-vous-même.
+l'étiquette **Visiteur** et compte ce jour-là seulement, dans l'équilibre entre
+_leaders_ et _followers_, et donc dans les places libres. Le nombre de personnes
+la montre à part de vos élèves : « Attendus : 11 sur 12, plus 1 en visite ».
+Dans le calendrier de la semaine, c'est un repère de carte avec **+1** à côté du
+chiffre. Si un élève de ce cours porte le même nom, l'application demande s'il
+s'agit de quelqu'un d'autre avant de l'ajouter. Le cours peut dépasser sa limite
+(la capacité de sa salle, ou son propre nombre dans **Élèves par cours**) :
+l'application vous dit de combien, sans jamais vous en empêcher. Vous pouvez
+aussi la noter après le cours. Sa visite apparaît dans les statistiques du
+cours, mais pas dans les présences des élèves. **Retirer** l'enlève de la liste.
+L'application n'écrit pas aux visiteurs : si vous annulez ou modifiez une date,
+changez le cours hebdomadaire ou ajoutez un congé, elle vous rappelle qui
+prévenir vous-même.
 
 **Ce que paie un visiteur**, c'est le prix d'un cours à l'unité, fixé dans les
 **Prix** de la période. Vous pouvez en saisir un autre en l'ajoutant, ou cliquer
@@ -335,9 +338,9 @@ absences (repliées) et un lien vers les statistiques de cette période.
 Quand quelqu'un quitte l'école, cliquez sur **Marquer comme parti** sur sa page.
 La personne quitte tous ses cours à partir de la date suivante : elle ne compte
 plus dans les listes, les équilibres ni les statistiques, les places libres
-qu'elle avait prises sont libérées, et elle ne peut plus se connecter ni être
-inscrite. Son historique est conservé. Si elle revient, cliquez sur
-**Réactiver** et inscrivez-la à nouveau à ses cours.
+qu'elle avait prises sont libérées, elle sort des listes d'attente, et elle ne
+peut plus se connecter ni être inscrite. Son historique est conservé. Si elle
+revient, cliquez sur **Réactiver** et inscrivez-la à nouveau à ses cours.
 
 Les **pauses** (sur la page de l'élève) servent pour une blessure ou un long
 voyage : indiquez le premier jour, le dernier si vous le connaissez, et une
@@ -660,7 +663,8 @@ C'est le premier écran après la connexion. Sur un téléphone, il suit cet ord
 - **Demandes de partenaire**, quand il y en a : approuvez-les ou refusez-les sur
   place. Voir **Demandes de partenaire** dans Inscriptions.
 - **Aujourd'hui** : une carte par cours avec le nombre de présents, l'équilibre
-  entre _leaders_ et _followers_, son état et qui prend les places libres.
+  entre _leaders_ et _followers_, son état et qui prend les places libres. Une
+  fois le cours terminé, la carte le dit, avec le nombre de personnes venues.
 - **En train de décrocher** : les élèves qui risquent d'arrêter, avec la raison
   de chacun : ils ont manqué leurs 3 derniers cours ou plus, ils sont venus à
   beaucoup moins de cours au cours des 4 dernières semaines que des 4
@@ -918,11 +922,13 @@ passés pendant 30 jours après leur dernière date.
 
 Les professeurs et les responsables peuvent écrire ce qui a été vu pendant un
 cours, à sa date : les pas, la musique, ce qu'il faut travailler. Ouvrez la date
-du cours (depuis **Calendrier** ou **Aujourd'hui**) une fois le cours commencé et
-cliquez sur **Écrire des notes**. **Modifier les notes** permet de les changer,
-et de les supprimer dans la même fenêtre. Si deux personnes écrivent en même
-temps, l'application prévient la seconde au lieu de perdre le texte de la
-première.
+du cours (depuis **Calendrier** ou **Aujourd'hui**) une fois le cours commencé
+et cliquez sur **Écrire des notes**. **Modifier les notes** permet de les
+changer, et de les supprimer dans la même fenêtre. Les notes peuvent compter
+jusqu'à 2 000 lettres ; si les vôtres dépassent, le formulaire dit de combien et
+garde votre texte jusqu'à ce que vous le raccourcissiez. Si deux personnes
+écrivent en même temps, l'application prévient la seconde au lieu de perdre le
+texte de la première.
 
 Les élèves de la liste du cours à cette date les lisent dans leur section
 **Récaps**, y compris les absents, tout comme ceux qui avaient pris une place
@@ -1128,7 +1134,8 @@ autre entreprise (voir plus bas).
   personnelles** et saisissez votre mot de passe. Son nom, son e-mail, son
   téléphone, ses notes et ses demandes sont supprimés définitivement, et le
   compte ne pourra plus jamais servir. Les cours suivis et les présences restent
-  dans les statistiques sous « Personne supprimée ». C'est irréversible.
+  dans les statistiques sous « Personne supprimée », dans la langue de la
+  personne qui les lit. C'est irréversible.
 - **Élèves partis depuis longtemps.** Dans **Paramètres > Règles de l'école >
   Données personnelles**, choisissez au bout de combien d'années l'application
   les supprime d'elle-même. C'est désactivé au départ. Le délai compte à partir
@@ -1220,8 +1227,8 @@ son téléphone.
   prévenir : cela compte comme une absence hors délai (sans rattrapage) et
   apparaît comme **N'est pas venu, sans prévenir** quand vous regardez cette
   date. **Annuler** enlève une marque faite par erreur ; une absence signalée
-  par l'élève reste. Avant le cours, **Noter une absence** enregistre qui leur a
-  dit ne pas venir.
+  par l'élève ou par l'école reste. Avant le cours, **Noter une absence**
+  enregistre qui leur a dit ne pas venir.
 - **Ajouter un visiteur**, aux dates qu'ils voient : une personne qui vient à ce
   cours seulement. Ils peuvent retirer ceux qu'ils ont ajoutés ; vous pouvez
   retirer tout le monde.
