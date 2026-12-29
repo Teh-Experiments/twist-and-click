@@ -163,7 +163,7 @@
     "welcome": "Hola, {{name}}",
     "gettingStarted": "Primeros pasos",
     "setup": {
-      "count": "{{done}} de {{total}} hechos",
+      "count": "Hechos: {{done}} de {{total}}",
       "done": "Hecho",
       "todo": "Pendiente",
       "optional": "Opcional",
@@ -185,8 +185,8 @@
       "invitationsHint": "Cada alumno recibe un enlace para crear su contraseña",
       "example_removed": "Quita la escuela de ejemplo",
       "example_removedHint": "Sus clases y alumnos son solo para probar la app",
-      "showDone": "Ver los {{n}} hechos",
-      "hideDone": "Ocultar los {{n}} hechos",
+      "showDone": "Ver los hechos ({{n}})",
+      "hideDone": "Ocultar los hechos ({{n}})",
       "readyTitle": "Tu escuela está lista",
       "readyHelp": "Los alumnos invitados ya pueden entrar, ver sus clases y avisar cuando no vienen.",
       "optionalLeft": {
@@ -226,8 +226,9 @@
     "subtitle": "Tus próximas fechas, tu pareja y cómo vas en cada clase",
     "next": "Próxima fecha",
     "noNext": "No quedan más fechas en este periodo.",
-    "danced": "{{danced}} de {{held}} bailadas",
+    "danced": "Bailadas: {{danced}} de {{held}}",
     "notStarted": "Aún no ha empezado",
+    "noneCounted": "Ninguna clase contada",
     "left": {
       "one": "queda {{n}}",
       "other": "quedan {{n}}"
@@ -270,7 +271,10 @@
     "partner": "Tu pareja en esta clase",
     "partnerHelp": "¿Vienes con alguien? Pídele ser tu pareja y la escuela lo confirma.",
     "terms": "Periodo a periodo",
-    "total": "En total, {{n}} bailadas y {{time}} en la pista desde {{since}}.",
+    "total": {
+      "one": "En total, {{n}} bailada y {{time}} en la pista desde {{since}}.",
+      "other": "En total, {{n}} bailadas y {{time}} en la pista desde {{since}}."
+    },
     "changes": "Cambia el {{date}}: {{times}}"
   },
   "profile": {
@@ -369,8 +373,14 @@
       },
       "hours": "{{hours}} a la semana",
       "busiest": "Clase más llena este periodo",
-      "fill": "{{n}} de {{max}} plazas ocupadas",
-      "enrolled": "{{n}} inscritos",
+      "fill": {
+        "one": "Ocupada {{n}} de {{max}} plazas",
+        "other": "Ocupadas {{n}} de {{max}} plazas"
+      },
+      "enrolled": {
+        "one": "{{n}} inscrito",
+        "other": "{{n}} inscritos"
+      },
       "calendar": "Ver en el calendario"
     },
     "term": {
@@ -469,7 +479,7 @@
       "perVisit": "{{price}} la clase suelta"
     },
     "holiday": {
-      "help": "Los días festivos no hay clase. Las sesiones de esos días se cancelan solas y se recuperan si quitas el festivo.",
+      "help": "Los días festivos no hay clase. Las clases de esos días que aún no se han dado se cancelan solas y se recuperan si quitas el festivo.",
       "add": "Nuevo festivo",
       "edit": "Editar festivo",
       "empty": "Todavía no hay festivos.",
@@ -493,6 +503,7 @@
         "other": "Se recuperan {{n}} clases:"
       },
       "cancelsNone": "No hay clases esos días.",
+      "alreadyHeld": "Las clases que ya se han dado no se cancelan.",
       "cancelsNoMore": "No cancela ninguna clase más.",
       "savedUnseen": "Puedes guardar el festivo igualmente, pero no se avisará a nadie.",
       "more": "y {{n}} más",
@@ -1057,7 +1068,7 @@
       "follower": "F",
       "both": "Ambos"
     },
-    "balanceLabel": "{{leaders}} leaders y {{followers}} followers",
+    "balanceLabel": "Leaders: {{leaders}}. Followers: {{followers}}.",
     "is": "Rol: {{role}}",
     "help": {
       "leader": "Propones los pasos y tu pareja sigue tu propuesta. Si no es tu rol, díselo a la escuela.",
@@ -1188,7 +1199,7 @@
     },
     "deactivate": "Dar de baja",
     "deactivateConfirm": "¿Dar de baja a {{name}}?",
-    "deactivateHelp": "Sale de todas sus clases desde la próxima fecha, sus plazas quedan libres y ya no puede entrar en la aplicación. Su historial se conserva, y puedes reactivar la cuenta cuando vuelva.",
+    "deactivateHelp": "Sale de todas sus clases desde la próxima fecha, sus plazas quedan libres, deja las listas de espera y ya no puede entrar en la aplicación. Su historial se conserva, y puedes reactivar la cuenta cuando vuelva; las listas de espera no vuelven solas.",
     "deactivated": "Baja hecha. Su historial se conserva.",
     "reactivate": "Reactivar",
     "reactivated": "Cuenta reactivada. Inscribe de nuevo a esta persona en sus clases."
@@ -1234,7 +1245,10 @@
     "untilDate": "Hasta el {{date}}",
     "leftOn": "Salió después del {{date}}",
     "changedRole": "Cambió de rol después del {{date}}",
-    "places": "{{n}} de {{max}} plazas",
+    "places": {
+      "one": "{{n}} de {{max}} plazas",
+      "other": "{{n}} de {{max}} plazas"
+    },
     "full": "Llena: {{n}} de {{max}} plazas",
     "fullExpected": {
       "one": "Llena: {{n}} de {{max}} plazas, 1 más para alguien que sigue del periodo anterior",
@@ -1588,10 +1602,19 @@
     "inTimeShort": "Avisada a tiempo",
     "lateShort": "Avisada tarde",
     "noneHelp": "Cuando no puedas ir a una clase, avisa a la escuela desde Inicio o Mis clases con «No puedo ir». Para varios días, usa «Voy a estar fuera».",
-    "limitReached": "Has usado las {{max}} ausencias que la escuela permite este periodo.",
+    "limitReached": {
+      "one": "Has usado la única ausencia que la escuela permite este periodo.",
+      "other": "Has usado las {{max}} ausencias que la escuela permite este periodo."
+    },
     "limitShort": "Límite alcanzado",
-    "limitUsed": "{{used}} de {{max}} ausencias usadas en {{term}}.",
-    "limitReachedTerm": "Has usado las {{max}} ausencias permitidas en {{term}}. Habla con la escuela si no puedes venir.",
+    "limitUsed": {
+      "one": "{{used}} de {{max}} ausencia usada en {{term}}.",
+      "other": "{{used}} de {{max}} ausencias usadas en {{term}}."
+    },
+    "limitReachedTerm": {
+      "one": "Has usado la única ausencia permitida en {{term}}. Habla con la escuela si no puedes venir.",
+      "other": "Has usado las {{max}} ausencias permitidas en {{term}}. Habla con la escuela si no puedes venir."
+    },
     "older": "Ausencias anteriores ({{n}})",
     "noShowShort": "No vino, sin avisar",
     "confirmPartner": "Se lo diremos a {{name}}, que puede venir igualmente.",
@@ -1636,7 +1659,10 @@
     "mailMissingHelp": "No se están enviando invitaciones ni enlaces de contraseña.",
     "noAbsences": "Sin ausencias",
     "comingToday": "vienen hoy",
-    "ofEnrolled": "de {{n}} inscritos",
+    "ofEnrolled": {
+      "one": "de {{n}} inscrito",
+      "other": "de {{n}} inscritos"
+    },
     "classesShort": {
       "one": "clase",
       "other": "clases"
@@ -1648,24 +1674,20 @@
       "other": "Vienen {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre)"
     },
     "comingWithVisitors": {
-      "one": "Viene {{total}} de {{enrolled}} (incluye {{visitors}} de visita)",
-      "other": "Vienen {{total}} de {{enrolled}} (incluye {{visitors}} de visita)"
+      "one": "Viene {{total}} de {{enrolled}}, más {{visitors}} de visita",
+      "other": "Vienen {{total}} de {{enrolled}}, más {{visitors}} de visita"
     },
     "comingWithBoth": {
-      "one": "Viene {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre y {{visitors}} de visita)",
-      "other": "Vienen {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre y {{visitors}} de visita)"
+      "one": "Viene {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre), más {{visitors}} de visita",
+      "other": "Vienen {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre), más {{visitors}} de visita"
     },
     "comingBeyondSpots": {
       "one": "Viene {{total}} (incluye {{spots}} de plaza libre)",
       "other": "Vienen {{total}} (incluye {{spots}} de plaza libre)"
     },
-    "comingBeyondVisitors": {
-      "one": "Viene {{total}} (incluye {{visitors}} de visita)",
-      "other": "Vienen {{total}} (incluye {{visitors}} de visita)"
-    },
     "comingBeyondBoth": {
-      "one": "Viene {{total}} (incluye {{spots}} de plaza libre y {{visitors}} de visita)",
-      "other": "Vienen {{total}} (incluye {{spots}} de plaza libre y {{visitors}} de visita)"
+      "one": "Viene {{total}} (incluye {{spots}} de plaza libre), más {{visitors}} de visita",
+      "other": "Vienen {{total}} (incluye {{spots}} de plaza libre), más {{visitors}} de visita"
     },
     "missingLeaderToday": "Hoy faltan leaders: {{n}}",
     "missingFollowerToday": "Hoy faltan followers: {{n}}",
@@ -1684,7 +1706,8 @@
         "one": "1 por inscribir",
         "other": "{{n}} por inscribir"
       }
-    }
+    },
+    "finished": "Terminada"
   },
   "session": {
     "roster": "Asistentes",
@@ -1905,8 +1928,8 @@
     "remove": "Quitar",
     "removeConfirm": "¿Quitar a {{name}} de esta clase?",
     "count": {
-      "one": "incluye {{n}} visitante",
-      "other": "incluye {{n}} visitantes"
+      "one": "más {{n}} visitante",
+      "other": "más {{n}} visitantes"
     },
     "short": {
       "one": "1 visitante",
@@ -1925,7 +1948,9 @@
     "priceOfClass": "Déjalo vacío si paga el precio de una clase suelta: {{price}}.",
     "priceNeeded": "Esta clase no tiene precio de clase suelta. Escribe lo que paga, o 0 si nada.",
     "changePrice": "Lo que paga {{name}}",
-    "noPrice": "Sin precio"
+    "noPrice": "Sin precio",
+    "sameName": "¿Es otra persona?",
+    "addAnyway": "Sí, añadir visitante"
   },
   "stats": {
     "title": "Estadísticas",
@@ -1946,7 +1971,10 @@
     "class": "Clase",
     "sessions": "Clases dadas",
     "enrolled": "Inscritos",
-    "unbalanced": "{{n}} desequilibradas",
+    "unbalanced": {
+      "one": "{{n}} desequilibrada",
+      "other": "{{n}} desequilibradas"
+    },
     "covered": "Plazas cubiertas",
     "time": "Hora",
     "students": "Asistencia de alumnos",
@@ -1957,7 +1985,14 @@
     "byWeekHelp": "Parte de los alumnos inscritos que vinieron, semana a semana.",
     "balanceShort": "L / F",
     "balanceAvg": "Media de L/F",
-    "weekDetail": "{{sessions}} clases · {{absences}} ausencias",
+    "weekClasses": {
+      "one": "{{n}} clase",
+      "other": "{{n}} clases"
+    },
+    "weekAbsences": {
+      "one": "{{n}} ausencia",
+      "other": "{{n}} ausencias"
+    },
     "allTerms": "Todos los periodos",
     "spotsTaken": "Plazas cogidas",
     "spotsOffered": "Plazas ofrecidas",
@@ -1968,7 +2003,10 @@
     "role": "Rol",
     "joined": "Entró",
     "left": "Salió",
-    "classHeld": "{{held}} de {{planned}} clases dadas hasta ahora",
+    "classHeld": {
+      "one": "{{held}} de {{planned}} clases dadas hasta ahora",
+      "other": "{{held}} de {{planned}} clases dadas hasta ahora"
+    },
     "cancelledCount": "Canceladas: {{n}}",
     "inTerm": "{{n}} en total en el periodo",
     "bySession": "Clase a clase",
@@ -2134,7 +2172,7 @@
     "noShowLater": "¿Un alumno te dice que no vendrá? Anótalo junto a su nombre: cuenta como si avisara ahora, y a tiempo puede recuperar la clase.",
     "seesAll": "Ves todas las clases de la escuela. Las tuyas están remarcadas.",
     "seesOwn": "Ves las clases que impartes.",
-    "came": "Vinieron {{total}}",
+    "came": "Vinieron {{everyone}}",
     "calendarLink": "Añádelas a tu calendario",
     "notOnList": "¿Ha venido alguien que no está en la lista? Añádelo como visitante, solo para esta clase.",
     "noticeByStudent": "Cuando empiece la clase, podrás marcar aquí quién no ha venido.",
@@ -2152,7 +2190,7 @@
     "canTitle": "¿Al final puedes darla?",
     "canHelp": "Se lo diremos a la escuela. Si ya había buscado a otra persona, habla con ella.",
     "canSent": "La escuela sabe que sí puedes",
-    "notTheirs": "Lo avisó el alumno: solo puede retirarlo él o la escuela.",
+    "notTheirs": "Los avisos que no has puesto tú solo pueden retirarlos el alumno o la escuela.",
     "cannotReplaced": "La da {{name}}. Si al final puedes, habla con la escuela."
   },
   "recoveries": {
@@ -2224,6 +2262,11 @@
     "invalid": "Revisa este valor.",
     "min": "El mínimo es {{limit}}.",
     "max": "El máximo es {{limit}}.",
+    "tooLong": "Es demasiado largo: como máximo {{limit}} letras.",
+    "lettersOver": {
+      "one": "Sobra 1 letra",
+      "other": "Sobran {{n}} letras"
+    },
     "endsThatNight": "Termina antes de empezar. Corrige la hora de fin o, si acaba otro día, pon el último día.",
     "order": "No puede ser antes que la primera fecha."
   },
@@ -2583,7 +2626,10 @@
       "ended": "Terminado"
     },
     "progress": "{{n}} de {{target}} clases",
-    "people": "{{n}} bailando",
+    "people": {
+      "one": "{{n}} bailando",
+      "other": "{{n}} bailando"
+    },
     "deleteConfirm": "¿Borrar este reto?",
     "deleteHelp": "El alumnado deja de verlo. No se pierde nada de lo bailado.",
     "mine": "Has bailado {{n}} de ellas",
@@ -3010,8 +3056,14 @@
     "lateHelp": "Las clases fuera de plazo no se pueden recuperar, ni retirar el aviso.",
     "owedHelp": "Ya has recuperado alguna clase por adelantado. Los avisos a tiempo la compensan, y los que la compensen no los podrás retirar tú.",
     "partners": "Se lo diremos a {{names}}.",
-    "over": "La escuela permite {{max}} ausencias por periodo y has marcado más de las que te quedan. Desmarca alguna y habla con la escuela.",
-    "limit": "La escuela permite {{max}} ausencias por periodo, así que no puedes avisar de todas desde aquí. Para el resto, habla con la escuela.",
+    "over": {
+      "one": "La escuela permite 1 ausencia por periodo y has marcado más de las que te quedan. Desmarca alguna y habla con la escuela.",
+      "other": "La escuela permite {{max}} ausencias por periodo y has marcado más de las que te quedan. Desmarca alguna y habla con la escuela."
+    },
+    "limit": {
+      "one": "La escuela permite 1 ausencia por periodo, así que no puedes avisar de todas desde aquí. Para el resto, habla con la escuela.",
+      "other": "La escuela permite {{max}} ausencias por periodo, así que no puedes avisar de todas desde aquí. Para el resto, habla con la escuela."
+    },
     "pause": "¿Una lesión o un viaje largo? La escuela puede ponerte en pausa: esas clases no cuentan como ausencias.",
     "submit": {
       "one": "Avisar de 1 clase",
@@ -3118,7 +3170,7 @@
     "noNewPeople": "En la demo no se pueden añadir alumnos, profesores ni gestores. En tu escuela, sí.",
     "noEmail": "En la demo no se puede cambiar la cuenta de correo, y no se envía ningún correo.",
     "notSent": "En la demo no se envía ningún correo. En tu escuela, sí.",
-    "expired": "Tu copia de la demo se ha borrado: pasa tras dos horas sin usarla y cada noche. Entra otra vez para empezar con una nueva."
+    "expired": "Se ha cerrado tu sesión. Las copias de la demo se borran tras dos horas sin usarlas y cada noche: si la tuya ya no está, al entrar empiezas con una nueva."
   },
   "notices": {
     "title": "Avisos",

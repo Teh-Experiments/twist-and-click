@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { School } from './session.model';
 import { SessionService } from './session.service';
 
 describe('SessionService', () => {
@@ -101,6 +102,16 @@ describe('SessionService', () => {
     http.expectOne('api/session').flush(null, { status: 500, statusText: 'Error' });
     await down;
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes the settings of the school again when a page is refused', async () => {
+    service.user.set({ id: 1, name: 'Ana', email: 'a@x.com', role: 'student', locale: null });
+    service.school.set({ name: 'Swing', bulletin_board: true } as School);
+    const check = service.checkWhoIsHere();
+    const school = { name: 'Swing', bulletin_board: false };
+    http.expectOne('api/session').flush({ installed: true, user: service.user(), school });
+    await check;
+    expect(service.school()).toEqual(school);
   });
 
   it('picks the home page by role', () => {

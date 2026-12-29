@@ -41,7 +41,7 @@
         >
           <ng-icon name="iconoirInfoCircle" class="mt-0.5 shrink-0" aria-hidden="true" />
           <span>{{
-            (l.used >= l.max ? 'absences.limitReachedTerm' : 'absences.limitUsed')
+            countKey(l.used >= l.max ? 'absences.limitReachedTerm' : 'absences.limitUsed', l.max)
               | translate: { used: l.used, max: l.max, term: l.term }
           }}</span>
         </p>

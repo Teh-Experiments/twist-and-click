@@ -10,6 +10,7 @@ import {
   SavedHoliday,
 } from '../../../../core/holidays-api.service';
 import { LanguageService } from '../../../../core/language.service';
+import { SchoolClockService } from '../../../../core/school-clock.service';
 import { NotifyService, errorMessage } from '../../../../core/notify.service';
 import { Holiday, HolidayDate } from '../../../../core/school.model';
 import { formatDate } from '../../../../shared/dates.utils';
@@ -60,6 +61,7 @@ export class HolidayDialogComponent {
   private readonly notify = inject(NotifyService);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
+  private readonly today = inject(SchoolClockService).today;
   protected readonly remove = FORM_REMOVE;
   protected readonly countKey = countKey;
   protected readonly error = signal('');
@@ -134,6 +136,10 @@ export class HolidayDialogComponent {
         more: dates.length - LISTED,
       }));
   });
+
+  /** Days gone by, today's among them, keep the classes that were held. */
+  protected readonly begun = computed(() => this.model().starts_on <= this.today());
+  protected readonly allPast = computed(() => this.model().ends_on < this.today());
 
   protected readonly untold = computed(() =>
     untoldVisitors(this.preview(), this.language.current()),

@@ -78,6 +78,19 @@ describe('SessionFiguresComponent', () => {
     expect(textOf(at(8))).toContain('visitors.over.other');
   });
 
+  it('leaves the visitors out of the figure over the enrolled', () => {
+    const { el } = render(
+      sessionDetail({
+        counts: counts({
+          enrolled: { ...counts().enrolled, total: 10 },
+          coming: { ...counts().coming, total: 11 },
+          visitors: 1,
+        }),
+      }),
+    );
+    expect(textOf(el.querySelector<HTMLElement>('.display-num')!).trim()).toBe('10/10');
+  });
+
   it('asks to unblock spots blocked for this date', () => {
     const { el, component } = render(sessionDetail({ open_spots_blocked: true }), true);
     const unblock = vi.fn();

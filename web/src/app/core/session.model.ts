@@ -69,4 +69,6 @@ export interface ValidationErrorBody {
   errors?: Record<string, string[]>;
   /** A 403 from the public demo, for a setting it keeps closed. */
   demo_locked?: boolean;
+  /** A 403 for a part of the app that the school has switched off. */
+  switched_off?: boolean;
 }

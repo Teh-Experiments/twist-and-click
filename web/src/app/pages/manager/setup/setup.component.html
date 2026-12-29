@@ -77,11 +77,14 @@
                     [tint]="tint(b.class.discipline)"
                   />
                   <p class="text-xs tabular" data-testid="room-fill">
-                    {{ 'setup.room.fill' | translate: { n: b.enrolled, max: r.capacity } }}
+                    {{
+                      count('setup.room.fill', b.enrolled)
+                        | translate: { n: b.enrolled, max: r.capacity }
+                    }}
                   </p>
                 } @else {
                   <p class="text-xs tabular">
-                    {{ 'setup.room.enrolled' | translate: { n: b.enrolled } }}
+                    {{ count('setup.room.enrolled', b.enrolled) | translate: { n: b.enrolled } }}
                   </p>
                 }
               </div>
@@ -219,18 +222,32 @@
                   </span>
                 }
               </p>
-              <button
-                hlmBtn
-                variant="outline"
-                size="sm"
-                type="button"
-                class="pointer-events-auto relative z-10"
-                data-testid="term-prices"
-                (click)="prices(t, termCards)"
-              >
-                <ng-icon name="iconoirCoins" aria-hidden="true" />
-                {{ 'setup.term.prices' | translate }}
-              </button>
+              <!-- The whole card opens the term, but beside "Prices" that needs a button to be seen. -->
+              <div class="pointer-events-auto relative z-10 flex flex-wrap gap-2">
+                <button
+                  hlmBtn
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  data-testid="term-edit"
+                  [attr.aria-label]="('common.edit' | translate) + ': ' + t.name"
+                  (click)="termCards.edit(t)"
+                >
+                  <ng-icon name="iconoirEditPencil" aria-hidden="true" />
+                  {{ 'common.edit' | translate }}
+                </button>
+                <button
+                  hlmBtn
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  data-testid="term-prices"
+                  (click)="prices(t, termCards)"
+                >
+                  <ng-icon name="iconoirCoins" aria-hidden="true" />
+                  {{ 'setup.term.prices' | translate }}
+                </button>
+              </div>
             </div>
           </ng-template>
         </app-record-list>

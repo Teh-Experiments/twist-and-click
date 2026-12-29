@@ -17,7 +17,7 @@ import {
 import { UI } from '../../../../shared/ui.imports';
 import { MeterComponent } from '../../../../shared/ui/meter/meter.component';
 import { loader } from '../../../../shared/loader.utils';
-import { classLabel } from '../../../../shared/labels.utils';
+import { countKey, classLabel } from '../../../../shared/labels.utils';
 
 type ChallengeForm = Omit<ChallengeInput, 'dance_class_id'> & { dance_class_id: number | null };
 
@@ -34,6 +34,7 @@ type ChallengeForm = Omit<ChallengeInput, 'dance_class_id'> & { dance_class_id: 
   styleUrl: './challenges-tab.component.scss',
 })
 export class ChallengesTabComponent {
+  protected readonly countKey = countKey;
   private readonly api = inject(EngagementApiService);
   private readonly school = inject(ClassesApiService);
   private readonly dialogs = inject(DialogService);

@@ -23,7 +23,7 @@
         </p>
       </div>
     </div>
-    @if (status(s, s.counts, true); as st) {
+    @if (status(); as st) {
       <app-status [tone]="st.tone" [icon]="st.icon" class="shrink-0">{{
         st.key | translate: st.params
       }}</app-status>
@@ -34,14 +34,13 @@
     <div class="flex flex-col gap-3">
       <div>
         @let come = coming();
-        <p class="mb-1.5 text-sm font-semibold" data-testid="coming">
-          {{ come.key | translate: come.params }}
-        </p>
+        @let words = (finished() ? 'teacher.came' : come.key) | translate: come.params;
+        <p class="mb-1.5 text-sm font-semibold" data-testid="coming">{{ words }}</p>
         <app-meter
           [value]="come.params.total"
           [max]="come.beyond ? come.params.total : come.params.enrolled"
           [tint]="tint()"
-          [label]="come.key | translate: come.params"
+          [label]="words"
         />
       </div>
       @if (s.class.discipline.partnered && s.counts.coming.total) {
@@ -71,7 +70,7 @@
           }
         </ul>
       }
-      @if (s.open_spots; as o) {
+      @if (!finished() && s.open_spots; as o) {
         <app-status tone="warning" icon="iconoirFlash" class="self-start">{{
           'spots.openNow' | translate: { n: o.count, role: ('roles.' + o.role | translate) }
         }}</app-status>

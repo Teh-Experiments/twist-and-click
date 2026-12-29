@@ -158,6 +158,26 @@ describe('EnrolDialogComponent', () => {
     expect(textOf(el.querySelector('[data-testid=price]')!)).toContain('setup.term.per.month');
   });
 
+  it('gives each one’s half of the price for a couple once a partner is picked', async () => {
+    const said = (el: HTMLElement) => textOf(el.querySelector<HTMLElement>('#en-plan')!);
+    const { fixture, el } = await render([
+      term({
+        ...running,
+        price_unit: 'month',
+        prices: [
+          { price_unit: 'month', price: 40, couple_price: 70 },
+          { price_unit: 'quarter', price: 110 },
+        ],
+      }),
+    ]);
+    choose(el, '#en-class', 'Lindy Hop');
+    fixture.detectChanges();
+    expect(said(el)).toMatch(/40/);
+    fill(el, '#en-partner', 'iván sanz');
+    await settle(fixture);
+    expect(said(el)).toMatch(/35/);
+  });
+
   it('starts from the role they danced before', async () => {
     const { fixture, el } = await render();
     choose(el, '#en-class', 'Lindy Hop');

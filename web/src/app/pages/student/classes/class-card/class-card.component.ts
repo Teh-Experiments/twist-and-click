@@ -56,6 +56,10 @@ export class ClassCardComponent {
   protected readonly started = computed(
     () => (this.item().enrolment.term?.starts_on ?? '') <= this.today(),
   );
+  /** Dates have gone by, whether or not they count for the student: a pause leaves them out. */
+  protected readonly begun = computed(() =>
+    this.item().dates.some((d) => d.date < this.today() && d.state !== 'cancelled'),
+  );
   protected readonly leftKey = computed(() => countKey('myClasses.left', this.item().stats.left));
 
   /** The next date: its circle and the day in words. */

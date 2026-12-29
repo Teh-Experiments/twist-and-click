@@ -115,7 +115,7 @@ describe('EnrolmentsComponent', () => {
     });
     const chips = [...el.querySelectorAll('[data-testid=capacity]')];
     expect(chips.map((c) => c.textContent?.trim())).toEqual([
-      'enrolments.places',
+      'enrolments.places.other',
       'enrolments.full',
       'enrolments.overCapacity',
     ]);

@@ -7,7 +7,7 @@
   <button
     brnSelectTrigger
     [id]="id()"
-    [class]="variant() === 'inline' ? 'select-inline' : 'select-trigger'"
+    [class]="triggerClass()"
     [aria-invalid]="showError()"
     [attr.aria-label]="ariaLabel()"
   >
@@ -17,10 +17,15 @@
           [ngTemplateOutlet]="mark"
           [ngTemplateOutletContext]="{ $implicit: o, small: true }"
         />
-        <span class="truncate"
-          >{{ o.key ? (o.key | translate: o.params) : o.label
-          }}{{ o.detail ? ' · ' + o.detail : '' }}</span
-        >
+        <span class="flex min-w-0 flex-col">
+          <span class="truncate"
+            >{{ o.key ? (o.key | translate: o.params) : o.label
+            }}{{ o.detail ? ' · ' + o.detail : '' }}</span
+          >
+          @if (o.sub) {
+            <span class="text-muted-foreground truncate text-sm">{{ o.sub }}</span>
+          }
+        </span>
       </span>
     } @else {
       <span class="text-muted-foreground truncate">{{ placeholder() }}</span>
@@ -46,10 +51,17 @@
           />
           <!-- A flex box (as helm makes the last span) with the text inside, so a long label ends in "…". -->
           <span class="flex min-w-0"
-            ><span class="truncate" data-slot="option-label"
-              >{{ o.key ? (o.key | translate: o.params) : o.label
-              }}{{ o.detail ? ' · ' + o.detail : '' }}</span
-            ></span
+            ><span class="flex min-w-0 flex-col"
+              ><span [class.truncate]="!o.sub" data-slot="option-label"
+                >{{ o.key ? (o.key | translate: o.params) : o.label
+                }}{{ o.detail ? ' · ' + o.detail : '' }}</span
+              >
+              @if (o.sub) {
+                <span class="text-muted-foreground text-sm" data-slot="option-sub">{{
+                  o.sub
+                }}</span>
+              }
+            </span></span
           >
         </hlm-select-item>
       }

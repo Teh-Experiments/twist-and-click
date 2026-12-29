@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { classSummary, counts, sessionDetail, visitor } from '../../../testing/fixtures';
 import { formDialogs, mockDialogs, provideTestApp } from '../../../testing/providers';
@@ -78,5 +79,32 @@ describe('SessionVisitorsService', () => {
     const { service, open } = setup(mockDialogs(true));
     expect(await service.confirmRemoval(visitor())).toBe(true);
     expect(open.mock.calls[0][1]).toMatchObject({ confirm: 'visitors.remove' });
+  });
+
+  it('asks whether someone with the name of a student is somebody else', async () => {
+    const same = new HttpErrorResponse({
+      status: 409,
+      error: { message: 'A student is called Fay', confirm_required: true },
+    });
+    const visitor = { name: 'Fay', role: 'follower', price: null, note: null };
+    const at = async (yes: boolean) => {
+      TestBed.resetTestingModule();
+      const { service, open } = setup(formDialogs({ ...visitor, note: '' }, yes));
+      const save = vi
+        .fn()
+        .mockRejectedValueOnce(same)
+        .mockResolvedValue({ data: { id: 80 } });
+      const added = await service.add(sessionDetail(), save);
+      expect(open.mock.calls[1][1]).toMatchObject({
+        title: 'visitors.sameName',
+        message: 'A student is called Fay',
+        confirm: 'visitors.addAnyway',
+        tone: 'default',
+      });
+      return { added, sent: save.mock.calls.map(([v]) => v) };
+    };
+    expect(await at(true)).toEqual({ added: true, sent: [visitor, { ...visitor, confirm: true }] });
+    // Back to the form, with nobody added.
+    expect(await at(false)).toEqual({ added: false, sent: [visitor] });
   });
 });

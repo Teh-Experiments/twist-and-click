@@ -69,6 +69,11 @@ export class SessionRosterComponent {
     return v.price ?? this.session().visit_price ?? null;
   }
 
+  /** Some absences are for the student or the school to take back, and the teacher is told. */
+  protected readonly notTheirs = computed(() =>
+    this.absent().some((st) => !st.absence!.mine && !this.canRemove(st)),
+  );
+
   /** A notice the student gave is for them or the school to take back. */
   protected canRemove(st: RosterStudent): boolean {
     const notice = st.absence;

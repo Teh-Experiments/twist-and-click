@@ -7,7 +7,7 @@ import { BalanceBarComponent } from '../../../../shared/ui/balance-bar/balance-b
 import { MeterComponent } from '../../../../shared/ui/meter/meter.component';
 
 /**
- * Before a class date: three figures (coming, with those covering open spots, the visitors and
+ * Before a class date: three figures (coming, with those covering open spots, the visitors apart and
  * how many are over the limit, the role balance, open spots or why they are blocked) and the deadline for
  * in-time notices.
  */

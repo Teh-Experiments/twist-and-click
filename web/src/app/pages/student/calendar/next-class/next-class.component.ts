@@ -8,6 +8,7 @@ import { hasStarted } from '../../../../shared/sessions/session-status.utils';
 import { STAGE, UI } from '../../../../shared/ui.imports';
 import { UsualTimesComponent } from '../../../../shared/usual-times/usual-times.component';
 import { StudentCalendarService } from '../student-calendar.service';
+import { countKey } from '../../../../shared/labels.utils';
 
 /**
  * The student's next class on the dark stage: when (the date disc and "in 4
@@ -22,6 +23,7 @@ import { StudentCalendarService } from '../student-calendar.service';
   styleUrl: './next-class.component.scss',
 })
 export class NextClassComponent {
+  protected readonly countKey = countKey;
   private readonly language = inject(LanguageService);
   private readonly calendar = inject(StudentCalendarService);
   private readonly clock = inject(SchoolClockService);

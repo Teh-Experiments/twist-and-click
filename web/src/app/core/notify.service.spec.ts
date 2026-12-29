@@ -79,6 +79,8 @@ describe('errorMessage', () => {
     expect(
       errorMessage(http(403, { message: 'Not in the demo', demo_locked: true }), translate),
     ).toBe('Not in the demo');
+    const off = { message: 'The school has no board', switched_off: true };
+    expect(errorMessage(http(403, off), translate)).toBe('The school has no board');
   });
 
   it("uses the server's message, else a general one", () => {

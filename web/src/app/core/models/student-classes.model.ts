@@ -62,6 +62,7 @@ export interface MyClassDate extends StudentSession {
 export interface MyClassTerm extends ClassTally {
   id: number;
   name: string;
+  starts_on: string;
 }
 
 /** One class in one term, date by date, with every term they took it. */

@@ -140,7 +140,9 @@ export class StudentCalendarComponent {
   );
   private readonly sessions = computed<StudentSession[]>(() => {
     const [from, to] = this.range();
-    return this.shown()?.data.filter((s) => s.date >= from && s.date <= to) ?? [];
+    const days = this.shown()?.data.filter((s) => s.date >= from && s.date <= to) ?? [];
+    // What is over is not among the next classes; the month keeps it.
+    return this.view() === 'month' ? days : days.filter((s) => !this.calendar.isOver(s));
   });
   protected readonly recoveries = computed(() => this.absences.value()?.recoveries ?? null);
   /** The school's limit of absences per term, when it has one. */

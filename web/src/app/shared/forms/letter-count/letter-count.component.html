@@ -1,0 +1,7 @@
+@if (over(); as n) {
+  <p hlmFieldDescription class="text-destructive font-semibold" data-testid="letters">
+    {{ countKey('validation.lettersOver', n) | translate: { n } }}
+  </p>
+} @else if (near()) {
+  <p hlmFieldDescription class="tabular" data-testid="letters">{{ figures() }}</p>
+}

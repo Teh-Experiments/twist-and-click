@@ -70,7 +70,12 @@
     <div class="flex flex-col gap-2 border-t pt-4">
       <p class="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
         <span class="font-semibold">{{
-          (stats.held ? 'myClasses.danced' : 'myClasses.notStarted') | translate: stats
+          (stats.held
+            ? 'myClasses.danced'
+            : begun()
+              ? 'myClasses.noneCounted'
+              : 'myClasses.notStarted'
+          ) | translate: stats
         }}</span>
         @if (started() && stats.left) {
           <span class="text-muted-foreground">{{ leftKey() | translate: { n: stats.left } }}</span>

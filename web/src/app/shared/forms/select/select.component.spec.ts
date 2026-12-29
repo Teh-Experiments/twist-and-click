@@ -11,6 +11,7 @@ const ROOMS: SelectOption<number | null>[] = [
   { value: 3, label: 'Closed', disabled: true },
   { value: 4, label: 'Blue room', tint: '#3366ff' },
   { value: 5, label: 'Paris room', flag: 'flagFrance' },
+  { value: 6, label: 'Hall', sub: 'Spring' },
 ];
 
 @Component({
@@ -70,6 +71,20 @@ describe('SelectComponent', () => {
     expect(button(el, 'room').textContent).toContain('Pick one');
   });
 
+  it('gives a second line of its own to what tells two options apart', async () => {
+    const { el } = await render();
+    expect(button(el, 'room').className).not.toContain('h-auto');
+    choose(el, '#room', 'Hall');
+    expect(button(el, 'room').textContent).toContain('Spring');
+    // The button grows for it.
+    expect(button(el, 'room').className).toContain('h-auto');
+    button(el, 'room').click();
+    TestBed.tick();
+    const sub = document.querySelector('[role="option"] [data-slot="option-sub"]')!;
+    expect(sub.textContent).toBe('Spring');
+    expect(sub.previousElementSibling!.className).not.toContain('truncate');
+  });
+
   it('lists the options with their icons and writes the chosen value to the form', async () => {
     const { el, host } = await render();
     expect(optionsOf(el, '#room')).toEqual([
@@ -79,6 +94,7 @@ describe('SelectComponent', () => {
       'Closed',
       'Blue room',
       'Paris room',
+      'HallSpring',
     ]);
     button(el, 'room').click();
     TestBed.tick();

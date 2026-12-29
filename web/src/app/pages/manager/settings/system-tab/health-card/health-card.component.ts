@@ -108,7 +108,7 @@ export class HealthCardComponent {
       files: (d.files ?? []).join(', '),
       downloaded: d.last_download ? relativeFrom(d.last_download, lang) : '',
       free: d.free === undefined ? '' : formatBytes(d.free, lang),
-      used: d.used ? formatBytes(d.used, lang) : '0 MB',
+      used: formatBytes(d.used ?? 0, lang),
       limit: d.limit ? formatBytes(d.limit, lang) : '',
       version: d.version ?? '',
       date: d.support_ends ? formatDate(d.support_ends, lang, { dateStyle: 'long' }) : '',

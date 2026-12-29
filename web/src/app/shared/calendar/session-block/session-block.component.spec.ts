@@ -102,7 +102,8 @@ describe('SessionBlockComponent', () => {
     const visited = figure({
       counts: { enrolled: 10, coming: 11, claimed: 0, visitors: 1, missing: null },
     });
-    expect(visited.querySelector('[data-testid="has-visitors"]')).not.toBeNull();
+    expect(visited.querySelector('[data-testid="has-visitors"]')!.textContent).toContain('+1');
+    expect(visited.querySelector('[aria-hidden="true"]:not(ng-icon)')!.textContent).toBe('10/10');
   });
 
   it('marks a cancelled date and a missing role', () => {

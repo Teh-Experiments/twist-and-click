@@ -102,7 +102,11 @@ export class RosterComponent {
   );
   protected readonly partnered = computed(() => this.danceClass().discipline.partnered);
   protected readonly options = computed(() => classPriceOptions(this.term(), this.danceClass().id));
+  /** The ways of paying, at the price of someone alone and at each partner's half. */
   protected readonly planOptions = computed(() => planChoices(this.options(), this.money));
+  protected readonly planOptionsWithPartner = computed(() =>
+    planChoices(this.options(), this.money, true),
+  );
   /** Who to add, in their usual role (see usualRole); with a partner too when the manager asks for the second box. */
   protected readonly chosen = signal<Student | null>(null);
   protected readonly addModel = linkedSignal<{ role: DanceRole | null }>(() => {

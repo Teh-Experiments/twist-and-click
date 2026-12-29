@@ -73,12 +73,17 @@
           @if (untold(); as who) {
             <p data-testid="untold">{{ 'visitors.untoldDates' | translate: { who } }}</p>
           }
-        } @else {
+        } @else if (data.holiday || !allPast()) {
           <p>
             {{
               (data.holiday ? 'setup.holiday.cancelsNoMore' : 'setup.holiday.cancelsNone')
                 | translate
             }}
+          </p>
+        }
+        @if (begun()) {
+          <p class="text-muted-foreground" data-testid="already-held">
+            {{ 'setup.holiday.alreadyHeld' | translate }}
           </p>
         }
       </div>

@@ -17,6 +17,7 @@ import {
   StandIns,
 } from '../../../../../testing/providers';
 import {
+  heldDate,
   myClassDate,
   myClassDetail,
   myClassStats,
@@ -124,8 +125,8 @@ describe('ClassPageComponent', () => {
     const { part } = await render(
       myClassDetail({
         stats: myClassStats({ ...none, notices: 0, late: 0, left: 1 }),
-        sessions: [myClassDate()],
-        terms: [{ id: 7, name: 'Autumn', ...none }],
+        sessions: [myClassDate({ date: '2999-01-12' })],
+        terms: [{ id: 7, name: 'Autumn', starts_on: '2026-10-01', ...none }],
         all_time: { since: null, ...none },
         absence_limit: { max: 2, used: { 7: 2 } },
       }),
@@ -136,6 +137,27 @@ describe('ClassPageComponent', () => {
     expect(textOf(part('absence-limit')!)).toContain('absences.limitReachedTerm');
     expect(textOf(part('class-terms')!)).toContain('myClasses.notStarted');
     expect(part('all-time')).toBeNull();
+  });
+
+  it('says that nothing counted, not that it has not started, after a pause', async () => {
+    const none = { held: 0, danced: 0, attendance: null, minutes: 0 };
+    const { part } = await render(
+      myClassDetail({
+        stats: myClassStats({ ...none, notices: 0, late: 0, left: 1 }),
+        sessions: [heldDate({ id: 1, date: '2020-01-07', paused: true }), myClassDate({ id: 2 })],
+        terms: [
+          { id: 7, name: 'Autumn', starts_on: '2020-01-01', ...none },
+          { id: 8, name: 'Winter', starts_on: '2999-01-01', ...none },
+          { id: 6, name: 'Summer', starts_on: '2019-07-01', ...none },
+        ],
+        all_time: { since: null, ...none },
+      }),
+    );
+    expect(part('starts')).toBeNull();
+    const rows = [...part('class-terms')!.querySelectorAll('li')].map((li) => textOf(li));
+    expect(rows[0]).toContain('myClasses.noneCounted');
+    expect(rows[1]).toContain('myClasses.notStarted');
+    expect(rows[2]).toContain('myClasses.noneCounted');
   });
 
   it('offers no partner in a term that is over, but names the one they had', async () => {

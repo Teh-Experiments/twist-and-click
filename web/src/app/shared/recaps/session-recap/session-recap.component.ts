@@ -9,6 +9,7 @@ import { confirm } from '../../confirm-dialog/confirm-dialog.component';
 import { formatDate } from '../../dates.utils';
 import { DialogService } from '../../dialog.service';
 import { FORM_REMOVE, openForm } from '../../form-dialog/form-dialog.component';
+import { letterCount } from '../../forms/letters.utils';
 import { UI } from '../../ui.imports';
 import { MAX_NOTE } from '../recap.utils';
 import { openRecap } from '../recap-dialog/recap-dialog.component';
@@ -80,7 +81,7 @@ export class SessionRecapComponent {
     const { id } = this.session();
     const was = this.recap()?.note ?? null;
     // Two people's, joined when a video arrived, can be longer than one's.
-    const maxLength = Math.max(MAX_NOTE, was?.length ?? 0);
+    const maxLength = Math.max(MAX_NOTE, letterCount(was));
     const save = (note: string | null) => this.api.setNote(id, note, was);
     const saved = await openForm<{ note: string }, unknown>(this.dialogs, {
       title: was ? 'recaps.editNotes' : 'recaps.addNotes',

@@ -47,7 +47,7 @@
             />
             <p class="text-sm tabular">
               {{ 'challenges.progress' | translate: { n: r.c.total, target: r.c.target } }}
-              · {{ 'challenges.people' | translate: { n: r.c.people } }}
+              · {{ countKey('challenges.people', r.c.people) | translate: { n: r.c.people } }}
             </p>
           </div>
           <button

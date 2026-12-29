@@ -64,10 +64,10 @@
           }}
         </p>
       </div>
-    } @else if (options()[0]; as only) {
+    } @else if (onlyPrice(); as only) {
       <p class="text-sm" data-testid="price">
         <span class="font-medium">{{ 'enrolments.price' | translate }}</span>
-        {{ 'setup.term.per.' + only.price_unit | translate: { price: money(only.price) } }}
+        {{ 'setup.term.per.' + only.unit | translate: { price: money(only.amount) } }}
       </p>
     }
     <div hlmField>

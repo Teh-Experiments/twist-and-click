@@ -10,6 +10,11 @@
       @if (r.video_url) {
         <app-recap-player [recap]="r" />
       }
+      @if (r.cancelled) {
+        <app-status class="self-start" tone="danger" icon="iconoirProhibition">{{
+          'calendar.cancelled' | translate
+        }}</app-status>
+      }
       @if (r.missed) {
         <app-status class="self-start" tone="warning" icon="iconoirCalendarXmark">{{
           'recaps.missed' | translate

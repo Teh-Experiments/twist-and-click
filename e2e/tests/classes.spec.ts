@@ -193,7 +193,7 @@ test('someone visiting from another city is written down for one class', async (
   const visitor = page.getByRole('listitem').filter({ hasText: name });
   await expect(visitor).toContainText('Visitante');
   await expect(visitor).toContainText('Baila en Lisboa');
-  await expect(page.getByText(/incluye \d+ visitante/).first()).toBeVisible();
+  await expect(page.getByText(/más \d+ (visitante|de visita)/).first()).toBeVisible();
 
   // Without a price of their own, they pay the class's for a single class.
   const paid = visitor.getByTestId('visitor-price');

@@ -75,7 +75,9 @@
       <div class="text-muted-foreground flex flex-col gap-2 text-sm">
         @if (short()) {
           <p class="text-foreground font-semibold" role="status" data-testid="away-limit">
-            {{ (over() ? 'away.over' : 'away.limit') | translate: { max: max() } }}
+            {{
+              countKey(over() ? 'away.over' : 'away.limit', max() ?? 0) | translate: { max: max() }
+            }}
           </p>
         }
         @if (late()) {

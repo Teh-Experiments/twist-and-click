@@ -28,4 +28,17 @@ describe('plan options', () => {
       { value: 'month', key: 'setup.term.units.month', detail: '40 €' },
     ]);
   });
+
+  it('gives each of a couple their half of the couple price, when there is one', () => {
+    const couples = [
+      { price_unit: 'month' as const, price: 40, couple_price: 70 },
+      { price_unit: 'quarter' as const, price: 110, couple_price: null },
+    ];
+    const money = (n: number) => `${n} €`;
+    const each = (withPartner?: boolean) =>
+      planChoices(couples, money, withPartner).map((o) => o.detail);
+    expect(each(true)).toEqual(['35 €', '110 €']);
+    expect(each(false)).toEqual(['40 €', '110 €']);
+    expect(each()).toEqual(['40 €', '110 €']);
+  });
 });

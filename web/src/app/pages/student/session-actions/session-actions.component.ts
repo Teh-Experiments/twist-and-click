@@ -3,6 +3,7 @@ import { SchoolClockService } from '../../../core/school-clock.service';
 import { StudentSession } from '../../../core/school.model';
 import { hasStarted } from '../../../shared/sessions/session-status.utils';
 import { UI } from '../../../shared/ui.imports';
+import { countKey } from '../../../shared/labels.utils';
 
 /**
  * One date of a class for the student, at the end of its row: cancelled, on
@@ -17,6 +18,7 @@ import { UI } from '../../../shared/ui.imports';
   styleUrl: './session-actions.component.scss',
 })
 export class SessionActionsComponent {
+  protected readonly countKey = countKey;
   readonly session = input.required<StudentSession>();
   readonly busy = input(false);
   /** The school's maximum absences per term, to explain a date without a button. */

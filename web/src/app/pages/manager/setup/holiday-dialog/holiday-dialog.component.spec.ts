@@ -211,4 +211,18 @@ describe('HolidayDialogComponent', () => {
     await first('2026-12-24');
     expect(last()).toBe('2026-12-24');
   });
+
+  it('says that classes already held stay, for days gone by', async () => {
+    const held = (page: Page) => page.el.querySelector('[data-testid=already-held]');
+    const page = await render({ sessions: [] });
+    await write(page, '2020-01-07', '2020-01-07');
+    expect(held(page)).not.toBeNull();
+    // There were classes on that day: not "there are none".
+    expect(textOf(box(page.el)!)).not.toContain('setup.holiday.cancelsNone');
+    await write(page, '2020-01-07', '2999-01-08');
+    expect(held(page)).not.toBeNull();
+    expect(textOf(box(page.el)!)).toContain('setup.holiday.cancelsNone');
+    await write(page, '2999-01-07', '2999-01-08');
+    expect(held(page)).toBeNull();
+  });
 });

@@ -184,8 +184,10 @@ describe('SessionRosterComponent', () => {
     );
     const teacher = named(true, true);
     expect(teacher.map(([action]) => action)).toEqual(
-      expect.arrayContaining(['session.markNoShow', 'session.undoNoShow']),
+      expect.arrayContaining(['session.markNoShow']),
     );
+    // The notice is the student's: no button that does nothing.
+    expect(teacher.map(([action]) => action)).not.toContain('session.undoNoShow');
     for (const [, name] of [...manager, ...teacher]) expect(name).toBeTruthy();
   });
 

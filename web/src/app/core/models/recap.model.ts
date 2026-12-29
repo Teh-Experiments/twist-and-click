@@ -22,6 +22,8 @@ export interface Recap {
   poster_url: string | null;
   /** The database knows it but the file is gone, after restoring a copy. Students get only its notes. */
   file_missing: boolean;
+  /** The class was cancelled after someone had written or recorded it. */
+  cancelled: boolean;
   /** On the list only: the student did not come to this class. */
   missed?: boolean;
 }

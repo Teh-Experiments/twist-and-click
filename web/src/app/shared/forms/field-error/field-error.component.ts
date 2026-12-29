@@ -9,6 +9,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { BrnFieldA11yService } from '@spartan-ng/brain/field';
 import { addErrorPlace } from '../error-places.utils';
 import { dropOutdatedError } from '../form-errors.utils';
+import { TooLongError } from '../long-text.validators';
 
 /** The translation key for each kind of error a field can have. */
 const KEYS: Record<string, string> = {
@@ -16,6 +17,7 @@ const KEYS: Record<string, string> = {
   email: 'validation.email',
   min: 'validation.min',
   max: 'validation.max',
+  tooLong: 'validation.tooLong',
   passwordMismatch: 'auth.passwordMismatch',
   endsThatNight: 'validation.endsThatNight',
   order: 'validation.order',
@@ -26,6 +28,7 @@ const KEYS: Record<string, string> = {
 /** The number a figure can't go under or over, for the text that says it. */
 function limitOf(error: ValidationError): number | undefined {
   if (error instanceof MinValidationError) return error.min;
+  if (error.kind === 'tooLong') return (error as TooLongError).limit;
   return error instanceof MaxValidationError ? error.max : undefined;
 }
 

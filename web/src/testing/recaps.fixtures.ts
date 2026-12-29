@@ -20,6 +20,7 @@ export function recap(over: Partial<Recap> = {}): Recap {
     video_url: 'api/recaps/5/video',
     poster_url: 'api/recaps/5/poster?v=abc',
     file_missing: false,
+    cancelled: false,
     ...over,
   };
 }

@@ -103,7 +103,8 @@ export class PostDialogComponent {
     (this.options.value()?.classes ?? []).map((row) => ({
       value: row,
       label: classLabel(row.class, this.language.current()),
-      detail: row.term.name,
+      // The class alone fills a phone: the term, which tells two apart, goes under it.
+      sub: row.term.name,
     })),
   );
   protected readonly styleOptions = computed<SelectOption[]>(() =>

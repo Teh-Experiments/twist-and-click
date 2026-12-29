@@ -234,24 +234,30 @@
               }
             </app-status>
           }
-          <button
-            hlmBtn
-            variant="ghost"
-            size="sm"
-            (click)="removeAbsence.emit(st)"
-            [disabled]="busy() || !canRemove(st)"
-            [title]="canRemove(st) ? '' : ('teacher.notTheirs' | translate)"
-            [attr.aria-label]="
-              ((teacher() ? 'session.undoNoShow' : 'session.removeAbsence') | translate) +
-              ': ' +
-              st.name
-            "
-          >
-            {{ (teacher() ? 'session.undoNoShow' : 'session.removeAbsence') | translate }}
-          </button>
+          @if (canRemove(st)) {
+            <button
+              hlmBtn
+              variant="ghost"
+              size="sm"
+              (click)="removeAbsence.emit(st)"
+              [disabled]="busy()"
+              [attr.aria-label]="
+                ((teacher() ? 'session.undoNoShow' : 'session.removeAbsence') | translate) +
+                ': ' +
+                st.name
+              "
+            >
+              {{ (teacher() ? 'session.undoNoShow' : 'session.removeAbsence') | translate }}
+            </button>
+          }
         </li>
       }
     </ul>
+    @if (notTheirs()) {
+      <p class="text-muted-foreground mt-2 text-xs" data-testid="not-theirs">
+        {{ 'teacher.notTheirs' | translate }}
+      </p>
+    }
   </section>
 }
 

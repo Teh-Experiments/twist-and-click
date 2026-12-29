@@ -82,6 +82,9 @@
                 [rows]="field.rows ?? 3"
                 [formField]="textarea(field.key)"
               ></textarea>
+              @if (field.maxLength; as max) {
+                <app-letter-count [field]="textarea(field.key)" [max]="max" />
+              }
             }
             @case ('password') {
               <input

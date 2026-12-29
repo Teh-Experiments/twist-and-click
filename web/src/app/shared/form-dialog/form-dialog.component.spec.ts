@@ -117,10 +117,15 @@ it('keeps the lines of a long text, up to its most letters', async () => {
   const box = el.querySelector('textarea')!;
   expect(box.value).toBe('one\ntwo');
   expect(box.rows).toBe(3);
+  // With a limit of the browser's own, what is pasted would be cut without a word.
+  expect(box.hasAttribute('maxlength')).toBe(false);
   fill(el, 'textarea', 'one\ntwo\nthree');
   clickButton(el, 'common.save');
   await settle(fixture);
   expect(save).not.toHaveBeenCalled();
+  expect(box.value).toBe('one\ntwo\nthree');
+  expect(textOf(el)).toContain('validation.tooLong');
+  expect(textOf(el)).toContain('validation.lettersOver.other');
   fill(el, 'textarea', 'one\ntwo\n3');
   clickButton(el, 'common.save');
   await settle(fixture);

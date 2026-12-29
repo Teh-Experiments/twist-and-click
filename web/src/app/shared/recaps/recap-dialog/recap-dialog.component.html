@@ -59,6 +59,7 @@
             [formField]="form.note"
             [placeholder]="'recaps.notePlaceholder' | translate"
           ></textarea>
+          <app-letter-count [field]="form.note" [max]="maxNote" />
           <app-field-error [field]="form.note" />
         </div>
       }

@@ -30,6 +30,6 @@ export function placesText(
   const { total } = c.counts;
   const expected = c.expected ?? 0;
   const full = total < c.capacity ? countKey('fullExpected', expected) : 'full';
-  const key = over ? 'overCapacity' : isFull(c) ? full : 'places';
+  const key = over ? 'overCapacity' : isFull(c) ? full : countKey('places', total);
   return { key: `enrolments.${key}`, params: { n: total, max: c.capacity, over, expected } };
 }

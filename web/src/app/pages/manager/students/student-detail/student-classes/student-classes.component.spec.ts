@@ -113,6 +113,21 @@ describe('StudentClassesComponent', () => {
     expect(rows[1].querySelector('[data-testid=price]')).toBeNull();
   });
 
+  it('shows whoever has a partner their half of the price for a couple', () => {
+    const partner = { couple_id: 1, user_id: 21, name: 'Iván' };
+    const couple = [
+      { price_unit: 'month' as const, price: 40, couple_price: 70 },
+      { price_unit: 'quarter' as const, price: 110, couple_price: 200 },
+    ];
+    const { rows } = render([enrolment({ partner }), enrolment({ id: 41, partner: null })], {
+      editable: true,
+      terms: [term({ price_unit: 'month', prices: couple })],
+    });
+    const plans = rows.map((r) => textOf(r.querySelector<HTMLElement>('[data-testid=plan]')!));
+    expect(plans[0]).toContain('35');
+    expect(plans[1]).toContain('40');
+  });
+
   it('offers only what applies: no role without partners, no price with one, only dates once ended', () => {
     const { rows } = render(
       [
