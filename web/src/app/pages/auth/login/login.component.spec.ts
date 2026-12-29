@@ -12,7 +12,7 @@ describe('LoginComponent', () => {
   it('logs in and goes to the home page of the role', async () => {
     const { fixture, el, session, router } = setupAuthPage(LoginComponent);
     const login = vi.spyOn(session, 'login').mockResolvedValue(manager);
-    const use = vi.spyOn(TestBed.inject(LanguageService), 'use').mockResolvedValue();
+    const use = vi.spyOn(TestBed.inject(LanguageService), 'use').mockResolvedValue(true);
     fill(el, '#l-email', 'ana@example.com');
     fill(el, '#l-password', 'secret');
     submit(el);

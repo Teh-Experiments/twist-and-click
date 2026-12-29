@@ -1,21 +1,33 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslateService, provideTranslateService } from '@ngx-translate/core';
+import { TranslateLoader, TranslateService, provideTranslateService } from '@ngx-translate/core';
+import { Subject, of, throwError } from 'rxjs';
 import de from '../../../public/i18n/de.json';
 import en from '../../../public/i18n/en.json';
 import es from '../../../public/i18n/es.json';
 import fr from '../../../public/i18n/fr.json';
 import { APP_ICONS } from './icons.config';
 import { LANGUAGES, LanguageService } from './language.service';
+import { NotifyService } from './notify.service';
 
 describe('LanguageService', () => {
   let service: LanguageService;
   let translate: TranslateService;
+  const texts = vi.fn();
+  const notify = { error: vi.fn() };
 
   beforeEach(() => {
     localStorage.clear();
+    document.documentElement.lang = '';
+    notify.error.mockClear();
+    texts.mockReset().mockImplementation((lang: string) => of({ hello: `hello-${lang}` }));
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['pt-PT']);
     TestBed.configureTestingModule({
-      providers: [provideTranslateService({ fallbackLang: 'es' })],
+      providers: [
+        provideTranslateService({
+          loader: { provide: TranslateLoader, useValue: { getTranslation: texts } },
+        }),
+        { provide: NotifyService, useValue: notify },
+      ],
     });
     service = TestBed.inject(LanguageService);
     translate = TestBed.inject(TranslateService);
@@ -80,6 +92,72 @@ describe('LanguageService', () => {
   it('remembers the language shown, even one not chosen', async () => {
     await service.init(null, 'en');
     expect(localStorage.getItem('tc.lang.last')).toBe('en');
+  });
+
+  describe('when the texts of a language do not come', () => {
+    const without = (missing: string) =>
+      texts.mockImplementation((lang: string) =>
+        lang === missing ? throwError(() => new Error('offline')) : of({ hello: `hello-${lang}` }),
+      );
+
+    it('stays in the one it was, and says so', async () => {
+      await service.use('es');
+      without('en');
+      expect(await service.use('en')).toBe(false);
+      expect(translate.instant('hello')).toBe('hello-es');
+      expect(service.current()).toBe('es');
+      expect(document.documentElement.lang).toBe('es');
+      expect(localStorage.getItem('tc.lang')).toBe('es');
+      expect(notify.error).toHaveBeenCalledWith(null, 'common.loadFailed');
+    });
+
+    it('takes them the next time', async () => {
+      await service.use('es');
+      without('en');
+      await service.use('en');
+      without('nothing');
+      expect(await service.use('en')).toBe(true);
+      expect(translate.instant('hello')).toBe('hello-en');
+    });
+
+    it('starts in the preloaded one', async () => {
+      without('fr');
+      service.preload();
+      await service.init('fr', 'es');
+      expect(service.current()).toBe('es');
+      expect(translate.instant('hello')).toBe('hello-es');
+      expect(notify.error).not.toHaveBeenCalled();
+    });
+
+    it('starts in another when the preloaded one is the one missing', async () => {
+      localStorage.setItem('tc.lang', 'fr');
+      without('fr');
+      service.preload();
+      await service.init(null, 'fr');
+      expect(translate.instant('hello')).toBe('hello-es');
+      // Theirs again as soon as it can be loaded.
+      expect(localStorage.getItem('tc.lang')).toBe('fr');
+    });
+
+    it('still starts without any', async () => {
+      texts.mockReturnValue(throwError(() => new Error('offline')));
+      service.preload();
+      await expect(service.init(null, 'es')).resolves.toBeUndefined();
+    });
+  });
+
+  it('shows the last one chosen, whichever comes first', async () => {
+    await service.use('es');
+    const slow = new Subject<object>();
+    texts.mockImplementation((lang: string) => (lang === 'fr' ? slow : of({ hello: 'hello-en' })));
+    const french = service.use('fr');
+    await service.use('en');
+    slow.next({ hello: 'hello-fr' });
+    slow.complete();
+    await french;
+    expect(service.current()).toBe('en');
+    expect(localStorage.getItem('tc.lang')).toBe('en');
+    expect(translate.instant('hello')).toBe('hello-en');
   });
 
   it('has a flag of its own for each language', () => {

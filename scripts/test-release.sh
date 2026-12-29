@@ -72,8 +72,8 @@ serves() {
 serves "" '<app-root' || fail "index.html is not served"
 serves manager/students '<app-root' || fail "deep links do not reach index.html"
 # Every language of the app has its guides: Settings links to them.
-for file in "$APP"/i18n/*.json; do
-  lang=$(basename "$file" .json)
+for folder in "$APP"/api/lang/*/; do
+  lang=$(basename "$folder")
   for guide in install manager skins; do
     serves "guides/$lang/$guide.html" '<h1' || fail "the guide $lang/$guide is not served"
   done

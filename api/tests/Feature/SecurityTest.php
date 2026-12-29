@@ -52,6 +52,13 @@ class SecurityTest extends TestCase
             ->assertHeaderMissing('Access-Control-Allow-Origin');
     }
 
+    public function test_browsers_keep_no_copy_of_the_answers(): void
+    {
+        $this->assertSame('no-store, private', $this->getJson('/api/session')->assertOk()->headers->get('Cache-Control'));
+        // Nor of the refusals.
+        $this->assertSame('no-store, private', $this->getJson('/api/notices')->assertUnauthorized()->headers->get('Cache-Control'));
+    }
+
     public function test_reset_with_an_unknown_email_looks_like_a_bad_token(): void
     {
         $this->postJson('/api/auth/reset-password', [

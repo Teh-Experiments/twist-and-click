@@ -17,7 +17,7 @@
 // scripts/publish-release.mjs: the signing key never reaches CI.
 //
 // Zip layout (its contents go in the website's root folder):
-//   index.html, *.js, *.css, i18n/   the compiled Angular app
+//   index.html, *.js, *.css          the compiled Angular app
 //   .htaccess                        Apache rules: /api -> Laravel, the rest -> Angular
 //   index.php                        serves index.html with <base href> set to the
 //                                    folder it is in (root or subfolder)

@@ -39,7 +39,8 @@ export class UserMenuComponent {
    */
   protected async pick(code: string): Promise<void> {
     await this.language.use(code);
-    if (!this.session.user()?.locale) return;
+    // Its texts did not come, or another one was chosen meanwhile.
+    if (this.language.current() !== code || !this.session.user()?.locale) return;
     try {
       await this.session.saveLocale(code);
     } catch (err) {

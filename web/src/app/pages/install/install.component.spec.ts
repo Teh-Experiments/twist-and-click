@@ -286,7 +286,7 @@ describe('InstallComponent', () => {
 
   it('switches the wizard language', async () => {
     const { el, fixture } = await render();
-    const use = vi.spyOn(TestBed.inject(LanguageService), 'use').mockResolvedValue();
+    const use = vi.spyOn(TestBed.inject(LanguageService), 'use').mockResolvedValue(true);
     choose(el, 'app-select', 'English');
     await settle(fixture);
     expect(use).toHaveBeenCalledWith('en');

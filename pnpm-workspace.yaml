@@ -25,4 +25,3 @@ minimumReleaseAgeExclude:
   - '@angular/platform-browser@22.3.4'
   - '@angular/router@22.3.4'
   - '@ngx-translate/core@18.2.0'
-  - '@ngx-translate/http-loader@18.2.0'

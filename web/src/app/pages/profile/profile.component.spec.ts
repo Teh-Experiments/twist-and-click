@@ -43,7 +43,7 @@ describe('ProfileComponent', () => {
     session.user.set(user);
     const router = TestBed.inject(Router);
     vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
-    const use = vi.spyOn(TestBed.inject(LanguageService), 'use').mockResolvedValue();
+    const use = vi.spyOn(TestBed.inject(LanguageService), 'use').mockResolvedValue(true);
     const fixture = TestBed.createComponent(ProfileComponent);
     fixture.detectChanges();
     await settle(fixture);

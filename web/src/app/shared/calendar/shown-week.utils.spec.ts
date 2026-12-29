@@ -11,7 +11,7 @@ describe('shownWeek', () => {
     const route = TestBed.inject(ActivatedRoute);
     if (day) vi.spyOn(route.snapshot.queryParamMap, 'get').mockReturnValue(day);
     TestBed.inject(SchoolClockService).now.set(Date.parse('2026-12-23T10:00:00Z'));
-    TestBed.inject(LanguageService).use('en');
+    TestBed.inject(LanguageService).current.set('en');
     return TestBed.runInInjectionContext(() => shownWeek());
   }
 

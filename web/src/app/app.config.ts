@@ -12,7 +12,6 @@ import {
   withNavigationErrorHandler,
 } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
-import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
 import { apiInterceptor } from './core/api.interceptor';
 import { LanguageService } from './core/language.service';
@@ -22,6 +21,7 @@ import { PageTitleService } from './core/page-title.service';
 import { PreviousPageService } from './core/previous-page.service';
 import { PushService } from './core/push.service';
 import { SessionService } from './core/session.service';
+import { provideTexts } from './core/text-loader.config';
 import { ThemeService } from './core/theme.service';
 import { loadAppIcons, provideAppIcons } from './core/icon-loader.config';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
@@ -57,9 +57,7 @@ export const appConfig: ApplicationConfig = {
     // Laravel sets the XSRF-TOKEN cookie; Angular sends it back as X-XSRF-TOKEN by default.
     provideHttpClient(withInterceptors([apiInterceptor])),
     // No fallback language: every file in public/i18n holds the same keys (see language.service.spec.ts).
-    provideTranslateService({
-      loader: provideTranslateHttpLoader({ prefix: 'i18n/', suffix: '.json' }),
-    }),
+    provideTranslateService({ loader: provideTexts() }),
     provideAppInitializer(initApp),
     provideSpartanHlm(),
     provideAppIcons(),
