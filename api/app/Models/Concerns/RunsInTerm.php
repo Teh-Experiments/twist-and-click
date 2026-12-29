@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\Term;
 use Carbon\CarbonImmutable;
@@ -88,5 +89,17 @@ trait RunsInTerm
     {
         return $this->firstDay()->toDateString() <= $to->toDateString()
             && $this->lastDay()->toDateString() >= $from->toDateString();
+    }
+
+    /** Was a class held on a day it covers, before the given one? A cancelled date is none. */
+    public function hadClassBefore(CarbonImmutable $day): bool
+    {
+        return ClassSession::query()
+            ->where('dance_class_id', $this->dance_class_id)
+            ->where('term_id', $this->term_id)
+            ->where('date', '>=', $this->firstDay()->toDateString())
+            ->where('date', '<', $day->toDateString())
+            ->where('status', SessionStatus::Scheduled)
+            ->exists();
     }
 }

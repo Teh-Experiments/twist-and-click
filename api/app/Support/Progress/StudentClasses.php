@@ -86,9 +86,10 @@ class StudentClasses
         }
 
         $spans = $mine->where('term_id', $term->id)->values();
+        $dates = $this->dates->all($mine);
         $enrolment = $this->pick($spans);
         $this->couples->attach(collect([$enrolment]));
-        $sessions = $this->dates->all($spans)->get(ClassDates::key($enrolment), collect());
+        $sessions = $dates->get(ClassDates::key($enrolment), collect());
         $outcomes = $this->dates->outcomes($history);
         $all = $this->entries($history, $class->id);
         $danced = $all->filter(fn (HistoryEntry $e) => $e->danced());
@@ -100,7 +101,7 @@ class StudentClasses
             'sessions' => collect($this->sessions->present($student, $sessions, $spans))
                 ->map(fn (array $s) => $s + ['outcome' => $outcomes->get($s['id'])]),
             // Every term they took this class, the latest first.
-            'terms' => $terms->map(fn (Term $t) => ['id' => $t->id, 'name' => $t->name, 'starts_on' => $t->starts_on->toDateString()]
+            'terms' => $terms->map(fn (Term $t) => ['id' => $t->id, 'name' => $t->name, 'begun' => $this->begun($t, $dates->get($class->id.'-'.$t->id, collect()))]
                 + $this->tally($all->filter(fn (HistoryEntry $e) => $e->session->term_id === $t->id))),
             'all_time' => ['since' => $danced->first()?->date] + $this->tally($all),
             ...$this->rules($student, $sessions),
@@ -151,6 +152,18 @@ class StudentClasses
         $today = $this->scheduler->today()->toDateString();
 
         return $terms->last(fn (Term $t) => $t->ends_on->toDateString() >= $today) ?? $terms->first();
+    }
+
+    /**
+     * Have their classes of a term begun? True too once the term is over,
+     * though all its dates were cancelled.
+     *
+     * @param  Collection<int, ClassSession>  $sessions
+     */
+    private function begun(Term $term, Collection $sessions): bool
+    {
+        return $term->ends_on->toDateString() < $this->scheduler->today()->toDateString()
+            || $sessions->contains(fn (ClassSession $s) => $s->status === SessionStatus::Scheduled && $this->absences->hasStarted($s));
     }
 
     /**

@@ -82,7 +82,7 @@ class ErasePerson
         DB::table('spot_alerts')->where('user_id', $id)->delete();
         // From before they had an account. A name is all there is to go by, and a
         // visitor since then is somebody else who has the same one.
-        DB::table('session_visitors')->where('name', $name)
+        DB::table('session_visitors')->whereIn('name', [$name, Str::squish($name)])
             ->whereIn('class_session_id', ClassSession::query()->select('id')->where('starts_at', '<', $person->created_at))
             ->update(['name' => self::name(), 'note' => null]);
         DB::table('waitlist_entries')->where('user_id', $id)->delete();

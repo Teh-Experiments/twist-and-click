@@ -5,9 +5,7 @@ namespace App\Models;
 use App\Casts\PlainDate;
 use App\Enums\DanceRole;
 use App\Enums\PriceUnit;
-use App\Enums\SessionStatus;
 use App\Models\Concerns\RunsInTerm;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
@@ -48,18 +46,6 @@ class Enrolment extends Model
     public function scopeRenewing(Builder $query): void
     {
         $query->where('from_waitlist', false);
-    }
-
-    /** Was a class held on a day it covers, before the given one? A cancelled date is none. */
-    public function hadClassBefore(CarbonImmutable $day): bool
-    {
-        return ClassSession::query()
-            ->where('dance_class_id', $this->dance_class_id)
-            ->where('term_id', $this->term_id)
-            ->where('date', '>=', $this->firstDay()->toDateString())
-            ->where('date', '<', $day->toDateString())
-            ->where('status', SessionStatus::Scheduled)
-            ->exists();
     }
 
     /** @return BelongsTo<User, $this> */

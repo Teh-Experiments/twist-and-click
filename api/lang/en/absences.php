@@ -6,7 +6,7 @@ return [
     'not_enrolled' => 'This student is not enrolled in this class for this term.',
     'already' => 'The absence is already noted.',
     'too_late_to_withdraw' => 'The deadline has passed, so the notice can no longer be withdrawn. Ask the school if you can come after all.',
-    'limit_reached' => 'You have reached the school\'s limit of :max absences this term. Please contact the school.',
+    'limit_reached' => '{1} You have used the one absence the school allows this term. Please contact the school.|[2,*] You have reached the school\'s limit of :max absences this term. Please contact the school.',
     'recovery_used' => 'The school has already marked this notice\'s recovery as used, so only the school can withdraw it. If you can come after all, let them know.',
     'no_recoveries' => 'There are no recoveries left to use.',
     'recovery_day' => 'No later than :date, when the last term ends.',

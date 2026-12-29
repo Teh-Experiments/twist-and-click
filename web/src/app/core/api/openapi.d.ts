@@ -6201,7 +6201,7 @@ export interface operations {
             terms: {
               id: number;
               name: string;
-              starts_on: string;
+              begun: boolean;
               held: number;
               danced: number;
               attendance: number | null;
@@ -11311,21 +11311,6 @@ export interface operations {
         };
       };
       401: components['responses']['AuthenticationException'];
-      /** @description An error */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /**
-             * @description Error overview.
-             * @example The school does not use notifications.
-             */
-            message: string;
-          };
-        };
-      };
       422: components['responses']['ValidationException'];
       /** @description Too many requests */
       429: {
@@ -11443,21 +11428,6 @@ export interface operations {
         };
       };
       401: components['responses']['AuthenticationException'];
-      /** @description An error */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /**
-             * @description Error overview.
-             * @example The school does not use notifications.
-             */
-            message: string;
-          };
-        };
-      };
       /** @description Too many requests */
       429: {
         headers: {

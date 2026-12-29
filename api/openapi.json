@@ -5589,8 +5589,8 @@
                                                     "name": {
                                                         "type": "string"
                                                     },
-                                                    "starts_on": {
-                                                        "type": "string"
+                                                    "begun": {
+                                                        "type": "boolean"
                                                     },
                                                     "held": {
                                                         "type": "integer"
@@ -5611,7 +5611,7 @@
                                                 "required": [
                                                     "id",
                                                     "name",
-                                                    "starts_on",
+                                                    "begun",
                                                     "held",
                                                     "danced",
                                                     "attendance",
@@ -18346,28 +18346,6 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "An error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "The school does not use notifications."
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "429": {
                         "description": "Too many requests",
                         "content": {
@@ -18573,28 +18551,6 @@
                                     },
                                     "required": [
                                         "sent"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "An error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "The school does not use notifications."
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }

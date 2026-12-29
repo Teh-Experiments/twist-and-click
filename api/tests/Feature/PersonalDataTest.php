@@ -114,6 +114,16 @@ class PersonalDataTest extends CouplesTestCase
         $this->assertSame([['name' => 'Deleted person', 'note' => null], ['name' => 'Ana', 'note' => 'From Lisbon']], $left);
     }
 
+    public function test_a_visit_is_hers_whatever_the_spaces_in_her_name(): void
+    {
+        $this->ana->forceFill(['name' => 'Ana  Paz', 'created_at' => '2027-02-08 10:00:00'])->save();
+        $this->lindy->sessions()->orderBy('starts_at')->firstOrFail()->visitors()->create(['name' => 'Ana Paz', 'role' => 'follower']);
+
+        $this->deleteData($this->ana)->assertNoContent();
+
+        $this->assertSame('Deleted person', SessionVisitor::query()->sole()->name);
+    }
+
     public function test_she_is_called_so_in_the_language_of_whoever_reads(): void
     {
         $session = $this->lindy->sessions()->orderBy('starts_at')->firstOrFail();

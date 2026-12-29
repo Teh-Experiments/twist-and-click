@@ -16,6 +16,7 @@ use App\Support\Enrolment\EnrolmentRules;
 use App\Support\Enrolment\Enrolments;
 use App\Support\Push\Notices;
 use App\Support\Schedule\SessionScheduler;
+use App\Support\System\SwitchedOff;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -78,7 +79,7 @@ class Waitlist
     /** A student puts themselves on the list of a class with no place for their role. Twice is once, with the last role. */
     public function join(User $student, DanceClass $class, ?string $role): WaitlistEntry
     {
-        abort_unless(Setting::current()->waitlist_join_enabled, 403, __('waitlist.school_adds'));
+        SwitchedOff::unless(Setting::current()->waitlist_join_enabled, __('waitlist.school_adds'));
 
         return $this->add($student, $class, $role, bySchool: false);
     }

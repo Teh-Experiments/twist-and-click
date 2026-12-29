@@ -153,6 +153,13 @@ class RecoveriesLimitsCalendarTest extends TestCase
             ->assertJsonPath('recoveries_expired', 0);
     }
 
+    public function test_a_limit_of_one_absence_reads_well(): void
+    {
+        Setting::current()->update(['max_absences_per_term' => 1]);
+        $this->report('2027-01-05')->assertCreated();
+        $this->report('2027-01-12')->assertStatus(422)->assertJsonPath('message', 'You have used the one absence the school allows this term. Please contact the school.');
+    }
+
     public function test_the_school_can_limit_absences_per_term(): void
     {
         $this->actingAs($this->manager)->putJson('/api/manager/settings', [
@@ -161,7 +168,7 @@ class RecoveriesLimitsCalendarTest extends TestCase
 
         $this->report('2027-01-05')->assertCreated();
         $this->report('2027-01-12')->assertCreated();
-        $this->report('2027-01-26')->assertStatus(422)->assertJsonPath('message', __('absences.limit_reached', ['max' => 2]));
+        $this->report('2027-01-26')->assertStatus(422)->assertJsonPath('message', 'You have reached the school\'s limit of 2 absences this term. Please contact the school.');
 
         $this->getJson('/api/student/absences')->assertJsonPath('absence_limit', ['max' => 2, 'used' => 2, 'term_id' => $this->winter->id, 'term' => 'Winter']);
         $this->getJson('/api/student/sessions?from=2027-01-04&to=2027-01-31')

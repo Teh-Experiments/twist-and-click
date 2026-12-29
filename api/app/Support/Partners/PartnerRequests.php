@@ -15,6 +15,7 @@ use App\Models\Term;
 use App\Models\User;
 use App\Support\Enrolment\Enrolments;
 use App\Support\Schedule\SessionScheduler;
+use App\Support\System\SwitchedOff;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -50,7 +51,7 @@ class PartnerRequests
 
     public function ask(User $student, DanceClass $class, Term $term, string $email): PartnerRequest
     {
-        abort_unless(Setting::current()->partner_requests_enabled, 403, __('couples.school_links'));
+        SwitchedOff::unless(Setting::current()->partner_requests_enabled, __('couples.school_links'));
         $email = mb_strtolower(trim($email));
         abort_unless($class->discipline->partnered, 422, __('couples.not_partnered'));
         abort_if($email === mb_strtolower($student->email), 422, __('couples.same_student'));
