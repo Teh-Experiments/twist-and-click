@@ -225,6 +225,7 @@ export type SessionDatesContract = Checked<
     changeTeachers: Ok<'/manager/sessions/{session}/teachers', 'put'>;
     coverOptions: Ok<'/manager/sessions/{session}/cover', 'get'>['data'];
     cover: Ok<'/manager/sessions/{session}/cover', 'post'>;
+    addVisitor: Ok<'/manager/sessions/{session}/visitors', 'post'>;
   }
 >;
 

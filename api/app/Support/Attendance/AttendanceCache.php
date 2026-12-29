@@ -11,6 +11,7 @@ use App\Models\Enrolment;
 use App\Models\Level;
 use App\Models\RecoveryUse;
 use App\Models\Room;
+use App\Models\SessionVisitor;
 use App\Models\Setting;
 use App\Models\SpotClaim;
 use App\Models\StudentPause;
@@ -39,12 +40,12 @@ class AttendanceCache
     /** @var list<class-string<Model>> */
     private const MODELS = [
         Absence::class, Challenge::class, ClassSession::class, DanceClass::class, Discipline::class, Enrolment::class,
-        Level::class, RecoveryUse::class, Room::class, Setting::class, SpotClaim::class, StudentPause::class, Term::class,
+        Level::class, RecoveryUse::class, Room::class, SessionVisitor::class, Setting::class, SpotClaim::class, StudentPause::class, Term::class,
     ];
 
     private const TABLES = [
         'absences', 'challenges', 'class_sessions', 'dance_classes', 'disciplines', 'enrolments',
-        'levels', 'recovery_uses', 'rooms', 'settings', 'spot_claims', 'student_pauses', 'terms',
+        'levels', 'recovery_uses', 'rooms', 'session_visitors', 'settings', 'spot_claims', 'student_pauses', 'terms',
     ];
 
     /** Set to a new value by the first change in each request, so other requests see it. */

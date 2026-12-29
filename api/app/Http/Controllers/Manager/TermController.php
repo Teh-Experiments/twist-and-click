@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Manager;
 
 use App\Enums\TermPeriod;
 use App\Http\Controllers\Controller;
+use App\Models\ClassPrice;
+use App\Models\DanceClass;
 use App\Models\Term;
+use App\Models\VisitPrice;
 use App\Support\Enrolment\ClassLimits;
 use App\Support\Schedule\RemovalImpact;
 use App\Support\Schedule\TermDates;
@@ -46,6 +49,7 @@ class TermController extends Controller
      *     couple_price: float|null,
      *     dance_class_id: int
      *   }>,
+     *   visit_price: float|null,
      *   sessions_count: int,
      *   holiday_sessions_count: int,
      *   students_count: int
@@ -57,9 +61,13 @@ class TermController extends Controller
         $terms = Term::query()
             // The prices of the classes that cost something else, shown when enrolling.
             ->with('classPrices')
+            // What coming to a single class costs.
+            ->addSelect(['visit_price' => VisitPrice::query()->select('price')->whereColumn('term_id', 'terms.id')->whereNull('dance_class_id')->limit(1)])
+            // Classes with their own price, for any option or for a single class.
+            ->addSelect(['class_prices_count' => DanceClass::query()->selectRaw('count(*)')->where(fn ($q) => $q
+                ->whereExists(ClassPrice::query()->whereColumn('term_id', 'terms.id')->whereColumn('dance_class_id', 'dance_classes.id'))
+                ->orWhereExists(VisitPrice::query()->whereColumn('term_id', 'terms.id')->whereColumn('dance_class_id', 'dance_classes.id')))])
             ->withCount([
-                // Classes with their own price, for any option.
-                'classPrices as class_prices_count' => fn ($q) => $q->select(DB::raw('count(distinct dance_class_id)')),
                 'sessions',
                 'sessions as holiday_sessions_count' => fn ($q) => $q->whereNotNull('holiday_id'),
                 'enrolments as students_count' => fn ($q) => $q->select(DB::raw('count(distinct user_id)')),
@@ -132,7 +140,7 @@ class TermController extends Controller
         return Timetable::change(function () use ($request, $term, $limits) {
             $term = Term::query()->findOrFail($term->id);
             $term->fill($this->validated($request, $term));
-            $question = $this->impact->question($this->dates->impact($term), 'school.term_change_removes');
+            $question = $this->dates->question($term);
             if ($question && ! $request->boolean('confirm')) {
                 return response()->json($question, 409);
             }
@@ -175,9 +183,9 @@ class TermController extends Controller
 
     /**
      * A new term starts with the prices of the term before it (its options,
-     * the default one, the classes' own and its bundles) and with how many
-     * students its classes take in the latest one, so a school that keeps
-     * them sets nothing.
+     * the default one, the classes' own, its bundles and those for a single
+     * class) and with how many students its classes take in the latest one,
+     * so a school that keeps them sets nothing.
      */
     private function copyFromBefore(Term $term): void
     {
@@ -193,6 +201,7 @@ class TermController extends Controller
         $previous->prices->each(fn ($p) => $term->prices()->create($p->only(['price_unit', 'price', 'couple_price'])));
         $previous->classPrices()->each(fn ($p) => $term->classPrices()->create($p->only(['dance_class_id', 'price_unit', 'price', 'couple_price'])));
         $previous->bundles->each(fn ($b) => $term->bundles()->create($b->only(['name', 'classes', 'price_unit', 'price'])));
+        $previous->visitPrices->each(fn ($p) => $term->visitPrices()->create($p->only(['dance_class_id', 'price'])));
     }
 
     /** @return array<string, mixed> */

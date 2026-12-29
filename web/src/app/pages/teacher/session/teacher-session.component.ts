@@ -1,7 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { NotifyService } from '../../../core/notify.service';
 import { SchoolClockService } from '../../../core/school-clock.service';
-import { RosterStudent } from '../../../core/school.model';
+import { RosterStudent, SessionVisitor } from '../../../core/school.model';
 import { TeacherApiService } from '../../../core/teacher-api.service';
 import { DialogService } from '../../../shared/dialog.service';
 import { SessionRecapComponent } from '../../../shared/recaps/session-recap/session-recap.component';
@@ -11,6 +11,7 @@ import { UsualTimesComponent } from '../../../shared/usual-times/usual-times.com
 import { removeNotice } from '../../../shared/sessions/remove-notice.utils';
 import { SessionHeadComponent } from '../../../shared/sessions/session-head/session-head.component';
 import { SessionRosterComponent } from '../../../shared/sessions/session-roster/session-roster.component';
+import { SessionVisitorsService } from '../../../shared/sessions/session-visitors.service';
 import { hasStarted } from '../../../shared/sessions/session-status.utils';
 import { CannotTeachComponent } from './cannot-teach/cannot-teach.component';
 import { loader } from '../../../shared/loader.utils';
@@ -21,7 +22,8 @@ import { actionRunner } from '../../../shared/action-runner.utils';
  * who is coming in a column per role, then who said they are not coming.
  * Before the class they can record that a student won't come, and say that
  * they can't teach it themselves. Once it has started, each student has
- * "Didn't come", for those who miss it without telling the school. What they
+ * "Didn't come", for those who miss it without telling the school. They can
+ * also add someone who comes to this class only. What they
  * recorded can be taken back here, a notice the student gave cannot.
  */
 @Component({
@@ -43,6 +45,7 @@ export class TeacherSessionComponent {
   private readonly clock = inject(SchoolClockService);
   private readonly dialogs = inject(DialogService);
   private readonly notify = inject(NotifyService);
+  private readonly visitors = inject(SessionVisitorsService);
 
   /** From the route. */
   readonly id = input.required<string>();
@@ -71,6 +74,19 @@ export class TeacherSessionComponent {
         this.held() ? this.api.markNoShow(id, st.user_id) : this.api.recordNotice(id, st.user_id),
       'common.saved',
     );
+  }
+
+  /** Someone comes to this date only, without an account. */
+  async addVisitor(): Promise<void> {
+    const s = this.detail()!;
+    if (!(await this.visitors.add(s, (visitor) => this.api.addVisitor(s.id, visitor)))) return;
+    this.notify.success('visitors.added');
+    await this.loaded.reload();
+  }
+
+  async removeVisitor(v: SessionVisitor): Promise<void> {
+    if (await this.visitors.confirmRemoval(v))
+      await this.action.run(() => this.api.removeVisitor(v.id), 'common.saved');
   }
 
   async undo(st: RosterStudent): Promise<void> {

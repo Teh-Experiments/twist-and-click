@@ -88,6 +88,11 @@ price does not count towards a bundle. The price applies while they are
 partners in **Enrolments**, so if they start or stop halfway, only the days
 they are together cost less.
 
+**A single class** has a price too, for someone who isn't enrolled and comes
+once, such as a visitor from another city. It is in the same dialog, and a class
+that costs something else can have its own. If you leave it empty, it is the
+price per class (each date), when you offer it.
+
 **Holidays.** There is no class on holidays: their sessions show as cancelled,
 and come back by themselves if you remove the holiday. Each holiday shows its
 dates, how many days it lasts, its term and how many classes it cancels. The
@@ -210,6 +215,27 @@ works before the notice deadline too, and with open spots turned off or blocked.
 They show with an **Added by the school** tag, count as an open spot covered,
 and you (or they) can release the place. If you release it before the class,
 they are told.
+
+**Someone who comes to one class only.** For a dancer visiting from another
+city, for example, click **Add a visitor** on the class date and type their
+name, their role in partnered classes and, if you like, a note. They need no
+account. They show with a **Visitor** tag and count as coming on that day only:
+in the number of people, in the balance of _leaders_ and _followers_, and so in
+the open spots too. In the week calendar a map pin beside the figure shows it.
+The class can go over its limit (the room's capacity, or its own number in
+**Students per class**): the app says by how many, and never stops you. You can
+write them down after the class as well. Their visit appears in the statistics
+of the class, not in the attendance of the students. **Remove** takes them off.
+The app doesn't write to visitors: if you cancel or change a date, change the
+weekly class or add a holiday, it reminds you of whom to tell yourself.
+
+**What a visitor pays** is the price of a single class, set in the term's
+**Prices**. You can type another one when you add them, or click the amount
+beside their name later; 0 is free. If the class has no such price, you have to
+type what they pay. Teachers neither see nor set prices: when one of them adds a
+visitor to a class without a price, you see **No price** beside the name, and
+**Statistics > Income** tells you too. The expected income counts what visitors
+pay in the month they come; nobody pays for a cancelled class.
 
 **When a teacher can't teach it**, they say so from their page of the class. You
 are told, and it shows under **Needs attention** and on the date's page, with
@@ -626,6 +652,9 @@ planning, not bookkeeping.
   points out enrolments in terms without a price, which are left out.
 - Each student counts at their way to pay: someone paying the quarter at once
   counts at that price, spread over the quarter's months.
+- **Visitors** count as confirmed income on the day they come. Each term says how
+  many came and what they bring, and each class how many; they are not among its
+  students. A notice points out those without a price.
 - **Students who bring in the most**: the ten who should pay the most in the year
   or in the term you pick (a term counts whole, also its days in another year),
   with their enrolments and attendance. Each of a couple counts half. **May be
@@ -958,6 +987,11 @@ if someone turns them on, pass through another company (see below).
   data**, choose after how many years the app deletes them by itself. It is off
   at first. It counts from their last term and from when they were marked as
   left, and never touches teachers or managers.
+- **Visitors to a single class.** Only their name, role, note and what they pay
+  are kept, on that class date. The name and the note are deleted by the same
+  rule as the data of students who left, counted from the day they came; the
+  visit still counts, without a name. **Remove** on the class date deletes it
+  all at once.
 - **Notifications on phones.** They are off until each person turns them on in
   their browser. The browser then gives the school an address at the service of
   its maker (Google, Apple, Mozilla or Microsoft), and the school keeps it with
@@ -1029,6 +1063,8 @@ of that page again in the settings of their browser or phone.
   recovery) and shows as **Didn't come, no notice** in your view of that
   date. **Undo** takes a mistaken mark back; a notice the student gave stays.
   Before the class, **Note absence** notes who told them they won't come.
+- **Add a visitor**, on the dates they see: someone who comes to that class only.
+  They can remove the ones they added; you can remove any.
 - **I can't teach this class**, on their own classes that have not started: tells
   you, with a note if they like. **I can teach it after all** takes it back,
   until you choose someone else.

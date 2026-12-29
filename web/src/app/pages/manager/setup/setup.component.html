@@ -180,6 +180,7 @@
               </div>
             </dl>
             <div class="flex flex-wrap items-center justify-between gap-2" data-testid="term-price">
+              @let visit = t.visit_price ?? null;
               <p class="text-sm">
                 @if (t.prices?.length) {
                   <span class="font-semibold">
@@ -190,8 +191,16 @@
                       }
                     }
                   </span>
-                } @else {
+                } @else if (visit === null && !t.class_prices_count) {
                   <span class="text-muted-foreground">{{ 'setup.term.noPrice' | translate }}</span>
+                }
+                @if (visit !== null) {
+                  <span class="text-muted-foreground" data-testid="term-visit">
+                    @if (t.prices?.length) {
+                      ·
+                    }
+                    {{ 'setup.term.perVisit' | translate: { price: money(visit) } }}
+                  </span>
                 }
                 @if (bundleCount(t); as n) {
                   <span class="text-muted-foreground" data-testid="term-bundles">
@@ -199,8 +208,10 @@
                   </span>
                 }
                 @if (t.class_prices_count) {
-                  <span class="text-muted-foreground">
-                    ·
+                  <span class="text-muted-foreground" data-testid="term-own-prices">
+                    @if (t.prices?.length || visit !== null) {
+                      ·
+                    }
                     {{
                       count('setup.term.ownPrices', t.class_prices_count)
                         | translate: { n: t.class_prices_count }

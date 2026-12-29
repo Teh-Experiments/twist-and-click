@@ -22,6 +22,7 @@ export function byUnitErrors(err: unknown, sent: PriceUnit[]): unknown {
   const errors = err.error.errors as Record<string, string[]>;
   const renamed = Object.entries(errors).map(([path, messages]) => [
     path
+      .replace(/visit_price$/, 'visit')
       .replace(/^options\.(\d+)\.price$/, (_, i) => `options.${sent[+i]}`)
       .replace(/^options\.(\d+)\.couple_price$/, (_, i) => `couples.${sent[+i]}`)
       .replace(

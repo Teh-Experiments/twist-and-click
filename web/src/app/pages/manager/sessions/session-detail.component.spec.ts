@@ -13,10 +13,12 @@ import {
   discipline,
   room,
   sessionDetail,
+  visitor,
 } from '../../../../testing/fixtures';
 import { ClassDialogComponent } from '../calendar/class-dialog/class-dialog.component';
 import {
   clickButton,
+  formDialogs,
   mockDialogs,
   mockNotify,
   mockServices,
@@ -54,6 +56,9 @@ describe('SessionDetailComponent', () => {
         recordAbsence: vi.fn().mockResolvedValue({}),
         removeAbsence: vi.fn().mockResolvedValue({}),
         releaseSpot: vi.fn().mockResolvedValue({}),
+        addVisitor: vi.fn().mockResolvedValue({}),
+        removeVisitor: vi.fn().mockResolvedValue({}),
+        priceVisitor: vi.fn().mockResolvedValue(null),
         classStats: vi.fn().mockResolvedValue(classStatsDetail()),
         classes: vi.fn().mockResolvedValue([danceClass()]),
         disciplines: vi.fn().mockResolvedValue([discipline()]),
@@ -88,6 +93,46 @@ describe('SessionDetailComponent', () => {
   }
 
   afterEach(() => vi.unstubAllGlobals());
+
+  it('adds a visitor and takes one off the list, once confirmed', async () => {
+    const visiting = { name: 'Rui', role: 'leader', note: 'From Lisbon' };
+    const { el, fixture, api, notify } = await render(
+      sessionDetail({ visitors: [visitor()] }),
+      [],
+      formDialogs(visiting, undefined, true, false),
+    );
+    const click = async (text: string) => {
+      clickButton(el, text);
+      await settle(fixture);
+    };
+    await click('visitors.add');
+    expect(api.addVisitor).toHaveBeenCalledWith(100, visiting);
+    expect(notify.success).toHaveBeenCalledWith('visitors.added');
+    expect(api.session).toHaveBeenCalledTimes(2);
+    await click('visitors.add');
+    expect(api.session).toHaveBeenCalledTimes(2);
+    await click('visitors.remove');
+    expect(api.removeVisitor).toHaveBeenCalledWith(80);
+    await click('visitors.remove');
+    expect(api.removeVisitor).toHaveBeenCalledTimes(1);
+  });
+
+  it('changes what a visitor pays', async () => {
+    const { el, fixture, api } = await render(
+      sessionDetail({ visitors: [visitor()] }),
+      [],
+      formDialogs({ price: 9 }, undefined),
+    );
+    const change = async () => {
+      el.querySelector<HTMLButtonElement>('[data-testid=visitor-price]')!.click();
+      await settle(fixture);
+    };
+    await change();
+    expect(api.priceVisitor).toHaveBeenCalledWith(80, 9);
+    expect(api.session).toHaveBeenCalledTimes(2);
+    await change();
+    expect(api.session).toHaveBeenCalledTimes(2);
+  });
 
   const started = () => new Date(Date.now() - 2 * 3600_000).toISOString();
 

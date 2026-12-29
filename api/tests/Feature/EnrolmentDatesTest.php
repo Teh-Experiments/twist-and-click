@@ -290,7 +290,7 @@ class EnrolmentDatesTest extends TestCase
         $this->putJson("/api/manager/classes/{$this->lindy->id}", ['weekday' => 3] + $input)
             ->assertStatus(409)
             ->assertJsonPath('confirm_required', true)
-            ->assertJsonPath('impact', ['sessions' => 4, 'absences' => 1, 'spots' => 0, 'students' => 0, 'busy' => 0, 'changed' => 0]);
+            ->assertJsonPath('impact', ['sessions' => 4, 'absences' => 1, 'spots' => 0, 'visitors' => 0, 'students' => 0, 'busy' => 0, 'changed' => 0]);
         $this->assertSame(2, $this->lindy->refresh()->weekday);
 
         $this->putJson("/api/manager/classes/{$this->lindy->id}", ['weekday' => 3, 'confirm' => true] + $input)->assertOk();

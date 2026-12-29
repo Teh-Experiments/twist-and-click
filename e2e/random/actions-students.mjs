@@ -204,6 +204,32 @@ export const studentActions = (w) => ({
       return k && [w.manager(), 'DELETE', `/manager/spots/${k.id}`];
     },
   ],
+  addVisitor: [
+    4,
+    async () => {
+      const s = await w.session();
+      return (
+        s && [
+          w.manager(),
+          'POST',
+          `/manager/sessions/${s.id}/visitors`,
+          {
+            name: `Visitor${w.below(50)}`,
+            role: w.pick(['leader', 'follower', 'both', null]),
+            note: w.maybe(0.3) ? 'From another city' : null,
+            price: w.maybe(0.3) ? w.below(20) : null,
+          },
+        ]
+      );
+    },
+  ],
+  dropVisitor: [
+    2,
+    async () => {
+      const v = await w.some('select id from session_visitors');
+      return v && [w.manager(), 'DELETE', `/manager/visitors/${v.id}`];
+    },
+  ],
   useRecovery: [
     4,
     () => [

@@ -197,6 +197,8 @@ return [
         'classes.*.prices.*.price_unit' => 'Zahlweise',
         'classes.*.prices.*.price' => 'Preis',
         'classes.*.prices.*.couple_price' => 'Preis für ein Paar',
+        'classes.*.visit_price' => 'Preis für einen einzelnen Termin',
+        'visit_price' => 'Preis für einen einzelnen Termin',
         'bundles' => 'Pakete',
         'bundles.*.name' => 'Name des Pakets',
         'bundles.*.classes' => 'Kurse des Pakets',

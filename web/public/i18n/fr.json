@@ -441,7 +441,6 @@
       "options": "Modes de paiement",
       "optionsHint": "Chaque élève en paie un : vous le choisissez à l'inscription et pouvez le changer dans la liste du cours.",
       "defaultOption": "Pour les nouvelles inscriptions",
-      "noOptions": "Indiquez au moins un prix pour pouvoir en donner un autre aux cours qui coûtent autre chose.",
       "classPrices": "Cours avec un autre prix (vide : celui de la période)",
       "each": {
         "term": "par période",
@@ -463,7 +462,11 @@
       "bundleCount": {
         "one": "{{n}} forfait",
         "other": "{{n}} forfaits"
-      }
+      },
+      "visit": "Cours à l'unité",
+      "visitHint": "Ce que paie une personne non inscrite pour venir une seule fois, comme un visiteur d'une autre ville. Si vous laissez vide, c'est le prix par cours (chaque date), quand vous le proposez.",
+      "eachVisit": "à l'unité",
+      "perVisit": "{{price}} le cours à l'unité"
     },
     "holiday": {
       "help": "Il n'y a pas de cours les jours de congé. Les séances de ces jours sont annulées automatiquement, et reviennent si vous supprimez le congé.",
@@ -1644,9 +1647,25 @@
       "one": "Attendus : {{total}} sur {{enrolled}} (dont {{spots}} sur une place libre)",
       "other": "Attendus : {{total}} sur {{enrolled}} (dont {{spots}} sur une place libre)"
     },
-    "comingBeyond": {
+    "comingWithVisitors": {
+      "one": "Attendus : {{total}} sur {{enrolled}} (dont {{visitors}} en visite)",
+      "other": "Attendus : {{total}} sur {{enrolled}} (dont {{visitors}} en visite)"
+    },
+    "comingWithBoth": {
+      "one": "Attendus : {{total}} sur {{enrolled}} (dont {{spots}} sur une place libre et {{visitors}} en visite)",
+      "other": "Attendus : {{total}} sur {{enrolled}} (dont {{spots}} sur une place libre et {{visitors}} en visite)"
+    },
+    "comingBeyondSpots": {
       "one": "Attendus : {{total}} (dont {{spots}} sur une place libre)",
       "other": "Attendus : {{total}} (dont {{spots}} sur une place libre)"
+    },
+    "comingBeyondVisitors": {
+      "one": "Attendus : {{total}} (dont {{visitors}} en visite)",
+      "other": "Attendus : {{total}} (dont {{visitors}} en visite)"
+    },
+    "comingBeyondBoth": {
+      "one": "Attendus : {{total}} (dont {{spots}} sur une place libre et {{visitors}} en visite)",
+      "other": "Attendus : {{total}} (dont {{spots}} sur une place libre et {{visitors}} en visite)"
     },
     "missingLeaderToday": "Leaders manquants aujourd'hui : {{n}}",
     "missingFollowerToday": "Followers manquants aujourd'hui : {{n}}",
@@ -1869,6 +1888,45 @@
       "mine": "L'école vous a ajouté, pour ce jour uniquement."
     }
   },
+  "visitors": {
+    "add": "Ajouter un visiteur",
+    "addTitle": "Une personne qui vient à ce cours seulement",
+    "help": "Par exemple une personne de passage qui vient d'une autre ville. Elle n'a pas besoin de compte et compte pour ce jour seulement. L'application ne lui écrit pas : si le cours change, prévenez-la vous-même.",
+    "full": {
+      "one": "La limite de ce cours est de {{limit}} et {{n}} personne est déjà attendue : vous pouvez quand même l'ajouter.",
+      "other": "La limite de ce cours est de {{limit}} et {{n}} personnes sont déjà attendues : vous pouvez quand même l'ajouter."
+    },
+    "name": "Nom",
+    "role": "Rôle",
+    "note": "Note (facultatif)",
+    "noteHint": "Par exemple : vient de Lisbonne, danse à un niveau avancé. Les responsables et les professeurs la lisent.",
+    "added": "Visiteur ajouté",
+    "badge": "Visiteur",
+    "remove": "Retirer",
+    "removeConfirm": "Retirer {{name}} de ce cours ?",
+    "count": {
+      "one": "dont {{n}} visiteur",
+      "other": "dont {{n}} visiteurs"
+    },
+    "short": {
+      "one": "{{n}} visiteur",
+      "other": "{{n}} visiteurs"
+    },
+    "over": {
+      "one": "{{n}} au-dessus de la limite de {{limit}}",
+      "other": "{{n}} au-dessus de la limite de {{limit}}"
+    },
+    "untold": {
+      "one": "{{names}} est de passage et n'a pas de compte : prévenez cette personne vous-même.",
+      "other": "{{names}} sont de passage et n'ont pas de compte : prévenez-les vous-même."
+    },
+    "untoldDates": "L'application ne peut pas écrire aux visiteurs. Prévenez vous-même : {{who}}.",
+    "price": "Ce que la personne paie",
+    "priceOfClass": "Laissez vide pour le prix d'un cours à l'unité : {{price}}.",
+    "priceNeeded": "Ce cours n'a pas de prix à l'unité. Indiquez ce que la personne paie, ou 0 si c'est gratuit.",
+    "changePrice": "Ce que paie {{name}}",
+    "noPrice": "Pas de prix"
+  },
   "stats": {
     "title": "Statistiques",
     "term": "Période",
@@ -1944,7 +2002,8 @@
     "tabs": {
       "attendance": "Présence",
       "income": "Revenus"
-    }
+    },
+    "visitors": "Visiteurs"
   },
   "update": {
     "title": "Une nouvelle version est là",
@@ -2077,7 +2136,7 @@
     "seesOwn": "Vous voyez les cours que vous donnez.",
     "came": "Présents : {{total}}",
     "calendarLink": "Ajoutez-les à votre calendrier",
-    "notOnList": "Quelqu'un est venu sans être sur la liste ? Impossible de l'ajouter d'ici : dites-le à l'école.",
+    "notOnList": "Quelqu'un est venu sans être sur la liste ? Ajoutez cette personne comme visiteur, pour ce cours seulement.",
     "noticeByStudent": "Une fois le cours commencé, vous pourrez marquer ici les absents.",
     "awayShort": "Vous ne pouvez pas",
     "cannot": "Je ne peux pas donner ce cours",
@@ -2169,7 +2228,7 @@
     "order": "Ne peut pas être avant la première date."
   },
   "income": {
-    "help": "Ce que les élèves devraient payer, d'après les prix de chaque période et les inscriptions. L'application n'encaisse rien : c'est une prévision pour planifier.",
+    "help": "Ce que les élèves devraient payer, d'après les prix de chaque période, les inscriptions et les visiteurs d'un seul cours. L'application n'encaisse rien : c'est une prévision pour planifier.",
     "year": "Année",
     "yearTotal": "Prévu en {{year}}",
     "split": "{{enrolled}} confirmés · {{projected}} pas encore confirmés",
@@ -2237,7 +2296,12 @@
         "one": "{{n}} autre élève rapporte autant que le dernier de la liste.",
         "other": "{{n}} autres élèves rapportent autant que le dernier de la liste."
       }
-    }
+    },
+    "unpricedVisitors": {
+      "one": "{{term}} : {{n}} visiteur sans prix n'est pas compté.",
+      "other": "{{term}} : {{n}} visiteurs sans prix ne sont pas comptés."
+    },
+    "setVisitorPrice": "Indiquer ce qu'ils paient"
   },
   "progress": {
     "title": "Vos progrès",

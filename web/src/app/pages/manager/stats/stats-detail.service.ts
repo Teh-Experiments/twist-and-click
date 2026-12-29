@@ -38,8 +38,8 @@ export class StatsDetailService {
         key: 'coming',
         label: 'stats.coming',
         type: 'count',
-        // Of the class itself, as its percentage counts them; who took an open spot has a column too.
-        value: (s) => s.coming - s.spots_taken,
+        // Of the class itself, as its percentage counts them; who took an open spot and the visitors have a column too.
+        value: (s) => s.coming - s.spots_taken - s.visitors,
         muted: (s) => `/ ${s.expected}`,
         main: true,
       },
@@ -68,6 +68,17 @@ export class StatsDetailService {
               type: 'count',
               value: (s) => s.spots_taken,
               muted: (s) => `/ ${s.spots_offered}`,
+            } satisfies StatsColumn<ClassSessionStats>,
+          ]
+        : []),
+      // Few classes have any.
+      ...(d.sessions.some((s) => s.visitors)
+        ? [
+            {
+              key: 'visitors',
+              label: 'stats.visitors',
+              type: 'count',
+              value: (s) => s.visitors,
             } satisfies StatsColumn<ClassSessionStats>,
           ]
         : []),

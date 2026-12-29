@@ -40,9 +40,14 @@ use Carbon\CarbonImmutable;
  *   has one, for the days they are linked. Such a class stays outside the
  *   bundles, like one with its own price. When only one of a couple has
  *   renewed and the other is expected to, both still count at that half.
+ * - Visitors: someone who comes to a single class date pays for it in its
+ *   month (see IncomeVisitors). It is confirmed, but they are not students.
  */
 class Income
 {
+    /** A class that has brought nothing yet. */
+    private const NOTHING = ['enrolled' => 0.0, 'projected' => 0.0, 'students' => [], 'months' => [], 'visitors' => 0];
+
     public function __construct(
         private readonly SessionScheduler $scheduler,
         private readonly TermCharges $charges,
@@ -58,14 +63,14 @@ class Income
         $classes = [];
         $termRows = [];
 
-        $terms = Term::query()->with('classPrices')
+        $terms = Term::query()->with(['classPrices', 'visitPrices'])
             ->where('starts_on', '<=', $to->toDateString())->where('ends_on', '>=', $from->toDateString())
             ->orderBy('starts_on')->get();
 
         foreach ($terms as $term) {
             ['charges' => $charges, 'row' => $row] = $this->charges->of($term, $year);
             foreach ($charges as ['class' => $classId, 'student' => $userId, 'renews' => $renews, 'months' => $amounts]) {
-                $classes[$classId] ??= ['enrolled' => 0.0, 'projected' => 0.0, 'students' => [], 'months' => []];
+                $classes[$classId] ??= self::NOTHING;
                 foreach ($amounts as $m => $amount) {
                     [$enrolled, $projected] = $renews ? [0.0, $amount] : [$amount, 0.0];
                     $months[$m] = [
@@ -83,6 +88,16 @@ class Income
                     $row['enrolled'] += $enrolled;
                     $row['projected'] += $projected;
                 }
+            }
+            ['charges' => $visits, 'visitors' => $row['visitors']] = IncomeVisitors::of($term, $year);
+            foreach ($visits as ['class' => $classId, 'month' => $m, 'amount' => $amount]) {
+                $classes[$classId] ??= self::NOTHING;
+                $classes[$classId]['months'][$m] ??= ['enrolled' => 0.0, 'projected' => 0.0];
+                $classes[$classId]['months'][$m]['enrolled'] += $amount;
+                $classes[$classId]['enrolled'] += $amount;
+                $classes[$classId]['visitors']++;
+                $months[$m] = ['enrolled' => $months[$m]['enrolled'] + $amount] + $months[$m];
+                $row['enrolled'] += $amount;
             }
             $row['enrolled'] = round($row['enrolled'], 2);
             $row['projected'] = round($row['projected'], 2);
@@ -137,7 +152,7 @@ class Income
     /**
      * Each class's income in the year, most first.
      *
-     * @param  array<int, array{enrolled: float, projected: float, students: array<int, true>, months: array<int, array<string, float>>}>  $classes
+     * @param  array<int, array{enrolled: float, projected: float, students: array<int, true>, months: array<int, array<string, float>>, visitors: int}>  $classes
      * @return list<array<string, mixed>>
      */
     private function classRows(array $classes): array
@@ -149,6 +164,8 @@ class Income
             'enrolled' => round($r['enrolled'], 2),
             'projected' => round($r['projected'], 2),
             'students' => count($r['students']),
+            // Who came to a single class and paid for it, not among the students.
+            'visitors' => $r['visitors'],
         ])->sortByDesc(fn ($r) => $r['enrolled'] + $r['projected'])->values()->all();
     }
 }

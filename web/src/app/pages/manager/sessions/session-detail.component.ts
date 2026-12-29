@@ -8,7 +8,12 @@ import { StatsApiService } from '../../../core/stats-api.service';
 import { ClassesApiService } from '../../../core/classes-api.service';
 import { SetupApiService } from '../../../core/setup-api.service';
 import { SchoolClockService } from '../../../core/school-clock.service';
-import { CoveringStudent, RosterStudent, TeacherAbsence } from '../../../core/school.model';
+import {
+  CoveringStudent,
+  RosterStudent,
+  SessionVisitor,
+  TeacherAbsence,
+} from '../../../core/school.model';
 import { SessionDatesApiService } from '../../../core/session-dates-api.service';
 import { confirm } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { formatInstant } from '../../../shared/dates.utils';
@@ -25,6 +30,7 @@ import { SessionHeadComponent } from '../../../shared/sessions/session-head/sess
 import { SessionFiguresComponent } from './session-figures/session-figures.component';
 import { SessionRosterComponent } from '../../../shared/sessions/session-roster/session-roster.component';
 import { removeNotice } from '../../../shared/sessions/remove-notice.utils';
+import { SessionVisitorsService } from '../../../shared/sessions/session-visitors.service';
 import { hasStarted } from '../../../shared/sessions/session-status.utils';
 import { loader } from '../../../shared/loader.utils';
 import { actionRunner } from '../../../shared/action-runner.utils';
@@ -67,6 +73,7 @@ export class SessionDetailComponent {
   private readonly router = inject(Router);
   private readonly changes = inject(SessionChangesService);
   private readonly dates = inject(SessionDatesApiService);
+  private readonly visitors = inject(SessionVisitorsService);
   private readonly clock = inject(SchoolClockService);
 
   /** From the route. */
@@ -244,6 +251,26 @@ export class SessionDetailComponent {
           this.dates.removeAbsence(st.absence!.id, confirmed),
         ),
       );
+  }
+
+  /** Someone comes to this date only, without an account. */
+  async addVisitor(): Promise<void> {
+    const s = this.detail()!;
+    if (!(await this.visitors.add(s, (visitor) => this.dates.addVisitor(s.id, visitor)))) return;
+    this.notify.success('visitors.added');
+    await this.loaded.reload();
+  }
+
+  async priceVisitor(v: SessionVisitor): Promise<void> {
+    const saved = await this.visitors.changePrice(this.detail()!, v, (price) =>
+      this.dates.priceVisitor(v.id, price),
+    );
+    if (saved) await this.loaded.reload();
+  }
+
+  async removeVisitor(v: SessionVisitor): Promise<void> {
+    if (await this.visitors.confirmRemoval(v))
+      await this.action.run(() => this.dates.removeVisitor(v.id), 'common.saved');
   }
 
   async releaseSpot(c: CoveringStudent): Promise<void> {

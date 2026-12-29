@@ -82,12 +82,12 @@ const usage = [
 ];
 
 describe('SetupComponent', () => {
-  async function render(tab?: string) {
+  async function render(tab?: string, listed = terms) {
     const api = mockService(SetupApiService, {
       disciplineUsage: [discipline()],
       rooms: [room(), room({ id: 5, capacity: null, active: false })],
       roomUsage: usage,
-      terms,
+      terms: listed,
       createRoom: UNUSED,
       updateRoom: UNUSED,
       deleteRoom: {},
@@ -235,6 +235,25 @@ describe('SetupComponent', () => {
     api.termPrices.mockRejectedValueOnce(new Error('down'));
     cards[0].querySelector<HTMLButtonElement>('[data-testid=term-prices]')!.click();
     await settle(fixture);
+  });
+
+  it('shows what a single class costs in a term, also when it is the only price', async () => {
+    const { el } = await render('terms', [
+      term({ visit_price: 12 }),
+      term({ id: 2, prices: [], visit_price: 0 }),
+    ]);
+    const cards = [...el.querySelectorAll<HTMLElement>('[data-testid=term-price]')];
+    expect(cards.map((c) => !!c.querySelector('[data-testid=term-visit]'))).toEqual([true, true]);
+    expect(textOf(cards[0])).toContain('setup.term.perVisit');
+    expect(textOf(cards[1])).not.toContain('setup.term.noPrice');
+  });
+
+  it('does not say that a term has no price when only some classes have theirs', async () => {
+    const { el } = await render('terms', [term({ prices: [], class_prices_count: 1 })]);
+    const card = el.querySelector<HTMLElement>('[data-testid=term-price]')!;
+    expect(textOf(card)).not.toContain('setup.term.noPrice');
+    const own = textOf(card.querySelector('[data-testid=term-own-prices]')!);
+    expect(own.trim()).toMatch(/^setup\.term\.ownPrices\.one/);
   });
 
   it('lists holidays and saves them', async () => {

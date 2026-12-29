@@ -5,6 +5,7 @@ namespace App\Support\Attendance;
 use App\Models\Absence;
 use App\Models\ClassSession;
 use App\Models\Enrolment;
+use App\Models\SessionVisitor;
 use App\Models\SpotClaim;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -12,7 +13,7 @@ use Illuminate\Support\Collection;
 /**
  * Who is expected at each session: the students enrolled in its class for
  * its term on its date, with their absence notices, plus students from other
- * classes who took an open spot. Students on a
+ * classes who took an open spot and visitors without an account. Students on a
  * pause that day are not expected: they are listed apart, under "paused".
  */
 class SessionRoster
@@ -50,6 +51,8 @@ class SessionRoster
             ->get()
             ->groupBy('class_session_id');
 
+        $visitors = SessionVisitor::query()->whereIn('class_session_id', $sessions->pluck('id'))->orderBy('name')->get()->groupBy('class_session_id');
+
         $result = [];
         foreach ($sessions as $session) {
             $day = $session->date->toDateString();
@@ -63,6 +66,7 @@ class SessionRoster
                 // Someone who took a spot and joined the class later is in it once, as one of its students.
                 claims: $claims->get($session->id, new EloquentCollection)->whereNotIn('user_id', $students->pluck('user_id'))->values(),
                 paused: $paused->values(),
+                visitors: $visitors->get($session->id, new EloquentCollection),
             );
         }
 

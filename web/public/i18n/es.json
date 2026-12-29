@@ -441,7 +441,6 @@
       "options": "Formas de pago",
       "optionsHint": "Cada alumno paga una de ellas; la eliges al inscribirle y la puedes cambiar en la lista de la clase.",
       "defaultOption": "Para inscripciones nuevas",
-      "noOptions": "Pon al menos un precio para poder dar otro a las clases que cuesten distinto.",
       "classPrices": "Clases con otro precio (vacío: el del periodo)",
       "each": {
         "term": "por periodo",
@@ -463,7 +462,11 @@
       "bundleCount": {
         "one": "1 bono",
         "other": "{{n}} bonos"
-      }
+      },
+      "visit": "Clase suelta",
+      "visitHint": "Lo que paga alguien que no está inscrito por venir una sola vez, como un visitante de otra ciudad. Si lo dejas vacío, es el precio por clase (cada fecha), cuando lo ofreces.",
+      "eachVisit": "clase suelta",
+      "perVisit": "{{price}} la clase suelta"
     },
     "holiday": {
       "help": "Los días festivos no hay clase. Las sesiones de esos días se cancelan solas y se recuperan si quitas el festivo.",
@@ -1644,9 +1647,25 @@
       "one": "Viene {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre)",
       "other": "Vienen {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre)"
     },
-    "comingBeyond": {
+    "comingWithVisitors": {
+      "one": "Viene {{total}} de {{enrolled}} (incluye {{visitors}} de visita)",
+      "other": "Vienen {{total}} de {{enrolled}} (incluye {{visitors}} de visita)"
+    },
+    "comingWithBoth": {
+      "one": "Viene {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre y {{visitors}} de visita)",
+      "other": "Vienen {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre y {{visitors}} de visita)"
+    },
+    "comingBeyondSpots": {
       "one": "Viene {{total}} (incluye {{spots}} de plaza libre)",
       "other": "Vienen {{total}} (incluye {{spots}} de plaza libre)"
+    },
+    "comingBeyondVisitors": {
+      "one": "Viene {{total}} (incluye {{visitors}} de visita)",
+      "other": "Vienen {{total}} (incluye {{visitors}} de visita)"
+    },
+    "comingBeyondBoth": {
+      "one": "Viene {{total}} (incluye {{spots}} de plaza libre y {{visitors}} de visita)",
+      "other": "Vienen {{total}} (incluye {{spots}} de plaza libre y {{visitors}} de visita)"
     },
     "missingLeaderToday": "Hoy faltan leaders: {{n}}",
     "missingFollowerToday": "Hoy faltan followers: {{n}}",
@@ -1869,6 +1888,45 @@
       "mine": "Te ha añadido la escuela, solo para este día."
     }
   },
+  "visitors": {
+    "add": "Añadir visitante",
+    "addTitle": "Alguien que viene solo a esta clase",
+    "help": "Por ejemplo, alguien que está de visita desde otra ciudad. No necesita cuenta y cuenta solo para este día. La app no le escribe: si la clase cambia, avísale tú.",
+    "full": {
+      "one": "El límite de esta clase es {{limit}} y ya viene {{n}} persona: puedes añadirlo igualmente.",
+      "other": "El límite de esta clase es {{limit}} y ya vienen {{n}} personas: puedes añadirlo igualmente."
+    },
+    "name": "Nombre",
+    "role": "Rol",
+    "note": "Nota (opcional)",
+    "noteHint": "Por ejemplo: viene de Lyon, baila a nivel avanzado. La leen los gestores y los profesores.",
+    "added": "Visitante añadido",
+    "badge": "Visitante",
+    "remove": "Quitar",
+    "removeConfirm": "¿Quitar a {{name}} de esta clase?",
+    "count": {
+      "one": "incluye {{n}} visitante",
+      "other": "incluye {{n}} visitantes"
+    },
+    "short": {
+      "one": "1 visitante",
+      "other": "{{n}} visitantes"
+    },
+    "over": {
+      "one": "1 por encima del límite de {{limit}}",
+      "other": "{{n}} por encima del límite de {{limit}}"
+    },
+    "untold": {
+      "one": "{{names}} viene de visita y no tiene cuenta: avísale tú.",
+      "other": "{{names}} vienen de visita y no tienen cuenta: avísales tú."
+    },
+    "untoldDates": "La app no puede escribir a los visitantes. Avisa tú a: {{who}}.",
+    "price": "Lo que paga",
+    "priceOfClass": "Déjalo vacío si paga el precio de una clase suelta: {{price}}.",
+    "priceNeeded": "Esta clase no tiene precio de clase suelta. Escribe lo que paga, o 0 si nada.",
+    "changePrice": "Lo que paga {{name}}",
+    "noPrice": "Sin precio"
+  },
   "stats": {
     "title": "Estadísticas",
     "term": "Periodo",
@@ -1944,7 +2002,8 @@
     "tabs": {
       "attendance": "Asistencia",
       "income": "Ingresos"
-    }
+    },
+    "visitors": "Visitantes"
   },
   "update": {
     "title": "Hay una nueva versión",
@@ -2077,7 +2136,7 @@
     "seesOwn": "Ves las clases que impartes.",
     "came": "Vinieron {{total}}",
     "calendarLink": "Añádelas a tu calendario",
-    "notOnList": "¿Ha venido alguien que no está en la lista? No se puede añadir desde aquí: avisa a la escuela.",
+    "notOnList": "¿Ha venido alguien que no está en la lista? Añádelo como visitante, solo para esta clase.",
     "noticeByStudent": "Cuando empiece la clase, podrás marcar aquí quién no ha venido.",
     "awayShort": "No puedes",
     "cannot": "No puedo dar esta clase",
@@ -2169,7 +2228,7 @@
     "order": "No puede ser antes que la primera fecha."
   },
   "income": {
-    "help": "Lo que deberían pagar los alumnos según los precios de cada periodo y quién está inscrito. La app no cobra: es una previsión para planificar.",
+    "help": "Lo que deberían pagar los alumnos según los precios de cada periodo y quién está inscrito, y los visitantes de una sola clase. La app no cobra: es una previsión para planificar.",
     "year": "Año",
     "yearTotal": "Previsto en {{year}}",
     "split": "{{enrolled}} confirmados · {{projected}} sin confirmar",
@@ -2237,7 +2296,12 @@
         "one": "{{n}} alumno más aporta lo mismo que el último de la lista.",
         "other": "{{n}} alumnos más aportan lo mismo que el último de la lista."
       }
-    }
+    },
+    "unpricedVisitors": {
+      "one": "{{term}}: 1 visitante sin precio no cuenta.",
+      "other": "{{term}}: {{n}} visitantes sin precio no cuentan."
+    },
+    "setVisitorPrice": "Poner lo que pagan"
   },
   "progress": {
     "title": "Tu progreso",

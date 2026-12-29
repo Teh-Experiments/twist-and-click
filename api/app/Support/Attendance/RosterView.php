@@ -6,6 +6,8 @@ use App\Http\Resources\SessionResource;
 use App\Models\ClassCouple;
 use App\Models\ClassSession;
 use App\Models\Enrolment;
+use App\Models\SessionVisitor;
+use App\Support\Enrolment\ClassLimits;
 use App\Support\Partners\Couples;
 use App\Support\Recaps\RecapPresenter;
 use App\Support\Schedule\TeacherAccess;
@@ -23,6 +25,7 @@ class RosterView
         private readonly Absences $absences,
         private readonly Couples $couples,
         private readonly RecapPresenter $recaps,
+        private readonly ClassLimits $limits,
     ) {}
 
     /**
@@ -46,6 +49,7 @@ class RosterView
                     'coming' => $counts->coming->total,
                     // Of those coming, the ones covering an open spot: not enrolled in the class.
                     'claimed' => $counts->claimed->total,
+                    'visitors' => $counts->visitors,
                     'missing' => $counts->missing,
                 ],
                 'has_recap' => $recaps->has($s->id),
@@ -58,11 +62,12 @@ class RosterView
 
     /**
      * One session with its full roster: role and absence notice per student,
-     * who covers an open spot and who is on a pause. Teachers get no emails.
+     * who covers an open spot, who visits and who is on a pause. Only
+     * managers get the emails and what visitors pay.
      *
      * @return array<string, mixed>
      */
-    public function detail(Request $request, ClassSession $session, bool $emails): array
+    public function detail(Request $request, ClassSession $session, bool $manager): array
     {
         $session->loadMissing(['danceClass.discipline', 'danceClass.level', 'danceClass.room', 'holiday', 'term']);
         $roster = $this->roster->of($session);
@@ -74,7 +79,7 @@ class RosterView
             ->map(fn (Enrolment $e) => [
                 'user_id' => $e->user_id,
                 'name' => $e->user->name,
-                ...($emails ? ['email' => $e->user->email] : []),
+                ...($manager ? ['email' => $e->user->email] : []),
                 'role' => $e->role?->value,
                 // Who they dance with in this class, and whether that person is expected too.
                 'partner' => ($c = $couples->first(fn (ClassCouple $c) => $c->has($e->user_id))) ? [
@@ -103,6 +108,20 @@ class RosterView
             'students' => $students,
             // Students from other classes covering an open spot, with the level they dance at.
             'covering' => $this->roster->covering($roster),
+            // People without an account who come to this date only.
+            'visitors' => $roster->visitors->toBase()->map(fn (SessionVisitor $v) => [
+                'id' => $v->id,
+                'name' => $v->name,
+                'role' => $v->role?->value,
+                'note' => $v->note,
+                // Added by whoever is looking: a teacher can take back only those.
+                'mine' => $v->added_by !== null && $v->added_by === $request->user()?->id,
+                // Empty: the class's price for a single class.
+                ...($manager ? ['price' => $v->price] : []),
+            ])->values(),
+            ...($manager ? ['visit_price' => $session->term->visitPriceOf($session->dance_class_id)] : []),
+            // How many the class takes in this term; visitors can take the date over it.
+            'limit' => $this->limits->on($session),
             // On a pause that day (an injury, a trip): not expected, their spot is free.
             'paused' => $roster->paused->map(fn (Enrolment $e) => ['user_id' => $e->user_id, 'name' => $e->user->name])->sortBy('name')->values(),
         ] + $this->recaps->forSession($session);

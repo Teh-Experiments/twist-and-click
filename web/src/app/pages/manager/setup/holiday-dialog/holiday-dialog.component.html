@@ -70,6 +70,9 @@
           } @else {
             <p class="text-muted-foreground">{{ 'timetable.notifyOff' | translate }}</p>
           }
+          @if (untold(); as who) {
+            <p data-testid="untold">{{ 'visitors.untoldDates' | translate: { who } }}</p>
+          }
         } @else {
           <p>
             {{

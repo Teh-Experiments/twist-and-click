@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../core/language.service';
-import { studentStats } from '../../../../testing/fixtures';
+import { classStatsDetail, studentStats } from '../../../../testing/fixtures';
 import { StatsDetailService } from './stats-detail.service';
 import { StatsService } from './stats.service';
 
@@ -16,6 +16,18 @@ describe('StatsDetailService', () => {
     TestBed.inject(LanguageService).current.set('en');
     detail = TestBed.inject(StatsDetailService);
     stats = TestBed.inject(StatsService);
+  });
+
+  it('has a column of visitors only when a date had some, and leaves them out of who came', () => {
+    const d = classStatsDetail();
+    const labels = () => detail.sessionColumns(d).map((c) => c.key);
+    expect(labels()).not.toContain('visitors');
+    d.sessions[0] = { ...d.sessions[0], coming: 6, visitors: 2 };
+    expect(labels()).toContain('visitors');
+    const row = Object.fromEntries(
+      detail.sessionColumns(d).map((c) => [c.key, c.value(d.sessions[0])]),
+    );
+    expect(row).toMatchObject({ coming: 3, spots: 1, visitors: 2 });
   });
 
   it("builds the columns of a student's statistics", () => {

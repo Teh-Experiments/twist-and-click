@@ -56,6 +56,11 @@ export const attendance = (now, today, edited) => ({
     and s.status = 'scheduled' and o.status = 'scheduled' and s.starts_at < o.ends_at and o.starts_at < s.ends_at
     and not exists (select 1 from absences a where a.user_id = k.user_id and a.class_session_id = o.id)`,
 
+  // Only the names this run writes: deleted ones all become the same.
+  'A visitor is twice on one date': `select a.id, b.id other_id, a.class_session_id, a.name from session_visitors a
+    join session_visitors b on a.id < b.id and a.class_session_id = b.class_session_id and a.name = b.name
+    where a.name like 'Visitor%'`,
+
   'A student has two pauses at once': `select a.id, b.id other_id, a.user_id from student_pauses a join student_pauses b
     on a.id < b.id and a.user_id = b.user_id and a.starts_on <= coalesce(b.ends_on, '9999-01-01')
     and b.starts_on <= coalesce(a.ends_on, '9999-01-01')`,

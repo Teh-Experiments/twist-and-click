@@ -197,6 +197,8 @@ return [
         'classes.*.prices.*.price_unit' => 'mode de paiement',
         'classes.*.prices.*.price' => 'prix',
         'classes.*.prices.*.couple_price' => 'prix pour un couple',
+        'classes.*.visit_price' => 'prix d\'un cours à l\'unité',
+        'visit_price' => 'prix d\'un cours à l\'unité',
         'bundles' => 'forfaits',
         'bundles.*.name' => 'nom du forfait',
         'bundles.*.classes' => 'cours du forfait',

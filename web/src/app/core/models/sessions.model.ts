@@ -19,6 +19,8 @@ export interface SessionCounts {
   absent: RoleTally & { late: number };
   /** Students from other classes covering open spots; included in coming. */
   claimed: { leader: number; follower: number; total: number };
+  /** People without an account who come to this date only; included in coming. */
+  visitors: number;
   coming: RoleTally;
   missing: { role: 'leader' | 'follower'; count: number } | null;
 }
@@ -112,6 +114,8 @@ export interface CalendarSession extends ClassSession {
     coming: number;
     /** Of those coming, the ones covering an open spot. */
     claimed: number;
+    /** And those who come to this date only. */
+    visitors: number;
     missing: { role: 'leader' | 'follower'; count: number } | null;
   };
   has_recap?: boolean;
@@ -195,16 +199,51 @@ export interface RosterStudent {
   absence: AbsenceNotice | null;
 }
 
+/** Someone without an account who comes to one date only. */
+export interface SessionVisitor {
+  id: number;
+  name: string;
+  /** Null in classes without partner roles. */
+  role: DanceRole | null;
+  note: string | null;
+  /** Added by whoever is looking: a teacher can take back only those. */
+  mine: boolean;
+  /** What they pay; null = the class's price for a single class. Only managers get it. */
+  price?: number | null;
+}
+
+export interface VisitorInput {
+  name: string;
+  role?: DanceRole | null;
+  note: string | null;
+  /** Only from managers; empty = the class's price for a single class. */
+  price?: number | null;
+}
+
 /** What the roster of a date needs, for a manager's page or a teacher's. */
 export type RosterSession = Pick<
   SessionDetail,
-  'status' | 'class' | 'term' | 'students' | 'covering' | 'paused'
+  | 'status'
+  | 'class'
+  | 'term'
+  | 'counts'
+  | 'students'
+  | 'covering'
+  | 'visitors'
+  | 'visit_price'
+  | 'limit'
+  | 'paused'
 >;
 
 export interface SessionDetail extends DashboardSession {
   term: { id: number; name: string };
   notice_hours: number;
   students: RosterStudent[];
+  visitors: SessionVisitor[];
+  /** What coming to this class once costs; null = no price for it. Only managers get it. */
+  visit_price?: number | null;
+  /** How many the class takes, or null for any number; visitors can take the date over it. */
+  limit: number | null;
   /** On a pause that day (an injury, a trip): not expected, their spot is free. */
   paused?: { user_id: number; name: string }[];
   /** The dates before and after of the same weekly class, if any. */

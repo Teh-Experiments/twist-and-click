@@ -29,6 +29,15 @@ describe('SessionDatesApiService', () => {
       'DELETE',
       'absences/60?confirm=1',
     ],
+    [
+      'addVisitor',
+      (a) => a.addVisitor(100, { name: 'Rui', role: 'leader', note: null }),
+      'POST',
+      'sessions/100/visitors',
+      { name: 'Rui', role: 'leader', note: null },
+    ],
+    ['priceVisitor', (a) => a.priceVisitor(80, 9), 'PATCH', 'visitors/80', { price: 9 }],
+    ['removeVisitor', (a) => a.removeVisitor(80), 'DELETE', 'visitors/80'],
     ['releaseSpot', (a) => a.releaseSpot(50), 'DELETE', 'spots/50'],
     [
       'updateSession',

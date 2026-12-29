@@ -13,7 +13,7 @@ use App\Models\Discipline;
 class IncomeDisciplines
 {
     /**
-     * @param  array<int, array{enrolled: float, projected: float, students: array<int, true>, months: array<int, array<string, float>>}>  $classes  by class id
+     * @param  array<int, array{enrolled: float, projected: float, students: array<int, true>, months: array<int, array<string, float>>, visitors: int}>  $classes  by class id
      * @return array{months: array<int, list<array{id: int, enrolled: float, projected: float}>>, disciplines: list<array<string, mixed>>}
      */
     public static function of(array $classes): array

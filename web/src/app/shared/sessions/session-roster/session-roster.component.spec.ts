@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { SessionDetail } from '../../../core/school.model';
-import { covering, rosterStudent, sessionDetail } from '../../../../testing/fixtures';
+import { covering, rosterStudent, sessionDetail, visitor } from '../../../../testing/fixtures';
 import { clickButton, provideTestApp, textOf } from '../../../../testing/providers';
 import { SessionRosterComponent } from './session-roster.component';
 
@@ -48,6 +48,62 @@ describe('SessionRosterComponent', () => {
     expect(textOf(rows[0])).toContain('spots.hand.missing.follower.other');
     clickButton(el, 'spots.hand.open');
     expect(cover).toHaveBeenCalledTimes(1);
+  });
+
+  it('lists the visitors with their note, and passes on adding and removing them', () => {
+    const { el, component } = render(
+      sessionDetail({ students: [], covering: [], visitors: [visitor({ note: 'From Lisbon' })] }),
+    );
+    const add = vi.fn();
+    const remove = vi.fn();
+    component.addVisitor.subscribe(add);
+    component.removeVisitor.subscribe(remove);
+    const row = el.querySelector<HTMLElement>('[data-testid=visitor]')!;
+    expect(textOf(row)).toContain('Inês Duarte');
+    expect(textOf(row)).toContain('visitors.badge');
+    expect(textOf(row)).toContain('From Lisbon');
+    clickButton(row, 'visitors.remove');
+    clickButton(el, 'visitors.add');
+    expect(remove).toHaveBeenCalledWith(expect.objectContaining({ id: 80 }));
+    expect(add).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a manager what each visitor pays, and who has no price', () => {
+    const visitors = [
+      visitor({ price: 9 }),
+      visitor({ id: 81, name: 'Rui' }),
+      visitor({ id: 82, name: 'Ana', price: 0 }),
+    ];
+    const { el, fixture, component } = render(sessionDetail({ visitors }));
+    const change = vi.fn();
+    component.priceVisitor.subscribe(change);
+    const prices = () =>
+      [...el.querySelectorAll<HTMLButtonElement>('[data-testid=visitor-price]')].map(textOf);
+    expect(prices()).toEqual([
+      expect.stringContaining('9'),
+      expect.stringContaining('12'),
+      expect.stringContaining('0'),
+    ]);
+    el.querySelector<HTMLButtonElement>('[data-testid=visitor-price]')!.click();
+    expect(change).toHaveBeenCalledWith(expect.objectContaining({ id: 80 }));
+    fixture.componentRef.setInput('session', sessionDetail({ visitors, visit_price: null }));
+    fixture.detectChanges();
+    expect(prices()[1]).toContain('visitors.noPrice');
+    fixture.componentRef.setInput('teacher', true);
+    fixture.detectChanges();
+    expect(prices()).toEqual([]);
+  });
+
+  it('lets a teacher take back only the visitors they added, and nobody join a cancelled date', () => {
+    const visitors = [visitor(), visitor({ id: 81, name: 'Rui', mine: true })];
+    const { el, fixture } = render(sessionDetail({ visitors }));
+    fixture.componentRef.setInput('teacher', true);
+    fixture.detectChanges();
+    const rows = [...el.querySelectorAll('[data-testid=visitor]')];
+    expect(rows.map((r) => !!r.querySelector('button'))).toEqual([false, true]);
+    fixture.componentRef.setInput('session', sessionDetail({ visitors, status: 'cancelled' }));
+    fixture.detectChanges();
+    expect(textOf(el)).not.toContain('visitors.add');
   });
 
   it('tells who the school added from who took an open spot', () => {

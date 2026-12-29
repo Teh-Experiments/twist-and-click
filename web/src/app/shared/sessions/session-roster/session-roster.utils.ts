@@ -3,6 +3,7 @@ import {
   DanceRole,
   RosterSession,
   RosterStudent,
+  SessionVisitor,
 } from '../../../core/school.model';
 
 export interface RoleColumn {
@@ -11,11 +12,12 @@ export interface RoleColumn {
   label: string;
   students: RosterStudent[];
   covering: CoveringStudent[];
+  visitors: SessionVisitor[];
 }
 
 /**
  * Coming students in a column per role, with those covering an open spot
- * inside the role they took. Classes without partner roles get one column.
+ * inside the role they took and the visitors in theirs. Classes without partner roles get one column.
  */
 export function rosterColumns(s: RosterSession): RoleColumn[] {
   const coming = s.students.filter((st) => !st.absence);
@@ -26,21 +28,28 @@ export function rosterColumns(s: RosterSession): RoleColumn[] {
         label: s.status === 'cancelled' ? 'session.expected' : 'session.coming',
         students: coming,
         covering: s.covering,
+        visitors: s.visitors,
       },
     ];
   }
   const cols: RoleColumn[] = [
-    { role: 'leader', label: 'session.leaders', students: [], covering: [] },
-    { role: 'follower', label: 'session.followers', students: [], covering: [] },
+    { role: 'leader', label: 'session.leaders', students: [], covering: [], visitors: [] },
+    { role: 'follower', label: 'session.followers', students: [], covering: [], visitors: [] },
   ];
   const both = coming.filter((st) => st.role === 'both');
   const none = coming.filter((st) => !st.role);
-  if (both.length)
-    cols.push({ role: 'both', label: 'session.bothRoles', students: both, covering: [] });
-  if (none.length) cols.push({ role: null, label: 'session.noRole', students: none, covering: [] });
+  const visitors = (role: DanceRole | null) => s.visitors.filter((v) => v.role === role);
+  for (const [role, label, students] of [
+    ['both', 'session.bothRoles', both],
+    [null, 'session.noRole', none],
+  ] as const) {
+    if (students.length || visitors(role).length)
+      cols.push({ role, label, students, covering: [], visitors: visitors(role) });
+  }
   for (const col of cols.slice(0, 2)) {
     col.students = coming.filter((st) => st.role === col.role);
     col.covering = s.covering.filter((c) => c.role === col.role);
+    col.visitors = visitors(col.role);
   }
   return cols;
 }

@@ -43,7 +43,7 @@ class ClassStats
      *     sessions_planned: int,
      *     sessions_cancelled: int,
      *     totals: array{sessions: int, expected: int, absences: int, in_time: int, late: int, spots_offered: int, spots_taken: int, unbalanced: int, attendance: float|null},
-     *     sessions: list<array{id: int, date: string, start: string, expected: int, coming: int, absences: int, in_time: int, late: int, leaders: int|null, followers: int|null, both: int|null, spots_offered: int, spots_taken: int, missing: array{role: 'leader'|'follower', count: int}|null}>,
+     *     sessions: list<array{id: int, date: string, start: string, expected: int, coming: int, absences: int, in_time: int, late: int, leaders: int|null, followers: int|null, both: int|null, spots_offered: int, spots_taken: int, visitors: int, missing: array{role: 'leader'|'follower', count: int}|null}>,
      *     students: list<array{user_id: int, name: string, active: bool, role: 'leader'|'follower'|'both'|null, joined_on: string|null, left_on: string|null, attendance: float|null, sessions: int, absences: int, in_time: int, late: int}>,
      *     coverers: list<array{user_id: int, name: string, taken: int, leader: int, follower: int}>
      * }
@@ -131,7 +131,7 @@ class ClassStats
      *     planned: int,
      *     cancelled: int,
      *     totals: array{sessions: int, expected: int, absences: int, in_time: int, late: int, spots_offered: int, spots_taken: int, unbalanced: int, attendance: float|null},
-     *     sessions: list<array{id: int, date: string, start: string, expected: int, coming: int, absences: int, in_time: int, late: int, leaders: int|null, followers: int|null, both: int|null, spots_offered: int, spots_taken: int, missing: array{role: 'leader'|'follower', count: int}|null}>,
+     *     sessions: list<array{id: int, date: string, start: string, expected: int, coming: int, absences: int, in_time: int, late: int, leaders: int|null, followers: int|null, both: int|null, spots_offered: int, spots_taken: int, visitors: int, missing: array{role: 'leader'|'follower', count: int}|null}>,
      *     students: array<int, array{sessions: int, absences: int, in_time: int, late: int}>,
      *     coverers: array<int, array{taken: int, leader: int, follower: int}>
      * }
@@ -146,7 +146,7 @@ class ClassStats
      *     planned: int,
      *     cancelled: int,
      *     totals: array{sessions: int, expected: int, absences: int, in_time: int, late: int, spots_offered: int, spots_taken: int, unbalanced: int, attendance: float|null},
-     *     sessions: list<array{id: int, date: string, start: string, expected: int, coming: int, absences: int, in_time: int, late: int, leaders: int|null, followers: int|null, both: int|null, spots_offered: int, spots_taken: int, missing: array{role: 'leader'|'follower', count: int}|null}>,
+     *     sessions: list<array{id: int, date: string, start: string, expected: int, coming: int, absences: int, in_time: int, late: int, leaders: int|null, followers: int|null, both: int|null, spots_offered: int, spots_taken: int, visitors: int, missing: array{role: 'leader'|'follower', count: int}|null}>,
      *     students: array<int, array{sessions: int, absences: int, in_time: int, late: int}>,
      *     coverers: array<int, array{taken: int, leader: int, follower: int}>
      * }
@@ -188,6 +188,7 @@ class ClassStats
                 'both' => $partnered ? $counts->coming->both : null,
                 'spots_offered' => $offered,
                 'spots_taken' => $taken,
+                'visitors' => $counts->visitors,
                 'missing' => $counts->missing,
             ];
             $totals['sessions']++;

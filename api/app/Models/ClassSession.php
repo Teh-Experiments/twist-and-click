@@ -192,4 +192,10 @@ class ClassSession extends Model
     {
         return $this->hasMany(SpotClaim::class);
     }
+
+    /** @return HasMany<SessionVisitor, $this> */
+    public function visitors(): HasMany
+    {
+        return $this->hasMany(SessionVisitor::class);
+    }
 }

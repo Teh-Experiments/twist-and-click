@@ -3,6 +3,7 @@
 namespace App\Support\Enrolment;
 
 use App\Models\ClassLimit;
+use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Room;
 use App\Models\Term;
@@ -31,6 +32,21 @@ class ClassLimits
         (new Models($classes->all()))->loadMissing(['room', 'scheduleChange.room']);
 
         return $classes->mapWithKeys(fn (DanceClass $c) => [$c->id => $own[$c->id] ?? $this->room($c, $term)->capacity])->all();
+    }
+
+    /**
+     * How many people one date takes: the class's own number, or else what its
+     * room holds. Moved to another room for the day, never more than fit there.
+     */
+    public function on(ClassSession $session): ?int
+    {
+        $own = $this->own($session->term)[$session->dance_class_id] ?? null;
+        $room = $session->place();
+        if ($own === null || $room->capacity === null || $session->own_room_id === null) {
+            return $own ?? $room->capacity;
+        }
+
+        return min($own, $room->capacity);
     }
 
     /**

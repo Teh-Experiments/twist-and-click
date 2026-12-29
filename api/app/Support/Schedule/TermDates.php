@@ -25,13 +25,16 @@ class TermDates
     ) {}
 
     /**
-     * What saving this term with its unsaved dates removes.
+     * What to ask before saving this term with its unsaved dates, or null
+     * when that takes nothing from anyone.
      *
-     * @return array{sessions: int, absences: int, spots: int, students: int, busy: int, changed: int}
+     * @return array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}}|null
      */
-    public function impact(Term $term): array
+    public function question(Term $term): ?array
     {
-        return $this->impact->of($this->scheduler->removedByTerm($term), $this->leftOutside($term)->unique('user_id')->count());
+        $removed = $this->scheduler->removedByTerm($term);
+
+        return $this->impact->question($this->impact->of($removed, $this->leftOutside($term)->unique('user_id')->count()), 'school.term_change_removes', $removed);
     }
 
     public function save(Term $term): void

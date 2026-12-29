@@ -5,9 +5,10 @@ import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { TeacherSessionDetail } from '../../../core/school.model';
 import { TeacherApiService } from '../../../core/teacher-api.service';
-import { inHours } from '../../../../testing/fixtures';
+import { inHours, visitor } from '../../../../testing/fixtures';
 import {
   clickButton,
+  formDialogs,
   mockDialogs,
   mockNotify,
   mockService,
@@ -25,23 +26,20 @@ describe('TeacherSessionComponent', () => {
   async function render(
     detail: TeacherSessionDetail = teacherSessionDetail(),
     load = vi.fn(() => Promise.resolve({ data: detail })),
-    ...answers: unknown[]
+    dialogs = mockDialogs(),
   ) {
     const api = mockService(TeacherApiService, {
       session: load,
       markNoShow: vi.fn().mockResolvedValue({}),
       recordNotice: vi.fn().mockResolvedValue({}),
       removeNoShow: vi.fn().mockResolvedValue({}),
+      addVisitor: vi.fn().mockResolvedValue({}),
+      removeVisitor: vi.fn().mockResolvedValue({}),
     });
     const notify = mockNotify();
     TestBed.configureTestingModule({
       imports: [TeacherSessionComponent],
-      providers: [
-        provideTestApp(),
-        api.provider,
-        notify.provider,
-        mockDialogs(...answers).provider,
-      ],
+      providers: [provideTestApp(), api.provider, notify.provider, dialogs.provider],
     });
     const fixture = TestBed.createComponent(TeacherSessionComponent);
     fixture.componentRef.setInput('id', String(detail.id));
@@ -54,6 +52,28 @@ describe('TeacherSessionComponent', () => {
       notify: notify.mock,
     };
   }
+
+  it('adds whoever turned up for this class only, and takes back their own', async () => {
+    const visiting = { name: 'Rui', role: 'leader', note: null };
+    const { el, fixture, api, notify } = await render(
+      teacherSessionDetail({ visitors: [visitor({ mine: true })] }),
+      undefined,
+      formDialogs(visiting, undefined, true, false),
+    );
+    const click = async (text: string) => {
+      clickButton(el, text);
+      await settle(fixture);
+    };
+    await click('visitors.add');
+    expect(api.addVisitor).toHaveBeenCalledWith(100, visiting);
+    expect(notify.success).toHaveBeenCalledWith('visitors.added');
+    await click('visitors.add');
+    expect(api.addVisitor).toHaveBeenCalledTimes(1);
+    await click('visitors.remove');
+    expect(api.removeVisitor).toHaveBeenCalledWith(80);
+    await click('visitors.remove');
+    expect(api.removeVisitor).toHaveBeenCalledTimes(1);
+  });
 
   it('shows the date with names only, no links to students and no spot to release', async () => {
     const { el } = await render();
@@ -121,7 +141,7 @@ describe('TeacherSessionComponent', () => {
   });
 
   it('takes back a mark that others count on once the teacher agrees', async () => {
-    const { fixture, el, api } = await render(undefined, undefined, true);
+    const { fixture, el, api } = await render(undefined, undefined, mockDialogs(true));
     api.removeNoShow.mockRejectedValueOnce(
       new HttpErrorResponse({
         status: 409,

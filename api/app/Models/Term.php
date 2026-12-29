@@ -27,6 +27,8 @@ class Term extends Model
             'period' => TermPeriod::class,
             // The price option new enrolments get (one of its prices' units).
             'price_unit' => PriceUnit::class,
+            // Only in the list of terms (see TermController::index).
+            'visit_price' => 'float',
         ];
     }
 
@@ -119,6 +121,34 @@ class Term extends Model
     public function classPrices(): HasMany
     {
         return $this->hasMany(ClassPrice::class);
+    }
+
+    /**
+     * What coming to a single class costs: the term's price (without a
+     * class) and those of the classes that cost something else.
+     *
+     * @return HasMany<VisitPrice, $this>
+     */
+    public function visitPrices(): HasMany
+    {
+        return $this->hasMany(VisitPrice::class);
+    }
+
+    /**
+     * What someone pays to come to a single date of a class: the class's
+     * price for it, else the term's, else what a student who pays per class
+     * date owes for one. Null when it has none of them.
+     */
+    public function visitPriceOf(int $classId): ?float
+    {
+        $visit = $this->visitPrices->firstWhere('dance_class_id', $classId) ?? $this->visitPrices->firstWhere('dance_class_id', null);
+        if ($visit !== null) {
+            return $visit->price;
+        }
+        $perDate = $this->prices->first(fn (TermPrice $p) => $p->price_unit === PriceUnit::Lesson);
+        $own = $perDate ? $this->classPrices->first(fn (ClassPrice $p) => $p->dance_class_id === $classId && $p->price_unit === PriceUnit::Lesson) : null;
+
+        return ($own ?? $perDate)?->price;
     }
 
     /** @return HasMany<ClassSession, $this> */

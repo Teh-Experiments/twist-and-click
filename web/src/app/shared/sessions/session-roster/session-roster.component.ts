@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
@@ -6,15 +6,17 @@ import {
   OpenSpotCount,
   RosterSession,
   RosterStudent,
+  SessionVisitor,
 } from '../../../core/school.model';
 import { PartnerLineComponent } from '../../partners/partner-line/partner-line.component';
 import { countKey } from '../../labels.utils';
 import { UI } from '../../ui.imports';
+import { SessionVisitorsService } from '../session-visitors.service';
 import { rosterColumns } from './session-roster.utils';
 
 /**
  * Who is coming to a class date, in a column per role with those covering an
- * open spot inside it, then those not coming. Once the date is held it speaks
+ * open spot and the visitors inside it, then those not coming. Once the date is held it speaks
  * in the past: who came, who didn't. A cancelled date says who was expected.
  */
 @Component({
@@ -45,7 +47,14 @@ export class SessionRosterComponent {
   /** Look for someone to fill the missing role. */
   readonly cover = output<void>();
 
+  /** Write down someone who comes to this date only. */
+  readonly addVisitor = output<void>();
+  readonly removeVisitor = output<SessionVisitor>();
+  /** Change what a visitor pays (managers). */
+  readonly priceVisitor = output<SessionVisitor>();
+
   protected readonly countKey = countKey;
+  protected readonly visitors = inject(SessionVisitorsService);
   protected readonly columns = computed(() => rosterColumns(this.session()));
   /** Not held: nobody is coming, and the notices don't count. */
   protected readonly cancelled = computed(() => this.session().status === 'cancelled');
@@ -54,6 +63,11 @@ export class SessionRosterComponent {
   protected readonly onPause = computed(
     () => new Set(this.session().paused?.map((st) => st.user_id)),
   );
+
+  /** What a visitor pays: their own price, else the class's for a single class; null = neither. */
+  protected paid(v: SessionVisitor): number | null {
+    return v.price ?? this.session().visit_price ?? null;
+  }
 
   /** A notice the student gave is for them or the school to take back. */
   protected canRemove(st: RosterStudent): boolean {

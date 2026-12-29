@@ -36,7 +36,7 @@ class ClassSessionController extends Controller
      *
      * @response array{
      *   data: list<SessionResource&array{
-     *     counts: array{enrolled: int, coming: int, claimed: int, missing: array{role: 'leader'|'follower', count: int}|null},
+     *     counts: array{enrolled: int, coming: int, claimed: int, visitors: int, missing: array{role: 'leader'|'follower', count: int}|null},
      *     has_recap: bool,
      *     has_video: bool,
      *     can_add_recap: bool
@@ -75,6 +75,7 @@ class ClassSessionController extends Controller
      *       enrolled: array{leader: int, follower: int, both: int, total: int},
      *       absent: array{leader: int, follower: int, both: int, total: int, late: int},
      *       claimed: array{leader: int, follower: int, total: int},
+     *       visitors: int,
      *       coming: array{leader: int, follower: int, both: int, total: int},
      *       missing: array{role: 'leader'|'follower', count: int}|null
      *     },
@@ -87,6 +88,9 @@ class ClassSessionController extends Controller
      *       absence: array{id: int, late: bool, noticed_at: string, by_manager: bool, no_show: bool, mine: bool}|null
      *     }>,
      *     covering: list<array{id: int, user_id: int, name: string, role: 'leader'|'follower', claimed_at: string, by_school: bool, level: string|null, higher_level: bool}>,
+     *     visitors: list<array{id: int, name: string, role: 'leader'|'follower'|'both'|null, note: string|null, mine: bool, price: float|null}>,
+     *     visit_price: float|null,
+     *     limit: int|null,
      *     paused: list<array{user_id: int, name: string}>,
      *     recap: RecapResource|null,
      *     can_add_recap: bool,
@@ -100,7 +104,7 @@ class ClassSessionController extends Controller
      */
     public function show(Request $request, ClassSession $session, RosterView $view, OpenSpots $spots, TeacherAway $away): JsonResponse
     {
-        $detail = $view->detail($request, $session, emails: true);
+        $detail = $view->detail($request, $session, manager: true);
 
         return response()->json(['data' => $detail + [
             'open_spots' => $spots->open($session, $detail['counts']),

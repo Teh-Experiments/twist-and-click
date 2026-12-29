@@ -517,7 +517,7 @@ export interface paths {
       cookie?: never;
     };
     /** The student's link, created the first time it is asked for */
-    get: operations['calendarFeed.link_187'];
+    get: operations['calendarFeed.link_192'];
     put?: never;
     post?: never;
     delete?: never;
@@ -536,7 +536,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** A new link: the old one stops working */
-    post: operations['calendarFeed.reset_188'];
+    post: operations['calendarFeed.reset_193'];
     delete?: never;
     options?: never;
     head?: never;
@@ -551,7 +551,7 @@ export interface paths {
       cookie?: never;
     };
     /** The student's link, created the first time it is asked for */
-    get: operations['calendarFeed.link_214'];
+    get: operations['calendarFeed.link_219'];
     put?: never;
     post?: never;
     delete?: never;
@@ -570,7 +570,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** A new link: the old one stops working */
-    post: operations['calendarFeed.reset_215'];
+    post: operations['calendarFeed.reset_220'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1364,8 +1364,8 @@ export interface paths {
      * What a holiday between two days would do, for the form to show before
      *     saving: the class dates it cancels, besides the ones cancelled already,
      *     the ones that take place again when a saved holiday (holiday_id) changes
-     *     to those days, how many students and teachers they touch, and whether
-     *     they can be emailed. A saved holiday with no days: what deleting it does
+     *     to those days, how many students and teachers they touch, whether they
+     *     can be emailed, and the visitors, who can't. A saved holiday with no days: what deleting it does
      */
     get: operations['holiday.preview'];
     put?: never;
@@ -3143,6 +3143,76 @@ export interface paths {
     put?: never;
     post: operations['twoFactorLogin.store'];
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/manager/sessions/{session}/visitors': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * They count as coming that day, even over the places of the room. They
+     *     pay the class's price for a single class unless it says another one,
+     *     which it must when the class has none
+     */
+    post: operations['manager.visitor.store'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/manager/visitors/{visitor}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations['manager.visitor.destroy'];
+    options?: never;
+    head?: never;
+    /** What they pay: empty is the class's price for a single class */
+    patch: operations['visitor.update'];
+    trace?: never;
+  };
+  '/teacher/sessions/{session}/visitors': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['teacher.visitor.store'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/teacher/visitors/{visitor}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations['teacher.visitor.destroy'];
     options?: never;
     head?: never;
     patch?: never;
@@ -5595,7 +5665,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.link_187': {
+  'calendarFeed.link_192': {
     parameters: {
       query?: never;
       header?: never;
@@ -5629,7 +5699,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.reset_188': {
+  'calendarFeed.reset_193': {
     parameters: {
       query?: never;
       header?: never;
@@ -5663,7 +5733,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.link_214': {
+  'calendarFeed.link_219': {
     parameters: {
       query?: never;
       header?: never;
@@ -5697,7 +5767,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.reset_215': {
+  'calendarFeed.reset_220': {
     parameters: {
       query?: never;
       header?: never;
@@ -6232,6 +6302,7 @@ export interface operations {
                 enrolled: number;
                 coming: number;
                 claimed: number;
+                visitors: number;
                 missing: {
                   /** @enum {string} */
                   role: 'leader' | 'follower';
@@ -6306,6 +6377,7 @@ export interface operations {
                   follower: number;
                   total: number;
                 };
+                visitors: number;
                 coming: {
                   leader: number;
                   follower: number;
@@ -6349,6 +6421,17 @@ export interface operations {
                 level: string | null;
                 higher_level: boolean;
               }[];
+              visitors: {
+                id: number;
+                name: string;
+                /** @enum {string|null} */
+                role: 'leader' | 'follower' | 'both' | null;
+                note: string | null;
+                mine: boolean;
+                price: number | null;
+              }[];
+              visit_price: number | null;
+              limit: number | null;
               paused: {
                 user_id: number;
                 name: string;
@@ -6536,6 +6619,7 @@ export interface operations {
               both: number | null;
               spots_offered: number;
               spots_taken: number;
+              visitors: number;
               missing: {
                 /** @enum {string} */
                 role: 'leader' | 'follower';
@@ -6764,6 +6848,7 @@ export interface operations {
               sessions: number;
               absences: number;
               spots: number;
+              visitors: number;
               students: number;
               busy: number;
               changed: number;
@@ -6828,6 +6913,7 @@ export interface operations {
               sessions: number;
               absences: number;
               spots: number;
+              visitors: number;
               students: number;
               busy: number;
               changed: number;
@@ -6884,6 +6970,7 @@ export interface operations {
               sessions: number;
               absences: number;
               spots: number;
+              visitors: number;
               students: number;
               busy: number;
               changed: number;
@@ -7005,6 +7092,7 @@ export interface operations {
               sessions: number;
               absences: number;
               spots: number;
+              visitors: number;
               students: number;
               busy: number;
               changed: number;
@@ -7067,6 +7155,7 @@ export interface operations {
                   follower: number;
                   total: number;
                 };
+                visitors: number;
                 coming: {
                   leader: number;
                   follower: number;
@@ -9117,6 +9206,10 @@ export interface operations {
             students: number;
             teachers: number;
             mail_configured: boolean;
+            visitors: {
+              name: string;
+              date: string;
+            }[];
           };
         };
       };
@@ -9395,6 +9488,12 @@ export interface operations {
                 students: number;
               }[];
               couples: number;
+              visitors: {
+                count: number;
+                income: number;
+                unpriced: number;
+                unpriced_session_id: number | null;
+              };
               enrolled: number;
               projected: number;
             }[];
@@ -9402,6 +9501,7 @@ export interface operations {
               enrolled: number;
               projected: number;
               students: number;
+              visitors: number;
               class: components['schemas']['ClassSummary'];
             }[];
             disciplines: {
@@ -14489,6 +14589,7 @@ export interface operations {
                 enrolled: number;
                 coming: number;
                 claimed: number;
+                visitors: number;
                 missing: {
                   /** @enum {string} */
                   role: 'leader' | 'follower';
@@ -14566,6 +14667,7 @@ export interface operations {
                   follower: number;
                   total: number;
                 };
+                visitors: number;
                 coming: {
                   leader: number;
                   follower: number;
@@ -14608,6 +14710,15 @@ export interface operations {
                 level: string | null;
                 higher_level: boolean;
               }[];
+              visitors: {
+                id: number;
+                name: string;
+                /** @enum {string|null} */
+                role: 'leader' | 'follower' | 'both' | null;
+                note: string | null;
+                mine: boolean;
+              }[];
+              limit: number | null;
               paused: {
                 user_id: number;
                 name: string;
@@ -14690,6 +14801,7 @@ export interface operations {
               couple_price: number | null;
               dance_class_id: number;
             }[];
+            visit_price: number | null;
             sessions_count: number;
             holiday_sessions_count: number;
             students_count: number;
@@ -14860,6 +14972,7 @@ export interface operations {
               sessions: number;
               absences: number;
               spots: number;
+              visitors: number;
               students: number;
               busy: number;
               changed: number;
@@ -15101,6 +15214,7 @@ export interface operations {
               price: number;
               couple_price: number | null;
             }[];
+            visit_price: number | null;
             bundles: {
               name: string;
               classes: number;
@@ -15118,6 +15232,7 @@ export interface operations {
                 price: number;
                 couple_price: number | null;
               }[];
+              visit_price: number | null;
             }[];
           };
         };
@@ -15167,7 +15282,11 @@ export interface operations {
               /** @description Only for a class with its own price; empty: each of a couple pays it. */
               couple_price?: number | null;
             }[];
+            /** @description Empty: the class costs the term's price for it. */
+            visit_price?: number | null;
           }[];
+          /** @description Coming to a single class without being enrolled. Missing: those prices stay as they are. */
+          visit_price?: number | null;
           /** @description Missing: the bundles stay as they are. */
           bundles?: {
             name: string;
@@ -15202,6 +15321,7 @@ export interface operations {
               price: number;
               couple_price: number | null;
             }[];
+            visit_price: number | null;
             bundles: {
               name: string;
               classes: number;
@@ -15219,6 +15339,7 @@ export interface operations {
                 price: number;
                 couple_price: number | null;
               }[];
+              visit_price: number | null;
             }[];
           };
         };
@@ -15490,6 +15611,234 @@ export interface operations {
         };
       };
       422: components['responses']['ValidationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'manager.visitor.store': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The session ID */
+        session: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          /** @enum {string|null} */
+          role?: 'leader' | 'follower' | 'both' | null;
+          note?: string | null;
+          price?: number | null;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              id: number;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'manager.visitor.destroy': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The visitor ID */
+        visitor: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'visitor.update': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The visitor ID */
+        visitor: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          price: number | null;
+        };
+      };
+    };
+    responses: {
+      /** @description No content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'teacher.visitor.store': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The session ID */
+        session: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          /** @enum {string|null} */
+          role?: 'leader' | 'follower' | 'both' | null;
+          note?: string | null;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              id: number;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'teacher.visitor.destroy': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The visitor ID */
+        visitor: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      /** @description An error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /**
+             * @description Error overview.
+             * @example Only the school or whoever added this visitor can remove them.
+             */
+            message: string;
+          };
+        };
+      };
       /** @description Too many requests */
       429: {
         headers: {

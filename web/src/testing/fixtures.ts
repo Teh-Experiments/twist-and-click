@@ -21,6 +21,7 @@ import {
   RosterStudent,
   SessionCounts,
   SessionDetail,
+  SessionVisitor,
   Student,
   StudentSession,
   StudentStats,
@@ -99,6 +100,7 @@ export function counts(over: Partial<SessionCounts> = {}): SessionCounts {
     enrolled: { leader: 5, follower: 5, both: 0, total: 10 },
     absent: { leader: 0, follower: 0, both: 0, total: 0, late: 0 },
     claimed: { leader: 0, follower: 0, total: 0 },
+    visitors: 0,
     coming: { leader: 5, follower: 5, both: 0, total: 10 },
     missing: null,
     ...over,
@@ -117,7 +119,11 @@ export function dashboardSession(over: Partial<DashboardSession> = {}): Dashboar
 }
 
 export function calendarSession(over: Partial<CalendarSession> = {}): CalendarSession {
-  return { ...session(), counts: { enrolled: 10, coming: 9, claimed: 0, missing: null }, ...over };
+  return {
+    ...session(),
+    counts: { enrolled: 10, coming: 9, claimed: 0, visitors: 0, missing: null },
+    ...over,
+  };
 }
 
 export function studentSession(over: Partial<StudentSession> = {}): StudentSession {
@@ -142,6 +148,18 @@ export function covering(over: Partial<CoveringStudent> = {}): CoveringStudent {
     claimed_at: inHours(-2),
     level: 'Intermediate',
     higher_level: true,
+    ...over,
+  };
+}
+
+export function visitor(over: Partial<SessionVisitor> = {}): SessionVisitor {
+  return {
+    id: 80,
+    name: 'Inês Duarte',
+    role: 'leader',
+    note: null,
+    mine: false,
+    price: null,
     ...over,
   };
 }
@@ -175,6 +193,9 @@ export function sessionDetail(over: Partial<SessionDetail> = {}): SessionDetail 
       }),
     ],
     covering: [covering()],
+    visitors: [],
+    visit_price: 12,
+    limit: null,
     ...over,
   };
 }
@@ -502,6 +523,7 @@ export function classStatsDetail(over: Partial<ClassStatsDetail> = {}): ClassSta
         both: 1,
         spots_offered: 2,
         spots_taken: 1,
+        visitors: 0,
         missing: { role: 'follower', count: 1 },
       },
       {
@@ -518,6 +540,7 @@ export function classStatsDetail(over: Partial<ClassStatsDetail> = {}): ClassSta
         both: 0,
         spots_offered: 0,
         spots_taken: 0,
+        visitors: 0,
         missing: null,
       },
     ],
@@ -772,9 +795,14 @@ export function termPrices(over: Partial<TermPrices> = {}): TermPrices {
       { price_unit: 'quarter', price: 90 },
     ],
     bundles: [],
+    visit_price: null,
     classes: [
-      { class: classSummary(), prices: [{ price_unit: 'quarter', price: 120 }] },
-      { class: classSummary({ id: 9 }), prices: [] },
+      {
+        class: classSummary(),
+        prices: [{ price_unit: 'quarter', price: 120 }],
+        visit_price: null,
+      },
+      { class: classSummary({ id: 9 }), prices: [], visit_price: null },
     ],
     ...over,
   };

@@ -83,6 +83,8 @@ export interface ClassSessionStats {
   both: number | null;
   spots_offered: number;
   spots_taken: number;
+  /** People without an account who came to this date only; included in coming. */
+  visitors: number;
   missing: { role: 'leader' | 'follower'; count: number } | null;
 }
 
@@ -196,12 +198,22 @@ export interface IncomeStats {
     bundles?: { name: string; students: number }[];
     /** Couples who pay the price for two at some point of the term. */
     couples?: number;
+    /**
+     * Who comes to a single class this year and what that brings (within its
+     * confirmed income). Those without a price are left out: how many, and the first date with one.
+     */
+    visitors?: {
+      count: number;
+      income: number;
+      unpriced: number;
+      unpriced_session_id: number | null;
+    };
     /** Its income in this year, confirmed and expected. */
     enrolled: number;
     projected: number;
   }[];
   /** Most income first. */
-  classes: (IncomeFigures & { class: ClassSummary })[];
+  classes: (IncomeFigures & { class: ClassSummary; visitors?: number })[];
   /** Every discipline, by id (so each keeps its colour), with its year. */
   disciplines: (IncomeFigures & { id: number; name: string; colour?: string | null })[];
 }

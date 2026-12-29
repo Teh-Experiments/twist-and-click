@@ -87,12 +87,14 @@ class Swingeando extends DemoSchoolProfile
     {
         $term->update(['price_unit' => PriceUnit::Month]);
         $term->prices()->createMany([['price_unit' => PriceUnit::Month, 'price' => 40, 'couple_price' => 72], ['price_unit' => PriceUnit::Quarter, 'price' => 110, 'couple_price' => 200]]);
+        $term->visitPrices()->create(['price' => 12]);
         foreach ($classes as $class) {
             if ($class->duration_minutes === 90) {
                 $term->classPrices()->createMany([
                     ['dance_class_id' => $class->id, 'price_unit' => PriceUnit::Month, 'price' => 50, 'couple_price' => 90],
                     ['dance_class_id' => $class->id, 'price_unit' => PriceUnit::Quarter, 'price' => 140, 'couple_price' => 255],
                 ]);
+                $term->visitPrices()->create(['dance_class_id' => $class->id, 'price' => 15]);
             }
         }
     }

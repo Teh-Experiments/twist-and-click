@@ -14,6 +14,7 @@ use App\Models\PartnerRequest;
 use App\Models\PushDevice;
 use App\Models\PushMessage;
 use App\Models\SchoolBadge;
+use App\Models\SessionVisitor;
 use App\Models\Setting;
 use App\Models\StudentPause;
 use App\Models\User;
@@ -66,6 +67,8 @@ class PersonalDataTest extends CouplesTestCase
         Notice::query()->create(['user_id' => $this->ana->id, 'group' => 'classes', 'title' => 'x', 'body' => 'x', 'path' => '', 'available_at' => now()]);
         PushMessage::query()->create(['user_id' => $this->ana->id, 'kind' => 'open_spot', 'payload' => 'x', 'available_at' => now()->addHour()]);
         $this->ana->forceFill(['notice_choices' => ['spots' => ['push' => true, 'email' => true]]])->save();
+        $this->ana->forceFill(['created_at' => '2027-01-08 10:00:00'])->save();
+        $this->ana->enrolments()->firstOrFail()->danceClass->sessions()->orderBy('starts_at')->firstOrFail()->visitors()->create(['name' => 'Ana', 'role' => 'follower', 'note' => 'Trying a class']);
         Audit::record('login', $this->ana);
         Audit::record('teacher_added', detail: 'Ana');
 
@@ -75,6 +78,7 @@ class PersonalDataTest extends CouplesTestCase
         $this->assertSame(['Deleted person', "deleted-{$ana->id}@deleted.invalid", null], [$ana->name, $ana->email, $ana->phone]);
         $this->assertNotNull($ana->erased_at);
         $this->assertNull(StudentPause::query()->sole()->reason);
+        $this->assertSame(['Deleted person', null], array_values(SessionVisitor::query()->sole()->only(['name', 'note'])));
         $this->assertSame(0, PartnerRequest::query()->count());
         $this->assertSame(0, WaitlistEntry::query()->count());
         $this->assertSame([[$this->ben->id], 0], [BoardPost::query()->pluck('user_id')->all(), BoardInterest::query()->count()]);
@@ -92,6 +96,21 @@ class PersonalDataTest extends CouplesTestCase
         $this->putJson("/api/manager/students/{$ana->id}", ['active' => true])->assertNotFound();
         $this->deleteData($ana)->assertNotFound();
         $this->postJson('/api/manager/students', ['name' => 'Ana', 'email' => 'ana@example.com', 'invite' => false])->assertCreated();
+    }
+
+    public function test_a_visitor_with_her_name_since_she_has_an_account_is_somebody_else(): void
+    {
+        $this->ana->forceFill(['created_at' => '2027-01-08 10:00:00'])->save();
+        $dates = $this->lindy->sessions()->orderBy('starts_at')->get();
+        [$before, $after] = [$dates->first(fn ($s) => $s->starts_at < $this->ana->created_at), $dates->last()];
+        foreach ([$before, $after] as $session) {
+            $session->visitors()->create(['name' => 'Ana', 'role' => 'follower', 'note' => 'From Lisbon']);
+        }
+
+        $this->deleteData($this->ana)->assertNoContent();
+
+        $left = SessionVisitor::query()->orderBy('id')->get()->map->only(['name', 'note'])->all();
+        $this->assertSame([['name' => 'Deleted person', 'note' => null], ['name' => 'Ana', 'note' => 'From Lisbon']], $left);
     }
 
     public function test_the_emails_to_others_no_longer_name_her(): void

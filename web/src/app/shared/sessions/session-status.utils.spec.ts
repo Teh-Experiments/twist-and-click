@@ -49,32 +49,50 @@ describe('sessionStatus', () => {
 
 describe('comingText', () => {
   it('counts everyone who is coming, and says how many are from open spots', () => {
-    expect(comingText({ enrolled: 10, coming: 7, claimed: 0 })).toEqual({
+    expect(comingText({ enrolled: 10, coming: 7, claimed: 0, visitors: 0 })).toEqual({
       key: 'dashboard.coming.other',
-      params: { total: 7, enrolled: 10, spots: 0 },
+      params: { total: 7, enrolled: 10, spots: 0, visitors: 0 },
       beyond: false,
     });
     expect(
-      comingText({ enrolled: { total: 10 }, coming: { total: 8 }, claimed: { total: 1 } }),
+      comingText({
+        enrolled: { total: 10 },
+        coming: { total: 8 },
+        claimed: { total: 1 },
+        visitors: 0,
+      }),
     ).toEqual({
       key: 'dashboard.comingWithSpots.other',
-      params: { total: 8, enrolled: 10, spots: 1 },
+      params: { total: 8, enrolled: 10, spots: 1, visitors: 0 },
       beyond: false,
     });
   });
 
   it('is full, not beyond, when an open spot fills the last place', () => {
-    const full = comingText({ enrolled: 12, coming: 12, claimed: 1 });
+    const full = comingText({ enrolled: 12, coming: 12, claimed: 1, visitors: 0 });
     expect(full.key).toBe('dashboard.comingWithSpots.other');
     expect(full.beyond).toBe(false);
   });
 
   it('gives the total alone when more are coming than are enrolled', () => {
-    expect(comingText({ enrolled: 13, coming: 16, claimed: 3 })).toEqual({
-      key: 'dashboard.comingBeyond.other',
-      params: { total: 16, enrolled: 13, spots: 3 },
+    expect(comingText({ enrolled: 13, coming: 16, claimed: 3, visitors: 0 })).toEqual({
+      key: 'dashboard.comingBeyondSpots.other',
+      params: { total: 16, enrolled: 13, spots: 3, visitors: 0 },
       beyond: true,
     });
+  });
+});
+
+describe('comingText with visitors', () => {
+  const key = (enrolled: number, coming: number, claimed: number, visitors: number) =>
+    comingText({ enrolled, coming, claimed, visitors }).key;
+
+  it('says how many are visiting, apart from the open spots', () => {
+    expect(key(10, 9, 0, 1)).toBe('dashboard.comingWithVisitors.other');
+    expect(key(10, 9, 1, 1)).toBe('dashboard.comingWithBoth.other');
+    expect(key(10, 11, 0, 1)).toBe('dashboard.comingBeyondVisitors.other');
+    expect(key(10, 12, 1, 1)).toBe('dashboard.comingBeyondBoth.other');
+    expect(key(0, 1, 0, 1)).toBe('dashboard.comingBeyondVisitors.one');
   });
 });
 

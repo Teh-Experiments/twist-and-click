@@ -3,6 +3,7 @@
 namespace App\Support\Privacy;
 
 use App\Enums\Role;
+use App\Models\SessionVisitor;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Security\Audit;
@@ -14,7 +15,8 @@ use Illuminate\Database\Eloquent\Builder;
  * rules, to have their personal data deleted by itself after a number of
  * years, so it keeps nobody's details for ever. "Left" means: deactivated,
  * with no class in a term that ended since, and an account nobody has
- * touched since. Off unless the school turns it on.
+ * touched since. The names of people who came to a single class go after as
+ * long. Off unless the school turns it on.
  */
 class FormerStudents
 {
@@ -30,8 +32,10 @@ class FormerStudents
         if ($years === null || $years < 1) {
             return 0;
         }
+        $before = CarbonImmutable::now()->subYears($years);
+        $this->forgetVisitors($before);
         $done = 0;
-        foreach ($this->leftBefore(CarbonImmutable::now()->subYears($years))->limit(self::AT_ONCE)->get() as $student) {
+        foreach ($this->leftBefore($before)->limit(self::AT_ONCE)->get() as $student) {
             $done += (int) $this->erase->erase($student);
         }
         if ($done > 0) {
@@ -39,6 +43,14 @@ class FormerStudents
         }
 
         return $done;
+    }
+
+    /** Whoever visited a class before that day still counts in it, without a name. */
+    private function forgetVisitors(CarbonImmutable $day): void
+    {
+        SessionVisitor::query()->where('name', '!=', ErasePerson::name())
+            ->whereHas('session', fn (Builder $session) => $session->where('date', '<', $day->toDateString()))
+            ->update(['name' => ErasePerson::name(), 'note' => null]);
     }
 
     /** @return Builder<User> */

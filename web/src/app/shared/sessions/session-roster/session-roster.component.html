@@ -1,11 +1,19 @@
 @let s = session();
 <section>
-  <h2 class="section-title mb-3">
-    {{
-      (cancelled() ? 'session.expected' : held() ? 'session.came' : 'session.roster') | translate
-    }}
-  </h2>
-  @if (!s.students.length && !s.covering.length) {
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <h2 class="section-title">
+      {{
+        (cancelled() ? 'session.expected' : held() ? 'session.came' : 'session.roster') | translate
+      }}
+    </h2>
+    @if (s.status === 'scheduled') {
+      <button hlmBtn variant="outline" size="sm" [disabled]="busy()" (click)="addVisitor.emit()">
+        <ng-icon name="iconoirUserPlus" aria-hidden="true" />
+        {{ 'visitors.add' | translate }}
+      </button>
+    }
+  </div>
+  @if (!s.students.length && !s.covering.length && !s.visitors.length) {
     <app-empty
       icon="iconoirGroup"
       [title]="'session.noStudents' | translate: { term: s.term.name }"
@@ -23,7 +31,7 @@
           <div class="flex items-center justify-between border-b px-4 py-3">
             <h3 class="font-bold">{{ col.label | translate }}</h3>
             <span hlmBadge variant="accent" class="tabular">{{
-              col.students.length + col.covering.length
+              col.students.length + col.covering.length + col.visitors.length
             }}</span>
           </div>
           <ul class="divide-y">
@@ -100,7 +108,61 @@
                 }
               </li>
             }
-            @if (!col.students.length && !col.covering.length) {
+            @for (v of col.visitors; track v.id) {
+              <li class="flex items-center gap-3 px-4 py-2.5" data-testid="visitor">
+                <div class="min-w-0 flex-1">
+                  <span class="block truncate">{{ v.name }}</span>
+                  <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                    <app-status tone="muted" icon="iconoirMapPin">{{
+                      'visitors.badge' | translate
+                    }}</app-status>
+                    @if (!teacher()) {
+                      @let price = paid(v);
+                      <button
+                        type="button"
+                        class="stats-link inline-flex min-h-6 items-center text-xs"
+                        data-testid="visitor-price"
+                        (click)="priceVisitor.emit(v)"
+                        [disabled]="busy()"
+                        [attr.aria-label]="
+                          ('visitors.changePrice' | translate: { name: v.name }) +
+                          ': ' +
+                          (price === null
+                            ? ('visitors.noPrice' | translate)
+                            : visitors.money(price))
+                        "
+                      >
+                        @if (price !== null) {
+                          {{ visitors.money(price) }}
+                        } @else {
+                          <app-status tone="warning" icon="iconoirWarningTriangle">{{
+                            'visitors.noPrice' | translate
+                          }}</app-status>
+                        }
+                      </button>
+                    }
+                    @if (v.note) {
+                      <span class="text-muted-foreground min-w-0 text-xs break-words">{{
+                        v.note
+                      }}</span>
+                    }
+                  </div>
+                </div>
+                @if (!teacher() || v.mine) {
+                  <button
+                    hlmBtn
+                    variant="ghost"
+                    size="sm"
+                    (click)="removeVisitor.emit(v)"
+                    [disabled]="busy()"
+                    [attr.aria-label]="('visitors.remove' | translate) + ': ' + v.name"
+                  >
+                    {{ 'visitors.remove' | translate }}
+                  </button>
+                }
+              </li>
+            }
+            @if (!col.students.length && !col.covering.length && !col.visitors.length) {
               <li class="text-muted-foreground px-4 py-3 text-sm">
                 {{ 'session.nobody' | translate }}
               </li>

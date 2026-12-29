@@ -18,6 +18,7 @@ describe('HolidayRemovalService', () => {
     students: 9,
     teachers: 1,
     mail_configured: true,
+    visitors: [],
   };
 
   function setup(
@@ -37,7 +38,8 @@ describe('HolidayRemovalService', () => {
     const fields = () =>
       dialogs.mock.open.mock.calls[0][1].fields.map((f: { key: string }) => f.key);
     const remove = () => TestBed.inject(HolidayRemovalService).remove(holiday());
-    return { remove, fields, api: api.mock, notify: notify.mock };
+    const intro = () => dialogs.mock.open.mock.calls[0][1].intro;
+    return { remove, fields, intro, api: api.mock, notify: notify.mock };
   }
 
   it('offers to email the people whose classes are back on', async () => {
@@ -46,6 +48,17 @@ describe('HolidayRemovalService', () => {
     expect(t.fields()).toEqual(['notify']);
     expect(t.api.remove).toHaveBeenCalledWith(holiday().id, true);
     expect(t.notify.success).toHaveBeenCalledWith('setup.holiday.deletedTold.other', { n: 10 });
+  });
+
+  it('names the visitors to tell in person, also when the school has no email', async () => {
+    const visitors = [{ name: 'Ana', date: '2026-12-24' }];
+    const t = setup({ ...back, visitors, mail_configured: false }, null, {});
+    await t.remove();
+    expect(t.intro()).toBe('visitors.untoldDates');
+    TestBed.resetTestingModule();
+    const none = setup(back, 10, {});
+    await none.remove();
+    expect(none.intro()).toBeUndefined();
   });
 
   it.each([

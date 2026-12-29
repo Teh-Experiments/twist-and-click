@@ -124,9 +124,25 @@
     </fieldset>
   }
 
-  @if (!offered().length) {
-    <p class="text-muted-foreground text-sm">{{ 'setup.term.noOptions' | translate }}</p>
-  } @else if (classes.length) {
+  <fieldset class="flex flex-col gap-2" data-testid="visit-price">
+    <legend class="mb-1 text-sm font-semibold">{{ 'setup.term.visit' | translate }}</legend>
+    <p class="text-muted-foreground text-sm" id="tp-visit-hint">
+      {{ 'setup.term.visitHint' | translate }}
+    </p>
+    <div hlmField class="w-28">
+      <input
+        hlmInput
+        appPriceBox
+        id="tp-visit"
+        aria-describedby="tp-visit-hint"
+        [attr.aria-label]="'setup.term.visit' | translate"
+        [formField]="form.visit"
+      />
+      <app-field-error [field]="form.visit" />
+    </div>
+  </fieldset>
+
+  @if (classes.length) {
     <div class="flex flex-col gap-1">
       <h3 class="text-sm font-semibold">{{ 'setup.term.classPrices' | translate }}</h3>
       <ul class="divide-border flex flex-col divide-y" data-testid="class-prices">
@@ -136,7 +152,7 @@
               <span class="block truncate text-sm font-semibold">{{ label(c) }}</span>
               <span class="text-muted-foreground block text-xs">{{ when(c) }}</span>
             </div>
-            <div class="flex shrink-0 gap-2">
+            <div class="flex flex-wrap gap-2 sm:justify-end">
               @for (u of offered(); track u) {
                 <div class="flex w-28 flex-col gap-1">
                   <input
@@ -180,6 +196,21 @@
                   }
                 </div>
               }
+              <div class="flex w-28 flex-col gap-1">
+                <input
+                  hlmInput
+                  appPriceBox
+                  class="placeholder:text-muted-foreground/60 text-end"
+                  [id]="'tp-class-visit-' + c.id"
+                  [placeholder]="visitPlaceholder(i)"
+                  [attr.aria-label]="('setup.term.visit' | translate) + ': ' + label(c)"
+                  [formField]="form.classes[i].visit"
+                />
+                <span class="text-muted-foreground text-end text-xs">{{
+                  'setup.term.eachVisit' | translate
+                }}</span>
+                <app-field-error [field]="form.classes[i].visit" />
+              </div>
             </div>
           </li>
         }

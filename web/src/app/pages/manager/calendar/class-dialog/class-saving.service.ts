@@ -10,9 +10,9 @@ import { openForm } from '../../../../shared/form-dialog/form-dialog.component';
 import { countKey } from '../../../../shared/labels.utils';
 import { sayTold } from '../../../../shared/told.utils';
 
-/** Dates that go with people's notices or spots, or students who leave, are worth a warning, like dates changed on their own; two classes at one hour may be on purpose. */
+/** Dates that go with people's notices, spots or visitors, or students who leave, are worth a warning, like dates changed on their own; two classes at one hour may be on purpose. */
 const beforeSaving = (impact: ChangeImpact) =>
-  impact.absences || impact.spots || impact.changed || impact.students
+  impact.absences || impact.spots || impact.visitors || impact.changed || impact.students
     ? { title: 'timetable.removesTitle', confirm: 'timetable.removesConfirm' }
     : {
         title: 'timetable.busyTitle',

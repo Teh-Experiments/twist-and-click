@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { SetupApiService } from '../../../core/setup-api.service';
 import { SessionDatesApiService } from '../../../core/session-dates-api.service';
-import { inHours, room, sessionDetail } from '../../../../testing/fixtures';
+import { inHours, room, sessionDetail, visitor } from '../../../../testing/fixtures';
 import {
   formDialogs,
   mockNotify,
@@ -190,6 +190,15 @@ describe('SessionChangesService', () => {
       who: 'told.students.other',
     });
     expect(notify.success).toHaveBeenCalledTimes(1);
+  });
+
+  it('says which visitors the news does not reach', async () => {
+    const { changes, dialogs } = setup(undefined, undefined);
+    const hint = (call: number) => dialogs.open.mock.calls[call][1].fields.at(-1).hint;
+    await changes.cancel(sessionDetail({ visitors: [visitor()] }));
+    expect(hint(0)).toBe('calendar.cancelConfirmHelp visitors.untold.one');
+    await changes.cancel(sessionDetail());
+    expect(hint(1)).toBe('calendar.cancelConfirmHelp');
   });
 
   it('changes who teaches it, and says how many teachers are told', async () => {

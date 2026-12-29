@@ -27,7 +27,7 @@ class TeacherCalendarController extends Controller
     /**
      * @response array{
      *   data: list<SessionResource&array{
-     *     counts: array{enrolled: int, coming: int, claimed: int, missing: array{role: 'leader'|'follower', count: int}|null},
+     *     counts: array{enrolled: int, coming: int, claimed: int, visitors: int, missing: array{role: 'leader'|'follower', count: int}|null},
      *     has_recap: bool,
      *     has_video: bool,
      *     can_add_recap: bool,
@@ -75,6 +75,7 @@ class TeacherCalendarController extends Controller
      *       enrolled: array{leader: int, follower: int, both: int, total: int},
      *       absent: array{leader: int, follower: int, both: int, total: int, late: int},
      *       claimed: array{leader: int, follower: int, total: int},
+     *       visitors: int,
      *       coming: array{leader: int, follower: int, both: int, total: int},
      *       missing: array{role: 'leader'|'follower', count: int}|null
      *     },
@@ -86,6 +87,8 @@ class TeacherCalendarController extends Controller
      *       absence: array{id: int, late: bool, noticed_at: string, by_manager: bool, no_show: bool, mine: bool}|null
      *     }>,
      *     covering: list<array{id: int, user_id: int, name: string, role: 'leader'|'follower', claimed_at: string, by_school: bool, level: string|null, higher_level: bool}>,
+     *     visitors: list<array{id: int, name: string, role: 'leader'|'follower'|'both'|null, note: string|null, mine: bool}>,
+     *     limit: int|null,
      *     paused: list<array{user_id: int, name: string}>,
      *     recap: RecapResource|null,
      *     can_add_recap: bool,
@@ -104,7 +107,7 @@ class TeacherCalendarController extends Controller
 
         $visible = fn () => $this->access->sessions(ClassSession::query(), $teacher)->where('dance_class_id', $session->dance_class_id);
 
-        return response()->json(['data' => $view->detail($request, $session, emails: false) + [
+        return response()->json(['data' => $view->detail($request, $session, manager: false) + [
             'mine' => $session->isTaughtBy($teacher),
             // What they told the school, if they can't teach it.
             'my_absence' => collect($this->away->on(collect([$session]))[$session->id] ?? [])->firstWhere('user_id', $teacher->id),

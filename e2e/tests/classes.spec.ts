@@ -173,3 +173,49 @@ test('someone fills the place of a missing leader or follower, just that day', a
   await expect(added).toHaveCount(0);
   await expect(missing).toHaveText(before.replace(/\n+/g, ' '), { ignoreCase: true });
 });
+
+test('someone visiting from another city is written down for one class', async ({ page }) => {
+  await login(page, 'manager');
+  await page.goto('/manager/calendar');
+  await page.getByRole('button', { name: 'Semana siguiente' }).click();
+  await page.locator('app-session-block a').filter({ visible: true }).last().click();
+  await expect(page).toHaveURL(/\/manager\/sessions\/\d+$/);
+
+  const name = unique('Visita');
+  await page.getByRole('button', { name: 'Añadir visitante' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Nombre').fill(name);
+  const role = dialog.getByLabel('Rol');
+  if (await role.count()) await choose(page, role, 'Follower');
+  await dialog.getByLabel('Nota (opcional)').fill('Baila en Lisboa');
+  await dialog.getByRole('button', { name: 'Añadir visitante' }).click();
+  await expect(dialog).toBeHidden();
+  const visitor = page.getByRole('listitem').filter({ hasText: name });
+  await expect(visitor).toContainText('Visitante');
+  await expect(visitor).toContainText('Baila en Lisboa');
+  await expect(page.getByText(/incluye \d+ visitante/).first()).toBeVisible();
+
+  // Without a price of their own, they pay the class's for a single class.
+  const paid = visitor.getByTestId('visitor-price');
+  await expect(paid).toHaveText(/^\s*1[25]\s€\s*$/);
+  await paid.click();
+  await dialog.getByLabel('Lo que paga').fill('9,50');
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(paid).toHaveText(/^\s*9,50\s€\s*$/);
+
+  // A holiday that day says whom to tell, since the app can't write to them.
+  const classDate = page.url();
+  const id = classDate.split('/').pop();
+  const { data } = await (await page.request.get(`/api/manager/sessions/${id}`)).json();
+  await page.goto('/manager/setup?tab=holidays');
+  await page.getByRole('button', { name: 'Nuevo festivo' }).click();
+  await dialog.getByLabel('Primer día').fill(data.date);
+  await expect(dialog.getByTestId('untold')).toContainText(name);
+  await dialog.getByRole('button', { name: 'Cancelar' }).click();
+  await page.goto(classDate);
+
+  await visitor.getByRole('button', { name: 'Quitar' }).click();
+  await dialog.getByRole('button', { name: 'Quitar' }).click();
+  await expect(visitor).toHaveCount(0);
+});

@@ -50,6 +50,17 @@ describe('IncomeStatsComponent', () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
+  it('links to the date of a visitor without a price', async () => {
+    const [first, ...rest] = incomeStats().terms;
+    const visitors = { count: 2, income: 12, unpriced: 1, unpriced_session_id: 100 };
+    const { el } = await render({
+      income: incomeStats({ terms: [{ ...first, visitors }, ...rest] }),
+    });
+    const notice = el.querySelector<HTMLElement>('[data-testid=income-unpriced-visitors]')!;
+    expect(textOf(notice)).toContain('income.unpricedVisitors.one');
+    expect(notice.querySelector('a')!.getAttribute('href')).toBe('/manager/sessions/100');
+  });
+
   it('shows the year, the month average, this month and the tables', async () => {
     const { el, api } = await render();
     expect(api.income).toHaveBeenCalledWith(undefined);

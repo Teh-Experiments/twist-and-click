@@ -98,16 +98,18 @@ export class ManagerHomeComponent {
     let coming = 0;
     let enrolled = 0;
     let spots = 0;
+    let visitors = 0;
     let open = 0;
     let absent = 0;
     for (const s of live) {
       coming += s.counts.coming.total;
       enrolled += s.counts.enrolled.total;
       spots += s.counts.claimed.total;
+      visitors += s.counts.visitors;
       open += s.open_spots?.count ?? 0;
       absent += s.counts.absent.total;
     }
-    return { classes: live.length, coming, enrolled, spots, open, absent };
+    return { classes: live.length, coming, enrolled, spots, visitors, open, absent };
   });
 
   /** On a day without classes, the stage shows the next class that goes ahead instead. */

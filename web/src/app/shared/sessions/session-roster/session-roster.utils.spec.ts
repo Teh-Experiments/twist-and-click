@@ -1,4 +1,4 @@
-import { classSummary, sessionDetail } from '../../../../testing/fixtures';
+import { classSummary, sessionDetail, visitor } from '../../../../testing/fixtures';
 import { rosterColumns } from './session-roster.utils';
 
 describe('rosterColumns', () => {
@@ -16,6 +16,22 @@ describe('rosterColumns', () => {
     const detail = sessionDetail();
     detail.students = detail.students.filter((s) => s.role === 'leader' || s.role === 'follower');
     expect(rosterColumns(detail).length).toBe(2);
+  });
+
+  it('puts visitors in the column of their role, opening it when they are alone there', () => {
+    const detail = sessionDetail({
+      students: [],
+      covering: [],
+      visitors: [visitor(), visitor({ id: 81, role: 'both' }), visitor({ id: 82, role: null })],
+    });
+    expect(rosterColumns(detail).map((c) => [c.role, c.visitors.map((v) => v.id)])).toEqual([
+      ['leader', [80]],
+      ['follower', []],
+      ['both', [81]],
+      [null, [82]],
+    ]);
+    const solo = classSummary({ discipline: { id: 2, name: 'Tango', partnered: false } });
+    expect(rosterColumns({ ...detail, class: solo })[0].visitors).toHaveLength(3);
   });
 
   it('uses one column for classes without partner roles', () => {

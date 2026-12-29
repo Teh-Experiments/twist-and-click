@@ -64,6 +64,7 @@ export type TeacherContract = Checked<
   {
     sessions: Ok<'/teacher/sessions', 'get'>;
     session: Ok<'/teacher/sessions/{session}', 'get'>;
+    addVisitor: Ok<'/teacher/sessions/{session}/visitors', 'post'>;
     calendarLink: Ok<'/teacher/calendar-link', 'get'>;
     resetCalendarLink: Ok<'/teacher/calendar-link/reset', 'post'>;
   }

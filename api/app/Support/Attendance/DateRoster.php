@@ -5,11 +5,12 @@ namespace App\Support\Attendance;
 use App\Models\Absence;
 use App\Models\ClassSession;
 use App\Models\Enrolment;
+use App\Models\SessionVisitor;
 use App\Models\SpotClaim;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
-/** Who is expected at one class date, who said they can't come and who covers an open spot (see SessionRoster). */
+/** Who is expected at one class date, who said they can't come, who covers an open spot and who visits (see SessionRoster). */
 final readonly class DateRoster
 {
     /**
@@ -17,6 +18,7 @@ final readonly class DateRoster
      * @param  Collection<int, Absence>  $absences  by user id
      * @param  EloquentCollection<int, SpotClaim>  $claims  the first to take a spot first
      * @param  Collection<int, Enrolment>  $paused  on a pause that day: not expected
+     * @param  EloquentCollection<int, SessionVisitor>  $visitors  without an account, for this date only
      */
     public function __construct(
         public ClassSession $session,
@@ -24,6 +26,7 @@ final readonly class DateRoster
         public Collection $absences,
         public EloquentCollection $claims,
         public Collection $paused,
+        public EloquentCollection $visitors,
     ) {}
 
     public function isAbsent(int $userId): bool
@@ -32,7 +35,7 @@ final readonly class DateRoster
     }
 
     /**
-     * Everyone the date is about, also those who said they can't come.
+     * Everyone with an account the date is about, also those who said they can't come.
      *
      * @return Collection<int, int> user ids
      */
@@ -58,7 +61,8 @@ final readonly class DateRoster
         $staying = RoleCount::of($here->map(fn (Enrolment $e) => $e->role));
         $claimed = RoleCount::of($this->claims->toBase()->map(fn (SpotClaim $c) => $c->role));
         $added = RoleCount::of($this->claims->toBase()->whereNotNull('added_by')->map(fn (SpotClaim $c) => $c->role));
-        $coming = $staying->plus($claimed);
+        $visiting = RoleCount::of($this->visitors->toBase()->map(fn (SessionVisitor $v) => $v->role));
+        $coming = $staying->plus($claimed)->plus($visiting);
         $partnered = $this->session->danceClass->discipline->partnered;
 
         return new RosterCounts(
@@ -66,9 +70,10 @@ final readonly class DateRoster
             absent: $absent,
             late: $away->filter(fn (Enrolment $e) => (bool) $this->absences->get($e->user_id)?->late)->count(),
             claimed: $claimed,
+            visitors: $visiting->total,
             coming: $coming,
             missing: $partnered ? $coming->missing() : null,
-            missingAtFirst: $partnered ? $staying->plus($added)->missing() : null,
+            missingAtFirst: $partnered ? $staying->plus($added)->plus($visiting)->missing() : null,
         );
     }
 

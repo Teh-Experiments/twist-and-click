@@ -43,7 +43,7 @@ describe('TodayCardComponent', () => {
       ];
     };
     expect(card(12, 12, 1)).toEqual(['dashboard.comingWithSpots.other', '12', '12']);
-    expect(card(13, 16, 3)).toEqual(['dashboard.comingBeyond.other', '16', '16']);
+    expect(card(13, 16, 3)).toEqual(['dashboard.comingBeyondSpots.other', '16', '16']);
   });
 
   it('shows an open spot and leaves out the figures of a cancelled date', () => {

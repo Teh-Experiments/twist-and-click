@@ -67,6 +67,17 @@ describe('SessionFiguresComponent', () => {
     expect(text).not.toContain('spots.claimedCount');
   });
 
+  it('says who is visiting, and when that is more than the class takes', () => {
+    const at = (limit: number | null) => {
+      TestBed.resetTestingModule();
+      return render(sessionDetail({ limit, counts: counts({ visitors: 1 }) })).el;
+    };
+    expect(textOf(at(10))).toContain('visitors.count.one');
+    expect(at(10).querySelector('[data-testid=over-limit]')).toBeNull();
+    expect(at(null).querySelector('[data-testid=over-limit]')).toBeNull();
+    expect(textOf(at(8))).toContain('visitors.over.other');
+  });
+
   it('asks to unblock spots blocked for this date', () => {
     const { el, component } = render(sessionDetail({ open_spots_blocked: true }), true);
     const unblock = vi.fn();
