@@ -103,7 +103,7 @@ class BoardNews extends Mailable implements GoesToPhones, LooksAgain
 
     public function content(): Content
     {
-        $facts = array_map(MailText::text(...), $this->facts());
+        $facts = array_map(fn (string $fact) => MailText::text($fact), $this->facts());
 
         return new Content(markdown: 'mail.board-news', with: [
             'school' => MailText::school(),

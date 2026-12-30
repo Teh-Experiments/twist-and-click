@@ -47,7 +47,7 @@ final readonly class DateRoster
     /** @return Collection<int, int> user ids */
     public function coming(): Collection
     {
-        return $this->people()->reject($this->isAbsent(...))->values();
+        return $this->people()->reject(fn (int $userId) => $this->isAbsent($userId))->values();
     }
 
     /**

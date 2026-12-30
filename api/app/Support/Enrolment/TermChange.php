@@ -133,7 +133,7 @@ class TermChange
      */
     public function enrol(Term $term, Term $next): array
     {
-        $ids = array_column(array_filter($this->students($term, $next), $this->waiting(...)), 'id');
+        $ids = array_column(array_filter($this->students($term, $next), fn (array $s) => $this->waiting($s)), 'id');
 
         ['created' => $created, 'students' => $students, 'skipped' => $skipped] = $this->renewals->copy($term->id, $next, null, $ids);
 
@@ -160,7 +160,7 @@ class TermChange
         }
         $students = collect($this->students($term, $next));
         $unanswered = $students->filter(fn (array $s) => ! $s['enrolled'] && $s['going_on'] === null)->count();
-        $toEnrol = $students->filter($this->waiting(...))->count();
+        $toEnrol = $students->filter(fn (array $s) => $this->waiting($s))->count();
         if ($next && ! $unanswered && ! $toEnrol) {
             return null;
         }

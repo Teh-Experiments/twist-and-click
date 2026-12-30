@@ -61,7 +61,7 @@ class ICalendar
      */
     public static function file(array $lines): string
     {
-        return implode("\r\n", array_map(self::fold(...), $lines))."\r\n";
+        return implode("\r\n", array_map(fn (string $line) => self::fold($line), $lines))."\r\n";
     }
 
     private static function fold(string $line): string

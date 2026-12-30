@@ -124,7 +124,7 @@ class RecapUploads
 
             // While the date is held, so nobody writes notes on one that goes. Their files, only once the new one is saved for good.
             SessionRecap::query()->whereKey($before->modelKeys())->delete();
-            DB::afterCommit(fn () => $before->pluck('file')->filter()->each($this->files->delete(...)));
+            DB::afterCommit(fn () => $before->pluck('file')->filter()->each(fn (string $file) => $this->files->delete($file)));
         }, attempts: 3);
 
         return $recap;

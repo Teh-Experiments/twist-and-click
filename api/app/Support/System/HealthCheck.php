@@ -66,7 +66,7 @@ class HealthCheck
             $this->copies(),
             $this->disk(),
             $this->php(),
-            ...array_map($this->extension(...), array_values(config('dance.optional_extensions'))),
+            ...array_map(fn (string $name) => $this->extension($name), array_values(config('dance.optional_extensions'))),
             $this->twoFactor(),
             // Only for schools that use them.
             ...(RecapAccess::enabled() ? [$this->recaps()] : []),

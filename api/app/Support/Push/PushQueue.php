@@ -94,7 +94,7 @@ class PushQueue
     public function sendIfDue(): void
     {
         if (Cache::add('push:lottery', true, 60) && PushMessage::query()->exists()) {
-            defer($this->safely(...));
+            defer(fn () => $this->safely());
         }
     }
 
@@ -170,7 +170,7 @@ class PushQueue
         if (! PushDevices::enabled()) {
             return [];
         }
-        $payload = $this->payload($row->user, $message->toPush(...));
+        $payload = $this->payload($row->user, fn () => $message->toPush());
         $ttl = $row->expires_at ? max(1, (int) CarbonImmutable::now()->diffInSeconds($row->expires_at)) : self::KEEP_SECONDS;
 
         return $row->user->pushDevices->mapWithKeys(fn (PushDevice $d) => [

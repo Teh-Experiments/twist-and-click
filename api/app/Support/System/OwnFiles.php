@@ -32,7 +32,7 @@ class OwnFiles
 
     public function closeAll(): void
     {
-        array_map(self::close(...), $this->paths());
+        array_map(fn (string $path) => self::close($path), $this->paths());
     }
 
     /**
@@ -73,7 +73,7 @@ class OwnFiles
     /** @return list<string> the ones other accounts can read, as the hosting's file manager names them */
     public function openToOthers(): array
     {
-        $open = array_filter($this->paths(), self::open(...));
+        $open = array_filter($this->paths(), fn (string $path) => self::open($path));
 
         // Inside the app's folder they are named from it; copies kept elsewhere (DANCE_BACKUP_PATH), in full.
         $name = fn (string $path) => str_starts_with($path, base_path())

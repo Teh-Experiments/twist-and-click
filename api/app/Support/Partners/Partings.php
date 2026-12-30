@@ -34,7 +34,7 @@ class Partings
     public function of(Collection $enrolments): Collection
     {
         return $enrolments->flatMap(fn (Enrolment $e) => $this->couples->ofStudent($e->user_id, $e->dance_class_id, $e->term_id)
-            ->filter($this->goesOn(...)))->toBase()->unique('id')->values();
+            ->filter(fn (ClassCouple $couple) => $this->goesOn($couple)))->toBase()->unique('id')->values();
     }
 
     private function goesOn(ClassCouple $couple): bool
@@ -51,7 +51,7 @@ class Partings
      */
     public function tell(User $student, Collection $couples): void
     {
-        $together = ClassCouple::query()->with('term')->whereKey($couples->pluck('id'))->get()->filter($this->goesOn(...))->pluck('id');
+        $together = ClassCouple::query()->with('term')->whereKey($couples->pluck('id'))->get()->filter(fn (ClassCouple $couple) => $this->goesOn($couple))->pluck('id');
         $couples->whereNotIn('id', $together)->groupBy(fn (ClassCouple $c) => $c->dance_class_id.'-'.$c->partnerIdOf($student->id))
             ->each(fn (Collection $same) => $this->notices->left($student, $same->sortBy(fn (ClassCouple $c) => $c->term->starts_on->toDateString())->values()));
     }

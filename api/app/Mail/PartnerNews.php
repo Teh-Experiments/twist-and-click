@@ -136,7 +136,7 @@ class PartnerNews extends Mailable implements GoesToPhones, LooksAgain
 
     public function content(): Content
     {
-        $facts = array_map(MailText::text(...), ['name' => $this->name] + $this->facts());
+        $facts = array_map(fn (string $fact) => MailText::text($fact), ['name' => $this->name] + $this->facts());
 
         return new Content(markdown: 'mail.partner-news', with: [
             'school' => MailText::school(),

@@ -115,7 +115,7 @@ class DemoCopies
     {
         clearstatcache();
         $old = array_filter($this->all(), fn (string $file) => (int) @filemtime($file) < $this->minutesAgo($idleMinutes));
-        array_walk($old, $this->delete(...));
+        array_map(fn (string $file) => $this->delete($file), $old);
 
         return count($old);
     }
@@ -146,7 +146,7 @@ class DemoCopies
             Setting::forget();
             self::readMaster();
         }
-        array_map($this->delete(...), $this->all());
+        array_map(fn (string $file) => $this->delete($file), $this->all());
     }
 
     /**

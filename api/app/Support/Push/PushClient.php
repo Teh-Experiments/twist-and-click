@@ -47,7 +47,7 @@ class PushClient
             'rejected' => fn (mixed $why, int|string $key) => $this->note($ready[$key], $why instanceof Throwable ? $why::class : 'no answer'),
         ]))->promise()->wait();
 
-        $how = array_map(self::outcome(...), $answers);
+        $how = array_map(fn (int $status) => self::outcome($status), $answers);
         $gone = array_keys($how, 'gone', true);
         PushDevice::query()->whereKey(array_map(fn (int|string $key) => $notifications[$key]['device']->id, $gone))->update(['gone_at' => CarbonImmutable::now()]);
 

@@ -169,6 +169,11 @@ only through `@spartan-ng/helm/<name>`.
 - Emails wait in the outbox as they were written, also across an update. After
   1.0.0, a property added to a Mailable needs a default outside the constructor,
   or the ones already waiting have none.
+- A method of ours goes to `map`, `filter`, `defer`... in an arrow function,
+  `fn (string $line) => self::text($line)`, never as `self::text(...)` or
+  `$this->text(...)`: with `opcache.jit=1235`, which a hosting may have and our
+  checks on GitHub do, PHP then writes over its own memory and stops. PHP's own
+  functions (`intval(...)`, an enum's `from(...)`) are fine.
 - `api/.env` holds only what is the school's own: a line the wizard writes stays
   there for ever. A choice of the app is a default in `config/`; what a school
   may want to change is in the install guide's list of optional lines.

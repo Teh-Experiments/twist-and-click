@@ -35,7 +35,7 @@ class MailText
         return $note === null ? null : preg_replace(
             '/[ \t]*\n[ \t]*(?=\S)/',
             "  \n",
-            implode("\n", array_map(self::text(...), preg_split('/\R/u', $note) ?: [])),
+            implode("\n", array_map(fn (string $line) => self::text($line), preg_split('/\R/u', $note) ?: [])),
         );
     }
 

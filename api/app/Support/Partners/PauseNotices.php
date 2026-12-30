@@ -41,7 +41,7 @@ class PauseNotices
             // One notice when a couple goes on into the next term.
             ->groupBy(fn (ClassCouple $couple) => $couple->dance_class_id.'-'.$couple->partnerIdOf($student->id))
             ->each(function (Collection $couples) use ($student, $before, $after) {
-                $days = $couples->flatMap($this->daysToCome(...))->sortBy('starts_at')->values();
+                $days = $couples->flatMap(fn (ClassCouple $couple) => $this->daysToCome($couple))->sortBy('starts_at')->values();
                 [$old, $new] = [$this->state($before, $days), $this->state($after, $days)];
                 if ($old === $new) {
                     return;
