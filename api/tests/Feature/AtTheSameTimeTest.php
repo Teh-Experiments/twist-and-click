@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\DanceClass;
 use App\Models\Enrolment;
+use App\Models\Notice;
 use App\Models\Room;
 use App\Models\Setting;
+use App\Models\SpotClaim;
 use App\Support\Attendance\Absences;
 use App\Support\Attendance\OpenSpots;
 use App\Support\Attendance\Recoveries;
@@ -132,6 +134,55 @@ class AtTheSameTimeTest extends CouplesTestCase
         $this->assertSame('follower', $roles->change($read, 'follower')->role->value);
         $this->assertDatabaseCount('enrolments', 2);
         $this->assertDatabaseHas('enrolments', ['id' => $read->id, 'role' => 'leader']);
+    }
+
+    /** Saved one by one, by name, the notices stopped a term being renewed at that moment, which holds the same students by id. */
+    public function test_news_for_a_whole_class_holds_its_people_before_the_first_is_told(): void
+    {
+        $this->enrol($this->ana, 'leader');
+        $this->enrol($this->ben, 'follower');
+        $this->actingAs($this->manager);
+        $session = $this->sessionOn('2027-01-19');
+        $small = Room::query()->create(['name' => 'Small'])->id;
+        $news = [
+            'cancelled' => fn () => $this->patchJson("/api/manager/sessions/{$session->id}", ['status' => 'cancelled']),
+            'back on' => fn () => $this->patchJson("/api/manager/sessions/{$session->id}", ['status' => 'scheduled']),
+            'moved' => fn () => $this->putJson("/api/manager/sessions/{$this->sessionOn('2027-01-26')->id}/times", [
+                'starts_at' => '21:00', 'duration_minutes' => 60, 'room_id' => $small, 'notify' => true,
+            ]),
+            'a holiday' => fn () => $this->postJson('/api/manager/holidays', [
+                'name' => 'Works', 'starts_on' => '2027-02-01', 'ends_on' => '2027-02-07', 'notify' => true,
+            ]),
+            'another hour every week' => fn () => $this->putJson("/api/manager/classes/{$this->lindy->id}", $this->weekly($this->lindy, [
+                'starts_at' => '18:00', 'notify' => true,
+            ])),
+        ];
+
+        foreach ($news as $what => $send) {
+            [$before, $held] = [Notice::query()->count(), null];
+            $this->someoneElseFirst('users', function () use (&$held) {
+                $held = Notice::query()->count();
+            });
+            $send()->assertSuccessful();
+            $this->assertSame([$before, $before + 2], [$held, Notice::query()->count()], $what);
+        }
+    }
+
+    public function test_a_class_back_on_holds_its_people_before_the_first_gives_back_a_spot(): void
+    {
+        $other = DanceClass::query()->create($this->weekly($this->lindy, ['room_id' => Room::query()->create(['name' => 'Small'])->id]));
+        app(SessionScheduler::class)->syncClass($other);
+        [$mine, $theirs] = [$this->sessionOn('2027-01-19'), $this->sessionOn('2027-01-19', $other)];
+        foreach (['leader' => $this->ana, 'follower' => $this->ben] as $role => $student) {
+            $this->enrol($student, $role);
+            SpotClaim::query()->create(['class_session_id' => $theirs->id, 'user_id' => $student->id, 'role' => $role, 'claimed_at' => now()]);
+        }
+        $mine->update(['status' => 'cancelled', 'cancel_reason' => 'manual']);
+        $this->someoneElseFirst('users', fn () => $this->assertSame([2, 0], [SpotClaim::query()->active()->count(), Notice::query()->count()]));
+
+        $this->actingAs($this->manager)->patchJson("/api/manager/sessions/{$mine->id}", ['status' => 'scheduled', 'notify' => false])
+            ->assertOk()->assertJsonPath('spots_freed', 2);
+        $this->assertSame([0, 2], [SpotClaim::query()->active()->count(), Notice::query()->count()]);
     }
 
     /** What waited must see what the other one saved, not the data from before its first query. */

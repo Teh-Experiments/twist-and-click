@@ -87,6 +87,8 @@ class HeldSpots
         // As they are now: a holiday that goes has just put them back on.
         $toCome = ClassSession::query()->whereKey($sessions->pluck('id'))
             ->where('status', SessionStatus::Scheduled)->where('starts_at', '>', CarbonImmutable::now())->get();
+        // All of them first, by id, as whoever renews a term does; then their spots as they are.
+        User::lock(...collect($this->roster->load($toCome))->flatMap(fn (DateRoster $date) => $date->people())->unique()->values()->all());
         foreach ($this->roster->load($toCome) as $date) {
             [$covering, $students] = $date->coming()->partition(fn (int $id) => $date->claims->contains('user_id', $id));
             $elsewhere = array_keys($this->availability->unavailable($date->session, $covering->values()->all()), 'busy', true);

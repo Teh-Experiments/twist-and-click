@@ -106,6 +106,7 @@ class DateChanges
         $after = $this->times($session);
         $students = $this->cancellations->recipients($session);
         $teachers = $this->cancellations->teachers($session);
+        Notices::hold($students, $teachers);
         $told = [];
         foreach ([[$students, false], [$teachers, true]] as [$people, $teaching]) {
             // Pointless once the class has started.

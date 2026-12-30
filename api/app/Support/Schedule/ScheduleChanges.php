@@ -190,6 +190,7 @@ class ScheduleChanges
             ->where('date', '>=', $from->toDateString())->where('starts_at', '>', CarbonImmutable::now())->has('ownTeachers')->get())
             ->flatMap(fn (ClassSession $s) => $s->ownTeachers->modelKeys());
         $teachers = User::query()->whereIn('id', $substitutes->merge($class->teachers->modelKeys())->unique()->diff($newTeachers))->where('active', true)->with('pushDevices')->get();
+        Notices::hold($students, $teachers);
         $told = fn (Collection $people, bool $teaching) => $people->filter(fn (User $user) => Notices::leaves($this->notices->tell(
             $user,
             (new ScheduleChanged($class, $before, self::times($now), $first, $off))

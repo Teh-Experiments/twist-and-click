@@ -133,9 +133,11 @@ class HolidayNotices
         if ($sessions->isEmpty()) {
             return 0;
         }
+        $people = $this->people($sessions);
+        $users = User::query()->whereIn('id', [...array_keys($people['students']), ...array_keys($people['teachers'])])->with('pushDevices')->get()->keyBy('id');
+        Notices::hold($users);
         $sent = 0;
-        foreach ($this->people($sessions) as $role => $list) {
-            $users = User::query()->whereIn('id', array_keys($list))->with('pushDevices')->get()->keyBy('id');
+        foreach ($people as $role => $list) {
             foreach ($list as $id => $dates) {
                 ['tell' => $ids, 'after' => $after] = $this->offAndOn->toTell($users[$id], $news, array_map(fn (ClassSession $s) => $s->id, $dates));
                 $dates = array_values(array_filter($dates, fn (ClassSession $s) => in_array($s->id, $ids, true)));
