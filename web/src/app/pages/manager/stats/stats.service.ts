@@ -44,8 +44,9 @@ export function classLink(classId: number, termId?: number): StatsLink {
 }
 
 /**
- * The statistics page's tables and number formats. One class's and one
- * student's tables are in StatsDetailService, the downloads in
+ * The statistics page's tables, and the number formats every statistics page
+ * uses. One class's tables are in ClassStatsService, one student's in
+ * StudentStatsService, the money in IncomeService and the downloads in
  * StatsExportService.
  */
 @Injectable({ providedIn: 'root' })

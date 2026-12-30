@@ -1,26 +1,22 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { LanguageService } from '../../../core/language.service';
+import { LanguageService } from '../../../../core/language.service';
 import {
   ClassSessionStats,
   ClassStatsDetail,
   ClassStudentStats,
-  StudentStats,
-} from '../../../core/school.model';
-import { formatDate } from '../../../shared/dates.utils';
-import { StatsColumn } from '../../../shared/stats-table/stats-table.model';
-import { StatsService, classLink, studentLink } from './stats.service';
+} from '../../../../core/school.model';
+import { formatDate } from '../../../../shared/dates.utils';
+import { StatsColumn } from '../../../../shared/stats-table/stats-table.model';
+import { studentLink } from '../stats.service';
 
 type Coverer = ClassStatsDetail['coverers'][number];
-type StudentClass = StudentStats['classes'][number];
-type StudentSpot = StudentStats['spots'][number];
 
-/** The columns of one class's and one student's statistics tables. */
+/** The columns of the three tables in one class's statistics. */
 @Injectable({ providedIn: 'root' })
-export class StatsDetailService {
+export class ClassStatsService {
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
-  private readonly stats = inject(StatsService);
 
   /** One class, date by date. */
   sessionColumns(d: ClassStatsDetail): StatsColumn<ClassSessionStats>[] {
@@ -86,7 +82,7 @@ export class StatsDetailService {
   }
 
   /** The students of one class, with their own attendance. */
-  classStudentColumns(d: ClassStatsDetail): StatsColumn<ClassStudentStats>[] {
+  studentColumns(d: ClassStatsDetail): StatsColumn<ClassStudentStats>[] {
     const lang = this.language.current();
     const day = (iso: string) => formatDate(iso, lang, { day: 'numeric', month: 'short' });
     return [
@@ -135,58 +131,6 @@ export class StatsDetailService {
       { key: 'taken', label: 'stats.spotsTaken', type: 'count', value: (c) => c.taken, main: true },
       { key: 'leader', label: 'stats.asLeader', type: 'count', value: (c) => c.leader },
       { key: 'follower', label: 'stats.asFollower', type: 'count', value: (c) => c.follower },
-    ];
-  }
-
-  /** One student, class by class. All terms list the terms under the class. */
-  studentClassColumns(st: StudentStats): StatsColumn<StudentClass>[] {
-    return [
-      {
-        key: 'class',
-        label: 'stats.class',
-        type: 'name',
-        value: (c) => this.stats.classLabel(c.class),
-        link: (c) => classLink(c.class.id, st.term?.id),
-        detail: (c) => (st.term ? null : c.terms.join(' · ')),
-      },
-      { key: 'attendance', label: 'stats.attendance', type: 'percent', value: (c) => c.attendance },
-      {
-        key: 'role',
-        label: 'stats.role',
-        type: 'text',
-        value: (c) => (c.role ? this.t('roles.' + c.role) : null),
-      },
-      { key: 'sessions', label: 'stats.sessions', type: 'count', value: (c) => c.sessions },
-      { key: 'absences', label: 'stats.absences', type: 'count', value: (c) => c.absences },
-      { key: 'late', label: 'stats.late', type: 'count', value: (c) => c.late },
-    ];
-  }
-
-  /** The open spots one student covered, latest first. */
-  studentSpotColumns(): StatsColumn<StudentSpot>[] {
-    const lang = this.language.current();
-    return [
-      {
-        key: 'date',
-        label: 'stats.date',
-        type: 'name',
-        value: (s) => s.date,
-        text: (s) =>
-          formatDate(s.date, lang, {
-            weekday: 'short',
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-          }),
-        link: (s) => ({ path: ['/manager/sessions', s.session_id] }),
-      },
-      {
-        key: 'class',
-        label: 'stats.class',
-        type: 'label',
-        value: (s) => this.stats.classLabel(s.class),
-      },
-      { key: 'role', label: 'stats.role', type: 'text', value: (s) => this.t('roles.' + s.role) },
     ];
   }
 

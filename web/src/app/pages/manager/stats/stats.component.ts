@@ -42,8 +42,8 @@ export class StatsComponent {
   protected readonly countKey = countKey;
   private readonly setupApi = inject(SetupApiService);
   private readonly statsApi = inject(StatsApiService);
-  private readonly statsService = inject(StatsService);
-  private readonly statsExport = inject(StatsExportService);
+  protected readonly statsService = inject(StatsService);
+  protected readonly statsExport = inject(StatsExportService);
   private readonly router = inject(Router);
 
   /** The term from the address (?term=), so coming back from a class keeps it. */
@@ -128,21 +128,5 @@ export class StatsComponent {
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
-  }
-
-  protected pct(v: number | null): string {
-    return this.statsService.pct(v);
-  }
-
-  exportClasses(st: TermStats): void {
-    this.statsExport.exportClasses(st);
-  }
-
-  exportStudents(st: TermStats): void {
-    this.statsExport.exportStudents(st);
-  }
-
-  exportEnrolments(st: TermStats): void {
-    this.statsExport.exportEnrolments(st);
   }
 }

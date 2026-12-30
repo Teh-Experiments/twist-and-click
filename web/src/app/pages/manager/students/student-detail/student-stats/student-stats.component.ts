@@ -13,7 +13,7 @@ import { UI } from '../../../../../shared/ui.imports';
 import { LineChartComponent } from '../../../../../shared/ui/line-chart/line-chart.component';
 import { MeterComponent } from '../../../../../shared/ui/meter/meter.component';
 import { StatsExportService } from '../../../stats/stats-export.service';
-import { StatsDetailService } from '../../../stats/stats-detail.service';
+import { StudentStatsService } from './student-stats.service';
 import { StatsService } from '../../../stats/stats.service';
 import { optionsFrom } from '../../../../../shared/forms/select/select.utils';
 import { SelectOption } from '../../../../../shared/forms/select/select.component';
@@ -38,9 +38,9 @@ export class StudentStatsComponent {
   private readonly setupApi = inject(SetupApiService);
   private readonly statsApi = inject(StatsApiService);
   private readonly router = inject(Router);
-  private readonly statsService = inject(StatsService);
-  private readonly statsExport = inject(StatsExportService);
-  private readonly statsDetail = inject(StatsDetailService);
+  protected readonly statsService = inject(StatsService);
+  protected readonly statsExport = inject(StatsExportService);
+  private readonly columns = inject(StudentStatsService);
   protected readonly language = inject(LanguageService);
 
   readonly student = input.required<Student>();
@@ -84,11 +84,11 @@ export class StudentStatsComponent {
   protected readonly classColumns = computed(() => {
     const st = this.stats();
     this.language.current();
-    return st ? this.statsDetail.studentClassColumns(st) : [];
+    return st ? this.columns.classColumns(st) : [];
   });
   protected readonly spotColumns = computed(() => {
     this.language.current();
-    return this.statsDetail.studentSpotColumns();
+    return this.columns.spotColumns();
   });
   protected readonly weekPoints = computed(() => {
     this.language.current();
@@ -105,17 +105,5 @@ export class StudentStatsComponent {
   /** The address says which term to load. */
   protected pick(term: Choice | null): void {
     this.router.navigate([], { queryParams: { tab: 'stats', term }, replaceUrl: true });
-  }
-
-  protected pct(v: number | null): string {
-    return this.statsService.pct(v);
-  }
-
-  exportClasses(st: StudentStats): void {
-    this.statsExport.exportStudentClasses(st);
-  }
-
-  exportSpots(st: StudentStats): void {
-    this.statsExport.exportStudentSpots(st);
   }
 }

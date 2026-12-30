@@ -252,7 +252,9 @@ imports.
   it columns (`StatsColumn`: name, count, wide, text or percent, each with its
   value, optional text, link and note) and rows, and it draws the ranking,
   fixed column widths, sorting, "Show all", the phone layout and the CSV
-  button. The columns of each list are built in `StatsService`.
+  button. Each page has a service that builds the
+  columns of its lists (`StatsService`, `ClassStatsService`,
+  `StudentStatsService`, `IncomeService`).
 - Dialogs open through `DialogService` in `shared/dialog.service.ts`.
 - Forms are Angular signal forms (`@angular/forms/signals`): a `signal` model,
   `form(model, schema, { submission: { action } })`, and in the template
