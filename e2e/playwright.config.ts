@@ -29,6 +29,8 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // With this many the server is down: better to stop and show the report than to run out of time.
+  maxFailures: process.env.CI ? 10 : 0,
   reporter: process.env.CI
     ? [['list'], ['html', { open: 'never', outputFolder: './playwright-report' }]]
     : 'list',
