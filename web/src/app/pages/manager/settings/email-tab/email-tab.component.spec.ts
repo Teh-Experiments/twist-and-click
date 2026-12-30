@@ -30,6 +30,7 @@ describe('EmailTabComponent', () => {
     });
     const fixture = TestBed.createComponent(EmailTabComponent);
     fixture.componentRef.setInput('system', system);
+    fixture.componentRef.setInput('open', true);
     const saved = vi.fn();
     fixture.componentInstance.saved.subscribe(saved);
     fixture.detectChanges();
@@ -44,6 +45,16 @@ describe('EmailTabComponent', () => {
   }
 
   beforeEach(() => vi.clearAllMocks());
+
+  it('draws the outbox only while the tab is on screen, so it is fresh each time', async () => {
+    const { fixture, el, api } = await render();
+    fixture.componentRef.setInput('open', false);
+    await settle(fixture);
+    expect(el.querySelector('app-outbox-card')).toBeNull();
+    fixture.componentRef.setInput('open', true);
+    await settle(fixture);
+    expect(api.outbox).toHaveBeenCalledTimes(2);
+  });
 
   it('keeps the hourly limit between 10 and 5000', async () => {
     const { fixture, el, api } = await render();

@@ -7,7 +7,7 @@ import { SchoolSettings } from '../../../core/school.model';
 import { SessionService } from '../../../core/session.service';
 import { skinList } from '../../../../testing/skins.fixtures';
 import { SkinsApiService } from '../../../core/skins-api.service';
-import { schoolSettings, systemInfo } from '../../../../testing/fixtures';
+import { health, outboxList, schoolSettings, systemInfo } from '../../../../testing/fixtures';
 import {
   clickButton,
   fill,
@@ -33,6 +33,10 @@ describe('SettingsComponent', () => {
       save: vi.fn(async (s: Partial<SchoolSettings>) => ({ ...SETTINGS, ...s })),
       removeDemoData: {},
       managers: { data: [] },
+      outbox: outboxList(),
+      health: health(),
+      activity: [],
+      backups: [],
       ...over,
     });
     const skins = mockService(SkinsApiService, { list: skinList() });
@@ -108,6 +112,20 @@ describe('SettingsComponent', () => {
     fixture.componentRef.setInput('section', 'email');
     await settle(fixture);
     expect(el.querySelector<HTMLInputElement>('#ml-host')!.value).toBe('smtp.example.com');
+  });
+
+  it('asks for what a section lists only when it is opened', async () => {
+    const { fixture, api } = await render();
+    expect(api.managers).not.toHaveBeenCalled();
+    expect(api.health).not.toHaveBeenCalled();
+    expect(api.outbox).not.toHaveBeenCalled();
+    for (const section of ['managers', 'system', 'email', 'managers']) {
+      fixture.componentRef.setInput('section', section);
+      await settle(fixture);
+    }
+    expect(api.managers).toHaveBeenCalledTimes(2);
+    expect(api.health).toHaveBeenCalledTimes(1);
+    expect(api.outbox).toHaveBeenCalledTimes(1);
   });
 
   it('reports a failed load', async () => {

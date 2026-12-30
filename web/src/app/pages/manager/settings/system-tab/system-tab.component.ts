@@ -42,11 +42,6 @@ export class SystemTabComponent {
   private readonly language = inject(LanguageService);
 
   readonly system = input.required<SystemInfo>();
-  /**
-   * Whether the tab is the one on screen. The health and the activity are asked
-   * for each time it opens: they may have changed in another tab meanwhile.
-   */
-  readonly open = input(true);
   /** The system after a change (the demo data removed). */
   readonly changed = output<SystemInfo>();
 

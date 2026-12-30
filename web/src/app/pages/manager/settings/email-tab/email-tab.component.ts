@@ -51,6 +51,8 @@ export class EmailTabComponent {
   protected readonly session = inject(SessionService);
 
   readonly system = input.required<SystemInfo>();
+  /** Whether the tab is on screen: the outbox is asked for each time it opens. */
+  readonly open = input.required<boolean>();
   readonly saved = output<SystemInfo>();
 
   protected readonly action = actionRunner();

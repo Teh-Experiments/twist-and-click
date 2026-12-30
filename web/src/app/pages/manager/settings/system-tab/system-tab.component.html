@@ -1,6 +1,6 @@
 @let sys = system();
 <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-  @if (open() && !session.demo()) {
+  @if (!session.demo()) {
     <app-health-card class="lg:col-span-2" />
   }
   <div class="flex flex-col gap-6">
@@ -131,7 +131,7 @@
     <app-https-card [https]="sys.https" (changed)="httpsChanged($event)" />
   </div>
   <app-backups-card class="lg:col-span-2" />
-  @if (open() && !session.demo()) {
+  @if (!session.demo()) {
     <app-activity-card class="lg:col-span-2" />
   }
 </div>

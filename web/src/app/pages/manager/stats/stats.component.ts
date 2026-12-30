@@ -57,10 +57,10 @@ export class StatsComponent {
 
   private readonly loadedTerms = loader(() => this.setupApi.terms());
   protected readonly terms = computed(() => this.loadedTerms.value() ?? []);
-  /** The statistics of the term in the address, or of the current one. */
+  /** The statistics of the term in the address, or of the current one: only for their tab. */
   private readonly loadedStats = loader(
-    () => Number(this.term()) || undefined,
-    (id) => this.statsApi.stats(id),
+    () => (this.tab() === 'attendance' ? { term: Number(this.term()) || undefined } : null),
+    async (asked) => (asked ? this.statsApi.stats(asked.term) : null),
     { keep: true },
   );
   protected readonly stats = computed(() => this.loadedStats.value() ?? null);

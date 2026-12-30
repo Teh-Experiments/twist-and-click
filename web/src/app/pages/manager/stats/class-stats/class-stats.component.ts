@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { LanguageService } from '../../../../core/language.service';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { StatsApiService } from '../../../../core/stats-api.service';
-import { ClassSessionStats, ClassStatsDetail } from '../../../../core/school.model';
+import { ClassSessionStats } from '../../../../core/school.model';
 import { FORM } from '../../../../shared/form.imports';
 import { loader } from '../../../../shared/loader.utils';
 import { UI } from '../../../../shared/ui.imports';

@@ -55,70 +55,7 @@
     </section>
   </form>
 
-  <section hlmCard data-testid="recap-videos">
-    <div hlmCardHeader>
-      <h2 hlmCardTitle class="font-display text-lg font-bold">
-        {{ 'settings.recaps.videos' | translate }}
-      </h2>
-    </div>
-    <div hlmCardContent class="flex flex-col gap-4">
-      @if (list.value(); as l) {
-        @if (l.space; as space) {
-          <div class="flex flex-col gap-2">
-            <app-meter
-              [value]="space.used"
-              [max]="space.limit"
-              [label]="'settings.recaps.used' | translate"
-              [tone]="space.used > space.limit * 0.9 ? 'warning' : 'default'"
-            />
-            <p class="text-muted-foreground text-sm">
-              {{
-                'settings.recaps.usedOf'
-                  | translate: { used: bytes(space.used), limit: bytes(space.limit) }
-              }}
-            </p>
-          </div>
-        }
-        <ul class="flex flex-col divide-y">
-          @for (r of rows(); track r.id) {
-            <li class="flex items-center gap-3 py-2.5">
-              <a [routerLink]="['/manager/sessions', r.session_id]" class="group min-w-0 flex-1">
-                <span class="block truncate font-semibold group-hover:underline">{{ r.name }}</span>
-                <span class="text-muted-foreground block text-sm">
-                  {{ r.day }}
-                  @if (r.cancelled) {
-                    · {{ 'calendar.cancelled' | translate }}
-                  }
-                  @if (r.file_missing) {
-                    · {{ 'recaps.fileMissingShort' | translate }}
-                  }
-                </span>
-              </a>
-              <span class="tabular text-sm font-semibold">{{ r.weight }}</span>
-              <button
-                hlmBtn
-                variant="ghost"
-                size="icon-sm"
-                type="button"
-                [attr.aria-label]="
-                  'settings.recaps.deleteOf' | translate: { name: r.name, date: r.day }
-                "
-                (click)="remove(r)"
-              >
-                <ng-icon name="iconoirTrash" aria-hidden="true" />
-              </button>
-            </li>
-          } @empty {
-            <li class="text-muted-foreground text-sm">
-              {{ 'settings.recaps.noVideos' | translate }}
-            </li>
-          }
-        </ul>
-      } @else if (list.failed()) {
-        <app-load-failed inline (retry)="list.reload()" />
-      } @else {
-        <app-list-skeleton [count]="2" />
-      }
-    </div>
-  </section>
+  @if (open()) {
+    <app-recap-videos [space]="settings().recap_space_mb" />
+  }
 </div>
