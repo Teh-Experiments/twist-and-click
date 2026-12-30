@@ -22,6 +22,11 @@ export function isoDateIn(ms: number, timeZone: string): string {
   }
 }
 
+/** Whole days from one date to another (negative when `to` is earlier). */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((fromIsoDate(to).getTime() - fromIsoDate(from).getTime()) / 86_400_000);
+}
+
 /** Parses "YYYY-MM-DD" as a local date at noon, which is safe across daylight saving changes. */
 export function fromIsoDate(iso: string): Date {
   const [y, m, d] = iso.split('-').map(Number);
@@ -95,6 +100,16 @@ export function relativeFrom(iso: string, lang: string, now = Date.now()): strin
   if (abs >= 48 * 60) return fmt.format(Math.round(minutes / (24 * 60)), 'day');
   if (abs >= 120) return fmt.format(Math.round(minutes / 60), 'hour');
   return fmt.format(minutes, 'minute');
+}
+
+/**
+ * "tomorrow", "in 3 days": how far a date is from today, counted in days of
+ * the calendar. On Monday morning a class on Wednesday evening is in 2 days,
+ * though 60 hours would round to 3.
+ */
+export function relativeDay(date: string, lang: string, today: string): string {
+  const fmt = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
+  return fmt.format(daysBetween(today, date), 'day');
 }
 
 /**

@@ -3,15 +3,10 @@ import { LanguageService } from '../../../core/language.service';
 import { Challenge } from '../../../core/models/engagement.model';
 import { SchoolClockService } from '../../../core/school-clock.service';
 import { StudentApiService } from '../../../core/student-api.service';
-import { formatDate } from '../../../shared/dates.utils';
+import { daysBetween, formatDate } from '../../../shared/dates.utils';
 import { countKey } from '../../../shared/labels.utils';
 import { UI } from '../../../shared/ui.imports';
 import { MeterComponent } from '../../../shared/ui/meter/meter.component';
-
-/** Days from one local date to another. */
-function daysBetween(from: string, to: string): number {
-  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
-}
 
 /**
  * The school's challenges a student is part of, on their Home and Progress:
