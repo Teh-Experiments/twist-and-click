@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../core/language.service';
 import { StudentApiService } from '../../../core/student-api.service';
@@ -88,7 +88,8 @@ export class StudentCalendarComponent {
   private readonly away = inject(AwayService);
 
   protected readonly upcomingDays = UPCOMING_DAYS;
-  protected readonly today = inject(SchoolClockService).today;
+  private readonly clock = inject(SchoolClockService);
+  protected readonly today = this.clock.today;
   protected readonly view = signal<CalendarView>('upcoming');
   protected readonly folded = signal(storedFlag(FOLDED));
   /** First day of the month shown in the month view. */
@@ -97,12 +98,13 @@ export class StudentCalendarComponent {
   protected readonly enrolled = loader(
     () => true,
     async () => (await this.api.classes()).data,
+    { whenBack: true },
   );
   /** From today on. The next class may be further out than the list, so it looks beyond it. */
   protected readonly ahead = loader(
     () => this.today(),
     (today) => this.api.sessions(today, addDays(today, 45)),
-    { keep: true },
+    { keep: true, whenBack: true },
   );
   /** The month shown; null in the list of the next days, which `ahead` covers. */
   protected readonly monthDates = loader(
@@ -111,11 +113,13 @@ export class StudentCalendarComponent {
       const [from, to] = days?.split(' ') ?? [];
       return from && to ? this.api.sessions(from, to) : null;
     },
+    { whenBack: true },
   );
   private readonly absences = loader(
     () => true,
     // The figure is a shortcut; My absences shows the error if there is one.
     () => this.api.absences().catch(() => null),
+    { whenBack: true },
   );
   private readonly partnersAsked = signal(false);
   protected readonly failed = computed(() => this.enrolled.failed() || this.ahead.failed());
@@ -186,7 +190,14 @@ export class StudentCalendarComponent {
   );
 
   constructor() {
-    void this.partners.refreshQuietly().then(() => this.partnersAsked.set(true));
+    // On opening the page, and again each time they come back to it.
+    effect(() => {
+      this.clock.visits();
+      untracked(() => {
+        void this.partners.refreshQuietly().then(() => this.partnersAsked.set(true));
+        void this.spots.refresh();
+      });
+    });
   }
 
   protected retry(): void {

@@ -54,7 +54,7 @@ export class TeacherSessionComponent {
   protected readonly loaded = loader(
     () => Number(this.id()),
     async (id) => (await this.api.session(id)).data,
-    { keep: true },
+    { keep: true, whenBack: true },
   );
   protected readonly detail = computed(() => this.loaded.value() ?? null);
   private readonly action = actionRunner(() => this.loaded.reload());

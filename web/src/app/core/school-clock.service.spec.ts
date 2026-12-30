@@ -25,7 +25,9 @@ describe('SchoolClockService', () => {
     TestBed.configureTestingModule({ providers: [provideTestApp()] });
     const clock = TestBed.inject(SchoolClockService);
     clock.now.set(0);
+    const visits = clock.visits();
     document.dispatchEvent(new Event('visibilitychange'));
+    expect(clock.visits()).toBe(visits + 1);
     expect(clock.now()).toBeGreaterThan(0);
     expect(clock.timezone()).toBeTruthy();
     TestBed.resetTestingModule();

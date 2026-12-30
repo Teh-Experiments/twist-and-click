@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { mockNotify, provideTestApp, settle } from '../../testing/providers';
+import { SchoolClockService } from '../core/school-clock.service';
 import { Loader, loader } from './loader.utils';
 
 /** A request answered by hand, in any order. */
@@ -28,8 +29,14 @@ class KeepingPage {
   readonly data: Loader<string> = loader(() => this.week(), load, { keep: true });
 }
 
+@Component({ template: '' })
+class ReturningPage {
+  readonly week = input(1);
+  readonly data: Loader<string> = loader(() => this.week(), load, { whenBack: true });
+}
+
 describe('loader', () => {
-  function render(page: typeof WeekPage | typeof KeepingPage = WeekPage) {
+  function render(page: typeof WeekPage | typeof KeepingPage | typeof ReturningPage = WeekPage) {
     requests = [];
     const notify = mockNotify();
     TestBed.configureTestingModule({ providers: [provideTestApp(), notify.provider] });
@@ -108,6 +115,30 @@ describe('loader', () => {
     requests[1].fail();
     await settle(fixture);
     expect([data.value(), data.failed()]).toEqual([undefined, true]);
+  });
+
+  it('asks again when they come back to the app, and says nothing if that fails', async () => {
+    const { fixture, data, notify } = render(ReturningPage);
+    const clock = TestBed.inject(SchoolClockService);
+    const comeBack = () => {
+      clock.cameBack();
+      fixture.detectChanges();
+    };
+    // Still loading: one request is enough.
+    comeBack();
+    expect(requests.length).toBe(1);
+    requests[0].answer('one');
+    await settle(fixture);
+    comeBack();
+    expect([requests.length, data.value()]).toEqual([2, 'one']);
+    requests[1].fail();
+    await settle(fixture);
+    expect([data.value(), data.failed()]).toEqual(['one', false]);
+    expect(notify.error).not.toHaveBeenCalled();
+    comeBack();
+    requests[2].answer('two');
+    await settle(fixture);
+    expect(data.value()).toBe('two');
   });
 
   it('forgets a request when the page is left', async () => {

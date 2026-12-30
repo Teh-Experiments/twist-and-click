@@ -10,6 +10,7 @@ import { PushService } from './push.service';
 import { BulletinBoardService } from './bulletin-board.service';
 import { installKey } from './install-key.utils';
 import { NoticesService } from './notices.service';
+import { SchoolClockService } from './school-clock.service';
 import { SessionService } from './session.service';
 
 const address = (endpoint: string) => ({ endpoint, public_key: 'p', auth_token: 'a' });
@@ -238,7 +239,11 @@ describe('PushService', () => {
     TestBed.tick();
     expect(off.api.status).not.toHaveBeenCalled();
     const go = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const clock = TestBed.inject(SchoolClockService);
+    const visits = clock.visits();
     heard.open('/student/spots');
+    // The page may be open already: it loads again.
+    expect(clock.visits()).toBe(visits + 1);
     expect(go).toHaveBeenCalledWith('/student/spots');
     const bell = vi.spyOn(TestBed.inject(NoticesService), 'refreshQuietly').mockResolvedValue();
     const board = vi
