@@ -65,6 +65,13 @@ class CouplePricesTest extends CouplesTestCase
         app(Couples::class)->link($this->lindy, $spring, $this->ana, $this->eva);
         // Ben is expected on his own.
         $this->assertEquals([80, 50, 1], $next());
+
+        // And in the term after that, Ana still with Eva.
+        $summer = Term::query()->create(['name' => 'Summer', 'starts_on' => '2027-04-01', 'ends_on' => '2027-04-30', 'period' => 'monthly']);
+        app(SessionScheduler::class)->syncAll();
+        $this->putJson("/api/manager/terms/{$summer->id}/prices", ['options' => [['price_unit' => 'term', 'price' => 50, 'couple_price' => 80]], 'price_unit' => 'term', 'classes' => []])->assertOk();
+        $after = $this->income()['terms'][2];
+        $this->assertEquals([130, 1], [$after['projected'], $after['couples']]);
     }
 
     public function test_each_of_a_couple_owes_half_the_price_for_two(): void
