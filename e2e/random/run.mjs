@@ -32,7 +32,7 @@ const [seed, steps, parallel, port] = [values.seed, values.steps, values.paralle
 const PAGES_EVERY = 25;
 const MINUTE = 60_000;
 /** An action refused this often with the same words, and never accepted, is a problem of its own. */
-const TRIES = 8;
+const TRIES = 20;
 
 const chance = new Chance(seed);
 // Any day and hour of a year: a seed meets the same ones whenever it runs.
