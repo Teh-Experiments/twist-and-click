@@ -487,7 +487,9 @@ database had gone through and the format of the file
 (`DatabaseRestore::FORMAT`), and a version doesn't put back a copy that names a
 migration it doesn't have or a higher format, because it would leave out what
 it has no place for. Raise the format when the file itself is written another
-way.
+way, in two releases: the copy saved before an update is written by the new
+version, and a school whose update went wrong puts it back with the previous
+one. So the first release only reads the new format, and the next one writes it.
 
 ## How the pieces fit in production
 

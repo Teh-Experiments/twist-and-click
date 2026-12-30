@@ -15,7 +15,7 @@ describe('PushBrowserService', () => {
     getSubscription: vi.fn(async () => subscription),
     subscribe: vi.fn(async () => (subscription = made('https://push/new'))),
   };
-  const worker = { pushManager };
+  const worker = { pushManager, scope: new URL('.', document.baseURI).href };
   const listeners: ((e: { data: unknown }) => void)[] = [];
   const serviceWorker = {
     register: vi.fn().mockResolvedValue(worker),
@@ -97,6 +97,18 @@ describe('PushBrowserService', () => {
     serviceWorker.getRegistration.mockResolvedValue(undefined);
     await browser.unsubscribe();
     expect(await browser.current()).toBeNull();
+    serviceWorker.getRegistration.mockResolvedValue(worker);
+  });
+
+  it('leaves alone the address of a school at the root of the same website', async () => {
+    able();
+    subscription = made('https://push/root-school');
+    // This school, in a folder, has no worker yet: the browser answers with the one above it.
+    const above = new URL('/', document.baseURI).href + 'not-this-folder/';
+    serviceWorker.getRegistration.mockResolvedValue({ pushManager, scope: above });
+    expect(await browser.current()).toBeNull();
+    await browser.unsubscribe();
+    expect(subscription).not.toBeNull();
     serviceWorker.getRegistration.mockResolvedValue(worker);
   });
 

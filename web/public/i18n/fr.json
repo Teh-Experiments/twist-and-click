@@ -931,8 +931,8 @@
       },
       "sodium": {
         "title": "Extension sodium de PHP",
-        "ok": "Activée : l'application peut vérifier que l'avis d'une nouvelle version est authentique.",
-        "warn": "Désactivée : l'application ne peut pas vérifier que l'avis d'une nouvelle version est authentique et ne l'affiche jamais. Activez l'extension sodium dans le panneau de votre hébergeur, là où l'on choisit la version de PHP. Tout le reste fonctionne sans elle."
+        "ok": "Activée : l'application peut vérifier que l'annonce d'une nouvelle version est authentique.",
+        "warn": "Désactivée : l'application ne peut pas vérifier que l'annonce d'une nouvelle version est authentique et ne l'affiche jamais. Activez l'extension sodium dans le panneau de votre hébergeur, là où l'on choisit la version de PHP. Tout le reste fonctionne sans elle."
       },
       "two_factor": {
         "title": "Connexion en deux étapes des responsables",

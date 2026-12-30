@@ -338,8 +338,8 @@ Anbieter. Wenn sich die Angaben zur Datenbank ändern, korrigiere die Werte mit
 **Mit einer heruntergeladenen Kopie neu anfangen.**
 
 1. Installiere die App beim neuen Hosting wie in den Schritten 1 bis 5, mit einer
-   neuen, leeren Datenbank. Nimm die neueste Version, nie eine ältere als die,
-   die die Schule hatte: Die App lehnt eine Kopie ab, die mit einer neueren
+   neuen, leeren Datenbank. Nimm die neueste Version, nie eine ältere als die
+   bisherige der Schule: Die App lehnt eine Kopie ab, die mit einer neueren
    Version als ihrer eigenen gespeichert wurde. Schulname und Verwaltungskonto
    sind egal: Die Kopie ersetzt sie.
 2. Öffne im Dateimanager die neue `api/.env` und ersetze ihre Zeile `APP_KEY`

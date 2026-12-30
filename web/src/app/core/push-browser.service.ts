@@ -26,8 +26,7 @@ export class PushBrowserService {
 
   /** The address it has now, if any. */
   async current(): Promise<{ address: PushAddress; key: string } | null> {
-    const worker = await navigator.serviceWorker.getRegistration(document.baseURI);
-    const subscription = await worker?.pushManager.getSubscription();
+    const subscription = await (await this.worker())?.pushManager.getSubscription();
     return subscription ? { address: addressOf(subscription), key: keyOf(subscription) } : null;
   }
 
@@ -44,8 +43,16 @@ export class PushBrowserService {
   }
 
   async unsubscribe(): Promise<void> {
+    await (await (await this.worker())?.pushManager.getSubscription())?.unsubscribe();
+  }
+
+  /**
+   * The worker of this install. Before it has one, the browser answers with
+   * that of a school at the root of the same website, which is not ours.
+   */
+  private async worker(): Promise<ServiceWorkerRegistration | undefined> {
     const worker = await navigator.serviceWorker.getRegistration(document.baseURI);
-    await (await worker?.pushManager.getSubscription())?.unsubscribe();
+    return worker?.scope === new URL('.', document.baseURI).href ? worker : undefined;
   }
 
   /** While the app is open: a notification arrived, or was tapped (with the page it is about). */

@@ -360,7 +360,7 @@ changent, corrigez les valeurs `DB_` dans `api/.env`.
 1. Installez l'application chez le nouvel hébergeur comme aux étapes 1 à 5,
    avec une base de données neuve et vide. Prenez la version la plus récente,
    jamais une version plus ancienne que celle de l'école : l'application refuse
-   une copie enregistrée avec une version plus récente qu'elle. N'importe quel
+   une copie enregistrée avec une version plus récente que la sienne. N'importe quel
    nom d'école et n'importe quel responsable conviennent : la copie les remplace.
 2. Dans le gestionnaire de fichiers, ouvrez le nouveau `api/.env` et remplacez
    sa ligne `APP_KEY` par celle du `api/.env` que vous avez gardé.

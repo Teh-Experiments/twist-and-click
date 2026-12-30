@@ -65,7 +65,7 @@ class DatabaseBackup
         try {
             // Everything is read as it was at one moment, while people go on using the app. MySQL and MariaDB
             // have to be asked: the app has them show each query what was saved by then (config/database.php).
-            // Inside another transaction they refuse the question, and that one has its moment already.
+            // Inside another transaction they refuse the question; nothing saves a copy from inside one.
             if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true) && DB::transactionLevel() === 0) {
                 DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
             }

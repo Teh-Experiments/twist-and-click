@@ -325,21 +325,29 @@ class BackupAndHttpsTest extends TestCase
         $original = (string) gzdecode((string) file_get_contents($path));
         $this->assertStringContainsString('"format":1,', $original);
         Room::query()->update(['name' => 'Sala nueva']);
+        // PHP remembers a file's size for the rest of a request; here one test stands for several.
+        $save = function (string $text) use ($path) {
+            file_put_contents($path, gzencode($text));
+            clearstatcache();
+        };
         $restore = fn () => $this->actingAs($this->manager)->postJson("/api/manager/system/backups/{$name}/restore", ['current_password' => 'password']);
 
         // It went through an update this version does not have.
         $meta = json_decode((string) strtok($original, "\n"), true);
         $later = [...$meta, 'version' => '1.3.0', 'migrations' => [...$meta['migrations'], '2027_06_01_000001_add_floor_to_rooms']];
-        file_put_contents($path, gzencode(json_encode($later).substr($original, (int) strpos($original, "\n"))));
+        $save(json_encode($later).substr($original, (int) strpos($original, "\n")));
         $restore()->assertStatus(500)->assertJsonPath('message', 'Could not put the copy back: '.__('system.copy_newer', ['version' => '1.3.0']));
         $this->assertSame('Sala nueva', Room::query()->sole()->name);
 
         // Its file is written another way.
-        file_put_contents($path, gzencode(str_replace('"format":1,', '"format":2,', $original)));
+        $save(str_replace('"format":1,', '"format":2,', $original));
         $restore()->assertStatus(500);
         $this->assertSame('Sala nueva', Room::query()->sole()->name);
+        // Trying again and again saves no copy of now, which would push out the school's own, and logs nothing.
+        $this->assertSame([$name], array_column(app(DatabaseBackup::class)->list(), 'name'));
+        $this->assertDatabaseMissing('audit_events', ['action' => 'backup_restored']);
 
-        file_put_contents($path, gzencode($original));
+        $save($original);
         $restore()->assertOk();
         $this->assertSame('Sala 1', Room::query()->sole()->name);
     }

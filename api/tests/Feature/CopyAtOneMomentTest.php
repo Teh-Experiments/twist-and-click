@@ -15,12 +15,17 @@ class CopyAtOneMomentTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * No transaction around this test: the copy starts its own, and someone
-     * else saves through a connection of their own. It deletes what it adds.
+     * No transaction around this test where it runs: the copy starts its own,
+     * and someone else saves through a connection of their own. It deletes what
+     * it adds. On SQLite, where it is skipped, the usual one keeps the tables
+     * in memory for the tests that follow.
      *
-     * @var list<string>
+     * @return list<string|null>
      */
-    protected array $connectionsToTransact = [];
+    protected function connectionsToTransact(): array
+    {
+        return in_array(config('database.default'), ['mysql', 'mariadb'], true) ? [] : [config('database.default')];
+    }
 
     public function test_what_someone_saves_while_the_copy_is_read_is_not_in_it(): void
     {
