@@ -173,6 +173,7 @@ class UpdateCheckTest extends TestCase
         $this->app->useDatabasePath($folder);
         $status = function (?array $own): DatabaseStatus {
             config(['dance.migrations' => $own]);
+            $this->app->forgetScopedInstances();
 
             return $this->app->make(DatabaseStatus::class);
         };

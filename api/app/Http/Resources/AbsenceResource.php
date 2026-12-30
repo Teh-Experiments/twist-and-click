@@ -31,6 +31,12 @@ class AbsenceResource extends JsonResource
             'noticed_at' => $this->noticed_at->toIso8601ZuluString(),
             'by_manager' => $this->recorded_by !== null && $this->recorded_by !== $this->user_id,
             'session' => $this->whenLoaded('session', fn () => new SessionResource($this->session)),
+            /**
+             * After this a notice is late, and stays.
+             *
+             * @var string
+             */
+            'deadline' => $this->whenLoaded('session', fn () => app(Absences::class)->deadline($this->session)->toIso8601ZuluString()),
             /** @var bool */
             'can_withdraw' => $this->whenLoaded('session', fn () => app(Absences::class)->canWithdraw($this->resource, $this->session)),
             /**

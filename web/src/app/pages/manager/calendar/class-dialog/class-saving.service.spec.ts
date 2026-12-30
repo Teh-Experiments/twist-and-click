@@ -147,11 +147,12 @@ describe('ClassSavingService', () => {
   });
 
   it('deletes after asking', async () => {
-    const { service, api } = setup(false, true);
+    const { service, api, notify } = setup(false, true);
     expect(await service.remove(10)).toBe(false);
     expect(api.remove).not.toHaveBeenCalled();
     expect(await service.remove(10)).toBe(true);
     expect(api.remove).toHaveBeenCalledWith(10, false);
+    expect(notify.success).toHaveBeenCalledWith('common.deleted');
   });
 
   it('says what goes with a class that has students before deleting it', async () => {

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { board } from '../../testing/achievements.fixtures';
 import { studentUser } from '../../testing/fixtures';
 import { mockNotify, mockService, provideTestApp, later } from '../../testing/providers';
+import { Achievements } from './models/achievements.model';
 import { SessionService } from './session.service';
 import { StudentApiService } from './student-api.service';
 import { StudentBadgesService } from './student-badges.service';
@@ -92,6 +93,49 @@ describe('StudentBadgesService', () => {
     api.achievementPreferences.mockRejectedValue(new Error('down'));
     await badges.togglePin('weeks');
     expect(notify.error).toHaveBeenCalled();
+    // Not saved: as the API last had them.
+    expect(badges.board()?.pinned).toEqual(['weeks']);
+  });
+
+  it('keeps two badges pinned one right after the other', async () => {
+    const { badges, api } = setup(board({ pinned: [] }));
+    await badges.load();
+    const first = later<Achievements>();
+    const second = later<Achievements>();
+    api.achievementPreferences
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise);
+
+    const both = [badges.togglePin('weeks'), badges.togglePin('classes')];
+    expect(api.achievementPreferences).toHaveBeenLastCalledWith({ pinned: ['weeks', 'classes'] });
+    first.resolve(board({ pinned: ['weeks'] }));
+    await both[0];
+    expect(badges.board()?.pinned).toEqual(['weeks', 'classes']);
+    second.resolve(board({ pinned: ['weeks', 'classes'] }));
+    await both[1];
+    expect(badges.board()?.pinned).toEqual(['weeks', 'classes']);
+
+    // Neither saved: as they were.
+    api.achievementPreferences.mockRejectedValue(new Error('down'));
+    await Promise.all([badges.togglePin('weeks'), badges.togglePin('classes')]);
+    expect(badges.board()?.pinned).toEqual(['weeks', 'classes']);
+  });
+
+  it('keeps a badge pinned while the badges were on their way', async () => {
+    const { badges, api } = setup(board({ pinned: [] }));
+    await badges.load();
+    const old = later<Achievements>();
+    api.achievements.mockReturnValueOnce(old.promise);
+    const loading = badges.load();
+    const saved = later<Achievements>();
+    api.achievementPreferences.mockReturnValueOnce(saved.promise);
+    const pinning = badges.togglePin('weeks');
+    old.resolve(board({ pinned: [] }));
+    await loading;
+    expect(badges.board()?.pinned).toEqual(['weeks']);
+    saved.resolve(board({ pinned: ['weeks'] }));
+    await pinning;
+    expect(badges.board()?.pinned).toEqual(['weeks']);
   });
 
   it('saves the choice to hide achievements, and fails when it is not saved', async () => {

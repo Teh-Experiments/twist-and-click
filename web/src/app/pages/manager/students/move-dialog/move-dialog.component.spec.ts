@@ -66,7 +66,8 @@ describe('MoveDialogComponent', () => {
   it('offers the other active classes of the term, except the ones they are in', async () => {
     const { el, api } = await render(mine, [
       mine,
-      enrolment({ id: 41, term_id: 7, dance_class_id: 14, term: autumn }),
+      // In it until a day still to come.
+      enrolment({ id: 41, term_id: 7, dance_class_id: 14, term: autumn, ends_on: '2099-12-01' }),
     ]);
     expect(api.termOverview).toHaveBeenCalledWith(7);
     expect(optionsOf(el, '#mv-class')).toEqual([

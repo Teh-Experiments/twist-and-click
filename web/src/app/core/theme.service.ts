@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { keepHere, readKept } from './device-storage.utils';
 import { ThemeMode } from './models/theme.model';
 import { DEFAULT_SKIN } from './skins.config';
 
@@ -45,12 +46,7 @@ export class ThemeService {
   }
 
   setMode(mode: ThemeMode): void {
-    try {
-      if (mode === 'system') localStorage.removeItem(STORAGE_KEY);
-      else localStorage.setItem(STORAGE_KEY, mode);
-    } catch {
-      // Private browsing can refuse storage; the choice then lasts for this visit.
-    }
+    keepHere(STORAGE_KEY, mode === 'system' ? null : mode);
     this.chosen.set(mode);
   }
 
@@ -126,12 +122,8 @@ export class ThemeService {
 }
 
 function readMode(): ThemeMode {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored === 'light' || stored === 'dark' ? stored : 'system';
-  } catch {
-    return 'system';
-  }
+  const stored = readKept(STORAGE_KEY);
+  return stored === 'light' || stored === 'dark' ? stored : 'system';
 }
 
 /** White or near-black text, whichever reads better on the colour (WCAG relative luminance). */

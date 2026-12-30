@@ -194,4 +194,23 @@ class BundlePricesTest extends TestCase
         $this->assertEqualsWithDelta(120 * 31 / 90, $months[0][0], 0.01);
         $this->assertEqualsWithDelta(216 * 28 / 90, $months[0][1], 0.01);
     }
+
+    public function test_a_place_already_given_does_not_confirm_the_classes_still_to_renew(): void
+    {
+        $this->saveBundles();
+        $ana = $this->enrol('Ana', [0, 1]);
+        $next = $this->makeTerm('Spring', '2027-04-01', '2027-06-30', 'quarterly', ['price_unit' => 'month']);
+        $next->prices()->create(['price_unit' => 'month', 'price' => 45]);
+        foreach (['Regular' => [2, 80], 'Pass' => [3, 111]] as $name => [$classes, $price]) {
+            $next->bundles()->create(['name' => $name, 'classes' => $classes, 'price_unit' => 'month', 'price' => $price]);
+        }
+        // From a waiting list, in a third class.
+        Enrolment::query()->create(['user_id' => $ana->id, 'dance_class_id' => $this->classes[2]->id, 'term_id' => $next->id, 'from_waitlist' => true]);
+
+        $spring = collect($this->actingAs($this->manager)->getJson('/api/manager/stats/income?year=2027')->assertOk()->json('terms'))->firstWhere('term.name', 'Spring');
+        // The three together are 111 a month for three months: a third of it is sure.
+        $this->assertSame(2, $spring['to_renew']);
+        $this->assertEqualsWithDelta(111, $spring['enrolled'], 0.01);
+        $this->assertEqualsWithDelta(222, $spring['projected'], 0.01);
+    }
 }

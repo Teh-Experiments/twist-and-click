@@ -311,6 +311,36 @@ class EventsTest extends TestCase
         $this->assertStringNotContainsString('Teatro', $this->get($path)->getContent());
     }
 
+    public function test_one_event_is_added_to_a_calendar_from_its_page(): void
+    {
+        $id = $this->actingAs($this->manager)->postJson('/api/manager/events', $this->social())->json('data.id');
+        $weekend = $this->postJson('/api/manager/events', ['name' => '週末', 'kind' => 'festival', 'state' => 'published', 'dates' => [
+            ['starts_on' => '2027-04-23', 'ends_on' => '2027-04-25'],
+            ['starts_on' => '2027-05-07', 'cancelled' => true],
+        ]])->json('data.id');
+
+        $res = $this->actingAs($this->ana)->get("/api/events/{$id}/calendar.ics")->assertOk()
+            ->assertHeader('Content-Disposition', 'attachment; filename="swing-en-el-teatro.ics"');
+        $ics = $res->getContent();
+        $this->assertStringStartsWith("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n", $ics);
+        $this->assertStringContainsString("DTSTART:20270113T210000Z\r\nDTEND:20270113T230000Z", $ics);
+        // What every entry must have, or some calendar apps refuse the file.
+        $this->assertSame(substr_count($ics, 'BEGIN:VEVENT'), substr_count($ics, 'DTSTAMP:'));
+
+        $ics = $this->get("/api/events/{$weekend}/calendar.ics")->assertOk()
+            ->assertHeader('Content-Disposition', 'attachment; filename="event.ics"')->getContent();
+        $this->assertSame(1, substr_count($ics, 'BEGIN:VEVENT'));
+
+        // Nothing left to add once its dates are over, or it is cancelled; a draft is the managers'.
+        Event::query()->whereKey($id)->update(['state' => 'cancelled']);
+        $this->get("/api/events/{$id}/calendar.ics")->assertNotFound();
+        Event::query()->whereKey($id)->update(['state' => 'draft']);
+        $this->get("/api/events/{$id}/calendar.ics")->assertNotFound();
+        $this->actingAs($this->manager)->get("/api/events/{$id}/calendar.ics")->assertOk();
+        $this->travelTo('2027-04-26 10:00:00');
+        $this->get("/api/events/{$weekend}/calendar.ics")->assertNotFound();
+    }
+
     public function test_a_poster_that_is_not_a_picture_is_refused(): void
     {
         $this->actingAs($this->manager);

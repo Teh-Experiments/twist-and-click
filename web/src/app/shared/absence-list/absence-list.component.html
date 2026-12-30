@@ -52,7 +52,7 @@
           {{ 'recaps.watch' | translate }}
         </a>
       }
-      @if (canWithdraw() && a.can_withdraw && !a.off) {
+      @if (a.canTakeBack) {
         <button
           hlmBtn
           variant="ghost"

@@ -1,6 +1,7 @@
 import { DOCUMENT, LocationStrategy } from '@angular/common';
 import { inject } from '@angular/core';
 import { NavigationError } from '@angular/router';
+import { keepHere, readKept } from './device-storage.utils';
 import { NotifyService } from './notify.service';
 
 /** What Chrome, Firefox and Safari say when the code of a page is not there. */
@@ -18,10 +19,16 @@ export function openMissingPage(error: NavigationError): void {
   if (!MISSING.test(String((error.error as Error | null)?.message ?? error.error))) return;
   const window = inject(DOCUMENT).defaultView!;
   const notify = inject(NotifyService);
-  if (window.navigator.onLine && window.sessionStorage.getItem(TRIED) !== error.url) {
-    window.sessionStorage.setItem(TRIED, error.url);
+  if (window.navigator.onLine && noteFirstTry(error.url)) {
     window.location.assign(inject(LocationStrategy).prepareExternalUrl(error.url));
   } else {
     notify.error(null, 'common.loadFailed');
   }
+}
+
+/** False when it was tried before, or the browser keeps nothing: it would open it anew for ever. */
+function noteFirstTry(url: string): boolean {
+  if (readKept(TRIED, 'sessionStorage') === url) return false;
+  keepHere(TRIED, url, 'sessionStorage');
+  return readKept(TRIED, 'sessionStorage') === url;
 }

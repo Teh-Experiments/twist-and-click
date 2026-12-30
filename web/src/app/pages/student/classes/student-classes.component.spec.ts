@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { StudentApiService } from '../../../core/student-api.service';
-import { enrolment, studentSession } from '../../../../testing/fixtures';
+import { absence, enrolment, studentSession } from '../../../../testing/fixtures';
 import { myPartnerRequests, partnerRequest } from '../../../../testing/partners.fixtures';
 import {
   clickButton,
@@ -10,7 +10,6 @@ import {
   provideTestApp,
   settle,
   textOf,
-  UNUSED,
   StandIns,
 } from '../../../../testing/providers';
 import { myClass, myClasses, pastClass } from '../../../../testing/student-classes.fixtures';
@@ -24,7 +23,7 @@ describe('StudentClassesComponent', () => {
     const api = mockService(StudentApiService, {
       myClasses: list,
       partnerRequests: myPartnerRequests({ received: [partnerRequest({ from: 'Ana' })] }),
-      reportAbsence: UNUSED,
+      reportAbsence: { data: absence() },
       withdrawAbsence: {},
       waitlists: { data: [myWaitlistEntry()], can_join: true, full: [] },
     });

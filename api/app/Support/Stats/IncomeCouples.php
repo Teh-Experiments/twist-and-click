@@ -35,8 +35,13 @@ final class IncomeCouples
         $here = $renewed->map(fn (Enrolment $e) => $who($e->user_id, $e->dance_class_id))->flip();
         $expected = $renewals->keyBy(fn (Enrolment $e) => $who($e->user_id, $e->dance_class_id));
 
-        return new self(ClassCouple::query()->with('term')->whereIn('term_id', $renewals->pluck('term_id')->unique())
-            ->toTermEnd()->orderBy('id')->get()
+        $couples = fn () => ClassCouple::query()->with('term')->whereIn('term_id', $renewals->pluck('term_id')->unique())->orderBy('id');
+        $all = $couples()->get();
+        // One of them was in a couple in a later term, also one that ended since: that one counts.
+        $over = fn (ClassCouple $c) => $all->contains(fn (ClassCouple $n) => $n->dance_class_id === $c->dance_class_id
+            && $n->term->starts_on->greaterThan($c->term->starts_on) && ($n->has($c->first_user_id) || $n->has($c->second_user_id)));
+
+        return new self($couples()->toTermEnd()->get()->reject($over)
             ->filter(function (ClassCouple $c) use ($here, $expected, $who, $now) {
                 $both = [$who($c->first_user_id, $c->dance_class_id), $who($c->second_user_id, $c->dance_class_id)];
                 // Linked in the last term they were both in: they may dance apart since.

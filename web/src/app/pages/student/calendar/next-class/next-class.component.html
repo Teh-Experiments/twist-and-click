@@ -65,8 +65,13 @@
   </div>
 
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-    @if (s.my_spot) {
-      @if (!started()) {
+    @if (s.absence) {
+      <app-status [tone]="s.absence.late ? 'warning' : 'success'" class="self-start">
+        {{ (s.absence.late ? 'absences.late' : 'absences.inTime') | translate }}
+      </app-status>
+    }
+    @switch (choice()) {
+      @case ('release') {
         <button
           hlmBtn
           class="bg-stage-foreground! text-stage! h-11 shrink-0 self-start px-5"
@@ -76,12 +81,7 @@
           {{ 'spots.release' | translate }}
         </button>
       }
-      <p class="text-stage-muted text-sm">{{ 'student.spotHint' | translate }}</p>
-    } @else if (s.absence) {
-      <app-status [tone]="s.absence.late ? 'warning' : 'success'" class="self-start">
-        {{ (s.absence.late ? 'absences.late' : 'absences.inTime') | translate }}
-      </app-status>
-      @if (s.can_withdraw && !started()) {
+      @case ('withdraw') {
         <button
           hlmBtn
           variant="ghost"
@@ -92,38 +92,44 @@
           <ng-icon name="iconoirUndo" aria-hidden="true" />
           {{ 'absences.withdraw' | translate }}
         </button>
-      } @else if (s.absence.kept_because && !started()) {
+      }
+      @case ('kept') {
         <p class="text-stage-muted text-sm" data-testid="kept">
-          {{ 'absences.kept.' + s.absence.kept_because | translate }}
+          {{ keptBecause(s) | translate }}
         </p>
       }
-    } @else if (s.can_report && !started()) {
-      <button
-        hlmBtn
-        class="bg-stage-foreground! text-stage! h-11 shrink-0 self-start px-5"
-        (click)="report.emit()"
-        [disabled]="busy()"
-      >
-        <ng-icon name="iconoirCalendarXmark" aria-hidden="true" />
-        {{ 'absences.cantAttend' | translate }}
-      </button>
-      <p
-        class="flex items-start gap-2 text-sm"
-        [class.text-peach-strong]="deadlineSoon()"
-        [class.dark:text-peach-ink]="deadlineSoon()"
-        [class.font-semibold]="deadlineSoon()"
-        [class.text-stage-muted]="!deadlineSoon()"
-      >
-        <ng-icon name="iconoirClock" class="mt-0.5 shrink-0" aria-hidden="true" />
-        <span>{{ deadlineText() }}</span>
-      </p>
-    } @else if (s.limit_reached) {
-      <p class="text-stage-muted flex items-start gap-2 text-sm">
-        <ng-icon name="iconoirInfoCircle" class="mt-0.5 shrink-0" aria-hidden="true" />
-        <span>{{
-          countKey('absences.limitReached', absenceMax() ?? 0) | translate: { max: absenceMax() }
-        }}</span>
-      </p>
+      @case ('report') {
+        <button
+          hlmBtn
+          class="bg-stage-foreground! text-stage! h-11 shrink-0 self-start px-5"
+          (click)="report.emit()"
+          [disabled]="busy()"
+        >
+          <ng-icon name="iconoirCalendarXmark" aria-hidden="true" />
+          {{ 'absences.cantAttend' | translate }}
+        </button>
+        <p
+          class="flex items-start gap-2 text-sm"
+          [class.text-peach-strong]="deadlineSoon()"
+          [class.dark:text-peach-ink]="deadlineSoon()"
+          [class.font-semibold]="deadlineSoon()"
+          [class.text-stage-muted]="!deadlineSoon()"
+        >
+          <ng-icon name="iconoirClock" class="mt-0.5 shrink-0" aria-hidden="true" />
+          <span>{{ deadlineText() }}</span>
+        </p>
+      }
+      @case ('limit') {
+        <p class="text-stage-muted flex items-start gap-2 text-sm">
+          <ng-icon name="iconoirInfoCircle" class="mt-0.5 shrink-0" aria-hidden="true" />
+          <span>{{
+            countKey('absences.limitReached', absenceMax() ?? 0) | translate: { max: absenceMax() }
+          }}</span>
+        </p>
+      }
+    }
+    @if (s.my_spot) {
+      <p class="text-stage-muted text-sm">{{ 'student.spotHint' | translate }}</p>
     }
   </div>
 </section>

@@ -12,6 +12,7 @@ use App\Support\Mail\SchoolMail;
 use App\Support\Push\PushClient;
 use App\Support\Push\PushQueue;
 use App\Support\Schedule\PastTimes;
+use App\Support\System\DatabaseStatus;
 use App\Support\System\Installation;
 use App\Support\System\Installer;
 use GuzzleHttp\Client;
@@ -35,6 +36,8 @@ class AppServiceProvider extends ServiceProvider
         }
         // Knows which copy the request opened.
         $this->app->singleton(DemoCopies::class);
+        // Asked several times in a request, and looked up once.
+        $this->app->scoped(DatabaseStatus::class);
         $this->app->bind(Installer::class, fn ($app) => new Installer($app->environmentFilePath()));
         // One outbox per request, so its emails are sent once after the response.
         $this->app->singleton(Outbox::class);

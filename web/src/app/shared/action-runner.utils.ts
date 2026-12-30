@@ -7,11 +7,12 @@ export interface ActionRunner {
   /** One is on its way: the buttons wait. */
   readonly busy: Signal<boolean>;
   /**
-   * Runs it, then says `done` (a translation key), or why it failed. Resolves
-   * with whether it worked. One at a time: the second click of a double click
-   * comes before the buttons are drawn as waiting, and does nothing.
+   * Runs it, then says `done` (a translation key, or how to pick one from the
+   * answer), or why it failed. Resolves with whether it worked. One at a time:
+   * the second click of a double click comes before the buttons are drawn as
+   * waiting, and does nothing.
    */
-  run(action: () => Promise<unknown>, done?: string): Promise<boolean>;
+  run<T>(action: () => Promise<T>, done?: string | ((answer: T) => string)): Promise<boolean>;
 }
 
 /**
@@ -29,9 +30,9 @@ export function actionRunner(after?: () => unknown): ActionRunner {
       busy.set(true);
       let worked = false;
       try {
-        await keepFocus(action);
+        const answer = await keepFocus(action);
         worked = true;
-        if (done) notify.success(done);
+        if (done) notify.success(typeof done === 'string' ? done : done(answer));
       } catch (err) {
         notify.error(err);
       }

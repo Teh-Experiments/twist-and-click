@@ -77,7 +77,7 @@ class StudentStatsController extends Controller
      */
     public function show(Request $request, User $student): JsonResponse
     {
-        abort_unless($student->role === Role::Student, 404);
+        abort_unless($student->hasRole(Role::Student), 404);
         $data = $request->validate(['term' => ['sometimes', 'string']]);
         $all = ($data['term'] ?? null) === 'all';
         $term = null;
@@ -92,7 +92,7 @@ class StudentStatsController extends Controller
     /** The student's badges, as they see them; shown to managers even if the student hid theirs. */
     public function achievements(User $student, Achievements $achievements): JsonResponse
     {
-        abort_unless($student->role === Role::Student, 404);
+        abort_unless($student->hasRole(Role::Student), 404);
 
         return response()->json($achievements->present($student, forManager: true));
     }
@@ -124,7 +124,7 @@ class StudentStatsController extends Controller
      */
     public function levels(User $student, StudentLevels $levels): JsonResponse
     {
-        abort_unless($student->role === Role::Student, 404);
+        abort_unless($student->hasRole(Role::Student), 404);
 
         return response()->json(['styles' => $levels->for($student)]);
     }

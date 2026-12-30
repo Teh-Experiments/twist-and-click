@@ -75,6 +75,7 @@
     "forgotHelp": "Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.",
     "forgotSent": "Si el correo está registrado, recibirás un enlace en unos minutos.",
     "sendLink": "Enviar enlace",
+    "newLink": "Pedir un enlace nuevo",
     "backToLogin": "Volver al inicio de sesión",
     "resetTitle": "Crea tu contraseña",
     "newPassword": "Contraseña nueva",
@@ -1595,6 +1596,7 @@
     },
     "withdrawn": "Aviso retirado",
     "reported": "Aviso enviado a la escuela",
+    "reportedLate": "Aviso enviado, pero fuera de plazo: esta clase no se puede recuperar",
     "deadlineHint": "Para poder recuperarla, avisa antes del {{deadline}} ({{left}}).",
     "deadlinePassed": "El plazo para recuperarla terminó el {{deadline}}.",
     "confirmTitle": "¿No vas a {{class}} el {{day}} a las {{time}}?",
@@ -3114,6 +3116,7 @@
     "inTime": "A tiempo",
     "late": "Fuera de plazo",
     "lateHelp": "Las clases fuera de plazo no se pueden recuperar, ni retirar el aviso.",
+    "turnedLate": "Algunas ya estaban fuera de plazo: esas clases no se pueden recuperar, ni retirar sus avisos.",
     "owedHelp": "Ya has recuperado alguna clase por adelantado. Los avisos a tiempo la compensan, y los que la compensen no los podrás retirar tú.",
     "partners": "Se lo diremos a {{names}}.",
     "over": {

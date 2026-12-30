@@ -8,9 +8,8 @@ import { AbsenceListComponent } from '../../../shared/absence-list/absence-list.
 import { RecoveriesComponent } from '../../../shared/recoveries/recoveries.component';
 import { formatDate } from '../../../shared/dates.utils';
 import { SchoolContactComponent } from '../../../shared/school-contact/school-contact.component';
-import { actionRunner } from '../../../shared/action-runner.utils';
 import { UI } from '../../../shared/ui.imports';
-import { AwayService } from '../away/away.service';
+import { sessionActions } from '../session-actions/session-actions.utils';
 import { loader } from '../../../shared/loader.utils';
 import { countKey } from '../../../shared/labels.utils';
 
@@ -24,7 +23,6 @@ import { countKey } from '../../../shared/labels.utils';
 export class StudentAbsencesComponent {
   protected readonly countKey = countKey;
   private readonly api = inject(StudentApiService);
-  private readonly away = inject(AwayService);
   protected readonly language = inject(LanguageService);
   /** Past dates with a recap video link to it. */
   protected readonly recaps = inject(RecapsService).bySession;
@@ -71,15 +69,5 @@ export class StudentAbsencesComponent {
       .reduce((n, g) => n + g.items.length, 0),
   );
 
-  private readonly action = actionRunner(() => this.loaded.reload());
-  protected readonly busy = this.action.busy;
-
-  /** One notice for all their classes between two dates. */
-  async goAway(): Promise<void> {
-    if (await this.away.open()) await this.loaded.reload();
-  }
-
-  async withdraw(a: Absence): Promise<void> {
-    await this.action.run(() => this.api.withdrawAbsence(a.session.id), 'absences.withdrawn');
-  }
+  protected readonly actions = sessionActions(() => this.loaded.reload());
 }

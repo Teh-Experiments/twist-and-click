@@ -211,6 +211,7 @@ export function absence(over: Partial<Absence> = {}): Absence {
     noticed_at: inHours(-48),
     user_id: 2,
     session: session({ date: '2026-12-15' }),
+    deadline: inHours(20),
     can_withdraw: false,
     ...over,
   };

@@ -4,7 +4,6 @@ namespace App\Support\System;
 
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use PDO;
 use RuntimeException;
@@ -42,20 +41,12 @@ class DatabaseStatus
         }
 
         $files = $this->ownMigrations();
-        // Asked on nearly every request: once the database is up to date, it
-        // stays so until another version is uploaded with new files.
-        $key = 'database-status:'.md5(implode(',', $files));
-        if (rescue(fn () => Cache::get($key), report: false) === true) {
-            return $this->pending = [];
-        }
+        // Asked on nearly every request, and not remembered from one to the next:
+        // an older database may be put in place from the hosting panel.
         $repository = $this->migrator->getRepository();
         $ran = $repository->repositoryExists() ? $repository->getRan() : [];
-        $this->pending = array_values(array_diff($files, $ran));
-        if ($this->pending === []) {
-            rescue(fn () => Cache::put($key, true, now()->addDay()), report: false);
-        }
 
-        return $this->pending;
+        return $this->pending = array_values(array_diff($files, $ran));
     }
 
     /**

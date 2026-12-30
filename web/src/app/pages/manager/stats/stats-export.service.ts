@@ -21,8 +21,8 @@ export class StatsExportService {
         this.t('stats.sessions'),
         this.t('stats.absences'),
         this.t('stats.late'),
-        'Leaders',
-        'Followers',
+        this.t('stats.enrolledRole.leader'),
+        this.t('stats.enrolledRole.follower'),
         this.t('stats.unbalancedDates'),
         this.t('stats.covered'),
         this.t('stats.attendance') + ' (%)',
@@ -91,7 +91,13 @@ export class StatsExportService {
         this.t('stats.absences'),
         this.t('stats.inTime'),
         this.t('stats.late'),
-        ...(d.partnered ? ['Leaders', 'Followers', this.t('stats.both')] : []),
+        ...(d.partnered
+          ? [
+              this.t('stats.enrolledRole.leader'),
+              this.t('stats.enrolledRole.follower'),
+              this.t('stats.both'),
+            ]
+          : []),
         this.t('stats.spotsTaken'),
         this.t('stats.spotsOffered'),
         this.t('stats.visitors'),

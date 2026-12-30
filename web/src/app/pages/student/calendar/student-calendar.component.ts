@@ -15,7 +15,6 @@ import { Loader, loader } from '../../../shared/loader.utils';
 import { PartnerLineComponent } from '../../../shared/partners/partner-line/partner-line.component';
 import { STAGE, UI } from '../../../shared/ui.imports';
 import { UsualTimesComponent } from '../../../shared/usual-times/usual-times.component';
-import { AwayService } from '../away/away.service';
 import {
   AgendaDay,
   CalendarView,
@@ -36,7 +35,7 @@ import { BoardAsksComponent } from './board-asks/board-asks.component';
 import { NewRecapsComponent } from './new-recaps/new-recaps.component';
 import { PartnerAsksComponent } from '../partner-asks/partner-asks.component';
 import { SessionActionsComponent } from '../session-actions/session-actions.component';
-import { SessionActionsService } from '../session-actions/session-actions.service';
+import { sessionActions } from '../session-actions/session-actions.utils';
 import { SpotBannerComponent } from './spot-banner/spot-banner.component';
 import { WelcomeCardComponent } from './welcome-card/welcome-card.component';
 import { storeFlag, storedFlag } from '../../../shared/stored-flag.utils';
@@ -80,13 +79,12 @@ export class StudentCalendarComponent {
   private readonly api = inject(StudentApiService);
   private readonly language = inject(LanguageService);
   private readonly calendar = inject(StudentCalendarService);
-  protected readonly actions = inject(SessionActionsService);
+  protected readonly actions = sessionActions(() => this.reload());
   protected readonly session = inject(SessionService);
   protected readonly spots = inject(StudentSpotsService);
   protected readonly events = inject(SchoolEventsService);
   protected readonly recaps = inject(RecapsService);
   private readonly partners = inject(StudentPartnersService);
-  private readonly away = inject(AwayService);
 
   protected readonly upcomingDays = UPCOMING_DAYS;
   private readonly clock = inject(SchoolClockService);
@@ -228,34 +226,6 @@ export class StudentCalendarComponent {
 
   protected move(months: number): void {
     this.month.set(this.calendar.shiftMonth(this.month(), months));
-  }
-
-  report(s: StudentSession): Promise<void> {
-    return this.act(() => this.actions.report(s, this.timezone()));
-  }
-
-  withdraw(s: StudentSession): Promise<void> {
-    return this.act(() => this.actions.withdraw(s));
-  }
-
-  takeSpot(o: AvailableSpot): Promise<void> {
-    return this.act(() => this.actions.take(o));
-  }
-
-  releaseSpot(s: StudentSession): Promise<void> {
-    return this.act(() => this.actions.release(s));
-  }
-
-  /** One notice for all their classes between two dates. */
-  protected goAway(): Promise<void> {
-    return this.act(() => this.away.open());
-  }
-
-  /** Does it and, when something was sent, loads the page again. */
-  private act(action: () => Promise<unknown>): Promise<void> {
-    return keepFocus(async () => {
-      if (await action()) await this.reload();
-    }, true);
   }
 
   private async reload(): Promise<void> {

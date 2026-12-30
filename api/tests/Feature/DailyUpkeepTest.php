@@ -105,7 +105,10 @@ class DailyUpkeepTest extends TestCase
     /** Its code is the new version's, and the tables are still the old one's. */
     public function test_the_scheduled_task_waits_while_a_new_version_waits_for_update_now(): void
     {
+        $this->assertFalse(app(DatabaseStatus::class)->updateRequired());
+        // Also when an older database takes its place, minutes after the last look.
         Artisan::call('migrate:rollback', ['--step' => 1]);
+        $this->app->forgetScopedInstances();
         $this->assertTrue(app(DatabaseStatus::class)->updateRequired());
 
         $this->artisan('schedule:run')->assertSuccessful();

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { keepHere, readKept } from '../../core/device-storage.utils';
 
 const KEY = 'tc.install';
 
@@ -26,7 +27,7 @@ export interface InstallDraft {
 export class InstallDraftService {
   read(): InstallDraft | null {
     try {
-      return JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as InstallDraft | null;
+      return JSON.parse(readKept(KEY, 'sessionStorage') ?? 'null') as InstallDraft | null;
     } catch {
       return null;
     }
@@ -45,10 +46,10 @@ export class InstallDraftService {
         demo_school: school.demo_school,
       },
     };
-    sessionStorage.setItem(KEY, JSON.stringify(draft));
+    keepHere(KEY, JSON.stringify(draft), 'sessionStorage');
   }
 
   clear(): void {
-    sessionStorage.removeItem(KEY);
+    keepHere(KEY, null, 'sessionStorage');
   }
 }

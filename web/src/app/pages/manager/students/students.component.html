@@ -26,7 +26,7 @@
       (cleared)="clearFilters()"
     />
     <div class="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
-      <hlm-tabs [tab]="active()" (tabActivated)="setFilter($event)">
+      <hlm-tabs [tab]="tab()" (tabActivated)="setFilter($event)">
         <hlm-tabs-list [attr.aria-label]="'students.filter' | translate">
           @for (f of filters(); track f) {
             <button [hlmTabsTrigger]="f" class="gap-1.5 px-3">

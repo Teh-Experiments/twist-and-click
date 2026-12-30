@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\NoticeGroup;
 use App\Mail\PartnerNews;
+use App\Mail\TeacherCannotTeach;
 use App\Models\AuditEvent;
 use App\Models\BoardInterest;
 use App\Models\BoardPost;
@@ -286,6 +287,28 @@ class PersonalDataTest extends CouplesTestCase
         $this->assertSame(0, $this->lindy->teachers()->count());
         $this->getJson('/api/manager/teachers')->assertOk()->assertJsonMissing(['id' => $tina->id]);
         $this->putJson("/api/manager/teachers/{$tina->id}", ['active' => true])->assertNotFound();
+    }
+
+    public function test_what_a_teacher_wrote_to_the_managers_goes_with_her(): void
+    {
+        $tina = User::factory()->teacher()->inactive()->create(['name' => 'Tina']);
+        $session = $this->lindy->sessions()->orderBy('starts_at')->firstOrFail();
+        app(Notices::class)->tell($this->manager, new TeacherCannotTeach($session, 'Tina', 'A knee operation on Monday', false), NoticeGroup::Teachers, 'teacher_away');
+
+        $this->deleteData($tina)->assertNoContent();
+
+        $notice = Notice::query()->sole();
+        $this->assertStringNotContainsString('Tina', $notice->title.' '.$notice->body);
+        $this->assertNull($notice->note);
+    }
+
+    public function test_her_statistics_no_longer_open_by_their_address(): void
+    {
+        $this->deleteData($this->ana)->assertNoContent();
+
+        $this->getJson("/api/manager/stats/students/{$this->ana->id}")->assertNotFound();
+        $this->getJson("/api/manager/students/{$this->ana->id}/achievements")->assertNotFound();
+        $this->getJson("/api/manager/students/{$this->ana->id}/levels")->assertNotFound();
     }
 
     public function test_someone_reactivated_at_that_very_moment_keeps_their_data(): void

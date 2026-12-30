@@ -1,9 +1,9 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { SchoolClockService } from '../../../core/school-clock.service';
 import { StudentSession } from '../../../core/school.model';
-import { hasStarted } from '../../../shared/sessions/session-status.utils';
 import { UI } from '../../../shared/ui.imports';
 import { countKey } from '../../../shared/labels.utils';
+import { choiceFor, keptBecause } from './session-choice.utils';
 
 /**
  * One date of a class for the student, at the end of its row: cancelled, on
@@ -19,6 +19,7 @@ import { countKey } from '../../../shared/labels.utils';
 })
 export class SessionActionsComponent {
   protected readonly countKey = countKey;
+  protected readonly keptBecause = keptBecause;
   readonly session = input.required<StudentSession>();
   readonly busy = input(false);
   /** The school's maximum absences per term, to explain a date without a button. */
@@ -30,6 +31,7 @@ export class SessionActionsComponent {
   readonly release = output<void>();
 
   private readonly now = inject(SchoolClockService).now;
-  /** Going on or over: too late to change anything. */
-  protected readonly started = computed(() => hasStarted(this.session(), this.now()));
+  protected readonly choice = computed(() =>
+    this.readonly() ? null : choiceFor(this.session(), this.now()),
+  );
 }

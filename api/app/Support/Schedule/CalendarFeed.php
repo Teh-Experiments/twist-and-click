@@ -13,7 +13,6 @@ use App\Support\Attendance\Pauses;
 use App\Support\Events\EventFeed;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\App;
 
 /**
  * What a calendar link gives, from two months ago to six months ahead: a
@@ -31,21 +30,15 @@ class CalendarFeed
         $from = CarbonImmutable::now()->subMonths(2)->toDateString();
         $to = CarbonImmutable::now()->addMonths(6)->toDateString();
         [$sessions, $away] = $user->isTeacher() ? [$this->taught($user, $from, $to), collect()] : $this->attended($user, $from, $to);
-        $host = parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'twist-and-click';
-        $stamp = ICalendar::at(CarbonImmutable::now());
 
-        return ICalendar::file([
-            'BEGIN:VCALENDAR',
-            'VERSION:2.0',
-            'PRODID:-//Twist and Click//'.ICalendar::text($school).'//'.strtoupper(App::getLocale()),
-            'CALSCALE:GREGORIAN',
+        return ICalendar::calendar([
+            ...$sessions->flatMap(fn (ClassSession $s) => $this->lines($s, $away->contains($s->id), $school))->all(),
+            ...$this->events->lines($user, $from, $to),
+        ], about: [
             'METHOD:PUBLISH',
             'X-WR-CALNAME:'.ICalendar::text($school),
             'REFRESH-INTERVAL;VALUE=DURATION:PT6H',
             'X-PUBLISHED-TTL:PT6H',
-            ...$sessions->flatMap(fn (ClassSession $s) => $this->lines($s, $away->contains($s->id), $school, $host, $stamp))->all(),
-            ...$this->events->lines($user, $from, $to, $host, $stamp),
-            'END:VCALENDAR',
         ]);
     }
 
@@ -57,15 +50,13 @@ class CalendarFeed
      *
      * @return list<string>
      */
-    private function lines(ClassSession $session, bool $away, string $school, string $host, string $stamp): array
+    private function lines(ClassSession $session, bool $away, string $school): array
     {
         $cancelled = $session->status === SessionStatus::Cancelled;
         $title = $session->danceClass->title();
 
         return [
-            'BEGIN:VEVENT',
-            'UID:session-'.$session->id.'@'.$host,
-            'DTSTAMP:'.$stamp,
+            ...ICalendar::entry('session-'.$session->id),
             'DTSTART:'.ICalendar::at($session->starts_at),
             'DTEND:'.ICalendar::at($session->ends_at),
             'SUMMARY:'.ICalendar::text($cancelled ? __('calendar.cancelled', ['class' => $title]) : $title),

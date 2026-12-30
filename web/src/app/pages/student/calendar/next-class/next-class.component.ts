@@ -7,6 +7,7 @@ import { RoleChipComponent } from '../../../../shared/role-chip/role-chip.compon
 import { hasStarted } from '../../../../shared/sessions/session-status.utils';
 import { STAGE, UI } from '../../../../shared/ui.imports';
 import { UsualTimesComponent } from '../../../../shared/usual-times/usual-times.component';
+import { choiceFor, keptBecause } from '../../session-actions/session-choice.utils';
 import { StudentCalendarService } from '../student-calendar.service';
 import { countKey } from '../../../../shared/labels.utils';
 
@@ -24,6 +25,7 @@ import { countKey } from '../../../../shared/labels.utils';
 })
 export class NextClassComponent {
   protected readonly countKey = countKey;
+  protected readonly keptBecause = keptBecause;
   private readonly language = inject(LanguageService);
   private readonly calendar = inject(StudentCalendarService);
   private readonly clock = inject(SchoolClockService);
@@ -38,8 +40,9 @@ export class NextClassComponent {
   readonly withdraw = output<void>();
   readonly release = output<void>();
 
-  /** It is going on: nothing can be changed any more. */
+  /** It is going on. */
   protected readonly started = computed(() => hasStarted(this.session(), this.clock.now()));
+  protected readonly choice = computed(() => choiceFor(this.session(), this.clock.now()));
   /** "in 4 days", "tomorrow", and on the day itself "in 3 hours". */
   protected readonly relative = computed(() => {
     const { date, starts_at } = this.session();

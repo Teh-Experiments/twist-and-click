@@ -381,6 +381,27 @@ describe('StudentsComponent', () => {
     expect(notify.error).toHaveBeenCalledWith(null, 'students.inviteFailed');
   });
 
+  it('shows everyone in a term with none before it, whatever tab was open', async () => {
+    const before = answer([student({ name: 'Was Here', previous_discipline_ids: [1] })], {
+      previous_term: { id: 6, name: 'Summer' },
+    });
+    const first = answer([student({ name: 'First Ever', enrolments_count: 1 })]);
+    const { fixture, el, names } = await render(
+      { filter: 'notRenewed' },
+      formDialogs(),
+      vi.fn((_: string, termId?: number) => Promise.resolve(termId === 8 ? first : before)),
+    );
+    expect(el.querySelector('[role=tab][aria-selected=true]')!.textContent).toContain(
+      'students.filters.notRenewed',
+    );
+    choose(el, '#students-term', 'Winter');
+    await settle(fixture);
+    expect(names()).toEqual(['First Ever']);
+    expect(el.querySelector('[role=tab][aria-selected=true]')!.textContent).toContain(
+      'students.filters.all',
+    );
+  });
+
   it('stays on the list when adding is cancelled', async () => {
     const { fixture, navigate } = await render({}, formDialogs(undefined));
     await fixture.componentInstance.add();

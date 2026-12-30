@@ -8,10 +8,12 @@ use App\Models\User;
 use App\Support\Security\Totp;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Sleep;
 use Tests\TestCase;
 
 class TwoFactorTest extends TestCase
@@ -299,6 +301,23 @@ class TwoFactorTest extends TestCase
         $login();
         $try($this->code($secret))->assertOk();
         $this->assertAuthenticatedAs($this->manager);
+    }
+
+    public function test_a_code_that_waits_too_long_for_its_turn_is_asked_for_again(): void
+    {
+        [$secret] = $this->turnOn();
+        $this->postJson('/api/auth/login', ['email' => 'ana@example.com', 'password' => 'password'])->assertOk();
+        $this->travel(31)->seconds();
+        // Another request is checking a code for this account right now.
+        $other = Cache::lock('two-factor-login|'.$this->manager->id, 10);
+        $other->get();
+        Sleep::fake(syncWithCarbon: true);
+
+        $this->postJson('/api/auth/two-factor', ['code' => $this->code($secret)])
+            ->assertJsonValidationErrors(['code' => __('auth.throttle', ['seconds' => 10])]);
+        $this->assertGuest();
+        $other->release();
+        $this->postJson('/api/auth/two-factor', ['code' => $this->code($secret)])->assertOk();
     }
 
     public function test_twenty_wrong_codes_in_a_day_block_until_the_next_or_a_new_password(): void

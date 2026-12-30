@@ -1,7 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { SchoolClockService } from '../../core/school-clock.service';
 import { Absence } from '../../core/school.model';
-import { absence } from '../../../testing/fixtures';
+import { absence, inHours } from '../../../testing/fixtures';
 import { clickButton, provideTestApp, textOf } from '../../../testing/providers';
 import { AbsenceListComponent } from './absence-list.component';
 
@@ -67,6 +68,18 @@ describe('AbsenceListComponent', () => {
     host.canWithdraw.set(false);
     fixture.detectChanges();
     expect(textOf(el)).not.toContain('absences.withdraw');
+  });
+
+  it('stops offering it when the deadline passes with the page open', () => {
+    const { el, host, fixture } = render();
+    host.absences.set([absence({ can_withdraw: true, deadline: inHours(1) })]);
+    fixture.detectChanges();
+    expect(textOf(el)).toContain('absences.withdraw');
+    const clock = TestBed.inject(SchoolClockService);
+    clock.now.set(clock.now() + 2 * 3600_000);
+    fixture.detectChanges();
+    expect(textOf(el)).not.toContain('absences.withdraw');
+    expect(textOf(el)).toContain('absences.kept.deadline');
   });
 
   it('says why one cannot be withdrawn, and nothing of a class that was cancelled', () => {

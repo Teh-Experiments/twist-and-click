@@ -43,6 +43,8 @@ class NameInEmails
             $notice->available_at->isFuture() ? $notice->delete() : $notice->update([
                 'title' => Str::limit(preg_replace($said, $instead, $notice->title) ?? '', 250),
                 'body' => preg_replace($said, $instead, $notice->body) ?? '',
+                // In their own words, such as why a teacher can't come.
+                'note' => null,
             ]);
         }
     }

@@ -220,12 +220,16 @@
                                                             "session": {
                                                                 "$ref": "#/components/schemas/SessionResource"
                                                             },
+                                                            "deadline": {
+                                                                "type": "string"
+                                                            },
                                                             "can_withdraw": {
                                                                 "type": "boolean"
                                                             }
                                                         },
                                                         "required": [
                                                             "session",
+                                                            "deadline",
                                                             "can_withdraw"
                                                         ]
                                                     }
@@ -800,12 +804,16 @@
                                                             "session": {
                                                                 "$ref": "#/components/schemas/SessionResource"
                                                             },
+                                                            "deadline": {
+                                                                "type": "string"
+                                                            },
                                                             "can_withdraw": {
                                                                 "type": "boolean"
                                                             }
                                                         },
                                                         "required": [
                                                             "session",
+                                                            "deadline",
                                                             "can_withdraw"
                                                         ]
                                                     }
@@ -1039,12 +1047,16 @@
                                                             "session": {
                                                                 "$ref": "#/components/schemas/SessionResource"
                                                             },
+                                                            "deadline": {
+                                                                "type": "string"
+                                                            },
                                                             "can_withdraw": {
                                                                 "type": "boolean"
                                                             }
                                                         },
                                                         "required": [
                                                             "session",
+                                                            "deadline",
                                                             "can_withdraw"
                                                         ]
                                                     }
@@ -1128,12 +1140,16 @@
                                                         "session": {
                                                             "$ref": "#/components/schemas/SessionResource"
                                                         },
+                                                        "deadline": {
+                                                            "type": "string"
+                                                        },
                                                         "can_withdraw": {
                                                             "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
                                                         "session",
+                                                        "deadline",
                                                         "can_withdraw"
                                                     ]
                                                 }
@@ -4161,7 +4177,7 @@
         },
         "/teacher/calendar-link": {
             "get": {
-                "operationId": "calendarFeed.link_192",
+                "operationId": "calendarFeed.link_193",
                 "summary": "The student's link, created the first time it is asked for",
                 "tags": [
                     "CalendarFeed"
@@ -4212,7 +4228,7 @@
         },
         "/teacher/calendar-link/reset": {
             "post": {
-                "operationId": "calendarFeed.reset_193",
+                "operationId": "calendarFeed.reset_194",
                 "summary": "A new link: the old one stops working",
                 "tags": [
                     "CalendarFeed"
@@ -4263,7 +4279,7 @@
         },
         "/student/calendar-link": {
             "get": {
-                "operationId": "calendarFeed.link_219",
+                "operationId": "calendarFeed.link_220",
                 "summary": "The student's link, created the first time it is asked for",
                 "tags": [
                     "CalendarFeed"
@@ -4314,7 +4330,7 @@
         },
         "/student/calendar-link/reset": {
             "post": {
-                "operationId": "calendarFeed.reset_220",
+                "operationId": "calendarFeed.reset_221",
                 "summary": "A new link: the old one stops working",
                 "tags": [
                     "CalendarFeed"
@@ -11223,6 +11239,73 @@
                                 "schema": {
                                     "type": "string",
                                     "const": "nosniff"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/events/{event}/calendar.ics": {
+            "get": {
+                "operationId": "event.calendar",
+                "summary": "\"Add to my calendar\": the event's dates to come, as a calendar file",
+                "tags": [
+                    "Event"
+                ],
+                "parameters": [
+                    {
+                        "name": "event",
+                        "in": "path",
+                        "required": true,
+                        "description": "The event ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "text/calendar; charset=utf-8": {
+                                "schema": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Content-Disposition": {
+                                "schema": {
+                                    "type": "string"
                                 }
                             }
                         }
@@ -29866,6 +29949,10 @@
                     },
                     "session": {
                         "$ref": "#/components/schemas/SessionResource"
+                    },
+                    "deadline": {
+                        "type": "string",
+                        "description": "After this a notice is late, and stays."
                     },
                     "can_withdraw": {
                         "type": "boolean"

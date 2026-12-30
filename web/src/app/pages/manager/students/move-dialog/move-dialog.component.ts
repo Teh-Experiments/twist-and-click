@@ -4,6 +4,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { LanguageService } from '../../../../core/language.service';
+import { SchoolClockService } from '../../../../core/school-clock.service';
 import { EnrolmentsApiService } from '../../../../core/enrolments-api.service';
 import {
   ClassWithCounts,
@@ -17,6 +18,7 @@ import {
   injectDialogData,
   injectDialogRef,
 } from '../../../../shared/dialog.service';
+import { isEnded } from '../../../../shared/enrolment.utils';
 import { FORM } from '../../../../shared/form.imports';
 import { sendForm } from '../../../../shared/forms/form-errors.utils';
 import { keyedOptions, optionsFrom } from '../../../../shared/forms/select/select.utils';
@@ -56,6 +58,7 @@ export class MoveDialogComponent implements OnInit {
   private readonly api = inject(EnrolmentsApiService);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
+  private readonly clock = inject(SchoolClockService);
 
   protected readonly from = this.data.enrolment;
   protected readonly roleOptions = keyedOptions(ROLES, 'roles.');
@@ -95,7 +98,7 @@ export class MoveDialogComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     const taken = (this.data.student.enrolments ?? [])
-      .filter((e) => e.term_id === this.from.term_id && e.ends_on === null)
+      .filter((e) => e.term_id === this.from.term_id && !isEnded(e, this.clock.today()))
       .map((e) => e.dance_class_id);
     try {
       const { classes } = await this.api.termOverview(this.from.term_id);

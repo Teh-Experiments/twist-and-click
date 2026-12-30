@@ -140,14 +140,17 @@ export class AwayDialogComponent {
   private async send(): Promise<void> {
     const ids = [...this.picked()];
     if (!ids.length || this.over()) return;
+    let late = 0;
     try {
-      await this.api.reportAbsences(ids);
+      late = (await this.api.reportAbsences(ids)).late;
     } catch (err) {
       // A class may have moved or gone meanwhile: show them as they are now, beside why it was refused.
       void this.asked.reload();
       throw err;
     }
     this.notify.success(countKey('away.sent', ids.length), { n: ids.length });
+    // A deadline passed since the list was shown, so it did not say so.
+    if (late > this.late()) this.notify.success('away.turnedLate');
     this.ref.close(true);
   }
 }

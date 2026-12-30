@@ -24,9 +24,9 @@
           [busy]="actions.busy()"
           [timezone]="timezone()"
           [absenceMax]="absenceMax()"
-          (report)="report(s)"
-          (withdraw)="withdraw(s)"
-          (release)="releaseSpot(s)"
+          (report)="actions.report(s, timezone())"
+          (withdraw)="actions.withdraw(s)"
+          (release)="actions.release(s)"
         />
       }
     </app-stage>
@@ -68,7 +68,7 @@
           [spot]="o"
           [total]="spots.available().length"
           [busy]="actions.busy()"
-          (take)="takeSpot(o)"
+          (take)="actions.take(o)"
         />
       }
 
@@ -153,9 +153,9 @@
                         [busy]="actions.busy()"
                         [absenceMax]="absenceMax()"
                         [readonly]="s.id === next()?.id"
-                        (report)="report(s)"
-                        (withdraw)="withdraw(s)"
-                        (release)="releaseSpot(s)"
+                        (report)="actions.report(s, timezone())"
+                        (withdraw)="actions.withdraw(s)"
+                        (release)="actions.release(s)"
                       />
                     </div>
                   }
@@ -177,7 +177,7 @@
               type="button"
               class="mt-2 h-auto! min-h-9 max-w-full whitespace-normal!"
               data-testid="away"
-              (click)="goAway()"
+              (click)="actions.goAway()"
             >
               <ng-icon name="iconoirSeaAndSun" aria-hidden="true" />
               {{ 'away.open' | translate }}

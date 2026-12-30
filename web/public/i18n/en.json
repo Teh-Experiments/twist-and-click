@@ -75,6 +75,7 @@
     "forgotHelp": "Enter your email and we will send you a link to create a new password.",
     "forgotSent": "If that email is registered, you will receive a link in a few minutes.",
     "sendLink": "Send link",
+    "newLink": "Get a new link",
     "backToLogin": "Back to login",
     "resetTitle": "Create your password",
     "newPassword": "New password",
@@ -1595,6 +1596,7 @@
     },
     "withdrawn": "Notice withdrawn",
     "reported": "The school has been told",
+    "reportedLate": "The school has been told, but after the deadline: this class can't be recovered",
     "deadlineHint": "To recover it, let the school know before {{deadline}} ({{left}}).",
     "deadlinePassed": "The deadline to recover it was {{deadline}}.",
     "confirmTitle": "Not coming to {{class}} on {{day}} at {{time}}?",
@@ -3114,6 +3116,7 @@
     "inTime": "In time",
     "late": "Late",
     "lateHelp": "Late ones can't be recovered, and you can't take the notice back.",
+    "turnedLate": "Some were already past the deadline: those classes can't be recovered, nor their notices taken back.",
     "owedHelp": "You have already recovered a class in advance. Notices in time make up for it, and you can't take back the ones that do.",
     "partners": "We will tell {{names}}.",
     "over": {

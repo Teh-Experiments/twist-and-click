@@ -121,7 +121,7 @@ describe('StatsExportService', () => {
     service.exportClassSessions(classStatsDetail());
     let csv = await lastCsv();
     expect(csv.name).toBe('class-sessions-Lindy-Hop-Beginners-2-19-00-Autumn-2026.csv');
-    expect(csv.rows[0]).toContain('Leaders');
+    expect(csv.rows[0]).toContain('stats.enrolledRole.leader');
     expect(csv.rows[1]).toEqual([
       '2026-12-01',
       '19:00',
@@ -140,7 +140,7 @@ describe('StatsExportService', () => {
     ]);
     service.exportClassSessions(classStatsDetail({ partnered: false }));
     csv = await lastCsv();
-    expect(csv.rows[0]).not.toContain('Leaders');
+    expect(csv.rows[0]).not.toContain('stats.enrolledRole.leader');
     expect(csv.rows[1]).toHaveLength(10);
   });
 

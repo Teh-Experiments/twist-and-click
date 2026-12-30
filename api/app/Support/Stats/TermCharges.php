@@ -98,7 +98,8 @@ class TermCharges
                 $amounts = collect(IncomeSpans::monthDays($first, $last, $from, $to))
                     ->map(fn (int $n, int $m) => $unit->forDays($share, CarbonImmutable::create($year, $m, 1), $n, $days))->all();
                 foreach ($classIds as $classId) {
-                    $add($classId, $userId, $amounts, $items[0]['renews']);
+                    // One class can be sure (a place already given) and the next only expected.
+                    $add($classId, $userId, $amounts, array_column($items, 'renews', 'class')[$classId]);
                 }
                 foreach ($names as $name) {
                     $row['bundles'][$name][$userId] = true;
