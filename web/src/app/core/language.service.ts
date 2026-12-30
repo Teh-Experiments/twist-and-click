@@ -28,6 +28,14 @@ export class LanguageService {
   readonly available = LANGUAGES;
 
   /**
+   * For a `computed` whose texts are read with `translate.instant`, which it
+   * can't see change: with this it runs again in the new language.
+   */
+  follow(): void {
+    this.current();
+  }
+
+  /**
    * Order of preference: the user's own choice, the language chosen on this
    * device, the browser's, then the school's default language.
    */

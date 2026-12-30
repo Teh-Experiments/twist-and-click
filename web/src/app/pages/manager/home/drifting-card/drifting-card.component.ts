@@ -45,7 +45,7 @@ export class DriftingCardComponent {
   protected readonly countKey = countKey;
 
   protected readonly rows = computed(() => {
-    this.language.current();
+    this.language.follow();
     const data = this.list.value()?.data ?? [];
     return (this.all() ? data : data.slice(0, SHOWN)).map((s) => ({
       ...s,

@@ -230,26 +230,4 @@ describe('ManagerHomeService', () => {
       ]);
     });
   });
-
-  describe('quietLine', () => {
-    it('says there are no absences and until when students can report', () => {
-      expect(service.quietLine(dashboardSession(), 'UTC')).toBe(
-        'dashboard.noAbsences · dashboard.deadlineOpen',
-      );
-    });
-
-    it('counts absences and late ones, and when the deadline has passed', () => {
-      const one = dashboardSession({
-        deadline: inHours(-1),
-        counts: counts({ absent: { leader: 1, follower: 0, both: 0, total: 1, late: 0 } }),
-      });
-      expect(service.quietLine(one, 'UTC')).toBe('dashboard.absenceOne · dashboard.deadlineClosed');
-      const many = dashboardSession({
-        counts: counts({ absent: { leader: 1, follower: 2, both: 0, total: 3, late: 1 } }),
-      });
-      expect(service.quietLine(many, 'UTC')).toBe(
-        'dashboard.absences · dashboard.lateCount · dashboard.deadlineOpen',
-      );
-    });
-  });
 });

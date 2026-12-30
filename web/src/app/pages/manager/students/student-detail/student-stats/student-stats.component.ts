@@ -83,15 +83,15 @@ export class StudentStatsComponent {
 
   protected readonly classColumns = computed(() => {
     const st = this.stats();
-    this.language.current();
+    this.language.follow();
     return st ? this.columns.classColumns(st) : [];
   });
   protected readonly spotColumns = computed(() => {
-    this.language.current();
+    this.language.follow();
     return this.columns.spotColumns();
   });
   protected readonly weekPoints = computed(() => {
-    this.language.current();
+    this.language.follow();
     return this.statsService.weekPoints(this.stats());
   });
   protected readonly classKey = (c: StudentStats['classes'][number]) => c.class.id;

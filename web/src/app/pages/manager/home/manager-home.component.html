@@ -58,8 +58,7 @@
                 <span
                   class="bg-peach-strong text-peach-ink inline-flex h-8 items-center gap-1.5 rounded-full px-3"
                   ><ng-icon name="iconoirFlash" aria-hidden="true" />{{
-                    (t.open === 1 ? 'dashboard.openSpotOne' : 'dashboard.openSpotsCount')
-                      | translate: { n: t.open }
+                    countKey('dashboard.openSpots', t.open) | translate: { n: t.open }
                   }}</span
                 >
               }
@@ -67,8 +66,7 @@
                 <span
                   class="bg-pink-strong text-pink-ink inline-flex h-8 items-center gap-1.5 rounded-full px-3"
                   ><ng-icon name="iconoirCalendarXmark" aria-hidden="true" />{{
-                    (t.absent === 1 ? 'dashboard.absenceOne' : 'dashboard.absences')
-                      | translate: { n: t.absent }
+                    countKey('dashboard.absences', t.absent) | translate: { n: t.absent }
                   }}</span
                 >
               }
@@ -158,7 +156,7 @@
           </h2>
           <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-1">
             @for (s of todaySessions(); track s.id) {
-              <app-today-card [session]="s" [timezone]="timezone()" />
+              <app-today-card [session]="s" />
             }
           </div>
         </section>

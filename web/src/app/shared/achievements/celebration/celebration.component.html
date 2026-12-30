@@ -5,7 +5,7 @@
     data-testid="celebration"
   >
     <h2 class="font-display text-xl leading-tight font-bold">
-      {{ (count() === 1 ? 'badges.new.one' : 'badges.new.other') | translate: { n: count() } }}
+      {{ countKey('badges.new', count()) | translate: { n: count() } }}
     </h2>
     <ul class="flex flex-wrap justify-center gap-x-3 gap-y-4 sm:gap-x-5">
       @for (m of medals(); track m.ref + m.chip; let i = $index) {

@@ -87,7 +87,7 @@ export class StatsComponent {
 
   // The columns follow the language, for the day names and decimals.
   protected readonly classColumns = computed(() => {
-    this.language.current();
+    this.language.follow();
     return this.statsService.classColumns(this.stats()?.term.id ?? 0);
   });
   protected readonly studentColumns = computed(() =>
@@ -103,7 +103,7 @@ export class StatsComponent {
   protected readonly enrolmentKey = (r: TermStats['enrolments']['rows'][number]) => r.class.id;
 
   protected readonly weekPoints = computed<LinePoint[]>(() => {
-    this.language.current();
+    this.language.follow();
     return this.statsService.weekPoints(this.stats());
   });
 

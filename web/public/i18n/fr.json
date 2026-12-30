@@ -747,8 +747,10 @@
     "maxAbsencesHint": "Combien d'absences un élève peut signaler dans une période, tous cours confondus. Les responsables peuvent en ajouter davantage.",
     "recoveryDays": "Délai pour utiliser un rattrapage",
     "noExpiry": "Sans limite",
-    "oneWeek": "1 semaine",
-    "weeks": "{{n}} semaines",
+    "weeks": {
+      "one": "{{n}} semaine",
+      "other": "{{n}} semaines"
+    },
     "recoveryDaysHint": "Compté à partir du cours manqué. Un rattrapage non utilisé dans ce délai est perdu. Les élèves voient la date limite et un rappel deux jours avant.",
     "cards": {
       "school": "L'école",
@@ -1642,7 +1644,10 @@
       "one": "Attendus : {{total}} sur {{enrolled}}",
       "other": "Attendus : {{total}} sur {{enrolled}}"
     },
-    "absences": "{{n}} absences",
+    "absences": {
+      "one": "{{n}} absence",
+      "other": "{{n}} absences"
+    },
     "lateCount": "{{n}} hors délai",
     "balanced": "Équilibré",
     "missingLeader": "Leaders manquants : {{n}}",
@@ -1653,7 +1658,6 @@
     },
     "deadlineOpen": "Absences à temps jusqu'à {{time}}",
     "deadlineClosed": "Délai de signalement passé",
-    "absenceOne": "1 absence",
     "attention": "À surveiller",
     "allGood": "Tout va bien : rien ne vous attend dans les 7 prochains jours.",
     "noneToday": "Pas de cours aujourd'hui.",
@@ -1684,8 +1688,10 @@
       "one": "cours",
       "other": "cours"
     },
-    "openSpotsCount": "{{n}} places libres",
-    "openSpotOne": "1 place libre",
+    "openSpots": {
+      "one": "{{n}} place libre",
+      "other": "{{n}} places libres"
+    },
     "comingWithSpots": {
       "one": "Attendus : {{total}} sur {{enrolled}} (dont {{spots}} sur une place libre)",
       "other": "Attendus : {{total}} sur {{enrolled}} (dont {{spots}} sur une place libre)"
@@ -1842,7 +1848,10 @@
     "help": "Quand, une fois le délai passé, un cours de votre discipline, de votre niveau ou d'un niveau inférieur, a moins de leaders que de followers (ou l'inverse), vous pouvez prendre ici la place qui manque. Premier arrivé, premier servi.",
     "disabled": "L'école n'utilise pas les places libres.",
     "none": "Aucune place libre pour vous en ce moment.",
-    "open": "{{n}} places de {{role}}",
+    "open": {
+      "one": "{{n}} place de {{role}}",
+      "other": "{{n}} places de {{role}}"
+    },
     "take": "Prendre la place de {{role}}",
     "taken": "Place prise. À bientôt !",
     "mine": "Mes places",
@@ -1858,7 +1867,6 @@
     "managerRelease": "Libérer la place",
     "managerReleaseConfirm": "Libérer la place de {{name}} ?",
     "managerReleaseTell": "Libérer la place de {{name}} ? Nous préviendrons cette personne qu'elle ne l'a plus.",
-    "openOne": "1 place de {{role}}",
     "coverBadge": "Place libre",
     "levelOf": "Niveau {{level}}",
     "higherLevel": "niveau supérieur",
@@ -2240,8 +2248,10 @@
     "cancelledHoliday": "Le cours a été annulé ({{holiday}}) : il n'y a rien à rattraper.",
     "cancelledClass": "Le cours a été annulé : il n'y a rien à rattraper.",
     "until": "À utiliser jusqu'au {{date}}",
-    "soonOne": "Un rattrapage expire {{when}}.",
-    "soonMany": "{{n}} rattrapages expirent {{when}}.",
+    "soon": {
+      "one": "Un rattrapage expire {{when}}.",
+      "other": "{{n}} rattrapages expirent {{when}}."
+    },
     "soonStudent": "Voyez avec l'école pour rattraper le cours avant.",
     "soonManager": "Ensuite, les rattrapages non utilisés sont perdus.",
     "when": {

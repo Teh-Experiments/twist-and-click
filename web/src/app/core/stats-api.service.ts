@@ -20,7 +20,6 @@ export class StatsApiService {
     this.http.get<{
       data: DashboardSession[];
       today: string;
-      timezone: string;
       notice_hours: number;
       attention: DashboardAttention;
       setup: DashboardSetup;

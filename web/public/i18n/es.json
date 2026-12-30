@@ -747,8 +747,10 @@
     "maxAbsencesHint": "Cuántas ausencias puede avisar un alumno en un periodo, sumando todas sus clases. La dirección puede registrar más.",
     "recoveryDays": "Plazo para usar una recuperación",
     "noExpiry": "Sin límite",
-    "oneWeek": "1 semana",
-    "weeks": "{{n}} semanas",
+    "weeks": {
+      "one": "1 semana",
+      "other": "{{n}} semanas"
+    },
     "recoveryDaysHint": "Cuenta desde la clase que se faltó. Una recuperación que no se usa en ese tiempo se pierde. Los alumnos ven el plazo y un aviso dos días antes.",
     "cards": {
       "school": "La escuela",
@@ -1642,7 +1644,10 @@
       "one": "Viene {{total}} de {{enrolled}}",
       "other": "Vienen {{total}} de {{enrolled}}"
     },
-    "absences": "{{n}} ausencias",
+    "absences": {
+      "one": "1 ausencia",
+      "other": "{{n}} ausencias"
+    },
     "lateCount": "{{n}} fuera de plazo",
     "balanced": "Equilibrada",
     "missingLeader": "Faltan leaders: {{n}}",
@@ -1653,7 +1658,6 @@
     },
     "deadlineOpen": "Avisos a tiempo hasta las {{time}}",
     "deadlineClosed": "Plazo de aviso cerrado",
-    "absenceOne": "1 ausencia",
     "attention": "Requiere atención",
     "allGood": "Todo en orden: nada te necesita en los próximos 7 días.",
     "noneToday": "Hoy no hay clases.",
@@ -1684,8 +1688,10 @@
       "one": "clase",
       "other": "clases"
     },
-    "openSpotsCount": "{{n}} plazas libres",
-    "openSpotOne": "1 plaza libre",
+    "openSpots": {
+      "one": "1 plaza libre",
+      "other": "{{n}} plazas libres"
+    },
     "comingWithSpots": {
       "one": "Viene {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre)",
       "other": "Vienen {{total}} de {{enrolled}} (incluye {{spots}} de plaza libre)"
@@ -1842,7 +1848,10 @@
     "help": "Cuando, pasado el plazo de aviso, una clase de tu disciplina y de tu nivel o inferior se queda con menos leaders que followers (o al revés), aquí puedes coger la plaza que falta. El primero que la coge se la queda.",
     "disabled": "La escuela no usa plazas libres.",
     "none": "Ahora mismo no hay plazas libres para ti.",
-    "open": "{{n}} plazas de {{role}}",
+    "open": {
+      "one": "1 plaza de {{role}}",
+      "other": "{{n}} plazas de {{role}}"
+    },
     "take": "Coger plaza de {{role}}",
     "taken": "Plaza cogida. ¡Te esperamos!",
     "mine": "Mis plazas",
@@ -1858,7 +1867,6 @@
     "managerRelease": "Liberar",
     "managerReleaseConfirm": "¿Liberar la plaza de {{name}}?",
     "managerReleaseTell": "¿Liberar la plaza de {{name}}? Le avisaremos de que ya no la tiene.",
-    "openOne": "1 plaza de {{role}}",
     "coverBadge": "Plaza libre",
     "levelOf": "Nivel {{level}}",
     "higherLevel": "nivel superior",
@@ -2240,8 +2248,10 @@
     "cancelledHoliday": "La clase se canceló ({{holiday}}): no hay nada que recuperar.",
     "cancelledClass": "La clase se canceló: no hay nada que recuperar.",
     "until": "Usar hasta el {{date}}",
-    "soonOne": "Una recuperación caduca {{when}}.",
-    "soonMany": "{{n}} recuperaciones caducan {{when}}.",
+    "soon": {
+      "one": "Una recuperación caduca {{when}}.",
+      "other": "{{n}} recuperaciones caducan {{when}}."
+    },
     "soonStudent": "Habla con la escuela para recuperar la clase antes.",
     "soonManager": "Las que no se usen se pierden después.",
     "when": {

@@ -9,7 +9,7 @@ import {
   TermChangeLeft,
   WaitlistPlace,
 } from '../../../core/school.model';
-import { formatDate, formatInstant } from '../../../shared/dates.utils';
+import { formatDate } from '../../../shared/dates.utils';
 import { className, countKey, weeklyStart } from '../../../shared/labels.utils';
 import { sessionStatus } from '../../../shared/sessions/session-status.utils';
 import { StatusTone } from '../../../shared/ui/status-badge/status-badge.component';
@@ -68,8 +68,9 @@ export class ManagerHomeService {
   /**
    * What needs the manager, most urgent first: today's classes, those without
    * their teacher, things about the whole school, then the other classes of
-   * the next days. One row per
-   * class with everything about it, and a link to where it is fixed.
+   * the next days. One row per class with everything about it, and a link to
+   * where it is fixed. `today` is the day the dashboard is about, which for a
+   * moment at midnight is not the clock's.
    */
   attention(
     sessions: DashboardSession[],
@@ -97,7 +98,7 @@ export class ManagerHomeService {
       ...byUrgency(rows.filter((r) => r.s.date === today)),
       ...byUrgency(rows.filter((r) => r.away && r.s.date !== today)),
       ...this.awayRows(away.filter((a) => !rows.some((r) => r.s.id === a.session_id))),
-      ...this.schoolRows(extra),
+      ...this.schoolRows(extra, today),
       ...byUrgency(rows.filter((r) => !r.away && r.s.date !== today)),
     ];
   }
@@ -154,10 +155,10 @@ export class ManagerHomeService {
   }
 
   /** The change of term, places that someone waits for, invitations not accepted and email that is not set up. */
-  private schoolRows(extra: DashboardAttention | null): AttentionItem[] {
+  private schoolRows(extra: DashboardAttention | null, today: string): AttentionItem[] {
     const t = (key: string, params?: object) => this.translate.instant(key, params);
     const items: AttentionItem[] = [];
-    if (extra?.term_change) items.push(this.termRow(extra.term_change));
+    if (extra?.term_change) items.push(this.termRow(extra.term_change, today));
     items.push(...(extra?.waitlist ?? []).map((w) => this.placeRow(w)));
     if (extra?.pending_invitations) {
       items.push({
@@ -202,7 +203,7 @@ export class ManagerHomeService {
   }
 
   /** The term is ending: what is left of the change to the next one. */
-  private termRow(left: TermChangeLeft): AttentionItem {
+  private termRow(left: TermChangeLeft, today: string): AttentionItem {
     const t = (key: string, params?: object) => this.translate.instant(key, params) as string;
     const details: string[] = [];
     if (!left.next) details.push(t('dashboard.termChange.noNext'));
@@ -214,7 +215,7 @@ export class ManagerHomeService {
       details.push(
         t(countKey('dashboard.termChange.toEnrol', left.to_enrol), { n: left.to_enrol }),
       );
-    const ended = left.ends_on < this.clock.today();
+    const ended = left.ends_on < today;
     return {
       tone: 'warning',
       icon: 'iconoirRepeat',
@@ -225,29 +226,6 @@ export class ManagerHomeService {
       detail: details.join(' · '),
       link: '/manager/enrolments/term-change',
     };
-  }
-
-  /** Absences, late notices and whether students can still report in time. */
-  quietLine(s: DashboardSession, timezone: string): string {
-    const t = (key: string, params?: object) => this.translate.instant(key, params);
-    const parts: string[] = [];
-    const absent = s.counts.absent.total;
-    if (absent) {
-      parts.push(t(absent === 1 ? 'dashboard.absenceOne' : 'dashboard.absences', { n: absent }));
-      if (s.counts.absent.late) parts.push(t('dashboard.lateCount', { n: s.counts.absent.late }));
-    } else {
-      parts.push(t('dashboard.noAbsences'));
-    }
-    const deadline = formatInstant(s.deadline, this.language.current(), timezone, {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-    parts.push(
-      Date.parse(s.deadline) > this.clock.now()
-        ? t('dashboard.deadlineOpen', { time: deadline })
-        : t('dashboard.deadlineClosed'),
-    );
-    return parts.join(' · ');
   }
 
   /** "Today 19:00" or "Tue 22, 19:00". */

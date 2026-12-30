@@ -40,7 +40,6 @@ class DashboardController extends Controller
     /**
      * @response array{
      *   today: string,
-     *   timezone: string,
      *   notice_hours: int,
      *   data: list<SessionResource&array{
      *     deadline: string,
@@ -95,7 +94,6 @@ class DashboardController extends Controller
 
         return response()->json([
             'today' => $today->toDateString(),
-            'timezone' => $this->clock->timezone(),
             'notice_hours' => $this->absences->noticeHours(),
             'data' => $sessions->map(function (ClassSession $s) use ($request, $rosters, $covering) {
                 $counts = $rosters[$s->id]->counts();

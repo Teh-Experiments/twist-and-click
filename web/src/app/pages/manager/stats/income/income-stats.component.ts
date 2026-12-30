@@ -59,7 +59,7 @@ export class IncomeStatsComponent {
     () => this.stats()?.months.find((m) => m.month === this.thisMonth()) ?? null,
   );
   protected readonly points = computed(() => {
-    this.language.current();
+    this.language.follow();
     const st = this.stats();
     return st ? this.income.points(st, this.thisMonth()) : [];
   });
@@ -90,11 +90,11 @@ export class IncomeStatsComponent {
   );
 
   protected readonly termColumns = computed(() => {
-    this.language.current();
+    this.language.follow();
     return this.income.termColumns(this.currency(), this.projected());
   });
   protected readonly classColumns = computed(() => {
-    this.language.current();
+    this.language.follow();
     return this.income.classColumns(this.currency(), this.projected());
   });
   protected readonly mostFirst: StatsSort = { key: 'total', dir: 'desc' };

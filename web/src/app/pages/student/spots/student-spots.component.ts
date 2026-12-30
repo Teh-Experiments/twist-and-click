@@ -12,6 +12,7 @@ import { STAGE, UI } from '../../../shared/ui.imports';
 import { sessionActions } from '../session-actions/session-actions.utils';
 import { SpotAlertsComponent } from './spot-alerts/spot-alerts.component';
 import { loader } from '../../../shared/loader.utils';
+import { countKey } from '../../../shared/labels.utils';
 
 /**
  * Spots the student can take now (soonest first), the ones they took, the
@@ -89,7 +90,7 @@ export class StudentSpotsComponent {
   }
 
   protected openLabel(open: OpenSpotCount): string {
-    return this.translate.instant(open.count === 1 ? 'spots.openOne' : 'spots.open', {
+    return this.translate.instant(countKey('spots.open', open.count), {
       n: open.count,
       role: this.roleName(open.role),
     });

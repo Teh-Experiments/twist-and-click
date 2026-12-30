@@ -1,8 +1,12 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../../../../core/language.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
 import { DashboardSession } from '../../../../core/school.model';
 import { disciplineTint } from '../../../../shared/discipline-colour.utils';
+import { formatInstant } from '../../../../shared/dates.utils';
+import { countKey } from '../../../../shared/labels.utils';
 import { UI } from '../../../../shared/ui.imports';
 import { BalanceBarComponent } from '../../../../shared/ui/balance-bar/balance-bar.component';
 import { MeterComponent } from '../../../../shared/ui/meter/meter.component';
@@ -12,7 +16,6 @@ import {
   isFinished,
   sessionStatus,
 } from '../../../../shared/sessions/session-status.utils';
-import { ManagerHomeService } from '../manager-home.service';
 
 /**
  * One of today's classes on the manager's Today, tinted by its discipline:
@@ -26,12 +29,11 @@ import { ManagerHomeService } from '../manager-home.service';
   styleUrl: './today-card.component.scss',
 })
 export class TodayCardComponent {
-  private readonly home = inject(ManagerHomeService);
+  private readonly translate = inject(TranslateService);
+  private readonly language = inject(LanguageService);
   private readonly clock = inject(SchoolClockService);
 
   readonly session = input.required<DashboardSession>();
-  /** The school's time zone, for the reporting deadline. */
-  readonly timezone = input('UTC');
 
   /** Over and not cancelled: who came, and nothing left to fix. */
   protected readonly finished = computed(() => isFinished(this.session(), this.clock.now()));
@@ -41,7 +43,21 @@ export class TodayCardComponent {
   });
   protected readonly coming = computed(() => comingText(this.session().counts));
   protected readonly tint = computed(() => disciplineTint(this.session().class.discipline));
-  protected readonly quietLine = computed(() =>
-    this.home.quietLine(this.session(), this.timezone()),
-  );
+
+  /** Absences, late notices and whether students can still report in time. */
+  protected readonly quietLine = computed(() => {
+    const s = this.session();
+    const t = (key: string, params?: object) => this.translate.instant(key, params) as string;
+    const { total, late } = s.counts.absent;
+    const time = formatInstant(s.deadline, this.language.current(), this.clock.timezone(), {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const open = Date.parse(s.deadline) > this.clock.now();
+    return [
+      total ? t(countKey('dashboard.absences', total), { n: total }) : t('dashboard.noAbsences'),
+      ...(late ? [t('dashboard.lateCount', { n: late })] : []),
+      open ? t('dashboard.deadlineOpen', { time }) : t('dashboard.deadlineClosed'),
+    ].join(' · ');
+  });
 }

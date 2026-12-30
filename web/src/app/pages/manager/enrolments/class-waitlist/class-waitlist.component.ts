@@ -66,7 +66,7 @@ export class ClassWaitlistComponent {
   );
   protected readonly titleId = computed(() => `waitlist-${this.danceClass().id}`);
   protected readonly placesText = computed(() => {
-    this.language.current();
+    this.language.follow();
     return (this.list.value()?.terms ?? []).map((t) => placeLabel(t, this.translate)).join(' · ');
   });
 

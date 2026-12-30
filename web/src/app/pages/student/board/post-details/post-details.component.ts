@@ -22,7 +22,7 @@ export class PostDetailsComponent {
   protected readonly looksFor = computed(() => looksForKey(this.post()));
   private readonly text = (key: string): string => this.translate.instant(key);
   protected readonly title = computed(() => {
-    this.language.current();
+    this.language.follow();
     return postTitle(this.post(), this.text);
   });
   protected readonly when = computed(() =>

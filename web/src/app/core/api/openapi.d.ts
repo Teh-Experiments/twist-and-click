@@ -7148,7 +7148,6 @@ export interface operations {
         content: {
           'application/json': {
             today: string;
-            timezone: string;
             notice_hours: number;
             data: (components['schemas']['SessionResource'] & {
               deadline: string;

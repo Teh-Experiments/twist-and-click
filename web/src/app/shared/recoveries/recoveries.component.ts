@@ -82,7 +82,7 @@ export class RecoveriesComponent {
     const when =
       first <= this.today() ? 'today' : first === addDays(this.today(), 1) ? 'tomorrow' : 'date';
     return {
-      key: soon.length === 1 ? 'recoveries.soonOne' : 'recoveries.soonMany',
+      key: countKey('recoveries.soon', soon.length),
       params: {
         n: soon.length,
         when: this.translate.instant('recoveries.when.' + when, { date: this.date(first) }),

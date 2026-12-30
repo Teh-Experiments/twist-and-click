@@ -4,6 +4,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { StudentBadgesService } from '../../../core/student-badges.service';
 import { BadgeComponent } from '../badge/badge.component';
 import { unseenMedals } from '../badge.utils';
+import { countKey } from '../../labels.utils';
 
 /** The most badges drawn at once; the rest are counted. */
 const SHOWN = 6;
@@ -21,6 +22,7 @@ const SHOWN = 6;
   styleUrl: './celebration.component.scss',
 })
 export class CelebrationComponent {
+  protected readonly countKey = countKey;
   protected readonly badges = inject(StudentBadgesService);
 
   private readonly all = computed(() => {

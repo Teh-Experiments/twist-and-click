@@ -7940,9 +7940,6 @@
                                         "today": {
                                             "type": "string"
                                         },
-                                        "timezone": {
-                                            "type": "string"
-                                        },
                                         "notice_hours": {
                                             "type": "integer"
                                         },
@@ -8359,7 +8356,6 @@
                                     },
                                     "required": [
                                         "today",
-                                        "timezone",
                                         "notice_hours",
                                         "data",
                                         "attention",

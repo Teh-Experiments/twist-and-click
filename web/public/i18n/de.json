@@ -747,8 +747,10 @@
     "maxAbsencesHint": "Wie oft sich jemand in einem Kursblock abmelden kann, über alle Kurse zusammen. Die Verwaltung kann weitere Abwesenheiten eintragen.",
     "recoveryDays": "Frist zum Nachholen",
     "noExpiry": "Keine Frist",
-    "oneWeek": "1 Woche",
-    "weeks": "{{n}} Wochen",
+    "weeks": {
+      "one": "1 Woche",
+      "other": "{{n}} Wochen"
+    },
     "recoveryDaysHint": "Ab dem verpassten Termin gerechnet. Ein Nachholtermin, der in dieser Zeit nicht genutzt wird, verfällt. Die Teilnehmenden sehen die Frist und zwei Tage vorher eine Erinnerung.",
     "cards": {
       "school": "Die Schule",
@@ -1642,7 +1644,10 @@
       "one": "{{total}} von {{enrolled}} kommt",
       "other": "{{total}} von {{enrolled}} kommen"
     },
-    "absences": "{{n}} Abwesenheiten",
+    "absences": {
+      "one": "1 Abwesenheit",
+      "other": "{{n}} Abwesenheiten"
+    },
     "lateCount": "{{n}} zu spät",
     "balanced": "Ausgeglichen",
     "missingLeader": "Fehlende Leader: {{n}}",
@@ -1653,7 +1658,6 @@
     },
     "deadlineOpen": "Rechtzeitig abmelden bis {{time}}",
     "deadlineClosed": "Abmeldefrist vorbei",
-    "absenceOne": "1 Abwesenheit",
     "attention": "Braucht Aufmerksamkeit",
     "allGood": "Alles in Ordnung: In den nächsten 7 Tagen ist nichts zu tun.",
     "noneToday": "Heute keine Kurse.",
@@ -1684,8 +1688,10 @@
       "one": "Kurs",
       "other": "Kurse"
     },
-    "openSpotsCount": "{{n}} freie Plätze",
-    "openSpotOne": "1 freier Platz",
+    "openSpots": {
+      "one": "1 freier Platz",
+      "other": "{{n}} freie Plätze"
+    },
     "comingWithSpots": {
       "one": "{{total}} von {{enrolled}} kommt (davon {{spots}} auf freien Plätzen)",
       "other": "{{total}} von {{enrolled}} kommen (davon {{spots}} auf freien Plätzen)"
@@ -1842,7 +1848,10 @@
     "help": "Wenn nach Ablauf der Abmeldefrist in einem Kurs deines Tanzstils und auf deinem Level oder darunter weniger Leader als Follower sind (oder umgekehrt), kannst du hier den fehlenden Platz übernehmen. Wer zuerst kommt, bekommt ihn.",
     "disabled": "Die Schule nutzt keine freien Plätze.",
     "none": "Gerade gibt es keine freien Plätze für dich.",
-    "open": "{{n}} Plätze als {{role}}",
+    "open": {
+      "one": "1 Platz als {{role}}",
+      "other": "{{n}} Plätze als {{role}}"
+    },
     "take": "Platz als {{role}} übernehmen",
     "taken": "Platz übernommen. Bis dann!",
     "mine": "Meine Plätze",
@@ -1858,7 +1867,6 @@
     "managerRelease": "Platz freigeben",
     "managerReleaseConfirm": "Platz von {{name}} freigeben?",
     "managerReleaseTell": "Platz von {{name}} freigeben? Wir teilen der Person mit, dass sie ihn nicht mehr hat.",
-    "openOne": "1 Platz als {{role}}",
     "coverBadge": "Freier Platz",
     "levelOf": "Level {{level}}",
     "higherLevel": "höheres Level",
@@ -2240,8 +2248,10 @@
     "cancelledHoliday": "Der Termin wurde abgesagt ({{holiday}}): Es gibt nichts nachzuholen.",
     "cancelledClass": "Der Termin wurde abgesagt: Es gibt nichts nachzuholen.",
     "until": "Nutzen bis {{date}}",
-    "soonOne": "Ein Nachholtermin verfällt {{when}}.",
-    "soonMany": "{{n}} Nachholtermine verfallen {{when}}.",
+    "soon": {
+      "one": "Ein Nachholtermin verfällt {{when}}.",
+      "other": "{{n}} Nachholtermine verfallen {{when}}."
+    },
     "soonStudent": "Sprich mit der Schule, um den Termin vorher nachzuholen.",
     "soonManager": "Nicht genutzte Nachholtermine sind danach verloren.",
     "when": {

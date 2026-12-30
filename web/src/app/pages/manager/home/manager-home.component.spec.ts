@@ -109,7 +109,6 @@ describe('ManagerHomeComponent', () => {
           dashboardSession({ id: 4, date: '2026-12-25', status: 'cancelled', ...holiday }),
         ],
         today: '2026-12-18',
-        timezone: 'Europe/Madrid',
         notice_hours: 4,
         attention: dashboardAttention({ pending_invitations: 2, mail_configured: false }),
       }),
@@ -145,7 +144,6 @@ describe('ManagerHomeComponent', () => {
         Promise.resolve({
           data: [s, { ...s, id: 9, status: 'cancelled' as const }],
           today: '2026-12-18',
-          timezone: 'UTC',
           notice_hours: 4,
           attention: dashboardAttention(),
         }),
@@ -170,7 +168,6 @@ describe('ManagerHomeComponent', () => {
       Promise.resolve({
         data: [today],
         today: '2026-12-18',
-        timezone: 'UTC',
         notice_hours: 4,
         attention: dashboardAttention(),
       });
@@ -193,7 +190,6 @@ describe('ManagerHomeComponent', () => {
     const dashboard = (partner_requests: number) => ({
       data: [today],
       today: '2026-12-18',
-      timezone: 'UTC',
       notice_hours: 4,
       attention: dashboardAttention({ partner_requests }),
     });
@@ -218,7 +214,6 @@ describe('ManagerHomeComponent', () => {
       Promise.resolve({
         data: [],
         today: '2026-12-18',
-        timezone: 'UTC',
         notice_hours: 4,
         attention: dashboardAttention(),
       }),
@@ -239,7 +234,6 @@ describe('ManagerHomeComponent', () => {
       Promise.resolve({
         data: [],
         today: '2026-12-18',
-        timezone: 'UTC',
         notice_hours: 4,
         attention: dashboardAttention({ term_change }),
       }),
@@ -263,7 +257,6 @@ describe('ManagerHomeComponent', () => {
     };
     const base = {
       today: '2026-12-18',
-      timezone: 'UTC',
       notice_hours: 4,
       attention: dashboardAttention({ mail_configured: false }),
       setup,
@@ -299,7 +292,6 @@ describe('ManagerHomeComponent', () => {
           later,
         ],
         today: '2026-12-18',
-        timezone: 'UTC',
         notice_hours: 4,
         attention: dashboardAttention(),
       }),
@@ -321,7 +313,6 @@ describe('ManagerHomeComponent', () => {
       Promise.resolve({
         data: [{ ...today, date }],
         today: date,
-        timezone: 'UTC',
         notice_hours: 4,
         attention: dashboardAttention(),
       });

@@ -747,8 +747,10 @@
     "maxAbsencesHint": "How many absences a student can report in one term, across all their classes. Managers can still record more.",
     "recoveryDays": "Time to use a recovery",
     "noExpiry": "No limit",
-    "oneWeek": "1 week",
-    "weeks": "{{n}} weeks",
+    "weeks": {
+      "one": "1 week",
+      "other": "{{n}} weeks"
+    },
     "recoveryDaysHint": "Counted from the missed class. A recovery not used in that time is lost. Students see the deadline and a warning two days before.",
     "cards": {
       "school": "The school",
@@ -1642,7 +1644,10 @@
       "one": "{{total}} of {{enrolled}} coming",
       "other": "{{total}} of {{enrolled}} coming"
     },
-    "absences": "{{n}} absences",
+    "absences": {
+      "one": "1 absence",
+      "other": "{{n}} absences"
+    },
     "lateCount": "{{n}} late",
     "balanced": "Balanced",
     "missingLeader": "Leaders short: {{n}}",
@@ -1653,7 +1658,6 @@
     },
     "deadlineOpen": "In-time notices until {{time}}",
     "deadlineClosed": "Notice deadline passed",
-    "absenceOne": "1 absence",
     "attention": "Needs attention",
     "allGood": "All good: nothing needs you in the next 7 days.",
     "noneToday": "No classes today.",
@@ -1684,8 +1688,10 @@
       "one": "class",
       "other": "classes"
     },
-    "openSpotsCount": "{{n}} open spots",
-    "openSpotOne": "1 open spot",
+    "openSpots": {
+      "one": "1 open spot",
+      "other": "{{n}} open spots"
+    },
     "comingWithSpots": {
       "one": "{{total}} of {{enrolled}} coming (including {{spots}} from open spots)",
       "other": "{{total}} of {{enrolled}} coming (including {{spots}} from open spots)"
@@ -1842,7 +1848,10 @@
     "help": "When, after the notice deadline, a class in your discipline at your level or below has fewer leaders than followers (or the other way round), you can take the missing spot here. First come, first served.",
     "disabled": "The school doesn't use open spots.",
     "none": "There are no open spots for you right now.",
-    "open": "{{n}} {{role}} spots",
+    "open": {
+      "one": "1 {{role}} spot",
+      "other": "{{n}} {{role}} spots"
+    },
     "take": "Take {{role}} spot",
     "taken": "Spot taken. See you there!",
     "mine": "My spots",
@@ -1858,7 +1867,6 @@
     "managerRelease": "Free spot",
     "managerReleaseConfirm": "Free {{name}}'s spot?",
     "managerReleaseTell": "Free {{name}}'s spot? We'll tell them that they no longer have it.",
-    "openOne": "1 {{role}} spot",
     "coverBadge": "Open spot",
     "levelOf": "Level {{level}}",
     "higherLevel": "higher level",
@@ -2240,8 +2248,10 @@
     "cancelledHoliday": "The class was cancelled ({{holiday}}): there is nothing to make up.",
     "cancelledClass": "The class was cancelled: there is nothing to make up.",
     "until": "Use by {{date}}",
-    "soonOne": "A recovery expires {{when}}.",
-    "soonMany": "{{n}} recoveries expire {{when}}.",
+    "soon": {
+      "one": "A recovery expires {{when}}.",
+      "other": "{{n}} recoveries expire {{when}}."
+    },
     "soonStudent": "Talk to the school to make up the class before then.",
     "soonManager": "Unused recoveries are lost after that.",
     "when": {

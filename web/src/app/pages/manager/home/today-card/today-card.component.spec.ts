@@ -11,7 +11,6 @@ describe('TodayCardComponent', () => {
     });
     const fixture = TestBed.createComponent(TodayCardComponent);
     fixture.componentRef.setInput('session', session);
-    fixture.componentRef.setInput('timezone', 'Europe/Madrid');
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
@@ -20,7 +19,22 @@ describe('TodayCardComponent', () => {
     const el = render(dashboardSession({ id: 7 }));
     expect(el.querySelector('a')!.getAttribute('href')).toBe('/manager/sessions/7');
     expect(textOf(el)).toContain('dashboard.coming');
-    expect(textOf(el)).toContain('dashboard.noAbsences');
+    expect(textOf(el)).toContain('dashboard.noAbsences · dashboard.deadlineOpen');
+  });
+
+  it('counts absences and late ones, and says when the deadline has passed', () => {
+    const one = dashboardSession({
+      deadline: inHours(-1),
+      counts: counts({ absent: { leader: 1, follower: 0, both: 0, total: 1, late: 0 } }),
+    });
+    expect(textOf(render(one))).toContain('dashboard.absences.one · dashboard.deadlineClosed');
+    TestBed.resetTestingModule();
+    const many = dashboardSession({
+      counts: counts({ absent: { leader: 1, follower: 2, both: 0, total: 3, late: 1 } }),
+    });
+    expect(textOf(render(many))).toContain(
+      'dashboard.absences.other · dashboard.lateCount · dashboard.deadlineOpen',
+    );
   });
 
   it('counts whoever took an open spot as coming, never as more than the class', () => {

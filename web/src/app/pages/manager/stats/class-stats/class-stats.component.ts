@@ -72,12 +72,12 @@ export class ClassStatsComponent {
   // The columns follow the language, for dates and role names.
   protected readonly sessionColumns = computed(() => {
     const d = this.detail();
-    this.language.current();
+    this.language.follow();
     return d ? this.columns.sessionColumns(d) : [];
   });
   protected readonly studentColumns = computed(() => {
     const d = this.detail();
-    this.language.current();
+    this.language.follow();
     return d ? this.columns.studentColumns(d) : [];
   });
   protected readonly covererColumns = computed(() => {
