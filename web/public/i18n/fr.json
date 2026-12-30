@@ -988,6 +988,7 @@
         "login": "s'est connecté",
         "login_failed": "a saisi un mauvais mot de passe",
         "two_factor_failed": "a saisi un mauvais code de connexion en deux étapes",
+        "too_many_reads": "a demandé bien plus de pages qu'une personne ne peut en voir, peut-être avec un programme",
         "password_changed": "a changé son mot de passe",
         "password_reset": "a créé un nouveau mot de passe depuis un lien reçu par e-mail",
         "email_changed": "a changé son e-mail",

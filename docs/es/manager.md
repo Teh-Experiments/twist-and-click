@@ -952,6 +952,10 @@ Los ajustes tienen seis apartados:
   la dirección desde la que se hicieron; se guarda un año, y cada gestor
   recibe además un correo cuando se descarga una copia, cambia la cuenta de
   correo o se añade o reactiva un gestor) y, si la cargaste, la escuela de ejemplo.
+  Una cuenta que pide a la aplicación más de 600 cosas en un minuto tiene que
+  esperar al siguiente, y la Actividad lo dice en rojo: puede que alguien esté
+  copiando los datos de la escuela con un programa. Nadie que use la aplicación
+  se acerca a esa cifra.
 
 **Copias de la base de datos.** La aplicación guarda una cada día y antes de
 cada actualización. Conserva las diarias de una semana, las cinco últimas de

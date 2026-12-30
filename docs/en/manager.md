@@ -920,6 +920,9 @@ Settings has six sections:
   passwords and managers, with the address they came from, kept a year;
   every manager also gets an email when a copy is downloaded, the email
   account changes or a manager is added or reactivated) and, if you loaded it, the example school.
+  An account that asks the app for more than 600 things in a minute has to
+  wait for the next one, and Activity says so in red: someone may be copying
+  the school's data with a program. Nobody using the app gets near that.
 
 **Database copies.** The app saves one every day and before every update. It
 keeps a week of daily copies, the last five of the others and the one from

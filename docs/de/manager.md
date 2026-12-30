@@ -1042,6 +1042,10 @@ Die Einstellungen haben sechs Bereiche:
   heruntergeladen wird, sich das E-Mail-Konto ändert oder jemand zur Verwaltung
   hinzugefügt oder reaktiviert wird) und, falls du sie
   geladen hast, die Beispielschule.
+  Ein Konto, das in einer Minute mehr als 600 Dinge von der App abruft, muss
+  bis zur nächsten warten, und die Aktivität zeigt es in Rot: Vielleicht kopiert
+  jemand die Daten der Schule mit einem Programm. Wer die App normal benutzt,
+  kommt nie in die Nähe dieser Zahl.
 
 **Kopien der Datenbank.** Die App speichert jeden Tag und vor jedem Update eine.
 Sie behält die täglichen Kopien einer Woche, die letzten fünf der übrigen und die

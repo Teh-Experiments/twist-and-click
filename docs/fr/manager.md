@@ -1052,6 +1052,10 @@ Les paramètres ont six sections :
   copie est téléchargée, que le compte e-mail change ou qu'un responsable est
   ajouté ou réactivé) et, si vous l'avez
   chargée, l'école d'exemple.
+  Un compte qui demande à l'application plus de 600 choses en une minute doit
+  attendre la suivante, et l'Activité le dit en rouge : quelqu'un copie
+  peut-être les données de l'école avec un programme. Personne n'approche de ce
+  chiffre en utilisant l'application.
 
 **Copies de la base de données.** L'application en enregistre une chaque jour
 et avant chaque mise à jour. Elle garde les copies quotidiennes d'une semaine,

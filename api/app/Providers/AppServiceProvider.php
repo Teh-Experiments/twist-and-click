@@ -13,6 +13,7 @@ use App\Support\Mail\SchoolMail;
 use App\Support\Push\PushClient;
 use App\Support\Push\PushQueue;
 use App\Support\Schedule\PastTimes;
+use App\Support\Security\ReadLimit;
 use App\Support\System\DatabaseStatus;
 use App\Support\System\Installation;
 use App\Support\System\Installer;
@@ -84,11 +85,13 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Changes by a signed-in person: plenty for real use, too few for a
-        // script filling the database (reads are not counted).
+        // script filling the database.
         RateLimiter::for('writes', fn (Request $request) => $request->isMethodSafe()
             ? Limit::none()
             // Fewer in the public demo, where each visitor's copy counts its own.
             : Limit::perMinute(DemoMode::enabled() ? 30 : 120)->by('writes|'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
+        RateLimiter::for('reads', fn (Request $request) => ReadLimit::for($request));
 
         // The pieces of a recap video: 200 MB of the smallest ones in a minute.
         RateLimiter::for('recap-pieces', fn (Request $request) => Limit::perMinute(1000)->by('recap-pieces|'.$request->user()?->getAuthIdentifier()));

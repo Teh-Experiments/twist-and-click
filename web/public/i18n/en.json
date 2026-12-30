@@ -988,6 +988,7 @@
         "login": "logged in",
         "login_failed": "typed a wrong password",
         "two_factor_failed": "typed a wrong two-step code",
+        "too_many_reads": "asked for far more pages than a person can look at, perhaps with a program",
         "password_changed": "changed their password",
         "password_reset": "set a new password from an email link",
         "email_changed": "changed their email",

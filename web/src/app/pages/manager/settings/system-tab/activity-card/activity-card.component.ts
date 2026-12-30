@@ -12,6 +12,7 @@ import { loader } from '../../../../../shared/loader.utils';
 const WATCH = new Set([
   'login_failed',
   'two_factor_failed',
+  'too_many_reads',
   'backup_downloaded',
   'mail_changed',
   'personal_data_deleted',
