@@ -8,7 +8,6 @@ use App\Models\User;
 use App\Support\Demo\DemoMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /** The phones and computers where each person turned notifications on. */
 class PushDevices
@@ -73,9 +72,6 @@ class PushDevices
     /** After a password change, a deactivation or a deletion of data: whoever had the account elsewhere gets no more. */
     public static function forget(User $user): void
     {
-        // A password can be reset while an update of the database is still to be run.
-        if (Schema::hasTable('push_devices')) {
-            PushDevice::query()->where('user_id', $user->id)->delete();
-        }
+        PushDevice::query()->where('user_id', $user->id)->delete();
     }
 }

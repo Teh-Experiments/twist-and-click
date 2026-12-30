@@ -4,6 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/** The activity log in Settings > System: who did what that matters (App\Support\Security\Audit). */
 return new class extends Migration
 {
     public function up(): void
@@ -16,7 +17,8 @@ return new class extends Migration
             $table->string('action', 40);
             $table->string('detail', 255)->nullable();
             $table->string('ip', 45)->nullable();
-            $table->timestamp('created_at')->index();
+            // With a default for the same reason as available_at in outbox_messages.
+            $table->timestamp('created_at')->useCurrent()->index();
         });
     }
 

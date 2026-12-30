@@ -4,15 +4,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Achievements: the badges students earn by dancing (worked out from their
- * history and kept for good), the school's own badges that managers hand
- * out, the school's switches and each student's own choices.
- */
+/** What keeps students dancing: badges, their own goals and the school's shared challenges. */
 return new class extends Migration
 {
     public function up(): void
     {
+        // The badges students earn by dancing, worked out from their history and kept for good.
         Schema::create('achievements', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
@@ -20,13 +17,14 @@ return new class extends Migration
             $table->string('badge', 30);
             // The step reached (10 classes, 4 weeks...); for badges earned again and again, which time it is.
             $table->unsignedSmallInteger('step');
-            $table->dateTime('earned_at');
-            // Empty until the student has been shown it.
+            $table->dateTime('earned_at')->index();
+            // Null until the student has been shown it.
             $table->dateTime('seen_at')->nullable();
             $table->timestamps();
             $table->unique(['user_id', 'badge', 'step']);
         });
 
+        // The school's own, which managers give by hand.
         Schema::create('school_badges', function (Blueprint $table) {
             $table->id();
             $table->string('name', 60);
@@ -47,33 +45,27 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::table('settings', function (Blueprint $table) {
-            $table->boolean('achievements_enabled')->default(true);
-            // Families of badges the school switched off, as a list of their keys.
-            $table->json('achievement_families_off')->nullable();
+        Schema::create('student_goals', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('term_id')->constrained()->cascadeOnDelete();
+            // Classes they want to dance in the term.
+            $table->unsignedSmallInteger('classes');
+            $table->timestamps();
+            $table->unique(['user_id', 'term_id']);
         });
 
-        Schema::table('users', function (Blueprint $table) {
-            // The student's own choice not to see achievements.
-            $table->boolean('hide_achievements')->default(false);
-            // Up to five badges they show first on their profile.
-            $table->json('pinned_badges')->nullable();
-            $table->dateTime('achievements_checked_at')->nullable();
-            // Weeks in a row they were on when last checked, for the managers' figures.
-            $table->unsignedSmallInteger('weeks_in_a_row')->default(0);
+        Schema::create('challenges', function (Blueprint $table) {
+            $table->id();
+            $table->string('title', 80);
+            // Classes danced together.
+            $table->unsignedInteger('target');
+            $table->date('starts_on');
+            $table->date('ends_on');
+            // Null for the whole school.
+            $table->foreignId('dance_class_id')->nullable()->constrained()->cascadeOnDelete();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
         });
-    }
-
-    public function down(): void
-    {
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['hide_achievements', 'pinned_badges', 'achievements_checked_at', 'weeks_in_a_row']);
-        });
-        Schema::table('settings', function (Blueprint $table) {
-            $table->dropColumn(['achievements_enabled', 'achievement_families_off']);
-        });
-        Schema::dropIfExists('school_badge_awards');
-        Schema::dropIfExists('school_badges');
-        Schema::dropIfExists('achievements');
     }
 };

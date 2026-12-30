@@ -4,9 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * School setup: disciplines with ordered levels, rooms, terms and holidays.
- */
+/** What a school sets up before its classes: disciplines with their levels, rooms, terms and holidays. */
 return new class extends Migration
 {
     public function up(): void
@@ -17,6 +15,8 @@ return new class extends Migration
             // Partnered disciplines have leaders and followers (and open spots).
             $table->boolean('partnered')->default(true);
             $table->boolean('active')->default(true);
+            // #rrggbb. Null: the app picks one.
+            $table->string('colour', 7)->nullable();
             $table->timestamps();
         });
 
@@ -24,7 +24,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('discipline_id')->constrained()->cascadeOnDelete();
             $table->string('name', 80);
-            // Lower position = easier level. Used for open spot eligibility.
+            // Lower position = easier level. Used to know who can take an open spot.
             $table->unsignedSmallInteger('position')->default(0);
             $table->timestamps();
             $table->unique(['discipline_id', 'name']);
@@ -45,6 +45,8 @@ return new class extends Migration
             $table->date('ends_on');
             // monthly, bimonthly or quarterly (App\Enums\TermPeriod).
             $table->string('period', 20);
+            // Which of its prices (term_prices) a student pays unless their enrolment says another (App\Enums\PriceUnit).
+            $table->string('price_unit', 10)->default('term');
             $table->timestamps();
         });
 
@@ -55,14 +57,5 @@ return new class extends Migration
             $table->date('ends_on');
             $table->timestamps();
         });
-    }
-
-    public function down(): void
-    {
-        Schema::dropIfExists('holidays');
-        Schema::dropIfExists('terms');
-        Schema::dropIfExists('rooms');
-        Schema::dropIfExists('levels');
-        Schema::dropIfExists('disciplines');
     }
 };
