@@ -97,29 +97,11 @@ describe('EventDetailComponent', () => {
     expect(textOf(rows[2] as HTMLElement)).toContain('events.pastDates');
   });
 
-  it('downloads the dates as a calendar file', async () => {
+  it('has the dates to come as a calendar file', async () => {
     const { el } = await render(full);
-    const create = vi.fn(() => 'blob:x');
-    const revoke = vi.fn();
-    vi.stubGlobal('URL', { createObjectURL: create, revokeObjectURL: revoke });
-    vi.useFakeTimers();
-    const click = vi
-      .spyOn(HTMLAnchorElement.prototype, 'click')
-      .mockImplementation(() => undefined);
-    [...el.querySelectorAll('button')]
-      .find((b) => textOf(b).includes('events.addToCalendar'))!
-      .click();
-    expect(create).toHaveBeenCalled();
-    expect((click.mock.instances[0] as unknown as HTMLAnchorElement).download).toBe(
-      'Friday-social.ics',
-    );
-    // Kept a moment: some browsers read it only after the click is over.
-    expect(revoke).not.toHaveBeenCalled();
-    vi.runAllTimers();
-    expect(revoke).toHaveBeenCalledWith('blob:x');
-    vi.useRealTimers();
-    vi.unstubAllGlobals();
-    click.mockRestore();
+    const link = el.querySelector<HTMLAnchorElement>('[data-testid=add-to-calendar]')!;
+    expect(link.getAttribute('href')).toBe(`api/events/${full.id}/calendar.ics`);
+    expect(link.hasAttribute('download')).toBe(true);
   });
 
   it('hides the button and the calendar once the event is cancelled', async () => {

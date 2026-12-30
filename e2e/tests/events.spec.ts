@@ -28,7 +28,7 @@ test('a manager publishes an event and a student finds it with its sign-up link'
     'href',
     'https://forms.example/social',
   );
-  await expect(page.getByRole('button', { name: 'Añadir a mi calendario' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Añadir a mi calendario' })).toBeVisible();
 });
 
 test('the example school has events for students and teachers', async ({ page }) => {

@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { EventsApiService } from '../../../core/events-api.service';
 import { LanguageService } from '../../../core/language.service';
@@ -11,7 +10,6 @@ import {
   linkify,
   mapLink,
 } from '../../../shared/events/event-dates.utils';
-import { eventIcs } from '../../../shared/events/event-ics.utils';
 import { kindInfo } from '../../../shared/events/event-kinds.config';
 import { EventPosterComponent } from '../../../shared/events/event-poster/event-poster.component';
 import { UI } from '../../../shared/ui.imports';
@@ -34,7 +32,6 @@ export class EventDetailComponent {
   private readonly language = inject(LanguageService);
   private readonly clock = inject(SchoolClockService);
   private readonly session = inject(SessionService);
-  private readonly document = inject(DOCUMENT);
 
   /** From the route. */
   readonly id = input.required<string>();
@@ -81,22 +78,4 @@ export class EventDetailComponent {
       this.event()!.state !== 'cancelled' &&
       this.dates().some((d) => !d.cancelled && !d.over),
   );
-
-  /** Downloads the event's dates as a calendar file. */
-  protected addToCalendar(): void {
-    const e = this.event()!;
-    const ics = eventIcs(
-      e,
-      this.clock.timezone(),
-      this.document.location.hostname || 'twist-and-click',
-      this.today(),
-    );
-    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-    const a = this.document.createElement('a');
-    a.href = url;
-    a.download = `${e.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'event'}.ics`;
-    a.click();
-    // Some browsers read it only after the click is over.
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
 }

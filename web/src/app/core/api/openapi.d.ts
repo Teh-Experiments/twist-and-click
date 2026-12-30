@@ -517,7 +517,7 @@ export interface paths {
       cookie?: never;
     };
     /** The student's link, created the first time it is asked for */
-    get: operations['calendarFeed.link_192'];
+    get: operations['calendarFeed.link_193'];
     put?: never;
     post?: never;
     delete?: never;
@@ -536,7 +536,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** A new link: the old one stops working */
-    post: operations['calendarFeed.reset_193'];
+    post: operations['calendarFeed.reset_194'];
     delete?: never;
     options?: never;
     head?: never;
@@ -551,7 +551,7 @@ export interface paths {
       cookie?: never;
     };
     /** The student's link, created the first time it is asked for */
-    get: operations['calendarFeed.link_219'];
+    get: operations['calendarFeed.link_220'];
     put?: never;
     post?: never;
     delete?: never;
@@ -570,7 +570,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** A new link: the old one stops working */
-    post: operations['calendarFeed.reset_220'];
+    post: operations['calendarFeed.reset_221'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1234,6 +1234,23 @@ export interface paths {
     };
     /** The poster; its address carries a fingerprint, so it is kept until it changes */
     get: operations['event.poster'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/events/{event}/calendar.ics': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** "Add to my calendar": the event's dates to come, as a calendar file */
+    get: operations['event.calendar'];
     put?: never;
     post?: never;
     delete?: never;
@@ -5678,7 +5695,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.link_192': {
+  'calendarFeed.link_193': {
     parameters: {
       query?: never;
       header?: never;
@@ -5712,7 +5729,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.reset_193': {
+  'calendarFeed.reset_194': {
     parameters: {
       query?: never;
       header?: never;
@@ -5746,7 +5763,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.link_219': {
+  'calendarFeed.link_220': {
     parameters: {
       query?: never;
       header?: never;
@@ -5780,7 +5797,7 @@ export interface operations {
       };
     };
   };
-  'calendarFeed.reset_220': {
+  'calendarFeed.reset_221': {
     parameters: {
       query?: never;
       header?: never;
@@ -8393,6 +8410,43 @@ export interface operations {
         };
         content: {
           'application/json': string;
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'event.calendar': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The event ID */
+        event: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          'Content-Disposition'?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'text/calendar; charset=utf-8': string | Record<string, never>;
         };
       };
       401: components['responses']['AuthenticationException'];

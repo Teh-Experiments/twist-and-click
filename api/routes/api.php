@@ -80,6 +80,8 @@ Route::get('skins/{id}/{file}', SkinFontController::class)->middleware(['install
 Route::middleware('web')->group(function () {
     Route::get('session', [SessionController::class, 'show'])->middleware('throttle:120,1,session');
 
+    // Before installing nothing is kept between requests (`useInstallDefaults`), so
+    // these limits don't count yet: what protects the set-up is how long its code is.
     Route::middleware('installed:no')->prefix('install')->group(function () {
         Route::get('status', [InstallController::class, 'status'])->middleware('throttle:60,1,install-status');
         Route::post('code', [InstallController::class, 'checkCode'])->middleware('throttle:10,1,install-code');
@@ -141,6 +143,7 @@ Route::middleware('web')->group(function () {
                     Route::put('events/preferences', [EventController::class, 'preferences']);
                     Route::get('events/{event}', [EventController::class, 'show']);
                     Route::get('events/{event}/poster', [EventController::class, 'poster']);
+                    Route::get('events/{event}/calendar.ics', [EventController::class, 'calendar']);
 
                     // Class recaps, videos and notes: everyone sees those of their classes (App\Support\Recaps\RecapAccess).
                     Route::get('recaps', [RecapController::class, 'index']);

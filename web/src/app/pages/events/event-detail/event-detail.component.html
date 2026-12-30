@@ -63,10 +63,16 @@
               </a>
             }
             @if (canAdd()) {
-              <button hlmBtn variant="outline" type="button" (click)="addToCalendar()">
+              <a
+                hlmBtn
+                variant="outline"
+                [href]="'api/events/' + e.id + '/calendar.ics'"
+                download
+                data-testid="add-to-calendar"
+              >
                 <ng-icon name="iconoirCalendarPlus" aria-hidden="true" />
                 {{ 'events.addToCalendar' | translate }}
-              </button>
+              </a>
             }
           </div>
         }

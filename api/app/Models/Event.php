@@ -68,4 +68,9 @@ class Event extends Model
     {
         return $this->state !== EventState::Draft;
     }
+
+    public function isCancelled(): bool
+    {
+        return $this->state === EventState::Cancelled;
+    }
 }
