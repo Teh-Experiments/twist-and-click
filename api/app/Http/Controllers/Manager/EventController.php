@@ -8,7 +8,7 @@ use App\Support\Events\EventConflicts;
 use App\Support\Events\EventMailer;
 use App\Support\Events\EventPresenter;
 use App\Support\Events\EventWriter;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use App\Support\Security\Audit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,13 +25,13 @@ class EventController extends Controller
         private readonly EventPresenter $presenter,
         private readonly EventWriter $writer,
         private readonly EventMailer $mailer,
-        private readonly SessionScheduler $scheduler,
+        private readonly SchoolClock $clock,
     ) {}
 
     /** Every event, the latest created first; the app groups them. */
     public function index(): JsonResponse
     {
-        $today = $this->scheduler->today()->toDateString();
+        $today = $this->clock->today()->toDateString();
         $events = Event::query()->with(EventPresenter::WITH)->orderByDesc('id')->get();
 
         return response()->json(['data' => $events->map(fn (Event $e) => $this->presenter->present($e, $today))->values()]);
@@ -39,7 +39,7 @@ class EventController extends Controller
 
     public function show(Event $event): JsonResponse
     {
-        return response()->json(['data' => $this->presenter->present($event, $this->scheduler->today()->toDateString())]);
+        return response()->json(['data' => $this->presenter->present($event, $this->clock->today()->toDateString())]);
     }
 
     public function store(Request $request): JsonResponse
@@ -57,7 +57,7 @@ class EventController extends Controller
     {
         $copy = $this->writer->duplicate($event, $request->user());
 
-        return response()->json(['data' => $this->presenter->present($copy, $this->scheduler->today()->toDateString())], 201);
+        return response()->json(['data' => $this->presenter->present($copy, $this->clock->today()->toDateString())], 201);
     }
 
     public function destroy(Event $event): Response
@@ -96,7 +96,7 @@ class EventController extends Controller
         $emailed = $what !== null && ($data['notify'] ?? false) ? $this->mailer->tell($event, $what) : 0;
 
         return response()->json([
-            'data' => $this->presenter->present($event->refresh(), $this->scheduler->today()->toDateString()),
+            'data' => $this->presenter->present($event->refresh(), $this->clock->today()->toDateString()),
             // How many students were emailed about it.
             'emailed' => $emailed,
         ], $status);

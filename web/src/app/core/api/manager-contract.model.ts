@@ -33,8 +33,8 @@ export type BadgesContract = Checked<
 export type ClassesContract = Checked<
   ClassesApiService,
   {
-    classes: Ok<'/manager/classes', 'get'>;
-    create: Ok<'/manager/classes', 'post'>;
+    classes: Ok<'/manager/classes', 'get'>['data'];
+    create: Ok<'/manager/classes', 'post'>['data'];
     update: Ok<'/manager/classes/{class}', 'put'>;
     reach: Ok<'/manager/classes/{class}/reach', 'get'>;
     cancelChange: Ok<'/manager/classes/{class}/schedule-change', 'delete'>;
@@ -231,7 +231,7 @@ export type SessionDatesContract = Checked<
 
 export type SkinsContract = Checked<
   SkinsApiService,
-  { list: Ok<'/manager/skins', 'get'>; import: Ok<'/manager/skins', 'post'> }
+  { list: Ok<'/manager/skins', 'get'>; import: Ok<'/manager/skins', 'post'>['data'] }
 >;
 
 export type TermChangeContract = Checked<

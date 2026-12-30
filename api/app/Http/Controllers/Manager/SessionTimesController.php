@@ -30,7 +30,7 @@ class SessionTimesController extends Controller
         ]);
         [$session, $emails, $freed] = Timetable::change(function () use ($request, $session, $changes, $held, $data) {
             $session = ClassSession::query()
-                ->with(['danceClass.discipline', 'danceClass.level', 'danceClass.room', 'holiday'])->findOrFail($session->id);
+                ->with(SessionResource::WITH)->findOrFail($session->id);
             $before = $changes->times($session);
             $changed = $changes->change($session, [
                 'starts_at' => $data['starts_at'], 'duration_minutes' => (int) $data['duration_minutes'], 'room_id' => (int) $data['room_id'],

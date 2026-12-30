@@ -4,7 +4,8 @@ namespace App\Mail;
 
 use App\Enums\NoticeGroup;
 use App\Models\ClassSession;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
+use App\Support\Mail\MailText;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\PushText;
 use Illuminate\Mail\Mailable;
@@ -52,13 +53,13 @@ class SpotsOnPause extends Mailable implements GoesToPhones
         $sessions = $this->sessions();
 
         return new Content(markdown: 'mail.spots-on-pause', with: [
-            'school' => SchoolMail::school(),
+            'school' => MailText::school(),
             'title' => __($sessions->count() === 1 ? 'mail.pause_spot_title' : 'mail.pause_spots_title'),
             'classes' => $sessions->map(fn (ClassSession $s) => [
-                'class' => SchoolMail::text($s->danceClass->title()),
-                'when' => SchoolMail::when($s, $this->locale),
+                'class' => MailText::text($s->danceClass->title()),
+                'when' => MailDates::when($s, $this->locale),
             ])->all(),
-            'url' => SchoolMail::appUrl('student'),
+            'url' => MailText::appUrl('student'),
         ]);
     }
 

@@ -15,9 +15,9 @@ use App\Models\User;
 use App\Support\Attendance\SpotAlerts;
 use App\Support\Mail\Outbox;
 use App\Support\Schedule\SessionScheduler;
+use App\Support\System\ScheduledTask;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Tests\Support\MakesSchool;
 use Tests\TestCase;
@@ -90,7 +90,7 @@ class NotificationsTest extends TestCase
             ->patchJson("/api/manager/sessions/{$this->tuesday->id}", ['status' => 'cancelled', 'note' => 'The teacher is ill'])
             ->assertOk()
             ->assertJsonPath('data.status', 'cancelled')
-            ->assertJsonPath('emails', ['sent' => 5, 'teachers' => 0, 'failed' => 0, 'mail_configured' => true]);
+            ->assertJsonPath('emails', ['sent' => 5, 'teachers' => 0, 'mail_configured' => true]);
 
         Mail::assertSent(SessionCancelled::class, 5);
         Mail::assertSent(SessionCancelled::class, fn (SessionCancelled $m) => $m->hasTo($this->ana->email)
@@ -219,7 +219,7 @@ class NotificationsTest extends TestCase
     {
         SpotAlert::query()->create(['user_id' => $this->bea->id, 'dance_class_id' => $this->target->id]);
         CarbonImmutable::setTestNow('2027-01-05 15:00:00');
-        Cache::forever(SpotAlerts::CRON_SEEN, now()->getTimestamp());
+        ScheduledTask::mark();
         $leader = Enrolment::query()->where('dance_class_id', $this->target->id)->where('role', 'leader')->sole()->user;
 
         $this->actingAs($leader)->postJson("/api/student/sessions/{$this->tuesday->id}/absence")->assertCreated()->assertJsonPath('data.late', true);
@@ -235,7 +235,7 @@ class NotificationsTest extends TestCase
         $this->artisan('spots:alerts')->expectsOutputToContain('1 people told about open spots')->assertSuccessful();
         $this->artisan('outbox:send')->expectsOutputToContain('1 emails sent')->assertSuccessful();
         Mail::assertSent(SpotOpened::class, 1);
-        $this->assertNotNull(Cache::get(SpotAlerts::CRON_SEEN));
+        $this->assertTrue(ScheduledTask::runs());
         $this->actingAs($this->manager)->getJson('/api/manager/system')->assertJsonPath('cron.last_run', '2027-01-05T14:05:00Z');
     }
 

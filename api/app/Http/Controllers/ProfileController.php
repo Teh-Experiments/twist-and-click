@@ -5,20 +5,18 @@ namespace App\Http\Controllers;
 use App\Http\Resources\UserResource;
 use App\Mail\EmailChanged;
 use App\Models\User;
-use App\Rules\EmailWithDomain;
-use App\Rules\PlainName;
+use App\Rules\PersonRules;
 use App\Support\Demo\DemoMode;
 use App\Support\Mail\Outbox;
 use App\Support\Mail\SchoolMail;
 use App\Support\Push\PushDevices;
 use App\Support\Security\Audit;
 use App\Support\Security\TwoFactorAttempts;
-use App\Support\System\Languages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -34,17 +32,17 @@ class ProfileController extends Controller
         $user = $request->user();
 
         $data = $request->validate([
-            // What is not sent stays as it is: the menu sends only the language.
-            'name' => ['filled', 'string', 'max:120', new PlainName],
-            'email' => ['bail', 'filled', 'email', 'max:255', new EmailWithDomain($user->email)],
-            'locale' => ['nullable', Rule::in(Languages::ALL)],
+            // The menu sends only the language.
+            'name' => PersonRules::name(changing: true),
+            'email' => PersonRules::email(true, $user->email),
+            'locale' => PersonRules::locale(),
         ]);
 
         $oldEmail = $user->email;
         $data = DemoMode::keepAddress($user, $data);
         if (isset($data['email']) && mb_strtolower($data['email']) !== mb_strtolower($oldEmail)) {
             // A borrowed session must not be able to move the account to another mailbox.
-            $request->validate(['current_password' => ['bail', 'required', 'string', 'current_password']]);
+            $request->validate(['current_password' => PersonRules::ownPassword()]);
             $this->ensureFree($data['email'], $user);
         }
         $user->update($data);
@@ -90,10 +88,10 @@ class ProfileController extends Controller
         }
     }
 
-    public function updatePassword(Request $request, TwoFactorAttempts $twoFactor): JsonResponse
+    public function updatePassword(Request $request, TwoFactorAttempts $twoFactor): Response
     {
         $data = $request->validate([
-            'current_password' => ['bail', 'required', 'string', 'current_password'],
+            'current_password' => PersonRules::ownPassword(),
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ]);
 
@@ -110,6 +108,6 @@ class ProfileController extends Controller
         // Keep this browser logged in, log out every other device.
         $request->session()->regenerate();
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 }

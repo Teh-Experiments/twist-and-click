@@ -6,8 +6,8 @@ use App\Mail\TestEmail;
 use App\Models\OutboxMessage;
 use App\Models\Setting;
 use App\Models\User;
+use App\Notifications\Invitation;
 use App\Notifications\PasswordReset;
-use App\Notifications\StudentInvitation;
 use App\Support\Mail\Outbox;
 use App\Support\Mail\SealedMessage;
 use Carbon\CarbonImmutable;
@@ -109,7 +109,7 @@ class OutboxTest extends TestCase
         $this->actingAs($this->manager)->postJson('/api/manager/students/invitations', ['ids' => [$eva->id]])
             ->assertOk()->assertJson(['sent' => 1]);
 
-        Notification::assertSentTo($eva, StudentInvitation::class, fn (StudentInvitation $n) => $n->locale === 'en');
+        Notification::assertSentTo($eva, Invitation::class, fn (Invitation $n) => $n->locale === 'en');
         $row = OutboxMessage::query()->sole();
         $this->assertSame([OutboxMessage::SENT, 'invitation'], [$row->status, $row->kind]);
         $this->assertStringContainsString('Swing BCN', $row->subject);

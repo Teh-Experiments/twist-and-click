@@ -9,11 +9,12 @@ use App\Models\SchoolBadge;
 use App\Models\SchoolBadgeAward;
 use App\Models\User;
 use App\Support\Achievements\Achievements;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
@@ -24,9 +25,9 @@ use Illuminate\Validation\Rule;
 class BadgeController extends Controller
 {
     /** Awards sent with each badge; the rest come from awards(). */
-    public const AWARDS_SHOWN = 8;
+    private const AWARDS_SHOWN = 8;
 
-    public function __construct(private readonly SessionScheduler $scheduler) {}
+    public function __construct(private readonly SchoolClock $clock) {}
 
     /**
      * Every badge of the school with its latest awards and how many it has, and the figures about the app's badges.
@@ -90,7 +91,7 @@ class BadgeController extends Controller
      */
     private function awardRows(Collection $awards): array
     {
-        $zone = $this->scheduler->timezone();
+        $zone = $this->clock->timezone();
 
         return $awards->map(fn (SchoolBadgeAward $a) => [
             'id' => $a->id,
@@ -131,11 +132,11 @@ class BadgeController extends Controller
     }
 
     /** Deleting a badge takes it from everyone who had it. */
-    public function destroy(SchoolBadge $badge): JsonResponse
+    public function destroy(SchoolBadge $badge): Response
     {
         $badge->delete();
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 
     /**
@@ -153,7 +154,7 @@ class BadgeController extends Controller
         $ids = $request->collect('student_ids')->map(fn (mixed $id): int => (int) $id)->values();
         if (isset($data['class_id'])) {
             $class = DanceClass::query()->findOrFail((int) $data['class_id']);
-            $ids = $ids->concat($this->scheduler->currentEnrolments()?->where('dance_class_id', $class->id)->pluck('user_id') ?? []);
+            $ids = $ids->concat($this->clock->currentEnrolments()?->where('dance_class_id', $class->id)->pluck('user_id') ?? []);
         }
         $students = User::query()->whereIn('id', $ids->unique())->where('role', Role::Student->value)->whereNull('erased_at')->pluck('id');
         $now = CarbonImmutable::now();
@@ -167,11 +168,11 @@ class BadgeController extends Controller
     }
 
     /** Take back one award, for example one given by mistake. */
-    public function removeAward(SchoolBadgeAward $award): JsonResponse
+    public function removeAward(SchoolBadgeAward $award): Response
     {
         $award->delete();
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 
     /** @return array<string, mixed> */

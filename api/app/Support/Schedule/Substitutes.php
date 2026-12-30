@@ -141,8 +141,6 @@ class Substitutes
     private function atTheSameHour(ClassSession $session): Collection
     {
         return ClassSession::query()->with(['danceClass.discipline', 'danceClass.level'])
-            ->whereKeyNot($session->id)->where('status', SessionStatus::Scheduled)
-            ->where('starts_at', '<', $session->ends_at)->where('ends_at', '>', $session->starts_at)
-            ->orderBy('starts_at')->get()->toBase();
+            ->atTheHourOf($session)->orderBy('starts_at')->get()->toBase();
     }
 }

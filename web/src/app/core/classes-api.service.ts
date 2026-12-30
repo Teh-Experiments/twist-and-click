@@ -6,7 +6,7 @@ import { CancellationEmails, DanceClass, DanceClassInput } from './school.model'
 export interface SavedClass {
   data: DanceClass;
   /** The emails about its new day, time or room; null when none were asked for. */
-  emails: Omit<CancellationEmails, 'failed'> | null;
+  emails: CancellationEmails | null;
   /** Its students who gave back a spot in another class, at an hour this one now has. */
   spots_freed: number;
   /** The hour today's class keeps, when it is not the one just saved. */
@@ -24,8 +24,9 @@ export interface ClassReach {
 export class ClassesApiService {
   private readonly http = inject(ManagerHttpService);
 
-  classes = () => this.http.get<DanceClass[]>('classes');
-  create = (c: DanceClassInput & { confirm?: boolean }) => this.http.post<DanceClass>('classes', c);
+  classes = async () => (await this.http.get<{ data: DanceClass[] }>('classes')).data;
+  create = async (c: DanceClassInput & { confirm?: boolean }) =>
+    (await this.http.post<{ data: DanceClass }>('classes', c)).data;
   /** Only what changes: the rest stays as it is. */
   update = (id: number, c: Partial<DanceClassInput> & { confirm?: boolean }) =>
     this.http.put<SavedClass>(`classes/${id}`, c);

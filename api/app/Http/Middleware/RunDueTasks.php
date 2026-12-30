@@ -5,7 +5,7 @@ namespace App\Http\Middleware;
 use App\Support\Attendance\SpotAlerts;
 use App\Support\Mail\Outbox;
 use App\Support\Push\PushQueue;
-use App\Support\Recaps\RecapFiles;
+use App\Support\Recaps\RecapCleanup;
 use App\Support\Schedule\ScheduleChanges;
 use App\Support\Security\Audit;
 use App\Support\System\DailyUpkeep;
@@ -13,6 +13,7 @@ use App\Support\System\DatabaseStatus;
 use App\Support\System\GuestSessions;
 use App\Support\System\HttpsRule;
 use App\Support\System\Installation;
+use App\Support\System\ScheduledTask;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -33,7 +34,7 @@ class RunDueTasks
         private readonly PushQueue $phones,
         private readonly DatabaseStatus $status,
         private readonly HttpsRule $https,
-        private readonly RecapFiles $recaps,
+        private readonly RecapCleanup $recaps,
         private readonly ScheduleChanges $schedule,
         private readonly DailyUpkeep $upkeep,
         private readonly GuestSessions $guests,
@@ -49,7 +50,7 @@ class RunDueTasks
             $this->schedule->applyDueOnce();
             // An uploaded version replaces the .htaccess: put "Force HTTPS" back.
             $this->https->ensure();
-            if (! $this->alerts->cronSeen()) {
+            if (! ScheduledTask::runs()) {
                 $this->phones->sendIfDue();
                 $this->outbox->sendIfDue();
                 defer(fn () => rescue(fn () => $this->recaps->cleanIfDue()));

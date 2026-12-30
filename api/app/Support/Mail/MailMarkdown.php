@@ -10,7 +10,7 @@ use Illuminate\View\Engines\CompilerEngine;
 /**
  * Emails carry a plain text version for watches, notifications and mail apps
  * that show no HTML. Laravel makes it from the same template without reading
- * the Markdown, so the marks SchoolMail::text() puts in names and notes would
+ * the Markdown, so the marks MailText::text() puts in names and notes would
  * show ("See you there\!"). They are taken out here: plain text has no links to fake.
  * A link written out as its own address ("[https://...](https://...)", under the
  * button of an invitation) is left once, or mail apps would open the two as one.

@@ -3,15 +3,28 @@
 namespace App\Http\Resources;
 
 use App\Models\Enrolment;
+use App\Support\Partners\Couples;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin Enrolment */
+/**
+ * @mixin Enrolment
+ *
+ * @property Enrolment $resource
+ */
 class EnrolmentResource extends JsonResource
 {
+    /** What it reads to say all of it. */
+    public const WITH = ['user', 'term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room'];
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
+        // A list attaches them first, with one query for all.
+        if (! $this->relationLoaded('couple')) {
+            app(Couples::class)->attach(collect([$this->resource]));
+        }
+
         return [
             'id' => $this->id,
             'user_id' => $this->user_id,
@@ -24,11 +37,11 @@ class EnrolmentResource extends JsonResource
             // The term's price option the student pays; empty for its default.
             'price_unit' => $this->price_unit?->value,
             // Who they dance with in this class now, or next; null when enrolled alone.
-            'partner' => $this->when($this->relationLoaded('couple'), fn () => $this->couple ? [
+            'partner' => $this->couple ? [
                 'couple_id' => $this->couple->id,
                 'user_id' => $this->couple->partnerIdOf($this->user_id),
                 'name' => $this->couple->partnerOf($this->user_id)->name,
-            ] : null),
+            ] : null,
             'student' => $this->whenLoaded('user', fn () => [
                 'id' => $this->user->id,
                 'name' => $this->user->name,

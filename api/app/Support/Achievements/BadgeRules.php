@@ -16,8 +16,6 @@ use Illuminate\Support\Collection;
  */
 final class BadgeRules
 {
-    public const ANNIVERSARIES = [1, 2, 3, 5];
-
     /** @return array<string, array<int, CarbonImmutable>> */
     public static function of(StudentHistory $history, Runs $runs): array
     {
@@ -145,7 +143,7 @@ final class BadgeRules
     {
         $first = $danced->first();
         $earned = [];
-        foreach ($first ? self::ANNIVERSARIES : [] as $years) {
+        foreach ($first ? Catalogue::ANNIVERSARIES : [] as $years) {
             $day = CarbonImmutable::parse($first->date)->addYears($years)->toDateString();
             $back = $danced->first(fn (HistoryEntry $e) => $e->date >= $day);
             if ($back) {

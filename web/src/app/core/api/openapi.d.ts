@@ -280,26 +280,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/manager/system/https': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /**
-     * Turns "Force HTTPS" on or off. Only from a page opened with https, so
-     *     the certificate is known to work: otherwise nobody could open the app
-     */
-    put: operations['backup.https'];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/manager/badges': {
     parameters: {
       query?: never;
@@ -823,13 +803,14 @@ export interface paths {
     get?: never;
     /**
      * The day, time, length and room change from the date asked for (from),
-     *     or from today; everything else changes at once, and the dates already held stay as they were. Changing the weekday
-     *     or deactivating the class removes its future dates; deactivated, its
-     *     students leave it. When any of the dates has absence notices, taken spots or an hour of its own, or someone would have two classes at
-     *     once, it is only saved once the manager confirms, after seeing it. With "notify", the students
-     *     and teachers are told when the day, time, length or room
-     *     changes, and so is each teacher who is new in the class or leaves it. "spots_freed": students who gave back a spot in a class at the
-     *     hour this one now has. "today_at": the hour today's class keeps, if another
+     *     or from today; everything else changes at once, and the dates already
+     *     held stay as they were. Changing the weekday or deactivating the class
+     *     removes its future dates; deactivated, its students leave it. When any of
+     *     the dates has absence notices, taken spots or an hour of its own, or
+     *     someone would have two classes at once, it is only saved once the manager
+     *     confirms, after seeing it. With "notify", the students and teachers are
+     *     told when the day, time, length or room changes, and so is each teacher
+     *     who is new in the class or leaves it
      */
     put: operations['classes.update'];
     post?: never;
@@ -888,6 +869,22 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/manager/system/demo-data': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations['demoData.destroy'];
     options?: never;
     head?: never;
     patch?: never;
@@ -1616,6 +1613,40 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations['login.destroy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/manager/system/mail': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Saves the school's email account. An empty server goes back to api/.env */
+    put: operations['mailAccount.update'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/manager/system/test-email': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sends one to the manager who asks, right now, to see that the account works */
+    post: operations['mailAccount.test'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2803,7 +2834,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/manager/system/mail': {
+  '/manager/system/https': {
     parameters: {
       query?: never;
       header?: never;
@@ -2811,42 +2842,13 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** Saves the school's email account. An empty server goes back to api/.env */
-    put: operations['system.updateMail'];
+    /**
+     * Turns "Force HTTPS" on or off. Only from a page opened with https, so
+     *     the certificate is known to work: otherwise nobody could open the app
+     */
+    put: operations['systemSwitches.https'];
     post?: never;
     delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/manager/system/test-email': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['system.testEmail'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/manager/system/demo-data': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete: operations['system.destroyDemoData'];
     options?: never;
     head?: never;
     patch?: never;
@@ -2861,7 +2863,7 @@ export interface paths {
     };
     get?: never;
     /** Turns the daily "new version" check on or off */
-    put: operations['system.updateCheck'];
+    put: operations['systemSwitches.updateCheck'];
     post?: never;
     delete?: never;
     options?: never;
@@ -2878,7 +2880,7 @@ export interface paths {
     };
     get?: never;
     /** Saves where the school publishes its changed code. Empty goes back to this version's address */
-    put: operations['system.updateSource'];
+    put: operations['systemSwitches.updateSource'];
     post?: never;
     delete?: never;
     options?: never;
@@ -3348,7 +3350,6 @@ export interface components {
       late: boolean;
       /** @description They gave no notice: the teacher marked afterwards that they didn't come. */
       no_show?: boolean;
-      noticed_at: string;
       by_manager: boolean;
       session?: components['schemas']['SessionResource'];
       /** @description After this a notice is late, and stays. */
@@ -3541,7 +3542,7 @@ export interface components {
        */
       price_unit: 'term' | 'quarter' | 'month' | 'week' | 'class' | null;
       /** @description Who they dance with in this class now, or next; null when enrolled alone. */
-      partner?: {
+      partner: {
         couple_id: number;
         user_id: number;
         name: string;
@@ -3972,7 +3973,7 @@ export interface operations {
         };
         content: {
           'application/json': {
-            message: string | null;
+            message: string;
             confirm_required: boolean;
           };
         };
@@ -4915,48 +4916,6 @@ export interface operations {
       };
     };
   };
-  'backup.https': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          enabled: boolean;
-        };
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            enabled: boolean;
-            in_file: boolean;
-          };
-        };
-      };
-      401: components['responses']['AuthenticationException'];
-      422: components['responses']['ValidationException'];
-      /** @description Too many requests */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** @description Error overview. */
-            message: string;
-          };
-        };
-      };
-    };
-  };
   'badges.index': {
     parameters: {
       query?: never;
@@ -5595,7 +5554,6 @@ export interface operations {
                 late: boolean;
                 /** @enum {string|null} */
                 kept_because: 'school' | 'deadline' | 'recovery' | null;
-                noticed_at: string;
               } | null;
             })[];
             absence_limit: {
@@ -6068,7 +6026,6 @@ export interface operations {
                       late: boolean;
                       /** @enum {string|null} */
                       kept_because: 'school' | 'deadline' | 'recovery' | null;
-                      noticed_at: string;
                     } | null;
                     my_spot: {
                       id: number;
@@ -6193,7 +6150,6 @@ export interface operations {
                 late: boolean;
                 /** @enum {string|null} */
                 kept_because: 'school' | 'deadline' | 'recovery' | null;
-                noticed_at: string;
               } | null;
               my_spot: {
                 id: number;
@@ -6441,7 +6397,6 @@ export interface operations {
                 absence: {
                   id: number;
                   late: boolean;
-                  noticed_at: string;
                   by_manager: boolean;
                   no_show: boolean;
                   mine: boolean;
@@ -6543,7 +6498,6 @@ export interface operations {
             emails: {
               sent: number;
               teachers: number;
-              failed: number;
               mail_configured: boolean;
             } | null;
             spots_freed: number;
@@ -6832,13 +6786,14 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Array of `DanceClassResource` */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['DanceClassResource'][];
+          'application/json': {
+            data: components['schemas']['DanceClassResource'][];
+          };
         };
       };
       401: components['responses']['AuthenticationException'];
@@ -6863,15 +6818,23 @@ export interface operations {
       path?: never;
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody?: {
+      content: {
+        'application/json': {
+          /** @default false */
+          confirm?: boolean;
+        };
+      };
+    };
     responses: {
-      /** @description `DanceClassResource` */
       201: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['DanceClassResource'];
+          'application/json': {
+            data: components['schemas']['DanceClassResource'];
+          };
         };
       };
       401: components['responses']['AuthenticationException'];
@@ -6919,7 +6882,16 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody?: {
+      content: {
+        'application/json': {
+          /** @default false */
+          confirm?: boolean;
+          /** @default false */
+          notify?: boolean;
+        };
+      };
+    };
     responses: {
       200: {
         headers: {
@@ -7090,7 +7062,10 @@ export interface operations {
   };
   'danceClass.cancelChange': {
     parameters: {
-      query?: never;
+      query?: {
+        confirm?: boolean;
+        notify?: boolean;
+      };
       header?: never;
       path: {
         /** @description The class ID */
@@ -7269,6 +7244,40 @@ export interface operations {
             };
           };
         };
+      };
+      401: components['responses']['AuthenticationException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'demoData.destroy': {
+    parameters: {
+      query: {
+        current_password: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       401: components['responses']['AuthenticationException'];
       422: components['responses']['ValidationException'];
@@ -8102,8 +8111,7 @@ export interface operations {
         };
         content: {
           'application/json': {
-            /** @constant */
-            message: 'The student has already left this class. Deleting the enrolment also deletes its past classes from their records.';
+            message: string;
             confirm_required: boolean;
           };
         };
@@ -10128,6 +10136,147 @@ export interface operations {
       422: components['responses']['ValidationException'];
     };
   };
+  'mailAccount.update': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          mail_host?: string | null;
+          mail_port?: number | null;
+          mail_username?: string | null;
+          mail_password?: string | null;
+          /** Format: email */
+          mail_from_address?: string | null;
+          mail_from_name?: string | null;
+          /** @description Most shared hosting allows 100 to 500 emails an hour. */
+          mail_hourly_limit?: number;
+          /** @description For providers that count by day; empty for none. */
+          mail_daily_limit?: number | null;
+          /** @description The school's mailbox is worth more than the app: a borrowed session is not enough. */
+          current_password: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            version: string;
+            updates: {
+              /** @description Whether this install can check (a release with an update address) and the school allows it. */
+              available: boolean;
+              enabled: boolean;
+              newer: {
+                version: string;
+                url: string | null;
+                notes: string | null;
+                needs_php: string | null;
+              } | null;
+            };
+            /** @description The "Source code" link, and the school's own address when it changed the code. */
+            source: {
+              url: string | null;
+              own: string | null;
+            };
+            /** @description Server details are not shown to demo visitors. */
+            php: string | null;
+            database: {
+              driver: string;
+              version: string | null;
+              pending_migrations: string[];
+            };
+            mail: {
+              mailer: string;
+              configured: boolean;
+              from: string | null;
+              /** @enum {string} */
+              source: 'app' | 'file';
+              /** @description The account saved in Settings; the password is never sent back. */
+              account: {
+                mail_host: string | null;
+                mail_port: number | null;
+                mail_username: string | null;
+                mail_from_address: string | null;
+                mail_from_name: string | null;
+                mail_hourly_limit: number;
+                mail_daily_limit: number | null;
+                has_password: boolean;
+              };
+            };
+            demo_data: boolean;
+            /** @description The school's own students who lose their enrolments when the example goes. */
+            demo_own_students: number;
+            https: {
+              enabled: boolean;
+              /** @description Apache install from the release zip: the app can write its .htaccess. */
+              available: boolean;
+              secure: boolean;
+            };
+            /** @description When the hosting's scheduled task (cron) last ran; null if never. */
+            cron: {
+              last_run: string | null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  'mailAccount.test': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            sent_to: string;
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @description Error overview. */
+            message: string;
+          };
+        };
+      };
+    };
+  };
   'manager.index': {
     parameters: {
       query?: never;
@@ -10303,21 +10452,6 @@ export interface operations {
       };
       401: components['responses']['AuthenticationException'];
       404: components['responses']['ModelNotFoundException'];
-      /** @description An error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /**
-             * @description Error overview.
-             * @example This student is deactivated. Activate them first.
-             */
-            message: string;
-          };
-        };
-      };
       /** @description Too many requests */
       429: {
         headers: {
@@ -10326,21 +10460,6 @@ export interface operations {
         content: {
           'application/json': {
             /** @description Error overview. */
-            message: string;
-          };
-        };
-      };
-      /** @description An error */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /**
-             * @description Error overview.
-             * @example The email could not be sent. Please contact the school.
-             */
             message: string;
           };
         };
@@ -10444,7 +10563,7 @@ export interface operations {
         };
         content: {
           'application/json': {
-            message: string | null;
+            message: string;
             confirm_required: boolean;
           };
         };
@@ -11125,7 +11244,7 @@ export interface operations {
     requestBody?: {
       content: {
         'application/json': {
-          /** @description What is not sent stays as it is: the menu sends only the language. */
+          /** @description The menu sends only the language. */
           name?: string;
           /** Format: email */
           email?: string;
@@ -12772,22 +12891,24 @@ export interface operations {
         };
         content: {
           'application/json': {
-            id: string;
-            name: string;
-            description: string | null;
-            css: string;
-            removable: boolean;
-            preview: {
-              stage: string;
-              brand: string;
-              page: string;
-              pastels: [string, string, string];
-              dark_stage: string;
-              dark_page: string;
-              dark_brand: string;
-              font: string;
-              upper: boolean;
-              corner: string;
+            data: {
+              id: string;
+              name: string;
+              description: string | null;
+              css: string;
+              removable: boolean;
+              preview: {
+                stage: string;
+                brand: string;
+                page: string;
+                pastels: [string, string, string];
+                dark_stage: string;
+                dark_page: string;
+                dark_brand: string;
+                font: string;
+                upper: boolean;
+                corner: string;
+              };
             };
           };
         };
@@ -13228,7 +13349,6 @@ export interface operations {
         };
       };
       401: components['responses']['AuthenticationException'];
-      404: components['responses']['ModelNotFoundException'];
       422: components['responses']['ValidationException'];
       /** @description Too many requests */
       429: {
@@ -13353,8 +13473,6 @@ export interface operations {
         content: {
           'application/json': {
             sent: number;
-            /** @constant */
-            failed: 0;
           };
         };
       };
@@ -13565,21 +13683,6 @@ export interface operations {
       };
       401: components['responses']['AuthenticationException'];
       404: components['responses']['ModelNotFoundException'];
-      /** @description An error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /**
-             * @description Error overview.
-             * @example This student is deactivated. Activate them first.
-             */
-            message: string;
-          };
-        };
-      };
       /** @description Too many requests */
       429: {
         headers: {
@@ -13588,21 +13691,6 @@ export interface operations {
         content: {
           'application/json': {
             /** @description Error overview. */
-            message: string;
-          };
-        };
-      };
-      /** @description An error */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /**
-             * @description Error overview.
-             * @example The email could not be sent. Check the email account in Settings > Email and try again.
-             */
             message: string;
           };
         };
@@ -14132,7 +14220,7 @@ export interface operations {
       };
     };
   };
-  'system.updateMail': {
+  'systemSwitches.https': {
     parameters: {
       query?: never;
       header?: never;
@@ -14142,19 +14230,7 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': {
-          mail_host?: string | null;
-          mail_port?: number | null;
-          mail_username?: string | null;
-          mail_password?: string | null;
-          /** Format: email */
-          mail_from_address?: string | null;
-          mail_from_name?: string | null;
-          /** @description Most shared hosting allows 100 to 500 emails an hour. */
-          mail_hourly_limit?: number;
-          /** @description For providers that count by day; empty for none. */
-          mail_daily_limit?: number | null;
-          /** @description The school's mailbox is worth more than the app: a borrowed session is not enough. */
-          current_password: string;
+          enabled: boolean;
         };
       };
     };
@@ -14165,61 +14241,8 @@ export interface operations {
         };
         content: {
           'application/json': {
-            version: string;
-            updates: {
-              /** @description Whether this install can check (a release with an update address) and the school allows it. */
-              available: boolean;
-              enabled: boolean;
-              newer: {
-                version: string;
-                url: string | null;
-                notes: string | null;
-                needs_php: string | null;
-              } | null;
-            };
-            /** @description The "Source code" link, and the school's own address when it changed the code. */
-            source: {
-              url: string | null;
-              own: string | null;
-            };
-            /** @description Server details are not shown to demo visitors. */
-            php: string | null;
-            database: {
-              driver: string;
-              version: string | null;
-              pending_migrations: string[];
-            };
-            mail: {
-              mailer: string;
-              configured: boolean;
-              from: string | null;
-              /** @enum {string} */
-              source: 'app' | 'file';
-              /** @description The account saved in Settings; the password is never sent back. */
-              account: {
-                mail_host: string | null;
-                mail_port: number | null;
-                mail_username: string | null;
-                mail_from_address: string | null;
-                mail_from_name: string | null;
-                mail_hourly_limit: number;
-                mail_daily_limit: number | null;
-                has_password: boolean;
-              };
-            };
-            demo_data: boolean;
-            /** @description The school's own students who lose their enrolments when the example goes. */
-            demo_own_students: number;
-            https: {
-              enabled: boolean;
-              /** @description Apache install from the release zip: the app can write its .htaccess. */
-              available: boolean;
-              secure: boolean;
-            };
-            /** @description When the hosting's scheduled task (cron) last ran; null if never. */
-            cron: {
-              last_run: string | null;
-            };
+            enabled: boolean;
+            in_file: boolean;
           };
         };
       };
@@ -14239,75 +14262,7 @@ export interface operations {
       };
     };
   };
-  'system.testEmail': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            sent_to: string;
-          };
-        };
-      };
-      401: components['responses']['AuthenticationException'];
-      /** @description Too many requests */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** @description Error overview. */
-            message: string;
-          };
-        };
-      };
-    };
-  };
-  'system.destroyDemoData': {
-    parameters: {
-      query: {
-        current_password: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      401: components['responses']['AuthenticationException'];
-      422: components['responses']['ValidationException'];
-      /** @description Too many requests */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /** @description Error overview. */
-            message: string;
-          };
-        };
-      };
-    };
-  };
-  'system.updateCheck': {
+  'systemSwitches.updateCheck': {
     parameters: {
       query?: never;
       header?: never;
@@ -14348,7 +14303,7 @@ export interface operations {
       };
     };
   };
-  'system.updateSource': {
+  'systemSwitches.updateSource': {
     parameters: {
       query?: never;
       header?: never;
@@ -14555,21 +14510,6 @@ export interface operations {
       };
       401: components['responses']['AuthenticationException'];
       404: components['responses']['ModelNotFoundException'];
-      /** @description An error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /**
-             * @description Error overview.
-             * @example This student is deactivated. Activate them first.
-             */
-            message: string;
-          };
-        };
-      };
       /** @description Too many requests */
       429: {
         headers: {
@@ -14578,21 +14518,6 @@ export interface operations {
         content: {
           'application/json': {
             /** @description Error overview. */
-            message: string;
-          };
-        };
-      };
-      /** @description An error */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            /**
-             * @description Error overview.
-             * @example The email could not be sent. Please contact the school.
-             */
             message: string;
           };
         };
@@ -14774,7 +14699,6 @@ export interface operations {
                 absence: {
                   id: number;
                   late: boolean;
-                  noticed_at: string;
                   by_manager: boolean;
                   no_show: boolean;
                   mine: boolean;
@@ -15538,8 +15462,10 @@ export interface operations {
         };
         content: {
           'application/json': {
-            secret: string;
-            uri: string;
+            data: {
+              secret: string;
+              uri: string;
+            };
           };
         };
       };
@@ -15753,7 +15679,7 @@ export interface operations {
         };
         content: {
           'application/json': {
-            message: string | null;
+            message: string;
             confirm_required: boolean;
           };
         };
@@ -15892,7 +15818,7 @@ export interface operations {
         };
         content: {
           'application/json': {
-            message: string | null;
+            message: string;
             confirm_required: boolean;
           };
         };

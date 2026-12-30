@@ -6,7 +6,7 @@ use App\Enums\NoticeGroup;
 use App\Models\Notice;
 use App\Models\OutboxMessage;
 use App\Models\PushMessage;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailText;
 use Illuminate\Support\Str;
 
 /**
@@ -24,7 +24,7 @@ class NameInEmails
     /** What has not left yet goes whole, since it would still say the name. */
     public function forget(string $name, string $instead): void
     {
-        $name = SchoolMail::line($name);
+        $name = MailText::line($name);
         // The whole name only: "Ana" is not in "Mariana", nor in "Ana Gil".
         $said = '/(?<![\p{L}\p{N}])'.preg_quote($name, '/').'(?![\p{L}\p{N}]| \p{Lu})/u';
         foreach (OutboxMessage::query()->whereIn('kind', self::NAMING)->lazyById() as $row) {

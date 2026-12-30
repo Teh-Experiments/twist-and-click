@@ -4,7 +4,7 @@ namespace App\Support\Mail;
 
 use App\Models\Setting;
 use App\Models\User;
-use App\Notifications\StudentInvitation;
+use App\Notifications\Invitation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -41,8 +41,21 @@ class Invitations
     private function add(User $user): void
     {
         $token = $this->token($user);
-        $this->outbox->add($user, new StudentInvitation($token), 'invitation');
+        $this->outbox->add($user, new Invitation($token), 'invitation');
         $user->forceFill(['invited_at' => now()])->save();
+    }
+
+    /**
+     * What the "Invite" button of a student, teacher or manager does.
+     *
+     * @return array{invitation_sent: true}
+     */
+    public function again(User $user): array
+    {
+        abort_unless($user->active, 422, __('students.inactive'));
+        abort_unless($this->send($user), 503, __('students.mail_failed'));
+
+        return ['invitation_sent' => true];
     }
 
     /**
@@ -53,7 +66,7 @@ class Invitations
         $token = $this->token($user);
 
         try {
-            $invitation = (new StudentInvitation($token))->locale(SchoolMail::localeOf($user));
+            $invitation = (new Invitation($token))->locale(SchoolMail::localeOf($user));
             $user->notify($invitation);
         } catch (TransportExceptionInterface $e) {
             report($e);

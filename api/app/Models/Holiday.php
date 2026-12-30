@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Casts\PlainDate;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Hidden(['created_at', 'updated_at'])]
 class Holiday extends Model
 {
+    public function covers(CarbonImmutable $date): bool
+    {
+        return $date->betweenIncluded($this->starts_on, $this->ends_on);
+    }
+
     /**
      * The class dates it cancelled.
      *

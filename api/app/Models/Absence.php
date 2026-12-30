@@ -57,4 +57,12 @@ class Absence extends Model
     {
         return $this->belongsTo(ClassSession::class, 'class_session_id');
     }
+
+    /** Recorded by the school after the class started: the student did not come and said nothing. */
+    public function isNoShow(ClassSession $session): bool
+    {
+        return $this->recorded_by !== null
+            && $this->recorded_by !== $this->user_id
+            && $this->noticed_at->greaterThanOrEqualTo($session->starts_at);
+    }
 }

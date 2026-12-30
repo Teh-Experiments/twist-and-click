@@ -3,7 +3,6 @@
 namespace App\Support\Attendance;
 
 use App\Enums\NoticeGroup;
-use App\Enums\SessionStatus;
 use App\Mail\SpotOpened;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
@@ -15,7 +14,8 @@ use App\Models\User;
 use App\Support\Mail\SchoolMail;
 use App\Support\Push\Notices;
 use App\Support\Push\PushDevices;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
+use App\Support\System\ScheduledTask;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
@@ -26,9 +26,10 @@ use Throwable;
 use function Illuminate\Support\defer;
 
 /**
- * News of open spots, to phones or by email. Each student chooses the classes they want to hear about
- * (none until they turn one on). When a spot they could take opens in one of
- * them, they are told once for that date, the way they chose (Notices).
+ * News of open spots, to phones or by email. Each student chooses the classes
+ * they want to hear about (none until they turn one on). When a spot they could
+ * take opens in one of them, they are told once for that date, the way they
+ * chose (Notices).
  *
  * The check runs from the hosting's scheduled task (cron, every five
  * minutes), and also while people use the app when no scheduled task has run
@@ -36,14 +37,10 @@ use function Illuminate\Support\defer;
  */
 class SpotAlerts
 {
-    /** Cache key holding when the scheduled task last ran. */
-    public const CRON_SEEN = 'spot-alerts:cron-seen';
-
     public function __construct(
         private readonly OpenSpots $spots,
-        private readonly SessionRoster $roster,
-        private readonly Absences $absences,
-        private readonly SessionScheduler $scheduler,
+        private readonly Rosters $rosters,
+        private readonly SchoolClock $clock,
         private readonly Notices $notices,
     ) {}
 
@@ -56,7 +53,7 @@ class SpotAlerts
      */
     public function choicesFor(User $student): Collection
     {
-        $term = $this->scheduler->currentTerm();
+        $term = $this->clock->currentTerm();
         if ($term === null) {
             return collect();
         }
@@ -65,7 +62,7 @@ class SpotAlerts
             ->with('danceClass.level')
             ->where('user_id', $student->id)
             ->where('term_id', $term->id)
-            ->notEndedBy($this->scheduler->today())
+            ->notEndedBy($this->clock->today())
             ->get();
         $ownClasses = $mine->pluck('dance_class_id');
         // Highest level per discipline the student dances at this term.
@@ -135,10 +132,7 @@ class SpotAlerts
         }
 
         $now = CarbonImmutable::now();
-        $sessions = ($only ?? ClassSession::query()
-            ->where('status', SessionStatus::Scheduled->value)
-            ->where('starts_at', '>', $now)
-            ->where('starts_at', '<=', $now->addHours($this->absences->noticeHours()))
+        $sessions = ($only ?? $this->spots->soon()
             ->whereIn('dance_class_id', SpotAlert::query()->select('dance_class_id'))
             ->get())
             ->each->loadMissing(['danceClass.discipline', 'danceClass.level', 'danceClass.room'])
@@ -147,7 +141,7 @@ class SpotAlerts
             return 0;
         }
 
-        $rosters = $this->roster->load($sessions);
+        $rosters = $this->rosters->load($sessions);
         $sent = 0;
         foreach ($sessions as $session) {
             $r = $rosters[$session->id];
@@ -198,18 +192,12 @@ class SpotAlerts
      */
     public function runIfDue(): void
     {
-        if ($this->cronSeen()) {
+        if (ScheduledTask::runs()) {
             return;
         }
         if (Cache::add('spot-alerts:lottery', true, 300)) {
             defer(fn () => $this->safely(fn () => $this->run()));
         }
-    }
-
-    /** Whether the scheduled task ran in the last quarter of an hour. */
-    public function cronSeen(): bool
-    {
-        return Cache::get(self::CRON_SEEN, 0) > CarbonImmutable::now()->subMinutes(15)->getTimestamp();
     }
 
     /** After the response nobody sees an error, so it is only logged. */

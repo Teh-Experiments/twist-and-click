@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Setting;
 use App\Models\User;
-use App\Notifications\StudentInvitation;
+use App\Notifications\Invitation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -83,9 +83,9 @@ class ImportAndManagersTest extends TestCase
 
         $this->postJson('/api/manager/students/invitations', ['ids' => [...$students->pluck('id'), $inactive->id, $this->manager->id]])
             ->assertOk()
-            ->assertJson(['sent' => 3, 'failed' => 0]);
-        Notification::assertSentTo($students, StudentInvitation::class);
-        Notification::assertNotSentTo([$inactive, $this->manager], StudentInvitation::class);
+            ->assertJson(['sent' => 3]);
+        Notification::assertSentTo($students, Invitation::class);
+        Notification::assertNotSentTo([$inactive, $this->manager], Invitation::class);
 
         $this->postJson('/api/manager/students/invitations', ['ids' => range(1, 21)])->assertJsonValidationErrors('ids');
     }
@@ -99,7 +99,7 @@ class ImportAndManagersTest extends TestCase
 
         $jon = User::query()->where('email', 'jon@example.com')->sole();
         $this->assertTrue($jon->isManager());
-        Notification::assertSentTo($jon, StudentInvitation::class, function (StudentInvitation $n) use ($jon) {
+        Notification::assertSentTo($jon, Invitation::class, function (Invitation $n) use ($jon) {
             return str_contains(implode(' ', $n->toMail($jon)->introLines), 'made you a manager');
         });
 

@@ -4,10 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Setting;
 use App\Models\User;
-use App\Support\Attendance\SpotAlerts;
 use App\Support\Demo\DemoSchool;
+use App\Support\System\ScheduledTask;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class SetupProgressTest extends TestCase
@@ -80,7 +79,7 @@ class SetupProgressTest extends TestCase
         $student->forceFill(['invited_at' => now(), 'remember_token' => null])->save();
 
         config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'mail.example.org']);
-        Cache::forever(SpotAlerts::CRON_SEEN, now()->getTimestamp());
+        ScheduledTask::mark();
         // An account nobody has tried may have a wrong password.
         $this->assertFalse($this->steps()['email']);
         Setting::current()->update(['mail_tested_at' => now()]);

@@ -3,7 +3,8 @@
 namespace App\Support\Push;
 
 use App\Models\ClassSession;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
+use App\Support\Mail\MailText;
 use App\Support\Privacy\FirstName;
 use Illuminate\Support\Str;
 
@@ -41,7 +42,7 @@ class PushText
      */
     public static function classes(iterable $sessions): array
     {
-        return collect($sessions)->map(fn (ClassSession $s) => $s->danceClass->title().', '.SchoolMail::when($s, null))->values()->all();
+        return collect($sessions)->map(fn (ClassSession $s) => $s->danceClass->title().', '.MailDates::when($s, null))->values()->all();
     }
 
     /**
@@ -60,15 +61,15 @@ class PushText
                 'title' => Str::limit($this->short($this->title), 120, '…'),
                 'body' => Str::limit($body, self::MAX_BODY, '…'),
                 'lang' => $locale,
-                'navigate' => SchoolMail::appUrl($cut || ($this->note !== null && ! $this->noteOnPage) ? 'notices' : $this->path),
+                'navigate' => MailText::appUrl($cut || ($this->note !== null && ! $this->noteOnPage) ? 'notices' : $this->path),
             ],
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     }
 
     private function short(string $text): string
     {
-        $text = SchoolMail::line($text);
-        $name = SchoolMail::line($this->person);
+        $text = MailText::line($text);
+        $name = MailText::line($this->person);
 
         return $name === '' ? $text : str_replace($name, FirstName::of($name), $text);
     }

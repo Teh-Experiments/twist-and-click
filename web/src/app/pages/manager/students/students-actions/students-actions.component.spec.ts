@@ -41,7 +41,7 @@ describe('StudentsActionsComponent', () => {
   const eva = student({ id: 3, name: 'Eva', invitation_pending: true, enrolments_count: 0 });
 
   async function render(dialogs = formDialogs(), shown = [lola, nora, eva]) {
-    const api = mockService(StudentsApiService, { inviteStudents: { sent: 1, failed: 0 } });
+    const api = mockService(StudentsApiService, { inviteStudents: { sent: 1 } });
     const engagement = mockService(EngagementApiService, {
       remindToRenew: { sent: 2, skipped: 0 },
     });

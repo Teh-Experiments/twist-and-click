@@ -7,7 +7,6 @@ use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Models\SpotClaim;
-use App\Support\Schedule\TeacherAccess;
 use Carbon\CarbonImmutable;
 
 /**
@@ -50,7 +49,7 @@ final readonly class HistoryEntry
     {
         $outcome = match (true) {
             $absence === null => self::DANCED,
-            TeacherAccess::isNoShow($absence, $session) => self::NO_SHOW,
+            $absence->isNoShow($session) => self::NO_SHOW,
             $absence->late => self::LATE,
             default => self::NOTICE,
         };

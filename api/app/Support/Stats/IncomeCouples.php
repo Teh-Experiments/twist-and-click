@@ -63,7 +63,7 @@ final class IncomeCouples
      * An enrolment's days from $first to $last in stretches: alone, or in a
      * couple (its id).
      *
-     * @return list<array{0: CarbonImmutable, 1: CarbonImmutable, 2: ?int}>
+     * @return list<array{first: CarbonImmutable, last: CarbonImmutable, couple: int|null}>
      */
     public function split(Enrolment $e, CarbonImmutable $first, CarbonImmutable $last): array
     {
@@ -80,13 +80,13 @@ final class IncomeCouples
                 continue;
             }
             if ($from->greaterThan($day)) {
-                $out[] = [$day, $from->subDay(), null];
+                $out[] = ['first' => $day, 'last' => $from->subDay(), 'couple' => null];
             }
-            $out[] = [$from, $to, $c->id];
+            $out[] = ['first' => $from, 'last' => $to, 'couple' => $c->id];
             $day = $to->addDay();
         }
         if (! $day->greaterThan($last)) {
-            $out[] = [$day, $last, null];
+            $out[] = ['first' => $day, 'last' => $last, 'couple' => null];
         }
 
         return $out;

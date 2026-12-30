@@ -6,7 +6,7 @@ use App\Enums\NoticeGroup;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Support\Enrolment\FirstClass;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailText;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\PushText;
 use Illuminate\Mail\Mailable;
@@ -52,11 +52,11 @@ class MovedToClass extends Mailable implements GoesToPhones
     public function content(): Content
     {
         return new Content(markdown: 'mail.moved-to-class', with: [
-            'school' => SchoolMail::school(),
-            'class' => SchoolMail::text($this->enrolment->danceClass->title()),
-            'old' => SchoolMail::text($this->left->title()),
+            'school' => MailText::school(),
+            'class' => MailText::text($this->enrolment->danceClass->title()),
+            'old' => MailText::text($this->left->title()),
             'lines' => app(FirstClass::class)->lines($this->enrolment, $this->locale),
-            'url' => SchoolMail::appUrl('student/classes'),
+            'url' => MailText::appUrl('student/classes'),
         ]);
     }
 }

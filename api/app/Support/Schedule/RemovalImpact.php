@@ -13,14 +13,16 @@ use App\Models\Term;
 use App\Models\WaitlistEntry;
 use App\Support\Attendance\UntoldVisitors;
 use App\Support\Enrolment\Enrolments;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
 use Carbon\CarbonImmutable;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 
 /**
  * What goes with class dates that are about to be removed, to ask the manager
  * first: a change that takes nothing of anyone's needs no question.
+ *
+ * @phpstan-type Impact array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}
+ * @phpstan-type Question array{message: string, confirm_required: true, impact: Impact}
  */
 class RemovalImpact
 {
@@ -33,7 +35,7 @@ class RemovalImpact
     /**
      * @param  Collection<int, ClassSession>  $sessions
      * @param  int  $students  how many are taken out of a class with them
-     * @return array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}
+     * @return Impact
      */
     public function of(Collection $sessions, int $students = 0): array
     {
@@ -55,10 +57,10 @@ class RemovalImpact
     /**
      * The question to ask before going on, or null when nobody loses anything.
      *
-     * @param  array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}  $impact
+     * @param  Impact  $impact
      * @param  string  $text  the translation that says it, given what goes (:what)
      * @param  Collection<int, ClassSession>|null  $sessions  the dates that go, to name the visitors nobody will write to
-     * @return array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}}|null
+     * @return Question|null
      */
     public function question(array $impact, string $text, ?Collection $sessions = null): ?array
     {
@@ -83,7 +85,7 @@ class RemovalImpact
      *
      * @param  DanceClass  $class  prepared, not saved yet
      * @param  list<int>|null  $teacherIds  the teachers it will have, or null when they stay
-     * @return array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}}|null
+     * @return Question|null
      */
     public function ofSaving(DanceClass $class, ?array $teacherIds = null): ?array
     {
@@ -122,7 +124,7 @@ class RemovalImpact
     /**
      * The same for a whole style that gets partners.
      *
-     * @return array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}}|null
+     * @return Question|null
      */
     public function ofPartnering(Discipline $discipline): ?array
     {
@@ -152,27 +154,19 @@ class RemovalImpact
     }
 
     /**
-     * Deletes a class or a term with its dates and enrolments, or returns
-     * what to confirm first.
+     * What deleting a class or a term takes with it: its dates and enrolments.
      *
-     * @param  string  $text  the translation that says what goes with it
-     * @return array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}}|null
+     * @param  string  $text  the translation that says it
+     * @return Question|null
      */
-    public function delete(DanceClass|Term $record, string $text, bool $confirmed): ?array
+    public function ofDeleting(DanceClass|Term $record, string $text): ?array
     {
-        return Timetable::change(function () use ($record, $text, $confirmed) {
-            $record = $record->newQuery()->findOrFail($record->id);
-            $sessions = $record->sessions()->get()->toBase();
-            $impact = $this->of($sessions, $record->enrolments()->distinct()->count('user_id'));
-            $waiting = $record instanceof DanceClass ? $this->waiting($record) : null;
-            $texts = array_filter([$this->question($impact, $text, $sessions)['message'] ?? null, $waiting]);
-            $question = $confirmed || $texts === [] ? null : ['message' => implode("\n\n", $texts), 'confirm_required' => true, 'impact' => $impact];
-            if ($question === null) {
-                $record->delete();
-            }
+        $sessions = $record->sessions()->get()->toBase();
+        $impact = $this->of($sessions, $record->enrolments()->distinct()->count('user_id'));
+        $waiting = $record instanceof DanceClass ? $this->waiting($record) : null;
+        $texts = array_filter([$this->question($impact, $text, $sessions)['message'] ?? null, $waiting]);
 
-            return $question;
-        });
+        return $texts === [] ? null : ['message' => implode("\n\n", $texts), 'confirm_required' => true, 'impact' => $impact];
     }
 
     /** The list of those who wait for a class goes with it. */
@@ -186,23 +180,6 @@ class RemovalImpact
     /** @param  Collection<int, ClassSession>  $sessions */
     private function days(Collection $sessions): string
     {
-        return SchoolMail::days($sessions->sortBy('starts_at')->map(fn (ClassSession $s) => $s->date->toDateString())->values()->all(), null);
-    }
-
-    /**
-     * The answer that asks it.
-     *
-     * @param  array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}}  $question
-     */
-    public function ask(array $question): JsonResponse
-    {
-        return response()->json([
-            /** @var string */
-            'message' => $question['message'],
-            /** @var bool */
-            'confirm_required' => $question['confirm_required'],
-            /** @var array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int} */
-            'impact' => $question['impact'],
-        ], 409);
+        return MailDates::days($sessions->sortBy('starts_at')->map(fn (ClassSession $s) => $s->date->toDateString())->values()->all(), null);
     }
 }

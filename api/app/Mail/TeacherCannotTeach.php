@@ -7,7 +7,8 @@ use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\User;
 use App\Support\Mail\LooksAgain;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
+use App\Support\Mail\MailText;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\PushText;
 use Illuminate\Mail\Mailable;
@@ -38,7 +39,7 @@ class TeacherCannotTeach extends Mailable implements GoesToPhones, LooksAgain
         return new Envelope(subject: __($this->back ? 'mail.teacher_back_subject' : 'mail.teacher_away_subject', [
             'name' => $this->teacher,
             'class' => $this->session->danceClass->title(),
-            'when' => SchoolMail::when($this->session, $this->locale),
+            'when' => MailDates::when($this->session, $this->locale),
         ]));
     }
 
@@ -59,7 +60,7 @@ class TeacherCannotTeach extends Mailable implements GoesToPhones, LooksAgain
         return new PushText(__("mail.teacher_{$kind}_title"), __("mail.teacher_{$kind}_body", [
             'name' => $this->teacher,
             'class' => $this->session->danceClass->title(),
-            'when' => SchoolMail::when($this->session, null),
+            'when' => MailDates::when($this->session, null),
             'room' => $this->session->place()->name,
         ]).($this->back ? '' : ' '.__('mail.teacher_away_after')), 'manager/sessions/'.$this->session->id, note: $this->note, noteOnPage: true);
     }
@@ -69,18 +70,18 @@ class TeacherCannotTeach extends Mailable implements GoesToPhones, LooksAgain
         $kind = $this->back ? 'back' : 'away';
 
         return new Content(markdown: 'mail.teacher-cannot-teach', with: [
-            'school' => SchoolMail::school(),
+            'school' => MailText::school(),
             'title' => __("mail.teacher_{$kind}_title"),
             'body' => __("mail.teacher_{$kind}_body", [
-                'name' => SchoolMail::text($this->teacher),
-                'class' => SchoolMail::text($this->session->danceClass->title()),
-                'when' => SchoolMail::when($this->session, $this->locale),
-                'room' => SchoolMail::text($this->session->place()->name),
+                'name' => MailText::text($this->teacher),
+                'class' => MailText::text($this->session->danceClass->title()),
+                'when' => MailDates::when($this->session, $this->locale),
+                'room' => MailText::text($this->session->place()->name),
             ]),
             // Not 'note': a public property of the same name would win over it.
-            'noteText' => SchoolMail::note($this->note),
+            'noteText' => MailText::note($this->note),
             'after' => $this->back ? null : __('mail.teacher_away_after'),
-            'url' => SchoolMail::appUrl('manager/sessions/'.$this->session->id),
+            'url' => MailText::appUrl('manager/sessions/'.$this->session->id),
         ]);
     }
 }

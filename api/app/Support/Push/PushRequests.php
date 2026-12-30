@@ -15,7 +15,7 @@ use Psr\Log\NullLogger;
 /**
  * The library that encrypts and signs notifications, only up to the request:
  * its own way of sending many at once needs a package that does not work with
- * the version of Guzzle that Laravel uses, so PushSender sends them.
+ * the version of Guzzle that Laravel uses, so PushClient sends them.
  */
 class PushRequests extends WebPush
 {

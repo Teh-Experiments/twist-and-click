@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Manager;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Models\Term;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use App\Support\Stats\TopStudents;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,7 +30,7 @@ class TopStudentsController extends Controller
      *   tied: int
      * }
      */
-    public function index(Request $request, TopStudents $top, SessionScheduler $scheduler): JsonResponse
+    public function index(Request $request, TopStudents $top, SchoolClock $clock): JsonResponse
     {
         $data = $request->validate([
             'year' => ['sometimes', 'integer', 'min:2000', 'max:2100'],
@@ -38,7 +38,7 @@ class TopStudentsController extends Controller
         ]);
         $list = isset($data['term_id'])
             ? $top->ofTerm(Term::query()->with('classPrices')->findOrFail((int) $data['term_id']))
-            : $top->ofYear((int) ($data['year'] ?? $scheduler->today()->year));
+            : $top->ofYear((int) ($data['year'] ?? $clock->today()->year));
 
         return response()->json(['currency' => Setting::current()->currency ?? 'EUR'] + $list);
     }

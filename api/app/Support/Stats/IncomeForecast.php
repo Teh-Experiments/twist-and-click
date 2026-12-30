@@ -5,7 +5,7 @@ namespace App\Support\Stats;
 use App\Models\Enrolment;
 use App\Models\RenewalAnswer;
 use App\Models\Term;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Support\Collection;
 
 /**
@@ -20,7 +20,7 @@ class IncomeForecast
     /** @var array<int, Collection<int, Enrolment>> by term id */
     private array $known = [];
 
-    public function __construct(private readonly SessionScheduler $scheduler) {}
+    public function __construct(private readonly SchoolClock $clock) {}
 
     /**
      * The enrolments of earlier terms expected to go on in this one; none
@@ -56,14 +56,14 @@ class IncomeForecast
 
     private function isToCome(Term $term): bool
     {
-        return $term->starts_on->greaterThan($this->scheduler->today());
+        return $term->starts_on->greaterThan($this->clock->today());
     }
 
     /** The term just before; one that has started and nobody was in says nothing, so the one before that. */
     private function termBefore(Term $term): ?Term
     {
         return Term::query()->where('starts_on', '<', $term->starts_on->toDateString())
-            ->where(fn ($q) => $q->whereHas('enrolments')->orWhere('starts_on', '>', $this->scheduler->today()->toDateString()))
+            ->where(fn ($q) => $q->whereHas('enrolments')->orWhere('starts_on', '>', $this->clock->today()->toDateString()))
             ->orderByDesc('starts_on')->first();
     }
 
@@ -74,9 +74,7 @@ class IncomeForecast
      */
     private function toItsEnd(Term $term): Collection
     {
-        return Enrolment::query()->where('term_id', $term->id)->toTermEnd()
-            ->whereHas('user', fn ($q) => $q->where('active', true))
-            ->whereHas('danceClass', fn ($q) => $q->where('active', true))
+        return Enrolment::query()->where('term_id', $term->id)->renewable()
             ->with('term.classPrices')->orderBy('id')->get()->toBase();
     }
 }

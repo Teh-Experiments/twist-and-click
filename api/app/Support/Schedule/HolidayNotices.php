@@ -8,7 +8,7 @@ use App\Mail\HolidayClosed;
 use App\Models\ClassSession;
 use App\Models\Holiday;
 use App\Models\User;
-use App\Support\Attendance\SessionRoster;
+use App\Support\Attendance\Rosters;
 use App\Support\Push\Notices;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -23,8 +23,8 @@ use Illuminate\Support\Collection;
 class HolidayNotices
 {
     public function __construct(
-        private readonly SessionScheduler $scheduler,
-        private readonly SessionRoster $roster,
+        private readonly SchoolClock $clock,
+        private readonly Rosters $rosters,
         private readonly Notices $notices,
         private readonly OffAndOn $offAndOn,
         private readonly ClassPage $page,
@@ -66,7 +66,7 @@ class HolidayNotices
     {
         return ClassSession::query()
             ->with(['danceClass.discipline', 'danceClass.level', 'danceClass.room', 'danceClass.teachers', 'room'])
-            ->whereBetween('date', [$from->max($this->scheduler->today())->toDateString(), $to->toDateString()])
+            ->whereBetween('date', [$from->max($this->clock->today())->toDateString(), $to->toDateString()])
             ->where('starts_at', '>', CarbonImmutable::now())
             ->orderBy('starts_at');
     }
@@ -80,7 +80,7 @@ class HolidayNotices
      */
     public function people(Collection $sessions): array
     {
-        $rosters = $this->roster->load($sessions);
+        $rosters = $this->rosters->load($sessions);
         $people = ['students' => [], 'teachers' => []];
         foreach ($sessions as $session) {
             foreach ($rosters[$session->id]->people() as $id) {

@@ -102,7 +102,7 @@ export type OtherContract = [
   Fits<Ok<'/auth/two-factor', 'post'>, { user: User }>,
   Fits<Ok<'/auth/demo', 'post'>, { user: User }>,
   Fits<Ok<'/profile', 'put'>, { user: User }>,
-  Fits<Ok<'/profile/two-factor', 'post'>, { secret: string; uri: string }>,
+  Fits<Ok<'/profile/two-factor', 'post'>, { data: { secret: string; uri: string } }>,
   Fits<Ok<'/profile/two-factor/confirm', 'post'>, { recovery_codes: string[]; user: User }>,
   Fits<Ok<'/install/status', 'get'>, InstallStatus>,
 ];

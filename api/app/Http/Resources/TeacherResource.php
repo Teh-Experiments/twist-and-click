@@ -25,7 +25,7 @@ class TeacherResource extends JsonResource
      */
     public static function relations(): array
     {
-        return ['taughtClasses' => fn ($q) => $q->with(['discipline', 'level'])->orderBy('weekday')->orderBy('starts_at'), 'covers' => fn ($q) => $q];
+        return ['taughtClasses' => fn ($q) => $q->with(['discipline', 'level'])->orderBy('weekday')->orderBy('starts_at')];
     }
 
     /**
@@ -46,7 +46,7 @@ class TeacherResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $this->loadMissing(self::relations());
+        $this->loadMissing([...self::relations(), 'covers']);
 
         return [
             'id' => $this->id,

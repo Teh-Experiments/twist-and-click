@@ -124,7 +124,7 @@ class NoticesTest extends CouplesTestCase
         config(['mail.default' => 'array']);
         $this->service->phoneOf($this->ana);
         $this->actingAs($this->manager)->patchJson("/api/manager/sessions/{$this->tuesday->id}", ['status' => 'cancelled', 'notify' => true])
-            ->assertOk()->assertJsonPath('emails', ['sent' => 1, 'teachers' => 0, 'failed' => 0, 'mail_configured' => false]);
+            ->assertOk()->assertJsonPath('emails', ['sent' => 1, 'teachers' => 0, 'mail_configured' => false]);
         $this->assertCount(1, $this->service->shown());
     }
 

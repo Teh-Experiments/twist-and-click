@@ -8,15 +8,16 @@ use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Models\PartnerRequest;
-use App\Models\Setting;
 use App\Models\User;
 use App\Support\Attendance\Absences;
 use App\Support\Enrolment\FirstClass;
 use App\Support\Mail\LooksAgain;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
+use App\Support\Mail\MailText;
 use App\Support\Partners\StillComing;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\PushText;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -106,7 +107,7 @@ class PartnerNews extends Mailable implements GoesToPhones, LooksAgain
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: __("mail.partner_{$this->news}_subject", ['name' => SchoolMail::line($this->name)] + $this->facts()));
+        return new Envelope(subject: __("mail.partner_{$this->news}_subject", ['name' => MailText::line($this->name)] + $this->facts()));
     }
 
     public static function noticeGroup(): NoticeGroup
@@ -121,7 +122,7 @@ class PartnerNews extends Mailable implements GoesToPhones, LooksAgain
 
     public function toPush(): PushText
     {
-        $facts = ['name' => SchoolMail::line($this->name)] + $this->facts();
+        $facts = ['name' => MailText::line($this->name)] + $this->facts();
         $lines = $this->togetherLines(plain: true);
 
         return new PushText(
@@ -135,15 +136,15 @@ class PartnerNews extends Mailable implements GoesToPhones, LooksAgain
 
     public function content(): Content
     {
-        $facts = array_map(SchoolMail::text(...), ['name' => $this->name] + $this->facts());
+        $facts = array_map(MailText::text(...), ['name' => $this->name] + $this->facts());
 
         return new Content(markdown: 'mail.partner-news', with: [
-            'school' => SchoolMail::school(),
+            'school' => MailText::school(),
             'title' => __("mail.partner_{$this->news}_title", $facts),
             'body' => __('mail.'.$this->bodyKey(), $facts),
             'after' => $this->after($facts),
             'lines' => $this->togetherLines(),
-            'url' => SchoolMail::appUrl('student'),
+            'url' => MailText::appUrl('student'),
         ]);
     }
 
@@ -184,11 +185,11 @@ class PartnerNews extends Mailable implements GoesToPhones, LooksAgain
     /** @return array<string, string> */
     private function facts(): array
     {
-        $day = fn (?string $date) => $date === null ? '' : SchoolMail::day($date, $this->locale, 'D MMMM');
+        $day = fn (?string $date) => $date === null ? '' : MailDates::day($date, $this->locale, 'D MMMM');
 
         return [
             'class' => $this->class->title(),
-            'when' => $this->session ? SchoolMail::when($this->session, $this->locale) : '',
+            'when' => $this->session ? MailDates::when($this->session, $this->locale) : '',
             'term' => (string) $this->term,
             'from' => $day($this->awayFrom),
             'until' => $day($this->awayUntil),
@@ -198,6 +199,6 @@ class PartnerNews extends Mailable implements GoesToPhones, LooksAgain
 
     private function moment(CarbonImmutable $at): string
     {
-        return SchoolMail::day($at->setTimezone(Setting::loaded()->timezone ?? config('app.timezone')), $this->locale, 'dddd D MMMM, HH:mm');
+        return MailDates::day($at->setTimezone(app(SchoolClock::class)->timezone()), $this->locale, 'dddd D MMMM, HH:mm');
     }
 }

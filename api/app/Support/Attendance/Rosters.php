@@ -7,6 +7,7 @@ use App\Models\ClassSession;
 use App\Models\Enrolment;
 use App\Models\SessionVisitor;
 use App\Models\SpotClaim;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
@@ -16,7 +17,7 @@ use Illuminate\Support\Collection;
  * classes who took an open spot and visitors without an account. Students on a
  * pause that day are not expected: they are listed apart, under "paused".
  */
-class SessionRoster
+class Rosters
 {
     public function __construct(private readonly Pauses $pauses) {}
 
@@ -80,90 +81,17 @@ class SessionRoster
     }
 
     /**
-     * Adds a date that went ahead to each expected student's own attendance:
-     * dates expected at, absences, and of those how many were notified in
-     * time or late.
+     * Whom to tell something about a date, with their account on: everyone who
+     * would have come (the students in the class, also those who reported an
+     * absence, so they know, and those who took an open spot in it), and those
+     * who teach it that day.
      *
-     * @param  array<int, array{sessions: int, absences: int, in_time: int, late: int}>  $byStudent  by user id
+     * @return array{0: Collection<int, User>, 1: Collection<int, User>} students, teachers
      */
-    public function tallyStudents(array &$byStudent, DateRoster $roster): void
+    public function toTell(ClassSession $session): array
     {
-        foreach ($roster->enrolments as $e) {
-            $byStudent[$e->user_id] ??= ['sessions' => 0, 'absences' => 0, 'in_time' => 0, 'late' => 0];
-            $byStudent[$e->user_id]['sessions']++;
-            if ($absence = $roster->absences->get($e->user_id)) {
-                $byStudent[$e->user_id]['absences']++;
-                $byStudent[$e->user_id][$absence->late ? 'late' : 'in_time']++;
-            }
-        }
-    }
+        $active = fn (Collection $ids) => User::query()->whereIn('id', $ids)->where('active', true)->with('pushDevices')->orderBy('name')->get();
 
-    /**
-     * The students covering open spots in a session, with the level they dance
-     * at in the class's discipline (their highest class this term), so a
-     * manager can see who is coming and from where.
-     *
-     * @return list<array{id: int, user_id: int, name: string, role: string, claimed_at: string, by_school: bool, level: ?string, higher_level: bool}>
-     */
-    public function covering(DateRoster $roster): array
-    {
-        return $this->coveringAll([$roster])[$roster->session->id];
-    }
-
-    /**
-     * covering() for many sessions, with the same few queries however many there are.
-     *
-     * @param  array<int, DateRoster>  $rosters
-     * @return array<int, list<array{id: int, user_id: int, name: string, role: string, claimed_at: string, by_school: bool, level: ?string, higher_level: bool}>> by session id
-     */
-    public function coveringAll(array $rosters): array
-    {
-        $sessions = new EloquentCollection(array_map(fn (DateRoster $r) => $r->session, $rosters));
-        $claims = new EloquentCollection(collect($rosters)->flatMap(fn (DateRoster $r) => $r->claims->all())->all());
-        if ($claims->isEmpty()) {
-            return $sessions->toBase()->mapWithKeys(fn (ClassSession $s) => [$s->id => []])->all();
-        }
-        $claims->loadMissing('user:id,name');
-        $sessions->loadMissing('danceClass.level');
-        $enrolments = Enrolment::query()
-            ->with('danceClass.level')
-            ->whereIn('term_id', $sessions->pluck('term_id')->unique())
-            ->whereIn('user_id', $claims->pluck('user_id')->unique())
-            ->get();
-
-        return collect($rosters)->mapWithKeys(fn (DateRoster $r) => [
-            $r->session->id => $this->describe($r, $enrolments),
-        ])->all();
-    }
-
-    /**
-     * @param  EloquentCollection<int, Enrolment>  $enrolments  of the claiming students, any class
-     * @return list<array{id: int, user_id: int, name: string, role: string, claimed_at: string, by_school: bool, level: ?string, higher_level: bool}>
-     */
-    private function describe(DateRoster $roster, EloquentCollection $enrolments): array
-    {
-        $session = $roster->session;
-        $class = $session->danceClass;
-        $levels = $enrolments
-            ->filter(fn (Enrolment $e) => $e->term_id === $session->term_id && $e->covers($session->date)
-                && $e->danceClass->discipline_id === $class->discipline_id)
-            ->groupBy('user_id')
-            ->map(fn (Collection $mine) => $mine->map(fn (Enrolment $e) => $e->danceClass->level)->sortByDesc('position')->first());
-
-        return $roster->claims->toBase()->map(function (SpotClaim $c) use ($levels, $class) {
-            $level = $levels->get($c->user_id);
-
-            return [
-                'id' => $c->id,
-                'user_id' => $c->user_id,
-                'name' => $c->user->name,
-                'role' => $c->role->value,
-                'claimed_at' => $c->claimed_at->toIso8601ZuluString(),
-                // A manager put them there; false when they took the spot themselves.
-                'by_school' => $c->added_by !== null,
-                'level' => $level?->name,
-                'higher_level' => $level !== null && $level->position > $class->level->position,
-            ];
-        })->values()->all();
+        return [$active($this->of($session)->people()), $active($session->teachersThatDay()->pluck('id'))];
     }
 }

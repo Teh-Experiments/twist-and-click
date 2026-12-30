@@ -6,6 +6,7 @@ use App\Enums\NoticeGroup;
 use App\Models\Notice;
 use App\Models\OutboxMessage;
 use App\Models\User;
+use App\Support\Mail\MailText;
 use App\Support\Mail\Outbox;
 use App\Support\Mail\SchoolMail;
 use Carbon\CarbonImmutable;
@@ -85,8 +86,8 @@ class Notices
         $notice = Notice::query()->create([
             'user_id' => $user->id,
             'group' => $message::noticeGroup(),
-            'title' => Str::limit(SchoolMail::line($says->title), 250),
-            'body' => SchoolMail::line($says->body),
+            'title' => Str::limit(MailText::line($says->title), 250),
+            'body' => MailText::line($says->body),
             'lines' => $says->lines === [] ? null : $says->lines,
             'note' => $says->note,
             'path' => $says->path,

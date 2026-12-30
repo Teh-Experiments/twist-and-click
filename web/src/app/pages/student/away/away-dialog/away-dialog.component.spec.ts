@@ -101,7 +101,7 @@ describe('AwayDialogComponent', () => {
 
   it('says why some classes cannot be told about here', async () => {
     const { el, days } = await render([
-      studentSession({ id: 3, absence: { id: 9, late: false, noticed_at: inHours(-1) } }),
+      studentSession({ id: 3, absence: { id: 9, late: false } }),
       studentSession({ id: 4, my_spot: { id: 5, role: 'leader' } }),
       studentSession({ id: 5, can_report: false, limit_reached: true }),
     ]);

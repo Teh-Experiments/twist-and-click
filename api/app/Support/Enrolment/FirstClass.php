@@ -7,8 +7,8 @@ use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\Enrolment;
 use App\Support\Attendance\Pauses;
-use App\Support\Mail\SchoolMail;
-use App\Support\Schedule\ScheduleChanges;
+use App\Support\Mail\MailDates;
+use App\Support\Schedule\ScheduleChangeNotices;
 use Carbon\CarbonImmutable;
 
 /**
@@ -42,12 +42,11 @@ class FirstClass
         $class = $enrolment->danceClass;
         $first = $this->session($enrolment, $from);
         // The class may have other times by then.
-        $change = $class->scheduleChange;
-        $times = $change !== null && $first !== null && ! $first->date->lessThan($change->from_date) ? $change : $class;
+        $times = $first === null ? $class : $class->timesOn($first->date);
 
-        $lines = ['mail.schedule_when' => SchoolMail::times(ScheduleChanges::times($times), $locale, $plain)];
+        $lines = ['mail.schedule_when' => MailDates::times(ScheduleChangeNotices::times($times), $locale, $plain)];
         if ($first !== null) {
-            $lines[$from === null ? 'mail.first_class' : 'mail.first_together'] = SchoolMail::when($first, $locale);
+            $lines[$from === null ? 'mail.first_class' : 'mail.first_together'] = MailDates::when($first, $locale);
         }
         if ($enrolment->role !== null) {
             $lines['mail.your_role'] = (string) __($enrolment->role === DanceRole::Both ? 'mail.both_roles' : 'spots.roles.'.$enrolment->role->value);

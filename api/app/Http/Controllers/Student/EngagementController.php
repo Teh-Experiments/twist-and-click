@@ -8,7 +8,7 @@ use App\Models\Term;
 use App\Support\Engagement\ChallengeProgress;
 use App\Support\Progress\TermGoal;
 use App\Support\Progress\TermWrapUp;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -21,10 +21,10 @@ class EngagementController extends Controller
      *
      * @response array{classes: int|null}
      */
-    public function goal(Request $request, SessionScheduler $scheduler, TermGoal $goals): JsonResponse
+    public function goal(Request $request, SchoolClock $clock, TermGoal $goals): JsonResponse
     {
         $data = $request->validate(['classes' => ['present', 'nullable', 'integer', 'min:1', 'max:'.TermGoal::MAX], 'term_id' => ['required', 'integer']]);
-        $term = $scheduler->currentTerm();
+        $term = $clock->currentTerm();
         abort_if($term === null, 422, __('students.no_term'));
         // Typed before midnight for a term that is over since.
         abort_if($term->id !== (int) $data['term_id'], 422, __('students.goal_term_over'));
@@ -37,9 +37,9 @@ class EngagementController extends Controller
      * The challenges running now, about to start (a week before) or ended in
      * the last two weeks that they are part of, with their own share.
      */
-    public function challenges(Request $request, SessionScheduler $scheduler, ChallengeProgress $progress): JsonResponse
+    public function challenges(Request $request, SchoolClock $clock, ChallengeProgress $progress): JsonResponse
     {
-        $today = $scheduler->today();
+        $today = $clock->today();
         $id = $request->user()->id;
         $challenges = Challenge::query()->with(['danceClass.discipline', 'danceClass.level'])
             ->where('starts_on', '<=', $today->addDays(7)->toDateString())
@@ -77,13 +77,13 @@ class EngagementController extends Controller
      *   offered: bool
      * }
      */
-    public function wrapUp(Request $request, SessionScheduler $scheduler, TermWrapUp $wrapUp): JsonResponse
+    public function wrapUp(Request $request, SchoolClock $clock, TermWrapUp $wrapUp): JsonResponse
     {
         $data = $request->validate(['term_id' => ['sometimes', 'integer']]);
         $offered = $wrapUp->offered($request->user());
         $term = isset($data['term_id'])
             ? Term::query()->whereKey($data['term_id'])->whereHas('enrolments', fn ($q) => $q->where('user_id', $request->user()->id))->first()
-            : $offered ?? $scheduler->currentTerm();
+            : $offered ?? $clock->currentTerm();
         abort_if($term === null, 404);
 
         return response()->json($wrapUp->for($request->user(), $term) + ['offered' => $offered?->id === $term->id]);

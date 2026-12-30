@@ -16,7 +16,7 @@ use App\Models\Setting;
 use App\Models\SpotClaim;
 use App\Models\StudentPause;
 use App\Models\Term;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
@@ -43,11 +43,6 @@ class AttendanceCache
         Level::class, RecoveryUse::class, Room::class, SessionVisitor::class, Setting::class, SpotClaim::class, StudentPause::class, Term::class,
     ];
 
-    private const TABLES = [
-        'absences', 'challenges', 'class_sessions', 'dance_classes', 'disciplines', 'enrolments',
-        'levels', 'recovery_uses', 'rooms', 'session_visitors', 'settings', 'spot_claims', 'student_pauses', 'terms',
-    ];
-
     /** Set to a new value by the first change in each request, so other requests see it. */
     private const CHANGED = 'attendance-figures:changed';
 
@@ -61,7 +56,7 @@ class AttendanceCache
 
     private int $versionAt = -1;
 
-    public function __construct(private readonly SessionScheduler $scheduler) {}
+    public function __construct(private readonly SchoolClock $clock) {}
 
     /** Listens to the models the figures are counted from. */
     public static function watch(): void
@@ -109,13 +104,14 @@ class AttendanceCache
         $this->versionAt = self::$changes;
         $query = DB::table('class_sessions')->where('starts_at', '<=', CarbonImmutable::now())
             ->selectRaw("'started' as t, count(*) as n, max(starts_at) as at");
-        foreach (self::TABLES as $table) {
+        foreach (self::MODELS as $model) {
+            $table = (new $model)->getTable();
             $query->unionAll(fn (Builder $q) => $q->from($table)->selectRaw('? as t, count(*) as n, max(updated_at) as at', [$table]));
         }
         $rows = $query->get()->map(fn (object $r) => $r->t.':'.$r->n.':'.$r->at)->implode('|');
 
         return $this->version = md5(implode('|', [
-            $rows, $this->scheduler->today()->toDateString(), rescue(fn () => Cache::get(self::CHANGED), report: false), self::$changes,
+            $rows, $this->clock->today()->toDateString(), rescue(fn () => Cache::get(self::CHANGED), report: false), self::$changes,
         ]));
     }
 }

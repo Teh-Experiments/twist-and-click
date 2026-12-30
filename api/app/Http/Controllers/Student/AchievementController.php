@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Support\Achievements\Achievements;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /** A student's own badges, and their choices about them. */
 class AchievementController extends Controller
@@ -17,11 +18,11 @@ class AchievementController extends Controller
     }
 
     /** They have been shown their new badges. */
-    public function seen(Request $request, Achievements $achievements): JsonResponse
+    public function seen(Request $request, Achievements $achievements): Response
     {
         $achievements->markSeen($request->user());
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 
     /** Whether they want to see achievements at all, and the badges they show first. */

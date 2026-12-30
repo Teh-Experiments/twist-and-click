@@ -162,7 +162,7 @@ class ScheduleTest extends TestCase
     public function test_manager_can_cancel_and_restore_one_session(): void
     {
         $this->term('2027-01-04', '2027-01-31');
-        $classId = $this->postJson('/api/manager/classes', $this->classData())->json('id');
+        $classId = $this->postJson('/api/manager/classes', $this->classData())->json('data.id');
         $session = ClassSession::query()->where('date', '2027-01-12')->firstOrFail();
 
         $this->patchJson("/api/manager/sessions/{$session->id}", ['status' => 'cancelled', 'open_spots_blocked' => true])
@@ -192,7 +192,7 @@ class ScheduleTest extends TestCase
     public function test_changing_the_weekday_moves_future_sessions_and_keeps_past_ones(): void
     {
         $this->term('2027-01-04', '2027-01-31');
-        $classId = $this->postJson('/api/manager/classes', $this->classData())->json('id');
+        $classId = $this->postJson('/api/manager/classes', $this->classData())->json('data.id');
 
         // Two weeks later, the class moves to Thursday.
         CarbonImmutable::setTestNow('2027-01-18 10:00:00');

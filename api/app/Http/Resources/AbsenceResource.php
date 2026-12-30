@@ -4,7 +4,6 @@ namespace App\Http\Resources;
 
 use App\Models\Absence;
 use App\Support\Attendance\Absences;
-use App\Support\Schedule\TeacherAccess;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -27,8 +26,7 @@ class AbsenceResource extends JsonResource
              *
              * @var bool
              */
-            'no_show' => $this->whenLoaded('session', fn () => TeacherAccess::isNoShow($this->resource, $this->session)),
-            'noticed_at' => $this->noticed_at->toIso8601ZuluString(),
+            'no_show' => $this->whenLoaded('session', fn () => $this->resource->isNoShow($this->session)),
             'by_manager' => $this->recorded_by !== null && $this->recorded_by !== $this->user_id,
             'session' => $this->whenLoaded('session', fn () => new SessionResource($this->session)),
             /**

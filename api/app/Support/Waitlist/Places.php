@@ -11,7 +11,7 @@ use App\Models\RenewalAnswer;
 use App\Models\Term;
 use App\Support\Enrolment\ClassLimits;
 use App\Support\Enrolment\TermChange;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -26,7 +26,7 @@ use Illuminate\Support\Collection;
 class Places
 {
     public function __construct(
-        private readonly SessionScheduler $scheduler,
+        private readonly SchoolClock $clock,
         private readonly TermChange $change,
         private readonly ClassLimits $limits,
     ) {}
@@ -40,9 +40,10 @@ class Places
     public function of(Collection $classes): array
     {
         $places = array_fill_keys($classes->pluck('id')->all(), []);
+        $today = $this->clock->today();
         $closing = $this->change->closing();
-        $next = $closing ? $this->change->next($closing) : $this->firstTerm();
-        $today = $this->scheduler->today();
+        // None to close: the school's first term has not started.
+        $next = $closing ? $closing->next() : Term::current($today);
 
         foreach (array_filter([$closing, $next]) as $term) {
             if ($term->ends_on->lessThan($today)) {
@@ -74,19 +75,13 @@ class Places
     public function expected(Term $term, Collection $classes): array
     {
         $closing = $this->change->closing();
-        if ($closing === null || ! $this->change->next($closing)?->is($term)) {
+        if ($closing === null || ! $closing->next()?->is($term)) {
             return [];
         }
         $there = $this->enrolled($term, $classes);
 
         return collect($this->staying($closing, $term, $classes))
             ->map(fn (array $people, int $class) => count(array_diff_key($people, $there[$class] ?? [])))->filter()->all();
-    }
-
-    /** Before the school's first term has started. */
-    private function firstTerm(): ?Term
-    {
-        return Term::query()->orderBy('starts_on')->first();
     }
 
     /** @return Collection<int|string, int> class ids as keys */
@@ -105,7 +100,7 @@ class Places
     private function enrolled(Term $term, Collection $classes): array
     {
         return $this->byClass(Enrolment::query()->where('term_id', $term->id)->whereIn('dance_class_id', $classes->pluck('id'))
-            ->notEndedBy($this->scheduler->referenceDay($term))
+            ->notEndedBy($this->clock->referenceDay($term))
             // Whoever changes role today has two until midnight: the new one counts.
             ->orderBy('starts_on')->orderBy('id')->get());
     }

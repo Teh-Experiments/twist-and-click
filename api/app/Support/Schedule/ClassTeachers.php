@@ -39,16 +39,6 @@ class ClassTeachers
     }
 
     /**
-     * Before saving a class that may have had only a name (HeldDates).
-     *
-     * @param  list<int>|null  $ids
-     */
-    public function keepName(DanceClass $class, ?array $ids): void
-    {
-        $this->held->keepName($class, $ids);
-    }
-
-    /**
      * Tells the ones that teach it from now on, and those that don't any
      * more. Changed back a moment later, nobody hears of it.
      *

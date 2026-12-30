@@ -155,7 +155,6 @@ export interface CancellationEmails {
   sent: number;
   /** Emails to the class's teachers with an account. */
   teachers?: number;
-  failed?: number;
   mail_configured: boolean;
 }
 

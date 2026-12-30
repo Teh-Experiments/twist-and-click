@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ClassSession;
 use App\Models\SessionVisitor;
 use App\Support\Attendance\Visitors;
+use App\Support\System\AskFirst;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -35,7 +36,7 @@ class VisitorController extends Controller
     {
         $data = $request->validate(self::RULES + self::PRICE);
         if (! $request->boolean('confirm') && $question = $this->visitors->question($session, $data['name'])) {
-            return response()->json(['message' => $question, 'confirm_required' => true], 409);
+            return AskFirst::answer($question);
         }
         $visitor = $this->visitors->add($session, $data, $request->user(), priced: true);
 

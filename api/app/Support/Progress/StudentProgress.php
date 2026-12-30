@@ -5,7 +5,7 @@ namespace App\Support\Progress;
 use App\Models\Holiday;
 use App\Models\Term;
 use App\Models\User;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -23,21 +23,22 @@ class StudentProgress
 
     public const PERIODS = ['term', 'year', 'all'];
 
-    public function __construct(private readonly SessionScheduler $scheduler, private readonly TermGoal $goals) {}
+    /** A term needs this many classes of theirs to be anyone's "best term". */
+    private const BEST_TERM_MIN = 4;
+
+    public function __construct(private readonly SchoolClock $clock, private readonly TermGoal $goals) {}
 
     /** @return array<string, mixed> */
-    public function for(User $student, string $period, ?StudentHistory $history = null): array
+    public function for(User $student, string $period): array
     {
-        $history ??= StudentHistory::of($student);
-        $today = $this->scheduler->today();
-        $term = $this->scheduler->currentTerm();
+        $history = StudentHistory::of($student);
+        $today = $this->clock->today();
+        $term = $this->clock->currentTerm();
         $entries = match ($period) {
             'term' => $term ? $this->inTerm($history->entries, $term) : collect(),
             'year' => $history->entries->filter(fn (HistoryEntry $e) => $e->date >= $today->startOfYear()->toDateString())->values(),
             default => $history->entries,
         };
-        $journey = new ProgressJourney($history);
-
         $summary = $this->summary($entries);
 
         return [
@@ -53,7 +54,7 @@ class StudentProgress
             'weeks' => $this->weeks($history->entries, $today),
             // Every style in their history, so each keeps one colour on the page.
             'styles' => $this->disciplines($history->entries, danced: false)->map(fn (array $d) => ['id' => $d['id'], 'name' => $d['name'], 'colour' => $d['colour']])->sortBy('id')->values(),
-            'bests' => $journey->bests(),
+            'bests' => $this->bests($history),
         ];
     }
 
@@ -67,20 +68,19 @@ class StudentProgress
      */
     public function summary(Collection $entries): array
     {
-        $own = $entries->filter(fn (HistoryEntry $e) => $e->isClass());
+        $own = Attended::of($entries->filter(fn (HistoryEntry $e) => $e->isClass()));
         $danced = $entries->filter(fn (HistoryEntry $e) => $e->danced());
-        $ownDanced = $own->filter(fn (HistoryEntry $e) => $e->danced())->count();
 
         return [
-            'held' => $own->count(),
-            'own_danced' => $ownDanced,
-            'attendance' => $own->count() ? round($ownDanced / $own->count(), 4) : null,
+            'held' => $own->held,
+            'own_danced' => $own->danced,
+            'attendance' => $own->rate(),
             'danced' => $danced->count(),
             'minutes' => $danced->sum(fn (HistoryEntry $e) => $e->minutes()),
             'spots' => $danced->filter(fn (HistoryEntry $e) => $e->isSpot())->count(),
             'recoveries' => $danced->filter(fn (HistoryEntry $e) => $e->kind === HistoryEntry::KIND_RECOVERY)->count(),
-            'notices' => $own->filter(fn (HistoryEntry $e) => $e->outcome === HistoryEntry::NOTICE)->count(),
-            'late' => $own->filter(fn (HistoryEntry $e) => in_array($e->outcome, [HistoryEntry::LATE, HistoryEntry::NO_SHOW], true))->count(),
+            'notices' => $own->notices,
+            'late' => $own->late,
         ];
     }
 
@@ -159,7 +159,6 @@ class StudentProgress
     private function activity(Collection $entries, CarbonImmutable $today): array
     {
         $from = $this->firstWeek($today)->toDateString();
-        $tz = $this->scheduler->timezone();
 
         return [
             'from' => $from,
@@ -174,7 +173,7 @@ class StudentProgress
                     'colour' => $e->danceClass()->discipline->colour,
                 ] : null,
                 'level' => $e->danceClass()?->level->name,
-                'start' => $e->session?->starts_at->setTimezone($tz)->format('H:i'),
+                'start' => $e->session ? $this->clock->hour($e->session->starts_at) : null,
             ])->values(),
             'holidays' => Holiday::query()->where('ends_on', '>=', $from)->where('starts_on', '<=', $today->toDateString())
                 ->orderBy('starts_on')->get()
@@ -205,5 +204,34 @@ class StudentProgress
         }
 
         return $rows;
+    }
+
+    /**
+     * Their personal bests: busiest week, best term, first day and totals.
+     *
+     * @return array<string, mixed>
+     */
+    private function bests(StudentHistory $history): array
+    {
+        $danced = $history->danced();
+        $week = $danced->countBy(fn (HistoryEntry $e) => $e->week())->sortKeys()->sortDesc();
+        $term = $history->classes()->groupBy(fn (HistoryEntry $e) => $e->session->term_id)
+            ->filter(fn (Collection $items) => $items->count() >= self::BEST_TERM_MIN)
+            ->map(fn (Collection $items) => [
+                'name' => $items->first()->enrolment->term->name,
+                'held' => $items->count(),
+                'attendance' => Attended::of($items)->rate(),
+                'starts' => $items->first()->enrolment->term->starts_on->toDateString(),
+            ])
+            // The best attendance; between equals, the latest term.
+            ->sortBy([['attendance', 'desc'], ['starts', 'desc']])->first();
+
+        return [
+            'since' => $danced->first()?->date,
+            'danced' => $danced->count(),
+            'minutes' => $danced->sum(fn (HistoryEntry $e) => $e->minutes()),
+            'busiest_week' => $week->isEmpty() ? null : ['week' => $week->keys()->first(), 'danced' => $week->first()],
+            'best_term' => $term ? collect($term)->except('starts')->all() : null,
+        ];
     }
 }

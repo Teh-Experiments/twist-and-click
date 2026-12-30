@@ -3,7 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Setting;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailText;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -24,9 +24,9 @@ class EmailChanged extends Mailable
     public function content(): Content
     {
         return new Content(markdown: 'mail.email-changed', with: [
-            'school' => SchoolMail::school(),
+            'school' => MailText::school(),
             // Shown as text: a link here would be a gift to phishers.
-            'masked' => SchoolMail::text(self::mask($this->newEmail)),
+            'masked' => MailText::text(self::mask($this->newEmail)),
         ]);
     }
 

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Casts\PlainDate;
 use App\Enums\PriceUnit;
 use App\Enums\TermPeriod;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
@@ -30,6 +31,36 @@ class Term extends Model
             // Only in the list of terms (see TermController::index).
             'visit_price' => 'float',
         ];
+    }
+
+    /** The one that runs that day; terms never overlap. */
+    public static function runningOn(CarbonImmutable $day): ?self
+    {
+        return self::query()->where('starts_on', '<=', $day->toDateString())->where('ends_on', '>=', $day->toDateString())->first();
+    }
+
+    /** The one that runs that day, or else the next one to start, or else the last one. */
+    public static function current(CarbonImmutable $day): ?self
+    {
+        return self::runningOn($day)
+            ?? self::query()->where('starts_on', '>', $day->toDateString())->orderBy('starts_on')->first()
+            ?? self::lastToStart();
+    }
+
+    /** The last one there is. */
+    public static function lastToStart(): ?self
+    {
+        return self::query()->orderByDesc('starts_on')->first();
+    }
+
+    public function previous(): ?self
+    {
+        return self::query()->where('starts_on', '<', $this->starts_on->toDateString())->orderByDesc('starts_on')->first();
+    }
+
+    public function next(): ?self
+    {
+        return self::query()->where('starts_on', '>', $this->starts_on->toDateString())->orderBy('starts_on')->first();
     }
 
     /** @return HasMany<Enrolment, $this> */

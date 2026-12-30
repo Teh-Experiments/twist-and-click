@@ -5,14 +5,14 @@ namespace App\Support\Schedule;
 use App\Enums\CancelReason;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
 use Carbon\CarbonImmutable;
 use Illuminate\Validation\ValidationException;
 
 /** One class at a time in a room: whether a weekly class can have the times and room about to be saved. */
 class RoomClashes
 {
-    public function __construct(private readonly SessionScheduler $scheduler) {}
+    public function __construct(private readonly SchoolClock $clock, private readonly SessionScheduler $scheduler) {}
 
     /** Refuses a prepared class when another active one is in its room at the same time, now or from the date of a change. */
     public function refuse(DanceClass $class): void
@@ -25,7 +25,7 @@ class RoomClashes
             ->when($class->exists, fn ($q) => $q->whereKeyNot($class->id))
             ->get();
         foreach ($others as $other) {
-            $time = ClassTimes::clash($class, $other, sameRoom: true, from: $this->scheduler->today()->toDateString());
+            $time = ClassTimes::clash($class, $other, sameRoom: true, from: $this->clock->today()->toDateString());
             if ($time !== null) {
                 throw ValidationException::withMessages(['room_id' => __('school.room_busy', ['time' => $time, 'class' => $other->title()])]);
             }
@@ -37,7 +37,7 @@ class RoomClashes
     /** The same with the dates of other classes that a manager moved into the room, for that day only. */
     private function refuseDateClash(DanceClass $class): void
     {
-        $today = $this->scheduler->today();
+        $today = $this->clock->today();
         $off = ClassSession::query()->where('dance_class_id', $class->id ?? 0)->where('date', '>=', $today->toDateString())
             ->where(fn ($q) => $q->where('cancel_reason', CancelReason::Manual)->orWhere->moved())
             ->get()->map(fn (ClassSession $s) => $s->date->toDateString())->flip();
@@ -51,7 +51,7 @@ class RoomClashes
                 || $class->starts_on?->greaterThan($date->date)) {
                 continue;
             }
-            $start = $date->date->shiftTimezone($this->scheduler->timezone())->setTimeFromTimeString($times->starts_at);
+            $start = $date->date->shiftTimezone($this->clock->timezone())->setTimeFromTimeString($times->starts_at);
             if ($start->lessThan($date->ends_at) && $start->addMinutes($times->duration_minutes)->greaterThan($date->starts_at)) {
                 $this->busyOn($date);
             }
@@ -85,8 +85,8 @@ class RoomClashes
     private function busyOn(ClassSession $date): never
     {
         throw ValidationException::withMessages(['room_id' => __('school.room_busy_on', [
-            'date' => SchoolMail::day($date->date, null, 'D MMMM'),
-            'time' => $date->starts_at->setTimezone($this->scheduler->timezone())->format('H:i'),
+            'date' => MailDates::day($date->date, null, 'D MMMM'),
+            'time' => $this->clock->hour($date->starts_at),
             'class' => $date->danceClass->title(),
         ])]);
     }

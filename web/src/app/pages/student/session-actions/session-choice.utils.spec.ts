@@ -3,7 +3,7 @@ import { choiceFor, keptBecause } from './session-choice.utils';
 
 describe('choiceFor', () => {
   const now = Date.now();
-  const absence = { id: 1, late: false, noticed_at: inHours(-1) };
+  const absence = { id: 1, late: false };
   const choice = (over: Parameters<typeof studentSession>[0]) =>
     choiceFor(studentSession({ deadline: inHours(2), starts_at: inHours(6), ...over }), now);
 

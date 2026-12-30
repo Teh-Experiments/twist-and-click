@@ -6,13 +6,10 @@ use App\Enums\CancelReason;
 use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
-use App\Models\Enrolment;
 use App\Models\Holiday;
-use App\Models\Setting;
 use App\Models\Term;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonPeriod;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -26,64 +23,15 @@ use Illuminate\Support\Facades\DB;
  */
 class SessionScheduler
 {
-    /** @var Collection<int, Holiday>|null */
-    private ?Collection $holidays = null;
-
-    public function __construct(private readonly RemovedDates $removed) {}
-
-    public function timezone(): string
-    {
-        return Setting::loaded()->timezone ?? config('app.timezone');
-    }
-
-    /** Today's local date at the school, as a plain date (midnight UTC). */
-    public function today(): CarbonImmutable
-    {
-        return CarbonImmutable::parse(CarbonImmutable::now($this->timezone())->toDateString());
-    }
-
-    /**
-     * The term running today, or else the next one to start, or else the last one.
-     */
-    public function currentTerm(): ?Term
-    {
-        $today = $this->today()->toDateString();
-
-        return Term::query()->where('starts_on', '<=', $today)->where('ends_on', '>=', $today)->first()
-            ?? Term::query()->where('starts_on', '>', $today)->orderBy('starts_on')->first()
-            ?? Term::query()->orderByDesc('ends_on')->first();
-    }
-
-    /**
-     * Enrolments in the current term that cover today (or the term's first or
-     * last day, when today falls outside it): who is in each class right now.
-     * Null when there are no terms.
-     *
-     * @return Builder<Enrolment>|null
-     */
-    public function currentEnrolments(): ?Builder
-    {
-        $term = $this->currentTerm();
-        if (! $term) {
-            return null;
-        }
-
-        return Enrolment::query()->where('enrolments.term_id', $term->id)->covering($this->referenceDay($term));
-    }
-
-    /** The day a term's numbers are taken on: today, kept inside the term. */
-    public function referenceDay(Term $term): CarbonImmutable
-    {
-        return $this->today()->max($term->starts_on)->min($term->ends_on);
-    }
+    public function __construct(private readonly RemovedDates $removed, private readonly SchoolClock $clock) {}
 
     /** Rebuilds future sessions of one class in every current or future term. */
     public function syncClass(DanceClass $class): void
     {
-        $this->holidays = null;
         DB::transaction(function () use ($class) {
+            $holidays = Holiday::query()->get()->toBase();
             foreach ($this->openTerms() as $term) {
-                $this->sync($class, $term);
+                $this->sync($class, $term, $holidays);
             }
         });
     }
@@ -91,19 +39,19 @@ class SessionScheduler
     /** Rebuilds future sessions of every class in one term. */
     public function syncTerm(Term $term): void
     {
-        $this->holidays = null;
         DB::transaction(function () use ($term) {
-            DanceClass::query()->each(fn (DanceClass $class) => $this->sync($class, $term, studentsToo: true));
+            $holidays = Holiday::query()->get()->toBase();
+            DanceClass::query()->each(fn (DanceClass $class) => $this->sync($class, $term, $holidays, studentsToo: true));
         });
     }
 
     /** Rebuilds every future session, e.g. after the school's time zone changes. */
     public function syncAll(): void
     {
-        $this->holidays = null;
         DB::transaction(function () {
+            $holidays = Holiday::query()->get()->toBase();
             foreach ($this->openTerms() as $term) {
-                DanceClass::query()->each(fn (DanceClass $class) => $this->sync($class, $term));
+                DanceClass::query()->each(fn (DanceClass $class) => $this->sync($class, $term, $holidays));
             }
         });
     }
@@ -115,26 +63,14 @@ class SessionScheduler
      */
     public function applyHolidays(CarbonImmutable $from, CarbonImmutable $to): void
     {
-        $this->holidays = null;
-
+        $holidays = Holiday::query()->get()->toBase();
         ClassSession::query()
             ->where('starts_at', '>', CarbonImmutable::now())
             ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
             ->where(fn ($q) => $q->whereNull('cancel_reason')->orWhere('cancel_reason', CancelReason::Holiday))
-            ->each(function (ClassSession $session) {
-                $session->fill($this->holidayState($session->date))->save();
+            ->each(function (ClassSession $session) use ($holidays) {
+                $session->fill($this->holidayState($session->date, $holidays))->save();
             });
-    }
-
-    /** The holiday covering a local date, if any. */
-    public function holidayOn(CarbonImmutable $date): ?Holiday
-    {
-        $this->holidays ??= Holiday::query()->get();
-        $day = $date->toDateString();
-
-        return $this->holidays->first(
-            fn (Holiday $h) => $h->starts_on->toDateString() <= $day && $h->ends_on->toDateString() >= $day,
-        );
     }
 
     /**
@@ -171,8 +107,11 @@ class SessionScheduler
         return $existing->except(array_map(fn (CarbonImmutable $d) => $d->toDateString(), $wanted))->values();
     }
 
-    /** @param  bool  $studentsToo  their notices for a date that goes come back with it */
-    private function sync(DanceClass $class, Term $term, bool $studentsToo = false): void
+    /**
+     * @param  Collection<int, Holiday>  $holidays
+     * @param  bool  $studentsToo  their notices for a date that goes come back with it
+     */
+    private function sync(DanceClass $class, Term $term, Collection $holidays, bool $studentsToo = false): void
     {
         [$existing, $wanted] = $this->plan($class, $term);
         $before = $wanted === [] ? collect() : $this->removed->of($class);
@@ -188,14 +127,14 @@ class SessionScheduler
             ]);
             $session->fill($this->placement($class, $session, $date));
             if ($session->cancel_reason !== CancelReason::Manual) {
-                $session->fill($this->holidayState($date));
+                $session->fill($this->holidayState($date, $holidays));
             }
             $was = $session->exists ? null : $before->get($key);
             $was === null ? $session->save() : $this->removed->restore($session, $was);
         }
 
         $gone = $existing->except(array_keys($keep));
-        $this->removed->keep($class, $gone->values(), $studentsToo, $this->today());
+        $this->removed->keep($class, $gone->values(), $studentsToo, $this->clock->today());
         $gone->each->delete();
     }
 
@@ -211,12 +150,12 @@ class SessionScheduler
         [$held, $existing] = ClassSession::query()
             ->where('dance_class_id', $class->id)
             ->where('term_id', $term->id)
-            ->where('date', '>=', $this->today()->toDateString())
+            ->where('date', '>=', $this->clock->today()->toDateString())
             ->get()
             ->toBase() // a plain collection: Eloquent's except() works on primary keys
             ->keyBy(fn (ClassSession $s) => $s->date->toDateString())
             ->partition(fn (ClassSession $s) => $s->starts_at->lessThanOrEqualTo($now));
-        $first = $held->isEmpty() ? $this->today() : $this->today()->addDay();
+        $first = $held->isEmpty() ? $this->clock->today() : $this->clock->today()->addDay();
         $from = $term->starts_on->max($first)->max($class->starts_on ?? $term->starts_on);
 
         $wanted = [];
@@ -235,7 +174,7 @@ class SessionScheduler
     /** A class saved this evening was not held this morning: only a date that has not started is added. */
     private function stillToCome(DanceClass $class, CarbonImmutable $date, CarbonImmutable $now): bool
     {
-        return CarbonImmutable::parse($date->toDateString().' '.$class->timesOn($date)->starts_at, $this->timezone())->greaterThan($now);
+        return $this->clock->at($date, $class->timesOn($date)->starts_at)->greaterThan($now);
     }
 
     /**
@@ -247,7 +186,7 @@ class SessionScheduler
     public function placement(DanceClass $class, ClassSession $session, CarbonImmutable $date): array
     {
         $times = $class->timesOn($date);
-        $start = CarbonImmutable::parse($date->toDateString().' '.($session->own_starts_at ?? $times->starts_at), $this->timezone());
+        $start = $this->clock->at($date, $session->own_starts_at ?? $times->starts_at);
         $roomId = $session->own_room_id ?? $times->room_id;
 
         return [
@@ -258,11 +197,12 @@ class SessionScheduler
     }
 
     /**
+     * @param  Collection<int, Holiday>  $holidays
      * @return array<string, mixed>
      */
-    private function holidayState(CarbonImmutable $date): array
+    private function holidayState(CarbonImmutable $date, Collection $holidays): array
     {
-        $holiday = $this->holidayOn($date);
+        $holiday = $holidays->first(fn (Holiday $h) => $h->covers($date));
 
         return $holiday
             ? ['status' => SessionStatus::Cancelled, 'cancel_reason' => CancelReason::Holiday, 'holiday_id' => $holiday->id]
@@ -272,7 +212,7 @@ class SessionScheduler
     /** @return Collection<int, Term> */
     private function openTerms(): Collection
     {
-        return Term::query()->where('ends_on', '>=', $this->today()->toDateString())->get();
+        return Term::query()->where('ends_on', '>=', $this->clock->today()->toDateString())->get();
     }
 
     /**
@@ -281,7 +221,7 @@ class SessionScheduler
      */
     public function firstOpenDay(int $classId, ?int $termId = null): CarbonImmutable
     {
-        $today = $this->today();
+        $today = $this->clock->today();
         $started = ClassSession::query()
             ->where('dance_class_id', $classId)
             ->when($termId !== null, fn ($q) => $q->where('term_id', $termId))

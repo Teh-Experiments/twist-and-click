@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsureDatabaseUpToDate;
 use App\Http\Middleware\EnsureInstalled;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\EnsureTwoStep;
 use App\Http\Middleware\OpenDemoCopy;
 use App\Http\Middleware\RequireHttps;
 use App\Http\Middleware\RunDueTasks;
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => EnsureRole::class,
+            'two-step' => EnsureTwoStep::class,
             'installed' => EnsureInstalled::class,
             'up-to-date' => EnsureDatabaseUpToDate::class,
             'not-demo' => BlockInDemo::class,

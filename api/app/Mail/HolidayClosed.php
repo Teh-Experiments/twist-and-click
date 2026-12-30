@@ -7,7 +7,8 @@ use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\User;
 use App\Support\Mail\LooksAgain;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
+use App\Support\Mail\MailText;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\OpensPage;
 use App\Support\Push\PushText;
@@ -81,22 +82,22 @@ class HolidayClosed extends Mailable implements GoesToPhones, LooksAgain
         $sessions = $this->sessions()->with(['danceClass.discipline', 'danceClass.level'])->orderBy('starts_at')->get();
 
         return new Content(markdown: 'mail.holiday-closed', with: [
-            'school' => SchoolMail::school(),
-            'name' => SchoolMail::text($this->holiday),
+            'school' => MailText::school(),
+            'name' => MailText::text($this->holiday),
             'dates' => $this->dates(),
             'classes' => $sessions->take(self::LISTED)->map(fn (ClassSession $s) => [
-                'class' => SchoolMail::text($s->danceClass->title()),
-                'when' => SchoolMail::when($s, $this->locale),
+                'class' => MailText::text($s->danceClass->title()),
+                'when' => MailDates::when($s, $this->locale),
             ])->all(),
             'more' => max(0, $sessions->count() - self::LISTED),
-            'url' => SchoolMail::appUrl($this->page),
+            'url' => MailText::appUrl($this->page),
         ]);
     }
 
     /** "24 December – 6 January", or one day. */
     private function dates(): string
     {
-        $day = fn (string $date) => SchoolMail::day($date, $this->locale, 'D MMMM');
+        $day = fn (string $date) => MailDates::day($date, $this->locale, 'D MMMM');
 
         return $this->firstDay === $this->lastDay ? $day($this->firstDay) : $day($this->firstDay).' – '.$day($this->lastDay);
     }

@@ -185,6 +185,10 @@ only through `@spartan-ng/helm/<name>`.
   a request) is forgotten in `App\Support\Privacy\ErasePerson`, with a line in
   `PersonalDataTest`. Someone whose data was deleted (`users.erased_at`) is in
   no list.
+- "Are you sure?" is a 409 made by `App\Support\System\AskFirst`, and "done, with
+  nothing to say" is `response()->noContent()`. The rules for a person's name,
+  email, phone and password come from `App\Rules\PersonRules`. `{student}`,
+  `{teacher}` and `{manager}` in a route only find someone of that role.
 - What a school can switch off refuses with `App\Support\System\SwitchedOff`, never
   a bare 403: a page left open then says why.
 - Whatever takes the school's data out or can't be undone (a copy of the

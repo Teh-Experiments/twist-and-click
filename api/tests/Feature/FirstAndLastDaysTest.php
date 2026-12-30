@@ -14,6 +14,7 @@ use App\Models\Setting;
 use App\Models\StudentPause;
 use App\Models\Term;
 use App\Models\User;
+use App\Support\Schedule\SchoolClock;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
@@ -146,10 +147,10 @@ class FirstAndLastDaysTest extends CouplesTestCase
         $spring = Term::query()->create(['name' => 'Spring', 'starts_on' => '2027-03-01', 'ends_on' => '2027-04-30', 'period' => 'monthly']);
         $remind = fn () => $this->actingAs($this->manager)->postJson('/api/manager/students/reminders', ['term_id' => $this->term->id, 'ids' => [$this->ana->id]]);
         $this->today('2027-02-28');
-        $this->assertTrue(app(SessionScheduler::class)->currentTerm()->is($this->term));
+        $this->assertTrue(app(SchoolClock::class)->currentTerm()->is($this->term));
         $remind()->assertOk();
         $this->today('2027-03-01');
-        $this->assertTrue(app(SessionScheduler::class)->currentTerm()->is($spring));
+        $this->assertTrue(app(SchoolClock::class)->currentTerm()->is($spring));
         $remind()->assertUnprocessable();
     }
 

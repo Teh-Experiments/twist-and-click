@@ -2,57 +2,52 @@
 
 namespace App\Support\Schedule;
 
+use App\Enums\CancelReason;
+use App\Enums\SessionStatus;
 use App\Mail\ClassesBackOn;
 use App\Mail\SessionCancelled;
 use App\Models\ClassSession;
+use App\Models\Holiday;
 use App\Models\User;
-use App\Support\Attendance\SessionRoster;
+use App\Support\Attendance\Rosters;
 use App\Support\Mail\SchoolMail;
 use App\Support\Push\Notices;
 use Closure;
-use Illuminate\Support\Collection;
 
 /**
- * Tells the students expected at a session when a manager cancels it or puts
- * it back on, and the teachers of that day who have an account.
+ * A manager cancels one date or puts it back on, and the students expected at
+ * it and the teachers of that day are told.
  */
 class Cancellations
 {
     public function __construct(
-        private readonly SessionRoster $roster,
+        private readonly Rosters $rosters,
+        private readonly DateChanges $dates,
         private readonly Notices $notices,
         private readonly OffAndOn $offAndOn,
         private readonly ClassPage $page,
     ) {}
 
-    /**
-     * Everyone who would have come: the students in the class on that date
-     * (also those who reported an absence, so they know) and those who took
-     * an open spot in it.
-     *
-     * @return Collection<int, User>
-     */
-    public function recipients(ClassSession $session): Collection
+    /** Once saved, notify() tells people. */
+    public function cancel(ClassSession $session): void
     {
-        return User::query()->whereIn('id', $this->roster->of($session)->people())->where('active', true)->with('pushDevices')->orderBy('name')->get();
+        $session->update(['status' => SessionStatus::Cancelled, 'cancel_reason' => CancelReason::Manual, 'holiday_id' => null]);
+    }
+
+    /** Not on a holiday, nor when another class was moved to its room and hour meanwhile. */
+    public function putBackOn(ClassSession $session): void
+    {
+        $day = $session->date->toDateString();
+        abort_if(Holiday::query()->where('starts_on', '<=', $day)->where('ends_on', '>=', $day)->exists(), 422, __('school.session_on_holiday'));
+        $busy = $session->status === SessionStatus::Cancelled ? $this->dates->roomBusy($session, $session->place()->id) : null;
+        abort_if($busy !== null, 422, $busy ?? '');
+        $session->update(['status' => SessionStatus::Scheduled, 'cancel_reason' => null, 'holiday_id' => null]);
     }
 
     /**
-     * Those who teach it that day, with an account that is on.
+     * It was just cancelled.
      *
-     * @return Collection<int, User>
-     */
-    public function teachers(ClassSession $session): Collection
-    {
-        $ids = $session->teachersThatDay()->pluck('id');
-
-        return User::query()->whereIn('id', $ids)->where('active', true)->with('pushDevices')->orderBy('name')->get();
-    }
-
-    /**
-     * The class is cancelled.
-     *
-     * @return array{sent: int, teachers: int, failed: int, mail_configured: bool}
+     * @return array{sent: int, teachers: int, mail_configured: bool}
      */
     public function notify(ClassSession $session, ?string $note): array
     {
@@ -60,10 +55,10 @@ class Cancellations
     }
 
     /**
-     * The class was cancelled and takes place after all: for whoever was told
+     * It was cancelled and takes place after all: for whoever was told
      * that it was cancelled, or should have been.
      *
-     * @return array{sent: int, teachers: int, failed: int, mail_configured: bool}
+     * @return array{sent: int, teachers: int, mail_configured: bool}
      */
     public function notifyBackOn(ClassSession $session, ?string $note): array
     {
@@ -77,13 +72,13 @@ class Cancellations
      *
      * @param  OffAndOn::OFF|OffAndOn::ON  $news
      * @param  Closure(bool, ?int): (SessionCancelled|ClassesBackOn)  $mail  given whether it is for a teacher, and the notice of the opposite that may be leaving now
-     * @return array{sent: int, teachers: int, failed: int, mail_configured: bool}
+     * @return array{sent: int, teachers: int, mail_configured: bool}
      */
     private function send(ClassSession $session, string $news, Closure $mail): array
     {
         $session->loadMissing(['danceClass.discipline', 'danceClass.level', 'danceClass.room']);
 
-        [$students, $teachers] = [$this->recipients($session), $this->teachers($session)];
+        [$students, $teachers] = $this->rosters->toTell($session);
         Notices::hold($students, $teachers);
         $told = [];
         foreach ([[$students, false], [$teachers, true]] as [$people, $teaching]) {
@@ -102,6 +97,6 @@ class Cancellations
             })->count();
         }
 
-        return ['sent' => $told[0], 'teachers' => $told[1], 'failed' => 0, 'mail_configured' => SchoolMail::configured()];
+        return ['sent' => $told[0], 'teachers' => $told[1], 'mail_configured' => SchoolMail::configured()];
     }
 }

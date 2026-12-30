@@ -40,6 +40,9 @@ final class Catalogue
     /** Different classes to cover spots in for "guest". */
     public const GUEST_CLASSES = 3;
 
+    /** Years since their first class. */
+    public const ANNIVERSARIES = [1, 2, 3, 5];
+
     /** A higher level counts as a step up when the levels below were started at least this long before. */
     public const LEVEL_UP_DAYS = 28;
 
@@ -62,7 +65,7 @@ final class Catalogue
             new Badge('all_set', self::EXPLORING, Badge::ONCE),
             new Badge('level_up', self::GROWING, Badge::REPEAT),
             new Badge('terms', self::LOYALTY, Badge::STEPS, [2, 4, 8, 12]),
-            new Badge('anniversary', self::LOYALTY, Badge::STEPS, [1, 2, 3, 5]),
+            new Badge('anniversary', self::LOYALTY, Badge::STEPS, self::ANNIVERSARIES),
         ];
     }
 

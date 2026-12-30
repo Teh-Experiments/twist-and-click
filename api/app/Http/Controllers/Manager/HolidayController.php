@@ -10,6 +10,7 @@ use App\Support\Attendance\HeldSpots;
 use App\Support\Attendance\UntoldVisitors;
 use App\Support\Mail\SchoolMail;
 use App\Support\Schedule\HolidayNotices;
+use App\Support\Schedule\SchoolClock;
 use App\Support\Schedule\SessionScheduler;
 use App\Support\Schedule\Timetable;
 use Carbon\CarbonImmutable;
@@ -21,6 +22,7 @@ use Illuminate\Validation\ValidationException;
 
 class HolidayController extends Controller
 {
+    /** Public, like NOTIFY, so the description of the API can read it. */
     public const RULES = [
         'name' => ['required', 'string', 'max:80'],
         'starts_on' => ['required', 'date_format:Y-m-d'],
@@ -33,7 +35,7 @@ class HolidayController extends Controller
     /** Email the students and teachers whose classes it cancels or puts back on. */
     public const NOTIFY = ['notify' => ['sometimes', 'boolean']];
 
-    public function __construct(private readonly SessionScheduler $scheduler, private readonly HolidayNotices $notices, private readonly HeldSpots $held) {}
+    public function __construct(private readonly SchoolClock $clock, private readonly SessionScheduler $scheduler, private readonly HolidayNotices $notices, private readonly HeldSpots $held) {}
 
     /**
      * @response list<array{id: int, name: string, starts_on: string, ends_on: string, sessions_count: int}>
@@ -90,7 +92,7 @@ class HolidayController extends Controller
         return $sessions->map(fn (ClassSession $s) => [
             'id' => $s->id,
             'date' => $s->date->toDateString(),
-            'start' => $s->starts_at->setTimezone($this->scheduler->timezone())->format('H:i'),
+            'start' => $this->clock->hour($s->starts_at),
             'name' => $s->danceClass->title(' · '),
         ])->values()->all();
     }

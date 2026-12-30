@@ -37,7 +37,7 @@ export class StudentsApiService {
     this.http.post<Pick<ImportResult, 'skipped'>>('students/import/check', { rows });
   /** Invites up to 20 students at once. */
   inviteStudents = (ids: number[]) =>
-    this.http.post<{ sent: number; failed: number }>('students/invitations', { ids });
+    this.http.post<{ sent: number }>('students/invitations', { ids });
   studentAbsences = (id: number) => this.http.get<AbsenceList>(`students/${id}/absences`);
   /** Their level in each dance style, role by role, as they see it in "My levels". */
   studentLevels = (id: number) => this.http.get<MyLevels>(`students/${id}/levels`);

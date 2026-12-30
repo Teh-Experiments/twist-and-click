@@ -10,7 +10,7 @@ use App\Models\Term;
 use App\Models\User;
 use App\Support\Enrolment\StudentList;
 use App\Support\Push\Notices;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\DB;
  */
 class RenewalReminderController extends Controller
 {
-    public function store(Request $request, StudentList $list, SessionScheduler $scheduler, Notices $notices): JsonResponse
+    public function store(Request $request, StudentList $list, SchoolClock $clock, Notices $notices): JsonResponse
     {
         $data = $request->validate([
             'term_id' => ['required', 'integer', 'exists:terms,id'],
@@ -35,10 +35,10 @@ class RenewalReminderController extends Controller
             'note' => ['nullable', 'string', 'max:1000'],
         ]);
         $term = Term::query()->findOrFail((int) $data['term_id']);
-        $today = $scheduler->today();
+        $today = $clock->today();
         abort_if($term->ends_on->lessThan($today), 422, __('students.term_ended'));
 
-        $previous = $list->previousTerm($term);
+        $previous = $term->previous();
         $ids = array_values(array_unique($data['ids']));
         $note = trim((string) ($data['note'] ?? ''));
         $sent = DB::transaction(function () use ($ids, $list, $term, $today, $previous, $note, $notices) {

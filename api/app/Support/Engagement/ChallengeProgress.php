@@ -9,8 +9,8 @@ use App\Models\Enrolment;
 use App\Models\RecoveryUse;
 use App\Models\SpotClaim;
 use App\Support\Attendance\AttendanceCache;
-use App\Support\Attendance\SessionRoster;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Attendance\Rosters;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 
 /**
@@ -23,8 +23,8 @@ use Carbon\CarbonImmutable;
 class ChallengeProgress
 {
     public function __construct(
-        private readonly SessionRoster $roster,
-        private readonly SessionScheduler $scheduler,
+        private readonly Rosters $rosters,
+        private readonly SchoolClock $clock,
         private readonly AttendanceCache $cache,
     ) {}
 
@@ -38,7 +38,7 @@ class ChallengeProgress
     private function count(Challenge $challenge): array
     {
         $from = $challenge->starts_on->toDateString();
-        $to = min($challenge->ends_on->toDateString(), $this->scheduler->today()->toDateString());
+        $to = min($challenge->ends_on->toDateString(), $this->clock->today()->toDateString());
         $by = [];
         if ($from > $to) {
             return ['total' => 0, 'by_student' => $by];
@@ -49,7 +49,7 @@ class ChallengeProgress
             ->when($challenge->dance_class_id, fn ($q) => $q->where('dance_class_id', $challenge->dance_class_id))
             ->get();
         $spotDays = [];
-        foreach ($this->roster->load($sessions) as $r) {
+        foreach ($this->rosters->load($sessions) as $r) {
             foreach ($r->coming() as $id) {
                 $by[$id] = ($by[$id] ?? 0) + 1;
             }
@@ -79,7 +79,7 @@ class ChallengeProgress
     public function present(Challenge $challenge, ?int $studentId = null): array
     {
         $progress = $this->of($challenge);
-        $today = $this->scheduler->today()->toDateString();
+        $today = $this->clock->today()->toDateString();
 
         return [
             'id' => $challenge->id,

@@ -18,7 +18,7 @@ class PeopleClashes
     /** Names listed for each class; a long list says how many more there are. */
     private const LISTED = 8;
 
-    public function __construct(private readonly SessionScheduler $scheduler) {}
+    public function __construct(private readonly SchoolClock $clock) {}
 
     /**
      * How many people, and what to tell the manager about them. Only those
@@ -57,7 +57,7 @@ class PeopleClashes
     /** @return Collection<int, Clash> */
     private function students(DanceClass $class, ?DanceClass $was): Collection
     {
-        $today = $this->scheduler->today();
+        $today = $this->clock->today();
         $current = fn () => Enrolment::query()->whereHas('term', fn ($q) => $q->where('ends_on', '>=', $today->toDateString()));
         $mine = $current()->with(['term', 'user'])->where('dance_class_id', $class->id ?? 0)->get();
         $others = $current()->with(['term', 'danceClass.discipline', 'danceClass.level', 'danceClass.scheduleChange'])
@@ -96,7 +96,7 @@ class PeopleClashes
         foreach ($others as $other) {
             foreach ($other->teachers->whereIn('id', $ids) as $teacher) {
                 $theirs = in_array($teacher->id, $before, true) ? $was : null;
-                if ($time = $this->newClash($class, $theirs, $other, $this->scheduler->today()->toDateString(), null)) {
+                if ($time = $this->newClash($class, $theirs, $other, $this->clock->today()->toDateString(), null)) {
                     $clashes[] = ['class' => $other, 'time' => $time, 'id' => $teacher->id, 'name' => $teacher->name];
                 }
             }

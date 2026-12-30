@@ -7,7 +7,7 @@ use App\Models\ClassSession;
 use App\Models\Enrolment;
 use App\Models\Level;
 use App\Models\User;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -28,17 +28,16 @@ class StudentLevels
     /** Leaders first, then followers; styles without roles have a single line. */
     private const ROLES = [DanceRole::Leader, DanceRole::Follower];
 
-    public function __construct(private readonly SessionScheduler $scheduler) {}
+    public function __construct(private readonly SchoolClock $clock) {}
 
     /**
-     * @param  Collection<int, Enrolment>|null  $enrolments  theirs, with class, style, level and term
      * @return list<array<string, mixed>>
      */
-    public function for(User $student, ?Collection $enrolments = null): array
+    public function for(User $student): array
     {
-        $enrolments ??= Enrolment::query()->with(['danceClass.discipline', 'danceClass.level', 'term'])->where('user_id', $student->id)->get();
-        $today = $this->scheduler->today()->toDateString();
-        $now = $this->scheduler->currentEnrolments()?->where('user_id', $student->id)->pluck('id')->flip() ?? collect();
+        $enrolments = Enrolment::query()->with(['danceClass.discipline', 'danceClass.level', 'term'])->where('user_id', $student->id)->get();
+        $today = $this->clock->today()->toDateString();
+        $now = $this->clock->currentEnrolments()?->where('user_id', $student->id)->pluck('id')->flip() ?? collect();
         // What has started by today, plus the classes of a term about to start.
         $started = $enrolments->filter(fn (Enrolment $e) => $now->has($e->id) || $this->from($e) <= $today)->toBase();
         $changed = $this->datesOfChanged($started);

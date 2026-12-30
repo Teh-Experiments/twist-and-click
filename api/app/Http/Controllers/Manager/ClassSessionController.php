@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Manager;
 
-use App\Enums\CancelReason;
 use App\Enums\SessionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\RecapResource;
@@ -16,19 +15,19 @@ use App\Support\Attendance\OpenSpots;
 use App\Support\Attendance\RosterView;
 use App\Support\Attendance\SpotAlerts;
 use App\Support\Schedule\Cancellations;
-use App\Support\Schedule\DateChanges;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use App\Support\Schedule\TeacherAway;
 use App\Support\Schedule\Timetable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 
 /** The calendar of dated sessions, and one-off changes to a single session. */
 class ClassSessionController extends Controller
 {
-    public function __construct(private readonly SessionScheduler $scheduler) {}
+    public function __construct(private readonly SchoolClock $clock) {}
 
     /**
      * Sessions in a date range, with who is coming, so the calendar can show
@@ -46,20 +45,17 @@ class ClassSessionController extends Controller
      */
     public function index(Request $request, RosterView $view): JsonResponse
     {
-        $data = $request->validate([
-            'from' => ['required', 'date_format:Y-m-d'],
-            'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from', new ShortRange],
-        ]);
+        $data = $request->validate(ShortRange::rules());
 
         $sessions = ClassSession::query()
-            ->with(['danceClass.discipline', 'danceClass.level', 'danceClass.room', 'holiday'])
+            ->with(SessionResource::WITH)
             ->whereBetween('date', [$data['from'], $data['to']])
             ->orderBy('starts_at')
             ->get();
 
         return response()->json([
             'data' => $view->calendar($request, $sessions),
-            'timezone' => $this->scheduler->timezone(),
+            'timezone' => $this->clock->timezone(),
         ]);
     }
 
@@ -85,7 +81,7 @@ class ClassSessionController extends Controller
      *       email: string,
      *       role: 'leader'|'follower'|'both'|null,
      *       partner: array{user_id: int, name: string, coming: bool}|null,
-     *       absence: array{id: int, late: bool, noticed_at: string, by_manager: bool, no_show: bool, mine: bool}|null
+     *       absence: array{id: int, late: bool, by_manager: bool, no_show: bool, mine: bool}|null
      *     }>,
      *     covering: list<array{id: int, user_id: int, name: string, role: 'leader'|'follower', claimed_at: string, by_school: bool, level: string|null, higher_level: bool}>,
      *     visitors: list<array{id: int, name: string, role: 'leader'|'follower'|'both'|null, note: string|null, mine: bool, price: float|null}>,
@@ -134,7 +130,7 @@ class ClassSessionController extends Controller
      * ("notify": false). Back on, students of the class who had taken a spot
      * in another one at that hour give it back ("spots_freed" says how many).
      */
-    public function update(Request $request, ClassSession $session, Cancellations $cancellations, SpotAlerts $alerts, DateChanges $dates, HeldSpots $held): JsonResponse
+    public function update(Request $request, ClassSession $session, Cancellations $cancellations, SpotAlerts $alerts, HeldSpots $held): JsonResponse
     {
         $data = $request->validate([
             'status' => ['sometimes', Rule::enum(SessionStatus::class)],
@@ -142,10 +138,16 @@ class ClassSessionController extends Controller
             'note' => ['sometimes', 'nullable', 'string', 'max:500'],
             'notify' => ['sometimes', 'boolean'],
         ]);
-        [$session, $emails, $freed] = Timetable::change(function () use ($request, $session, $data, $cancellations, $dates, $held) {
+        [$session, $emails, $freed] = Timetable::change(function () use ($request, $session, $data, $cancellations, $held) {
             $session = ClassSession::query()->findOrFail($session->id);
             $before = $session->status;
-            $this->saved($session, $data, $dates);
+            match ($data['status'] ?? null) {
+                SessionStatus::Cancelled->value => $cancellations->cancel($session),
+                SessionStatus::Scheduled->value => $cancellations->putBackOn($session),
+                default => null,
+            };
+            $session->update(Arr::only($data, 'open_spots_blocked'));
+            $session->load(SessionResource::WITH);
             $backOn = $before === SessionStatus::Cancelled && $session->status === SessionStatus::Scheduled;
             // Before the emails: whoever loses their spot here is not told that they are expected.
             $freed = $backOn ? $held->releaseClashes(collect([$session]), $request->user()->id) : 0;
@@ -157,7 +159,7 @@ class ClassSessionController extends Controller
         }
 
         return (new SessionResource($session))->additional([
-            /** @var array{sent: int, teachers: int, failed: int, mail_configured: bool}|null */
+            /** @var array{sent: int, teachers: int, mail_configured: bool}|null */
             'emails' => $emails,
             /** @var int */
             'spots_freed' => $freed,
@@ -165,38 +167,10 @@ class ClassSessionController extends Controller
     }
 
     /**
-     * @param  array<string, mixed>  $data
-     */
-    private function saved(ClassSession $session, array $data, DateChanges $dates): void
-    {
-        $before = $session->status;
-
-        if (isset($data['status'])) {
-            $status = SessionStatus::from($data['status']);
-            if ($status === SessionStatus::Cancelled) {
-                $session->fill(['status' => $status, 'cancel_reason' => CancelReason::Manual, 'holiday_id' => null]);
-            } else {
-                abort_if($this->scheduler->holidayOn($session->date) !== null, 422, __('school.session_on_holiday'));
-                // Another class may have been moved there meanwhile.
-                $busy = $before === SessionStatus::Cancelled ? $dates->roomBusy($session, $session->place()->id) : null;
-                abort_if($busy !== null, 422, $busy ?? '');
-                $session->fill(['status' => $status, 'cancel_reason' => null, 'holiday_id' => null]);
-            }
-        }
-
-        if (array_key_exists('open_spots_blocked', $data)) {
-            $session->open_spots_blocked = $data['open_spots_blocked'];
-        }
-
-        $session->save();
-        $session->load(['danceClass.discipline', 'danceClass.level', 'danceClass.room', 'holiday']);
-    }
-
-    /**
      * Emails whoever is expected at a class that has just been cancelled or put back on.
      *
      * @param  array<string, mixed>  $data
-     * @return array{sent: int, teachers: int, failed: int, mail_configured: bool}|null
+     * @return array{sent: int, teachers: int, mail_configured: bool}|null
      */
     private function tell(ClassSession $session, array $data, Cancellations $cancellations): ?array
     {

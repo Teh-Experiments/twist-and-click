@@ -7,7 +7,7 @@ use App\Enums\NoticeGroup;
 use App\Models\BoardInterest;
 use App\Models\User;
 use App\Support\Mail\LooksAgain;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailText;
 use App\Support\Partners\BulletinBoard;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\PushText;
@@ -76,7 +76,7 @@ class BoardNews extends Mailable implements GoesToPhones, LooksAgain
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: __("mail.board_{$this->news}_subject", ['name' => SchoolMail::line($this->name)]));
+        return new Envelope(subject: __("mail.board_{$this->news}_subject", ['name' => MailText::line($this->name)]));
     }
 
     public static function noticeGroup(): NoticeGroup
@@ -103,22 +103,22 @@ class BoardNews extends Mailable implements GoesToPhones, LooksAgain
 
     public function content(): Content
     {
-        $facts = array_map(SchoolMail::text(...), $this->facts());
+        $facts = array_map(MailText::text(...), $this->facts());
 
         return new Content(markdown: 'mail.board-news', with: [
-            'school' => SchoolMail::school(),
+            'school' => MailText::school(),
             'title' => __("mail.board_{$this->news}_title", $facts),
             'body' => __("mail.board_{$this->news}_{$this->kind}", $facts),
             'next' => $this->address === null
                 ? __("mail.board_{$this->news}_next")
-                : __('mail.board_accepted_write', ['email' => SchoolMail::text($this->address)]),
-            'url' => SchoolMail::appUrl('student/board'),
+                : __('mail.board_accepted_write', ['email' => MailText::text($this->address)]),
+            'url' => MailText::appUrl('student/board'),
         ]);
     }
 
     /** @return array<string, string> */
     private function facts(): array
     {
-        return ['name' => SchoolMail::line($this->name), 'what' => $this->what, 'term' => $this->term];
+        return ['name' => MailText::line($this->name), 'what' => $this->what, 'term' => $this->term];
     }
 }

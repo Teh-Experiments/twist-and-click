@@ -530,6 +530,19 @@ rebuilds only the sessions from today on, so past sessions keep their history.
 Holidays cancel the sessions they cover and restore them when removed;
 sessions a manager cancelled by hand stay cancelled.
 
+A date already held also remembers what its class was then. Ask it, not the
+class: `$session->danceClass` answers with the class **as it was on that date**
+(its level, room and teachers), through an override in `ClassSession`, which is
+a copy when the class has changed since. A query on `dance_classes`, or on
+`danceClass` inside a `whereHas`, sees the class as it is now. The top of
+`ClassSession` lists the columns behind this.
+
+`api/routes/api.php` says who may call what: the manager's routes are in the
+`manager-*.php` files beside it, a teacher's in `teacher.php` and a student's in
+`student.php`. `WhoMayOpenRoutesTest` fails when a route is open to someone it
+should not be. What a class of `App\Http\Controllers` checks about a person
+(name, email, password) comes from `App\Rules\PersonRules`.
+
 Until the install wizard has run, the API answers only `GET /api/session` and
 the `/api/install` endpoints. The wizard writes `api/.env`, creates the
 tables, the school settings and the first manager, then writes

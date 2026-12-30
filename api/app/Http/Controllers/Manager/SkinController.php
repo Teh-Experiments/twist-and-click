@@ -11,6 +11,7 @@ use App\Support\Skins\SkinProblem;
 use App\Support\Skins\SkinZip;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\ValidationException;
 
 /** The installed skins, for Settings > Appearance: see them, add one from a ZIP, remove one. */
@@ -47,10 +48,10 @@ class SkinController extends Controller
         }
         Audit::record('skin_added', detail: $skin->manifest->name);
 
-        return response()->json($skin->present(), 201);
+        return response()->json(['data' => $skin->present()], 201);
     }
 
-    public function destroy(string $id): JsonResponse
+    public function destroy(string $id): Response
     {
         $name = $this->skins->find($id)?->manifest->name;
         abort_unless($this->skins->remove($id), 404);
@@ -62,6 +63,6 @@ class SkinController extends Controller
         }
         Audit::record('skin_removed', detail: $name ?? $id);
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 }

@@ -23,7 +23,7 @@ use Illuminate\Support\Collection;
  */
 class HeldSpots
 {
-    public function __construct(private readonly SessionRoster $roster, private readonly Availability $availability, private readonly Notices $notices) {}
+    public function __construct(private readonly Rosters $rosters, private readonly Availability $availability, private readonly Notices $notices) {}
 
     /**
      * @param  ?int  $by  the manager whose change it was
@@ -46,8 +46,7 @@ class HeldSpots
     public function at(int $userId, ClassSession $session): ?ClassSession
     {
         return SpotClaim::query()->active()->where('user_id', $userId)
-            ->whereHas('session', fn ($q) => $q->whereKeyNot($session->id)->where('status', SessionStatus::Scheduled)
-                ->where('starts_at', '<', $session->ends_at)->where('ends_at', '>', $session->starts_at))
+            ->whereHas('session', fn ($q) => $q->atTheHourOf($session))
             ->with('session.danceClass.discipline', 'session.danceClass.level')->first()?->session;
     }
 
@@ -64,8 +63,7 @@ class HeldSpots
             ->with('session.danceClass.discipline', 'session.danceClass.level')->get();
 
         return $claims->first(fn (SpotClaim $claim) => ClassSession::query()
-            ->where('dance_class_id', $class->id)->where('status', SessionStatus::Scheduled)
-            ->where('starts_at', '<', $claim->session->ends_at)->where('ends_at', '>', $claim->session->starts_at)
+            ->where('dance_class_id', $class->id)->atTheHourOf($claim->session)
             ->whereDoesntHave('absences', fn ($q) => $q->where('user_id', $userId))
             ->exists())?->session;
     }
@@ -87,8 +85,8 @@ class HeldSpots
         $toCome = ClassSession::query()->whereKey($sessions->pluck('id'))
             ->where('status', SessionStatus::Scheduled)->where('starts_at', '>', CarbonImmutable::now())->get();
         // All of them first, by id, as whoever renews a term does; then their spots as they are.
-        User::lock(...collect($this->roster->load($toCome))->flatMap(fn (DateRoster $date) => $date->people())->unique()->values()->all());
-        foreach ($this->roster->load($toCome) as $date) {
+        User::lock(...collect($this->rosters->load($toCome))->flatMap(fn (DateRoster $date) => $date->people())->unique()->values()->all());
+        foreach ($this->rosters->load($toCome) as $date) {
             [$covering, $students] = $date->coming()->partition(fn (int $id) => $date->claims->contains('user_id', $id));
             $elsewhere = array_keys($this->availability->unavailable($date->session, $covering->values()->all()), 'busy', true);
             foreach ($elsewhere as $id) {
@@ -96,8 +94,7 @@ class HeldSpots
                 $this->tell($id, $date->session);
             }
             $claims = SpotClaim::query()->active()->whereIn('user_id', $students)
-                ->whereHas('session', fn ($q) => $q->whereKeyNot($date->session->id)->where('status', SessionStatus::Scheduled)
-                    ->where('starts_at', '<', $date->session->ends_at)->where('ends_at', '>', $date->session->starts_at));
+                ->whereHas('session', fn ($q) => $q->atTheHourOf($date->session));
             $given = $claims->with('session')->get();
             $freed += $given->unique('user_id')->count();
             SpotClaim::query()->whereKey($given->modelKeys())->update(['released_at' => CarbonImmutable::now(), 'released_by' => $by]);

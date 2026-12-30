@@ -8,7 +8,7 @@ use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Models\PartnerRequest;
 use App\Models\User;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -22,7 +22,7 @@ class Partings
     public function __construct(
         private readonly Couples $couples,
         private readonly PartnerNotices $notices,
-        private readonly SessionScheduler $scheduler,
+        private readonly SchoolClock $clock,
     ) {}
 
     /**
@@ -94,7 +94,7 @@ class Partings
      */
     private function running(): Builder
     {
-        return PartnerRequest::query()->whereHas('term', fn ($q) => $q->where('ends_on', '>=', $this->scheduler->today()->toDateString()));
+        return PartnerRequest::query()->whereHas('term', fn ($q) => $q->where('ends_on', '>=', $this->clock->today()->toDateString()));
     }
 
     /** @param  EloquentCollection<int, PartnerRequest>  $requests */

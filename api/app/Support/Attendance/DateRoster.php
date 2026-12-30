@@ -10,7 +10,7 @@ use App\Models\SpotClaim;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
-/** Who is expected at one class date, who said they can't come, who covers an open spot and who visits (see SessionRoster). */
+/** Who is expected at one class date, who said they can't come, who covers an open spot and who visits (see Rosters). */
 final readonly class DateRoster
 {
     /**

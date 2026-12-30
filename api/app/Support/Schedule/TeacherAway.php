@@ -82,7 +82,7 @@ class TeacherAway
      */
     public function toSortOut(): array
     {
-        $timezone = app(SessionScheduler::class)->timezone();
+        $clock = app(SchoolClock::class);
 
         return TeacherAbsence::query()
             ->with(['teacher:id,name', 'session.danceClass.discipline', 'session.danceClass.level'])
@@ -94,7 +94,7 @@ class TeacherAway
             ->map(fn (TeacherAbsence $a) => [
                 'session_id' => $a->class_session_id,
                 'date' => $a->session->date->toDateString(),
-                'start' => $a->session->starts_at->setTimezone($timezone)->format('H:i'),
+                'start' => $clock->hour($a->session->starts_at),
                 'class' => $a->session->danceClass->title(),
                 'teacher' => $a->teacher->name,
             ])->values()->all();

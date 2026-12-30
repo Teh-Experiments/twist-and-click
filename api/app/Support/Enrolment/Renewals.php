@@ -7,7 +7,6 @@ use App\Models\Enrolment;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Partners\Couples;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -36,7 +35,7 @@ class Renewals
         $renewed = $there->where('from_waitlist', false)->pluck('user_id')->flip();
         $taken = $there->map(fn (Enrolment $e) => $this->key($e))->flip();
 
-        $students = $this->copyable($from->id)
+        $students = Enrolment::query()->where('term_id', $from->id)->renewable()
             ->with(['user', 'danceClass.discipline', 'danceClass.level', 'danceClass.room'])->get()
             // One whose class was deleted since the line above read it, or in the new term already.
             ->reject(fn (Enrolment $e) => $e->danceClass === null || $taken->has($this->key($e)))
@@ -67,7 +66,7 @@ class Renewals
     public function copy(int $fromTermId, Term $to, ?array $classIds = null, ?array $studentIds = null): array
     {
         return DB::transaction(function () use ($fromTermId, $to, $classIds, $studentIds) {
-            $asked = fn () => $this->copyable($fromTermId)
+            $asked = fn () => Enrolment::query()->where('term_id', $fromTermId)->renewable()
                 ->when($classIds !== null, fn ($q) => $q->whereIn('dance_class_id', $classIds))
                 ->when($studentIds !== null, fn ($q) => $q->whereIn('user_id', $studentIds));
             User::lock(...$asked()->distinct()->pluck('user_id')->all());
@@ -99,16 +98,6 @@ class Renewals
 
             return ['created' => count($enrolled), 'students' => count(array_unique($enrolled)), 'skipped' => $skipped];
         }, attempts: 3);
-    }
-
-    /** @return Builder<Enrolment> */
-    private function copyable(int $termId): Builder
-    {
-        return Enrolment::query()
-            ->where('term_id', $termId)
-            ->toTermEnd()
-            ->whereHas('user', fn ($q) => $q->where('active', true))
-            ->whereHas('danceClass', fn ($q) => $q->where('active', true));
     }
 
     private function key(Enrolment $e): string

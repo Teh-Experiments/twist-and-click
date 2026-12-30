@@ -12,9 +12,9 @@ use App\Models\Term;
 use App\Models\User;
 use App\Support\Attendance\AttendanceCache;
 use App\Support\Attendance\OpenSpots;
-use App\Support\Attendance\SessionRoster;
+use App\Support\Attendance\Rosters;
 use App\Support\Schedule\PastTimes;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 
 /**
@@ -24,8 +24,8 @@ use Carbon\CarbonImmutable;
 class ClassStats
 {
     public function __construct(
-        private readonly SessionScheduler $scheduler,
-        private readonly SessionRoster $roster,
+        private readonly SchoolClock $clock,
+        private readonly Rosters $rosters,
         private readonly OpenSpots $spots,
         private readonly AttendanceCache $cache,
         private readonly PastTimes $past,
@@ -55,7 +55,7 @@ class ClassStats
         $class->load(['discipline', 'level', 'room']);
         $counted = $this->counted($class, $term);
 
-        $day = $this->scheduler->referenceDay($term);
+        $day = $this->clock->referenceDay($term);
         // As it was, in a term that is over.
         $was = $this->past->of($class, $term);
 
@@ -160,17 +160,14 @@ class ClassStats
     private function count(DanceClass $class, Term $term): array
     {
         $spotsFrom = $this->spots->from();
-        $tz = $this->scheduler->timezone();
 
         $all = ClassSession::query()->where('dance_class_id', $class->id)->where('term_id', $term->id)->orderBy('starts_at')->get();
         $held = $all->filter(fn (ClassSession $s) => $s->status === SessionStatus::Scheduled && $s->starts_at->lessThanOrEqualTo(CarbonImmutable::now()))->values();
         $held->each(fn (ClassSession $s) => $s->setRelation('danceClass', $class));
-        $rosters = $this->roster->load($held);
+        $rosters = $this->rosters->load($held);
 
         $rows = [];
-        $students = [];
         $coverers = [];
-        $totals = ['sessions' => 0, 'expected' => 0, 'absences' => 0, 'in_time' => 0, 'late' => 0, 'spots_offered' => 0, 'spots_taken' => 0, 'unbalanced' => 0];
         foreach ($held as $s) {
             $r = $rosters[$s->id];
             $counts = $r->counts();
@@ -183,7 +180,7 @@ class ClassStats
             $rows[] = [
                 'id' => $s->id,
                 'date' => $s->date->toDateString(),
-                'start' => $s->starts_at->setTimezone($tz)->format('H:i'),
+                'start' => $this->clock->hour($s->starts_at),
                 'expected' => $counts->enrolled->total,
                 'coming' => $counts->coming->total,
                 'absences' => $absent,
@@ -197,16 +194,6 @@ class ClassStats
                 'visitors' => $counts->visitors,
                 'missing' => $counts->missing,
             ];
-            $totals['sessions']++;
-            $totals['expected'] += $counts->enrolled->total;
-            $totals['absences'] += $absent;
-            $totals['late'] += $late;
-            $totals['in_time'] += $absent - $late;
-            $totals['spots_offered'] += $offered;
-            $totals['spots_taken'] += $taken;
-            $totals['unbalanced'] += $counts->missing ? 1 : 0;
-
-            $this->roster->tallyStudents($students, $r);
             foreach ($r->claims as $claim) {
                 $coverers[$claim->user_id] ??= ['taken' => 0, 'leader' => 0, 'follower' => 0];
                 $coverers[$claim->user_id]['taken']++;
@@ -214,14 +201,20 @@ class ClassStats
             }
         }
 
-        $attendance = $totals['expected'] ? round(($totals['expected'] - $totals['absences']) / $totals['expected'], 4) : null;
+        $dates = collect($rows);
 
         return [
             'planned' => $all->where('status', SessionStatus::Scheduled)->count(),
             'cancelled' => $all->where('status', SessionStatus::Cancelled)->count(),
-            'totals' => $totals + ['attendance' => $attendance],
+            'totals' => [
+                'sessions' => $dates->count(),
+                ...AttendanceSums::of($dates),
+                'spots_offered' => (int) $dates->sum('spots_offered'),
+                'spots_taken' => (int) $dates->sum('spots_taken'),
+                'unbalanced' => $dates->whereNotNull('missing')->count(),
+            ],
             'sessions' => $rows,
-            'students' => $students,
+            'students' => AttendanceSums::byStudent($rosters),
             'coverers' => $coverers,
         ];
     }

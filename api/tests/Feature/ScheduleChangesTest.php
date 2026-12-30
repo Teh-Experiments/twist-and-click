@@ -11,6 +11,7 @@ use App\Models\OutboxMessage;
 use App\Models\Room;
 use App\Models\Term;
 use App\Models\User;
+use App\Support\Schedule\ScheduleChangeNotices;
 use App\Support\Schedule\ScheduleChanges;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
@@ -153,7 +154,7 @@ class ScheduleChangesTest extends CouplesTestCase
     {
         $data = $this->lindy->only(['discipline_id', 'level_id', 'duration_minutes']) + ['room_id' => $this->small->id, 'weekday' => 1, 'starts_at' => '18:00'];
         $class = DanceClass::query()->findOrFail($this->postJson('/api/manager/classes', $data + ['from' => '2027-02-09'])
-            ->assertCreated()->assertJsonPath('starts_on', '2027-02-09')->json('id'));
+            ->assertCreated()->assertJsonPath('data.starts_on', '2027-02-09')->json('data.id'));
         $this->assertSame(['2027-02-15 18:00 Small', '2027-02-22 18:00 Small'], $this->held($class));
 
         // Before it starts there is nothing to keep: the date is its first day.
@@ -182,8 +183,8 @@ class ScheduleChangesTest extends CouplesTestCase
     {
         $this->change(['weekday' => 4, 'starts_at' => '20:30', 'room_id' => $this->small->id, 'from' => '2027-02-01'])->assertOk();
         $class = $this->lindy->fresh();
-        $before = ScheduleChanges::times($class);
-        $mail = (new ScheduleChanged($class, $before, ScheduleChanges::times($class->scheduleChange), '2027-02-04'))->locale('es');
+        $before = ScheduleChangeNotices::times($class);
+        $mail = (new ScheduleChanged($class, $before, ScheduleChangeNotices::times($class->scheduleChange), '2027-02-04'))->locale('es');
 
         $mail->assertHasSubject('Cambio en Lindy hop Beginners desde el 4 de febrero');
         $mail->assertSeeInText('martes, 19:00–20:00 (Big)');

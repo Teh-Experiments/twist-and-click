@@ -4,7 +4,8 @@ namespace App\Mail;
 
 use App\Enums\NoticeGroup;
 use App\Models\ClassSession;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
+use App\Support\Mail\MailText;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\OpensPage;
 use App\Support\Push\PushText;
@@ -28,7 +29,7 @@ class TeacherForDate extends Mailable implements GoesToPhones
     {
         return new Envelope(subject: __($this->teaching ? 'mail.teaching_subject' : 'mail.not_teaching_subject', [
             'class' => $this->session->danceClass->title(),
-            'when' => SchoolMail::when($this->session, $this->locale),
+            'when' => MailDates::when($this->session, $this->locale),
         ]));
     }
 
@@ -54,7 +55,7 @@ class TeacherForDate extends Mailable implements GoesToPhones
 
         return new PushText(__("mail.{$kind}_title"), trim(__("mail.{$kind}_body", [
             'class' => $this->session->danceClass->title(),
-            'when' => SchoolMail::when($this->session, null),
+            'when' => MailDates::when($this->session, null),
             'room' => $this->session->place()->name,
         ]).' '.$after), $this->page, note: $this->note);
     }
@@ -65,18 +66,18 @@ class TeacherForDate extends Mailable implements GoesToPhones
         $names = $this->session->teacherLabel();
 
         return new Content(markdown: 'mail.teacher-for-date', with: [
-            'school' => SchoolMail::school(),
+            'school' => MailText::school(),
             'title' => __("mail.{$kind}_title"),
             'body' => __("mail.{$kind}_body", [
-                'class' => SchoolMail::text($this->session->danceClass->title()),
-                'when' => SchoolMail::when($this->session, $this->locale),
-                'room' => SchoolMail::text($this->session->place()->name),
+                'class' => MailText::text($this->session->danceClass->title()),
+                'when' => MailDates::when($this->session, $this->locale),
+                'room' => MailText::text($this->session->place()->name),
             ]),
-            'names' => $this->teaching || $names === null ? null : SchoolMail::text($names),
+            'names' => $this->teaching || $names === null ? null : MailText::text($names),
             // Not 'note': a public property of the same name would win over it.
-            'noteText' => SchoolMail::note($this->note),
+            'noteText' => MailText::note($this->note),
             'after' => $this->teaching ? __('mail.teaching_after') : null,
-            'url' => SchoolMail::appUrl($this->page),
+            'url' => MailText::appUrl($this->page),
         ]);
     }
 }

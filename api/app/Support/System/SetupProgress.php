@@ -10,12 +10,10 @@ use App\Models\Room;
 use App\Models\Setting;
 use App\Models\Term;
 use App\Models\User;
-use App\Support\Attendance\SpotAlerts;
 use App\Support\Demo\DemoSchool;
 use App\Support\Mail\SchoolMail;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Cache;
 
 /**
  * Which first steps the school has done, for the manager's "Getting started"
@@ -25,7 +23,7 @@ use Illuminate\Support\Facades\Cache;
 class SetupProgress
 {
     public function __construct(
-        private readonly SessionScheduler $scheduler,
+        private readonly SchoolClock $clock,
         private readonly DemoSchool $demo,
     ) {}
 
@@ -40,13 +38,13 @@ class SetupProgress
         return [
             'disciplines' => Discipline::query()->where('active', true)->whereHas('levels')->exists(),
             'rooms' => Room::query()->exists(),
-            'term' => Term::query()->where('ends_on', '>=', $this->scheduler->today()->toDateString())->exists(),
+            'term' => Term::query()->where('ends_on', '>=', $this->clock->today()->toDateString())->exists(),
             'classes' => DanceClass::query()->where('active', true)->exists(),
             'email' => SchoolMail::configured() && $this->emailWorks(clone $students),
             // Optional: students and teachers see it in their profile.
             'contact' => filled(Setting::loaded()?->contact_phone) || filled(Setting::loaded()?->contact_email),
             // Optional: without it the open spot emails still go out, only later.
-            'scheduled_task' => Cache::has(SpotAlerts::CRON_SEEN),
+            'scheduled_task' => ScheduledTask::lastSeen() !== null,
             'students' => (clone $students)->exists(),
             // There are students, and none is left without an invitation (User::neverInvited).
             'invitations' => (clone $students)->exists() && ! (clone $students)->whereNull('invited_at')->whereNull('remember_token')->exists(),

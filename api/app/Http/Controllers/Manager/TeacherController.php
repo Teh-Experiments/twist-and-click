@@ -8,14 +8,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\TeacherResource;
 use App\Models\DanceClass;
 use App\Models\User;
-use App\Rules\EmailWithDomain;
-use App\Rules\PlainName;
+use App\Rules\PersonRules;
 use App\Support\Demo\DemoMode;
 use App\Support\Mail\Invitations;
 use App\Support\Schedule\Substitutes;
 use App\Support\Schedule\Timetable;
 use App\Support\Security\Audit;
-use App\Support\System\Languages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +35,7 @@ class TeacherController extends Controller
     public function index(): JsonResponse
     {
         $teachers = User::query()->where('role', Role::Teacher)->whereNull('erased_at')
-            ->with(TeacherResource::relations())
+            ->with([...TeacherResource::relations(), 'covers'])
             ->orderByDesc('active')->orderBy('name')->get();
 
         // Old free-text names of classes that have no teacher account yet.
@@ -88,7 +86,6 @@ class TeacherController extends Controller
     /** Deactivated, the dates they took over from other teachers go back to those (Substitutes::release). */
     public function update(Request $request, User $teacher, Substitutes $substitutes): JsonResponse
     {
-        $this->ensureTeacher($teacher);
         $data = DemoMode::keepAddress($teacher, $request->validate($this->rules($teacher) + ['active' => ['sometimes', 'boolean']]));
         if (array_key_exists('active', $data)) {
             // The boolean rule also lets 0, "0" and "1" through.
@@ -112,28 +109,18 @@ class TeacherController extends Controller
 
     public function invite(User $teacher): JsonResponse
     {
-        $this->ensureTeacher($teacher);
-        abort_unless($teacher->active, 422, __('students.inactive'));
-        abort_unless($this->invitations->send($teacher), 503, __('passwords.mail_failed'));
-
-        return response()->json(['invitation_sent' => true]);
+        return response()->json($this->invitations->again($teacher));
     }
 
     /** @return array<string, mixed> */
     private function rules(?User $teacher = null): array
     {
         return [
-            // Not sent, it stays as it is: another manager may have just changed it.
-            'name' => [$teacher ? 'filled' : 'required', 'string', 'max:120', new PlainName],
-            'email' => ['bail', $teacher ? 'filled' : 'required', 'email', 'max:255', new EmailWithDomain($teacher?->email), Rule::unique('users')->ignore($teacher)],
-            'phone' => ['nullable', 'string', 'max:40'],
-            'locale' => ['nullable', Rule::in(Languages::ALL)],
+            'name' => PersonRules::name(changing: $teacher !== null),
+            'email' => [...PersonRules::email($teacher !== null, $teacher?->email), Rule::unique('users')->ignore($teacher)],
+            'phone' => PersonRules::phone(),
+            'locale' => PersonRules::locale(),
             'teacher_scope' => [$teacher ? 'filled' : 'required', Rule::enum(TeacherScope::class)],
         ];
-    }
-
-    private function ensureTeacher(User $user): void
-    {
-        abort_unless($user->hasRole(Role::Teacher), 404);
     }
 }

@@ -6,6 +6,7 @@ use App\Models\ClassCouple;
 use App\Models\Enrolment;
 use App\Models\User;
 use App\Support\Partners\Couples;
+use App\Support\Schedule\SchoolClock;
 use App\Support\Schedule\SessionScheduler;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -14,6 +15,7 @@ use Illuminate\Validation\ValidationException;
 class RoleChanges
 {
     public function __construct(
+        private readonly SchoolClock $clock,
         private readonly SessionScheduler $scheduler,
         private readonly Couples $couples,
     ) {}
@@ -94,7 +96,7 @@ class RoleChanges
      */
     private function correct(Enrolment $enrolment, ?string $role): Enrolment
     {
-        if (! $enrolment->term->ends_on->lessThan($this->scheduler->today())) {
+        if (! $enrolment->term->ends_on->lessThan($this->clock->today())) {
             $now = $this->couples->enrolmentOf($enrolment->user_id, $enrolment->danceClass, $enrolment->term);
             if ($now && $now->role?->value === $role) {
                 return $now;

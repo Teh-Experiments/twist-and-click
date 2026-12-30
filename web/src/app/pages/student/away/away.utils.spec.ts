@@ -6,7 +6,7 @@ describe('away utils', () => {
   const list = [
     studentSession({ id: 1, partner: { name: 'Ana', coming: true } }),
     studentSession({ id: 2, deadline: inHours(-1), partner: { name: 'Ana', coming: true } }),
-    studentSession({ id: 3, absence: { id: 9, late: false, noticed_at: inHours(-1) } }),
+    studentSession({ id: 3, absence: { id: 9, late: false } }),
     studentSession({ id: 4, my_spot: { id: 5, role: 'leader' }, can_report: false }),
     studentSession({ id: 5, can_report: false, limit_reached: true }),
     studentSession({ id: 6, status: 'cancelled' }),

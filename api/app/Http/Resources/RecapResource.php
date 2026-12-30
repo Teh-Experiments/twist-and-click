@@ -6,7 +6,7 @@ use App\Enums\SessionStatus;
 use App\Models\SessionRecap;
 use App\Support\Recaps\RecapAccess;
 use App\Support\Recaps\RecapFiles;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -21,7 +21,7 @@ class RecapResource extends JsonResource
     public function toArray(Request $request): array
     {
         $session = $this->session;
-        $zone = app(SessionScheduler::class)->timezone();
+        $clock = app(SchoolClock::class);
         $missing = $this->file !== null && ! app(RecapFiles::class)->exists($this->file);
         // Without one (only notes, or no longer kept) everything about the video is null.
         $video = ! $missing && app(RecapAccess::class)->showsVideo($this->resource);
@@ -30,8 +30,8 @@ class RecapResource extends JsonResource
             'id' => $this->id,
             'session_id' => $session->id,
             'date' => $session->date->toDateString(),
-            'start' => $session->starts_at->setTimezone($zone)->format('H:i'),
-            'end' => $session->ends_at->setTimezone($zone)->format('H:i'),
+            'start' => $clock->hour($session->starts_at),
+            'end' => $clock->hour($session->ends_at),
             'class' => ClassSummary::on($session),
             // Called off after somebody wrote its notes.
             'cancelled' => $session->status === SessionStatus::Cancelled,

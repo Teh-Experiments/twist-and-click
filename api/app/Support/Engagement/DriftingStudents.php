@@ -11,8 +11,8 @@ use App\Models\StudentPause;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Attendance\AttendanceCache;
-use App\Support\Attendance\SessionRoster;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Attendance\Rosters;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -54,15 +54,15 @@ class DriftingStudents
     private const ORDER = ['missed_row', 'falling', 'not_renewed', 'not_back'];
 
     public function __construct(
-        private readonly SessionRoster $roster,
-        private readonly SessionScheduler $scheduler,
+        private readonly Rosters $rosters,
+        private readonly SchoolClock $clock,
         private readonly AttendanceCache $cache,
     ) {}
 
     /** @return array{data: list<array<string, mixed>>, reached_out: int} */
     public function list(): array
     {
-        $today = $this->scheduler->today();
+        $today = $this->clock->today();
         $reasons = $this->cache->remember('drifting', fn () => $this->attendance($today));
         foreach ($this->terms($today) as $userId => $reason) {
             $reasons[$userId]['reasons'][] = $reason;
@@ -107,7 +107,7 @@ class DriftingStudents
 
         /** @var array<int, list<array{date: string, danced: bool, spot: bool}>> $lines */
         $lines = [];
-        foreach ($this->roster->load($sessions) as $r) {
+        foreach ($this->rosters->load($sessions) as $r) {
             $date = $r->session->date->toDateString();
             foreach ($r->enrolments as $e) {
                 $lines[$e->user_id][] = ['date' => $date, 'danced' => ! $r->isAbsent($e->user_id), 'spot' => false];
@@ -157,15 +157,15 @@ class DriftingStudents
      */
     private function terms(CarbonImmutable $today): Collection
     {
-        $day = $today->toDateString();
         $found = collect();
-        $current = Term::query()->where('starts_on', '<=', $day)->where('ends_on', '>=', $day)->orderBy('starts_on')->first();
-        $base = $current ?? Term::query()->where('ends_on', '<', $day)->orderByDesc('ends_on')->first();
+        $current = Term::runningOn($today);
+        // Between two terms: the one that has just ended.
+        $base = $current ?? Term::query()->where('ends_on', '<', $today->toDateString())->orderByDesc('ends_on')->first();
         if ($base === null) {
             return $found;
         }
 
-        $next = Term::query()->where('starts_on', '>', $base->ends_on->toDateString())->orderBy('starts_on')->first();
+        $next = $base->next();
         if ($next && $next->starts_on->diffInDays($today, true) <= self::RENEW_DAYS) {
             $staying = Enrolment::query()->where('term_id', $base->id)->toTermEnd()->pluck('user_id')->unique();
             // A place given from a waiting list too: whoever took one is not about to quit.
@@ -182,7 +182,7 @@ class DriftingStudents
         }
 
         if ($current && $current->starts_on->diffInDays($today, true) <= self::WEEKS * 2 * 7) {
-            $previous = Term::query()->where('ends_on', '<', $current->starts_on->toDateString())->orderByDesc('ends_on')->first();
+            $previous = $current->previous();
             if ($previous) {
                 // In this term or one after it: they are back, or coming back.
                 $here = Enrolment::query()->whereHas('term', fn ($q) => $q->where('starts_on', '>=', $current->starts_on->toDateString()))

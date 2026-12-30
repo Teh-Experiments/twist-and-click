@@ -11,7 +11,7 @@ use App\Support\Achievements\Achievements;
 use App\Support\Attendance\Absences;
 use App\Support\Progress\StudentHistory;
 use App\Support\Progress\StudentLevels;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use App\Support\Stats\StudentStats;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,7 +24,7 @@ use Illuminate\Http\Request;
 class StudentStatsController extends Controller
 {
     public function __construct(
-        private readonly SessionScheduler $scheduler,
+        private readonly SchoolClock $clock,
         private readonly StudentStats $stats,
     ) {}
 
@@ -77,14 +77,9 @@ class StudentStatsController extends Controller
      */
     public function show(Request $request, User $student): JsonResponse
     {
-        abort_unless($student->hasRole(Role::Student), 404);
         $data = $request->validate(['term' => ['sometimes', 'string']]);
-        $all = ($data['term'] ?? null) === 'all';
-        $term = null;
-        if (! $all) {
-            $term = isset($data['term']) ? Term::query()->find((int) $data['term']) : $this->scheduler->currentTerm();
-            abort_if($term === null, 404);
-        }
+        $asked = $data['term'] ?? null;
+        $term = $asked === 'all' ? null : $this->clock->termOrCurrent($asked);
 
         return response()->json($this->stats->of($student, $term));
     }
@@ -92,8 +87,6 @@ class StudentStatsController extends Controller
     /** The student's badges, as they see them; shown to managers even if the student hid theirs. */
     public function achievements(User $student, Achievements $achievements): JsonResponse
     {
-        abort_unless($student->hasRole(Role::Student), 404);
-
         return response()->json($achievements->present($student, forManager: true));
     }
 
@@ -124,8 +117,6 @@ class StudentStatsController extends Controller
      */
     public function levels(User $student, StudentLevels $levels): JsonResponse
     {
-        abort_unless($student->hasRole(Role::Student), 404);
-
         return response()->json(['styles' => $levels->for($student)]);
     }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Support\Attendance;
 
-use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 
 /**
@@ -11,7 +10,7 @@ use App\Models\ClassSession;
  */
 class Availability
 {
-    public function __construct(private readonly SessionRoster $roster, private readonly Pauses $pauses) {}
+    public function __construct(private readonly Rosters $rosters, private readonly Pauses $pauses) {}
 
     /**
      * Who can't be there, and why: "busy" in another class at that time they
@@ -26,10 +25,8 @@ class Availability
         if ($ids === []) {
             return [];
         }
-        $others = ClassSession::query()->whereKeyNot($session->id)
-            ->where('status', SessionStatus::Scheduled)
-            ->where('starts_at', '<', $session->ends_at)->where('ends_at', '>', $session->starts_at)->get();
-        $busy = collect($this->roster->load($others))
+        $others = ClassSession::query()->atTheHourOf($session)->get();
+        $busy = collect($this->rosters->load($others))
             ->flatMap(fn (DateRoster $r) => $r->coming())
             ->flip();
         $pauses = $this->pauses->of($ids);

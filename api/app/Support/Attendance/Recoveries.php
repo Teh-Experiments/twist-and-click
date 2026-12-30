@@ -9,7 +9,7 @@ use App\Models\RecoveryUse;
 use App\Models\Setting;
 use App\Models\Term;
 use App\Models\User;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -21,7 +21,7 @@ class Recoveries
     /** Days after a cancelled class that its lost recovery is still explained. */
     private const EXPLAINED_DAYS = 30;
 
-    public function __construct(private readonly SessionScheduler $scheduler) {}
+    public function __construct(private readonly SchoolClock $clock) {}
 
     /** Days after the missed class a recovery can be used, or null when they never expire. */
     public function days(): ?int
@@ -34,7 +34,7 @@ class Recoveries
     /** The last day one can be used: that of the last term set up, or today when they are all over. */
     public function lastDay(): string
     {
-        return max($this->scheduler->today()->toDateString(), substr((string) Term::query()->max('ends_on'), 0, 10));
+        return max($this->clock->today()->toDateString(), substr((string) Term::query()->max('ends_on'), 0, 10));
     }
 
     /**
@@ -70,7 +70,7 @@ class Recoveries
      */
     private function cancelled(User $student): array
     {
-        $since = $this->scheduler->today()->subDays(self::EXPLAINED_DAYS)->toDateString();
+        $since = $this->clock->today()->subDays(self::EXPLAINED_DAYS)->toDateString();
 
         return $student->absences()->where('late', false)->counting(SessionStatus::Cancelled)
             ->whereHas('session', fn ($q) => $q->where('date', '>=', $since))
@@ -176,8 +176,8 @@ class Recoveries
      */
     public function summary(User $student): array
     {
-        $today = $this->scheduler->today()->toDateString();
-        $soon = $this->scheduler->today()->addDay()->toDateString();
+        $today = $this->clock->today()->toDateString();
+        $soon = $this->clock->today()->addDay()->toDateString();
         $items = collect($this->ledger($student));
         $open = $items->where('used', false);
         $available = $open->filter(fn ($i) => $i['expires_on'] === null || $i['expires_on'] >= $today);

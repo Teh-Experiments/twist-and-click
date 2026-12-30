@@ -189,7 +189,7 @@ export function sessionDetail(over: Partial<SessionDetail> = {}): SessionDetail 
         user_id: 34,
         name: 'Sara León',
         role: 'follower',
-        absence: { id: 70, late: true, noticed_at: inHours(-1) },
+        absence: { id: 70, late: true },
       }),
     ],
     covering: [covering()],
@@ -208,7 +208,6 @@ export function absence(over: Partial<Absence> = {}): Absence {
   return {
     id: 60,
     late: false,
-    noticed_at: inHours(-48),
     user_id: 2,
     session: session({ date: '2026-12-15' }),
     deadline: inHours(20),

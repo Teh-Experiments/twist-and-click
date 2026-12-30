@@ -8,7 +8,7 @@ use App\Support\Partners\BulletinBoard;
 use App\Support\Privacy\FormerStudents;
 use App\Support\Push\Notices;
 use App\Support\Push\PushDevices;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -25,7 +25,7 @@ class DailyUpkeep
         private readonly DatabaseBackup $backups,
         private readonly OwnFiles $files,
         private readonly FormerStudents $former,
-        private readonly SessionScheduler $scheduler,
+        private readonly SchoolClock $clock,
     ) {}
 
     public function runIfDue(): void
@@ -34,7 +34,7 @@ class DailyUpkeep
         if (DemoMode::enabled() || ! config('dance.daily_upkeep')) {
             return;
         }
-        $today = $this->scheduler->today()->toDateString();
+        $today = $this->clock->today()->toDateString();
         if (! Cache::add('upkeep:'.$today, true, now()->addDays(2))) {
             return;
         }

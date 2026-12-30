@@ -28,7 +28,6 @@ class StudentPauseController extends Controller
 
     public function store(Request $request, User $student, PauseNotices $partners): JsonResponse
     {
-        abort_unless($student->hasRole(Role::Student), 404);
         $data = $this->validated($request);
         // One at a time per student: two saved at once would both find the dates free.
         $pause = DB::transaction(function () use ($request, $student, $data) {
