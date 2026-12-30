@@ -10,6 +10,7 @@ use App\Support\Mail\Outbox;
 use App\Support\Mail\SchoolMail;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Localizable;
@@ -119,15 +120,37 @@ class Notices
     }
 
     /**
-     * Whether it got to them, or still may: false for an email that had
-     * nothing left to say when its turn came, or that will not have.
+     * Its turn came with nothing left to say: a class put back on, a request
+     * taken back. With neither way left that told them, or will, the Notices
+     * page doesn't say it either (told()).
+     *
+     * @param  'push_message_id'|'outbox_message_id'  $way
+     */
+    public static function dropped(string $way, int $messageId): void
+    {
+        Notice::query()->where($way, $messageId)->update([$way => null]);
+    }
+
+    /** @return Builder<Notice> what this person was told, or is being told */
+    public static function told(User $user): Builder
+    {
+        return Notice::query()->where('user_id', $user->id)
+            ->where(fn (Builder $q) => $q->whereNotNull('push_message_id')->orWhereNotNull('outbox_message_id'));
+    }
+
+    /**
+     * Whether it got to them, or still may: false for one that had nothing
+     * left to say when its turn came, or for an email that will not have.
      */
     public static function reached(int $id): bool
     {
         $notice = Notice::query()->find($id);
+        if ($notice === null || $notice->push_message_id !== null) {
+            return true;
+        }
 
-        return $notice === null || $notice->push_message_id !== null
-            || OutboxMessage::query()->whereKey($notice->outbox_message_id)->whereIn('status', [OutboxMessage::WAITING, OutboxMessage::EXPIRED])->doesntExist();
+        return $notice->outbox_message_id !== null
+            && OutboxMessage::query()->whereKey($notice->outbox_message_id)->whereIn('status', [OutboxMessage::WAITING, OutboxMessage::EXPIRED])->doesntExist();
     }
 
     public static function prune(): int

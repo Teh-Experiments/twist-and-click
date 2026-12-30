@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Notifications\PasswordReset;
 use App\Notifications\StudentInvitation;
 use App\Support\Mail\Outbox;
+use App\Support\Mail\SealedMessage;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\CallbackEvent;
 use Illuminate\Console\Scheduling\Schedule;
@@ -190,7 +191,7 @@ class OutboxTest extends TestCase
         Mail::fake();
         $ana = User::factory()->create();
         OutboxMessage::query()->create([
-            'user_id' => $ana->id, 'kind' => 'test', 'subject' => 'Hola', 'payload' => Outbox::seal(new TestEmail),
+            'user_id' => $ana->id, 'kind' => 'test', 'subject' => 'Hola', 'payload' => SealedMessage::seal(new TestEmail),
             'available_at' => now(),
         ]);
 
