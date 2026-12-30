@@ -58,6 +58,8 @@ export class BadgesTabComponent {
   private readonly dialogs = inject(DialogService);
   private readonly notify = inject(NotifyService);
   private readonly action = actionRunner(() => this.loaded.reload());
+  /** One dialog at a time: the second click of a double click comes before the first dialog has opened. */
+  private readonly opening = actionRunner();
   private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
 
@@ -172,30 +174,27 @@ export class BadgesTabComponent {
 
   /** Hand the badge to everyone in a class right now, or to one student. */
   async give(badge: SchoolBadge, to: 'class' | 'student'): Promise<void> {
-    let options: { value: number; label: string }[];
-    try {
-      options = to === 'class' ? await this.classes() : await this.students();
-    } catch (err) {
-      return this.notify.error(err);
-    }
-    if (!options.length) return this.notify.error(null, `badges.manage.none.${to}`);
-    const result = await openForm(this.dialogs, {
-      title: `badges.manage.giveTo.${to}`,
-      fields: [
-        { key: 'to', label: `badges.manage.${to}`, type: 'select', required: true, options },
-        NOTE,
-      ],
-      value: { to: options[0].value },
-      save: (v: { to: number; note: string | null }) =>
-        this.api.award(badge.id, {
-          ...(to === 'class' ? { class_id: Number(v.to) } : { student_ids: [Number(v.to)] }),
-          note: v.note || null,
-        }),
+    await this.opening.run(async () => {
+      const options = to === 'class' ? await this.classes() : await this.students();
+      if (!options.length) return this.notify.error(null, `badges.manage.none.${to}`);
+      const result = await openForm(this.dialogs, {
+        title: `badges.manage.giveTo.${to}`,
+        fields: [
+          { key: 'to', label: `badges.manage.${to}`, type: 'select', required: true, options },
+          NOTE,
+        ],
+        value: { to: options[0].value },
+        save: (v: { to: number; note: string | null }) =>
+          this.api.award(badge.id, {
+            ...(to === 'class' ? { class_id: Number(v.to) } : { student_ids: [Number(v.to)] }),
+            note: v.note || null,
+          }),
+      });
+      if (!result) return;
+      const n = result.awarded;
+      if (n === 0) this.notify.error(null, 'badges.manage.nobody');
+      await this.reload(n === 0 ? null : 'badges.manage.given');
     });
-    if (!result) return;
-    const n = result.awarded;
-    if (n === 0) this.notify.error(null, 'badges.manage.nobody');
-    await this.reload(n === 0 ? null : 'badges.manage.given');
   }
 
   private async classes(): Promise<{ value: number; label: string }[]> {

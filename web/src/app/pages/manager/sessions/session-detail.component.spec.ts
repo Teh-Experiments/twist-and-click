@@ -213,6 +213,12 @@ describe('SessionDetailComponent', () => {
     expect(navigate).toHaveBeenCalledWith('/manager/calendar');
   });
 
+  it('opens the weekly class once for a double click', async () => {
+    const { page, dialogs } = await render();
+    await Promise.all([page.editClass(), page.editClass()]);
+    expect(dialogs.open).toHaveBeenCalledTimes(1);
+  });
+
   it('does nothing when the weekly class is not found or the form is closed, and reports errors', async () => {
     const { page, api, notify, dialogs } = await render();
     await page.editClass();

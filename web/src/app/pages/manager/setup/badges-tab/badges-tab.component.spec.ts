@@ -212,6 +212,14 @@ describe('BadgesTabComponent', () => {
     expect(api.award).toHaveBeenCalledTimes(2);
   });
 
+  it('opens one form for a double click', async () => {
+    const { fixture, el, dialogs } = await render();
+    clickButton(el, 'badges.manage.toClass');
+    clickButton(el, 'badges.manage.toClass');
+    await settle(fixture);
+    expect(dialogs.open).toHaveBeenCalledTimes(1);
+  });
+
   it('says when there is nobody to give it to, or the lists cannot be loaded', async () => {
     const { fixture, el, school, notify, dialogs } = await render();
     school.classes.mockResolvedValue([]);

@@ -101,6 +101,8 @@ export class SessionDetailComponent {
     return went && went.of === this.detail()?.id ? went.outcome : null;
   });
   private readonly action = actionRunner(() => this.loaded.reload());
+  /** One dialog at a time: the second click of a double click comes before the first dialog has opened. */
+  private readonly opening = actionRunner();
   protected readonly busy = this.action.busy;
   /** The tint that tints the class by its discipline. */
   protected readonly tint = computed(() => disciplineTint(this.detail()?.class.discipline));
@@ -151,7 +153,7 @@ export class SessionDetailComponent {
   async editClass(): Promise<void> {
     const s = this.detail()!;
     let changed: boolean | undefined;
-    try {
+    await this.opening.run(async () => {
       const [classes, disciplines, rooms] = await Promise.all([
         this.classesApi.classes(),
         this.setupApi.disciplines(),
@@ -164,10 +166,7 @@ export class SessionDetailComponent {
         { disciplines, rooms, danceClass },
         'lg',
       );
-    } catch (err) {
-      this.notify.error(err);
-      return;
-    }
+    });
     if (!changed) return;
     try {
       this.loaded.value.set((await this.dates.session(s.id)).data);

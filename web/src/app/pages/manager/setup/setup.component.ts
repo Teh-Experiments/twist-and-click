@@ -6,7 +6,8 @@ import { HolidaysApiService } from '../../../core/holidays-api.service';
 import { SetupApiService } from '../../../core/setup-api.service';
 import { Holiday, RoomUsage, Term } from '../../../core/school.model';
 import { disciplineTint } from '../../../shared/discipline-colour.utils';
-import { formatDate } from '../../../shared/dates.utils';
+import { actionRunner } from '../../../shared/action-runner.utils';
+import { daysBetween, formatDate } from '../../../shared/dates.utils';
 import {
   RecordListComponent,
   RecordListConfig,
@@ -23,13 +24,11 @@ import { openHoliday } from './holiday-dialog/holiday-dialog.component';
 import { HolidayRemovalService } from './holiday-dialog/holiday-removal.service';
 import { openTermPrices } from './term-prices/term-prices.component';
 import { DialogService } from '../../../shared/dialog.service';
-import { NotifyService } from '../../../core/notify.service';
 import { SessionService } from '../../../core/session.service';
 import { formatMoney, priceOptions } from '../../../shared/money.utils';
 import {
   DateStatus,
   dateStatus,
-  daysBetween,
   formatSpan,
   hoursLabel,
   sortByStatus,
@@ -90,7 +89,8 @@ export class SetupComponent {
   private readonly language = inject(LanguageService);
   private readonly router = inject(Router);
   private readonly dialogs = inject(DialogService);
-  private readonly notify = inject(NotifyService);
+  /** One dialog at a time: the second click of a double click comes before the first dialog has opened. */
+  private readonly opening = actionRunner();
   private readonly session = inject(SessionService);
 
   /** From the ?tab= query parameter. */
@@ -145,11 +145,9 @@ export class SetupComponent {
 
   /** Opens a term's prices; the cards reload after a save. */
   protected async prices(t: Term, list: RecordListComponent<Term>): Promise<void> {
-    try {
+    await this.opening.run(async () => {
       if (await openTermPrices(this.dialogs, this.api, t)) await list.records.reload();
-    } catch (err) {
-      this.notify.error(err);
-    }
+    });
   }
 
   protected classLabel(c: { weekday: number; starts_at: string }): string {

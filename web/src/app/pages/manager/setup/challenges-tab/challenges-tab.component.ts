@@ -6,6 +6,7 @@ import { Challenge, ChallengeInput } from '../../../../core/models/engagement.mo
 import { NotifyService } from '../../../../core/notify.service';
 import { ClassesApiService } from '../../../../core/classes-api.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
+import { actionRunner } from '../../../../shared/action-runner.utils';
 import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { formatDate } from '../../../../shared/dates.utils';
 import { DialogService } from '../../../../shared/dialog.service';
@@ -42,6 +43,8 @@ export class ChallengesTabComponent {
   private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
   private readonly today = inject(SchoolClockService).today;
+  /** One dialog at a time: the second click of a double click comes before the first dialog has opened. */
+  private readonly opening = actionRunner();
 
   protected readonly list = loader(
     () => true,
@@ -103,50 +106,40 @@ export class ChallengesTabComponent {
   }
 
   async add(): Promise<void> {
-    let fields: FormDialogField[];
-    try {
-      fields = await this.fields();
-    } catch (err) {
-      return this.notify.error(err);
-    }
-    const done = await openForm(this.dialogs, {
-      title: 'challenges.add',
-      fields,
-      value: { starts_on: this.today(), dance_class_id: null },
-      save: (v: ChallengeForm) => this.api.createChallenge(this.body(v)),
+    await this.opening.run(async () => {
+      const fields = await this.fields();
+      const done = await openForm(this.dialogs, {
+        title: 'challenges.add',
+        fields,
+        value: { starts_on: this.today(), dance_class_id: null },
+        save: (v: ChallengeForm) => this.api.createChallenge(this.body(v)),
+      });
+      if (done) await this.reload('common.saved');
     });
-    if (done) await this.reload('common.saved');
   }
 
   async edit(c: Challenge): Promise<void> {
-    let fields: FormDialogField[];
-    try {
-      fields = await this.fields();
-    } catch (err) {
-      return this.notify.error(err);
-    }
-    const done = await openForm(this.dialogs, {
-      title: 'challenges.edit',
-      fields,
-      value: { ...c, dance_class_id: c.class?.id ?? null },
-      save: (v: ChallengeForm) => this.api.updateChallenge(c.id, this.body(v)),
-      removeLabel: 'common.delete',
-    });
-    if (done === FORM_REMOVE) {
-      const sure = await confirm(this.dialogs, {
-        title: 'challenges.deleteConfirm',
-        message: 'challenges.deleteHelp',
-        confirm: 'common.delete',
-        tone: 'danger',
+    await this.opening.run(async () => {
+      const fields = await this.fields();
+      const done = await openForm(this.dialogs, {
+        title: 'challenges.edit',
+        fields,
+        value: { ...c, dance_class_id: c.class?.id ?? null },
+        save: (v: ChallengeForm) => this.api.updateChallenge(c.id, this.body(v)),
+        removeLabel: 'common.delete',
       });
-      if (!sure) return;
-      try {
+      if (done === FORM_REMOVE) {
+        const sure = await confirm(this.dialogs, {
+          title: 'challenges.deleteConfirm',
+          message: 'challenges.deleteHelp',
+          confirm: 'common.delete',
+          tone: 'danger',
+        });
+        if (!sure) return;
         await this.api.removeChallenge(c.id);
         await this.reload('common.deleted');
-      } catch (err) {
-        this.notify.error(err);
-      }
-    } else if (done) await this.reload('common.saved');
+      } else if (done) await this.reload('common.saved');
+    });
   }
 
   private async reload(done: string): Promise<void> {

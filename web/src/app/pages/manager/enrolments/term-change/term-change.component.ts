@@ -63,6 +63,8 @@ export class TermChangeComponent {
   private readonly language = inject(LanguageService);
   private readonly clock = inject(SchoolClockService);
   private readonly enrolments = inject(EnrolmentsService);
+  /** One dialog at a time: the second click of a double click comes before the first dialog has opened. */
+  private readonly opening = actionRunner();
 
   protected readonly loaded = loader(
     () => true,
@@ -124,11 +126,7 @@ export class TermChangeComponent {
   }
 
   protected async prices(term: TermDates): Promise<void> {
-    try {
-      await openTermPrices(this.dialogs, this.setupApi, term);
-    } catch (err) {
-      this.notify.error(err);
-    }
+    await this.opening.run(() => openTermPrices(this.dialogs, this.setupApi, term));
   }
 
   /** Shown at once; put back if it could not be saved. */
