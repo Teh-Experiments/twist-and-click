@@ -33,6 +33,7 @@ return [
 
     'connections' => [
         'mysql' => ['driver' => 'mysql'] + $school,
+        // Schools use "mysql" for MariaDB too. Laravel adds this one by itself, without what is above.
         'mariadb' => ['driver' => 'mariadb'] + $school,
 
         // For development, the tests and the visitors' copies of the public demo.

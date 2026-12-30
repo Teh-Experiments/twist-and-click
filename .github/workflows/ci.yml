@@ -73,7 +73,8 @@ jobs:
           --health-cmd="mysqladmin ping -h 127.0.0.1 -proot || healthcheck.sh --connect"
           --health-interval=5s --health-timeout=5s --health-retries=20
     env:
-      DB_CONNECTION: ${{ startsWith(matrix.db, 'mariadb') && 'mariadb' || matrix.db }}
+      # MariaDB too goes by "mysql", as in the .env the wizard writes for every school.
+      DB_CONNECTION: ${{ matrix.db == 'sqlite' && 'sqlite' || 'mysql' }}
       DB_HOST: 127.0.0.1
       DB_PORT: 3306
       DB_DATABASE: ${{ matrix.db == 'sqlite' && ':memory:' || 'dance' }}
@@ -200,7 +201,7 @@ jobs:
           --health-cmd="healthcheck.sh --connect"
           --health-interval=5s --health-timeout=5s --health-retries=20
     env:
-      DB_CONNECTION: mariadb
+      DB_CONNECTION: mysql
       DB_HOST: 127.0.0.1
       DB_PORT: 3306
       DB_DATABASE: dance
