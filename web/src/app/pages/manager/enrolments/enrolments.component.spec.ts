@@ -88,6 +88,7 @@ describe('EnrolmentsComponent', () => {
       fixture,
       el: fixture.nativeElement as HTMLElement,
       api: api.mock,
+      waitlist: waitlist.mock,
       notify: notify.mock,
       dialogs: dialogs.mock,
     };
@@ -308,5 +309,20 @@ describe('EnrolmentsComponent', () => {
     clickButton(el, 'partners.approve');
     await settle(fixture);
     expect(api.termOverview).toHaveBeenCalledTimes(2);
+  });
+
+  it('loads again only the class that changed, and the numbers once', async () => {
+    const dialogs = mockDialogs(true);
+    const { fixture, el, api, waitlist } = await render({}, dialogs);
+    for (const row of el.querySelectorAll<HTMLButtonElement>('li > button[aria-expanded]'))
+      row.click();
+    await settle(fixture);
+    const asked = () =>
+      [api.termOverview, api.roster, waitlist.list].map((get) => get.mock.calls.length);
+    expect(asked()).toEqual([1, 2, 2]);
+    clickButton(el, 'waitlist.remove');
+    await settle(fixture);
+    expect(waitlist.remove).toHaveBeenCalledTimes(1);
+    expect(asked()).toEqual([2, 3, 3]);
   });
 });

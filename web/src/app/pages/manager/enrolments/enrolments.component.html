@@ -35,7 +35,7 @@
   } @else if (!overview.value()) {
     <app-list-skeleton [count]="4" />
   } @else {
-    <app-partner-requests class="mb-6 empty:hidden" (answered)="refreshAll()" />
+    <app-partner-requests class="mb-6 empty:hidden" (answered)="refresh()" />
     @if (classes().length) {
       <app-room-finder class="mb-5" [classes]="classes()" [(search)]="search" />
     }
@@ -160,15 +160,15 @@
                   [termId]="termId()!"
                   [term]="term()"
                   [students]="students()"
-                  [version]="version()"
-                  (changed)="overview.reload()"
+                  [version]="version(c.id)"
+                  (changed)="refresh([c.id])"
                 />
                 @if (!termOver() && c.active) {
                   <app-class-waitlist
                     [danceClass]="c"
                     [students]="students()"
-                    [version]="version()"
-                    (changed)="refreshAll()"
+                    [version]="version(c.id)"
+                    (changed)="refresh([c.id])"
                   />
                 }
               </div>

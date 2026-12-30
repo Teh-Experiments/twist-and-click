@@ -27,6 +27,7 @@ export interface Loader<T> {
 interface LoaderOptions {
   keep?: boolean;
   whenBack?: boolean;
+  again?: () => unknown;
 }
 
 /**
@@ -41,7 +42,8 @@ interface LoaderOptions {
  *
  * With `whenBack` it also loads again when they come back to the app or open a
  * notification: for the pages notifications open, never for one with a form
- * that would lose what was typed.
+ * that would lose what was typed. With `again`, when that value changes: for a
+ * list that its page tells about changes made elsewhere.
  */
 export function loader<P, T>(
   params: () => P,
@@ -92,15 +94,21 @@ export function loader<P, T>(
     wanted();
     untracked(() => void run(false));
   });
-  if (options.whenBack) {
-    const { visits } = inject(SchoolClockService);
-    let seen = visits();
+  /** Loads the same again when `signal` changes, not for the value it starts with. */
+  const againWhen = (signal: () => unknown, load: () => unknown) => {
+    let seen: unknown;
+    let started = false;
     effect(() => {
-      if (visits() === seen) return;
-      seen = visits();
-      // A phone just woken may have no connection yet: what is on screen stays, and nothing is said.
-      untracked(() => void (loading() || run(true, true)));
+      const now = signal();
+      if (started && now !== seen) untracked(load);
+      seen = now;
+      started = true;
     });
+  };
+  if (options.again) againWhen(options.again, () => run(true));
+  if (options.whenBack) {
+    // A phone just woken may have no connection yet: what is on screen stays, and nothing is said.
+    againWhen(inject(SchoolClockService).visits, () => loading() || run(true, true));
   }
   inject(DestroyRef).onDestroy(() => last++);
 

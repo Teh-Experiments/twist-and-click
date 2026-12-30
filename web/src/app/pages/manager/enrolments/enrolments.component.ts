@@ -105,8 +105,8 @@ export class EnrolmentsComponent {
   protected readonly failed = computed(() => this.setup.failed() || this.overview.failed());
   /** Panels opened at least once; their roster stays loaded. */
   protected opened = new Set<number>();
-  /** Tells open rosters to reload after a bulk change. */
-  protected readonly version = signal(0);
+  /** How often each class opened has changed: its roster and waiting list load again with the number. */
+  private readonly versions = signal<Record<number, number>>({});
 
   protected readonly countKey = countKey;
   protected readonly places = placesText;
@@ -202,10 +202,18 @@ export class EnrolmentsComponent {
     );
   }
 
-  /** After a change to several classes, or to one from outside its roster. */
-  protected async refreshAll(): Promise<void> {
+  protected version(id: number): number {
+    return this.versions()[id] ?? 0;
+  }
+
+  /** After any change to these classes, by default all: loads their lists again, and the numbers. */
+  protected async refresh(ids: Iterable<number> = this.opened): Promise<void> {
+    this.versions.update((v) => {
+      const next = { ...v };
+      for (const id of ids) next[id] = (next[id] ?? 0) + 1;
+      return next;
+    });
     await this.overview.reload();
-    this.version.update((v) => v + 1);
   }
 
   protected end(c: ClassWithCounts): string {
@@ -221,7 +229,7 @@ export class EnrolmentsComponent {
     const { created, skipped } = result;
     if (created || !skipped.length)
       this.notify.success(countKey('enrolments.renewed', created), { n: created });
-    await this.refreshAll();
+    await this.refresh();
     await showSkipped(this.dialogs, skipped);
   }
 }

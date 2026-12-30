@@ -70,16 +70,16 @@ export class RosterComponent {
   readonly students = input.required<Student[]>();
   /** For its price options: with more than one, each student's is shown and can be changed. */
   readonly term = input<Term>();
-  /** Bumped by the page when enrolments changed elsewhere (e.g. copied from another term). */
+  /** Raised by the page after any change to the class: the list loads again. */
   readonly version = input(0);
-  /** Emitted after any change, so the class counts can be refreshed. */
+  /** Something changed here, or was refused because it had already: the page raises `version`. */
   readonly changed = output<void>();
 
   private readonly api = inject(EnrolmentsApiService);
   private readonly notify = inject(NotifyService);
-  private readonly action = actionRunner(() => this.roster.reload());
+  private readonly action = actionRunner();
   /** A change is on its way: the next one waits, or it would be lost. */
-  protected readonly busy = this.action.busy;
+  protected readonly busy = computed(() => this.action.busy() || this.roster.loading());
   private readonly dialogs = inject(DialogService);
   private readonly couples = inject(CouplesService);
   private readonly language = inject(LanguageService);
@@ -94,6 +94,7 @@ export class RosterComponent {
   protected readonly roster = loader(
     () => `${this.danceClass().id}:${this.termId()}`,
     async () => (await this.api.roster(this.danceClass().id, this.termId())).data,
+    { again: this.version },
   );
   protected readonly enrolments = computed<Enrolment[]>(() => this.roster.value() ?? []);
   /** Placeholder rows while loading: as many as the class has, at most six. */
@@ -142,15 +143,6 @@ export class RosterComponent {
     return enrolmentSpan(e, this.language.current(), this.today());
   }
 
-  constructor() {
-    let shown: number | undefined;
-    effect(() => {
-      const version = this.version();
-      if (shown !== undefined && shown !== version) void this.roster.reload();
-      shown = version;
-    });
-  }
-
   async add(): Promise<void> {
     const student = this.chosen();
     const partner = this.withPartner() ? this.partner() : null;
@@ -177,7 +169,7 @@ export class RosterComponent {
 
   protected async editPartner(e: Enrolment): Promise<void> {
     if (await this.couples.edit(e, this.danceClass(), e.student!.name)) {
-      await this.saved();
+      this.saved();
     }
   }
 
@@ -205,7 +197,7 @@ export class RosterComponent {
           () => show({ role: e.role, price_unit: e.price_unit }),
           save,
         ),
-      (kept) => (kept ? 'common.saved' : undefined),
+      'common.saved',
     );
   }
 
@@ -217,23 +209,23 @@ export class RosterComponent {
   /** Correct the first and last day, e.g. someone who joined a week before being added. */
   async editDates(e: Enrolment): Promise<void> {
     if (await editEnrolmentDates(this.dialogs, this.api, e)) {
-      await this.saved();
+      this.saved();
     }
   }
 
-  /** Changes something in the class; the lists around it count again when it worked. */
-  private async change<T>(
-    what: () => Promise<T>,
-    done?: (answer: T) => string | undefined,
-  ): Promise<boolean> {
-    const worked = await this.action.run(what, done);
-    if (worked) this.changed.emit();
+  /** Changes something in the class and tells the page, unless it was taken back (false). */
+  private async change(what: () => Promise<unknown>, done?: string): Promise<boolean> {
+    let answer: unknown;
+    const worked = await this.action.run(
+      async () => (answer = await what()),
+      () => (answer === false ? undefined : done),
+    );
+    if (answer !== false) this.changed.emit();
     return worked;
   }
 
-  private async saved(): Promise<void> {
+  private saved(): void {
     this.notify.success('common.saved');
     this.changed.emit();
-    await this.roster.reload();
   }
 }

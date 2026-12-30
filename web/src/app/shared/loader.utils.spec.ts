@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { mockNotify, provideTestApp, settle } from '../../testing/providers';
 import { SchoolClockService } from '../core/school-clock.service';
@@ -41,9 +41,21 @@ class OncePage {
   readonly data: Loader<string> = loader(() => load(this.week()));
 }
 
+@Component({ template: '' })
+class ToldPage {
+  readonly week = input(1);
+  readonly version = signal(0);
+  readonly data: Loader<string> = loader(() => this.week(), load, { again: this.version });
+}
+
 describe('loader', () => {
   function render(
-    page: typeof WeekPage | typeof KeepingPage | typeof ReturningPage | typeof OncePage = WeekPage,
+    page:
+      | typeof WeekPage
+      | typeof KeepingPage
+      | typeof ReturningPage
+      | typeof OncePage
+      | typeof ToldPage = WeekPage,
   ) {
     requests = [];
     const notify = mockNotify();
@@ -147,6 +159,16 @@ describe('loader', () => {
     requests[2].answer('two');
     await settle(fixture);
     expect(data.value()).toBe('two');
+  });
+
+  it('asks again when told, keeping what is on screen', async () => {
+    const { fixture, data } = render(ToldPage);
+    requests[0].answer('one');
+    await settle(fixture);
+    expect(requests.length).toBe(1);
+    (fixture.componentInstance as ToldPage).version.set(1);
+    fixture.detectChanges();
+    expect([requests.length, data.value()]).toEqual([2, 'one']);
   });
 
   it('forgets a request when the page is left', async () => {

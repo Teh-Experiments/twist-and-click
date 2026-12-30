@@ -36,7 +36,7 @@ const leads = [{ discipline_id: classSummary().discipline.id, role: 'leader' as 
     [students]="students"
     [version]="version()"
     [term]="term()"
-    (changed)="changes = changes + 1"
+    (changed)="changed()"
   />`,
 })
 class Host {
@@ -52,6 +52,12 @@ class Host {
     student({ id: 24, name: 'Inés', email: 'ines2@example.com', roles: leads }),
   ];
   changes = 0;
+
+  /** As the page does: the list loads again. */
+  changed() {
+    this.changes++;
+    this.version.update((v) => v + 1);
+  }
 }
 
 describe('RosterComponent', () => {
@@ -375,7 +381,7 @@ describe('RosterComponent', () => {
   });
 
   it('reports failures and says when the class is empty', async () => {
-    const { fixture, el, couples } = await render(vi.fn().mockResolvedValue({ data: [] }));
+    const { fixture, el, couples, notify } = await render(vi.fn().mockResolvedValue({ data: [] }));
     expect(textOf(el)).toContain('enrolments.emptyClass');
     couples.remove.mockRejectedValue(new Error('x'));
     await fixture.debugElement.children[0].componentInstance.remove(enrolment());
@@ -429,7 +435,7 @@ describe('RosterComponent', () => {
     expect(api.enrol).toHaveBeenLastCalledWith(
       expect.objectContaining({ user_id: 21, partner: { user_id: 23 } }),
     );
-    expect(host.changes).toBe(1);
+    expect(host.changes).toBe(2);
     expect(el.querySelectorAll('form input')).toHaveLength(1);
     expect(el.querySelector<HTMLInputElement>('form input')!.value).toBe('');
   });
@@ -462,7 +468,7 @@ describe('RosterComponent', () => {
     const roster = vi.fn().mockResolvedValue({
       data: [enrolment({ partner }), enrolment({ id: 41, user_id: 23 })],
     });
-    const { fixture, el, host, couples, notify } = await render(roster);
+    const { fixture, el, host, couples } = await render(roster);
     const rows = el.querySelectorAll<HTMLElement>('ul li');
     expect(textOf(rows[0])).toContain('partners.with');
     clickButton(rows[0], 'partners.with');
