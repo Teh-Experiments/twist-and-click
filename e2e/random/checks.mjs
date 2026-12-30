@@ -4,6 +4,8 @@ import { rules } from './rules.mjs';
 
 /** How many times the same rule is told; one mistake often breaks it at every step after it. */
 const TOLD = 3;
+/** For what never happened in the run, as SQL. */
+const LONG_AGO = "'1970-01-01'";
 
 export class Checks {
   /** @param {import('./world.mjs').World} world */
@@ -12,10 +14,12 @@ export class Checks {
     this.seen = new Set();
     this.told = {};
     this.found = [];
-    /** The classes a manager edited (rules-attendance.mjs). */
-    this.edited = new Set([0]);
+    /** When each class last changed its day, its hour or whether it is open (rules-attendance.mjs). */
+    this.moved = new Map([[0, LONG_AGO]]);
+    /** What each class was at the last look, to see that. */
+    this.classes = new Map();
     /** When the school last changed its time zone: before the first class. */
-    this.zoned = "'1970-01-01'";
+    this.zoned = LONG_AGO;
   }
 
   report(what, detail) {
@@ -33,8 +37,6 @@ export class Checks {
 
   /** An answer the app should never give. */
   answer({ status, method, path, body, answer, text, email }) {
-    const edited = status < 300 && method !== 'GET' && /^\/manager\/classes\/(\d+)/.exec(path);
-    if (edited) this.edited.add(Number(edited[1]));
     if (status < 500 && status !== 405) return;
     const said = answer?.message ? `${answer.message} (${answer.file}:${answer.line})` : text;
     this.report(
@@ -51,7 +53,8 @@ export class Checks {
     if (this.timezone && !sameZone) this.zoned = now;
     const held = (until) => `select count(*) dates, sum(crc32(concat(id, starts_at, date))) sum
       from class_sessions where starts_at <= ${until}`;
-    const queries = rules(now, today, [...this.edited].join(', '), this.zoned);
+    await this.lookAtClasses();
+    const queries = rules(now, today, this.moved, this.zoned);
     const names = Object.keys(queries);
     const answers = await this.world.school.db.all([
       ...Object.values(queries),
@@ -66,6 +69,18 @@ export class Checks {
     this.held = after;
     this.heldUntil = now;
     this.timezone = this.world.timezone;
+  }
+
+  /** Notes the classes that are not when they were. */
+  async lookAtClasses() {
+    const { world } = this;
+    const classes = await world.rows(
+      `select id, concat_ws(' ', weekday, starts_at, duration_minutes, active) hours from dance_classes`,
+    );
+    for (const { id, hours } of classes) {
+      if (this.classes.has(id) && this.classes.get(id) !== hours) this.moved.set(id, world.now);
+      this.classes.set(id, hours);
+    }
   }
 
   /** Opens the pages of a manager, the teacher and a student, and adds up everybody's recoveries. */

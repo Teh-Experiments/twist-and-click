@@ -47,7 +47,7 @@ export const studentActions = (w) => ({
     14,
     async () => {
       // Most look at which spots there are for them, as on their page.
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 10; i++) {
         const user = w.student();
         const { answer } = await w.as(user).ask('GET', '/student/spots');
         if (answer?.available?.length)
@@ -75,7 +75,14 @@ export const studentActions = (w) => ({
       { enabled: w.maybe(0.7) },
     ],
   ],
-  goal: [1, () => [w.as(w.student()), 'PUT', '/student/goal', { classes: 1 + w.below(30) }]],
+  goal: [
+    1,
+    async () => {
+      const t = await w.some(`select id from terms where ${w.today} between starts_on and ends_on`);
+      const goal = { classes: 1 + w.below(30), term_id: t?.id };
+      return t && [w.as(w.student()), 'PUT', '/student/goal', goal];
+    },
+  ],
   askPartner: [
     5,
     async () => {

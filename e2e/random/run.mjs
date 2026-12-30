@@ -31,6 +31,8 @@ const [seed, steps, parallel, port] = [values.seed, values.steps, values.paralle
 );
 const PAGES_EVERY = 25;
 const MINUTE = 60_000;
+/** An action refused this often with the same words, and never accepted, is a problem of its own. */
+const TRIES = 8;
 
 const chance = new Chance(seed);
 // Any day and hour of a year: a seed meets the same ones whenever it runs.
@@ -45,6 +47,8 @@ const say = (line) => {
   console.log(line);
 };
 const counts = {};
+/** What each action was told when it was refused, and how often. */
+const refusals = {};
 let problems = 0;
 let accepted = 0;
 
@@ -65,6 +69,13 @@ try {
   if (accepted < steps / 4) {
     problems++;
     say(`Too few changes were accepted: ${JSON.stringify(counts)}`);
+  }
+  // Refused every time with the same words: the API may ask for more than the run sends.
+  for (const [name, said] of Object.entries(refusals)) {
+    const [[words, times], ...others] = Object.entries(said);
+    if (others.length || times < TRIES || Object.keys(counts[name]).some((s) => s < 300)) continue;
+    problems++;
+    say(`"${name}" was refused all ${times} times: ${words}`);
   }
 } catch (error) {
   problems++;
@@ -116,6 +127,10 @@ async function take(step) {
     checks.answer(answer);
     const { status, method, path, body, email } = answer;
     const refusal = status < 400 ? '' : ` ${answer.answer?.message ?? ''}`;
+    if (refusal) {
+      refusals[name] ??= {};
+      refusals[name][status + refusal] = (refusals[name][status + refusal] ?? 0) + 1;
+    }
     log.push(
       `${step} ${now.toISOString().slice(0, 16)} ${email} ${method} ${path} ${JSON.stringify(body) ?? ''} -> ${status}${refusal}`,
     );

@@ -371,8 +371,8 @@ Larastan reads each model's `casts()` and the relation types in their
 CI runs the API tests on SQLite, MySQL 8.0, MariaDB 10.6 and MariaDB 10.11,
 some on PHP 8.3 and some on the newest PHP (see [What CI runs](#what-ci-runs)). To run them on MySQL or MariaDB locally, point the
 `DB_*` variables at an empty database, for example
-`DB_CONNECTION=mariadb DB_DATABASE=dance_test DB_USERNAME=root DB_PASSWORD=root pnpm test:api`
-(the tests wipe it).
+`DB_CONNECTION=mysql DB_DATABASE=dance_test DB_USERNAME=root DB_PASSWORD=root pnpm test:api`
+(the tests wipe it). MariaDB goes by `mysql` too, as in every school's `.env`.
 
 The trait `Tests\Support\MakesSchool` makes the settings, terms and classes a
 test needs (`$this->makeClass('Balboa', weekday: 4)`): say only what matters to
@@ -471,6 +471,8 @@ pnpm random:night               # nine long runs, three at once; about half an h
   and the rule says so.
 - **A new feature** that students or managers change records with needs an
   action (`actions-*.mjs`), and a rule if there is something it must never do.
+  A run fails when an action was refused every time with the same words: the
+  API may have come to ask for something the run doesn't send.
 
 ### What CI runs
 
@@ -487,6 +489,9 @@ each change needs:
 - **Every night** runs the audit and, when main has changed, both MariaDB
   versions, the release zip test and the demo's container.
 - **Actions > CI > Run workflow** runs everything, on any branch.
+
+The random runs are in none of these: start one by hand (`pnpm random:night`)
+before a release and after a change to how people enrol, pair up or take spots.
 
 A file that no rule in the script knows runs everything.
 `node scripts/ci-plan.mjs <path>...` shows what a change to those files runs.

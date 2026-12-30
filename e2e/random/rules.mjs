@@ -12,8 +12,8 @@ const DAYS_MEET = 'a.first_day <= b.last_day and b.first_day <= a.last_day';
 const HOURS_MEET = 'a.starts_at < b.ends_at and b.starts_at < a.ends_at';
 
 /** @returns {Record<string, string>} what went wrong, and the query that finds it */
-export const rules = (now, today, edited, zoned) => ({
-  ...attendance(now, today, edited),
+export const rules = (now, today, moved, zoned) => ({
+  ...attendance(now, today, moved),
 
   'A student is in the same class twice': `select a.id, b.id other_id, a.user_id, a.dance_class_id,
     a.term_id, a.first_day, a.last_day, b.first_day other_first_day, b.last_day other_last_day

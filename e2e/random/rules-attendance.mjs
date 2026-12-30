@@ -12,15 +12,20 @@ const OPEN = 'k.released_at is null and s.starts_at';
 const IN_CLASS = `e.dance_class_id = s.dance_class_id and e.term_id = s.term_id
   and s.date between e.first_day and e.last_day`;
 
+/** When a class last moved, as SQL: long ago when it never did. */
+const movedAt = (moved, id) =>
+  `case ${id} ${[...moved].map(([key, at]) => `when ${key} then ${at}`).join(' ')} else '1970-01-01' end`;
+
 /**
- * `edited` are the ids of the classes a manager changed: they may move one to
- * an hour when one of its students has another, and sort it out later.
+ * `moved` says when each class last changed its day or hour, by id: a manager
+ * may move one to when some of its students have another, and sort it out
+ * later. Only who joins either class after that must have both free.
  */
-export const attendance = (now, today, edited) => ({
-  // Not in a dance edited since: it may have been said to have roles, or none, after all.
+export const attendance = (now, today, moved) => ({
+  // Who was there before the dance was edited is let off: it may have been said to have roles, or none, since.
   'A coming enrolment has no role, or one its dance does not use': `select e.id, e.role, d.partnered from ${E} e
     join dance_classes c on c.id = e.dance_class_id join disciplines d on d.id = c.discipline_id
-    where e.last_day >= ${today} and d.partnered = (e.role is null) and d.updated_at = d.created_at`,
+    where e.last_day >= ${today} and d.partnered = (e.role is null) and (d.updated_at = d.created_at or e.created_at > d.updated_at)`,
 
   'A student is in two classes at the same hour': `select a.user_id, a.id, b.id other_id, a.dance_class_id,
     b.dance_class_id other_class_id from ${E} a join ${E} b on a.id < b.id and a.user_id = b.user_id
@@ -31,7 +36,7 @@ export const attendance = (now, today, edited) => ({
     and time(c.starts_at) < addtime(d.starts_at, sec_to_time(d.duration_minutes * 60))
     and time(d.starts_at) < addtime(c.starts_at, sec_to_time(c.duration_minutes * 60))
     and least(a.last_day, b.last_day) > ${today} + interval 7 day
-    and c.id not in (${edited}) and d.id not in (${edited})`,
+    and greatest(a.created_at, b.created_at) > greatest(${movedAt(moved, 'c.id')}, ${movedAt(moved, 'd.id')})`,
 
   'Someone has a spot in their own class': `select k.id, k.user_id, s.id session_id, e.id enrolment_id
     from ${SPOTS} join ${E} e on e.user_id = k.user_id and ${IN_CLASS} where ${OPEN} > ${now}`,
