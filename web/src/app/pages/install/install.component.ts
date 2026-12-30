@@ -21,7 +21,7 @@ import { PasswordRulesComponent } from '../../shared/ui/password-rules/password-
 import { deviceTimeZone } from '../../shared/time-zones.utils';
 import { TimeZoneSelectComponent } from '../../shared/forms/time-zone-select/time-zone-select.component';
 import { UI } from '../../shared/ui.imports';
-import { InstallDraftService } from './install-draft.service';
+import { clearDraft, readDraft, saveDraft } from './install-draft.utils';
 import { InstallRequest, InstallService, Requirement } from './install.service';
 import { keyedOptions, optionsFrom } from '../../shared/forms/select/select.utils';
 
@@ -40,7 +40,6 @@ const STEPS = ['install.stepServer', 'install.stepDatabase', 'install.stepSchool
 })
 export class InstallComponent implements OnInit {
   private readonly installer = inject(InstallService);
-  private readonly drafts = inject(InstallDraftService);
   private readonly router = inject(Router);
   private readonly session = inject(SessionService);
   private readonly translate = inject(TranslateService);
@@ -49,7 +48,7 @@ export class InstallComponent implements OnInit {
 
   private installed = false;
   /** What was typed before the page was loaded again. */
-  private readonly draft = this.drafts.read();
+  private readonly draft = readDraft();
 
   protected readonly steps = STEPS;
   protected readonly step = signal(0);
@@ -167,7 +166,7 @@ export class InstallComponent implements OnInit {
       const school = this.schoolModel();
       const locale = this.ownLocale() ? school.locale : null;
       const draft = { db: this.dbModel(), school: { ...school, locale } };
-      if (!this.installed) this.drafts.save(draft);
+      if (!this.installed) saveDraft(draft);
     });
   }
 
@@ -207,7 +206,7 @@ export class InstallComponent implements OnInit {
       ...school,
     });
     this.installed = true;
-    this.drafts.clear();
+    clearDraft();
     await this.session.load();
     await this.router.navigateByUrl('/login', { state: { email: school.manager_email } });
   }

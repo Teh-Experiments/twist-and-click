@@ -15,7 +15,6 @@ import { UI } from '../../../../shared/ui.imports';
 import { formatSpan } from '../../setup/setup-records.utils';
 import { openTerm } from '../../setup/term-dialog/term-dialog.component';
 import { openTermPrices } from '../../setup/term-prices/term-prices.component';
-import { EnrolmentsService } from '../enrolments.service';
 import { showSkipped } from '../skipped-dialog/skipped-dialog.component';
 import { AnswerListComponent, Mark } from './answer-list/answer-list.component';
 import { ChangeStepComponent } from './change-step/change-step.component';
@@ -60,7 +59,6 @@ export class TermChangeComponent {
   private readonly notify = inject(NotifyService);
   private readonly language = inject(LanguageService);
   private readonly clock = inject(SchoolClockService);
-  private readonly enrolments = inject(EnrolmentsService);
 
   protected readonly loaded = loader(() => this.load());
   protected readonly change = computed(() => this.loaded.value()?.change ?? null);
@@ -82,9 +80,7 @@ export class TermChangeComponent {
   protected readonly waiting = computed(() => toEnrol(this.students()));
   protected readonly enrolled = computed(() => this.students().filter((s) => s.enrolled).length);
   protected readonly tooMany = computed(() => overfull(this.waiting(), this.classes()));
-  protected readonly checks = computed(() =>
-    classChecks(this.classes(), (c) => this.enrolments.gap(c)),
-  );
+  protected readonly checks = computed(() => classChecks(this.classes()));
 
   /** Classes joined after being enrolled in the new term, missing there. */
   protected readonly later = computed(() => addedLater(this.students()));

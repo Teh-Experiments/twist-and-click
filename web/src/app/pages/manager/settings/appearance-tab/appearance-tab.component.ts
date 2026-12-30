@@ -8,7 +8,8 @@ import { UI } from '../../../../shared/ui.imports';
 import { actionRunner } from '../../../../shared/action-runner.utils';
 import { changesOf } from '../../../../shared/changes.utils';
 import { SchoolLogoComponent } from '../../../../shared/ui/school-logo/school-logo.component';
-import { LogoImageService } from '../logo-image.service';
+import { shrinkImage } from '../../../../shared/shrink-image.utils';
+import { LOGO_IMAGE } from './logo.config';
 import { SkinPickerComponent } from './skin-picker/skin-picker.component';
 import { SkinsService } from './skin-picker/skins.service';
 import { ThemeLockComponent } from './theme-lock/theme-lock.component';
@@ -34,7 +35,6 @@ export class AppearanceTabComponent implements OnDestroy {
   private readonly notify = inject(NotifyService);
   protected readonly session = inject(SessionService);
   private readonly theme = inject(ThemeService);
-  private readonly logoImage = inject(LogoImageService);
   private readonly skins = inject(SkinsService);
 
   readonly settings = input.required<SchoolSettings>();
@@ -139,7 +139,7 @@ export class AppearanceTabComponent implements OnDestroy {
     input.value = '';
     if (!file) return;
     try {
-      this.newLogo.set(await this.logoImage.shrink(file));
+      this.newLogo.set(await shrinkImage(file, LOGO_IMAGE));
     } catch {
       this.notify.failed('settings.appearance.badImage');
     }

@@ -1,20 +1,12 @@
+import { stubImages } from '../../testing/images';
 import { shrinkImage } from './shrink-image.utils';
 
 describe('shrinkImage', () => {
   let sizes: [number, number][];
+  let urls: string[];
 
   beforeEach(() => {
-    sizes = [];
-    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({ width: 300, height: 200 }));
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-      drawImage: vi.fn(),
-    } as unknown as CanvasRenderingContext2D);
-    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(function (
-      this: HTMLCanvasElement,
-    ) {
-      sizes.push([this.width, this.height]);
-      return 'data:image/webp;' + 'x'.repeat(this.width);
-    });
+    ({ sizes, urls } = stubImages(300, 200));
   });
 
   afterEach(() => {
@@ -23,7 +15,7 @@ describe('shrinkImage', () => {
   });
 
   const shrink = (type: string, maxChars: number) =>
-    shrinkImage(document, new File(['x'], 'image', { type }), {
+    shrinkImage(new File(['x'], 'image', { type }), {
       steps: [
         [600, 0.9],
         [150, 0.9],
@@ -38,12 +30,19 @@ describe('shrinkImage', () => {
   });
 
   it('makes it smaller until it fits, or says it does not', async () => {
-    await shrink('image/webp', 200);
+    const big = 'data:image/webp;' + 'x'.repeat(100);
+    urls.push(big, 'data:image/webp;small', big, big);
+    expect(await shrink('image/webp', 100)).toBe('data:image/webp;small');
     expect(sizes).toEqual([
       [300, 200],
       [150, 100],
     ]);
     await expect(shrink('image/webp', 100)).rejects.toThrow('size');
+  });
+
+  it('uses the other format where the browser cannot write WebP', async () => {
+    urls.push('data:image/png;base64,A', 'data:image/png;base64,BBBB');
+    expect(await shrink('image/jpeg', 1000)).toBe('data:image/png;base64,BBBB');
   });
 
   it('refuses other files', async () => {

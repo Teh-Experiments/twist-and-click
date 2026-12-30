@@ -28,7 +28,7 @@ import { scrollToWhileLoading } from '../../../shared/scroll-to.utils';
 import { addMinutes, weekdayNames } from '../../../shared/dates.utils';
 import { countKey } from '../../../shared/labels.utils';
 import { ClassWaitlistComponent } from './class-waitlist/class-waitlist.component';
-import { EnrolmentsService, RoleGap } from './enrolments.service';
+import { byFit, byWeekday, roleGap, studentsWithoutRole } from './enrolments.utils';
 import { isFull, placesText } from './full-class/full-class.utils';
 import { PartnerRequestsComponent } from '../partner-requests/partner-requests.component';
 import { RenewDialogComponent, RenewDialogData } from './renew-dialog/renew-dialog.component';
@@ -68,7 +68,6 @@ export class EnrolmentsComponent {
   private readonly notify = inject(NotifyService);
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
-  private readonly enrolments = inject(EnrolmentsService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
@@ -121,7 +120,7 @@ export class EnrolmentsComponent {
   private readonly expanded = signal<Set<number>>(new Set());
 
   protected readonly unbalancedCount = computed(
-    () => this.classes().filter((c) => this.gap(c) || this.withoutRole(c)).length,
+    () => this.classes().filter((c) => roleGap(c) || studentsWithoutRole(c)).length,
   );
 
   /** The level and role of a student someone asks about. */
@@ -131,22 +130,16 @@ export class EnrolmentsComponent {
 
   protected readonly groups = computed(() =>
     this.searching()
-      ? this.enrolments.byFit(this.classes(), this.search())
-      : this.enrolments.byWeekday(
+      ? byFit(this.classes(), this.search())
+      : byWeekday(
           this.classes(),
           { unbalanced: this.onlyUnbalanced(), waited: this.onlyWaited() },
           this.language.current(),
         ),
   );
 
-  /** Which role is short, and by how many, counting students who dance both roles as flexible. */
-  protected gap(c: ClassWithCounts): RoleGap | null {
-    return this.enrolments.gap(c);
-  }
-
-  protected withoutRole(c: ClassWithCounts): number {
-    return this.enrolments.withoutRole(c);
-  }
+  protected readonly gap = roleGap;
+  protected readonly withoutRole = studentsWithoutRole;
 
   protected isOpen(id: number): boolean {
     return this.expanded().has(id);

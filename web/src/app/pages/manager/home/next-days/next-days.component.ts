@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { disciplineTint } from '../../../../shared/discipline-colour.utils';
 import { countKey } from '../../../../shared/labels.utils';
 import { UI } from '../../../../shared/ui.imports';
-import { comingText, sessionStatus } from '../../../../shared/sessions/session-status.utils';
+import { cancelledStatus, comingText } from '../../../../shared/sessions/session-status.utils';
 import { UpcomingDay } from '../manager-home.service';
 
 /** The next days on the manager's Today: one line per class, a holiday as one line. */
@@ -16,7 +16,7 @@ import { UpcomingDay } from '../manager-home.service';
 export class NextDaysComponent {
   readonly days = input.required<UpcomingDay[]>();
 
-  protected readonly status = sessionStatus;
+  protected readonly cancelled = cancelledStatus;
   protected readonly comingText = comingText;
   protected readonly countKey = countKey;
   protected readonly tint = disciplineTint;

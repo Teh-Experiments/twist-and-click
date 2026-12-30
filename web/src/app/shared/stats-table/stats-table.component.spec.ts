@@ -31,7 +31,6 @@ const COLUMNS: StatsColumn<Row>[] = [
     label: 'stats.role',
     type: 'text',
     value: (r) => r.role,
-    translate: true,
     sortable: false,
   },
   {

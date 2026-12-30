@@ -1,4 +1,3 @@
-import { Injectable } from '@angular/core';
 import { keepHere, readKept } from '../../core/device-storage.utils';
 
 const KEY = 'tc.install';
@@ -18,38 +17,35 @@ export interface InstallDraft {
   };
 }
 
+export function readDraft(): InstallDraft | null {
+  try {
+    return JSON.parse(readKept(KEY, 'sessionStorage') ?? 'null') as InstallDraft | null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Keeps what was typed in the install wizard when its page is loaded again,
  * until the browser's tab is closed or the school is installed. It takes the
  * fields one by one, so that a new secret one is never kept by accident.
  */
-@Injectable({ providedIn: 'root' })
-export class InstallDraftService {
-  read(): InstallDraft | null {
-    try {
-      return JSON.parse(readKept(KEY, 'sessionStorage') ?? 'null') as InstallDraft | null;
-    } catch {
-      return null;
-    }
-  }
+export function saveDraft({ db, school }: InstallDraft): void {
+  const draft: InstallDraft = {
+    db: { host: db.host, port: db.port, database: db.database, username: db.username },
+    school: {
+      school_name: school.school_name,
+      timezone: school.timezone,
+      locale: school.locale,
+      manager_name: school.manager_name,
+      manager_email: school.manager_email,
+      demo_data: school.demo_data,
+      demo_school: school.demo_school,
+    },
+  };
+  keepHere(KEY, JSON.stringify(draft), 'sessionStorage');
+}
 
-  save({ db, school }: InstallDraft): void {
-    const draft: InstallDraft = {
-      db: { host: db.host, port: db.port, database: db.database, username: db.username },
-      school: {
-        school_name: school.school_name,
-        timezone: school.timezone,
-        locale: school.locale,
-        manager_name: school.manager_name,
-        manager_email: school.manager_email,
-        demo_data: school.demo_data,
-        demo_school: school.demo_school,
-      },
-    };
-    keepHere(KEY, JSON.stringify(draft), 'sessionStorage');
-  }
-
-  clear(): void {
-    keepHere(KEY, null, 'sessionStorage');
-  }
+export function clearDraft(): void {
+  keepHere(KEY, null, 'sessionStorage');
 }

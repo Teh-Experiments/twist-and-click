@@ -1,4 +1,4 @@
-import { ClassSession, RoleTally, SessionCounts } from '../../core/school.model';
+import { ClassSession, SessionCounts } from '../../core/school.model';
 import { countKey, withoutRole } from '../labels.utils';
 import { StatusTone } from '../ui/status-badge/status-badge.component';
 
@@ -12,6 +12,16 @@ export interface SessionStatusInfo {
   hint?: string;
 }
 
+/** That a session is cancelled, and whether by a holiday; null when it goes ahead. */
+export function cancelledStatus(
+  s: Pick<ClassSession, 'status' | 'cancel_reason'>,
+): SessionStatusInfo | null {
+  if (s.status !== 'cancelled') return null;
+  return s.cancel_reason === 'holiday'
+    ? { tone: 'muted', icon: 'iconoirSeaAndSun', key: 'calendar.cancelledHoliday' }
+    : { tone: 'danger', icon: 'iconoirProhibition', key: 'calendar.cancelled' };
+}
+
 /**
  * The one status a session shows on cards and in lists: cancelled, short of a
  * role, with students whose role nobody has said, or balanced. Classes without
@@ -21,25 +31,15 @@ export interface SessionStatusInfo {
  */
 export function sessionStatus(
   s: Pick<ClassSession, 'status' | 'cancel_reason' | 'class'>,
-  counts?: Pick<SessionCounts, 'missing'> & {
-    enrolled: RoleTally | number;
-    coming?: RoleTally | number;
-  },
+  counts: Pick<SessionCounts, 'enrolled' | 'coming' | 'missing'>,
   today = false,
 ): SessionStatusInfo | null {
-  if (s.status === 'cancelled') {
-    return s.cancel_reason === 'holiday'
-      ? { tone: 'muted', icon: 'iconoirSeaAndSun', key: 'calendar.cancelledHoliday' }
-      : { tone: 'danger', icon: 'iconoirProhibition', key: 'calendar.cancelled' };
-  }
-  if (!counts || !s.class.discipline.partnered) return null;
-  const enrolled = typeof counts.enrolled === 'number' ? counts.enrolled : counts.enrolled.total;
-  if (!enrolled) return null;
-  const unknown = typeof counts.enrolled === 'number' ? 0 : withoutRole(counts.enrolled);
+  const cancelled = cancelledStatus(s);
+  if (cancelled) return cancelled;
+  if (!s.class.discipline.partnered || !counts.enrolled.total) return null;
+  const unknown = withoutRole(counts.enrolled);
   // Short of a role whichever way those of them who come would dance: that is said first.
-  const { coming } = counts;
-  const couldBe = typeof coming === 'object' ? withoutRole(coming) : unknown;
-  if (unknown && (counts.missing?.count ?? 0) <= couldBe) {
+  if (unknown && (counts.missing?.count ?? 0) <= withoutRole(counts.coming)) {
     return {
       tone: 'warning',
       icon: 'iconoirWarningTriangle',

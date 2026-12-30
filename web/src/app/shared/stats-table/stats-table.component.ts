@@ -103,6 +103,7 @@ export class StatsTableComponent<T> {
       this.figures().reduce((sum, c) => sum + this.headed(c), 0),
   );
 
+  protected readonly rankWidth = RANK_WIDTH;
   protected readonly actionWidth = ACTION_WIDTH;
   protected readonly isText = (c: StatsColumn<T>) => isText(c.type);
 

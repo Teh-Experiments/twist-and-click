@@ -51,7 +51,7 @@ describe('StudentHomeComponent', () => {
   });
 
   const spots = {
-    refresh: vi.fn().mockResolvedValue(undefined),
+    refreshQuietly: vi.fn().mockResolvedValue(undefined),
     available: vi.fn(() => [availableSpot(), availableSpot({ id: 102 })]),
   };
 
@@ -138,7 +138,7 @@ describe('StudentHomeComponent', () => {
     await settle(fixture);
     expect(api.reportAbsence).toHaveBeenCalledWith(1);
     expect(notify.success).toHaveBeenCalledWith('absences.reported');
-    expect(spots.refresh).toHaveBeenCalled();
+    expect(spots.refreshQuietly).toHaveBeenCalled();
   });
 
   it('withdraws an absence', async () => {

@@ -4,7 +4,8 @@ import { NotifyService } from '../../../../../core/notify.service';
 import { SessionService } from '../../../../../core/session.service';
 import { EventPosterComponent } from '../../../../../shared/events/event-poster/event-poster.component';
 import { UI } from '../../../../../shared/ui.imports';
-import { PosterImageService } from '../poster-image.service';
+import { shrinkImage } from '../../../../../shared/shrink-image.utils';
+import { POSTER_IMAGE } from './poster.config';
 
 /**
  * The poster on the event form: the current one (or the kind's coloured
@@ -18,7 +19,6 @@ import { PosterImageService } from '../poster-image.service';
   styleUrl: './event-poster-input.component.scss',
 })
 export class EventPosterInputComponent {
-  private readonly images = inject(PosterImageService);
   private readonly notify = inject(NotifyService);
 
   /** The public demo takes no pictures. */
@@ -36,7 +36,7 @@ export class EventPosterInputComponent {
     field.value = '';
     if (!file) return;
     try {
-      this.picked.emit(await this.images.shrink(file));
+      this.picked.emit(await shrinkImage(file, POSTER_IMAGE));
     } catch {
       this.notify.failed('events.form.badPoster');
     }

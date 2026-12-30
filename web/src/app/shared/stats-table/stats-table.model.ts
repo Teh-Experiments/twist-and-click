@@ -48,8 +48,6 @@ export interface StatsColumn<T> {
   value: (row: T) => number | string | null;
   /** What to show instead of the value (already formatted). */
   text?: (row: T) => string;
-  /** The text is a translation key. */
-  translate?: boolean;
   /** Grey text after the value, such as "/ 8". */
   muted?: (row: T) => string | null;
   /** Grey line under a name, such as "Joined 3 Oct". */

@@ -184,12 +184,12 @@ export function textOf(root: HTMLElement): string {
   return (root.textContent ?? '').replace(/\s+/g, ' ');
 }
 
-/** Types into an input, textarea or select found by selector, as a user would. */
+/** Types into an input or textarea found by selector, as a user would. */
 export function fill(root: HTMLElement, selector: string, value: string): void {
-  const el = root.querySelector<HTMLInputElement | HTMLSelectElement>(selector);
+  const el = root.querySelector<HTMLInputElement>(selector);
   if (!el) throw new Error(`No field ${selector}`);
   el.value = value;
-  el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? 'change' : 'input'));
+  el.dispatchEvent(new Event('input'));
 }
 
 /** Submits the first form. */

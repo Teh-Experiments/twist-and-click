@@ -2,12 +2,12 @@ import { Component, computed, effect, inject, signal, untracked, viewChild } fro
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../core/language.service';
 import { StudentApiService } from '../../../core/student-api.service';
-import { AvailableSpot, Enrolment, } from '../../../core/school.model';
+import { AvailableSpot, Enrolment } from '../../../core/school.model';
 import { SessionService } from '../../../core/session.service';
 import { StudentPartnersService } from '../../../core/student-partners.service';
 import { AbsenceList } from '../../../core/models/absences.model';
 import { StudentSpotsService } from '../../../core/student-spots.service';
-import { addDays, formatDate, } from '../../../shared/dates.utils';
+import { addDays, formatDate } from '../../../shared/dates.utils';
 import { NextClassComponent } from './next-class/next-class.component';
 import { Loader, loader } from '../../../shared/loader.utils';
 import { STAGE, UI } from '../../../shared/ui.imports';
@@ -141,7 +141,7 @@ export class StudentHomeComponent {
       this.ahead.reload(),
       this.agenda()?.reload(),
       this.absences.reload(),
-      this.spots.refresh(),
+      this.spots.refreshQuietly(),
     ]);
   }
 }

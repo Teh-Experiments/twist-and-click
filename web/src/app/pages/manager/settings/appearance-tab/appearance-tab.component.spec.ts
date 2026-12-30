@@ -14,7 +14,7 @@ import {
   textOf,
 } from '../../../../../testing/providers';
 import { skinList } from '../../../../../testing/skins.fixtures';
-import { LogoImageService } from '../logo-image.service';
+import { stubImages } from '../../../../../testing/images';
 import { SkinsService } from './skin-picker/skins.service';
 import { AppearanceTabComponent } from './appearance-tab.component';
 
@@ -31,7 +31,10 @@ type Tab = AppearanceTabComponent & {
 };
 
 describe('AppearanceTabComponent', () => {
-  const logo = { shrink: vi.fn() };
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 
   async function render(settings: SchoolSettings = schoolSettings()) {
     const api = mockService(SettingsApiService, {
@@ -46,13 +49,7 @@ describe('AppearanceTabComponent', () => {
     const notify = mockNotify();
     TestBed.configureTestingModule({
       imports: [AppearanceTabComponent],
-      providers: [
-        provideTestApp(),
-        api.provider,
-        skins.provider,
-        notify.provider,
-        { provide: LogoImageService, useValue: logo },
-      ],
+      providers: [provideTestApp(), api.provider, skins.provider, notify.provider],
     });
     const load = vi.spyOn(TestBed.inject(SessionService), 'load').mockResolvedValue();
     const setAccent = vi.spyOn(TestBed.inject(ThemeService), 'setAccent');
@@ -83,7 +80,7 @@ describe('AppearanceTabComponent', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('tries out an accent colour, then saves it with a new logo and the rules', async () => {
-    logo.shrink.mockResolvedValue('data:image/webp;base64,AA');
+    const { sizes } = stubImages();
     const { fixture, el, tab, api, setAccent, saved, load } = await render();
     expect(tab.dirty()).toBe(false);
     clickButton(el, '#be123c');
@@ -100,6 +97,7 @@ describe('AppearanceTabComponent', () => {
     input.dispatchEvent(new Event('change'));
     await settle(fixture);
     expect(tab.logoPreview()).toBe('data:image/webp;base64,AA');
+    expect(sizes).toEqual([[512, 256]]);
     clickButton(el, 'common.save');
     await settle(fixture);
     expect(api.save).toHaveBeenCalledWith(
@@ -223,8 +221,7 @@ describe('AppearanceTabComponent', () => {
     const pick = (files: File[]) =>
       tab.pickLogo({ target: { files, value: 'x' } } as unknown as Event);
     await pick([]);
-    expect(logo.shrink).not.toHaveBeenCalled();
-    logo.shrink.mockRejectedValue(new Error('type'));
+    expect(notify.failed).not.toHaveBeenCalled();
     await pick([new File(['x'], 'a.gif', { type: 'image/gif' })]);
     expect(notify.failed).toHaveBeenCalledWith('settings.appearance.badImage');
   });

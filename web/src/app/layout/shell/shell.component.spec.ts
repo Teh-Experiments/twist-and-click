@@ -61,7 +61,7 @@ describe('ShellComponent', () => {
   };
 
   const spots = {
-    refresh: vi.fn().mockResolvedValue(undefined),
+    refreshQuietly: vi.fn().mockResolvedValue(undefined),
     available: vi.fn(() => [availableSpot(), availableSpot({ id: 102 })]),
   };
 
@@ -75,7 +75,7 @@ describe('ShellComponent', () => {
     expect(text).toContain('nav.setupGroup');
     expect(text).toContain('nav.settings');
     expect(text).toContain('AG');
-    expect(spots.refresh).not.toHaveBeenCalled();
+    expect(spots.refreshQuietly).not.toHaveBeenCalled();
   });
 
   it('has the bell for everyone', async () => {
@@ -92,7 +92,7 @@ describe('ShellComponent', () => {
     await settle(fixture);
     expect(notices.refreshQuietly).toHaveBeenCalledTimes(2);
     expect(board.refreshQuietly).toHaveBeenCalledTimes(2);
-    expect(spots.refresh).toHaveBeenCalledTimes(2);
+    expect(spots.refreshQuietly).toHaveBeenCalledTimes(2);
     session.updateRequired.set(true);
     clock.cameBack();
     await settle(fixture);
@@ -105,7 +105,7 @@ describe('ShellComponent', () => {
     expect(text).toContain('nav.openSpots');
     expect(text).not.toContain('nav.settings');
     expect(text).toContain('2');
-    expect(spots.refresh).toHaveBeenCalled();
+    expect(spots.refreshQuietly).toHaveBeenCalled();
     expect(events.refreshQuietly).toHaveBeenCalled();
     expect(el.querySelector('[data-testid="events-dot"]')).not.toBeNull();
   });
@@ -191,17 +191,17 @@ describe('ShellComponent', () => {
     expect(text).not.toContain('nav.students');
     expect(text).not.toContain('nav.openSpots');
     expect(el.querySelector('[data-testid="more-tab"]')).toBeNull();
-    expect(spots.refresh).not.toHaveBeenCalled();
+    expect(spots.refreshQuietly).not.toHaveBeenCalled();
     expect(text).toContain('nav.events');
     expect(events.refreshQuietly).toHaveBeenCalled();
   });
 
   it('does not ask for spots while the database needs updating', async () => {
     const { el, session, fixture } = await render(studentUser);
-    spots.refresh.mockClear();
+    spots.refreshQuietly.mockClear();
     session.updateRequired.set(true);
     await settle(fixture);
-    expect(spots.refresh).not.toHaveBeenCalled();
+    expect(spots.refreshQuietly).not.toHaveBeenCalled();
     expect(el.querySelector('app-update-panel')).not.toBeNull();
     expect(el.querySelector('router-outlet')).toBeNull();
   });

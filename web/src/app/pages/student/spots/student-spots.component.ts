@@ -3,7 +3,6 @@ import { TranslateService } from '@ngx-translate/core';
 import { HlmAccordionImports } from '@spartan-ng/helm/accordion';
 import { SchoolClockService } from '../../../core/school-clock.service';
 import { LanguageService } from '../../../core/language.service';
-import { StudentApiService } from '../../../core/student-api.service';
 import { AvailableSpot, ClassSession, MySpot, OpenSpotCount } from '../../../core/school.model';
 import { StudentSpotsService } from '../../../core/student-spots.service';
 import { formatDate } from '../../../shared/dates.utils';
@@ -26,7 +25,6 @@ import { loader } from '../../../shared/loader.utils';
   styleUrl: './student-spots.component.scss',
 })
 export class StudentSpotsComponent {
-  private readonly api = inject(StudentApiService);
   private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
   private readonly store = inject(StudentSpotsService);
@@ -46,12 +44,8 @@ export class StudentSpotsComponent {
   /** Asked again when another notification changes the date in the address. */
   protected readonly loaded = loader(
     () => this.session(),
-    async () => {
-      const res = await this.api.spots();
-      // Keep the tab badge and the Home banner in step.
-      this.store.available.set(res.enabled ? res.available : []);
-      return res;
-    },
+    // Through the store, so the tab badge and the Home banner keep in step.
+    () => this.store.refresh(),
     { keep: true, whenBack: true },
   );
   protected readonly enabled = computed(() => this.loaded.value()?.enabled ?? true);

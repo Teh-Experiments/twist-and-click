@@ -13,7 +13,6 @@ export interface ShrinkOptions {
  * JPEG or WebP ("type"), and images that stay too large ("size").
  */
 export async function shrinkImage(
-  document: Document,
   file: File,
   { steps, fallback, maxChars }: ShrinkOptions,
 ): Promise<string> {
