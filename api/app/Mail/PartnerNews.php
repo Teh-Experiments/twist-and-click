@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Enums\PartnerRequestStatus;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
@@ -106,6 +107,16 @@ class PartnerNews extends Mailable implements GoesToPhones, LooksAgain
     public function envelope(): Envelope
     {
         return new Envelope(subject: __("mail.partner_{$this->news}_subject", ['name' => SchoolMail::line($this->name)] + $this->facts()));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Partner;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'partner';
     }
 
     public function toPush(): PushText

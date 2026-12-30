@@ -136,8 +136,9 @@ and posts it to the address that browser gave.
   itself there on the next visit and gives the new one. Database copies leave
   them all out.
 - News that takes back other news (a class off and on again, a partner request
-  sent and withdrawn) only goes to whoever heard the first: `OffAndOn` and
-  `RepeatedNews` drop what had not left yet.
+  sent and withdrawn) only goes to whoever heard the first: `OffAndOn` (emails
+  that name several dates) and `RepeatedNews` (one thing about one person) drop
+  what had not left yet.
 - In the web app, `PushBrowserService` is what the browser does, `PushService`
   keeps the browser and the school in step on each visit, and `public/sw.js`
   shows the notification and opens its page. It caches nothing.

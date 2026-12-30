@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Models\Event;
 use App\Models\EventDate;
 use App\Support\Events\EventDates;
@@ -54,6 +55,16 @@ class EventNews extends Mailable implements GoesToPhones
         return $this->event->dates()->get()
             ->reject(fn (EventDate $d) => $d->cancelled || ($d->ends_on ?? $d->starts_on)->toDateString() < $today)
             ->take(6)->values()->all();
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Events;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'event';
     }
 
     public function toPush(): PushText

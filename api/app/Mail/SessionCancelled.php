@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\User;
@@ -34,6 +35,16 @@ class SessionCancelled extends Mailable implements GoesToPhones, LooksAgain
             'class' => $this->session->danceClass->title(),
             'date' => SchoolMail::when($this->session, $this->locale),
         ]));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'cancellation';
     }
 
     public function toPush(): PushText

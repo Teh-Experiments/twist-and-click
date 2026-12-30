@@ -2,7 +2,6 @@
 
 namespace App\Support\Schedule;
 
-use App\Enums\NoticeGroup;
 use App\Enums\SessionStatus;
 use App\Mail\ScheduleChanged;
 use App\Models\ClassScheduleChange;
@@ -195,7 +194,6 @@ class ScheduleChanges
             $user,
             (new ScheduleChanged($class, $before, self::times($now), $first, $off))
                 ->opening($session ? $this->page->of($session, $user, $teaching) : ($teaching ? 'teacher' : 'student/classes')),
-            NoticeGroup::Classes, 'schedule_change',
         )))->count();
 
         return ['sent' => $told($students, false), 'teachers' => $told($teachers, true), 'mail_configured' => SchoolMail::configured()];

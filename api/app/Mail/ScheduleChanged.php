@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Models\DanceClass;
 use App\Support\Mail\SchoolMail;
 use App\Support\Push\GoesToPhones;
@@ -33,6 +34,16 @@ class ScheduleChanged extends Mailable implements GoesToPhones
     public function envelope(): Envelope
     {
         return new Envelope(subject: __('mail.schedule_subject', ['class' => $this->class->title(), 'date' => $this->day('D MMMM')]));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'schedule_change';
     }
 
     public function toPush(): PushText

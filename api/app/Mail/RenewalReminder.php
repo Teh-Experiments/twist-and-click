@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Models\Term;
 use App\Support\Mail\SchoolMail;
 use App\Support\Push\GoesToPhones;
@@ -26,6 +27,16 @@ class RenewalReminder extends Mailable implements GoesToPhones
     public function envelope(): Envelope
     {
         return new Envelope(subject: __('mail.renewal_subject', ['term' => $this->term->name]));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Reminders;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'renewal';
     }
 
     public function toPush(): PushText

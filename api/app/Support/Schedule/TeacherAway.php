@@ -2,15 +2,14 @@
 
 namespace App\Support\Schedule;
 
-use App\Enums\NoticeGroup;
 use App\Enums\Role;
 use App\Enums\SessionStatus;
 use App\Mail\TeacherCannotTeach;
 use App\Models\ClassSession;
 use App\Models\TeacherAbsence;
 use App\Models\User;
-use App\Support\Partners\RepeatedNews;
 use App\Support\Push\Notices;
+use App\Support\Push\RepeatedNews;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\RateLimiter;
@@ -117,10 +116,10 @@ class TeacherAway
         $about = "teacher|{$teacher->id}|{$session->id}";
         [$news, $usual] = $back ? ['back', 'away'] : ['away', 'back'];
         foreach (User::query()->where('role', Role::Manager->value)->where('active', true)->get() as $manager) {
-            $wait = $this->repeated->wait($manager, $about, $news, $usual);
+            $wait = $this->repeated->settle($manager, $about, $news, $usual);
             if ($wait !== null) {
                 // Pointless once the class has started.
-                $told = $this->notices->tell($manager, new TeacherCannotTeach($session, $teacher->name, $note, $back), NoticeGroup::Teachers, 'teacher_away', $session->starts_at, CarbonImmutable::now()->addMinutes($wait));
+                $told = $this->notices->tell($manager, new TeacherCannotTeach($session, $teacher->name, $note, $back), $session->starts_at, CarbonImmutable::now()->addMinutes($wait));
                 $this->repeated->told($manager, $about, $news, $told);
             }
         }

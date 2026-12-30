@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Models\ClassSession;
 use App\Support\Mail\SchoolMail;
 use App\Support\Push\GoesToPhones;
@@ -27,6 +28,16 @@ class SpotsOnPause extends Mailable implements GoesToPhones
         return new Envelope(subject: $sessions->count() === 1
             ? __('mail.pause_spot_subject', ['class' => $sessions[0]->danceClass->title()])
             : __('mail.pause_spots_subject'));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'pause_spots';
     }
 
     public function toPush(): PushText

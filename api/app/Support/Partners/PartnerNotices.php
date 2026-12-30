@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Support\Attendance\Absences;
 use App\Support\Attendance\Pauses;
 use App\Support\Push\Notices;
+use App\Support\Push\RepeatedNews;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\RateLimiter;
@@ -63,7 +64,7 @@ class PartnerNotices
             $told = $dates->map(fn (ClassSession $s) => ['session' => $s, 'partner' => $this->expectedPartner($student, $s)])
                 // Neither those who would not come anyway, nor the dates they already know about.
                 ->filter(fn (array $d) => $d['partner'] !== null
-                    && $this->repeated->wait($d['partner'], $this->about($student, $d['session']), 'absent', 'back') !== null);
+                    && $this->repeated->settle($d['partner'], $this->about($student, $d['session']), 'absent', 'back') !== null);
             // By partner: a student may change partner between two terms.
             foreach ($told->groupBy(fn (array $d) => $d['partner']->id) as $theirs) {
                 $days = $theirs->pluck('session');
@@ -100,7 +101,7 @@ class PartnerNotices
     private function aboutRequest(string $news, string $usual, PartnerRequest $request, User $partner): void
     {
         $about = $this->request($request->user, $request->dance_class_id, $request->term_id);
-        $wait = $this->repeated->wait($partner, $about, $news, $usual);
+        $wait = $this->repeated->settle($partner, $about, $news, $usual);
         // Whoever said yes knows of it, even if the news that they were asked never left.
         if ($wait === null && ! ($news === 'withdrawn' && $request->status === PartnerRequestStatus::Accepted)) {
             return;
@@ -126,7 +127,7 @@ class PartnerNotices
             return;
         }
         $about = $this->request($request->user, $request->dance_class_id, $request->term_id);
-        if ($this->repeated->wait($partner, $about, 'withdrawn', 'asked') !== null || $agreed) {
+        if ($this->repeated->settle($partner, $about, 'withdrawn', 'asked') !== null || $agreed) {
             $this->send($partner, $news($request->user->name));
         }
         $this->repeated->forget($partner, $about);
@@ -217,7 +218,7 @@ class PartnerNotices
             return;
         }
         $about = $this->about($student, $session);
-        $wait = $this->repeated->wait($partner, $about, $news, $news === 'absent' ? 'back' : 'absent');
+        $wait = $this->repeated->settle($partner, $about, $news, $news === 'absent' ? 'back' : 'absent');
         if ($wait === null) {
             return;
         }
@@ -263,7 +264,7 @@ class PartnerNotices
     public function send(User $to, PartnerNews $news, ?CarbonImmutable $expiresAt = null, int $wait = 0): ?Notice
     {
         return $this->wants($to)
-            ? $this->notices->tell($to, $news, NoticeGroup::Partner, 'partner', $expiresAt, CarbonImmutable::now()->addMinutes($wait))
+            ? $this->notices->tell($to, $news, $expiresAt, CarbonImmutable::now()->addMinutes($wait))
             : null;
     }
 

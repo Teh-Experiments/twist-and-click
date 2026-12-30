@@ -178,7 +178,7 @@ class SpotAlerts
                     continue;
                 }
                 // Too late once the class has started.
-                $this->notices->tell($student, new SpotOpened($session, $open['role']), NoticeGroup::Spots, 'open_spot', $session->starts_at);
+                $this->notices->tell($student, new SpotOpened($session, $open['role']), $session->starts_at);
                 $sent++;
             }
         }

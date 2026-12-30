@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
@@ -33,6 +34,16 @@ class TeacherForClass extends Mailable implements GoesToPhones, LooksAgain
     public function envelope(): Envelope
     {
         return new Envelope(subject: __("mail.{$this->kind()}_subject", ['class' => $this->class->title()]));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'teacher_change';
     }
 
     public function toPush(): PushText

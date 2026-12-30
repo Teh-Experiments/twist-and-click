@@ -3,7 +3,6 @@
 namespace App\Support\Schedule;
 
 use App\Enums\CancelReason;
-use App\Enums\NoticeGroup;
 use App\Mail\ClassesBackOn;
 use App\Mail\HolidayClosed;
 use App\Models\ClassSession;
@@ -146,8 +145,7 @@ class HolidayNotices
                 }
                 $teaching = $role === 'teachers';
                 // Pointless once their last date has gone by.
-                $notice = $this->notices->tell($users[$id], $mail($dates, $ids, $teaching, $after)->opening($this->page->ofAll($dates, $users[$id], $teaching)),
-                    NoticeGroup::Classes, $news === OffAndOn::OFF ? 'cancellation' : 'back_on', $dates[array_key_last($dates)]->starts_at);
+                $notice = $this->notices->tell($users[$id], $mail($dates, $ids, $teaching, $after)->opening($this->page->ofAll($dates, $users[$id], $teaching)), $dates[array_key_last($dates)]->starts_at);
                 if ($notice !== null) {
                     $this->offAndOn->told($users[$id], $news, $ids, $notice->id);
                 }

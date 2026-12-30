@@ -2,7 +2,6 @@
 
 namespace App\Support\Events;
 
-use App\Enums\NoticeGroup;
 use App\Enums\Role;
 use App\Mail\EventNews;
 use App\Models\Event;
@@ -19,6 +18,6 @@ class EventMailer
     {
         $students = User::query()->where('role', Role::Student->value)->where('active', true)->with('pushDevices')->get();
 
-        return $students->filter(fn (User $student) => $this->notices->tell($student, new EventNews($event, $what), NoticeGroup::Events, 'event') !== null)->count();
+        return $students->filter(fn (User $student) => $this->notices->tell($student, new EventNews($event, $what)) !== null)->count();
     }
 }

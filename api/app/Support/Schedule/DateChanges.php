@@ -2,7 +2,6 @@
 
 namespace App\Support\Schedule;
 
-use App\Enums\NoticeGroup;
 use App\Enums\SessionStatus;
 use App\Mail\SessionMoved;
 use App\Models\ClassSession;
@@ -111,7 +110,7 @@ class DateChanges
         foreach ([[$students, false], [$teachers, true]] as [$people, $teaching]) {
             // Pointless once the class has started.
             $told[] = $people->filter(fn (User $user) => Notices::leaves(
-                $this->notices->tell($user, (new SessionMoved($session, $before, $after, $note, $teaching))->opening($this->page->of($session, $user, $teaching)), NoticeGroup::Classes, 'date_change', $session->starts_at),
+                $this->notices->tell($user, (new SessionMoved($session, $before, $after, $note, $teaching))->opening($this->page->of($session, $user, $teaching)), $session->starts_at),
             ))->count();
         }
 

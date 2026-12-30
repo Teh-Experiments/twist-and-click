@@ -2,7 +2,6 @@
 
 namespace App\Support\Attendance;
 
-use App\Enums\NoticeGroup;
 use App\Enums\SessionStatus;
 use App\Mail\SpotFreed;
 use App\Models\ClassSession;
@@ -114,7 +113,7 @@ class HeldSpots
         $student = User::query()->with('pushDevices')->find($userId);
         if ($student?->active) {
             // Pointless once the class has started.
-            $this->notices->tell($student, new SpotFreed($session, busy: true), NoticeGroup::Classes, 'spot_freed', $session->starts_at);
+            $this->notices->tell($student, new SpotFreed($session, busy: true), $session->starts_at);
         }
     }
 

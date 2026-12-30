@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\NoticeGroup;
 use App\Mail\PartnerNews;
 use App\Mail\TeacherCannotTeach;
 use App\Models\AuditEvent;
@@ -24,6 +23,8 @@ use App\Models\User;
 use App\Models\WaitlistEntry;
 use App\Support\Mail\Outbox;
 use App\Support\Privacy\FormerStudents;
+use App\Support\Privacy\NameInEmails;
+use App\Support\Push\GoesToPhones;
 use App\Support\Push\Notices;
 use App\Support\Security\Audit;
 use App\Support\System\DatabaseBackup;
@@ -176,7 +177,7 @@ class PersonalDataTest extends CouplesTestCase
         $phones = FakePushService::start();
         $phones->phoneOf($this->ben);
         $news = fn (string $name) => new PartnerNews('paused', $name, $this->lindy, awayFrom: '2027-01-12', awayUntil: '2027-01-26');
-        $tell = fn (string $name, ?CarbonInterface $at = null) => app(Notices::class)->tell($this->ben, $news($name), NoticeGroup::Partner, 'partner', availableAt: $at);
+        $tell = fn (string $name, ?CarbonInterface $at = null) => app(Notices::class)->tell($this->ben, $news($name), availableAt: $at);
         $tell('Ana');
         $tell('Mariana');
         // One that waits would still say it.
@@ -293,7 +294,7 @@ class PersonalDataTest extends CouplesTestCase
     {
         $tina = User::factory()->teacher()->inactive()->create(['name' => 'Tina']);
         $session = $this->lindy->sessions()->orderBy('starts_at')->firstOrFail();
-        app(Notices::class)->tell($this->manager, new TeacherCannotTeach($session, 'Tina', 'A knee operation on Monday', false), NoticeGroup::Teachers, 'teacher_away');
+        app(Notices::class)->tell($this->manager, new TeacherCannotTeach($session, 'Tina', 'A knee operation on Monday', false));
 
         $this->deleteData($tina)->assertNoContent();
 
@@ -351,5 +352,16 @@ class PersonalDataTest extends CouplesTestCase
         User::query()->whereKey($this->ana->id)->update(['updated_at' => now()->subYears(4)]);
 
         $this->assertSame(0, app(FormerStudents::class)->eraseDue());
+    }
+
+    public function test_every_notice_about_somebody_is_searched_for_their_name(): void
+    {
+        $mails = collect(File::files(app_path('Mail')))->map(fn ($file) => 'App\\Mail\\'.$file->getFilenameWithoutExtension())
+            ->filter(fn (string $mail) => is_a($mail, GoesToPhones::class, true));
+        $kinds = $mails->filter(fn (string $mail) => in_array($mail::noticeGroup(), NameInEmails::ABOUT_SOMEONE, true))
+            ->map(fn (string $mail) => $mail::noticeKind())->unique();
+
+        $this->assertNotEmpty($kinds);
+        $this->assertSame([], $kinds->diff(NameInEmails::NAMING)->values()->all());
     }
 }

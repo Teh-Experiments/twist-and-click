@@ -2,7 +2,6 @@
 
 namespace App\Support\Schedule;
 
-use App\Enums\NoticeGroup;
 use App\Enums\Role;
 use App\Enums\SessionStatus;
 use App\Mail\TeacherForDate;
@@ -109,7 +108,7 @@ class Substitutes
         foreach ($people as $teacher) {
             $mail = (new TeacherForDate($session, in_array($teacher->id, $changed['added'], true), $note))->opening($this->page->of($session, $teacher, teaching: true));
             // Pointless once the class has started.
-            $told += (int) Notices::leaves($this->notices->tell($teacher, $mail, NoticeGroup::Classes, 'teacher_change', $session->starts_at));
+            $told += (int) Notices::leaves($this->notices->tell($teacher, $mail, $session->starts_at));
         }
 
         return ['teachers' => $told, 'mail_configured' => SchoolMail::configured()];

@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Support\Enrolment\FirstClass;
@@ -24,6 +25,16 @@ class MovedToClass extends Mailable implements GoesToPhones
     public function envelope(): Envelope
     {
         return new Envelope(subject: __('mail.moved_to_subject', ['class' => $this->enrolment->danceClass->title()]));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'class_move';
     }
 
     public function toPush(): PushText

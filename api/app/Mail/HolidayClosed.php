@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\User;
@@ -53,6 +54,16 @@ class HolidayClosed extends Mailable implements GoesToPhones, LooksAgain
     public function envelope(): Envelope
     {
         return new Envelope(subject: __('mail.holiday_subject', ['holiday' => $this->holiday, 'dates' => $this->dates()]));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'cancellation';
     }
 
     public function toPush(): PushText

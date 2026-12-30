@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Manager;
 
 use App\Enums\DanceRole;
-use App\Enums\NoticeGroup;
 use App\Enums\PriceUnit;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ClassSummary;
@@ -259,7 +258,7 @@ class EnrolmentController extends Controller
         $this->couples->attach(collect([$new]));
 
         $new->load(['user', 'term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room']);
-        $told = $request->boolean('notify') ? $notices->tell($new->user, new MovedToClass($new, $old), NoticeGroup::Classes, 'class_move') : null;
+        $told = $request->boolean('notify') ? $notices->tell($new->user, new MovedToClass($new, $old)) : null;
 
         return (new EnrolmentResource($new))->additional([
             'later_terms' => $later,

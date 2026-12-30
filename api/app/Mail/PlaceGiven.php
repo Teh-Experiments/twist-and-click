@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Models\Enrolment;
 use App\Support\Enrolment\FirstClass;
 use App\Support\Mail\SchoolMail;
@@ -22,6 +23,16 @@ class PlaceGiven extends Mailable implements GoesToPhones
     public function envelope(): Envelope
     {
         return new Envelope(subject: __('mail.place_given_subject', ['class' => $this->enrolment->danceClass->title()]));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'waitlist_place';
     }
 
     public function toPush(): PushText

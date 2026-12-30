@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\User;
@@ -39,6 +40,16 @@ class TeacherCannotTeach extends Mailable implements GoesToPhones, LooksAgain
             'class' => $this->session->danceClass->title(),
             'when' => SchoolMail::when($this->session, $this->locale),
         ]));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Teachers;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'teacher_away';
     }
 
     public function toPush(): PushText

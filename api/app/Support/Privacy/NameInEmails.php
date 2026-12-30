@@ -15,11 +15,11 @@ use Illuminate\Support\Str;
  */
 class NameInEmails
 {
-    /** Emails whose subject says somebody else's name. */
-    private const NAMING = ['partner', 'teacher_away'];
+    /** Emails whose subject says somebody else's name, by their noticeKind(). */
+    public const NAMING = ['partner', 'teacher_away'];
 
-    /** The same, of notices. */
-    private const ABOUT_SOMEONE = [NoticeGroup::Partner, NoticeGroup::Teachers];
+    /** The same, of notices. Every kind that goes by one of these is in the list above. */
+    public const ABOUT_SOMEONE = [NoticeGroup::Partner, NoticeGroup::Teachers];
 
     /** What has not left yet goes whole, since it would still say the name. */
     public function forget(string $name, string $instead): void

@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Models\ClassSession;
 use App\Support\Mail\SchoolMail;
 use App\Support\Push\GoesToPhones;
@@ -32,6 +33,16 @@ class SessionMoved extends Mailable implements GoesToPhones
     public function envelope(): Envelope
     {
         return new Envelope(subject: __('mail.moved_subject', ['class' => $this->session->danceClass->title(), 'date' => $this->day()]));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'date_change';
     }
 
     public function toPush(): PushText

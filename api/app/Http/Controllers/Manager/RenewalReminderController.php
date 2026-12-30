@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Manager;
 
-use App\Enums\NoticeGroup;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Mail\RenewalReminder;
@@ -48,7 +47,7 @@ class RenewalReminderController extends Controller
             $students = $this->toRemind($ids, $list, $term, $today, $previous);
             foreach ($students as $student) {
                 // Of no use once the term is over.
-                $told = $notices->tell($student, new RenewalReminder($term, $note === '' ? null : $note), NoticeGroup::Reminders, 'renewal', $term->ends_on->endOfDay());
+                $told = $notices->tell($student, new RenewalReminder($term, $note === '' ? null : $note), $term->ends_on->endOfDay());
                 if ($previous && Notices::leaves($told)) {
                     RenewalAnswer::query()->updateOrCreate(
                         ['term_id' => $previous->id, 'user_id' => $student->id],

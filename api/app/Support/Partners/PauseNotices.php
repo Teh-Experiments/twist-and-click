@@ -10,9 +10,9 @@ use App\Models\ClassSession;
 use App\Models\StudentPause;
 use App\Models\User;
 use App\Support\Attendance\Pauses;
+use App\Support\Push\RepeatedNews;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
 
 /**
  * Tells a student's partners about their pauses, never why: when one starts,
@@ -47,18 +47,11 @@ class PauseNotices
                     return;
                 }
                 $couple = $couples->first();
-                $pauseId = $this->idToTell($student, $couple, $before, $after);
                 $news = $new === self::HERE
                     ? $this->backFrom($student, $before, $couple, $days)
                     : new PartnerNews('paused', $student->name, $couple->danceClass, awayFrom: $after->starts_on->toDateString(), awayUntil: $after->ends_on?->toDateString());
                 if ($news !== null) {
-                    $this->tell($student, $couple, $news, $new, $old, $pauseId);
-                }
-                if ($after === null) {
-                    // Dates as text: the cache gives no objects back (config cache.serializable_classes).
-                    Cache::put($this->deletedKey($student, $couple), [
-                        'id' => $pauseId, 'from' => $before->starts_on->toDateString(), 'until' => $before->ends_on?->toDateString(),
-                    ], RepeatedNews::CALM_MINUTES * 60);
+                    $this->tell($student, $couple, $news, $new, $old, ($after ?? $before)->id);
                 }
             });
     }
@@ -69,37 +62,13 @@ class PauseNotices
         $partner = $couple->partnerOf($student->id);
         // Each pause on its own: news about one says nothing of the others.
         $about = "pause|{$pauseId}|{$couple->dance_class_id}";
-        $wait = $this->repeated->wait($partner, $about, $state, $before);
+        $wait = $this->repeated->settle($partner, $about, $state, $before);
         if ($wait === null) {
             return;
         }
         if ($told = $this->partners->send($partner, $news, null, $wait)) {
             $this->repeated->told($partner, $about, $state, $told);
         }
-    }
-
-    /**
-     * A pause deleted and typed again a moment later is the same one for the
-     * partner, who has not heard yet that it went: they only hear new dates.
-     */
-    private function idToTell(User $student, ClassCouple $couple, ?StudentPause $before, ?StudentPause $after): int
-    {
-        $id = ($after ?? $before)?->id;
-        $same = "pause-same|{$id}|{$couple->dance_class_id}";
-        if ($before === null && $after !== null && $gone = Cache::pull($this->deletedKey($student, $couple))) {
-            $apart = ($gone['until'] !== null && $gone['until'] < $after->starts_on->toDateString())
-                || ($after->ends_on !== null && $after->ends_on->toDateString() < $gone['from']);
-            if (! $apart) {
-                Cache::put($same, $gone['id'], 7 * 86400);
-            }
-        }
-
-        return (int) Cache::get($same, $id);
-    }
-
-    private function deletedKey(User $student, ClassCouple $couple): string
-    {
-        return "pause-deleted|{$student->id}|{$couple->dance_class_id}|{$couple->partnerIdOf($student->id)}";
     }
 
     /**

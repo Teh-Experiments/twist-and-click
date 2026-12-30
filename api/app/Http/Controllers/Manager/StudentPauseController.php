@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Manager;
 
-use App\Enums\NoticeGroup;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Mail\SpotsOnPause;
@@ -91,7 +90,7 @@ class StudentPauseController extends Controller
         $sessions = $this->held->releasePaused($pause, $manager->id);
         $sessions->each(fn (ClassSession $s) => $this->alerts->soon($s));
         if ($sessions->isNotEmpty() && $pause->user->active) {
-            $this->notices->tell($pause->user, new SpotsOnPause($sessions->map(fn (ClassSession $s) => $s->id)->values()->all()), NoticeGroup::Classes, 'pause_spots', $sessions->max('starts_at'));
+            $this->notices->tell($pause->user, new SpotsOnPause($sessions->map(fn (ClassSession $s) => $s->id)->values()->all()), $sessions->max('starts_at'));
         }
     }
 

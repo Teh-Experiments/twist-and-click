@@ -3,7 +3,6 @@
 namespace App\Support\Attendance;
 
 use App\Enums\DanceRole;
-use App\Enums\NoticeGroup;
 use App\Enums\Role;
 use App\Enums\SessionStatus;
 use App\Mail\CoveringForSchool;
@@ -118,7 +117,7 @@ class HandCover
     public function notify(ClassSession $session, User $student, SpotClaim $claim): array
     {
         // Pointless once the class has started.
-        $told = $this->notices->tell($student, new CoveringForSchool($session, $claim->role->value), NoticeGroup::Classes, 'covering', $session->starts_at);
+        $told = $this->notices->tell($student, new CoveringForSchool($session, $claim->role->value), $session->starts_at);
 
         return ['sent' => (int) Notices::leaves($told), 'mail_configured' => SchoolMail::configured()];
     }

@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Enums\BoardInterestStatus;
+use App\Enums\NoticeGroup;
 use App\Models\BoardInterest;
 use App\Models\User;
 use App\Support\Mail\LooksAgain;
@@ -76,6 +77,16 @@ class BoardNews extends Mailable implements GoesToPhones, LooksAgain
     public function envelope(): Envelope
     {
         return new Envelope(subject: __("mail.board_{$this->news}_subject", ['name' => SchoolMail::line($this->name)]));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Partner;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'partner';
     }
 
     public function toPush(): PushText

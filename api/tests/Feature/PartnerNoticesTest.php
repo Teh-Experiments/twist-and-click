@@ -248,14 +248,10 @@ class PartnerNoticesTest extends CouplesTestCase
         $this->assertSame('2027-02-02', $this->lastMail()->session->date->toDateString());
     }
 
-    public function test_a_pause_deleted_and_typed_again_is_the_same_one(): void
+    public function test_a_pause_deleted_and_typed_again_never_says_they_are_back(): void
     {
         $id = $this->pause('2027-01-18', '2027-01-24');
         $this->at('2027-01-11 11:00:00');
-        $this->deleteJson("/api/manager/pauses/{$id}")->assertNoContent();
-        $id = $this->pause('2027-01-18', '2027-01-24');
-        $this->at('2027-01-11 11:05:00');
-        // With other dates, only the new ones are told.
         $this->deleteJson("/api/manager/pauses/{$id}")->assertNoContent();
         $id = $this->pause('2027-01-18', '2027-01-31');
         $this->at('2027-01-11 12:00:00');

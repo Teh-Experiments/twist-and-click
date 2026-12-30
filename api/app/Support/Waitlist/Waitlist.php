@@ -3,7 +3,6 @@
 namespace App\Support\Waitlist;
 
 use App\Enums\DanceRole;
-use App\Enums\NoticeGroup;
 use App\Mail\PlaceGiven;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
@@ -156,7 +155,7 @@ class Waitlist
             return $this->enrolments->enrol($student, $entry->danceClass, $term, ['role' => $role ?? $entry->role?->value, 'from_waitlist' => true]);
         }, attempts: 3);
         $enrolment->load(['user', 'term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room']);
-        $told = $tell ? $this->notices->tell($enrolment->user, new PlaceGiven($enrolment), NoticeGroup::Classes, 'waitlist_place') : null;
+        $told = $tell ? $this->notices->tell($enrolment->user, new PlaceGiven($enrolment)) : null;
 
         return [$enrolment, $told];
     }

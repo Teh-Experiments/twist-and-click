@@ -48,11 +48,11 @@ class PushQueue
     public function __construct(private readonly PushClient $client, private readonly Outbox $outbox) {}
 
     /** @param  bool  $emailed  the same news leaves by email too */
-    public function add(User $user, Mailable&GoesToPhones $message, string $kind, bool $emailed, ?CarbonInterface $expiresAt = null, ?CarbonInterface $availableAt = null): PushMessage
+    public function add(User $user, Mailable&GoesToPhones $message, bool $emailed, ?CarbonInterface $expiresAt = null, ?CarbonInterface $availableAt = null): PushMessage
     {
         $row = PushMessage::query()->create([
             'user_id' => $user->id,
-            'kind' => $kind,
+            'kind' => $message::noticeKind(),
             'payload' => SealedMessage::seal($message),
             'emailed' => $emailed,
             'available_at' => $availableAt ?? CarbonImmutable::now(),

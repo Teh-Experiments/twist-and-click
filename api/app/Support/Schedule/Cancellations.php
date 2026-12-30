@@ -2,7 +2,6 @@
 
 namespace App\Support\Schedule;
 
-use App\Enums\NoticeGroup;
 use App\Mail\ClassesBackOn;
 use App\Mail\SessionCancelled;
 use App\Models\ClassSession;
@@ -94,8 +93,7 @@ class Cancellations
                     return false;
                 }
                 // Pointless once the class would have started.
-                $notice = $this->notices->tell($user, $mail($teaching, $after)->opening($this->page->of($session, $user, $teaching)),
-                    NoticeGroup::Classes, $news === OffAndOn::OFF ? 'cancellation' : 'back_on', $session->starts_at);
+                $notice = $this->notices->tell($user, $mail($teaching, $after)->opening($this->page->of($session, $user, $teaching)), $session->starts_at);
                 if ($notice !== null) {
                     $this->offAndOn->told($user, $news, $dates, $notice->id);
                 }

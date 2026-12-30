@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\User;
@@ -81,6 +82,16 @@ class ClassesBackOn extends Mailable implements GoesToPhones, LooksAgain
                 'date' => SchoolMail::when($sessions[0], $this->locale),
             ])
             : __('mail.back_on_subject_many'));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'back_on';
     }
 
     public function toPush(): PushText

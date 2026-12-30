@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Models\ClassSession;
 use App\Support\Mail\SchoolMail;
 use App\Support\Push\GoesToPhones;
@@ -29,6 +30,16 @@ class TeacherForDate extends Mailable implements GoesToPhones
             'class' => $this->session->danceClass->title(),
             'when' => SchoolMail::when($this->session, $this->locale),
         ]));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'teacher_change';
     }
 
     public function toPush(): PushText
