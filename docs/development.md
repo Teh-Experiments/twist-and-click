@@ -302,8 +302,9 @@ calculations), and the other files say what they hold in their suffix:
 `*.directive.ts`, `*.pipe.ts`, `*.guard.ts`, `*.interceptor.ts`,
 `*.model.ts` (types), `*.utils.ts` (plain functions), `*.config.ts` (static
 lists), `*.token.ts` (injection tokens). One Angular class per file.
-Every file in `web/libs/ui` has its spec too, and the 95% coverage gate
-counts the app and `web/libs/ui` together. `pnpm lint:names`
+In `web/libs/ui` a family of parts (a dialog, its title, its buttons...) shares
+one spec, `<name>/src/<name>.spec.ts`. The 95% coverage gate counts the app and
+`web/libs/ui` together. `pnpm lint:names`
 (`scripts/check-file-names.mjs`, also in CI) fails when a file breaks them.
 
 ```
@@ -375,13 +376,20 @@ some on PHP 8.3 and some on the newest PHP (see [What CI runs](#what-ci-runs)). 
 (the tests wipe it). MariaDB goes by `mysql` too, as in every school's `.env`.
 
 The trait `Tests\Support\MakesSchool` makes the settings, terms and classes a
-test needs (`$this->makeClass('Balboa', weekday: 4)`): say only what matters to
-the test, so a new required column is one edit.
+test needs (`$this->makeClass('Balboa', weekday: 4)`), enrols a student
+(`$this->enrol($ana, 'leader')`) and finds a class's date
+(`$this->sessionOn('2027-01-12')`): say only what matters to the test, so a new
+required column is one edit. `Tests\Support\SmallSchoolTestCase` has all of it
+in place already: extend it when any small school will do.
+
+A test goes in the file of the feature whose rule it checks, also when the case
+is rare, refused, or two people at once: whoever changes how absences work
+reads `AbsenceTest`, not a file of odd cases.
 
 Two people pressing at once is tested in one process: the trait
 `Tests\Support\SomeoneElseFirst` runs a second request just as the first is
 about to hold a row, and fails when it never holds it (see
-`AtTheSameTimeTest`). SQLite ignores locks, so without it a lock taken away by
+`EnrolmentTest`). SQLite ignores locks, so without it a lock taken away by
 mistake would pass every test.
 
 A test for a bug that was fixed is worth keeping only if it notices the bug:

@@ -9,8 +9,9 @@
  * - one Angular class per file, and one component per folder;
  * - a component keeps its template and styles beside it, in x.component.html
  *   and x.component.scss (templateUrl / styleUrl, not inline);
- * - code files have an x.<suffix>.spec.ts beside them (in web/libs/ui every
- *   file does), and every spec is named after the file it tests.
+ * - code files have an x.<suffix>.spec.ts beside them, and every spec is
+ *   named after the file it tests; in web/libs/ui each family (a folder) has
+ *   one spec for all its parts, <family>/src/<family>.spec.ts.
  *
  *   node scripts/check-file-names.mjs   (or: pnpm lint:names)
  *
@@ -63,9 +64,12 @@ const AREAS = [
   {
     root: "web/libs/ui/",
     suffixes: ["component", "directive", "pipe", "service", "token", "utils"],
-    needSpec: ["component", "directive", "pipe", "service", "token", "utils"],
-    // Each entry point's public file, imported as @spartan-ng/helm/<name>.
-    allowed: [/^web\/libs\/ui\/[^/]+\/src\/index\.ts$/],
+    needSpec: [],
+    allowed: [
+      // Each family's public file, imported as @spartan-ng/helm/<name>, and its spec.
+      /^web\/libs\/ui\/[^/]+\/src\/index\.ts$/,
+      /^web\/libs\/ui\/([^/]+)\/src\/\1\.spec\.ts$/,
+    ],
   },
 ];
 
@@ -90,6 +94,10 @@ const problem = (file, text) => problems.push(`  ${file}: ${text}`);
 
 for (const file of files) {
   const area = AREAS.find((a) => file.startsWith(a.root));
+  const family = file.match(/^web\/libs\/ui\/([^/]+)\/src\/index\.ts$/)?.[1];
+  if (family && !existsSync(join(dirname(file), `${family}.spec.ts`))) {
+    problem(file, `missing ${family}.spec.ts beside it`);
+  }
   if (!area || area.allowed.some((re) => re.test(file))) continue;
 
   const name = basename(file);
@@ -109,7 +117,9 @@ for (const file of files) {
     continue;
   }
   if (spec) {
-    if (!existsSync(join(dir, `${base}.${suffix}.ts`))) {
+    if (!area.needSpec.length) {
+      problem(file, "its tests go in the spec of its family, src/<family>.spec.ts");
+    } else if (!existsSync(join(dir, `${base}.${suffix}.ts`))) {
       problem(file, `no ${base}.${suffix}.ts beside it: name a spec after the file it tests`);
     }
     continue;
