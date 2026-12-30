@@ -276,6 +276,14 @@ describe('PushService', () => {
     expect(push.here()).toBe('on');
   });
 
+  it('knows what logging out takes off before the school has answered, and nothing of someone else', () => {
+    keep(1, 4);
+    const { push, session } = setup();
+    expect([push.device(), push.leaving()]).toEqual([null, 4]);
+    session.user.set({ ...studentUser, id: 2 });
+    expect(push.leaving()).toBeNull();
+  });
+
   it('leaves nothing for the next person after logging out', async () => {
     keep(1, 4);
     const { push, session } = setup(pushStatus({ devices: [pushDevice({ id: 4 })] }));

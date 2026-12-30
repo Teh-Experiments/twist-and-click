@@ -14,7 +14,7 @@ export class LogoutService {
 
   async logout(): Promise<void> {
     try {
-      await this.session.logout(this.push.device());
+      await this.session.logout(this.push.leaving());
     } catch (err) {
       return this.notify.error(err);
     }
