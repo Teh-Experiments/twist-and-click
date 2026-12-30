@@ -1,5 +1,6 @@
 import { Discipline, Student, Term } from '../../../core/school.model';
 import { disciplineTint } from '../../../shared/discipline-colour.utils';
+import { plainText } from '../../../shared/lists.utils';
 import { SelectOption } from '../../../shared/forms/select/select.component';
 
 /** The tabs over the students list. */
@@ -68,6 +69,12 @@ export function matchesFilter(s: Student, f: StudentFilter): boolean {
 export function inDisciplines(s: Student, ids: readonly number[], f?: StudentFilter): boolean {
   const mine = (f === 'notRenewed' ? s.previous_discipline_ids : s.discipline_ids) ?? [];
   return !ids.length || mine.some((id) => ids.includes(id));
+}
+
+/** The students whose name, email or phone has what was typed, accents aside. */
+export function searchStudents(rows: readonly Student[], typed: string): Student[] {
+  const q = plainText(typed);
+  return rows.filter((s) => plainText(`${s.name}\n${s.email}\n${s.phone ?? ''}`).includes(q));
 }
 
 /** The students on a tab, of the disciplines chosen. */

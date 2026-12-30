@@ -17,8 +17,7 @@ export class StudentsApiService {
   private readonly http = inject(ApiHttpService);
 
   /** Every student with their classes, disciplines and absences in a term (the current one by default). */
-  list = (search = '', termId?: number) =>
-    this.http.get<StudentList>('manager/students', { search, term_id: termId });
+  list = (termId?: number) => this.http.get<StudentList>('manager/students', { term_id: termId });
   get = (id: number) => this.http.get<{ data: Student }>(`manager/students/${id}`);
   create = (s: Partial<Student> & { invite?: boolean }) =>
     this.http.post<{ data: Student; invitation_sent: boolean | null }>('manager/students', s);

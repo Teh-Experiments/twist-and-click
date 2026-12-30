@@ -249,7 +249,6 @@ return [
         'year' => 'year',
         'file' => 'file',
         'size' => 'size',
-        'search' => 'search',
         'title' => 'title',
         'classes' => 'classes',
         'bundles' => 'bundles',

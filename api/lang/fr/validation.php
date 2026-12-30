@@ -170,7 +170,6 @@ return [
         'size' => 'taille',
         'at' => 'position',
         'holiday_id' => 'congé',
-        'search' => 'recherche',
         'rows' => 'élèves',
         'rows.*' => 'élève',
         'title' => 'titre',

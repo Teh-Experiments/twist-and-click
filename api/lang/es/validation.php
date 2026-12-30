@@ -170,7 +170,6 @@ return [
         'size' => 'tamaño',
         'at' => 'posición',
         'holiday_id' => 'festivo',
-        'search' => 'búsqueda',
         'rows' => 'alumnos',
         'rows.*' => 'alumno',
         'title' => 'título',

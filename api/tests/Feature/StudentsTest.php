@@ -63,7 +63,7 @@ class StudentsTest extends TestCase
         Notification::fake();
         $id = $this->postJson('/api/manager/students', ['name' => 'Lola', 'email' => 'lola@example.com', 'invite' => false])
             ->assertCreated()->assertJsonPath('data.never_invited', true)->json('data.id');
-        $this->getJson('/api/manager/students?search=Lola')->assertJsonPath('data.0.never_invited', true);
+        $this->getJson('/api/manager/students')->assertJsonPath('data.0.never_invited', true);
 
         $this->postJson('/api/manager/students/invitations', ['ids' => [$id]])->assertOk()->assertJsonPath('sent', 1);
         $this->getJson("/api/manager/students/{$id}")
@@ -98,14 +98,14 @@ class StudentsTest extends TestCase
             ->assertJsonPath('data.invitation_pending', false);
     }
 
-    public function test_list_search_update_and_deactivate(): void
+    public function test_list_update_and_deactivate(): void
     {
         Notification::fake();
         User::factory()->create(['name' => 'Lola Flores', 'email' => 'lola@example.com']);
         $pepe = User::factory()->create(['name' => 'Pepe', 'email' => 'pepe@example.com']);
 
-        $this->getJson('/api/manager/students?search=lola')
-            ->assertJsonCount(1, 'data')
+        $this->getJson('/api/manager/students')
+            ->assertJsonCount(2, 'data')
             ->assertJsonPath('data.0.name', 'Lola Flores');
 
         $this->putJson("/api/manager/students/{$pepe->id}", ['name' => 'Pepe', 'email' => 'pepe@example.com', 'active' => false])

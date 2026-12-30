@@ -233,10 +233,11 @@ class EnrolmentTest extends TestCase
         $this->postJson("/api/manager/enrolments/{$id}/move", ['dance_class_id' => $other->id, 'role' => 'leader'])->assertJsonValidationErrors('dance_class_id');
 
         // The forms start from the role they danced last in each style.
-        $this->getJson('/api/manager/students?search=Lola')->assertJsonPath('data.0.roles', [
+        $lola = collect($this->getJson('/api/manager/students')->json('data'))->firstWhere('id', $this->lola->id);
+        $this->assertSame([
             ['discipline_id' => $this->lindyTue->discipline_id, 'role' => 'follower'],
             ['discipline_id' => $balboa->id, 'role' => 'leader'],
-        ]);
+        ], $lola['roles']);
     }
 
     public function test_a_holiday_shows_what_it_cancels_and_emails_each_person_once(): void

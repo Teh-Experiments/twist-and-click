@@ -76,7 +76,7 @@ describe('StudentsComponent', () => {
     expect(text).toContain('students.classesIn');
     expect(text).toContain('students.classCount.other');
     expect(el.querySelector('ul [data-slot="discipline-badge"]')!.textContent).toContain('BA');
-    expect(api.list).toHaveBeenCalledWith('', undefined);
+    expect(api.list).toHaveBeenCalledWith(undefined);
   });
 
   it('shows a page at a time, starting over on the first page when the view changes', async () => {
@@ -156,13 +156,13 @@ describe('StudentsComponent', () => {
     api.list.mockResolvedValue(answer(list, { term: { id: 8, name: 'Winter' } }));
     choose(el, '#students-term', 'Winter');
     await settle(fixture);
-    expect(api.list).toHaveBeenLastCalledWith('', 8);
+    expect(api.list).toHaveBeenLastCalledWith(8);
     expect(lastParams()['term']).toBe(8);
     expect(textOf(el)).toContain('students.clearFilters');
 
     choose(el, '#students-term', 'students.currentTerm');
     await settle(fixture);
-    expect(api.list).toHaveBeenLastCalledWith('', undefined);
+    expect(api.list).toHaveBeenLastCalledWith(undefined);
     expect(lastParams()['term']).toBeNull();
   });
 
@@ -187,14 +187,14 @@ describe('StudentsComponent', () => {
       sort: 'name-desc',
       q: 'a',
     });
-    expect(api.list).toHaveBeenCalledWith('a', 8);
+    expect(api.list).toHaveBeenCalledWith(8);
     expect(el.querySelector<HTMLInputElement>('input[type="search"]')!.value).toBe('a');
     expect(names()).toEqual(['Bea Gil']);
     expect(optionsOf(el, '#students-disciplines')).toContain('Old style');
 
     clickButton(el, 'students.clearFilters');
     await settle(fixture);
-    expect(api.list).toHaveBeenLastCalledWith('', undefined);
+    expect(api.list).toHaveBeenLastCalledWith(undefined);
     expect(lastParams()).toEqual({
       filter: null,
       term: null,
@@ -282,8 +282,8 @@ describe('StudentsComponent', () => {
       .mockReturnValueOnce(new Promise((r) => (late = r)))
       .mockResolvedValueOnce(answer([student({ id: 40, name: 'Newest' })]));
     const { fixture, el } = await render({}, formDialogs(), students);
-    for (const q of ['x', 'y']) {
-      fixture.componentRef.setInput('q', q);
+    for (const id of ['8', '9']) {
+      fixture.componentRef.setInput('term', id);
       await settle(fixture);
     }
     late(answer([student({ id: 41, name: 'Stale' })]));
@@ -315,23 +315,23 @@ describe('StudentsComponent', () => {
   });
 
   it('searches as the manager types, after a short pause', async () => {
-    const { fixture, el, api, lastParams } = await render();
+    const { fixture, el, api, names, lastParams } = await render();
     vi.useFakeTimers();
     const box = el.querySelector<HTMLInputElement>('input[type="search"]')!;
-    box.value = 'iv';
+    box.value = 'e';
     box.dispatchEvent(new Event('input'));
-    box.value = ' iván ';
+    box.value = ' IVAN ';
     box.dispatchEvent(new Event('input'));
     vi.advanceTimersByTime(300);
     vi.useRealTimers();
     await settle(fixture);
-    expect(api.list).toHaveBeenCalledTimes(2);
-    expect(api.list).toHaveBeenLastCalledWith('iván', undefined);
-    expect(lastParams()['q']).toBe('iván');
+    expect(names()).toEqual(['Iván Sanz']);
+    expect(api.list).toHaveBeenCalledTimes(1);
+    expect(lastParams()['q']).toBe('IVAN');
   });
 
   it('drops a search that goes out while a student clicked is opening', async () => {
-    const { fixture, el, api, navigate } = await render();
+    const { fixture, el, names, navigate } = await render();
     const router = TestBed.inject(Router);
     const going = vi.spyOn(router, 'currentNavigation');
     const searchWhileGoingTo = async (url: string, text: string) => {
@@ -346,11 +346,11 @@ describe('StudentsComponent', () => {
     };
     await searchWhileGoingTo('/manager/students/21', 'iv');
     expect(navigate).not.toHaveBeenCalled();
-    expect(api.list).toHaveBeenCalledTimes(1);
+    expect(names().length).toBe(5);
 
     // The page's own address on its way does not stop the next search.
     await searchWhileGoingTo(router.url + '?q=iv', 'iván');
-    expect(api.list).toHaveBeenLastCalledWith('iván', undefined);
+    expect(names()).toEqual(['Iván Sanz']);
   });
 
   it('says when nothing matches, or when there are no students yet', async () => {
@@ -389,7 +389,7 @@ describe('StudentsComponent', () => {
     const { fixture, el, names } = await render(
       { filter: 'notRenewed' },
       formDialogs(),
-      vi.fn((_: string, termId?: number) => Promise.resolve(termId === 8 ? first : before)),
+      vi.fn((termId?: number) => Promise.resolve(termId === 8 ? first : before)),
     );
     expect(el.querySelector('[role=tab][aria-selected=true]')!.textContent).toContain(
       'students.filters.notRenewed',

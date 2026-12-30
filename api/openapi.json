@@ -23104,17 +23104,6 @@
                 ],
                 "parameters": [
                     {
-                        "name": "search",
-                        "in": "query",
-                        "schema": {
-                            "type": [
-                                "string",
-                                "null"
-                            ],
-                            "maxLength": 120
-                        }
-                    },
-                    {
                         "name": "term_id",
                         "in": "query",
                         "schema": {

@@ -13503,7 +13503,6 @@ export interface operations {
   'students.index': {
     parameters: {
       query?: {
-        search?: string | null;
         term_id?: number | null;
       };
       header?: never;

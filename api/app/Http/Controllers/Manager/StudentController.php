@@ -42,14 +42,11 @@ class StudentController extends Controller
      */
     public function index(Request $request, SchoolClock $clock, StudentList $list): AnonymousResourceCollection
     {
-        $request->validate([
-            'search' => ['nullable', 'string', 'max:120'],
-            'term_id' => ['nullable', 'integer', 'exists:terms,id'],
-        ]);
+        $request->validate(['term_id' => ['nullable', 'integer', 'exists:terms,id']]);
         $current = $clock->currentTerm();
         $term = $request->filled('term_id') ? Term::query()->find($request->integer('term_id')) : $current;
         $previous = $term?->previous();
-        $students = $list->students($term, trim((string) $request->query('search', '')), $previous);
+        $students = $list->students($term, $previous);
 
         return StudentResource::collection($students)->additional([
             'current_term' => $current?->only(['id', 'name']),

@@ -170,7 +170,6 @@ return [
         'size' => 'Größe',
         'at' => 'Position',
         'holiday_id' => 'Freier Tag',
-        'search' => 'Suche',
         'rows' => 'Personen',
         'rows.*' => 'Person',
         'title' => 'Titel',
