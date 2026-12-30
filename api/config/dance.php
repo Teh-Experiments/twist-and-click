@@ -138,5 +138,5 @@ return [
     | Addresses of a proxy or CDN in front of the app whose X-Forwarded-For
     | header can be believed (comma separated, or *). Empty: none.
     */
-    'trusted_proxies' => env('TRUSTED_PROXIES'),
+    'trusted_proxies' => env('DANCE_TRUSTED_PROXIES'),
 ];

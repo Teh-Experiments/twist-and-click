@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
  * HTTPS, but not a forwarded client address: anyone can send that header,
  * and believing it would let a visitor dodge the login attempt limits.
  *
- * Behind a known proxy or CDN, list its addresses in TRUSTED_PROXIES
+ * Behind a known proxy or CDN, list its addresses in DANCE_TRUSTED_PROXIES
  * (comma separated, or * for "whoever connects") to also trust X-Forwarded-For.
  */
 class TrustProxies extends Middleware

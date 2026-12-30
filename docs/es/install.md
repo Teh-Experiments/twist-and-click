@@ -169,7 +169,7 @@ significa cada una y cómo arreglarla.
    falsificarla. Detrás de un servicio así, todos los visitantes parecerían el
    mismo. Añade una línea en `api/.env` con las direcciones del servicio,
    separadas por comas, por ejemplo
-   `TRUSTED_PROXIES=173.245.48.0/20,103.21.244.0/22` (Cloudflare publica su
+   `DANCE_TRUSTED_PROXIES=173.245.48.0/20,103.21.244.0/22` (Cloudflare publica su
    lista).
 
 ## 7. Configura el correo
@@ -361,6 +361,23 @@ los alumnos necesitan un enlace nuevo al calendario. El acceso en dos pasos qued
 entonces desactivado para todos: hasta que cada persona lo active de nuevo en
 **Mi perfil**, le basta su contraseña para entrar. Si eres gestor, hazlo
 enseguida.
+
+## Líneas opcionales en `api/.env`
+
+El asistente solo escribe ahí lo que es propio de tu escuela. Nadie necesita las
+líneas de abajo, pero alguien técnico puede añadir alguna, cada una en su propia
+línea. Los cambios valen desde la siguiente página.
+
+| Línea | Para qué |
+| --- | --- |
+| `DANCE_BACKUP_PATH=/home/tuusuario/copias` | Otra carpeta para las copias de la base de datos. Fuera de la carpeta de la web. |
+| `DANCE_RECAP_PATH=/home/tuusuario/videos` | Otra carpeta para los vídeos resumen de las clases. |
+| `DANCE_SKINS_PATH=/home/tuusuario/estilos` | Otra carpeta para los estilos que añadas. |
+| `DANCE_LEAKED_PASSWORD_CHECK=false` | Las contraseñas nuevas ya no se comparan con la lista de las filtradas. |
+| `DANCE_TRUSTED_PROXIES=…` | Las direcciones de un CDN o proxy delante de la aplicación (paso 6). |
+| `MAIL_HOST=…`, `MAIL_PORT=587`, `MAIL_USERNAME=…`, `MAIL_PASSWORD=…` | La cuenta de correo, mientras el formulario de **Ajustes > Correo** esté vacío. |
+
+Si cambias una de las tres carpetas, mueve a la nueva lo que haya en la antigua.
 
 ## Problemas frecuentes
 

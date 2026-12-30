@@ -230,41 +230,26 @@ class Installer
      */
     private function writeEnv(array $db, array $school, string $appUrl): void
     {
+        // Only what is this school's own. The app's choices are the defaults of config/,
+        // so a new version can change them: a line written here stays for ever.
         $values = [
             'APP_NAME' => $school['school_name'],
-            'APP_ENV' => 'production',
             'APP_KEY' => 'base64:'.base64_encode(random_bytes(32)),
-            'APP_DEBUG' => 'false',
             'APP_URL' => rtrim($appUrl, '/'),
             'APP_LOCALE' => $school['locale'],
-            'APP_FALLBACK_LOCALE' => 'en',
-            'LOG_CHANNEL' => 'daily',
-            'LOG_LEVEL' => 'warning',
             'DB_CONNECTION' => $db['driver'],
             'DB_HOST' => $db['host'] ?? '',
             'DB_PORT' => (string) ($db['port'] ?? ''),
             'DB_DATABASE' => $db['database'],
             'DB_USERNAME' => $db['username'] ?? '',
             'DB_PASSWORD' => $db['password'] ?? '',
-            // Not files: a page's parallel requests can read a session file while another
-            // rewrites it, find it empty and log the user out.
-            'SESSION_DRIVER' => 'database',
             // In a subfolder, the login cookie stays inside it: other apps on the same site never get it.
             'SESSION_PATH' => rtrim((string) (parse_url($appUrl, PHP_URL_PATH) ?: ''), '/') ?: '/',
-            'SESSION_LIFETIME' => '480',
-            // Files in api/storage: the small checks made on every request cost no database queries.
-            'CACHE_STORE' => 'file',
-            'QUEUE_CONNECTION' => 'sync',
-            'MAIL_MAILER' => 'smtp',
-            'MAIL_HOST' => '',
-            'MAIL_PORT' => '587',
-            'MAIL_USERNAME' => '',
-            'MAIL_PASSWORD' => '',
             'MAIL_FROM_ADDRESS' => $school['manager_email'],
             'MAIL_FROM_NAME' => $school['school_name'],
         ];
 
-        $lines = ['# Written by the install wizard. Fill in the MAIL_ values to enable emails.'];
+        $lines = ['# Written by the install wizard. The install guide lists what else can go here.'];
         foreach ($values as $key => $value) {
             $lines[] = $key.'='.self::quote($value);
         }

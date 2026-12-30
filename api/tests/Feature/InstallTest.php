@@ -105,6 +105,13 @@ class InstallTest extends TestCase
         $this->assertStringContainsString('DB_CONNECTION=sqlite', $env);
         $this->assertStringContainsString('APP_NAME="Swing Madrid"', $env);
         $this->assertStringContainsString('SESSION_PATH=/', $env);
+        // Nothing that is the app's choice: a new version could then never change it.
+        preg_match_all('/^([A-Z_]+)=/m', $env, $keys);
+        $this->assertSame([
+            'APP_NAME', 'APP_KEY', 'APP_URL', 'APP_LOCALE',
+            'DB_CONNECTION', 'DB_HOST', 'DB_PORT', 'DB_DATABASE', 'DB_USERNAME', 'DB_PASSWORD',
+            'SESSION_PATH', 'MAIL_FROM_ADDRESS', 'MAIL_FROM_NAME',
+        ], $keys[1]);
 
         $manager = User::query()->where('email', 'ana@example.com')->firstOrFail();
         $this->assertSame(Role::Manager, $manager->role);
