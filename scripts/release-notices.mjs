@@ -92,6 +92,10 @@ export function skinNotices(apiDir) {
 
 export function writeNotices(stage, webDir, apiDir) {
   const angularNotices = join(webDir, "dist/web/3rdpartylicenses.txt");
+  if (!existsSync(angularNotices))
+    throw new Error(
+      "The Angular build left no list of its packages' licences.",
+    );
   const parts = [
     "Twist and Click includes the open-source packages listed below, each under",
     "its own licence. The licence of Twist and Click itself is in LICENSE.",
@@ -101,9 +105,7 @@ export function writeNotices(stage, webDir, apiDir) {
     "=".repeat(80),
     "Web app (Angular build)",
     "=".repeat(80),
-    existsSync(angularNotices)
-      ? readFileSync(angularNotices, "utf8").trim()
-      : "(not found)",
+    readFileSync(angularNotices, "utf8").trim(),
     LINE,
     "Package: spartan/ui (components in web/libs/ui)",
     "License: MIT",
@@ -128,5 +130,8 @@ export function writeNotices(stage, webDir, apiDir) {
     "=".repeat(80),
     skinNotices(apiDir),
   ];
-  writeFileSync(join(stage, "THIRD-PARTY-NOTICES.txt"), parts.join("\n") + "\n");
+  writeFileSync(
+    join(stage, "THIRD-PARTY-NOTICES.txt"),
+    parts.join("\n") + "\n",
+  );
 }

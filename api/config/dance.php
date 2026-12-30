@@ -15,7 +15,7 @@ return [
 
     /*
     | Public JSON file that says which version is the latest ({"version",
-    | "url", "notes", "sha256"}), checked once a day (see App\Support\System\UpdateCheck).
+    | "notes", "php", "sha256"}), checked once a day (see App\Support\System\UpdateCheck).
     | The release build writes it to api/UPDATE_URL; empty: no check.
     */
     'update_url' => env('DANCE_UPDATE_URL') ?: (is_file(base_path('UPDATE_URL')) ? trim((string) file_get_contents(base_path('UPDATE_URL'))) : null),
@@ -34,10 +34,11 @@ return [
     'source_url' => env('DANCE_SOURCE_URL') ?: (is_file(base_path('SOURCE_URL')) ? trim((string) file_get_contents(base_path('SOURCE_URL'))) : null),
 
     /*
-    | Public minisign key of the releases (api/UPDATE_KEY in the zip). With it
+    | Public minisign keys of the releases (api/UPDATE_KEY in the zip): the one
+    | in use and, if there is one, a spare for the day it is lost. With them
     | the notice only appears when latest.json carries a valid signature
-    | (latest.json.minisig next to it), made with the key that never leaves
-    | the maintainer's computer.
+    | (latest.json.minisig next to it), made with a key that never leaves the
+    | maintainer's computer.
     */
     'update_key' => env('DANCE_UPDATE_KEY') ?: (is_file(base_path('UPDATE_KEY')) ? trim((string) file_get_contents(base_path('UPDATE_KEY'))) : null),
 

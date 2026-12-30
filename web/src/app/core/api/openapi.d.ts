@@ -13948,6 +13948,7 @@ export interface operations {
                 version: string;
                 url: string | null;
                 notes: string | null;
+                needs_php: string | null;
               } | null;
             };
             /** @description The "Source code" link, and the school's own address when it changed the code. */
@@ -14113,6 +14114,7 @@ export interface operations {
                 version: string;
                 url: string | null;
                 notes: string | null;
+                needs_php: string | null;
               } | null;
             };
             /** @description The "Source code" link, and the school's own address when it changed the code. */

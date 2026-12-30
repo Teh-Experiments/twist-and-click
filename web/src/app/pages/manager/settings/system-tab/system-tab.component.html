@@ -31,18 +31,27 @@
             @if (newer.notes) {
               <p>{{ newer.notes }}</p>
             }
-            <p>
-              {{ 'settings.updates.how' | translate }}
-              @if (newer.url) {
-                <a
-                  class="text-primary font-medium underline-offset-4 hover:underline"
-                  [href]="newer.url"
-                  target="_blank"
-                  rel="noopener"
-                  >{{ 'settings.updates.download' | translate }}</a
-                >
-              }
-            </p>
+            @if (newer.needs_php) {
+              <p>
+                {{
+                  'settings.updates.needsPhp'
+                    | translate: { needed: newer.needs_php, current: sys.php }
+                }}
+              </p>
+            } @else {
+              <p>
+                {{ 'settings.updates.how' | translate }}
+                @if (newer.url) {
+                  <a
+                    class="text-primary font-medium underline-offset-4 hover:underline"
+                    [href]="newer.url"
+                    target="_blank"
+                    rel="noopener"
+                    >{{ 'settings.updates.download' | translate }}</a
+                  >
+                }
+              </p>
+            }
           </div>
         }
         <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm">

@@ -30,15 +30,16 @@ class UpdateCheckTest extends TestCase
 
     public function test_says_when_a_newer_version_is_out_without_waiting_for_it(): void
     {
-        Http::fake(['example.com/*' => Http::response([
-            'version' => '1.2.0', 'url' => 'https://example.com/download', 'notes' => 'Email outbox.',
-        ])]);
+        config(['dance.download_url' => 'https://example.com/download']);
+        Http::fake(['example.com/*' => Http::response(['version' => '1.2.0', 'notes' => 'Email outbox.', 'php' => '8.3'])]);
 
         // The first visit does not wait: the file is read after the response.
         $this->actingAs($this->manager)->getJson('/api/manager/system')
             ->assertJsonPath('updates', ['available' => true, 'enabled' => true, 'newer' => null]);
         $this->getJson('/api/manager/system')
-            ->assertJsonPath('updates.newer', ['version' => '1.2.0', 'url' => 'https://example.com/download', 'notes' => 'Email outbox.']);
+            ->assertJsonPath('updates.newer', [
+                'version' => '1.2.0', 'url' => 'https://example.com/download', 'notes' => 'Email outbox.', 'needs_php' => null,
+            ]);
 
         Http::assertSentCount(1);
         Http::assertSent(fn (Request $r) => $r->header('User-Agent')[0] === 'TwistAndClick/1.0.0');
@@ -50,7 +51,7 @@ class UpdateCheckTest extends TestCase
         Http::fake(['example.com/*' => Http::sequence()
             ->push(['version' => '1.0.0'])
             ->push(['version' => 'banana'])
-            ->push(['version' => '2.0.0', 'url' => 'javascript:alert(1)'])
+            ->push(['version' => '2.0.0', 'notes' => ['not a text'], 'php' => 8])
             ->pushStatus(500)]);
 
         $check->refresh();
@@ -58,7 +59,7 @@ class UpdateCheckTest extends TestCase
         $check->refresh();
         $this->assertNull($check->newer());
         $check->refresh();
-        $this->assertSame(['version' => '2.0.0', 'url' => null, 'notes' => null], $check->newer());
+        $this->assertSame(['version' => '2.0.0', 'url' => null, 'notes' => null, 'needs_php' => null], $check->newer());
         $check->refresh();
         $this->assertNull($check->newer(), 'A failure is remembered for a day, quietly.');
     }
@@ -114,24 +115,49 @@ class UpdateCheckTest extends TestCase
         $this->assertNull($check->newer(), 'No signature, no notice.');
     }
 
+    public function test_a_file_signed_with_the_spare_key_counts_too(): void
+    {
+        $fixtures = base_path('tests/Fixtures/minisign/');
+        $inUse = "untrusted comment: minisign public key of another pair\n".base64_encode('Ed'.random_bytes(40));
+        config(['dance.update_key' => $inUse."\n".file_get_contents($fixtures.'test.pub')]);
+        Http::fake([
+            'example.com/latest.json' => Http::response(file_get_contents($fixtures.'latest.json')),
+            'example.com/latest.json.minisig' => Http::response(file_get_contents($fixtures.'latest.json.minisig')),
+        ]);
+        $check = app(UpdateCheck::class);
+        $check->refresh();
+        $this->assertSame('9.9.9', $check->newer()['version'] ?? null);
+
+        config(['dance.update_key' => $inUse]);
+        $check->refresh();
+        $this->assertNull($check->newer());
+    }
+
+    public function test_says_which_php_the_new_version_needs_when_the_server_has_an_older_one(): void
+    {
+        $check = app(UpdateCheck::class);
+        $needs = function (mixed $php) use ($check): ?string {
+            Http::swap(new Factory);
+            Http::fake(['example.com/*' => Http::response(['version' => '2.0.0', 'php' => $php])]);
+            $check->refresh();
+
+            return $check->newer()['needs_php'];
+        };
+
+        $this->assertSame('99.0', $needs('99.0'));
+        $this->assertNull($needs('8.3'));
+        $this->assertNull($needs(null));
+        $this->assertNull($needs('<b>99</b>'));
+    }
+
     public function test_the_notice_links_to_the_download_address_built_into_the_release(): void
     {
         $check = app(UpdateCheck::class);
-        Http::fake(['example.com/*' => Http::sequence()
-            ->push(['version' => '2.0.0', 'url' => 'https://evil.example/zip'])
-            ->push(['version' => '2.0.0', 'url' => 'https://evil.example/zip'])]);
-
+        Http::fake(['example.com/*' => Http::response(['version' => '2.0.0', 'url' => 'https://evil.example/zip'])]);
         $check->refresh();
-        $this->assertNull($check->newer()['url'], 'Another host than the feed is not linked.');
-        foreach (['https://evil.example\\@example.com/zip', 'https://example.com@evil.example/zip', "https://example.com/\nzip"] as $trick) {
-            Http::swap(new Factory);
-            Http::fake(['example.com/*' => Http::response(['version' => '2.0.0', 'url' => $trick])]);
-            $check->refresh();
-            $this->assertNull($check->newer()['url'], $trick);
-        }
+        $this->assertNull($check->newer()['url'], 'Never an address from the file.');
 
         config(['dance.download_url' => 'https://twistandclick.example/download']);
-        $check->refresh();
         $this->assertSame('https://twistandclick.example/download', $check->newer()['url']);
     }
 

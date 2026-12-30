@@ -22,7 +22,7 @@ export function releaseKeyProblem(text) {
     return null;
   }
   return (
-    "minisign.pub is not an Ed25519 minisign key, which the app needs to " +
+    "The key in minisign.pub or minisign-spare.pub is not an Ed25519 minisign key, which the app needs to " +
     "check updates. Make the key pair again with -E: " +
     keyCommand
   );

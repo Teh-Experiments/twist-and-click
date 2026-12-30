@@ -181,7 +181,13 @@ export interface SystemInfo {
   updates: {
     available: boolean;
     enabled: boolean;
-    newer: { version: string; url: string | null; notes: string | null } | null;
+    newer: {
+      version: string;
+      url: string | null;
+      notes: string | null;
+      /** The PHP it asks for, when the server's is older: that comes first. */
+      needs_php: string | null;
+    } | null;
   };
   /** The "Source code" link (null: none), and the school's own address when it changed the code. */
   source: { url: string | null; own: string | null };

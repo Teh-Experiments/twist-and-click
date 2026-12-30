@@ -24151,12 +24151,19 @@
                                                                 "string",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "needs_php": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
                                                         "version",
                                                         "url",
-                                                        "notes"
+                                                        "notes",
+                                                        "needs_php"
                                                     ]
                                                 }
                                             },
@@ -24620,12 +24627,19 @@
                                                                 "string",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "needs_php": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
                                                         "version",
                                                         "url",
-                                                        "notes"
+                                                        "notes",
+                                                        "needs_php"
                                                     ]
                                                 }
                                             },

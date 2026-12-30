@@ -104,7 +104,12 @@ describe('SystemTabComponent', () => {
   });
 
   it('says when a newer version is out, and lets the school stop checking', async () => {
-    const newer = { version: '1.2.0', url: 'https://example.com/get', notes: 'Outbox.' };
+    const newer = {
+      version: '1.2.0',
+      url: 'https://example.com/get',
+      notes: 'Outbox.',
+      needs_php: null,
+    };
     const { fixture, el, api, changed } = await render(
       systemInfo({ updates: { available: true, enabled: true, newer } }),
     );
@@ -115,6 +120,16 @@ describe('SystemTabComponent', () => {
     await settle(fixture);
     expect(api.setUpdateCheck).toHaveBeenCalledWith(false);
     expect(changed).toHaveBeenCalled();
+    // The download would leave this server without an app: its PHP comes first.
+    TestBed.resetTestingModule();
+    const old = await render(
+      systemInfo({
+        updates: { available: true, enabled: true, newer: { ...newer, needs_php: '8.5' } },
+      }),
+    );
+    const told = old.el.querySelector('[data-testid="newer"]') as HTMLElement;
+    expect(textOf(told)).toContain('settings.updates.needsPhp');
+    expect(told.querySelector('a')).toBeNull();
     TestBed.resetTestingModule();
     const off = await render(
       systemInfo({ updates: { available: false, enabled: true, newer: null } }),

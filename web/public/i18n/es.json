@@ -856,6 +856,7 @@
     "updates": {
       "newer": "Ya está la versión {{version}}",
       "how": "Descárgala y sigue «Actualizar a una versión nueva» en la guía de instalación.",
+      "needsPhp": "Necesita PHP {{needed}} y tu servidor tiene {{current}}. Cámbialo en el panel de tu hosting antes de descargarla.",
       "download": "Descargar",
       "check": "Comprobar una vez al día si hay una versión nueva (solo se envía el número de esta versión)."
     },
