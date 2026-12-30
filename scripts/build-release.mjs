@@ -173,9 +173,10 @@ const spareKey = existsSync(join(root, "minisign-spare.pub"))
   ? readFileSync(join(root, "minisign-spare.pub"), "utf8")
   : null;
 const releaseKeys = [releaseKey, spareKey].filter(Boolean);
-for (const key of releaseKeys) {
-  if (releaseKeyProblem(key)) throw new Error(releaseKeyProblem(key));
-}
+const keyProblem =
+  (releaseKey && releaseKeyProblem(releaseKey, "minisign.pub")) ||
+  (spareKey && releaseKeyProblem(spareKey, "minisign-spare.pub"));
+if (keyProblem) throw new Error(keyProblem);
 const notes =
   process.env.RELEASE_NOTES ||
   changelogNotes(join(root, "CHANGELOG.md"), version);

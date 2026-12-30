@@ -496,7 +496,6 @@ class BackupAndHttpsTest extends TestCase
         }
     }
 
-    /** The activity log is there to say what happened, never to stop it. */
     /** The install guide has schools upload a copy here, and a browser or a person may have changed its name. */
     public function test_a_file_with_another_name_in_the_folder_stops_nothing(): void
     {
@@ -513,6 +512,7 @@ class BackupAndHttpsTest extends TestCase
         $this->assertFileExists($twice);
     }
 
+    /** The activity log is there to say what happened, never to stop it. */
     public function test_a_log_that_cannot_be_written_does_not_stop_the_copy(): void
     {
         AuditEvent::creating(fn () => throw new RuntimeException('The table is full'));

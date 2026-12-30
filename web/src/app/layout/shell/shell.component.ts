@@ -8,6 +8,7 @@ import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { filter, map } from 'rxjs';
 import { Role } from '../../core/session.model';
 import { SessionService } from '../../core/session.service';
+import { SchoolClockService } from '../../core/school-clock.service';
 import { NoticesService } from '../../core/notices.service';
 import { BulletinBoardService } from '../../core/bulletin-board.service';
 import { RecapsService } from '../../core/recaps.service';
@@ -68,10 +69,10 @@ interface MenuNews {
   ],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
-  host: { '(document:visibilitychange)': 'cameBack()' },
 })
 export class ShellComponent {
   protected readonly session = inject(SessionService);
+  private readonly clock = inject(SchoolClockService);
   private readonly spots = inject(StudentSpotsService);
   private readonly events = inject(SchoolEventsService);
   private readonly recaps = inject(RecapsService);
@@ -169,7 +170,9 @@ export class ShellComponent {
   }
 
   constructor() {
+    // On opening the app, and again each time they come back to it, perhaps because of a notification.
     effect(() => {
+      this.clock.visits();
       const role = this.session.user()?.role;
       if (!role || this.session.updateRequired()) return;
       void this.notices.refreshQuietly();
@@ -181,12 +184,5 @@ export class ShellComponent {
       }
       void this.events.refreshQuietly();
     });
-  }
-
-  /** Back in the app, perhaps because of a notification: the bell and the board catch up. */
-  protected cameBack(): void {
-    if (document.hidden || this.session.updateRequired()) return;
-    void this.notices.refreshQuietly();
-    void this.board.refreshQuietly();
   }
 }

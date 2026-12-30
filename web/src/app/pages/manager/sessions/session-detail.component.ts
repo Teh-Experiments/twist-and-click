@@ -83,7 +83,7 @@ export class SessionDetailComponent {
   protected readonly loaded = loader(
     () => Number(this.id()),
     async (id) => (await this.dates.session(id)).data,
-    { keep: true },
+    { keep: true, whenBack: true },
   );
   protected readonly detail = computed(() => this.loaded.value() ?? null);
   /** Once the class has started, how it went against the term's other dates. */

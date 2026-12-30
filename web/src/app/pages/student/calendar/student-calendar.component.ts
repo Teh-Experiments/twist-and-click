@@ -5,12 +5,13 @@ import { StudentApiService } from '../../../core/student-api.service';
 import { AvailableSpot, Enrolment, StudentSession } from '../../../core/school.model';
 import { SessionService } from '../../../core/session.service';
 import { StudentPartnersService } from '../../../core/student-partners.service';
+import { AbsenceList } from '../../../core/models/absences.model';
 import { StudentSpotsService } from '../../../core/student-spots.service';
 import { addDays, formatDate, fromIsoDate } from '../../../shared/dates.utils';
 import { NextClassComponent } from './next-class/next-class.component';
 import { Colourable, disciplineTint } from '../../../shared/discipline-colour.utils';
 import { keepFocus } from '../../../shared/keep-focus.utils';
-import { loader } from '../../../shared/loader.utils';
+import { Loader, loader } from '../../../shared/loader.utils';
 import { PartnerLineComponent } from '../../../shared/partners/partner-line/partner-line.component';
 import { STAGE, UI } from '../../../shared/ui.imports';
 import { UsualTimesComponent } from '../../../shared/usual-times/usual-times.component';
@@ -115,10 +116,10 @@ export class StudentCalendarComponent {
     },
     { whenBack: true },
   );
-  private readonly absences = loader(
+  private readonly absences: Loader<AbsenceList | null> = loader(
     () => true,
-    // The figure is a shortcut; My absences shows the error if there is one.
-    () => this.api.absences().catch(() => null),
+    // The figure is a shortcut: when it can't be had, the one on screen stays, and My absences shows the error.
+    () => this.api.absences().catch(() => this.absences.value() ?? null),
     { whenBack: true },
   );
   private readonly partnersAsked = signal(false);
@@ -195,7 +196,6 @@ export class StudentCalendarComponent {
       this.clock.visits();
       untracked(() => {
         void this.partners.refreshQuietly().then(() => this.partnersAsked.set(true));
-        void this.spots.refresh();
       });
     });
   }

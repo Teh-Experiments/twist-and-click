@@ -30,6 +30,7 @@ import {
 import { SessionRecapComponent } from '../../../shared/recaps/session-recap/session-recap.component';
 import { SessionDatesApiService } from '../../../core/session-dates-api.service';
 import { SessionChangesService } from './session-changes.service';
+import { SchoolClockService } from '../../../core/school-clock.service';
 import { SessionDetailComponent } from './session-detail.component';
 
 type Page = SessionDetailComponent & {
@@ -537,5 +538,12 @@ describe('SessionDetailComponent', () => {
     await settle(fixture);
     expect(textOf(el)).not.toContain('common.loadFailed');
     expect(el.querySelector('[data-testid="how-it-went"]')).not.toBeNull();
+  });
+
+  it('loads again when they come back, perhaps because of a notification', async () => {
+    const { api, fixture } = await render();
+    TestBed.inject(SchoolClockService).cameBack();
+    await settle(fixture);
+    expect(api.session).toHaveBeenCalledTimes(2);
   });
 });

@@ -23,6 +23,7 @@ import {
   myClassStats,
   scheduleChange,
 } from '../../../../../testing/student-classes.fixtures';
+import { SchoolClockService } from '../../../../core/school-clock.service';
 import { ClassPageComponent } from './class-page.component';
 
 describe('ClassPageComponent', () => {
@@ -187,5 +188,13 @@ describe('ClassPageComponent', () => {
     clickButton(el, 'common.tryAgain');
     await settle(fixture);
     expect(api.myClass).toHaveBeenCalledTimes(2);
+  });
+
+  it('loads again when they come back, perhaps because of a notification', async () => {
+    const { api, fixture } = await render(myClassDetail());
+    TestBed.inject(SchoolClockService).cameBack();
+    await settle(fixture);
+    expect(api.myClass).toHaveBeenCalledTimes(2);
+    expect(api.partnerRequests).toHaveBeenCalledTimes(2);
   });
 });

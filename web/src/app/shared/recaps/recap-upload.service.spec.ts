@@ -131,4 +131,16 @@ describe('RecapUploadService', () => {
     stop.abort();
     expect(stop.signal.aborted).toBe(true);
   });
+
+  it('is no failure when Cancel cuts off the last try', async () => {
+    let tries = 0;
+    const { stop, send } = setup(
+      vi.fn().mockImplementation(() => {
+        if (++tries === 7) stop.abort();
+        return Promise.reject(refused(0));
+      }),
+    );
+    await expect(send()).rejects.toMatchObject({ name: 'AbortError' });
+    expect(tries).toBe(7);
+  });
 });

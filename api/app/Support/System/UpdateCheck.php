@@ -54,7 +54,7 @@ class UpdateCheck
 
         return [
             'version' => $latest['version'],
-            'url' => config('dance.download_url'),
+            'url' => config('dance.download_url') ?: null,
             'notes' => $latest['notes'],
             'needs_php' => $php !== null && version_compare(PHP_VERSION, $php, '<') ? $php : null,
         ];

@@ -360,7 +360,6 @@ describe('StudentCalendarComponent', () => {
 
   it('loads again when they come back, perhaps because of a notification', async () => {
     const { api, el, fixture } = await render();
-    expect(spots.refresh).toHaveBeenCalledTimes(1);
     api.sessions.mockResolvedValue({
       data: [{ ...next, status: 'cancelled', cancel_reason: 'manual' }],
       holidays: [],
@@ -371,6 +370,15 @@ describe('StudentCalendarComponent', () => {
     await settle(fixture);
     expect(el.querySelector('app-next-class')).toBeNull();
     expect(api.partnerRequests).toHaveBeenCalledTimes(2);
-    expect(spots.refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the classes to make up on screen when they come back with no connection', async () => {
+    const { api, el, fixture } = await render();
+    expect(textOf(el)).toContain('3 absences.recoveries');
+    api.absences.mockRejectedValue(new Error('offline'));
+    TestBed.inject(SchoolClockService).cameBack();
+    await settle(fixture);
+    expect(api.absences).toHaveBeenCalledTimes(2);
+    expect(textOf(el)).toContain('3 absences.recoveries');
   });
 });

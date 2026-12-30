@@ -34,7 +34,12 @@ describe('EventDetailComponent', () => {
     fixture.componentRef.setInput('id', '7');
     fixture.detectChanges();
     await settle(fixture);
-    return { el: fixture.nativeElement as HTMLElement, api: api.mock, notify: notify.mock };
+    return {
+      fixture,
+      el: fixture.nativeElement as HTMLElement,
+      api: api.mock,
+      notify: notify.mock,
+    };
   }
 
   const full = schoolEvent({
@@ -146,5 +151,12 @@ describe('EventDetailComponent', () => {
     const { el } = await render(new Error('offline'));
     expect(textOf(el)).toContain('common.loadFailed');
     expect(textOf(el)).not.toContain('events.notFound');
+  });
+
+  it('loads again when they come back, perhaps because of a notification', async () => {
+    const { api, fixture } = await render(full);
+    TestBed.inject(SchoolClockService).cameBack();
+    await settle(fixture);
+    expect(api.get).toHaveBeenCalledTimes(2);
   });
 });

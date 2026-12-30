@@ -20,6 +20,7 @@ import { recap } from '../../../../testing/recaps.fixtures';
 import { SessionRecapComponent } from '../../../shared/recaps/session-recap/session-recap.component';
 import { teacherSessionDetail } from '../../../../testing/teacher.fixtures';
 import { CannotTeachComponent } from './cannot-teach/cannot-teach.component';
+import { SchoolClockService } from '../../../core/school-clock.service';
 import { TeacherSessionComponent } from './teacher-session.component';
 
 describe('TeacherSessionComponent', () => {
@@ -219,5 +220,12 @@ describe('TeacherSessionComponent', () => {
     clickButton(el, 'common.tryAgain');
     await settle(fixture);
     expect(textOf(el)).toContain('Pablo Díaz');
+  });
+
+  it('loads again when they come back, perhaps because of a notification', async () => {
+    const { api, fixture } = await render();
+    TestBed.inject(SchoolClockService).cameBack();
+    await settle(fixture);
+    expect(api.session).toHaveBeenCalledTimes(2);
   });
 });

@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\CallbackEvent;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Symfony\Component\Mailer\Exception\TransportException;
@@ -74,6 +75,19 @@ class OutboxTest extends TestCase
 
         $this->assertSame(1, $this->outbox->retryFailed());
         $this->assertSame([OutboxMessage::WAITING, 0], [$row->refresh()->status, $row->attempts]);
+    }
+
+    public function test_before_the_school_sets_up_its_email_account_it_reads_as_no_connection(): void
+    {
+        // Nothing in api/.env about it, as the wizard leaves it.
+        Env::getRepository()->clear('MAIL_HOST');
+        $smtp = (require config_path('mail.php'))['mailers']['smtp'];
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp' => ['port' => 1] + $smtp]);
+        $row = $this->outbox->add($this->manager, new TestEmail, 'test');
+
+        $this->outbox->send();
+
+        $this->assertStringContainsString('Connection could not be established', (string) $row->refresh()->last_error);
     }
 
     public function test_too_late_emails_are_not_sent(): void

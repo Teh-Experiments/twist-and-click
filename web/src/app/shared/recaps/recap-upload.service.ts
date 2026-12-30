@@ -89,6 +89,8 @@ export class RecapUploadService {
         failures = 0;
         progress(at / video.size);
       } catch (err) {
+        // Cancelling makes the request fail too: that is no failure to try again or explain.
+        signal.throwIfAborted();
         const status = err instanceof HttpErrorResponse ? err.status : 0;
         if (status === 413 && size > SMALLEST_PIECE) {
           size /= 2;

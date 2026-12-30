@@ -44,7 +44,10 @@ for (const [file, hint] of [
     process.exit(1);
   }
 }
-const keyProblem = releaseKeyProblem(readFileSync(publicKey, "utf8"));
+const keyProblem = releaseKeyProblem(
+  readFileSync(publicKey, "utf8"),
+  "minisign.pub",
+);
 if (keyProblem) {
   console.error(keyProblem);
   process.exit(1);

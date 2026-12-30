@@ -181,7 +181,10 @@ class PushQueue
     private function emailInstead(PushMessage $row, Mailable $message): void
     {
         $row->delete();
-        if (! $row->emailed && SchoolMail::configured()) {
+        if ($row->emailed) {
+            // The email is the only way left: the Notices page goes by that one.
+            Notices::dropped('push_message_id', $row->id);
+        } elseif (SchoolMail::configured()) {
             $email = $this->outbox->add($row->user, $message, $row->kind, $row->expires_at);
             Notice::query()->where('push_message_id', $row->id)->update(['push_message_id' => null, 'outbox_message_id' => $email->id]);
         }
