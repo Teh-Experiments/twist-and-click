@@ -21,8 +21,8 @@ describe('PersonalBestsComponent', () => {
   it('lists since when, the totals, the busiest week and the best term', () => {
     expect(render()).toEqual([
       'progress.bests.sinceseptiembre de 2026',
-      'progress.bests.totalprogress.classes.other40,5 h',
-      'progress.bests.busiestWeekprogress.classes.otherprogress.weekOf',
+      'progress.bests.totalcount.dates.other40,5 h',
+      'progress.bests.busiestWeekcount.dates.otherprogress.weekOf',
       'progress.bests.bestTermAutumnprogress.bests.ofClasses',
     ]);
   });
@@ -38,6 +38,6 @@ describe('PersonalBestsComponent', () => {
   it('shows only the totals before the first class', () => {
     expect(
       render({ since: null, danced: 0, minutes: 0, busiest_week: null, best_term: null }),
-    ).toEqual(['progress.bests.totalprogress.classes.other0 min']);
+    ).toEqual(['progress.bests.totalcount.dates.other0 min']);
   });
 });

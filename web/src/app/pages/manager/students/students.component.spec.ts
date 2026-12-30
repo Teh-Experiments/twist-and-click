@@ -74,7 +74,7 @@ describe('StudentsComponent', () => {
     expect(text).toContain('Old Student');
     expect(text).toContain('ER');
     expect(text).toContain('students.classesIn');
-    expect(text).toContain('students.classCount.other');
+    expect(text).toContain('count.classes.other');
     expect(el.querySelector('ul [data-slot="discipline-badge"]')!.textContent).toContain('BA');
     expect(api.list).toHaveBeenCalledWith(undefined);
   });

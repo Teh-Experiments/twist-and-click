@@ -279,6 +279,18 @@ imports.
   notifications to the browsers' push services (see "Notifications"), and
   Settings > System > Health looks up the DNS records of the school's own domain.
 
+### Texts
+
+- The texts are in `web/public/i18n/`, one file per language with the same
+  keys. A text goes in the section of the screen that shows it, named after
+  the page's folder (`home`, `myClasses`, `spots`...).
+- A word or a sentence used by three screens or more goes in `common`.
+- A text with a number has two forms, `x.one` and `x.other`, picked with
+  `countKey('x', n)`; the French `.one` writes `{{n}}`, as it is for 0 too.
+  "3 students", "2 weeks" and the like are already in `count`.
+- A `computed` that reads texts with `translate.instant` calls
+  `this.language.follow()`, or it would stay in the old language.
+
 ### Frontend structure
 
 The same rules hold in `web/src/app` and in the spartan copies in

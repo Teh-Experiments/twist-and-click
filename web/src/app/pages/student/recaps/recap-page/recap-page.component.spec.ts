@@ -72,7 +72,7 @@ describe('RecapPageComponent', () => {
       '5',
       recapsList({ data: [notes({ cancelled: true, missed: true })] }),
     );
-    expect(textOf(el)).toContain('calendar.cancelled');
+    expect(textOf(el)).toContain('common.cancelled');
     expect(textOf(el)).not.toContain('recaps.missed');
   });
 });

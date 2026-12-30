@@ -21,7 +21,42 @@
     "closeMessage": "Meldung schließen",
     "messages": "Meldungen",
     "timezoneSearch": "Stadt suchen",
-    "timezoneNone": "Keine Zeitzone heißt so."
+    "timezoneNone": "Keine Zeitzone heißt so.",
+    "cancelled": "Fällt aus"
+  },
+  "count": {
+    "openSpots": {
+      "one": "1 freier Platz",
+      "other": "{{n}} freie Plätze"
+    },
+    "students": {
+      "one": "1 Person",
+      "other": "{{n}} Personen"
+    },
+    "classes": {
+      "one": "1 Kurs",
+      "other": "{{n}} Kurse"
+    },
+    "weeklyClasses": {
+      "one": "1 wöchentlicher Kurs",
+      "other": "{{n}} wöchentliche Kurse"
+    },
+    "dates": {
+      "one": "{{n}} Termin",
+      "other": "{{n}} Termine"
+    },
+    "absences": {
+      "one": "1 Abwesenheit",
+      "other": "{{n}} Abwesenheiten"
+    },
+    "couples": {
+      "one": "{{n}} Paar",
+      "other": "{{n}} Paare"
+    },
+    "weeks": {
+      "one": "1 Woche",
+      "other": "{{n}} Wochen"
+    }
   },
   "errors": {
     "network": "Der Server ist nicht erreichbar.",
@@ -58,11 +93,7 @@
     "recaps": "Recaps",
     "board": "Schwarzes Brett",
     "myClasses": "Meine Kurse",
-    "classesShort": "Kurse",
-    "spotCount": {
-      "one": "1 freier Platz",
-      "other": "{{n}} freie Plätze"
-    }
+    "classesShort": "Kurse"
   },
   "auth": {
     "loginTitle": "Einloggen",
@@ -201,9 +232,8 @@
       "contactHint": "Damit Teilnehmende und Lehrkräfte wissen, an wen sie sich wenden können"
     }
   },
-  "student": {
+  "home": {
     "welcome": "Hallo, {{name}}",
-    "myClasses": "Meine Kurse",
     "noClasses": "Du bist noch in keinem Kurs angemeldet.",
     "prevMonth": "Vorheriger Monat",
     "nextMonth": "Nächster Monat",
@@ -337,10 +367,6 @@
       "colour": "Farbe",
       "colourHint": "Färbt die Kurse im Kalender, in der Statistik und auf den Seiten der Teilnehmenden. Wenn deine Schule für diesen Stil schon eine Farbe nutzt, wähle sie oder gib ihren Code ein. Hintergründe und Texte verwenden einen sanften Ton, damit alles lesbar bleibt.",
       "deleteConfirm": "Diesen Tanzstil und seine Level löschen?",
-      "classes": {
-        "one": "1 wöchentlicher Kurs",
-        "other": "{{n}} wöchentliche Kurse"
-      },
       "students": {
         "one": "1 Person in diesem Kursblock",
         "other": "{{n}} Personen in diesem Kursblock"
@@ -353,10 +379,6 @@
       "deleteConfirm": "Dieses Level löschen?",
       "reordered": "Reihenfolge der Level gespeichert",
       "drag": "Zum Sortieren ziehen",
-      "students": {
-        "one": "1 Person",
-        "other": "{{n}} Personen"
-      },
       "none": "Noch keine Level. Füge eines hinzu, um Kurse anlegen zu können."
     },
     "room": {
@@ -368,10 +390,6 @@
       "deleteConfirm": "Diesen Raum löschen?",
       "places": "Plätze",
       "noCapacity": "Keine Kapazität angegeben",
-      "classes": {
-        "one": "1 wöchentlicher Kurs",
-        "other": "{{n}} wöchentliche Kurse"
-      },
       "hours": "{{hours}} pro Woche",
       "busiest": "Vollster Kurs in diesem Kursblock",
       "fill": {
@@ -519,14 +537,6 @@
       "savedTold": {
         "one": "Freier Tag gespeichert. Wir geben 1 Person Bescheid.",
         "other": "Freier Tag gespeichert. Wir geben {{n}} Personen Bescheid."
-      },
-      "students": {
-        "one": "1 teilnehmende Person",
-        "other": "{{n}} Teilnehmende"
-      },
-      "teachers": {
-        "one": "1 Lehrkraft",
-        "other": "{{n}} Lehrkräfte"
       }
     },
     "accountInactive": "Inaktiv"
@@ -587,7 +597,6 @@
     "today": "Heute",
     "empty": "Keine Kurse in dieser Woche. Prüfe, ob ein Kursblock sie abdeckt.",
     "emptyTeacher": "Keine Kurse in dieser Woche.",
-    "cancelled": "Fällt aus",
     "cancelledHoliday": "Freier Tag",
     "spotsBlocked": "Plätze gesperrt",
     "cancel": "Diesen Termin absagen",
@@ -747,10 +756,6 @@
     "maxAbsencesHint": "Wie oft sich jemand in einem Kursblock abmelden kann, über alle Kurse zusammen. Die Verwaltung kann weitere Abwesenheiten eintragen.",
     "recoveryDays": "Frist zum Nachholen",
     "noExpiry": "Keine Frist",
-    "weeks": {
-      "one": "1 Woche",
-      "other": "{{n}} Wochen"
-    },
     "recoveryDaysHint": "Ab dem verpassten Termin gerechnet. Ein Nachholtermin, der in dieser Zeit nicht genutzt wird, verfällt. Die Teilnehmenden sehen die Frist und zwei Tage vorher eine Erinnerung.",
     "cards": {
       "school": "Die Schule",
@@ -1148,10 +1153,6 @@
       "levels": "Bisherige Level",
       "terms": "Frühere Kursblöcke",
       "stats": "Statistik des Kursblocks",
-      "absences": {
-        "one": "1 Abwesenheit",
-        "other": "{{n}} Abwesenheiten"
-      },
       "late": "{{n}} zu spät",
       "noAbsences": "Keine Abwesenheiten",
       "empty": "Noch keine früheren Kursblöcke",
@@ -1162,10 +1163,6 @@
     "disciplines": "Tanzstile",
     "allDisciplines": "Alle Tanzstile",
     "clearFilters": "Filter zurücksetzen",
-    "classCount": {
-      "one": "1 Kurs",
-      "other": "{{n}} Kurse"
-    },
     "badgeBefore": "{{name}}, in {{term}}",
     "selectedCount": {
       "one": "1 ausgewählt",
@@ -1223,10 +1220,6 @@
     "renew": "Aus anderem Kursblock kopieren",
     "help": "Öffne einen Kurs, um zu sehen, wer mit welcher Rolle angemeldet ist. Kurse mit ungleich vielen Leadern und Followern sind markiert.",
     "noTerms": "Lege zuerst einen Kursblock an unter",
-    "total": {
-      "one": "1 Person",
-      "other": "{{n}} Personen"
-    },
     "renewTitle": "Anmeldungen nach {{term}} kopieren",
     "renewFrom": "Kopieren aus",
     "addFor": "{{name}} anmelden",
@@ -1365,10 +1358,6 @@
     "optionalHint": "Wer noch nicht im Kurs ist, wird ebenfalls angemeldet, in der passenden Gegenrolle.",
     "removeBoth": "Auch {{name}} (tanzt zusammen mit dieser Person) aus dem Kurs nehmen",
     "removeHint": "Ohne Häkchen bleibt die andere Person allein im Kurs.",
-    "couples": {
-      "one": "{{n}} Paar",
-      "other": "{{n}} Paare"
-    },
     "requestsTitle": "Partneranfragen",
     "requestsHelp": "Teilnehmende, die in einem Kurs zusammen tanzen möchten. Beim Bestätigen werden sie verbunden, und wer noch nicht im Kurs ist, wird angemeldet.",
     "pair": "{{one}} mit {{other}}",
@@ -1644,10 +1633,6 @@
       "one": "{{total}} von {{enrolled}} kommt",
       "other": "{{total}} von {{enrolled}} kommen"
     },
-    "absences": {
-      "one": "1 Abwesenheit",
-      "other": "{{n}} Abwesenheiten"
-    },
     "lateCount": "{{n}} zu spät",
     "balanced": "Ausgeglichen",
     "missingLeader": "Fehlende Leader: {{n}}",
@@ -1687,10 +1672,6 @@
     "classesShort": {
       "one": "Kurs",
       "other": "Kurse"
-    },
-    "openSpots": {
-      "one": "1 freier Platz",
-      "other": "{{n}} freie Plätze"
     },
     "comingWithSpots": {
       "one": "{{total}} von {{enrolled}} kommt (davon {{spots}} auf freien Plätzen)",
@@ -2011,14 +1992,6 @@
     "byWeekHelp": "Anteil der Angemeldeten, die da waren, Woche für Woche.",
     "balanceShort": "L / F",
     "balanceAvg": "Ø L/F",
-    "weekClasses": {
-      "one": "{{n}} Termin",
-      "other": "{{n}} Termine"
-    },
-    "weekAbsences": {
-      "one": "{{n}} Abwesenheit",
-      "other": "{{n}} Abwesenheiten"
-    },
     "allTerms": "Alle Kursblöcke",
     "spotsTaken": "Übernommene Plätze",
     "spotsOffered": "Angebotene Plätze",
@@ -2179,10 +2152,6 @@
     "deactivateCovers": "An diesen Tagen sollte die Person einen Kurs für andere übernehmen, er geht an seine üblichen Lehrkräfte zurück: {{days}}. Wir geben ihnen Bescheid, außer wer gemeldet hat, nicht zu können.",
     "oldNames": "Namen von Lehrkräften ohne Konto",
     "oldNamesHelp": "Namen, die in Kursen eingetragen wurden, bevor es Konten für Lehrkräfte gab. Mach aus einem Namen ein Konto, dann übernimmt es diese Kurse.",
-    "classCount": {
-      "one": "{{n}} Kurs",
-      "other": "{{n}} Kurse"
-    },
     "makeAccount": "Konto anlegen",
     "fromName": "Konto für eine Lehrkraft aus einem Namen"
   },
@@ -2314,10 +2283,6 @@
     "perMonth": "Monatsdurchschnitt",
     "perMonthHelp": "Über die Monate mit Kursen",
     "thisMonth": "Dieser Monat",
-    "studentsCount": {
-      "one": "1 Person",
-      "other": "{{n}} Personen"
-    },
     "byMonth": "Einnahmen nach Monat",
     "byMonthHelp": "Jeder Preis zählt in dem Monat, den er abdeckt: Ein Preis pro Kursblock oder Quartal wird auf dessen Tage verteilt, ein Preis pro Termin zählt im Monat des jeweiligen Termins.",
     "projectedHelp": "Noch nicht bestätigt (schraffiert): alle aus dem vorigen Kursblock, die für {{terms}} noch nicht verlängert haben, gerechnet, als würden sie es tun, zu den Preisen des neuen Kursblocks (oder den früheren, falls er keine hat). Wer als „Hört auf“ markiert ist, zählt nicht.",
@@ -2353,10 +2318,6 @@
     "discipline": "Tanzstil",
     "otherDisciplines": "Andere Tanzstile",
     "bundleStudents": "{{name}}: {{n}}",
-    "couples": {
-      "one": "{{n}} Paar",
-      "other": "{{n}} Paare"
-    },
     "studentsConfirmed": "Angemeldete",
     "studentsExpected": "Mit denen, die noch nicht verlängert haben",
     "toRenew": {
@@ -2408,10 +2369,6 @@
     "lastWeeks": "Die letzten 12 Wochen",
     "perWeek": "Termine pro Woche",
     "weekOf": "Woche vom {{date}}",
-    "classes": {
-      "one": "{{n}} Termin",
-      "other": "{{n}} Termine"
-    },
     "mix": "Was du getanzt hast",
     "roles": "Deine Rollen",
     "compare": "Im Vergleich zum vorigen Kursblock",
@@ -2455,10 +2412,6 @@
     "total": {
       "one": "{{n}} Abzeichen",
       "other": "{{n}} Abzeichen"
-    },
-    "weeks": {
-      "one": "{{n}} Woche",
-      "other": "{{n}} Wochen"
     },
     "run": {
       "one": "{{n}} Woche in Folge",
@@ -2709,10 +2662,6 @@
     "topStyle": "meistgetanzter Stil",
     "spots": "freie Plätze übernommen",
     "run": "längste Serie",
-    "weeks": {
-      "one": "{{n}} Woche",
-      "other": "{{n}} Wochen"
-    },
     "badges": {
       "one": "Abzeichen bekommen",
       "other": "Abzeichen bekommen"

@@ -25,9 +25,9 @@ describe('WeeklyBarsComponent', () => {
     // Each week in words, with its styles by name: the tooltip, and a list for screen readers.
     const words = [...el.querySelectorAll<HTMLElement>('ul.sr-only li')].map((li) => textOf(li));
     expect(words[1]).toBe(
-      'progress.weekOf: progress.classes.other (progress.legend.recovery 1, Lindy hop 2, Balboa 1)',
+      'progress.weekOf: count.dates.other (progress.legend.recovery 1, Lindy hop 2, Balboa 1)',
     );
-    expect(words[2]).toMatch(/^progress.weekOf: progress.classes.one \(.+ 1\)$/);
-    expect(words[0]).toBe('progress.weekOf: progress.classes.other');
+    expect(words[2]).toMatch(/^progress.weekOf: count.dates.one \(.+ 1\)$/);
+    expect(words[0]).toBe('progress.weekOf: count.dates.other');
   });
 });

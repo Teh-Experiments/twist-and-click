@@ -247,7 +247,7 @@ describe('StudentDetailComponent', () => {
     expect(terms.length).toBe(1);
     expect(textOf(terms[0])).toContain('Summer');
     expect(terms[0].querySelectorAll('[data-testid=student-class]').length).toBe(1);
-    expect(textOf(terms[0])).toContain('students.history.absences.one');
+    expect(textOf(terms[0])).toContain('count.absences.one');
     expect(terms[0].querySelectorAll('app-absence-list li').length).toBe(1);
   });
 

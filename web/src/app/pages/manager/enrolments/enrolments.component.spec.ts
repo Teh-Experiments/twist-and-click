@@ -122,7 +122,7 @@ describe('EnrolmentsComponent', () => {
       'enrolments.overCapacity',
     ]);
     expect(chips.map((c) => c.classList.contains('bg-peach'))).toEqual([false, true, true]);
-    expect(textOf(el)).toContain('enrolments.total');
+    expect(textOf(el)).toContain('count.students');
   });
 
   it('shows only unbalanced classes when asked', async () => {
@@ -306,7 +306,7 @@ describe('EnrolmentsComponent', () => {
       termOverview: { term: current, classes: [classWithCounts({ couples: 2 }), balanced] },
     });
     expect(el.querySelectorAll('[data-testid=couples]')).toHaveLength(1);
-    expect(textOf(el)).toContain('partners.couples.other');
+    expect(textOf(el)).toContain('count.couples.other');
     clickButton(el, 'partners.approve');
     await settle(fixture);
     expect(api.termOverview).toHaveBeenCalledTimes(2);

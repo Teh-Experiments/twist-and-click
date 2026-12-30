@@ -4,7 +4,7 @@
     <app-stage class="mb-5">
       <header class="relative">
         <h1 class="font-display text-[1.6rem] leading-tight font-bold tracking-tight sm:text-3xl">
-          {{ 'student.welcome' | translate: { name: firstName() } }}
+          {{ 'home.welcome' | translate: { name: firstName() } }}
         </h1>
         <p class="text-stage-muted mt-1 capitalize-first">{{ todayLabel() }}</p>
       </header>
@@ -46,16 +46,16 @@
           <app-empty
             class="mb-5"
             icon="iconoirMusicDoubleNote"
-            [title]="'student.noClasses' | translate"
-            [text]="'student.noClassesHelp' | translate"
+            [title]="'home.noClasses' | translate"
+            [text]="'home.noClassesHelp' | translate"
           />
         } @else {
           <app-empty
             class="mb-5"
             icon="iconoirCalendar"
             tone="sky"
-            [title]="'student.nothingSoon' | translate"
-            [text]="'student.nothingSoonHelp' | translate: { days: upcomingDays }"
+            [title]="'home.nothingSoon' | translate"
+            [text]="'home.nothingSoonHelp' | translate: { days: upcomingDays }"
           />
         }
       }
@@ -116,7 +116,7 @@
           <app-number-tile
             class="h-full"
             [value]="classCount()"
-            [label]="'student.myClasses' | translate"
+            [label]="'nav.myClasses' | translate"
             icon="iconoirMusicDoubleNote"
             tone="sky"
           />

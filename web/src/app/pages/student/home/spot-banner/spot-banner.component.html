@@ -5,14 +5,14 @@
 >
   <div class="min-w-0 flex-1">
     <p class="font-bold leading-snug">
-      {{ 'student.spotBanner' | translate: { role: ('roles.' + spot().open.role | translate) } }}
+      {{ 'home.spotBanner' | translate: { role: ('roles.' + spot().open.role | translate) } }}
     </p>
     <p class="text-sm opacity-90">
       {{ spot().class.discipline.name }} · {{ spot().class.level.name }}
       @if (total() > 1) {
         ·
         <a routerLink="/student/spots" class="font-semibold underline underline-offset-4">{{
-          'student.moreSpots' | translate: { n: total() - 1 }
+          'home.moreSpots' | translate: { n: total() - 1 }
         }}</a>
       }
     </p>

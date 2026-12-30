@@ -90,7 +90,7 @@ describe('AbsenceListComponent', () => {
     const session = { ...absence().session, status: 'cancelled' as const };
     host.absences.set([absence({ can_withdraw: true, kept_because: 'school', session })]);
     fixture.detectChanges();
-    expect(textOf(el)).toContain('calendar.cancelled');
+    expect(textOf(el)).toContain('common.cancelled');
     for (const gone of ['absences.withdraw', 'absences.inTimeShort', 'absences.kept'])
       expect(textOf(el)).not.toContain(gone);
   });

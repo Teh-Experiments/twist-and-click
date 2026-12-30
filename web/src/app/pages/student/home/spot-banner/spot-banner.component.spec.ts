@@ -20,7 +20,7 @@ describe('SpotBannerComponent', () => {
 
   it('offers the first open spot and links to the others', () => {
     const { el, taken } = render(3);
-    expect(textOf(el)).toContain('student.spotBanner');
+    expect(textOf(el)).toContain('home.spotBanner');
     expect(textOf(el)).toContain('22');
     expect(el.querySelector('a[href="/student/spots"]')).not.toBeNull();
     el.querySelector<HTMLButtonElement>('button')!.click();

@@ -30,7 +30,7 @@ describe('NextClassComponent', () => {
     const text = textOf(el);
     expect(text).toContain('20:00');
     expect(text).toContain('23');
-    expect(text).toContain('student.until');
+    expect(text).toContain('home.until');
     expect(text).not.toMatch(/23 de diciembre|December 23|23 December/i);
   });
 
@@ -101,7 +101,7 @@ describe('NextClassComponent', () => {
 
   it('says a class is going on, and leaves out what is too late to change', () => {
     const { el } = render({ starts_at: inHours(-0.5), can_report: true });
-    expect(textOf(el)).toContain('student.inProgress');
+    expect(textOf(el)).toContain('home.inProgress');
     expect(textOf(el)).not.toContain('absences.cantAttend');
     TestBed.resetTestingModule();
     const limit = render({ starts_at: inHours(-0.5), can_report: false, limit_reached: true }, 3);

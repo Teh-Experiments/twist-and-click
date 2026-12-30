@@ -55,7 +55,7 @@ export class TodayCardComponent {
     });
     const open = Date.parse(s.deadline) > this.clock.now();
     return [
-      total ? t(countKey('dashboard.absences', total), { n: total }) : t('dashboard.noAbsences'),
+      total ? t(countKey('count.absences', total), { n: total }) : t('dashboard.noAbsences'),
       ...(late ? [t('dashboard.lateCount', { n: late })] : []),
       open ? t('dashboard.deadlineOpen', { time }) : t('dashboard.deadlineClosed'),
     ].join(' · ');

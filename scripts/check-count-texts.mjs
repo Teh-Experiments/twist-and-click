@@ -65,14 +65,8 @@ for (const [language, texts] of languages) {
   }
 }
 
-/** Texts whose number is never 1, or that have a key of their own for 1. */
+/** Texts whose number is never 1. */
 const NEVER_ONE = new Set([
-  // xOne or oneX says it for 1.
-  "dashboard.absences",
-  "dashboard.openSpotsCount",
-  "recoveries.soonMany",
-  "settings.weeks",
-  "spots.open",
   // Over a limit of at least one, or a choice of 30 days or more.
   "enrolments.overCapacity",
   "termChange.enrol.over",

@@ -116,7 +116,7 @@ describe('StudentClassesComponent', () => {
 
   it('welcomes a student without classes', async () => {
     const { el } = await render(myClasses({ current: [], past: [] }));
-    expect(textOf(el)).toContain('student.noClassesHelp');
+    expect(textOf(el)).toContain('home.noClassesHelp');
     expect(el.querySelector('[data-testid="past-classes"]')).toBeNull();
   });
 

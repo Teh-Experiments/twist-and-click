@@ -3,7 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../../../core/language.service';
 import { SystemApiService } from '../../../../../core/system-api.service';
 import { ActivityEvent } from '../../../../../core/school.model';
-import { SessionService } from '../../../../../core/session.service';
+import { SchoolClockService } from '../../../../../core/school-clock.service';
 import { formatInstant } from '../../../../../shared/dates.utils';
 import { UI } from '../../../../../shared/ui.imports';
 import { loader } from '../../../../../shared/loader.utils';
@@ -31,7 +31,7 @@ const WATCH = new Set([
 export class ActivityCardComponent {
   private readonly api = inject(SystemApiService);
   private readonly language = inject(LanguageService);
-  private readonly session = inject(SessionService);
+  private readonly clock = inject(SchoolClockService);
   private readonly translate = inject(TranslateService);
 
   protected readonly events = loader(() => this.api.activity());
@@ -40,9 +40,7 @@ export class ActivityCardComponent {
   protected readonly first = 10;
 
   protected when(iso: string): string {
-    const zone =
-      this.session.school()?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
-    return formatInstant(iso, this.language.current(), zone);
+    return formatInstant(iso, this.language.current(), this.clock.timezone());
   }
 
   /** Who did it: a person, "someone" for a login that failed, or the app for what a rule of the school does by itself. */

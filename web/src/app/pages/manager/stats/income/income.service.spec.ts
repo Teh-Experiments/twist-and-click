@@ -119,9 +119,7 @@ describe('IncomeService', () => {
         ],
       }),
     ).toBe('income.bundleStudents · income.bundleStudents');
-    expect(terms[0].detail!({ ...st.terms[0], plans: [], couples: 2 })).toBe(
-      'income.couples.other',
-    );
+    expect(terms[0].detail!({ ...st.terms[0], plans: [], couples: 2 })).toBe('count.couples.other');
     const visitors = { count: 2, income: 27, unpriced: 0, unpriced_session_id: null };
     expect(terms[0].detail!({ ...st.terms[0], plans: [], visitors })).toMatch(
       /^visitors\.short\.other \(.*27.*\)$/,

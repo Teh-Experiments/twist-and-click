@@ -12,7 +12,7 @@
           (click)="toggleFold()"
           data-testid="fold-agenda"
         >
-          {{ 'student.nextDays' | translate: { days: upcomingDays } }}
+          {{ 'home.nextDays' | translate: { days: upcomingDays } }}
           <ng-icon
             name="iconoirNavArrowDown"
             class="text-lg transition-transform"
@@ -23,14 +23,14 @@
       </h2>
       @if (folded()) {
         <p class="text-muted-foreground text-sm" data-testid="agenda-summary">
-          {{ countKey('progress.classes', classes()) | translate: { n: classes() } }}
+          {{ countKey('count.dates', classes()) | translate: { n: classes() } }}
         </p>
       }
     </div>
     @if (!folded()) {
       <button hlmBtn variant="ghost" size="sm" (click)="showMonth()">
         <ng-icon name="iconoirCalendar" aria-hidden="true" />
-        {{ 'student.fullMonth' | translate }}
+        {{ 'home.fullMonth' | translate }}
       </button>
     }
   } @else {
@@ -40,7 +40,7 @@
         variant="ghost"
         size="icon-sm"
         (click)="move(-1)"
-        [attr.aria-label]="'student.prevMonth' | translate"
+        [attr.aria-label]="'home.prevMonth' | translate"
       >
         <ng-icon name="iconoirNavArrowLeft" />
       </button>
@@ -52,13 +52,13 @@
         variant="ghost"
         size="icon-sm"
         (click)="move(1)"
-        [attr.aria-label]="'student.nextMonth' | translate"
+        [attr.aria-label]="'home.nextMonth' | translate"
       >
         <ng-icon name="iconoirNavArrowRight" />
       </button>
     </div>
     <button hlmBtn variant="ghost" size="sm" (click)="show(null)">
-      {{ 'student.backToUpcoming' | translate }}
+      {{ 'home.backToUpcoming' | translate }}
     </button>
   }
 </div>
@@ -82,7 +82,7 @@
           @if (day.holiday) {
             <p class="flex items-center gap-2 text-sm font-semibold">
               <ng-icon name="iconoirSeaAndSun" class="text-pink-ink text-lg" aria-hidden="true" />
-              {{ day.holiday }} · {{ 'student.noClass' | translate }}
+              {{ day.holiday }} · {{ 'home.noClass' | translate }}
             </p>
           }
           @for (s of day.sessions; track s.id) {
@@ -132,7 +132,7 @@
       </li>
     } @empty {
       <li class="text-muted-foreground p-6 text-center text-sm">
-        {{ (month() ? 'student.emptyMonth' : 'student.emptyUpcoming') | translate }}
+        {{ (month() ? 'home.emptyMonth' : 'home.emptyUpcoming') | translate }}
       </li>
     }
   </ol>

@@ -96,7 +96,7 @@ export class IncomeService {
               )
               .join(' · '),
             t.couples
-              ? this.translate.instant(countKey('income.couples', t.couples), { n: t.couples })
+              ? this.translate.instant(countKey('count.couples', t.couples), { n: t.couples })
               : '',
             t.visitors.count
               ? `${this.visitors(t.visitors.count)} (${this.money(t.visitors.income, currency)})`

@@ -60,7 +60,7 @@ describe('RulesTabComponent', () => {
     expect(save().disabled).toBe(true);
     fill(el, '#st-name', 'Swing Lab Norte');
     choose(el, '#st-max', '3');
-    choose(el, '#st-recovery', 'settings.weeks.one');
+    choose(el, '#st-recovery', 'count.weeks.one');
     fixture.detectChanges();
     expect(save().disabled).toBe(false);
     submit(el);

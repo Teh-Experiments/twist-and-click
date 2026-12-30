@@ -19,7 +19,7 @@ export function cancelledStatus(
   if (s.status !== 'cancelled') return null;
   return s.cancel_reason === 'holiday'
     ? { tone: 'muted', icon: 'iconoirSeaAndSun', key: 'calendar.cancelledHoliday' }
-    : { tone: 'danger', icon: 'iconoirProhibition', key: 'calendar.cancelled' };
+    : { tone: 'danger', icon: 'iconoirProhibition', key: 'common.cancelled' };
 }
 
 /**

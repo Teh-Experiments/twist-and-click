@@ -77,8 +77,7 @@
               aria-hidden="true"
             />
             {{
-              countKey('students.history.absences', t.absences.length)
-                | translate: { n: t.absences.length }
+              countKey('count.absences', t.absences.length) | translate: { n: t.absences.length }
             }}
             @if (t.late) {
               <span class="font-normal"

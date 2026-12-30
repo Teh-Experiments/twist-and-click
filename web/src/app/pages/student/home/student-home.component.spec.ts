@@ -103,8 +103,8 @@ describe('StudentHomeComponent', () => {
   it('greets the student and shows the next class, open spots and the next weeks', async () => {
     const { el } = await render();
     const text = textOf(el);
-    expect(text).toContain('student.welcome');
-    expect(text).toContain('student.spotBanner');
+    expect(text).toContain('home.welcome');
+    expect(text).toContain('home.spotBanner');
     expect(text).toContain('absences.deadlineHint');
     expect(text).toContain('Christmas');
   });
@@ -125,7 +125,7 @@ describe('StudentHomeComponent', () => {
     const { el } = await render();
     const tile = el.querySelector<HTMLElement>('a[href="/student/classes"]')!;
     expect(textOf(tile)).toContain('1');
-    expect(textOf(tile)).toContain('student.myClasses');
+    expect(textOf(tile)).toContain('nav.myClasses');
     expect(el.querySelector('ol a')!.getAttribute('href')).toBe('/student/classes/10?term=7');
   });
 
@@ -198,7 +198,7 @@ describe('StudentHomeComponent', () => {
         .mockResolvedValue({ data: [], holidays: [], timezone: 'UTC', notice_hours: 4 }),
       classes: { data: [] },
     });
-    expect(textOf(el)).toContain('student');
+    expect(textOf(el)).toContain('home.noClasses');
   });
 
   it('does not say there are no classes when they could not be loaded', async () => {
@@ -207,11 +207,11 @@ describe('StudentHomeComponent', () => {
       absences: vi.fn().mockRejectedValue(new Error('x')),
     });
     expect(textOf(el)).toContain('common.loadFailed');
-    expect(textOf(el)).not.toContain('student.noClasses');
+    expect(textOf(el)).not.toContain('home.noClasses');
     api.classes.mockResolvedValue({ data: [] });
     clickButton(el, 'common.tryAgain');
     await settle(fixture);
-    expect(textOf(el)).toContain('student.nextClass');
+    expect(textOf(el)).toContain('home.nextClass');
   });
 
   it('says who the student dances with in the coming days, and who asks to', async () => {

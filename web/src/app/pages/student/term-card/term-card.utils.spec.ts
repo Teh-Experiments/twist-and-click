@@ -119,7 +119,7 @@ describe('cardText', () => {
     expect(t.eyebrow).toBe('wrapUp.eyebrow');
     expect(t.hero).toBe('4');
     expect(t.heroLabel).toBe('wrapUp.danced.other');
-    expect(t.tiles.map((x) => x.value)).toEqual(['4 h', 'Lindy hop', 'wrapUp.weeks.other', '1']);
+    expect(t.tiles.map((x) => x.value)).toEqual(['4 h', 'Lindy hop', 'count.weeks.other', '1']);
     expect(t.tiles[3].label).toBe('wrapUp.badges.one');
     expect(t.note).toBe('wrapUp.goalReached.other');
   });

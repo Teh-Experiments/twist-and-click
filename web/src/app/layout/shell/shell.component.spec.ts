@@ -240,12 +240,12 @@ describe('ShellComponent', () => {
     expect(tabs).toHaveLength(4);
     // The names are visible; the only hidden words say what a number or a dot is.
     const hidden = [...el.querySelectorAll<HTMLElement>('[data-testid="tab"] .sr-only')];
-    expect(hidden.map((h) => textOf(h).trim())).toEqual(['nav.spotCount.other']);
-    expect(textOf(el.querySelector('aside')!)).toContain('nav.spotCount.other');
+    expect(hidden.map((h) => textOf(h).trim())).toEqual(['count.openSpots.other']);
+    expect(textOf(el.querySelector('aside')!)).toContain('count.openSpots.other');
     expect(tabs.map((t) => textOf(t))).toContain('nav.classesShort');
     expect(tabs.map((t) => textOf(t))).toContain('nav.progressShort');
     expect(el.querySelector('[data-testid="more-tab"]')).not.toBeNull();
-    expect(tabs.map((t) => textOf(t))).toContain('2nav.spotCount.othernav.spotsShort');
+    expect(tabs.map((t) => textOf(t))).toContain('2count.openSpots.othernav.spotsShort');
     expect(tabs[0].getAttribute('aria-current')).toBe('page');
   });
 

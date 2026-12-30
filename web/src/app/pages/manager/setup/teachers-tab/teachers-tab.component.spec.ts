@@ -75,7 +75,7 @@ describe('TeachersTabComponent', () => {
     expect(textOf(rows[2] as HTMLElement)).toContain('setup.accountInactive');
     const names = el.querySelector<HTMLElement>('[data-testid="old-names"]')!;
     expect(textOf(names)).toContain('Marta y Pablo');
-    expect(textOf(names)).toContain('teachers.classCount.other');
+    expect(textOf(names)).toContain('count.classes.other');
   });
 
   it('says when there are none', async () => {

@@ -27,13 +27,13 @@ describe('TodayCardComponent', () => {
       deadline: inHours(-1),
       counts: counts({ absent: { leader: 1, follower: 0, both: 0, total: 1, late: 0 } }),
     });
-    expect(textOf(render(one))).toContain('dashboard.absences.one · dashboard.deadlineClosed');
+    expect(textOf(render(one))).toContain('count.absences.one · dashboard.deadlineClosed');
     TestBed.resetTestingModule();
     const many = dashboardSession({
       counts: counts({ absent: { leader: 1, follower: 2, both: 0, total: 3, late: 1 } }),
     });
     expect(textOf(render(many))).toContain(
-      'dashboard.absences.other · dashboard.lateCount · dashboard.deadlineOpen',
+      'count.absences.other · dashboard.lateCount · dashboard.deadlineOpen',
     );
   });
 
@@ -89,7 +89,7 @@ describe('TodayCardComponent', () => {
       expect(text).not.toContain(gone);
     TestBed.resetTestingModule();
     const cancelled = render(dashboardSession({ status: 'cancelled', ends_at: inHours(-1) }));
-    expect(textOf(cancelled)).toContain('calendar.cancelled');
+    expect(textOf(cancelled)).toContain('common.cancelled');
     expect(textOf(cancelled)).not.toContain('dashboard.finished');
   });
 });

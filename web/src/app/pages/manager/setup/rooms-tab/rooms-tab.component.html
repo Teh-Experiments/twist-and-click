@@ -24,7 +24,7 @@
       }
     </div>
     <p class="text-sm">
-      {{ count('setup.room.classes', r.classes_count) | translate: { n: r.classes_count } }}
+      {{ count('count.weeklyClasses', r.classes_count) | translate: { n: r.classes_count } }}
       @if (r.weekly_minutes) {
         · {{ 'setup.room.hours' | translate: { hours: hours(r.weekly_minutes) } }}
       }

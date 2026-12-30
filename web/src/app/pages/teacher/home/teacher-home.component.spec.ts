@@ -76,7 +76,7 @@ describe('TeacherHomeComponent', () => {
     expect(rows[1].querySelector('[data-testid="recap-cta"]')).toBeNull();
     expect(textOf(rows[0])).toContain('recaps.add');
     expect(textOf(rows[4])).toContain('recaps.has');
-    expect(textOf(rows[2])).toContain('calendar.cancelled');
+    expect(textOf(rows[2])).toContain('common.cancelled');
     expect(textOf(el)).toContain('teacher.recent');
     // Today and the coming days in the main column, the past week beside them.
     const main = el.querySelector<HTMLElement>('.page-split > .page-main')!;

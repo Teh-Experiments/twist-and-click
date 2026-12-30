@@ -1,21 +1,18 @@
 @let s = session();
-<section
-  class="relative mt-6 flex flex-col gap-4"
-  [attr.aria-label]="'student.nextClass' | translate"
->
+<section class="relative mt-6 flex flex-col gap-4" [attr.aria-label]="'home.nextClass' | translate">
   <div class="flex items-center justify-between gap-4">
     <div class="flex min-w-0 flex-col gap-2">
       <p class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
         <span class="font-display text-glow text-[0.68rem] font-semibold tracking-[0.1em] uppercase"
-          >{{ 'student.nextClass' | translate }} ·</span
+          >{{ 'home.nextClass' | translate }} ·</span
         >
         <span class="font-semibold">{{
-          started() ? ('student.inProgress' | translate) : relative()
+          started() ? ('home.inProgress' | translate) : relative()
         }}</span>
       </p>
       <p class="display-num text-[2.9rem] sm:text-6xl">{{ s.start }}</p>
       <p class="text-stage-muted">
-        {{ 'student.until' | translate: { time: s.end } }}
+        {{ 'home.until' | translate: { time: s.end } }}
       </p>
     </div>
     <app-spotlight [size]="112" class="me-2 sm:size-[136px]!" aria-hidden="true">
@@ -129,7 +126,7 @@
       }
     }
     @if (s.my_spot) {
-      <p class="text-stage-muted text-sm">{{ 'student.spotHint' | translate }}</p>
+      <p class="text-stage-muted text-sm">{{ 'home.spotHint' | translate }}</p>
     }
   </div>
 </section>

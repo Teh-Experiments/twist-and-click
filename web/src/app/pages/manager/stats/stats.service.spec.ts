@@ -23,9 +23,9 @@ describe('StatsService', () => {
       label: 'Nov 30',
       value: 0.9,
       bar: 2,
-      detail: 'stats.weekClasses.other · stats.weekAbsences.other · stats.weekSpots.other',
+      detail: 'count.dates.other · count.absences.other · stats.weekSpots.other',
     });
-    expect(points[1].detail).toBe('stats.weekClasses.other · stats.weekAbsences.other');
+    expect(points[1].detail).toBe('count.dates.other · count.absences.other');
     expect(service.weekPoints(null)).toEqual([]);
   });
 

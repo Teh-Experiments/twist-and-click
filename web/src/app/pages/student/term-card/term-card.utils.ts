@@ -42,7 +42,7 @@ export function cardText(w: TermWrapUp, lang: string, translate: TranslateServic
     w.top_style
       ? { value: w.top_style.name, label: t('wrapUp.topStyle') }
       : { value: String(w.summary.spots), label: t('wrapUp.spots') },
-    { value: t(countKey('wrapUp.weeks', weeks), { n: weeks }), label: t('wrapUp.run') },
+    { value: t(countKey('count.weeks', weeks), { n: weeks }), label: t('wrapUp.run') },
     badges
       ? { value: String(badges), label: t(countKey('wrapUp.badges', badges)) }
       : { value: String(w.summary.spots), label: t('wrapUp.spots') },

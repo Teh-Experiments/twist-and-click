@@ -72,14 +72,14 @@ describe('RoomsTabComponent', () => {
       'Old room',
     ]);
     expect(textOf(cards[0])).toContain('setup.room.places');
-    expect(textOf(cards[0])).toContain('setup.room.classes.other');
+    expect(textOf(cards[0])).toContain('count.weeklyClasses.other');
     expect(textOf(cards[0])).toContain('setup.room.hours');
     expect(textOf(cards[0])).toContain('setup.room.busiest');
     expect(cards[0].querySelector('[data-testid=room-fill]')).not.toBe(null);
     expect(cards[0].querySelector('a')?.getAttribute('href')).toBe('/manager/calendar?room=4');
     // No capacity: the busiest class shows how many are enrolled instead.
     expect(textOf(cards[1])).toContain('setup.room.noCapacity');
-    expect(textOf(cards[1])).toContain('setup.room.classes.one');
+    expect(textOf(cards[1])).toContain('count.weeklyClasses.one');
     expect(textOf(cards[1])).toContain('setup.room.enrolled');
     expect(cards[1].querySelector('[data-testid=room-fill]')).toBe(null);
     expect(textOf(cards[2])).toContain('setup.inactive');

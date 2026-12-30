@@ -91,16 +91,13 @@
                     >
                   } @else {
                     {{
-                      countKey('enrolments.total', c.counts.total)
-                        | translate: { n: c.counts.total }
+                      countKey('count.students', c.counts.total) | translate: { n: c.counts.total }
                     }}
                   }
                   @if (c.couples) {
                     <span data-testid="couples"
                       >·
-                      {{
-                        countKey('partners.couples', c.couples) | translate: { n: c.couples }
-                      }}</span
+                      {{ countKey('count.couples', c.couples) | translate: { n: c.couples } }}</span
                     >
                   }
                   @if (c.waiting) {

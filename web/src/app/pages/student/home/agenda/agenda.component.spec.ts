@@ -107,19 +107,19 @@ describe('AgendaComponent', () => {
     const { el, fixture } = await render();
     const title = el.querySelector('[data-testid="fold-agenda"]')!;
     expect(title.getAttribute('aria-expanded')).toBe('true');
-    clickButton(el, 'student.nextDays');
+    clickButton(el, 'home.nextDays');
     await settle(fixture);
     expect(title.getAttribute('aria-expanded')).toBe('false');
     expect(list(el)).toBeNull();
-    expect(textOf(el)).not.toContain('student.fullMonth');
+    expect(textOf(el)).not.toContain('home.fullMonth');
     // Three classes in those days, one of them cancelled.
     expect(textOf(el.querySelector('[data-testid="agenda-summary"]')!)).toContain(
-      'progress.classes.other',
+      'count.dates.other',
     );
     TestBed.resetTestingModule();
     const again = await render();
     expect(list(again.el)).toBeNull();
-    clickButton(again.el, 'student.nextDays');
+    clickButton(again.el, 'home.nextDays');
     await settle(again.fixture);
     expect(list(again.el)).not.toBeNull();
   });
@@ -141,7 +141,7 @@ describe('AgendaComponent', () => {
 
   it('shows a whole month, moves between months and goes back', async () => {
     const { fixture, el, sessions, host } = await render();
-    clickButton(el, 'student.fullMonth');
+    clickButton(el, 'home.fullMonth');
     await settle(fixture);
     const [year, month] = today.split('-').map(Number);
     const asked = (months: number) => [
@@ -149,37 +149,37 @@ describe('AgendaComponent', () => {
       toIsoDate(new Date(year, month + months, 0, 12)),
     ];
     expect(sessions).toHaveBeenLastCalledWith(...asked(0));
-    clickButton(el, 'student.nextMonth');
+    clickButton(el, 'home.nextMonth');
     await settle(fixture);
     expect(sessions).toHaveBeenLastCalledWith(...asked(1));
     await host.agenda().reload();
     expect(sessions).toHaveBeenCalledTimes(3);
-    clickButton(el, 'student.prevMonth');
+    clickButton(el, 'home.prevMonth');
     await settle(fixture);
     expect(sessions).toHaveBeenLastCalledWith(...asked(0));
-    clickButton(el, 'student.backToUpcoming');
+    clickButton(el, 'home.backToUpcoming');
     await settle(fixture);
-    expect(textOf(el)).toContain('student.nextDays');
+    expect(textOf(el)).toContain('home.nextDays');
   });
 
   it('offers to try again when a month could not be loaded', async () => {
     const { el, sessions, fixture } = await render();
     sessions.mockRejectedValueOnce(new Error('x'));
-    clickButton(el, 'student.fullMonth');
+    clickButton(el, 'home.fullMonth');
     await settle(fixture);
     expect(textOf(el)).toContain('common.loadFailed');
-    expect(textOf(el)).not.toContain('student.emptyMonth');
+    expect(textOf(el)).not.toContain('home.emptyMonth');
     sessions.mockResolvedValue(dates({ data: [], holidays: [] }));
     clickButton(el, 'common.tryAgain');
     await settle(fixture);
-    expect(textOf(el)).toContain('student.emptyMonth');
+    expect(textOf(el)).toContain('home.emptyMonth');
   });
 
   it('leaves a class of today that is over to the month', async () => {
     const over = studentSession({ id: 9, date: today, ends_at: inHours(-1) });
     const { el, fixture } = await render(dates({ data: [over] }));
     expect(rows(el)).toBe(0);
-    clickButton(el, 'student.fullMonth');
+    clickButton(el, 'home.fullMonth');
     await settle(fixture);
     expect(rows(el)).toBe(1);
   });

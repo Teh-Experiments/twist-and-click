@@ -171,7 +171,7 @@ describe('StudentSpotsComponent', () => {
         pause: null,
       }),
     );
-    expect(textOf(el)).toContain('student.inProgress');
+    expect(textOf(el)).toContain('home.inProgress');
     expect(textOf(el)).not.toContain('spots.release');
   });
 

@@ -102,7 +102,7 @@
       }
     </div>
     @if (s.status === 'cancelled') {
-      <app-status tone="muted">{{ 'calendar.cancelled' | translate }}</app-status>
+      <app-status tone="muted">{{ 'common.cancelled' | translate }}</app-status>
     } @else if (s.away && !started(s)) {
       <app-status tone="warning" icon="iconoirUserXmark" data-testid="away">{{
         'teacher.awayShort' | translate

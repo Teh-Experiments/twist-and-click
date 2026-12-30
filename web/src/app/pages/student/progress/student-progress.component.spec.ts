@@ -58,10 +58,10 @@ describe('StudentProgressComponent', () => {
 
     // The run is not about the period: it is among the bests, now and the longest.
     const bests = [...el.querySelectorAll<HTMLElement>('[data-testid=best]')].map((b) => textOf(b));
-    expect(bests).toContain('progress.bests.runbadges.weeks.other');
-    expect(bests).toContain('progress.bests.longestRunbadges.weeks.other');
+    expect(bests).toContain('progress.bests.runcount.weeks.other');
+    expect(bests).toContain('progress.bests.longestRuncount.weeks.other');
     expect(textOf(el.querySelector<HTMLElement>('[data-testid=period-panel]')!)).not.toContain(
-      'badges.weeks',
+      'count.weeks',
     );
 
     const section = el.querySelector<HTMLElement>('[data-testid=badges]')!;
@@ -90,7 +90,7 @@ describe('StudentProgressComponent', () => {
       board({ run: { current: 3, longest: 5, paused: true } }),
     );
     const bests = [...el.querySelectorAll<HTMLElement>('[data-testid=best]')].map((b) => textOf(b));
-    expect(bests).toContain('progress.bests.runbadges.weeks.otherprogress.bests.paused');
+    expect(bests).toContain('progress.bests.runcount.weeks.otherprogress.bests.paused');
   });
 
   it('goes to the badges when opened from the home or the profile', async () => {

@@ -118,7 +118,7 @@ describe('ManagerHomeComponent', () => {
     expect(text).toContain('dashboard.pendingInvitations');
     expect(text).toContain('Eva Ruiz');
     expect(text).toContain('Intermediate');
-    expect(text).toContain('calendar.cancelled');
+    expect(text).toContain('common.cancelled');
     expect(text).toContain('dashboard.holidayLine');
     expect(text).toContain('dashboard.noAbsences');
     // The class of today is one row, and its card says "today".

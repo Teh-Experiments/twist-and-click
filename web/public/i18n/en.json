@@ -21,7 +21,42 @@
     "closeMessage": "Close message",
     "messages": "Messages",
     "timezoneSearch": "Search for a city",
-    "timezoneNone": "No time zone has that name."
+    "timezoneNone": "No time zone has that name.",
+    "cancelled": "Cancelled"
+  },
+  "count": {
+    "openSpots": {
+      "one": "1 open spot",
+      "other": "{{n}} open spots"
+    },
+    "students": {
+      "one": "1 student",
+      "other": "{{n}} students"
+    },
+    "classes": {
+      "one": "1 class",
+      "other": "{{n}} classes"
+    },
+    "weeklyClasses": {
+      "one": "1 weekly class",
+      "other": "{{n}} weekly classes"
+    },
+    "dates": {
+      "one": "{{n}} class",
+      "other": "{{n}} classes"
+    },
+    "absences": {
+      "one": "1 absence",
+      "other": "{{n}} absences"
+    },
+    "couples": {
+      "one": "{{n}} couple",
+      "other": "{{n}} couples"
+    },
+    "weeks": {
+      "one": "1 week",
+      "other": "{{n}} weeks"
+    }
   },
   "errors": {
     "network": "Cannot reach the server.",
@@ -58,11 +93,7 @@
     "recaps": "Recaps",
     "board": "Bulletin board",
     "myClasses": "My classes",
-    "classesShort": "Classes",
-    "spotCount": {
-      "one": "1 open spot",
-      "other": "{{n}} open spots"
-    }
+    "classesShort": "Classes"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -201,9 +232,8 @@
       "contactHint": "So students and teachers know who to ask"
     }
   },
-  "student": {
+  "home": {
     "welcome": "Hello, {{name}}",
-    "myClasses": "My classes",
     "noClasses": "You are not enrolled in any class yet.",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
@@ -337,10 +367,6 @@
       "colour": "Colour",
       "colourHint": "Tints its classes on the calendar, in statistics and on student pages. If your school already uses a colour for this style, pick it or type its code. Backgrounds and text use a soft shade so they stay readable.",
       "deleteConfirm": "Delete this discipline and its levels?",
-      "classes": {
-        "one": "1 weekly class",
-        "other": "{{n}} weekly classes"
-      },
       "students": {
         "one": "1 student this term",
         "other": "{{n}} students this term"
@@ -353,10 +379,6 @@
       "deleteConfirm": "Delete this level?",
       "reordered": "Level order saved",
       "drag": "Drag to reorder",
-      "students": {
-        "one": "1 student",
-        "other": "{{n}} students"
-      },
       "none": "No levels yet. Add one so that you can create classes."
     },
     "room": {
@@ -368,10 +390,6 @@
       "deleteConfirm": "Delete this room?",
       "places": "places",
       "noCapacity": "No capacity set",
-      "classes": {
-        "one": "1 weekly class",
-        "other": "{{n}} weekly classes"
-      },
       "hours": "{{hours}} a week",
       "busiest": "Busiest class this term",
       "fill": {
@@ -519,14 +537,6 @@
       "savedTold": {
         "one": "Holiday saved. We are telling 1 person.",
         "other": "Holiday saved. We are telling {{n}} people."
-      },
-      "students": {
-        "one": "1 student",
-        "other": "{{n}} students"
-      },
-      "teachers": {
-        "one": "1 teacher",
-        "other": "{{n}} teachers"
       }
     },
     "accountInactive": "Inactive"
@@ -587,7 +597,6 @@
     "today": "Today",
     "empty": "No classes this week. Check that a term covers it.",
     "emptyTeacher": "No classes this week.",
-    "cancelled": "Cancelled",
     "cancelledHoliday": "Holiday",
     "spotsBlocked": "Spots blocked",
     "cancel": "Cancel this class",
@@ -747,10 +756,6 @@
     "maxAbsencesHint": "How many absences a student can report in one term, across all their classes. Managers can still record more.",
     "recoveryDays": "Time to use a recovery",
     "noExpiry": "No limit",
-    "weeks": {
-      "one": "1 week",
-      "other": "{{n}} weeks"
-    },
     "recoveryDaysHint": "Counted from the missed class. A recovery not used in that time is lost. Students see the deadline and a warning two days before.",
     "cards": {
       "school": "The school",
@@ -1148,10 +1153,6 @@
       "levels": "Levels they have been through",
       "terms": "Earlier terms",
       "stats": "Term statistics",
-      "absences": {
-        "one": "1 absence",
-        "other": "{{n}} absences"
-      },
       "late": "{{n}} late",
       "noAbsences": "No absences",
       "empty": "No earlier terms yet",
@@ -1162,10 +1163,6 @@
     "disciplines": "Disciplines",
     "allDisciplines": "All disciplines",
     "clearFilters": "Clear filters",
-    "classCount": {
-      "one": "1 class",
-      "other": "{{n}} classes"
-    },
     "badgeBefore": "{{name}}, in {{term}}",
     "selectedCount": {
       "one": "1 selected",
@@ -1223,10 +1220,6 @@
     "renew": "Copy from another term",
     "help": "Open a class to see who is enrolled and with which role. Classes with different numbers of leaders and followers are marked.",
     "noTerms": "First create a term in",
-    "total": {
-      "one": "1 student",
-      "other": "{{n}} students"
-    },
     "renewTitle": "Copy enrolments to {{term}}",
     "renewFrom": "Copy from",
     "addFor": "Enrol {{name}}",
@@ -1365,10 +1358,6 @@
     "optionalHint": "Whoever is not in the class yet is enrolled too, in the role that goes with this one.",
     "removeBoth": "Take {{name}}, their partner, out too",
     "removeHint": "If you leave it unticked, the partner stays in the class on their own.",
-    "couples": {
-      "one": "{{n}} couple",
-      "other": "{{n}} couples"
-    },
     "requestsTitle": "Partner requests",
     "requestsHelp": "Students who want to be partners in a class. Approving links them and enrols whoever is not in the class yet.",
     "pair": "{{one}} with {{other}}",
@@ -1644,10 +1633,6 @@
       "one": "{{total}} of {{enrolled}} coming",
       "other": "{{total}} of {{enrolled}} coming"
     },
-    "absences": {
-      "one": "1 absence",
-      "other": "{{n}} absences"
-    },
     "lateCount": "{{n}} late",
     "balanced": "Balanced",
     "missingLeader": "Leaders short: {{n}}",
@@ -1687,10 +1672,6 @@
     "classesShort": {
       "one": "class",
       "other": "classes"
-    },
-    "openSpots": {
-      "one": "1 open spot",
-      "other": "{{n}} open spots"
     },
     "comingWithSpots": {
       "one": "{{total}} of {{enrolled}} coming (including {{spots}} from open spots)",
@@ -2011,14 +1992,6 @@
     "byWeekHelp": "Share of enrolled students who came, week by week.",
     "balanceShort": "L / F",
     "balanceAvg": "Avg. L/F",
-    "weekClasses": {
-      "one": "{{n}} class",
-      "other": "{{n}} classes"
-    },
-    "weekAbsences": {
-      "one": "{{n}} absence",
-      "other": "{{n}} absences"
-    },
     "allTerms": "All terms",
     "spotsTaken": "Spots taken",
     "spotsOffered": "Spots offered",
@@ -2179,10 +2152,6 @@
     "deactivateCovers": "On these days they were going to teach for someone else, and the class goes back to its usual teachers: {{days}}. We tell them, except whoever said they can't teach it.",
     "oldNames": "Teacher names without an account",
     "oldNamesHelp": "Names typed on classes before there were teacher accounts. Make one an account and it takes over those classes.",
-    "classCount": {
-      "one": "{{n}} class",
-      "other": "{{n}} classes"
-    },
     "makeAccount": "Make an account",
     "fromName": "Teacher account from a name"
   },
@@ -2314,10 +2283,6 @@
     "perMonth": "Monthly average",
     "perMonthHelp": "Of the months with classes",
     "thisMonth": "This month",
-    "studentsCount": {
-      "one": "1 student",
-      "other": "{{n}} students"
-    },
     "byMonth": "Income by month",
     "byMonthHelp": "Each price counts in the month it covers: a price for the term or a quarter is spread over its days, a price per class counts in the month of each date.",
     "projectedHelp": "Not confirmed yet (hatched): the students of the term before who haven't renewed in {{terms}}, counted as if they did, at the new term's prices (or the earlier ones if it has none). Whoever is marked \"Not going on\" is left out.",
@@ -2353,10 +2318,6 @@
     "discipline": "Discipline",
     "otherDisciplines": "Other disciplines",
     "bundleStudents": "{{name}}: {{n}}",
-    "couples": {
-      "one": "{{n}} couple",
-      "other": "{{n}} couples"
-    },
     "studentsConfirmed": "Students enrolled",
     "studentsExpected": "With those who haven't renewed yet",
     "toRenew": {
@@ -2408,10 +2369,6 @@
     "lastWeeks": "The last 12 weeks",
     "perWeek": "Classes per week",
     "weekOf": "Week of {{date}}",
-    "classes": {
-      "one": "{{n}} class",
-      "other": "{{n}} classes"
-    },
     "mix": "What you danced",
     "roles": "Your roles",
     "compare": "Against the term before",
@@ -2455,10 +2412,6 @@
     "total": {
       "one": "{{n}} badge",
       "other": "{{n}} badges"
-    },
-    "weeks": {
-      "one": "{{n}} week",
-      "other": "{{n}} weeks"
     },
     "run": {
       "one": "{{n}} week in a row",
@@ -2709,10 +2662,6 @@
     "topStyle": "most danced style",
     "spots": "open spots covered",
     "run": "longest run",
-    "weeks": {
-      "one": "{{n}} week",
-      "other": "{{n}} weeks"
-    },
     "badges": {
       "one": "badge earned",
       "other": "badges earned"

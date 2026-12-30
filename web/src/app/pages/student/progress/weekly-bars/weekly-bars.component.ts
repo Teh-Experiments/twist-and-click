@@ -38,7 +38,7 @@ export class WeeklyBarsComponent {
   /** "Week of 28 Sept: 3 classes (Lindy hop 2, Balboa 1)". */
   private tip(bar: BarWeek): string {
     const t = (key: string, params?: object) => this.translate.instant(key, params) as string;
-    const total = t(countKey('progress.classes', bar.danced), { n: bar.danced });
+    const total = t(countKey('count.dates', bar.danced), { n: bar.danced });
     const parts = bar.pieces
       .map((p) => `${p.name ?? t('progress.legend.recovery')} ${p.danced}`)
       .join(', ');

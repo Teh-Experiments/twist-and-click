@@ -60,8 +60,8 @@ describe('RecapVideosComponent', () => {
     );
     expect(rows[0]).toContain('90 MB');
     expect(rows[0]).toContain('recaps.fileMissingShort');
-    expect(rows[0]).toContain('calendar.cancelled');
-    expect(rows[1]).not.toContain('calendar.cancelled');
+    expect(rows[0]).toContain('common.cancelled');
+    expect(rows[1]).not.toContain('common.cancelled');
     expect(rows[1]).toContain('20 MB');
     expect(el.querySelector('app-meter .bg-warning')).not.toBeNull();
   });

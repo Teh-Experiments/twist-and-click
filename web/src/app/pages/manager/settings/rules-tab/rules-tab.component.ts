@@ -126,7 +126,7 @@ export class RulesTabComponent {
     { value: null, key: 'settings.noExpiry' },
     ...[1, 2, 3, 4, 6, 8, 12].map((w) => ({
       value: w * 7,
-      key: countKey('settings.weeks', w),
+      key: countKey('count.weeks', w),
       params: { n: w },
     })),
   ];
