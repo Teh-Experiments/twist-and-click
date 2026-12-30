@@ -1,8 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { RosterSession, SessionVisitor, VisitorInput } from '../../core/school.model';
-import { LanguageService } from '../../core/language.service';
-import { SessionService } from '../../core/session.service';
 import { askFirst } from '../confirm-dialog/ask-first.utils';
 import { confirm } from '../confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../dialog.service';
@@ -19,8 +17,7 @@ import { schoolMoney } from '../money.utils';
 export class SessionVisitorsService {
   private readonly dialogs = inject(DialogService);
   private readonly translate = inject(TranslateService);
-  private readonly language = inject(LanguageService);
-  private readonly session = inject(SessionService);
+  private readonly money = schoolMoney();
 
   /** Answers whether someone was added. A manager is asked what they pay too. */
   async add(s: RosterSession, save: (visitor: VisitorInput) => Promise<unknown>): Promise<boolean> {
@@ -90,9 +87,6 @@ export class SessionVisitorsService {
     });
     return !!saved;
   }
-
-  /** An amount in the school's currency. */
-  readonly money = schoolMoney();
 
   /** What they pay: it can stay empty when the class has a price for a single class. */
   private price(ofClass: number | null): FormDialogField {

@@ -1,14 +1,5 @@
-import {
-  Component,
-  DOCUMENT,
-  OnInit,
-  computed,
-  effect,
-  inject,
-  signal,
-  untracked,
-} from '@angular/core';
-import { email, form, required } from '@angular/forms/signals';
+import { Component, DOCUMENT, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { form, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../core/language.service';
@@ -16,14 +7,12 @@ import { errorMessage } from '../../core/notify.service';
 import { SessionService } from '../../core/session.service';
 import { FORM } from '../../shared/form.imports';
 import { sendForm } from '../../shared/forms/form-errors.utils';
-import { strongPassword } from '../../shared/forms/password.validators';
-import { PasswordRulesComponent } from '../../shared/ui/password-rules/password-rules.component';
 import { deviceTimeZone } from '../../shared/time-zones.utils';
-import { TimeZoneSelectComponent } from '../../shared/forms/time-zone-select/time-zone-select.component';
 import { UI } from '../../shared/ui.imports';
 import { clearDraft, readDraft, saveDraft } from './install-draft.utils';
+import { InstallSchool, InstallSchoolComponent } from './install-school/install-school.component';
 import { InstallRequest, InstallService, Requirement } from './install.service';
-import { keyedOptions, optionsFrom } from '../../shared/forms/select/select.utils';
+import { optionsFrom } from '../../shared/forms/select/select.utils';
 
 const STEPS = ['install.stepServer', 'install.stepDatabase', 'install.stepSchool'];
 
@@ -34,7 +23,7 @@ const STEPS = ['install.stepServer', 'install.stepDatabase', 'install.stepSchool
  */
 @Component({
   selector: 'app-install-page',
-  imports: [UI, FORM, PasswordRulesComponent, TimeZoneSelectComponent],
+  imports: [UI, FORM, InstallSchoolComponent],
   templateUrl: './install.component.html',
   styleUrl: './install.component.scss',
 })
@@ -62,7 +51,6 @@ export class InstallComponent implements OnInit {
   protected readonly insecure =
     this.document.location.protocol === 'http:' &&
     !['localhost', '127.0.0.1', '[::1]'].includes(this.document.location.hostname);
-  protected readonly error = signal('');
   protected readonly codeFolder = signal<string | null>(null);
   protected readonly codeError = signal('');
   protected readonly languages = optionsFrom(
@@ -116,56 +104,21 @@ export class InstallComponent implements OnInit {
     return { driver: 'mysql', ...this.dbModel(), port: this.dbModel().port ?? 3306 };
   }
 
-  /** The example schools the install can load, each with its own skin. */
-  protected readonly demoSchools = keyedOptions(
-    ['swingeando', 'bosque', 'cabaret'],
-    'install.demoSchools.',
-  );
-
-  private readonly schoolModel = signal({
+  protected readonly school = signal<InstallSchool>({
     school_name: '',
     timezone: deviceTimeZone(),
+    locale: null,
     manager_name: '',
     manager_email: '',
     demo_data: false,
     demo_school: 'swingeando',
     ...this.draft?.school,
-    locale: this.draft?.school.locale ?? this.language.current(),
     manager_password: '',
   });
-  protected readonly school = form(
-    this.schoolModel,
-    (p) => {
-      required(p.school_name);
-      required(p.timezone);
-      required(p.locale);
-      required(p.manager_name);
-      required(p.manager_email);
-      email(p.manager_email);
-      required(p.manager_password);
-      strongPassword(p.manager_password);
-    },
-    {
-      submission: { action: (f) => sendForm(f, this.error, this.translate, () => this.install()) },
-    },
-  );
-
-  /** Another language than the wizard's was picked for the school. */
-  private readonly ownLocale = computed(
-    () => !!this.draft?.school.locale || this.school.locale().dirty(),
-  );
 
   constructor() {
-    // The school's language is the wizard's, until another is picked for it.
     effect(() => {
-      const locale = this.language.current();
-      if (untracked(this.ownLocale)) return;
-      this.schoolModel.update((m) => ({ ...m, locale }));
-    });
-    effect(() => {
-      const school = this.schoolModel();
-      const locale = this.ownLocale() ? school.locale : null;
-      const draft = { db: this.dbModel(), school: { ...school, locale } };
+      const draft = { db: this.dbModel(), school: this.school() };
       if (!this.installed) saveDraft(draft);
     });
   }
@@ -198,16 +151,17 @@ export class InstallComponent implements OnInit {
   }
 
   /** Installs, then sends the new manager to log in. */
-  private async install(): Promise<void> {
-    const school = this.schoolModel();
+  protected readonly install = async (): Promise<void> => {
+    const school = this.school();
     await this.installer.install({
       ...this.accessModel(),
       db: this.connection(),
       ...school,
+      locale: school.locale ?? this.language.current(),
     });
     this.installed = true;
     clearDraft();
     await this.session.load();
     await this.router.navigateByUrl('/login', { state: { email: school.manager_email } });
-  }
+  };
 }

@@ -107,57 +107,15 @@
               </li>
             }
             @for (v of col.visitors; track v.id) {
-              <li class="flex items-center gap-3 px-4 py-2.5" data-testid="visitor">
-                <div class="min-w-0 flex-1">
-                  <span class="block truncate">{{ v.name }}</span>
-                  <div class="mt-1 flex flex-wrap items-center gap-1.5">
-                    <app-status tone="muted" icon="iconoirMapPin">{{
-                      'visitors.badge' | translate
-                    }}</app-status>
-                    @if (!teacher()) {
-                      @let price = paid(v);
-                      <button
-                        type="button"
-                        class="stats-link inline-flex min-h-6 items-center text-xs"
-                        data-testid="visitor-price"
-                        (click)="priceVisitor.emit(v)"
-                        [disabled]="busy()"
-                        [attr.aria-label]="
-                          ('visitors.changePrice' | translate: { name: v.name }) +
-                          ': ' +
-                          (price === null
-                            ? ('visitors.noPrice' | translate)
-                            : visitors.money(price))
-                        "
-                      >
-                        @if (price !== null) {
-                          {{ visitors.money(price) }}
-                        } @else {
-                          <app-status tone="warning" icon="iconoirWarningTriangle">{{
-                            'visitors.noPrice' | translate
-                          }}</app-status>
-                        }
-                      </button>
-                    }
-                    @if (v.note) {
-                      <span class="text-muted-foreground min-w-0 text-xs break-words">{{
-                        v.note
-                      }}</span>
-                    }
-                  </div>
-                </div>
-                @if (!teacher() || v.mine) {
-                  <button
-                    hlmBtn
-                    variant="ghost"
-                    size="sm"
-                    (click)="removeVisitor.emit(v)"
-                    [disabled]="busy()"
-                    [attr.aria-label]="('visitors.remove' | translate) + ': ' + v.name"
-                  >
-                    {{ 'visitors.remove' | translate }}
-                  </button>
-                }
+              <li class="px-4 py-2.5" data-testid="visitor">
+                <app-roster-visitor
+                  [visitor]="v"
+                  [classPrice]="session().visit_price ?? null"
+                  [teacher]="teacher()"
+                  [busy]="busy()"
+                  (remove)="removeVisitor.emit(v)"
+                  (changePrice)="priceVisitor.emit(v)"
+                />
               </li>
             }
             @if (!col.students.length && !col.covering.length && !col.visitors.length) {

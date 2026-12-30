@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
@@ -11,7 +11,7 @@ import {
 import { PartnerLineComponent } from '../../partners/partner-line/partner-line.component';
 import { countKey } from '../../labels.utils';
 import { UI } from '../../ui.imports';
-import { SessionVisitorsService } from '../session-visitors.service';
+import { RosterVisitorComponent } from './roster-visitor/roster-visitor.component';
 import { rosterColumns } from './session-roster.utils';
 
 /**
@@ -21,7 +21,7 @@ import { rosterColumns } from './session-roster.utils';
  */
 @Component({
   selector: 'app-session-roster',
-  imports: [UI, RouterLink, NgTemplateOutlet, PartnerLineComponent],
+  imports: [UI, RouterLink, NgTemplateOutlet, PartnerLineComponent, RosterVisitorComponent],
   host: { class: 'flex flex-col gap-8' },
   templateUrl: './session-roster.component.html',
   styleUrl: './session-roster.component.scss',
@@ -54,7 +54,6 @@ export class SessionRosterComponent {
   readonly priceVisitor = output<SessionVisitor>();
 
   protected readonly countKey = countKey;
-  protected readonly visitors = inject(SessionVisitorsService);
   protected readonly columns = computed(() => rosterColumns(this.session()));
   /** Not held: nobody is coming, and the notices don't count. */
   protected readonly cancelled = computed(() => this.session().status === 'cancelled');
@@ -70,11 +69,6 @@ export class SessionRosterComponent {
     const visitors = col.visitors.length;
     if (this.columns().length > 1) return String(own + visitors);
     return visitors ? `${own} +${visitors}` : String(own);
-  }
-
-  /** What a visitor pays: their own price, else the class's for a single class; null = neither. */
-  protected paid(v: SessionVisitor): number | null {
-    return v.price ?? this.session().visit_price ?? null;
   }
 
   /** Some absences are for the student or the school to take back, and the teacher is told. */
