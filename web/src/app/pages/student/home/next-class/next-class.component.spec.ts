@@ -15,7 +15,6 @@ describe('NextClassComponent', () => {
     });
     const fixture = TestBed.createComponent(NextClassComponent);
     fixture.componentRef.setInput('session', studentSession(over));
-    fixture.componentRef.setInput('timezone', 'Europe/Madrid');
     fixture.componentRef.setInput('absenceMax', absenceMax);
     fixture.detectChanges();
     const host = fixture.componentInstance;

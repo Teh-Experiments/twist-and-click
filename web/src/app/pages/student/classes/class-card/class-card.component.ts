@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../../core/language.service';
 import { MyClass } from '../../../../core/models/student-classes.model';
 import { SchoolClockService } from '../../../../core/school-clock.service';
-import { formatDate, fromIsoDate } from '../../../../shared/dates.utils';
+import { formatDate } from '../../../../shared/dates.utils';
 import { disciplineTint } from '../../../../shared/discipline-colour.utils';
 import { changeTexts, countKey } from '../../../../shared/labels.utils';
 import { PartnerLineComponent } from '../../../../shared/partners/partner-line/partner-line.component';
@@ -69,8 +69,6 @@ export class ClassCardComponent {
     const lang = this.language.current();
     return {
       session,
-      weekday: formatDate(session.date, lang, { weekday: 'short' }).replace('.', ''),
-      day: String(fromIsoDate(session.date).getDate()),
       label: formatDate(session.date, lang, { weekday: 'long', day: 'numeric', month: 'long' }),
     };
   });

@@ -1,0 +1,153 @@
+<div
+  class="flex min-h-9 flex-wrap items-center justify-between gap-x-2 ps-1"
+  [class.mb-3]="!folded()"
+>
+  @if (!month()) {
+    <div class="min-w-0">
+      <h2 class="section-title">
+        <button
+          type="button"
+          class="-mx-1 inline-flex min-h-9 items-center gap-1.5 rounded-sm px-1 text-start outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          [attr.aria-expanded]="!folded()"
+          (click)="toggleFold()"
+          data-testid="fold-agenda"
+        >
+          {{ 'student.nextDays' | translate: { days: upcomingDays } }}
+          <ng-icon
+            name="iconoirNavArrowDown"
+            class="text-lg transition-transform"
+            [class.-rotate-90]="folded()"
+            aria-hidden="true"
+          />
+        </button>
+      </h2>
+      @if (folded()) {
+        <p class="text-muted-foreground text-sm" data-testid="agenda-summary">
+          {{ countKey('progress.classes', classes()) | translate: { n: classes() } }}
+        </p>
+      }
+    </div>
+    @if (!folded()) {
+      <button hlmBtn variant="ghost" size="sm" (click)="showMonth()">
+        <ng-icon name="iconoirCalendar" aria-hidden="true" />
+        {{ 'student.fullMonth' | translate }}
+      </button>
+    }
+  } @else {
+    <div class="flex items-center gap-1">
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        (click)="move(-1)"
+        [attr.aria-label]="'student.prevMonth' | translate"
+      >
+        <ng-icon name="iconoirNavArrowLeft" />
+      </button>
+      <h2 class="section-title min-w-36 text-center">
+        {{ monthLabel() }}
+      </h2>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        (click)="move(1)"
+        [attr.aria-label]="'student.nextMonth' | translate"
+      >
+        <ng-icon name="iconoirNavArrowRight" />
+      </button>
+    </div>
+    <button hlmBtn variant="ghost" size="sm" (click)="show(null)">
+      {{ 'student.backToUpcoming' | translate }}
+    </button>
+  }
+</div>
+
+@if (month() && monthDates.failed()) {
+  <app-load-failed (retry)="monthDates.reload()" />
+} @else if (!days()) {
+  <app-list-skeleton [count]="3" />
+} @else if (month() || !folded()) {
+  <ol class="bg-card flex flex-col divide-y-[1.5px] rounded-card border-[1.5px]">
+    @for (day of days(); track day.date) {
+      <li class="flex gap-3.5 p-3.5 sm:gap-4 sm:p-4" [class.opacity-60]="day.date < today()">
+        <app-date-circle
+          [date]="day.date"
+          [tint]="day.sessions.length && !day.holiday ? tint(day.sessions[0]) : null"
+          [today]="day.date === today()"
+          [holiday]="!!day.holiday"
+        />
+        <div class="flex min-w-0 flex-1 flex-col justify-center gap-3">
+          <app-agenda-events [items]="day.events" />
+          @if (day.holiday) {
+            <p class="flex items-center gap-2 text-sm font-semibold">
+              <ng-icon name="iconoirSeaAndSun" class="text-pink-ink text-lg" aria-hidden="true" />
+              {{ day.holiday }} · {{ 'student.noClass' | translate }}
+            </p>
+          }
+          @for (s of day.sessions; track s.id) {
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div
+                class="min-w-0"
+                [class.line-through]="s.status === 'cancelled'"
+                [class.text-muted-foreground]="s.status === 'cancelled'"
+              >
+                <p class="font-bold">
+                  @if (s.my_spot) {
+                    {{ s.class.discipline.name }} · {{ s.class.level.name }}
+                  } @else {
+                    <a
+                      class="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+                      [routerLink]="['/student/classes', s.class.id]"
+                      [queryParams]="{ term: s.term_id }"
+                      >{{ s.class.discipline.name }} · {{ s.class.level.name }}</a
+                    >
+                  }
+                </p>
+                <p class="text-muted-foreground text-sm">
+                  <span class="tabular">{{ s.start }}–{{ s.end }}</span> ·
+                  {{ s.class.room.name }}
+                </p>
+                <app-usual-times class="text-sky-ink text-sm" [session]="s" />
+                @if (s.partner && s.status !== 'cancelled') {
+                  <app-partner-line
+                    class="text-sm"
+                    [name]="s.partner.name"
+                    [coming]="s.partner.coming"
+                  />
+                }
+              </div>
+              <app-session-actions
+                [session]="s"
+                [busy]="actions().busy()"
+                [absenceMax]="absenceMax()"
+                [readonly]="s.id === nextId()"
+                (report)="actions().report(s)"
+                (withdraw)="actions().withdraw(s)"
+                (release)="actions().release(s)"
+              />
+            </div>
+          }
+        </div>
+      </li>
+    } @empty {
+      <li class="text-muted-foreground p-6 text-center text-sm">
+        {{ (month() ? 'student.emptyMonth' : 'student.emptyUpcoming') | translate }}
+      </li>
+    }
+  </ol>
+  @if (classes()) {
+    <button
+      hlmBtn
+      variant="ghost"
+      size="sm"
+      type="button"
+      class="mt-2 h-auto! min-h-9 max-w-full whitespace-normal!"
+      data-testid="away"
+      (click)="actions().goAway()"
+    >
+      <ng-icon name="iconoirSeaAndSun" aria-hidden="true" />
+      {{ 'away.open' | translate }}
+    </button>
+  }
+}

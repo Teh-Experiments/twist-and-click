@@ -1,3 +1,4 @@
+import { DialogService } from '../../../shared/dialog.service';
 import { TestBed } from '@angular/core/testing';
 import { SchoolClockService } from '../../../core/school-clock.service';
 import { SessionService } from '../../../core/session.service';
@@ -23,13 +24,10 @@ import {
   settle,
   textOf,
 } from '../../../../testing/providers';
-import { SchoolEventsService } from '../../../core/school-events.service';
-import { eventDate, schoolEvent } from '../../../../testing/events.fixtures';
 import { myPartnerRequests, partnerRequest } from '../../../../testing/partners.fixtures';
-import { StudentCalendarComponent } from './student-calendar.component';
-import { AwayService } from '../away/away.service';
+import { StudentHomeComponent } from './student-home.component';
 
-describe('StudentCalendarComponent', () => {
+describe('StudentHomeComponent', () => {
   const today = toIsoDate(new Date());
   const next = studentSession({ id: 1, date: addDays(today, 1), deadline: inHours(20) });
   const later = studentSession({ id: 2, date: addDays(today, 3), can_report: true });
@@ -76,7 +74,7 @@ describe('StudentCalendarComponent', () => {
     });
     const notify = mockNotify();
     TestBed.configureTestingModule({
-      imports: [StudentCalendarComponent],
+      imports: [StudentHomeComponent],
       providers: [
         provideTestApp(),
         api.provider,
@@ -86,7 +84,7 @@ describe('StudentCalendarComponent', () => {
       ],
     });
     TestBed.inject(SessionService).user.set(studentUser);
-    const fixture = TestBed.createComponent(StudentCalendarComponent);
+    const fixture = TestBed.createComponent(StudentHomeComponent);
     fixture.detectChanges();
     await settle(fixture);
     return {
@@ -113,7 +111,7 @@ describe('StudentCalendarComponent', () => {
 
   it('keeps the next class and the coming days in the main column, the rest beside them', async () => {
     const { el } = await render();
-    const [main, side] = [...el.querySelectorAll<HTMLElement>('.page-weave > .page-weave-col')];
+    const [main, side] = [...el.querySelectorAll<HTMLElement>('[data-testid^=home-]')];
 
     expect(main.querySelector('app-stage')).not.toBe(null);
     expect(main.querySelector('ol')).not.toBe(null);
@@ -121,64 +119,6 @@ describe('StudentCalendarComponent', () => {
       expect(side.querySelector(part), part).not.toBe(null);
       expect(main.querySelector(part), part).toBe(null);
     }
-  });
-
-  it('puts what needs an answer first on a phone, then the coming days', async () => {
-    const { el } = await render();
-    // The two columns are one list there, in the order each item sets.
-    const order = (selector: string) =>
-      Number(/max-xl:order-(\d)/.exec(el.querySelector(selector)!.className)![1]);
-    expect(
-      [
-        'app-stage',
-        'app-partner-asks',
-        'app-spot-banner',
-        '[data-testid=agenda]',
-        'app-next-events',
-        'app-new-recaps',
-        'app-badge-strip',
-        'app-challenge-cards',
-        '.page-weave-col > .grid-cols-2',
-      ].map(order),
-    ).toEqual([1, 2, 3, 4, 5, 6, 7, 7, 8]);
-  });
-
-  it('folds the coming days, and remembers it', async () => {
-    const { el, fixture } = await render();
-    const list = () => el.querySelector('[data-testid=agenda] ol');
-    expect(list()).not.toBeNull();
-    clickButton(el, 'student.nextDays');
-    await settle(fixture);
-    expect(list()).toBeNull();
-    // Five classes, one of them cancelled.
-    expect(fixture.componentInstance['classesAhead']()).toBe(4);
-    TestBed.resetTestingModule();
-    const again = await render();
-    expect(again.el.querySelector('[data-testid=agenda] ol')).toBeNull();
-    clickButton(again.el, 'student.nextDays');
-    await settle(again.fixture);
-    expect(again.el.querySelector('[data-testid=agenda] ol')).not.toBeNull();
-  });
-
-  it('shows the next events beside the classes and on their days in the agenda', async () => {
-    const { el, fixture } = await render();
-    const store = TestBed.inject(SchoolEventsService);
-    store.events.set([
-      schoolEvent({ name: 'Friday social', dates: [eventDate({ starts_on: addDays(today, 3) })] }),
-      schoolEvent({
-        id: 8,
-        name: 'Lone party',
-        dates: [eventDate({ id: 2, starts_on: addDays(today, 5) })],
-      }),
-    ]);
-    fixture.detectChanges();
-    expect(el.querySelector('[data-testid="next-events"]')).not.toBeNull();
-    const agenda = [...el.querySelectorAll('[data-testid="agenda-event"]')].map((a) =>
-      textOf(a as HTMLElement),
-    );
-    expect(agenda.join()).toContain('Friday social');
-    // A day with only an event still has its row.
-    expect(agenda.join()).toContain('Lone party');
   });
 
   it('opens My classes from its tile, which counts each class once, and a class from its date', async () => {
@@ -219,23 +159,6 @@ describe('StudentCalendarComponent', () => {
     clickButton(el, 'spots.release');
     await settle(fixture);
     expect(api.releaseMySpot).toHaveBeenCalledWith(4);
-  });
-
-  it('shows the whole month and moves between months', async () => {
-    const { fixture, el, api } = await render();
-    clickButton(el, 'student.fullMonth');
-    await settle(fixture);
-    const month = today.slice(0, 8) + '01';
-    expect(api.sessions).toHaveBeenCalledWith(month, expect.any(String));
-    clickButton(el, 'student.nextMonth');
-    await settle(fixture);
-    const nextMonth = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 1, 12);
-    expect(api.sessions).toHaveBeenLastCalledWith(toIsoDate(nextMonth), expect.any(String));
-    clickButton(el, 'student.prevMonth');
-    await settle(fixture);
-    clickButton(el, 'student.backToUpcoming');
-    await settle(fixture);
-    expect(textOf(el)).toContain('student.nextDays');
   });
 
   it('shows the deadline in amber when it is close, and once it has passed', async () => {
@@ -291,15 +214,6 @@ describe('StudentCalendarComponent', () => {
     expect(textOf(el)).toContain('student.nextClass');
   });
 
-  it('offers to try again when a month could not be loaded', async () => {
-    const { el, api, fixture } = await render();
-    api.sessions.mockRejectedValue(new Error('x'));
-    clickButton(el, 'student.fullMonth');
-    await settle(fixture);
-    expect(textOf(el)).toContain('common.loadFailed');
-    expect(textOf(el)).not.toContain('student.emptyMonth');
-  });
-
   it('says who the student dances with in the coming days, and who asks to', async () => {
     const { el } = await render({
       sessions: vi.fn().mockResolvedValue({
@@ -316,8 +230,8 @@ describe('StudentCalendarComponent', () => {
   it("loads again after saying they'll be away", async () => {
     const { fixture, el, api } = await render();
     const open = vi
-      .spyOn(TestBed.inject(AwayService), 'open')
-      .mockResolvedValueOnce(false)
+      .spyOn(TestBed.inject(DialogService), 'open')
+      .mockResolvedValueOnce(undefined)
       .mockResolvedValue(true);
     const button = el.querySelector<HTMLElement>('[data-testid="away"]')!;
     api.sessions.mockClear();
@@ -328,25 +242,6 @@ describe('StudentCalendarComponent', () => {
     await settle(fixture);
     expect(open).toHaveBeenCalledTimes(2);
     expect(api.sessions).toHaveBeenCalled();
-  });
-
-  it('leaves a class of today that is over to the month', async () => {
-    const over = studentSession({ id: 9, date: today, ends_at: inHours(-1) });
-    const { el, fixture } = await render({
-      sessions: vi.fn().mockResolvedValue({
-        data: [over, next],
-        holidays: [],
-        timezone: 'Europe/Madrid',
-        notice_hours: 4,
-      }),
-    });
-    const classes = () => el.querySelectorAll('[data-testid=agenda] app-session-actions').length;
-    expect(classes()).toBe(1);
-    clickButton(el, 'student.fullMonth');
-    await settle(fixture);
-    // Tomorrow's may fall in the next month.
-    const both = next.date.slice(0, 7) === today.slice(0, 7) ? 2 : 1;
-    expect(classes()).toBe(both);
   });
 
   it('loads again when they come back, perhaps because of a notification', async () => {

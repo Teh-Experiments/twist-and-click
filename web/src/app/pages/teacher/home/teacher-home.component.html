@@ -76,7 +76,7 @@
     [class.opacity-60]="s.status === 'cancelled'"
     data-testid="teacher-session"
   >
-    <app-date-circle [weekday]="weekday(s)" [day]="day(s)" [tint]="tint(s.class.discipline)" />
+    <app-date-circle [date]="s.date" [tint]="tint(s.class.discipline)" />
     <div class="min-w-0 flex-1">
       <p class="font-semibold" [class.line-through]="s.status === 'cancelled'">
         {{ s.class.discipline.name }} · {{ s.class.level.name }}

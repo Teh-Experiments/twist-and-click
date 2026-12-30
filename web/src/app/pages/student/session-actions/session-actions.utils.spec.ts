@@ -35,7 +35,7 @@ describe('sessionActions', () => {
 
   it('sends nothing when the student says no', async () => {
     const { actions, api, reload } = setup([false, false, false, undefined]);
-    await actions.report(studentSession(), 'UTC');
+    await actions.report(studentSession());
     await actions.take(availableSpot());
     await actions.release(studentSession());
     await actions.goAway();
@@ -47,7 +47,7 @@ describe('sessionActions', () => {
 
   it('does each, says so and loads the page again', async () => {
     const { actions, api, notify, reload } = setup([true, true, true, true]);
-    await actions.report(studentSession(), 'UTC');
+    await actions.report(studentSession());
     await actions.withdraw(studentSession());
     await actions.take(availableSpot());
     await actions.release(studentSession());
@@ -64,7 +64,7 @@ describe('sessionActions', () => {
 
   it('says when a notice turned out to be late', async () => {
     const { actions, notify } = setup([true], true);
-    await actions.report(studentSession(), 'UTC');
+    await actions.report(studentSession());
     expect(notify.success).toHaveBeenCalledWith('absences.reportedLate');
   });
 

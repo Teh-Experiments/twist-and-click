@@ -6,8 +6,7 @@
         @let s = row.s;
         <li class="flex gap-3.5 p-3.5 sm:gap-4 sm:p-4">
           <app-date-circle
-            [weekday]="row.weekday"
-            [day]="row.day"
+            [date]="row.s.date"
             [tint]="s.status === 'cancelled' ? null : row.tint"
             [today]="s.date === today()"
             [holiday]="!!s.holiday"

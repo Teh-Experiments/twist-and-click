@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { eventDate, schoolEvent } from '../../../../../testing/events.fixtures';
-import { provideTestApp, textOf } from '../../../../../testing/providers';
-import { EventOccurrence } from '../../../../shared/events/event-dates.utils';
+import { eventDate, schoolEvent } from '../../../../../../testing/events.fixtures';
+import { provideTestApp, textOf } from '../../../../../../testing/providers';
+import { EventOccurrence } from '../../../../../shared/events/event-dates.utils';
 import { AgendaEventsComponent } from './agenda-events.component';
 
 describe('AgendaEventsComponent', () => {

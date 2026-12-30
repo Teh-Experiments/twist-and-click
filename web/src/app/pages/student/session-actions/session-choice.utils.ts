@@ -22,6 +22,11 @@ export function keptBecause(s: StudentSession): string {
   return 'absences.kept.' + (s.absence?.kept_because ?? 'deadline');
 }
 
+/** Fewer than two days are left to give notice in time, or none. */
+export function deadlineSoon(s: Pick<StudentSession, 'deadline'>, now: number): boolean {
+  return Date.parse(s.deadline) - now < 48 * 3600 * 1000;
+}
+
 /** Before the deadline: a notice given now gives a recovery, and can be taken back. */
 export function inTime(s: Pick<StudentSession, 'deadline'>, now: number): boolean {
   return Date.parse(s.deadline) > now;

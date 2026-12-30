@@ -1,6 +1,5 @@
 <app-ticket
-  [weekday]="weekday()"
-  [day]="day()"
+  [date]="spot().date"
   [time]="spot().start"
   [attr.aria-label]="'spots.title' | translate"
 >

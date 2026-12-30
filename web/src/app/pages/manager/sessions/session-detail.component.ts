@@ -30,7 +30,7 @@ import { SessionFiguresComponent } from './session-figures/session-figures.compo
 import { SessionRosterComponent } from '../../../shared/sessions/session-roster/session-roster.component';
 import { removeNotice } from '../../../shared/sessions/remove-notice.utils';
 import { SessionVisitorsService } from '../../../shared/sessions/session-visitors.service';
-import { hasStarted } from '../../../shared/sessions/session-status.utils';
+import { hasEnded, hasStarted } from '../../../shared/sessions/session-status.utils';
 import { loader } from '../../../shared/loader.utils';
 import { actionRunner } from '../../../shared/action-runner.utils';
 
@@ -181,7 +181,7 @@ export class SessionDetailComponent {
   /** Put a cancelled date back on; once it is over there is nobody left to tell. */
   async restore(): Promise<void> {
     const s = this.detail()!;
-    if (Date.parse(s.ends_at) <= this.clock.now()) await this.update({ status: 'scheduled' });
+    if (hasEnded(s, this.clock.now())) await this.update({ status: 'scheduled' });
     else if (await this.changes.restore(s)) await this.loaded.reload();
   }
 

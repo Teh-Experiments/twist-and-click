@@ -1,3 +1,4 @@
+import { hasEnded } from '../../../../shared/sessions/session-status.utils';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../../core/language.service';
@@ -5,7 +6,7 @@ import { ActivityOutcome } from '../../../../core/models/progress.model';
 import { MyClassDate } from '../../../../core/models/student-classes.model';
 import { RecapsService } from '../../../../core/recaps.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
-import { formatDate, fromIsoDate } from '../../../../shared/dates.utils';
+import { formatDate } from '../../../../shared/dates.utils';
 import { disciplineTint } from '../../../../shared/discipline-colour.utils';
 import { PartnerLineComponent } from '../../../../shared/partners/partner-line/partner-line.component';
 import { StatusTone } from '../../../../shared/ui/status-badge/status-badge.component';
@@ -59,11 +60,9 @@ export class ClassDatesComponent {
     const rows = this.sessions().map((s) => ({
       s,
       tint: disciplineTint(s.class.discipline),
-      weekday: formatDate(s.date, lang, { weekday: 'short' }).replace('.', ''),
-      day: String(fromIsoDate(s.date).getDate()),
       label: formatDate(s.date, lang, { weekday: 'long', day: 'numeric', month: 'long' }),
     }));
-    const over = (s: MyClassDate) => Date.parse(s.ends_at) <= this.clock.now();
+    const over = (s: MyClassDate) => hasEnded(s, this.clock.now());
     const upcoming = rows.filter((r) => !over(r.s));
     const held = rows.filter((r) => over(r.s));
     return [

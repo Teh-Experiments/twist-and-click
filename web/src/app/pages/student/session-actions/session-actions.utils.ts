@@ -5,8 +5,11 @@ import { actionRunner } from '../../../shared/action-runner.utils';
 import { confirm } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../../../shared/dialog.service';
 import { keepFocus } from '../../../shared/keep-focus.utils';
-import { AwayService } from '../away/away.service';
-import { StudentCalendarService } from '../calendar/student-calendar.service';
+import { AwayDialogComponent } from '../away/away-dialog/away-dialog.component';
+import { sessionTexts } from './session-texts.utils';
+
+/** See sessionActions(). */
+export type SessionActions = ReturnType<typeof sessionActions>;
 
 /**
  * What a student does about the dates of their classes, from any page that
@@ -18,8 +21,7 @@ import { StudentCalendarService } from '../calendar/student-calendar.service';
 export function sessionActions(reload: () => Promise<unknown>) {
   const api = inject(StudentApiService);
   const dialogs = inject(DialogService);
-  const texts = inject(StudentCalendarService);
-  const awayDialog = inject(AwayService);
+  const texts = sessionTexts();
   const action = actionRunner(reload);
   const keepingFocus = (work: () => Promise<unknown>): Promise<void> =>
     keepFocus(async () => void (await work()), true);
@@ -27,11 +29,11 @@ export function sessionActions(reload: () => Promise<unknown>) {
   return {
     busy: action.busy,
 
-    report: (s: StudentSession, timezone: string) =>
+    report: (s: StudentSession) =>
       keepingFocus(async () => {
         const yes = await confirm(dialogs, {
-          title: texts.reportTitle(s),
-          message: texts.reportMessage(s, timezone),
+          title: texts.question('absences.confirmTitle', s),
+          message: texts.whatFollows(s),
           confirm: 'absences.confirm',
         });
         if (yes)
@@ -49,7 +51,7 @@ export function sessionActions(reload: () => Promise<unknown>) {
     take: (spot: AvailableSpot) =>
       keepingFocus(async () => {
         const yes = await confirm(dialogs, {
-          title: texts.takeTitle(spot),
+          title: texts.question('spots.takeTitle', spot),
           message: 'spots.takeHelp',
           confirm: 'spots.takeIt',
         });
@@ -70,7 +72,8 @@ export function sessionActions(reload: () => Promise<unknown>) {
     goAway: () =>
       keepingFocus(async () => {
         // Sent by the dialog: only the page is left to bring up to date.
-        if (await awayDialog.open()) await action.run(async () => undefined);
+        if (await dialogs.open<boolean>(AwayDialogComponent, {}))
+          await action.run(async () => undefined);
       }),
   };
 }

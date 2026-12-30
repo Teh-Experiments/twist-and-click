@@ -1,3 +1,4 @@
+import { DialogService } from '../../../shared/dialog.service';
 import { TestBed } from '@angular/core/testing';
 import { StudentApiService } from '../../../core/student-api.service';
 import { addDays, toIsoDate } from '../../../shared/dates.utils';
@@ -18,7 +19,6 @@ import {
   later,
 } from '../../../../testing/providers';
 import { StudentAbsencesComponent } from './student-absences.component';
-import { AwayService } from '../away/away.service';
 
 describe('StudentAbsencesComponent', () => {
   const list = [
@@ -188,8 +188,8 @@ describe('StudentAbsencesComponent', () => {
   it("loads again after saying they'll be away", async () => {
     const { fixture, el, api } = await render();
     const open = vi
-      .spyOn(TestBed.inject(AwayService), 'open')
-      .mockResolvedValueOnce(false)
+      .spyOn(TestBed.inject(DialogService), 'open')
+      .mockResolvedValueOnce(undefined)
       .mockResolvedValue(true);
     const button = el.querySelector<HTMLElement>('[data-testid="away"]')!;
     api.absences.mockClear();

@@ -201,9 +201,8 @@ imports.
   menu). Inside it a page is full width, or `page-split` with `page-main` and
   a `page-side` column from 1024 px; forms and running text use `page-form`
   (about 720 px, from the left edge). Student and teacher pages use the same
-  frame. Where a phone reads the two columns in an order of its own, use
-  `page-weave` with two `page-weave-col` and `max-xl:order-N` on the items
-  (the student home).
+  frame. The template goes in the order a phone shows it, one column after the
+  other.
 - Colours, radius and the dark theme are CSS variables in
   `web/src/styles/tokens.css`. Rounded corners come from `--radius` through
   `rounded-card`, `rounded-panel`, `rounded-stage` and `rounded-pill`, and

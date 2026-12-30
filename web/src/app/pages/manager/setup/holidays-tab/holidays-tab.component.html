@@ -11,8 +11,7 @@
 >
   <ng-template #card let-h>
     <div class="flex items-center gap-3.5">
-      @let d = tile(h.starts_on);
-      <app-date-circle [weekday]="d.weekday" [day]="d.day" [holiday]="!isPast(h)" />
+      <app-date-circle [date]="h.starts_on" [holiday]="!isPast(h)" />
       <div class="min-w-0 flex-1">
         <p class="font-semibold">{{ h.name }}</p>
         <p class="text-muted-foreground text-sm">

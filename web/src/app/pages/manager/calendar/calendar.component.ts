@@ -15,7 +15,7 @@ import { DialogService } from '../../../shared/dialog.service';
 import { disciplineTint } from '../../../shared/discipline-colour.utils';
 import { loader } from '../../../shared/loader.utils';
 import { UI } from '../../../shared/ui.imports';
-import { CalendarDay, CalendarService } from '../../../shared/calendar/calendar.service';
+import { CalendarDay, weekDays } from '../../../shared/calendar/calendar.utils';
 import { ClassDialogComponent, ClassDialogData } from './class-dialog/class-dialog.component';
 import { SessionBlockComponent } from '../../../shared/calendar/session-block/session-block.component';
 import { shownWeek } from '../../../shared/calendar/shown-week.utils';
@@ -54,7 +54,6 @@ export class CalendarComponent implements OnInit {
   private readonly dialogs = inject(DialogService);
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
-  private readonly calendar = inject(CalendarService);
   private readonly managerEvents = inject(ManagerEventsService);
 
   protected readonly shown = shownWeek();
@@ -116,7 +115,7 @@ export class CalendarComponent implements OnInit {
   protected readonly tint = disciplineTint;
 
   protected readonly days = computed<CalendarDay[]>(() =>
-    this.calendar.week(this.shown.start(), this.sessions(), this.language.current(), {
+    weekDays(this.shown.start(), this.sessions(), this.language.current(), {
       classes: this.classes(),
       terms: this.terms(),
       room: this.roomFilter(),

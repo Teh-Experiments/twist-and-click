@@ -1,4 +1,6 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { LanguageService } from '../../../core/language.service';
+import { dayParts } from '../../dates.utils';
 
 /**
  * A day as a round tile: short weekday over the day number. With a tint it
@@ -15,13 +17,16 @@ import { Component, computed, input } from '@angular/core';
   styleUrl: './date-circle.component.scss',
 })
 export class DateCircleComponent {
-  readonly weekday = input.required<string>();
-  readonly day = input.required<string>();
+  private readonly language = inject(LanguageService);
+
+  /** YYYY-MM-DD */
+  readonly date = input.required<string>();
   readonly tint = input<string | null>(null);
   readonly today = input(false);
   /** A day off: pink, whatever the classes. */
   readonly holiday = input(false);
 
+  protected readonly parts = computed(() => dayParts(this.date(), this.language.current()));
   protected readonly classes = computed(() => {
     const colour = this.today()
       ? 'bg-primary text-primary-foreground'

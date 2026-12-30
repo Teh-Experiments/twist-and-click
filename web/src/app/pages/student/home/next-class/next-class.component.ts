@@ -2,13 +2,13 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { LanguageService } from '../../../../core/language.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
 import { StudentSession } from '../../../../core/school.model';
-import { formatDate, fromIsoDate, relativeDay, relativeFrom } from '../../../../shared/dates.utils';
+import { dayParts, formatDate, relativeDay, relativeFrom } from '../../../../shared/dates.utils';
 import { RoleChipComponent } from '../../../../shared/role-chip/role-chip.component';
 import { hasStarted } from '../../../../shared/sessions/session-status.utils';
 import { STAGE, UI } from '../../../../shared/ui.imports';
 import { UsualTimesComponent } from '../../../../shared/usual-times/usual-times.component';
-import { choiceFor, keptBecause } from '../../session-actions/session-choice.utils';
-import { StudentCalendarService } from '../student-calendar.service';
+import { choiceFor, deadlineSoon, keptBecause } from '../../session-actions/session-choice.utils';
+import { sessionTexts } from '../../session-actions/session-texts.utils';
 import { countKey } from '../../../../shared/labels.utils';
 
 /**
@@ -27,13 +27,11 @@ export class NextClassComponent {
   protected readonly countKey = countKey;
   protected readonly keptBecause = keptBecause;
   private readonly language = inject(LanguageService);
-  private readonly calendar = inject(StudentCalendarService);
+  private readonly texts = sessionTexts();
   private readonly clock = inject(SchoolClockService);
 
   readonly session = input.required<StudentSession>();
   readonly busy = input(false);
-  /** The school's time zone, for the deadline. */
-  readonly timezone = input('UTC');
   /** The school's maximum absences per term, shown once the student reached it. */
   readonly absenceMax = input<number | null>(null);
   readonly report = output<void>();
@@ -58,15 +56,11 @@ export class NextClassComponent {
     const iso = this.session().date;
     const lang = this.language.current();
     return {
-      weekday: formatDate(iso, lang, { weekday: 'short' }).replace('.', ''),
-      day: String(fromIsoDate(iso).getDate()),
+      ...dayParts(iso, lang),
       month: formatDate(iso, lang, { month: 'short' }).replace('.', ''),
     };
   });
 
-  /** Amber once fewer than two days are left to report in time. */
-  protected readonly deadlineSoon = computed(() => this.calendar.deadlineSoon(this.session()));
-  protected readonly deadlineText = computed(() =>
-    this.calendar.deadlineText(this.session(), this.timezone()),
-  );
+  protected readonly deadlineSoon = computed(() => deadlineSoon(this.session(), this.clock.now()));
+  protected readonly deadlineText = computed(() => this.texts.deadline(this.session()));
 }

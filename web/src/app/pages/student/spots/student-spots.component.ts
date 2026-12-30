@@ -86,14 +86,6 @@ export class StudentSpotsComponent {
     });
   }
 
-  protected weekday(iso: string): string {
-    return formatDate(iso, this.language.current(), { weekday: 'short' }).replace('.', '');
-  }
-
-  protected dayNumber(iso: string): string {
-    return formatDate(iso, this.language.current(), { day: 'numeric' });
-  }
-
   protected tint(s: ClassSession): string {
     return disciplineTint(s.class.discipline);
   }

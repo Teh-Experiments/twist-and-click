@@ -60,6 +60,14 @@ export function formatDate(
   return new Intl.DateTimeFormat(lang, opts).format(fromIsoDate(iso));
 }
 
+/** Short weekday and day number of a date, without the dot some languages put: "mar" and "22". */
+export function dayParts(iso: string, lang: string): { weekday: string; day: string } {
+  return {
+    weekday: formatDate(iso, lang, { weekday: 'short' }).replace('.', ''),
+    day: String(fromIsoDate(iso).getDate()),
+  };
+}
+
 /** "HH:MM" plus minutes, as "HH:MM". */
 export function addMinutes(time: string, minutes: number): string {
   const [h, m] = time.split(':').map(Number);

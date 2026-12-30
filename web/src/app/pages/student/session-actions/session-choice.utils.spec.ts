@@ -1,5 +1,5 @@
 import { inHours, studentSession } from '../../../../testing/fixtures';
-import { choiceFor, keptBecause } from './session-choice.utils';
+import { choiceFor, deadlineSoon, keptBecause } from './session-choice.utils';
 
 describe('choiceFor', () => {
   const now = Date.now();
@@ -35,5 +35,12 @@ describe('choiceFor', () => {
       { absence, can_withdraw: true },
     ])
       expect(choice({ ...over, starts_at: inHours(-0.2) })).toBeNull();
+  });
+});
+
+describe('deadlineSoon', () => {
+  it('warns when less than two days are left to give notice', () => {
+    expect(deadlineSoon({ deadline: inHours(30) }, Date.now())).toBe(true);
+    expect(deadlineSoon({ deadline: inHours(72) }, Date.now())).toBe(false);
   });
 });

@@ -6,7 +6,6 @@ import { NotifyService } from '../../../../core/notify.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
 import { Holiday } from '../../../../core/school.model';
 import { SetupApiService } from '../../../../core/setup-api.service';
-import { formatDate } from '../../../../shared/dates.utils';
 import { DialogService } from '../../../../shared/dialog.service';
 import { FORM_REMOVE, openForm } from '../../../../shared/form-dialog/form-dialog.component';
 import { countKey } from '../../../../shared/labels.utils';
@@ -48,15 +47,6 @@ export class HolidaysTabComponent {
   protected readonly termOf = (h: Holiday) => termOf(h, this.loaded.value()?.terms ?? []);
   protected readonly days = spanDays;
   protected readonly count = countKey;
-
-  /** Short weekday and day number for a holiday's date tile. */
-  protected tile(iso: string): { weekday: string; day: string } {
-    const lang = this.language.current();
-    return {
-      weekday: formatDate(iso, lang, { weekday: 'short' }).replace('.', ''),
-      day: formatDate(iso, lang, { day: 'numeric' }),
-    };
-  }
 
   async add(): Promise<void> {
     if (await openHoliday(this.dialogs)) await this.loaded.reload();

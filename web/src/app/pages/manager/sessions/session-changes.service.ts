@@ -1,3 +1,4 @@
+import { hasEnded } from '../../../shared/sessions/session-status.utils';
 import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { NotifyService } from '../../../core/notify.service';
@@ -161,7 +162,7 @@ export class SessionChangesService {
 
   /** The date is not held. One already over was not: there is nobody left to tell. */
   async cancel(s: SessionDetail): Promise<boolean> {
-    if (Date.parse(s.ends_at) <= this.clock.now()) return this.cancelPast(s);
+    if (hasEnded(s, this.clock.now())) return this.cancelPast(s);
     const result = await openForm(this.dialogs, {
       title: 'calendar.cancelConfirm',
       fields: this.telling('calendar.cancelNoteHint', 'calendar.cancelConfirmHelp', s),

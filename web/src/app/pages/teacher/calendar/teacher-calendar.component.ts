@@ -6,7 +6,7 @@ import { TeacherApiService } from '../../../core/teacher-api.service';
 import { addDays } from '../../../shared/dates.utils';
 import { loader } from '../../../shared/loader.utils';
 import { UI } from '../../../shared/ui.imports';
-import { CalendarDay, CalendarService } from '../../../shared/calendar/calendar.service';
+import { CalendarDay, weekDays } from '../../../shared/calendar/calendar.utils';
 import { shownWeek } from '../../../shared/calendar/shown-week.utils';
 import { WeekViewComponent } from '../../../shared/calendar/week-view/week-view.component';
 import { SessionBlockComponent } from '../../../shared/calendar/session-block/session-block.component';
@@ -28,7 +28,6 @@ import { WeekNavComponent } from '../../../shared/calendar/week-nav/week-nav.com
 export class TeacherCalendarComponent {
   private readonly api = inject(TeacherApiService);
   private readonly language = inject(LanguageService);
-  private readonly calendar = inject(CalendarService);
 
   protected readonly shown = shownWeek();
   protected readonly week = loader(
@@ -41,7 +40,7 @@ export class TeacherCalendarComponent {
   protected readonly scope = computed<TeacherScope>(() => this.week.value()?.scope ?? 'assigned');
 
   protected readonly days = computed<CalendarDay[]>(() =>
-    this.calendar.week(this.shown.start(), this.week.value()?.data ?? [], this.language.current()),
+    weekDays(this.shown.start(), this.week.value()?.data ?? [], this.language.current()),
   );
   /** Whether a date is one of the teacher's own, when they see every class. */
   protected mine(s: unknown): boolean {

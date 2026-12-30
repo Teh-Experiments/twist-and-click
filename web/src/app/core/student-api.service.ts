@@ -6,14 +6,13 @@ import {
   AvailableSpot,
   DanceRole,
   Enrolment,
-  Holiday,
   MyPartnerRequests,
   MySpot,
   MyWaitlistEntry,
   MyWaitlists,
   PartnerRequest,
   SpotAlertChoice,
-  StudentSession,
+  StudentCalendar,
 } from './school.model';
 import { Achievements } from './models/achievements.model';
 import { Challenge, TermWrapUp } from './models/engagement.model';
@@ -27,13 +26,7 @@ export class StudentApiService {
   private readonly http = inject(ApiHttpService);
 
   sessions = (from: string, to: string) =>
-    this.http.get<{
-      data: StudentSession[];
-      holidays: Holiday[];
-      timezone: string;
-      notice_hours: number;
-      absence_limit: { max: number; used: Record<string, number> } | null;
-    }>('student/sessions', { from, to });
+    this.http.get<StudentCalendar>('student/sessions', { from, to });
   classes = () => this.http.get<{ data: Enrolment[] }>('student/classes');
   /** "My classes": each class with its next date and how it is going, and those they took before. */
   myClasses = () => this.http.get<MyClasses>('student/classes/overview');

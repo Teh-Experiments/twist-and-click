@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { SchoolClockService } from '../../../core/school-clock.service';
 import { UI } from '../../ui.imports';
-import { CalendarDay } from '../calendar.service';
+import { CalendarDay } from '../calendar.utils';
 import { DayStripComponent } from '../day-strip/day-strip.component';
 
 /** What the templates of a week get: the day, and whether its column is narrow. */

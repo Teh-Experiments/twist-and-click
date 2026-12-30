@@ -38,7 +38,7 @@
   <div class="flex flex-1 flex-col gap-4 px-5 py-4">
     @if (next(); as n) {
       <div class="flex gap-3.5" data-testid="next-date">
-        <app-date-circle [weekday]="n.weekday" [day]="n.day" [tint]="tint()" />
+        <app-date-circle [date]="n.session.date" [tint]="tint()" />
         <div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div class="min-w-0">
             <p class="section-label">{{ 'myClasses.next' | translate }}</p>

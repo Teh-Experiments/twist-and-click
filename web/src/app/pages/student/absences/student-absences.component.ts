@@ -1,3 +1,4 @@
+import { hasEnded } from '../../../shared/sessions/session-status.utils';
 import { Component, computed, inject } from '@angular/core';
 import { LanguageService } from '../../../core/language.service';
 import { SchoolClockService } from '../../../core/school-clock.service';
@@ -40,7 +41,7 @@ export class StudentAbsencesComponent {
   );
   protected readonly pastByMonth = computed(() => {
     const groups: { month: string; label: string; items: Absence[] }[] = [];
-    for (const a of this.absences().filter((a) => Date.parse(a.session.ends_at) <= this.now())) {
+    for (const a of this.absences().filter((a) => hasEnded(a.session, this.now()))) {
       const month = a.session.date.slice(0, 7);
       let group = groups.find((g) => g.month === month);
       if (!group) {

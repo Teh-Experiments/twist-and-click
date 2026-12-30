@@ -1,12 +1,10 @@
-import { TestBed } from '@angular/core/testing';
 import { calendarSession, classSummary, danceClass, term } from '../../../testing/fixtures';
-import { CalendarService } from './calendar.service';
+import { weekDays } from './calendar.utils';
 
-describe('CalendarService', () => {
-  const service = () => TestBed.inject(CalendarService);
+describe('weekDays', () => {
 
   it('lays out the seven days of the week with their sessions', () => {
-    const days = service().week(
+    const days = weekDays(
       '2026-12-21',
       [
         calendarSession({ date: '2026-12-22' }),
@@ -49,18 +47,17 @@ describe('CalendarService', () => {
       ],
     };
     const ids = (monday: string) =>
-      service()
-        .week(monday, [], 'en', plan)
+      weekDays(monday, [], 'en', plan)
         .map((d) => d.planned.map((c) => c.id));
     expect(ids('2026-12-28')).toEqual([[], [1], [], [], [], [], []]);
     expect(ids('2027-01-04')).toEqual([[], [2], [], [1], [], [], []]);
-    const moved = service().week('2027-01-04', [], 'en', plan)[3].planned[0];
+    const moved = weekDays('2027-01-04', [], 'en', plan)[3].planned[0];
     expect(moved).toMatchObject({ starts_at: '20:30', room_id: 5, room: { name: 'Small' } });
   });
 
   it('keeps one room, and stands the weekly classes in on days no term covers', () => {
     const autumn = term({ starts_on: '2026-09-01', ends_on: '2026-12-23' });
-    const days = service().week(
+    const days = weekDays(
       '2026-12-21',
       [
         calendarSession({ date: '2026-12-22' }),
@@ -90,6 +87,6 @@ describe('CalendarService', () => {
   });
 
   it('drops the dot of abbreviated weekdays', () => {
-    expect(service().week('2026-12-21', [], 'es')[0].weekdayLabel).not.toContain('.');
+    expect(weekDays('2026-12-21', [], 'es')[0].weekdayLabel).not.toContain('.');
   });
 });

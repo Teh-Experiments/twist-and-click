@@ -79,9 +79,14 @@ export const FINISHED: SessionStatusInfo = {
   key: 'dashboard.finished',
 };
 
+/** Its time is over, whether it went ahead or not. */
+export function hasEnded(s: { ends_at: string }, now: number): boolean {
+  return Date.parse(s.ends_at) <= now;
+}
+
 /** Went ahead and is over. */
 export function isFinished(s: { status: string; ends_at: string }, now: number): boolean {
-  return s.status === 'scheduled' && Date.parse(s.ends_at) <= now;
+  return s.status === 'scheduled' && hasEnded(s, now);
 }
 
 /** Goes ahead and has started: the moment to mark who didn't come, and to look back on it. */
