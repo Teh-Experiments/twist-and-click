@@ -14,6 +14,11 @@ describe('ForgotPasswordComponent', () => {
     expect(textOf(el)).toContain('auth.forgotSent');
   });
 
+  it('has the email filled in when the address brings one', async () => {
+    const { el } = setupAuthPage(ForgotPasswordComponent, { email: 'ana@example.com' });
+    expect(el.querySelector<HTMLInputElement>('#f-email')!.value).toBe('ana@example.com');
+  });
+
   it('needs a valid email', async () => {
     const { fixture, el, session } = setupAuthPage(ForgotPasswordComponent);
     const forgot = vi.spyOn(session, 'forgotPassword');

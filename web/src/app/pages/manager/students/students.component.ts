@@ -116,6 +116,10 @@ export class StudentsComponent implements OnInit {
       this.active() === 'notInvited' || this.counts().notInvited > 0,
     ),
   );
+  /** The tab on screen: the one chosen, or all of them when the term shown doesn't have it. */
+  protected readonly tab = computed(() =>
+    this.filters().includes(this.active()) ? this.active() : 'all',
+  );
   protected readonly termOptions = computed(() =>
     list.termOptions(this.terms(), this.answer()?.current_term?.id),
   );
@@ -131,7 +135,7 @@ export class StudentsComponent implements OnInit {
   protected readonly counts = computed(() => list.tabCounts(this.students(), this.disciplineIds()));
   protected readonly shown = computed(() =>
     list.sortStudents(
-      list.filterStudents(this.students(), this.disciplineIds(), this.active()),
+      list.filterStudents(this.students(), this.disciplineIds(), this.tab()),
       this.order(),
       this.language.current(),
     ),
@@ -149,7 +153,7 @@ export class StudentsComponent implements OnInit {
   protected readonly filtered = computed(
     () =>
       !!this.query().trim() ||
-      this.active() !== 'all' ||
+      this.tab() !== 'all' ||
       this.termId() !== null ||
       this.disciplineIds().length > 0,
   );

@@ -1,5 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { applyEach, disabled, form, max, maxLength, min, required } from '@angular/forms/signals';
+import {
+  applyEach,
+  disabled,
+  form,
+  hidden,
+  max,
+  maxLength,
+  min,
+  required,
+} from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -116,6 +125,8 @@ export class TermPricesComponent {
         }
       });
       applyEach(p.bundles, (b) => {
+        // Off screen, and not saved, while the term has no price a bundle can go with.
+        hidden(b, () => !this.bundled().length);
         required(b.name);
         maxLength(b.name, 60);
         required(b.classes);

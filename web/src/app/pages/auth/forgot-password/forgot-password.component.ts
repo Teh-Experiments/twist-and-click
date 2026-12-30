@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, linkedSignal, signal } from '@angular/core';
 import { email, form, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -18,9 +18,12 @@ export class ForgotPasswordComponent {
   private readonly session = inject(SessionService);
   private readonly translate = inject(TranslateService);
 
+  /** ?email= in the address, from a link that had expired. */
+  readonly email = input<string>();
+
   protected readonly sent = signal(false);
   protected readonly error = signal('');
-  private readonly model = signal({ email: '' });
+  private readonly model = linkedSignal(() => ({ email: this.email() ?? '' }));
   protected readonly form = form(
     this.model,
     (p) => {

@@ -1,3 +1,4 @@
+import { keepHere, readKept } from '../core/device-storage.utils';
 import { installKey } from '../core/install-key.utils';
 
 /**
@@ -5,19 +6,10 @@ import { installKey } from '../core/install-key.utils';
  * Private browsing can refuse storage: it is then false.
  */
 export function storedFlag(name: string): boolean {
-  try {
-    return localStorage.getItem(installKey(name)) === '1';
-  } catch {
-    return false;
-  }
+  return readKept(installKey(name)) === '1';
 }
 
 /** Remembers a yes, or forgets it. Without storage it only lasts for this visit. */
 export function storeFlag(name: string, on: boolean): void {
-  try {
-    if (on) localStorage.setItem(installKey(name), '1');
-    else localStorage.removeItem(installKey(name));
-  } catch {
-    // The page keeps its own copy.
-  }
+  keepHere(installKey(name), on ? '1' : null);
 }

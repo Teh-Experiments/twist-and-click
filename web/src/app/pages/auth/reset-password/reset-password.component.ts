@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, input, signal } from '@angular/core';
 import { form, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
@@ -38,6 +39,8 @@ export class ResetPasswordComponent {
   });
 
   protected readonly error = signal('');
+  /** The link in the email no longer works: only a new one helps. */
+  protected readonly oldLink = signal(false);
   private readonly model = signal({ password: '', password_confirmation: '' });
   protected readonly form = form(
     this.model,
@@ -55,12 +58,19 @@ export class ResetPasswordComponent {
   );
 
   private async save(): Promise<void> {
-    await this.session.resetPassword({
-      token: this.token(),
-      email: this.email(),
-      invite: this.welcome(),
-      ...this.model(),
-    });
+    this.oldLink.set(false);
+    try {
+      await this.session.resetPassword({
+        token: this.token(),
+        email: this.email(),
+        invite: this.welcome(),
+        ...this.model(),
+      });
+    } catch (err) {
+      // The API says it of the email, which is not in this form.
+      this.oldLink.set(err instanceof HttpErrorResponse && !!err.error?.errors?.email);
+      throw err;
+    }
     this.notify.success('auth.passwordSaved');
     if (this.session.user()) await this.leaving.logout();
     else await this.router.navigateByUrl('/login');

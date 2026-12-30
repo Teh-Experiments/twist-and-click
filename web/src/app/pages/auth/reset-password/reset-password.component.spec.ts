@@ -54,6 +54,7 @@ describe('ResetPasswordComponent', () => {
     submit(el);
     await settle(fixture);
     expect(textOf(el)).toContain('Leaked before');
+    expect(el.querySelector('[data-testid=new-link]')).toBeNull();
   });
 
   it('needs a strong password and shows which rules are missing', async () => {
@@ -88,6 +89,10 @@ describe('ResetPasswordComponent', () => {
     submit(el);
     await settle(fixture);
     expect(el.querySelector('[role="alert"]')).not.toBeNull();
+    // The way on: a new link, for the same email.
+    expect(el.querySelector('[data-testid=new-link]')!.getAttribute('href')).toBe(
+      '/forgot-password?email=luis@example.com',
+    );
   });
 
   it('reads the welcome flag from the link', () => {

@@ -381,4 +381,18 @@ describe('TermPricesComponent', () => {
     const own = sent.classes.find((c: { dance_class_id: number }) => c.dance_class_id === 9);
     expect(own.prices).toContainEqual({ price_unit: 'month', price: 41.25, couple_price: null });
   });
+
+  it('saves with a bundle left unfinished once the term has no price it goes with', async () => {
+    const { el, fixture, api } = await render();
+    el.querySelector<HTMLButtonElement>('[data-testid=add-bundle]')!.click();
+    fixture.detectChanges();
+    fill(el, '#tp-price-month', '');
+    fill(el, '#tp-price-quarter', '');
+    fill(el, '#tp-price-class', '12');
+    await settle(fixture);
+    expect(el.querySelector('[data-testid=bundles]')).toBeNull();
+    submit(el);
+    await settle(fixture);
+    expect(api.saveTermPrices.mock.lastCall![1].bundles).toEqual([]);
+  });
 });

@@ -78,7 +78,7 @@ export class ClassSavingService {
     const question = { title: 'timetable.deleteConfirm', confirm: 'common.delete' };
     const removed = await askFirst(this.dialogs, question, (yes) => this.api.remove(id, yes));
     if (removed === false) return false;
-    this.notify.success('common.saved');
+    this.notify.success('common.deleted');
     return true;
   }
 

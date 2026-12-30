@@ -7,14 +7,9 @@ import { openMissingPage } from './missing-page.utils';
 describe('openMissingPage', () => {
   function setup(online = true) {
     const assign = vi.fn();
-    const kept = new Map<string, string>();
     const window = {
       navigator: { onLine: online },
       location: { assign },
-      sessionStorage: {
-        getItem: (k: string) => kept.get(k) ?? null,
-        setItem: (k: string, v: string) => kept.set(k, v),
-      },
     };
     const notify = mockNotify();
     TestBed.configureTestingModule({ providers: [provideTestApp(), notify.provider] });
@@ -27,7 +22,10 @@ describe('openMissingPage', () => {
   }
   const gone = new TypeError('Failed to fetch dynamically imported module: /chunk-A.js');
 
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    sessionStorage.clear();
+  });
 
   it('opens the page anew when its code is gone, once', () => {
     const { fail, assign, notify } = setup();
@@ -38,6 +36,16 @@ describe('openMissingPage', () => {
     expect(notify.error).toHaveBeenCalledWith(null, 'common.loadFailed');
     fail(gone, '/student/events');
     expect(assign).toHaveBeenLastCalledWith('/student/events');
+  });
+
+  it('only says so in a browser that keeps nothing, where it would never stop', () => {
+    const { fail, assign, notify } = setup();
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('refused');
+    });
+    fail(gone);
+    expect(assign).not.toHaveBeenCalled();
+    expect(notify.error).toHaveBeenCalledWith(null, 'common.loadFailed');
   });
 
   it('only says so without a connection', () => {

@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
+import { keepHere, readKept } from './device-storage.utils';
 import { NotifyService } from './notify.service';
 
 /** The app's languages; `flag` is a drawing in flag-icons.config.ts. */
@@ -31,7 +32,7 @@ export class LanguageService {
    * device, the browser's, then the school's default language.
    */
   async init(userLocale: string | null | undefined, schoolLocale: string | null | undefined) {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = readKept(STORAGE_KEY);
     const wanted = userLocale || stored || this.browser() || schoolLocale || 'es';
     // Better another language than no texts at all, first the preloaded one.
     const others = [this.guess(), ...this.available.map((l) => l.code)];
@@ -62,8 +63,8 @@ export class LanguageService {
     }
     // Another one was chosen while this one loaded.
     if (this.translate.getCurrentLang() !== lang) return true;
-    if (remember) localStorage.setItem(STORAGE_KEY, lang);
-    localStorage.setItem(LAST_KEY, lang);
+    if (remember) keepHere(STORAGE_KEY, lang);
+    keepHere(LAST_KEY, lang);
     document.documentElement.lang = lang;
     this.current.set(lang);
     return true;
@@ -71,9 +72,7 @@ export class LanguageService {
 
   /** The language to preload, before knowing who is logged in. */
   private guess(): string {
-    return this.pick(
-      localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LAST_KEY) || this.browser() || 'es',
-    );
+    return this.pick(readKept(STORAGE_KEY) || readKept(LAST_KEY) || this.browser() || 'es');
   }
 
   /** The first of the browser's languages the app has. */

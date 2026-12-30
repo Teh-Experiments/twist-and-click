@@ -54,6 +54,15 @@ describe('LanguageService', () => {
     expect(service.current()).toBe('es');
   });
 
+  it('goes on without it when the browser keeps nothing', async () => {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('The operation is insecure.', 'SecurityError');
+    });
+    service.preload();
+    await service.init(null, 'en');
+    expect(service.current()).toBe('en');
+  });
+
   it("follows the browser's language before the school's", async () => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['pt', 'en-GB', 'es']);
     await service.init(null, 'es');

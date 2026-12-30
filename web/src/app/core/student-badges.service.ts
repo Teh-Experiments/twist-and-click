@@ -67,21 +67,23 @@ export class StudentBadgesService {
     const pinned = board.pinned.includes(ref)
       ? board.pinned.filter((p) => p !== ref)
       : [...board.pinned, ref];
+    // On screen at once, so a second pin before the answer adds to this one;
+    // the answer then only counts while nothing else has changed them.
+    const now = { ...board, pinned };
+    this.keep(now);
+    let after: Achievements = board;
     try {
-      await this.prefer({ pinned });
+      after = await this.api.achievementPreferences({ pinned });
     } catch (err) {
       this.notify.error(err);
     }
+    if (this.state() === now) this.keep(after);
   }
 
   /** Fails when it could not be saved. */
   async setHidden(hidden: boolean): Promise<void> {
-    await this.prefer({ hidden });
-  }
-
-  private async prefer(prefs: { pinned?: string[]; hidden?: boolean }): Promise<void> {
     const mine = this.asking();
-    const data = await this.api.achievementPreferences(prefs);
+    const data = await this.api.achievementPreferences({ hidden });
     if (mine()) this.keep(data);
   }
 

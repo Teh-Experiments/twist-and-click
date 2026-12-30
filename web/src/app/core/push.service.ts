@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { NoticeGroup, NoticeWays, PushDevice, PushHere, PushStatus } from './models/push.model';
 import { storeFlag, storedFlag } from '../shared/stored-flag.utils';
 import { BulletinBoardService } from './bulletin-board.service';
+import { keepHere, readKept } from './device-storage.utils';
 import { installKey } from './install-key.utils';
 import { ownAnswers, ownSignal } from './own.utils';
 import { NoticesService } from './notices.service';
@@ -222,7 +223,7 @@ export class PushService {
   /** What this browser remembers, when it is about whoever is logged in. */
   private kept(): Kept | null {
     try {
-      const kept = JSON.parse(localStorage.getItem(keptKey()) ?? 'null') as Kept | null;
+      const kept = JSON.parse(readKept(keptKey()) ?? 'null') as Kept | null;
       return kept?.user === this.session.user()?.id ? kept : null;
     } catch {
       return null;
@@ -230,19 +231,12 @@ export class PushService {
   }
 
   private keep(kept: Kept): void {
-    try {
-      localStorage.setItem(keptKey(), JSON.stringify(kept));
-    } catch {
-      // Without storage the next visit turns them off here.
-    }
+    // Without storage the next visit turns them off here.
+    keepHere(keptKey(), JSON.stringify(kept));
   }
 
   private forget(): void {
     this.device.set(null);
-    try {
-      localStorage.removeItem(keptKey());
-    } catch {
-      // Nothing was kept.
-    }
+    keepHere(keptKey(), null);
   }
 }
