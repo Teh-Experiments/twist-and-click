@@ -84,8 +84,10 @@ class Cancellations
     {
         $session->loadMissing(['danceClass.discipline', 'danceClass.level', 'danceClass.room']);
 
+        [$students, $teachers] = [$this->recipients($session), $this->teachers($session)];
+        Notices::hold($students, $teachers);
         $told = [];
-        foreach ([[$this->recipients($session), false], [$this->teachers($session), true]] as [$people, $teaching]) {
+        foreach ([[$students, false], [$teachers, true]] as [$people, $teaching]) {
             $told[] = $people->filter(function (User $user) use ($session, $news, $mail, $teaching) {
                 ['tell' => $dates, 'after' => $after] = $this->offAndOn->toTell($user, $news, [$session->id]);
                 if ($dates === []) {

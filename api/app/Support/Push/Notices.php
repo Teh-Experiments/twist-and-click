@@ -11,6 +11,7 @@ use App\Support\Mail\SchoolMail;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Mail\Mailable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Localizable;
 
@@ -69,6 +70,19 @@ class Notices
     {
         $user->notice_choices = [$group->value => ['push' => $push, 'email' => $email]] + ($user->notice_choices ?? []);
         $user->save();
+    }
+
+    /**
+     * Before news for many people inside one transaction. Each notice saved
+     * holds its person's row, in the order they are told; someone else who
+     * holds the same people by id (a term being renewed) and this would keep
+     * stopping each other.
+     *
+     * @param  Collection<int, User>  ...$people
+     */
+    public static function hold(Collection ...$people): void
+    {
+        User::lock(...collect($people)->flatMap(fn (Collection $some) => $some->pluck('id'))->unique()->values()->all());
     }
 
     /** Null when they chose not to be told about these. */
