@@ -89,7 +89,6 @@ private_closed() {
   body=$(curl -s "$BASE/$1")
   if grep -q "$2" <<<"$body"; then fail "$1 can be downloaded"; fi
 }
-private_closed api/.env.example "APP_KEY"
 private_closed api/composer.json '"require"'
 private_closed api/artisan "Illuminate"
 private_closed api/config/database.php "DB_PASSWORD"

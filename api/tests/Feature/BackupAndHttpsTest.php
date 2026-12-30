@@ -227,7 +227,7 @@ class BackupAndHttpsTest extends TestCase
         $this->assertTrue($copy->headers->hasCacheControlDirective('private'));
         $this->assertTrue($copy->headers->hasCacheControlDirective('no-store'));
         $this->postJson('/api/manager/system/backups/..%2F..%2F.env/download', $password)->assertNotFound();
-        $this->postJson('/api/manager/system/backups/backup-20270101-000000-manual.jsonl.gz/restore', $password)->assertNotFound();
+        $this->postJson('/api/manager/system/backups/backup-20270101-000000-aaaaaa-manual.jsonl.gz/restore', $password)->assertNotFound();
 
         $this->deleteJson("/api/manager/system/backups/{$name}", $password)->assertNoContent();
         $this->assertSame([], app(DatabaseBackup::class)->list());
@@ -314,6 +314,34 @@ class BackupAndHttpsTest extends TestCase
 
         $this->actingAs($this->manager)->postJson("/api/manager/system/backups/{$name}/restore", ['current_password' => 'password'])->assertStatus(500);
         $this->assertSame('Sala nueva', Room::query()->sole()->name);
+    }
+
+    /** A school that starts again with the zip of its first install: what later versions added would be left out. */
+    public function test_a_copy_from_a_newer_version_is_refused_before_anything_is_deleted(): void
+    {
+        Room::query()->create(['name' => 'Sala 1', 'capacity' => 20]);
+        $name = app(DatabaseBackup::class)->create('manual');
+        $path = $this->tmp.'/backups/'.$name;
+        $original = (string) gzdecode((string) file_get_contents($path));
+        $this->assertStringContainsString('"format":1,', $original);
+        Room::query()->update(['name' => 'Sala nueva']);
+        $restore = fn () => $this->actingAs($this->manager)->postJson("/api/manager/system/backups/{$name}/restore", ['current_password' => 'password']);
+
+        // It went through an update this version does not have.
+        $meta = json_decode((string) strtok($original, "\n"), true);
+        $later = [...$meta, 'version' => '1.3.0', 'migrations' => [...$meta['migrations'], '2027_06_01_000001_add_floor_to_rooms']];
+        file_put_contents($path, gzencode(json_encode($later).substr($original, (int) strpos($original, "\n"))));
+        $restore()->assertStatus(500)->assertJsonPath('message', 'Could not put the copy back: '.__('system.copy_newer', ['version' => '1.3.0']));
+        $this->assertSame('Sala nueva', Room::query()->sole()->name);
+
+        // Its file is written another way.
+        file_put_contents($path, gzencode(str_replace('"format":1,', '"format":2,', $original)));
+        $restore()->assertStatus(500);
+        $this->assertSame('Sala nueva', Room::query()->sole()->name);
+
+        file_put_contents($path, gzencode($original));
+        $restore()->assertOk();
+        $this->assertSame('Sala 1', Room::query()->sole()->name);
     }
 
     public function test_a_copy_that_fails_half_way_leaves_nothing_in_the_list(): void

@@ -20,4 +20,16 @@ class DatabaseDatesTest extends TestCase
             ->where('extra', 'like', '%on update%')->selectRaw("concat(table_name, '.', column_name) as name")->pluck('name');
         $this->assertSame([], $moving->all());
     }
+
+    /** Hosting often leaves the database on local time, where 02:30 doesn't exist the night the clocks go forward. */
+    public function test_the_database_is_told_that_the_app_speaks_utc(): void
+    {
+        foreach (['mysql', 'mariadb'] as $connection) {
+            $this->assertSame('+00:00', config("database.connections.$connection.timezone"));
+        }
+        if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            $this->markTestSkipped('Only MySQL and MariaDB have a time zone of their own.');
+        }
+        $this->assertSame('+00:00', DB::selectOne('select @@session.time_zone as zone')->zone);
+    }
 }

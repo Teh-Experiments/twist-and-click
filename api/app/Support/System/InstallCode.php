@@ -53,8 +53,7 @@ class InstallCode
     /** Removes the file once the school is installed. */
     public function forget(): void
     {
-        // install-code.txt: where older versions kept it.
-        foreach ([...$this->files(), $this->dir().'/install-code.txt'] as $file) {
+        foreach ($this->files() as $file) {
             if (is_file($file)) {
                 @unlink($file);
             }

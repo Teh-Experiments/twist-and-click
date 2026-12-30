@@ -63,17 +63,27 @@ class DatabaseBackup
         }
 
         try {
-            $this->line($file, [
-                'app' => 'twist-and-click',
-                'version' => config('dance.version'),
-                'reason' => $reason,
-                'created_at' => CarbonImmutable::now()->toIso8601ZuluString(),
-                'driver' => DB::connection()->getDriverName(),
-                // What the database had been through, for MissedDataSteps when it is put back.
-                'migrations' => DB::table('migrations')->orderBy('id')->pluck('migration')->all(),
-            ]);
-            // In a transaction everything is read as it was at one moment, while people go on using the app.
-            DB::transaction(fn () => array_map(fn (string $table) => $this->rows($file, $table), $this->tables()), attempts: 1);
+            // Everything is read as it was at one moment, while people go on using the app. MySQL and MariaDB
+            // have to be asked: the app has them show each query what was saved by then (config/database.php).
+            // Inside another transaction they refuse the question, and that one has its moment already.
+            if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true) && DB::transactionLevel() === 0) {
+                DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+            }
+            DB::transaction(function () use ($file, $reason) {
+                $this->line($file, [
+                    'app' => 'twist-and-click',
+                    'format' => DatabaseRestore::FORMAT,
+                    'version' => config('dance.version'),
+                    'reason' => $reason,
+                    'created_at' => CarbonImmutable::now()->toIso8601ZuluString(),
+                    'driver' => DB::getDriverName(),
+                    // What the database had been through, for MissedDataSteps when it is put back.
+                    'migrations' => DB::table('migrations')->orderBy('id')->pluck('migration')->all(),
+                ]);
+                foreach ($this->tables() as $table) {
+                    $this->rows($file, $table);
+                }
+            }, attempts: 1);
         } catch (Throwable $e) {
             gzclose($file);
             @unlink($part);
@@ -165,7 +175,7 @@ class DatabaseBackup
     /** Full path of a saved copy; null for a name that is not one. */
     public function path(string $name): ?string
     {
-        if (! preg_match('/^backup-\d{8}-\d{6}-(?:[a-z0-9]{6}-)?[a-z]+\.jsonl\.gz$/', $name)) {
+        if (! preg_match('/^backup-\d{8}-\d{6}-[a-z0-9]{6}-[a-z]+\.jsonl\.gz$/', $name)) {
             return null;
         }
         $path = $this->dir().'/'.$name;
@@ -181,17 +191,6 @@ class DatabaseBackup
     }
 
     /**
-     * Every table of the app's own database. Without naming the database,
-     * MySQL also lists the tables of any other one the same user can see.
-     *
-     * @return list<string>
-     */
-    public function allTables(): array
-    {
-        return Schema::getTableListing(Schema::getCurrentSchemaListing(), schemaQualified: false);
-    }
-
-    /**
      * The tables to copy, each after the tables it points to, so rows can be
      * put back in that order (and deleted in the reverse one).
      *
@@ -199,7 +198,9 @@ class DatabaseBackup
      */
     public function tables(): array
     {
-        $tables = array_values(array_diff($this->allTables(), self::SKIP));
+        // Without naming the database, MySQL also lists the tables of any other one the same user can see.
+        $all = Schema::getTableListing(Schema::getCurrentSchemaListing(), schemaQualified: false);
+        $tables = array_values(array_diff($all, self::SKIP));
         $parents = [];
         foreach ($tables as $table) {
             $parents[$table] = array_values(array_intersect(

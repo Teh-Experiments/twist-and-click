@@ -57,8 +57,6 @@ export const routes: Routes = [
                     (m) => m.ManagerHomeComponent,
                   ),
               },
-              // The weekly timetable is now part of the calendar.
-              { path: 'timetable', redirectTo: 'calendar' },
               {
                 path: 'calendar',
                 title: 'nav.calendar',

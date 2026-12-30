@@ -29,7 +29,8 @@ común; en los demás las opciones se llaman de forma parecida.
 En el panel del hosting, busca **Seleccionar versión de PHP** o **MultiPHP
 Manager** (en Plesk: **Configuración de PHP**). Elige **8.3** o una más nueva
 para tu dominio y guarda. Si el panel muestra ahí las extensiones de PHP, activa
-**zip**: la aplicación solo la necesita para añadir un estilo desde un ZIP.
+**zip** y **sodium**: la aplicación solo necesita la primera para añadir un
+estilo desde un ZIP, y la segunda para avisarte de que hay una versión nueva.
 
 ## 2. Crea la dirección de la aplicación
 
@@ -336,7 +337,9 @@ el hosting nuevo. Si los datos de la base de datos cambian, corrige los valores
 **Empezar de nuevo a partir de una copia descargada.**
 
 1. Instala la aplicación en el hosting nuevo como en los pasos 1 a 5, con una
-   base de datos nueva y vacía. Sirve cualquier nombre de escuela y cualquier
+   base de datos nueva y vacía. Usa la versión más reciente, nunca una anterior
+   a la que tenía la escuela: la aplicación rechaza una copia guardada con una
+   versión más nueva que ella. Sirve cualquier nombre de escuela y cualquier
    gestor: la copia los sustituye.
 2. En el Administrador de archivos, abre el `api/.env` nuevo y cambia su línea
    `APP_KEY` por la del `api/.env` que guardaste.
@@ -449,6 +452,4 @@ https en un Chrome, Edge o Safari actualizado; en otro caso se envía el origina
 si es un vídeo H.264 de hasta 200 MB.
 
 **Servidor propio con nginx.** Para personas técnicas: el zip incluye
-`nginx.conf.example` con la configuración equivalente a los `.htaccess`. Si
-instalaste una versión anterior, añade `client_max_body_size` y `media-src` del
-ejemplo nuevo, que los vídeos resumen necesitan.
+`nginx.conf.example` con la configuración equivalente a los `.htaccess`.

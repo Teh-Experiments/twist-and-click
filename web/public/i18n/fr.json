@@ -929,6 +929,11 @@
         "ok": "Activée : des habillages peuvent être ajoutés depuis un ZIP.",
         "warn": "Désactivée : impossible d'ajouter des habillages depuis un ZIP. Activez l'extension zip dans le panneau de votre hébergeur, là où l'on choisit la version de PHP. Tout le reste fonctionne sans elle."
       },
+      "sodium": {
+        "title": "Extension sodium de PHP",
+        "ok": "Activée : l'application peut vérifier que l'avis d'une nouvelle version est authentique.",
+        "warn": "Désactivée : l'application ne peut pas vérifier que l'avis d'une nouvelle version est authentique et ne l'affiche jamais. Activez l'extension sodium dans le panneau de votre hébergeur, là où l'on choisit la version de PHP. Tout le reste fonctionne sans elle."
+      },
       "two_factor": {
         "title": "Connexion en deux étapes des responsables",
         "ok": "Tous les responsables se connectent aussi avec un code d'une application d'authentification.",

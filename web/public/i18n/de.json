@@ -929,6 +929,11 @@
         "ok": "Aktiv: Designs lassen sich aus einer ZIP-Datei hinzufügen.",
         "warn": "Nicht aktiv, daher lassen sich keine Designs aus einer ZIP-Datei hinzufügen. Aktiviere die Erweiterung zip in deiner Hosting-Verwaltung, dort, wo du die PHP-Version wählst. Alles andere funktioniert auch ohne sie."
       },
+      "sodium": {
+        "title": "sodium-Erweiterung von PHP",
+        "ok": "Aktiv: Die App kann prüfen, ob der Hinweis auf eine neue Version echt ist.",
+        "warn": "Nicht aktiv, daher kann die App nicht prüfen, ob der Hinweis auf eine neue Version echt ist, und zeigt ihn nie an. Aktiviere die Erweiterung sodium in deiner Hosting-Verwaltung, dort, wo du die PHP-Version wählst. Alles andere funktioniert auch ohne sie."
+      },
       "two_factor": {
         "title": "Zwei-Schritt-Login der Verwaltung",
         "ok": "Alle in der Verwaltung loggen sich zusätzlich mit einem Code aus einer Authenticator-App ein.",

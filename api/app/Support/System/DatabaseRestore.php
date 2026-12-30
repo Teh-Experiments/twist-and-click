@@ -27,6 +27,9 @@ class DatabaseRestore
         'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at',
     ];
 
+    /** The shape of a copy's file. A version that changes it writes a higher number, and the ones before refuse it. */
+    public const FORMAT = 1;
+
     /** A batch is sent before it gets longer than this: a server refuses a very long one (posters are kept in the rows). */
     private const BATCH_BYTES = 1_000_000;
 
@@ -51,6 +54,12 @@ class DatabaseRestore
         if (($meta['app'] ?? null) !== 'twist-and-click') {
             gzclose($file);
             throw new RuntimeException('This file is not a Twist and Click copy.');
+        }
+        // A newer version's copy holds what this one has no place for: it would be left out without a word.
+        $unknown = array_diff($meta['migrations'] ?? [], DB::table('migrations')->pluck('migration')->all());
+        if (($meta['format'] ?? self::FORMAT) > self::FORMAT || $unknown !== []) {
+            gzclose($file);
+            throw new RuntimeException(__('system.copy_newer', ['version' => $meta['version'] ?? '?']));
         }
 
         $tables = $this->copies->tables();

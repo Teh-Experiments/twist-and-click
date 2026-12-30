@@ -10,6 +10,7 @@ return [
     'test_email_failed' => 'Die E-Mail konnte nicht gesendet werden: :error',
     'backup_failed' => 'Es konnte keine Kopie der Datenbank gespeichert werden: :error',
     'restore_failed' => 'Die Kopie konnte nicht zurückgespielt werden: :error',
+    'copy_newer' => 'Diese Kopie wurde mit Version :version gespeichert, die neuer ist als die hier installierte. Aktualisiere zuerst die App und spiele die Kopie dann zurück.',
     'https_needs_https' => 'Öffne die App zuerst mit https://, um zu prüfen, ob das Zertifikat funktioniert.',
     'https_not_writable' => 'Die App kann ihre .htaccess-Datei hier nicht ändern. Bitte deinen Hoster, HTTPS zu erzwingen.',
     'demo_locked' => 'In der Demo nicht verfügbar.',

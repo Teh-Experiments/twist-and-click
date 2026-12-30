@@ -30,8 +30,9 @@ Verwaltungen auf Englisch sind; andere verwenden ähnliche Namen.
 Suche in der Verwaltung deines Hostings **PHP-Version auswählen** (Select PHP
 Version) oder **MultiPHP Manager** (in Plesk: **PHP-Einstellungen**). Wähle für
 deine Domain **8.3** oder neuer und speichere. Zeigt die Verwaltung dort die
-Erweiterungen von PHP, aktiviere **zip**: Die App braucht sie nur, um ein Design
-aus einer ZIP-Datei hinzuzufügen.
+Erweiterungen von PHP, aktiviere **zip** und **sodium**: Die App braucht die
+erste nur, um ein Design aus einer ZIP-Datei hinzuzufügen, und die zweite nur,
+um dir zu sagen, dass es eine neue Version gibt.
 
 ## 2. Die Adresse der App anlegen
 
@@ -337,8 +338,10 @@ Anbieter. Wenn sich die Angaben zur Datenbank ändern, korrigiere die Werte mit
 **Mit einer heruntergeladenen Kopie neu anfangen.**
 
 1. Installiere die App beim neuen Hosting wie in den Schritten 1 bis 5, mit einer
-   neuen, leeren Datenbank. Schulname und Verwaltungskonto sind egal: Die Kopie
-   ersetzt sie.
+   neuen, leeren Datenbank. Nimm die neueste Version, nie eine ältere als die,
+   die die Schule hatte: Die App lehnt eine Kopie ab, die mit einer neueren
+   Version als ihrer eigenen gespeichert wurde. Schulname und Verwaltungskonto
+   sind egal: Die Kopie ersetzt sie.
 2. Öffne im Dateimanager die neue `api/.env` und ersetze ihre Zeile `APP_KEY`
    durch die aus der `api/.env`, die du aufbewahrt hast.
 3. Logge dich ein und öffne **Einstellungen > System**. Die App speichert ihre
@@ -451,5 +454,4 @@ geschickt, wenn es ein H.264-Video mit höchstens 200 MB ist.
 
 **Dein eigener Server mit nginx.** Für Leute mit technischer Erfahrung: Die ZIP-Datei
 enthält `nginx.conf.example` mit der Konfiguration, die den `.htaccess`-Dateien
-entspricht. Wenn du eine frühere Version installiert hast, ergänze `client_max_body_size`
-und `media-src` aus dem neuen Beispiel; die Recap-Videos brauchen sie.
+entspricht.

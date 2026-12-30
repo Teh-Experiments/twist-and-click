@@ -10,6 +10,7 @@ return [
     'test_email_failed' => 'The email could not be sent: :error',
     'backup_failed' => 'Could not save a copy of the database: :error',
     'restore_failed' => 'Could not put the copy back: :error',
+    'copy_newer' => 'This copy was saved by version :version, which is newer than the one installed here. Update the app first, then put the copy back.',
     'https_needs_https' => 'Open the app with https:// first, to check that the certificate works.',
     'https_not_writable' => 'The app cannot change its .htaccess file here. Ask your hosting to force HTTPS.',
     'demo_locked' => 'Not available in the demo.',

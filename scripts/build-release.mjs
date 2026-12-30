@@ -94,6 +94,9 @@ const API_EXCLUDES = [
   "UPDATE_KEY",
   // Development tools' settings: their packages are not installed in a release.
   "config/scramble.php",
+  // For developers: the tests' description of the API, and a .env that opens the app without the wizard.
+  "openapi.json",
+  ".env.example",
 ];
 
 // Only what git tracks goes in: a copy of the database or a note someone left in

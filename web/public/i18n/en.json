@@ -929,6 +929,11 @@
         "ok": "On: skins can be added from a ZIP.",
         "warn": "Off, so skins can't be added from a ZIP. Turn on the zip extension in your hosting panel, where you choose the PHP version. Everything else works without it."
       },
+      "sodium": {
+        "title": "PHP's sodium extension",
+        "ok": "On: the app can check that the notice of a new version is genuine.",
+        "warn": "Off, so the app can't check that the notice of a new version is genuine and never shows it. Turn on the sodium extension in your hosting panel, where you choose the PHP version. Everything else works without it."
+      },
       "two_factor": {
         "title": "Two-step login for managers",
         "ok": "Every manager logs in with a code from an authenticator app too.",

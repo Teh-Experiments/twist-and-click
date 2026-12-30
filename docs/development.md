@@ -20,8 +20,10 @@ change follows are in [CLAUDE.md](../CLAUDE.md); how to send one is in
 Requirements: PHP 8.3+, Composer, Node 22+ and pnpm 12 (`npm install -g pnpm@12`,
 or `corepack enable`, which picks the version pinned in `package.json`).
 PHP needs the extensions the installer checks (`required_extensions` in
-`api/config/dance.php`, `pdo_mysql` among them) plus `pdo_sqlite` and `sodium`
-for the tests; the Windows builds ship some of them commented out in `php.ini`.
+`api/config/dance.php`, `pdo_mysql` among them) plus `pdo_sqlite` for the tests
+and `sodium`, which checks the signature of the new-version notice (a school
+without it gets a warning in Health); the Windows builds ship some of them
+commented out in `php.ini`.
 
 ```bash
 # API, on http://127.0.0.1:8000
@@ -479,6 +481,13 @@ migrations the copy never had. So `data()` changes rows and never tables, works
 on rows it has seen before, and gives every new required column a default. What
 it needs to read can't be dropped in the same release, since the copy's values
 for columns that no longer exist are left out.
+
+The other way round is refused: a copy's first line names the migrations its
+database had gone through and the format of the file
+(`DatabaseRestore::FORMAT`), and a version doesn't put back a copy that names a
+migration it doesn't have or a higher format, because it would leave out what
+it has no place for. Raise the format when the file itself is written another
+way.
 
 ## How the pieces fit in production
 
