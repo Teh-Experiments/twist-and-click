@@ -22,12 +22,11 @@ type Tab = AppearanceTabComponent & {
   setAccent(hex: string | null): void;
   setSkin(id: string): void;
   skinChanged(id: string): Promise<void>;
-  skin(): string;
+  look(): { skin: string; logo: string | null };
   reset(): void;
   removeLogo(): void;
   pickLogo(e: Event): Promise<void>;
   dirty(): boolean;
-  logoPreview(): string | null;
 };
 
 describe('AppearanceTabComponent', () => {
@@ -96,7 +95,7 @@ describe('AppearanceTabComponent', () => {
     });
     input.dispatchEvent(new Event('change'));
     await settle(fixture);
-    expect(tab.logoPreview()).toBe('data:image/webp;base64,AA');
+    expect(tab.look().logo).toBe('data:image/webp;base64,AA');
     expect(sizes).toEqual([[512, 256]]);
     clickButton(el, 'common.save');
     await settle(fixture);
@@ -118,7 +117,7 @@ describe('AppearanceTabComponent', () => {
     expect(setAccent).toHaveBeenLastCalledWith(null);
     expect(tab.dirty()).toBe(true);
     tab.removeLogo();
-    expect(tab.logoPreview()).toBeNull();
+    expect(tab.look().logo).toBeNull();
     await tab.save();
     expect(api.save).toHaveBeenCalledWith(
       expect.objectContaining({ accent_color: null, logo: null }),
@@ -127,7 +126,7 @@ describe('AppearanceTabComponent', () => {
 
   it('tries out a skin on the whole app and saves it', async () => {
     const { fixture, el, tab, api, setSkin } = await render();
-    expect(tab.skin()).toBe('escenario');
+    expect(tab.look().skin).toBe('escenario');
     expect(el.querySelector('[data-skin-id="escenario"]')!.getAttribute('aria-checked')).toBe(
       'true',
     );
@@ -184,14 +183,14 @@ describe('AppearanceTabComponent', () => {
 
   it('goes back to the default look when the skin it wears is removed', async () => {
     const { fixture, tab, skins, load, setSkin } = await render(schoolSettings({ skin: 'neon' }));
-    expect(tab.skin()).toBe('neon');
+    expect(tab.look().skin).toBe('neon');
     skins.list.mockResolvedValue(skinList({ data: [] }));
     await fixture.debugElement.injector.get(SkinsService).load();
     await tab.skinChanged('neon');
     fixture.detectChanges();
     expect(load).toHaveBeenCalled();
     expect(setSkin).toHaveBeenLastCalledWith('escenario');
-    expect(tab.skin()).toBe('escenario');
+    expect(tab.look().skin).toBe('escenario');
     expect(tab.dirty()).toBe(false);
   });
 
@@ -237,7 +236,7 @@ describe('AppearanceTabComponent', () => {
 
   it('starts from the default look when the school has none', async () => {
     const { tab } = await render(schoolSettings({ accent_color: null, logo_url: null }));
-    expect(tab.logoPreview()).toBeNull();
+    expect(tab.look().logo).toBeNull();
     tab.removeLogo();
     expect(tab.dirty()).toBe(false);
   });
