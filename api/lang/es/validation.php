@@ -268,5 +268,6 @@ return [
         'group' => 'tipo de aviso',
         'push' => 'notificaciones en dispositivos',
         'push_enabled' => 'notificaciones',
+        'usage' => 'uso',
     ],
 ];

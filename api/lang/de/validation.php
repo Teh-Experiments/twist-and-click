@@ -268,5 +268,6 @@ return [
         'group' => 'Art der Mitteilung',
         'push' => 'Mitteilungen auf Geräten',
         'push_enabled' => 'Mitteilungen',
+        'usage' => 'Nutzung',
     ],
 ];

@@ -389,6 +389,7 @@ return [
         'group' => 'kind of notice',
         'push' => 'notifications on devices',
         'push_enabled' => 'notifications',
+        'usage' => 'usage',
     ],
 
 ];

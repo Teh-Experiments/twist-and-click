@@ -268,5 +268,6 @@ return [
         'group' => 'type de notification',
         'push' => 'notifications sur les appareils',
         'push_enabled' => 'notifications',
+        'usage' => 'utilisation',
     ],
 ];
