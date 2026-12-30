@@ -48,7 +48,7 @@ final readonly class StudentBundles
         $couples = IncomeCouples::of($term);
         $stretches = $enrolments->map(fn (Enrolment $e) => OwedClass::of($e, $term))->filter()
             ->flatMap(fn (OwedClass $o) => $o->stretches($couples))
-            ->filter(IncomeSpans::countsForBundles(...))->values()->all();
+            ->filter(fn (array $stretch) => IncomeSpans::countsForBundles($stretch))->values()->all();
 
         // A span without a name is a class paid on its own.
         return array_values(array_filter(IncomeSpans::bundleSpans($stretches),

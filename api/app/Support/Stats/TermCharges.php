@@ -81,7 +81,7 @@ class TermCharges
         $couples = IncomeCouples::of($term);
         $toRenew = IncomeCouples::renewing($expected, $enrolments, $couples);
         $stretches = $owed->flatMap(fn (OwedClass $o) => $o->stretches($o->renews || ! $couples->have($o->enrolment) ? $toRenew : $couples));
-        [$together, $alone] = $stretches->partition(IncomeSpans::countsForBundles(...));
+        [$together, $alone] = $stretches->partition(fn (array $stretch) => IncomeSpans::countsForBundles($stretch));
         $bundles = $together->groupBy(fn (array $s) => $s['of']->enrolment->user_id)
             ->flatMap(fn (Collection $mine) => IncomeSpans::bundleSpans($mine->values()->all()));
 
