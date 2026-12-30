@@ -346,8 +346,8 @@ Anbieter. Wenn sich die Angaben zur Datenbank ändern, korrigiere die Werte mit
    durch die aus der `api/.env`, die du aufbewahrt hast.
 3. Logge dich ein und öffne **Einstellungen > System**. Die App speichert ihre
    erste Kopie und legt dabei den Ordner `api/storage/app/private/backups` an.
-4. Lade deine Kopie in diesen Ordner hoch und lade die Seite neu: Sie steht in der
-   Liste.
+4. Lade deine Kopie in diesen Ordner hoch, mit dem Namen, unter dem sie
+   heruntergeladen wurde, und lade die Seite neu: Sie steht in der Liste.
 5. Klick bei ihr auf **Diese Kopie zurückspielen** und gib dein Passwort ein.
 6. Logge dich noch einmal ein, jetzt mit der E-Mail-Adresse und dem Passwort, die
    du in der Schule hattest. Das Verwaltungskonto aus Schritt 1 gibt es nicht mehr.

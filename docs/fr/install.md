@@ -366,8 +366,8 @@ changent, corrigez les valeurs `DB_` dans `api/.env`.
    sa ligne `APP_KEY` par celle du `api/.env` que vous avez gardé.
 3. Connectez-vous et ouvrez **Paramètres > Système**. L'application enregistre
    sa première copie, ce qui crée le dossier `api/storage/app/private/backups`.
-4. Envoyez votre copie dans ce dossier et rechargez la page : elle apparaît dans
-   la liste.
+4. Envoyez votre copie dans ce dossier, sous le nom avec lequel elle a été
+   téléchargée, et rechargez la page : elle apparaît dans la liste.
 5. Cliquez sur **Restaurer cette copie** sur celle-ci et saisissez votre mot de
    passe.
 6. Reconnectez-vous, cette fois avec l'e-mail et le mot de passe que vous aviez

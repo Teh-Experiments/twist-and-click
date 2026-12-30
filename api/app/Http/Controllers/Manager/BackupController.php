@@ -8,6 +8,7 @@ use App\Support\Security\Audit;
 use App\Support\System\DatabaseBackup;
 use App\Support\System\DatabaseRestore;
 use App\Support\System\HttpsRule;
+use App\Support\System\SavedCopies;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -20,14 +21,14 @@ use Throwable;
  */
 class BackupController extends Controller
 {
-    public function __construct(private readonly DatabaseBackup $backups) {}
+    public function __construct(private readonly DatabaseBackup $backups, private readonly SavedCopies $copies) {}
 
     /**
      * @response array{data: list<array{name: string, size: int, reason: string, created_at: string}>}
      */
     public function index(): JsonResponse
     {
-        return response()->json(['data' => $this->backups->list()]);
+        return response()->json(['data' => $this->copies->list()]);
     }
 
     /**
@@ -47,13 +48,13 @@ class BackupController extends Controller
             return response()->json(['message' => __('system.backup_failed', ['error' => $e->getMessage()])], 500);
         }
 
-        return response()->json(['name' => $name, 'data' => $this->backups->list()], 201);
+        return response()->json(['name' => $name, 'data' => $this->copies->list()], 201);
     }
 
     /** The whole school's data in one file: only for a manager who types their password again. */
     public function download(Request $request, string $name): BinaryFileResponse
     {
-        $path = $this->backups->path($name) ?? abort(404);
+        $path = $this->copies->path($name) ?? abort(404);
         $this->confirmPassword($request);
         Audit::record('backup_downloaded', detail: $name);
 
@@ -71,7 +72,7 @@ class BackupController extends Controller
      */
     public function restore(Request $request, string $name, DatabaseRestore $restore): JsonResponse
     {
-        abort_if($this->backups->path($name) === null, 404);
+        abort_if($this->copies->path($name) === null, 404);
         $this->confirmPassword($request);
         try {
             // Before the copy of now and the line in the activity log: a copy that is refused changes nothing.
@@ -90,9 +91,9 @@ class BackupController extends Controller
 
     public function destroy(Request $request, string $name): JsonResponse
     {
-        abort_if($this->backups->path($name) === null, 404);
+        abort_if($this->copies->path($name) === null, 404);
         $this->confirmPassword($request);
-        abort_unless($this->backups->delete($name), 404);
+        abort_unless($this->copies->delete($name), 404);
         Audit::record('backup_deleted', detail: $name);
 
         return response()->json(null, 204);

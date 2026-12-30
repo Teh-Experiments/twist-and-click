@@ -319,7 +319,8 @@ details change, correct the `DB_` values in `api/.env`.
    with the one from the `api/.env` you kept.
 3. Log in and open **Settings > System**. The app saves its first copy, which
    creates the folder `api/storage/app/private/backups`.
-4. Upload your copy to that folder and reload the page: it is in the list.
+4. Upload your copy to that folder, with the name it was downloaded with, and
+   reload the page: it is in the list.
 5. Click **Put this copy back** on it and type your password.
 6. Log in again, now with the email and password you had at the school. The
    manager of step 1 is gone.

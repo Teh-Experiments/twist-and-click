@@ -345,7 +345,8 @@ el hosting nuevo. Si los datos de la base de datos cambian, corrige los valores
    `APP_KEY` por la del `api/.env` que guardaste.
 3. Entra y abre **Ajustes > Sistema**. La aplicación guarda su primera copia, y
    con ella crea la carpeta `api/storage/app/private/backups`.
-4. Sube tu copia a esa carpeta y recarga la página: aparece en la lista.
+4. Sube tu copia a esa carpeta, con el nombre con el que se descargó, y recarga
+   la página: aparece en la lista.
 5. Pulsa **Recuperar esta copia** en ella y escribe tu contraseña.
 6. Entra otra vez, ahora con el correo y la contraseña que tenías en la
    escuela. El gestor del paso 1 ya no existe.

@@ -48,7 +48,7 @@ class HealthCheck
         private readonly RecapFiles $recaps,
         private readonly SenderDomain $sender,
         private readonly OwnFiles $files,
-        private readonly DatabaseBackup $backups,
+        private readonly SavedCopies $copies,
         private readonly PushServices $pushServices,
     ) {}
 
@@ -169,7 +169,7 @@ class HealthCheck
      */
     private function copies(): array
     {
-        $last = $this->backups->newest();
+        $last = $this->copies->newest();
         $downloaded = AuditEvent::query()->where('action', 'backup_downloaded')->max('created_at');
         $downloaded = $downloaded ? CarbonImmutable::parse($downloaded) : null;
         $state = match (true) {
