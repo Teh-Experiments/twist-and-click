@@ -20,18 +20,19 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /** The three example schools: Swingeando (the default), Bosque Swing and Cabaret Swing. */
 class DemoSchoolsTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
         CarbonImmutable::setTestNow('2026-11-18 10:00:00');
-        Setting::query()->create(['school_name' => 'Mine', 'timezone' => 'Europe/Madrid', 'locale' => 'es']);
+        $this->makeSchool(['school_name' => 'Mine', 'locale' => 'es']);
     }
 
     public function test_bosque_has_its_timetable_term_prices_and_fifty_students(): void

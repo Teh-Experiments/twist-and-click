@@ -49,12 +49,6 @@ class AttendanceCacheTest extends TestCase
         Enrolment::query()->create(['user_id' => $this->fran->id, 'dance_class_id' => $this->lindy->id, 'term_id' => $this->january->id, 'role' => 'follower']);
     }
 
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
     private function stats(): array
     {
         return $this->actingAs($this->manager)->getJson("/api/manager/stats?term_id={$this->january->id}")->assertOk()->json();
@@ -62,7 +56,7 @@ class AttendanceCacheTest extends TestCase
 
     private function held(string $date): ClassSession
     {
-        return ClassSession::query()->where('dance_class_id', $this->lindy->id)->where('date', $date)->firstOrFail();
+        return $this->sessionOn($date);
     }
 
     public function test_figures_are_kept_until_something_changes(): void

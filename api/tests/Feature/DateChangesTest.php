@@ -125,7 +125,7 @@ class DateChangesTest extends CouplesTestCase
     {
         $other = DanceClass::query()->create(['discipline_id' => $this->lindy->discipline_id, 'level_id' => $this->lindy->level_id, 'room_id' => $this->lindy->room_id, 'weekday' => 2, 'starts_at' => '20:30', 'duration_minutes' => 60]);
         app(SessionScheduler::class)->syncAll();
-        $moved = ClassSession::query()->where('dance_class_id', $other->id)->where('date', '2027-01-19')->sole();
+        $moved = $this->sessionOn('2027-01-19', $other);
         $url = "/api/manager/sessions/{$this->date->id}";
         $this->actingAs($this->manager)->patchJson($url, ['status' => 'cancelled', 'notify' => false])->assertOk();
         $this->change(['starts_at' => '19:00'], $moved)->assertOk();

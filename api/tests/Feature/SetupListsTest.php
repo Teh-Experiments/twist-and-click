@@ -89,7 +89,5 @@ class SetupListsTest extends TestCase
         $this->getJson("/api/manager/terms/{$january->id}/enrolments")->assertOk()
             ->assertJsonPath('classes.0.capacity', 30)
             ->assertJsonPath('classes.0.counts.total', 3);
-
-        CarbonImmutable::setTestNow();
     }
 }

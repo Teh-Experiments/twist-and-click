@@ -2,9 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\ClassSession;
 use App\Models\DanceClass;
-use App\Models\Enrolment;
 use App\Models\OutboxMessage;
 use App\Models\Term;
 use App\Models\User;
@@ -57,21 +55,6 @@ abstract class CouplesTestCase extends TestCase
         CarbonImmutable::setTestNow('2027-01-11 10:00:00');
     }
 
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
-    /** In the class from the start of the term. */
-    protected function enrol(User $student, ?string $role, ?DanceClass $class = null, ?Term $term = null): Enrolment
-    {
-        return Enrolment::query()->create([
-            'user_id' => $student->id, 'dance_class_id' => ($class ?? $this->lindy)->id,
-            'term_id' => ($term ?? $this->term)->id, 'role' => $role,
-        ]);
-    }
-
     /** Links them, from today's point of view, and returns the couple's id. */
     protected function link(User $one, User $other, ?DanceClass $class = null): int
     {
@@ -91,11 +74,6 @@ abstract class CouplesTestCase extends TestCase
         return collect($this->actingAs($this->manager)
             ->getJson('/api/manager/classes/'.($class ?? $this->lindy)->id.'/enrolments?term_id='.($term ?? $this->term)->id)->assertOk()->json('data'))
             ->mapWithKeys(fn (array $e) => [$e['student']['name'] => $e['partner']['name'] ?? null])->sortKeys()->all();
-    }
-
-    protected function sessionOn(string $date, ?DanceClass $class = null): ClassSession
-    {
-        return ClassSession::query()->where('dance_class_id', ($class ?? $this->lindy)->id)->where('date', $date)->firstOrFail();
     }
 
     /** @return list<string> who has been written to about their partner, and the subject */

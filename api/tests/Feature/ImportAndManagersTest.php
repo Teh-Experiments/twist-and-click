@@ -2,18 +2,18 @@
 
 namespace Tests\Feature;
 
-use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\Invitation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /** Importing students from a spreadsheet, and more than one manager. */
 class ImportAndManagersTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     private User $manager;
 
@@ -21,7 +21,7 @@ class ImportAndManagersTest extends TestCase
     {
         parent::setUp();
         Notification::fake();
-        Setting::query()->create(['school_name' => 'Swing', 'timezone' => 'Europe/Madrid', 'locale' => 'en']);
+        $this->makeSchool();
         $this->manager = User::factory()->manager()->create(['name' => 'Marta']);
         $this->actingAs($this->manager);
     }

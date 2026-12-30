@@ -7,16 +7,17 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 class SecurityTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::query()->create(['school_name' => 'Test School', 'timezone' => 'Europe/Madrid', 'locale' => 'en']);
+        $this->makeSchool(['school_name' => 'Test School']);
     }
 
     public function test_weak_passwords_are_refused_on_profile_change(): void

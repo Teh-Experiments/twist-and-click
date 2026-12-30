@@ -11,19 +11,20 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /** Settings > System says when a newer version is out (checked once a day). */
 class UpdateCheckTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     private User $manager;
 
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::query()->create(['school_name' => 'Swing BCN', 'timezone' => 'Europe/Madrid', 'locale' => 'es']);
+        $this->makeSchool(['school_name' => 'Swing BCN', 'locale' => 'es']);
         $this->manager = User::factory()->manager()->create();
         config(['dance.version' => '1.0.0', 'dance.update_url' => 'https://example.com/latest.json']);
     }

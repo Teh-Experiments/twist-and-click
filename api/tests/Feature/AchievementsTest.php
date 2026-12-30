@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Absence;
 use App\Models\Achievement;
-use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Models\RecoveryUse;
@@ -57,33 +56,23 @@ class AchievementsTest extends TestCase
         app(SessionScheduler::class)->syncAll();
 
         $this->fran = User::factory()->create(['name' => 'Fran']);
-        $this->enrol($this->fran, $this->beginners, $this->autumn, 'follower');
-        $this->enrol($this->fran, $this->intermediate, $this->january, 'follower');
-        $this->enrol($this->fran, $this->balboa, $this->january, 'leader');
+        $this->enrol($this->fran, 'follower', $this->beginners, $this->autumn);
+        $this->enrol($this->fran, 'follower', $this->intermediate, $this->january);
+        $this->enrol($this->fran, 'leader', $this->balboa, $this->january);
         CarbonImmutable::setTestNow('2027-01-18 10:00:00');
 
         $this->absent($this->beginners, '2026-10-13');
         RecoveryUse::query()->create(['user_id' => $this->fran->id, 'used_on' => '2026-10-16']);
         $this->absent($this->beginners, '2026-11-10', late: true);
         SpotClaim::query()->create([
-            'user_id' => $this->fran->id, 'class_session_id' => $this->on($this->beginners, '2027-01-05')->id,
+            'user_id' => $this->fran->id, 'class_session_id' => $this->sessionOn('2027-01-05', $this->beginners)->id,
             'role' => 'follower', 'claimed_at' => '2027-01-05 16:30:00',
         ]);
     }
 
-    private function enrol(User $student, DanceClass $class, Term $term, string $role): void
-    {
-        Enrolment::query()->create(['user_id' => $student->id, 'dance_class_id' => $class->id, 'term_id' => $term->id, 'role' => $role]);
-    }
-
-    private function on(DanceClass $class, string $date): ClassSession
-    {
-        return ClassSession::query()->where('dance_class_id', $class->id)->where('date', $date)->firstOrFail();
-    }
-
     private function absent(DanceClass $class, string $date, bool $late = false): void
     {
-        Absence::query()->create(['user_id' => $this->fran->id, 'class_session_id' => $this->on($class, $date)->id, 'noticed_at' => now(), 'late' => $late]);
+        Absence::query()->create(['user_id' => $this->fran->id, 'class_session_id' => $this->sessionOn($date, $class)->id, 'noticed_at' => now(), 'late' => $late]);
     }
 
     /** @return array<string, list<int>> The steps earned, by badge. */
@@ -191,8 +180,8 @@ class AchievementsTest extends TestCase
     public function test_two_levels_started_together_are_no_step_up(): void
     {
         $gus = User::factory()->create();
-        $this->enrol($gus, $this->beginners, $this->autumn, 'leader');
-        $this->enrol($gus, $this->intermediate, $this->autumn, 'leader');
+        $this->enrol($gus, 'leader', $this->beginners, $this->autumn);
+        $this->enrol($gus, 'leader', $this->intermediate, $this->autumn);
 
         $this->actingAs($gus)->getJson('/api/student/achievements')->assertOk();
 
@@ -261,13 +250,13 @@ class AchievementsTest extends TestCase
     {
         $next = $this->makeTerm('Autumn 27', '2027-09-01', '2027-12-31', 'quarterly');
         app(SessionScheduler::class)->syncAll();
-        $this->enrol($this->fran, $this->intermediate, $next, 'follower');
+        $this->enrol($this->fran, 'follower', $this->intermediate, $next);
         // In January she had left Intermediate by the day she covered a spot there.
         Enrolment::query()->where('dance_class_id', $this->intermediate->id)->where('term_id', $this->january->id)->update(['ends_on' => '2027-01-27']);
         foreach ([[$this->balboa, '2027-09-07'], [$this->beginners, '2027-09-07']] as [$class, $date]) {
-            SpotClaim::query()->create(['user_id' => $this->fran->id, 'class_session_id' => $this->on($class, $date)->id, 'role' => 'follower', 'claimed_at' => '2027-09-01 10:00:00']);
+            SpotClaim::query()->create(['user_id' => $this->fran->id, 'class_session_id' => $this->sessionOn($date, $class)->id, 'role' => 'follower', 'claimed_at' => '2027-09-01 10:00:00']);
         }
-        SpotClaim::query()->create(['user_id' => $this->fran->id, 'class_session_id' => $this->on($this->intermediate, '2027-01-28')->id, 'role' => 'follower', 'claimed_at' => '2027-01-20 10:00:00']);
+        SpotClaim::query()->create(['user_id' => $this->fran->id, 'class_session_id' => $this->sessionOn('2027-01-28', $this->intermediate)->id, 'role' => 'follower', 'claimed_at' => '2027-01-20 10:00:00']);
         CarbonImmutable::setTestNow('2027-09-10 10:00:00');
 
         $res = $this->actingAs($this->fran)->getJson('/api/student/achievements')->assertOk();

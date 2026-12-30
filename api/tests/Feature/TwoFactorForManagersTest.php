@@ -8,6 +8,7 @@ use App\Support\Security\Totp;
 use App\Support\Security\TwoFactor;
 use App\Support\System\DatabaseStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /**
@@ -16,7 +17,7 @@ use Tests\TestCase;
  */
 class TwoFactorForManagersTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     private User $ana;
 
@@ -25,7 +26,7 @@ class TwoFactorForManagersTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::query()->create(['school_name' => 'Swing BCN', 'timezone' => 'Europe/Madrid', 'locale' => 'en']);
+        $this->makeSchool(['school_name' => 'Swing BCN']);
         $this->ana = User::factory()->manager()->create(['name' => 'Ana']);
         $this->joan = User::factory()->manager()->create(['name' => 'Joan']);
         $this->turnOn($this->ana);

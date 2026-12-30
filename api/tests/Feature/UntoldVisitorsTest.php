@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Holiday;
 use App\Models\Room;
@@ -40,20 +39,9 @@ class UntoldVisitorsTest extends TestCase
         $this->winter = $this->makeTerm('Winter', '2027-01-04', '2027-01-31');
         $this->lindy = $this->makeClass();
         app(SessionScheduler::class)->syncAll();
-        $this->on('2027-01-12')->visitors()->create(['name' => 'Ana', 'role' => 'leader']);
-        $this->on('2027-01-19')->visitors()->create(['name' => 'Rui', 'role' => 'leader']);
+        $this->sessionOn('2027-01-12')->visitors()->create(['name' => 'Ana', 'role' => 'leader']);
+        $this->sessionOn('2027-01-19')->visitors()->create(['name' => 'Rui', 'role' => 'leader']);
         $this->actingAs(User::factory()->manager()->create());
-    }
-
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
-    private function on(string $date): ClassSession
-    {
-        return ClassSession::query()->where('dance_class_id', $this->lindy->id)->where('date', $date)->firstOrFail();
     }
 
     private function change(array $data)
@@ -92,9 +80,9 @@ class UntoldVisitorsTest extends TestCase
 
     public function test_a_date_that_stays_as_it_is_or_is_cancelled_has_nobody_to_tell(): void
     {
-        $this->on('2027-01-12')->update(['own_starts_at' => '21:00', 'starts_at' => '2027-01-12 20:00:00', 'ends_at' => '2027-01-12 21:00:00']);
+        $this->sessionOn('2027-01-12')->update(['own_starts_at' => '21:00', 'starts_at' => '2027-01-12 20:00:00', 'ends_at' => '2027-01-12 21:00:00']);
         $this->change(['starts_at' => '20:30'])->assertConflict()->assertJsonPath('message', self::RUI);
-        $this->on('2027-01-19')->update(['status' => 'cancelled', 'cancel_reason' => 'manual']);
+        $this->sessionOn('2027-01-19')->update(['status' => 'cancelled', 'cancel_reason' => 'manual']);
         $this->change(['starts_at' => '20:30'])->assertOk();
     }
 

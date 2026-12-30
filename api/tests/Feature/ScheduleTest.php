@@ -40,12 +40,6 @@ class ScheduleTest extends TestCase
         $this->room = Room::query()->create(['name' => 'Big room']);
     }
 
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
     private function term(string $from = '2027-01-04', string $to = '2027-03-31'): array
     {
         return $this->postJson('/api/manager/terms', [

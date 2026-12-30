@@ -46,12 +46,6 @@ class HeldTodayTest extends TestCase
         $this->actingAs(User::factory()->manager()->create());
     }
 
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
     private function change(array $data)
     {
         return $this->putJson("/api/manager/classes/{$this->class->id}", $data

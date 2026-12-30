@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Enums\TeacherScope;
 use App\Models\Absence;
-use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Models\Term;
@@ -53,17 +52,6 @@ class TeacherTest extends TestCase
         $this->lindy->teachers()->attach($this->ana);
         app(SessionScheduler::class)->syncAll();
         Enrolment::query()->create(['user_id' => $this->lola->id, 'dance_class_id' => $this->lindy->id, 'term_id' => $this->winter->id, 'role' => 'follower']);
-    }
-
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
-    private function sessionOf(DanceClass $class, string $date): ClassSession
-    {
-        return ClassSession::query()->where('dance_class_id', $class->id)->where('date', $date)->firstOrFail();
     }
 
     public function test_managers_add_teachers_who_take_over_an_old_name(): void
@@ -131,17 +119,17 @@ class TeacherTest extends TestCase
             ->assertJsonPath('data.0.class.teacher_name', 'Ana')
             ->assertJsonPath('data.0.counts.coming', 1)
             ->assertJsonPath('scope', 'assigned');
-        $this->getJson('/api/teacher/sessions/'.$this->sessionOf($this->balboa, '2027-01-06')->id)->assertNotFound();
+        $this->getJson('/api/teacher/sessions/'.$this->sessionOn('2027-01-06', $this->balboa)->id)->assertNotFound();
 
         $this->ana->update(['teacher_scope' => TeacherScope::All]);
         $this->getJson('/api/teacher/sessions?from=2027-01-04&to=2027-01-10')
             ->assertJsonCount(2, 'data')
             ->assertJsonPath('data.1.mine', false);
 
-        $detail = $this->getJson('/api/teacher/sessions/'.$this->sessionOf($this->lindy, '2027-01-05')->id)
+        $detail = $this->getJson('/api/teacher/sessions/'.$this->sessionOn('2027-01-05')->id)
             ->assertOk()
             ->assertJsonPath('data.students.0.name', 'Lola')
-            ->assertJsonPath('data.next_id', $this->sessionOf($this->lindy, '2027-01-12')->id)
+            ->assertJsonPath('data.next_id', $this->sessionOn('2027-01-12')->id)
             ->json('data.students.0');
         // Names and roles only: no contact details.
         $this->assertArrayNotHasKey('email', $detail);
@@ -153,7 +141,7 @@ class TeacherTest extends TestCase
 
     public function test_teachers_mark_who_did_not_come_once_the_class_started(): void
     {
-        $tuesday = $this->sessionOf($this->lindy, '2027-01-05');
+        $tuesday = $this->sessionOn('2027-01-05');
         $this->actingAs($this->ana)->postJson("/api/teacher/sessions/{$tuesday->id}/no-shows", ['user_id' => $this->lola->id])
             ->assertStatus(422)
             ->assertJsonPath('message', __('absences.not_started'));
@@ -174,7 +162,7 @@ class TeacherTest extends TestCase
         $this->assertSame(0, Absence::query()->count());
 
         // Not on a date they don't see, and never someone outside the class.
-        $wednesday = $this->sessionOf($this->balboa, '2027-01-06');
+        $wednesday = $this->sessionOn('2027-01-06', $this->balboa);
         CarbonImmutable::setTestNow('2027-01-06 19:30:00');
         $this->postJson("/api/teacher/sessions/{$wednesday->id}/no-shows", ['user_id' => $this->lola->id])->assertNotFound();
         $this->ana->update(['teacher_scope' => TeacherScope::All]);
@@ -185,7 +173,7 @@ class TeacherTest extends TestCase
 
     public function test_teachers_cannot_remove_a_notice_the_student_gave(): void
     {
-        $tuesday = $this->sessionOf($this->lindy, '2027-01-05');
+        $tuesday = $this->sessionOn('2027-01-05');
         $this->actingAs($this->lola)->postJson("/api/student/sessions/{$tuesday->id}/absence")->assertCreated();
         $absence = Absence::query()->firstOrFail();
 

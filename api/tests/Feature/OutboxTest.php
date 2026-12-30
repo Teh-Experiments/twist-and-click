@@ -18,12 +18,13 @@ use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Symfony\Component\Mailer\Exception\TransportException;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /** The email outbox: batches under the hourly limit, retries, the list in Settings. */
 class OutboxTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     private User $manager;
 
@@ -32,7 +33,7 @@ class OutboxTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::query()->create(['school_name' => 'Swing BCN', 'timezone' => 'Europe/Madrid', 'locale' => 'es']);
+        $this->makeSchool(['school_name' => 'Swing BCN', 'locale' => 'es']);
         $this->manager = User::factory()->manager()->create();
         $this->outbox = app(Outbox::class);
         CarbonImmutable::setTestNow('2027-01-05 10:00:00');

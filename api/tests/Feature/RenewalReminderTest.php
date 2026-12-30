@@ -38,12 +38,6 @@ class RenewalReminderTest extends TestCase
         $this->lindy = $this->makeClass(level: 'Open');
     }
 
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
     public function test_only_active_students_not_in_the_term_get_it(): void
     {
         Mail::fake();

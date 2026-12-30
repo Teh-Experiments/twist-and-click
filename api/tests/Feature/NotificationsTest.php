@@ -38,7 +38,7 @@ class NotificationsTest extends TestCase
 
     private User $bea;
 
-    private Term $winter;
+    private Term $term;
 
     private DanceClass $target;
 
@@ -56,30 +56,19 @@ class NotificationsTest extends TestCase
         $this->makeSchool(['absence_notice_hours' => 4]);
         $this->manager = User::factory()->manager()->create();
 
-        $this->winter = $this->makeTerm('Winter', '2027-01-04', '2027-01-31');
+        $this->term = $this->makeTerm('Winter', '2027-01-04', '2027-01-31');
         $this->target = $this->makeClass(level: 'Intermediate', position: 2);
         $this->advanced = $this->makeClass(level: 'Advanced', weekday: 3, at: '20:00', position: 3);
         app(SessionScheduler::class)->syncAll();
-        $this->tuesday = ClassSession::query()->where('dance_class_id', $this->target->id)->where('date', '2027-01-05')->sole();
+        $this->tuesday = $this->sessionOn('2027-01-05', $this->target);
 
         foreach (['follower', 'follower', 'follower', 'leader'] as $role) {
-            $this->enrol(User::factory()->create(), $this->target, $role);
+            $this->enrol(User::factory()->create(), $role, $this->target);
         }
         $this->ana = User::factory()->create(['name' => 'Ana', 'locale' => 'es']);
         $this->bea = User::factory()->create(['name' => 'Bea']);
-        $this->enrol($this->ana, $this->advanced, 'leader');
-        $this->enrol($this->bea, $this->advanced, 'leader');
-    }
-
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
-    private function enrol(User $user, DanceClass $class, string $role): void
-    {
-        Enrolment::query()->create(['user_id' => $user->id, 'dance_class_id' => $class->id, 'term_id' => $this->winter->id, 'role' => $role]);
+        $this->enrol($this->ana, 'leader', $this->advanced);
+        $this->enrol($this->bea, 'leader', $this->advanced);
     }
 
     public function test_cancelling_emails_everyone_expected_with_the_note(): void
@@ -148,7 +137,7 @@ class NotificationsTest extends TestCase
             ->assertJsonPath('emails', null);
         Mail::assertNothingSent();
 
-        $next = ClassSession::query()->where('dance_class_id', $this->target->id)->where('date', '2027-01-12')->sole();
+        $next = $this->sessionOn('2027-01-12', $this->target);
         config(['mail.default' => 'log']);
         $this->patchJson("/api/manager/sessions/{$next->id}", ['status' => 'cancelled'])
             ->assertJsonPath('emails.mail_configured', false)

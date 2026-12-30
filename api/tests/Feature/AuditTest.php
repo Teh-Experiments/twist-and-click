@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Mail\SecurityNotice;
 use App\Models\AuditEvent;
-use App\Models\Setting;
 use App\Models\User;
 use App\Support\Security\Audit;
 use Illuminate\Console\Scheduling\Event;
@@ -13,12 +12,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /** The activity log in Settings > System, and the emails that go with it. */
 class AuditTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     private User $manager;
 
@@ -29,7 +29,7 @@ class AuditTest extends TestCase
         parent::setUp();
         $this->tmp = sys_get_temp_dir().'/dm-audit-'.uniqid();
         config(['dance.backup_path' => $this->tmp]);
-        Setting::query()->create(['school_name' => 'Swing BCN', 'timezone' => 'Europe/Madrid', 'locale' => 'en']);
+        $this->makeSchool(['school_name' => 'Swing BCN']);
         $this->manager = User::factory()->manager()->create(['name' => 'Marta', 'email' => 'marta@example.com']);
     }
 

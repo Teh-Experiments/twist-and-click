@@ -37,10 +37,10 @@ class IncomeTest extends TestCase
         $this->solo = $this->makeClass('Solo jazz', 'Open', 4, partnered: false);
     }
 
-    private function enrol(DanceClass $class, Term $term, string $name, array $extra = []): User
+    private function studentIn(DanceClass $class, Term $term, string $name, array $extra = []): User
     {
         $user = User::query()->where('name', $name)->first() ?? User::factory()->create(['name' => $name]);
-        Enrolment::query()->create(['user_id' => $user->id, 'dance_class_id' => $class->id, 'term_id' => $term->id, 'role' => $class->discipline->partnered ? 'leader' : null] + $extra);
+        $this->enrol($user, $class->discipline->partnered ? 'leader' : null, $class, $term, $extra);
 
         return $user;
     }
@@ -72,15 +72,15 @@ class IncomeTest extends TestCase
         // No price yet: the projection keeps the prices of the term it renews from.
         $this->term('Q3', '2027-07-01', '2027-09-30', 'quarterly');
 
-        $this->enrol($this->lindy, $q1, 'Ana');
+        $this->studentIn($this->lindy, $q1, 'Ana');
         // A role change splits an enrolment: still one price.
-        $this->enrol($this->lindy, $q1, 'Eva', ['ends_on' => '2027-01-31']);
-        $this->enrol($this->lindy, $q1, 'Eva', ['role' => 'follower', 'starts_on' => '2027-02-01']);
-        $this->enrol($this->solo, $q1, 'Ben');
+        $this->studentIn($this->lindy, $q1, 'Eva', ['ends_on' => '2027-01-31']);
+        $this->studentIn($this->lindy, $q1, 'Eva', ['role' => 'follower', 'starts_on' => '2027-02-01']);
+        $this->studentIn($this->solo, $q1, 'Ben');
         // Joined on 15 February: 45 of the term's 90 days.
-        $this->enrol($this->solo, $q1, 'Cris', ['starts_on' => '2027-02-15']);
+        $this->studentIn($this->solo, $q1, 'Cris', ['starts_on' => '2027-02-15']);
         // Left at the end of January, so does not renew either.
-        $this->enrol($this->solo, $q1, 'Dan', ['ends_on' => '2027-01-31']);
+        $this->studentIn($this->solo, $q1, 'Dan', ['ends_on' => '2027-01-31']);
 
         $res = $this->actingAs($this->manager)->getJson('/api/manager/stats/income?year=2027')->assertOk()
             ->assertJsonPath('currency', 'EUR')
@@ -140,11 +140,11 @@ class IncomeTest extends TestCase
         $q2 = $this->term('Q2', '2027-04-01', '2027-06-30', 'quarterly', ['term' => 100]);
         $this->term('Q3', '2027-07-01', '2027-09-30', 'quarterly', ['term' => 100]);
         foreach (['Ana', 'Ben', 'Cris', 'Dan'] as $name) {
-            $this->enrol($this->solo, $q1, $name);
+            $this->studentIn($this->solo, $q1, $name);
         }
-        $ana = $this->enrol($this->solo, $q2, 'Ana');
+        $ana = $this->studentIn($this->solo, $q2, 'Ana');
         // Somebody new, and one who said they will not go on.
-        $this->enrol($this->solo, $q2, 'Eva');
+        $this->studentIn($this->solo, $q2, 'Eva');
         $dan = User::query()->where('name', 'Dan')->sole();
         $this->actingAs($this->manager)->putJson("/api/manager/term-change/{$q1->id}/students/{$dan->id}", ['going_on' => false])->assertOk();
 
@@ -174,9 +174,9 @@ class IncomeTest extends TestCase
         $term = $this->term('Spring', '2027-02-01', '2027-03-31', 'bimonthly', ['month' => 30]);
         app(SessionScheduler::class)->syncTerm($term);
         CarbonImmutable::setTestNow('2027-02-10 10:00:00');
-        $this->enrol($this->solo, $term, 'Ben');
+        $this->studentIn($this->solo, $term, 'Ben');
         // Joins on 15 March: 17 of March's 31 days.
-        $this->enrol($this->solo, $term, 'Cris', ['starts_on' => '2027-03-15']);
+        $this->studentIn($this->solo, $term, 'Cris', ['starts_on' => '2027-03-15']);
         $income = fn () => collect($this->actingAs($this->manager)->getJson('/api/manager/stats/income?year=2027')->json('months'))->keyBy('month');
 
         $m = $income();
@@ -210,12 +210,12 @@ class IncomeTest extends TestCase
     public function test_enrolments_without_any_price_are_counted_apart(): void
     {
         $jan = $this->term('Jan', '2027-01-01', '2027-01-31', 'monthly', ['month' => 40]);
-        $this->enrol($this->lindy, $jan, 'Ana');
+        $this->studentIn($this->lindy, $jan, 'Ana');
         $feb = $this->term('Feb', '2027-02-01', '2027-02-28', 'monthly');
-        $this->enrol($this->solo, $feb, 'Ben');
+        $this->studentIn($this->solo, $feb, 'Ben');
         // Ana goes to two classes: one student with two enrolments.
-        $this->enrol($this->lindy, $feb, 'Ana');
-        $this->enrol($this->solo, $feb, 'Ana');
+        $this->studentIn($this->lindy, $feb, 'Ana');
+        $this->studentIn($this->solo, $feb, 'Ana');
 
         $res = $this->actingAs($this->manager)->getJson('/api/manager/stats/income')->assertOk()
             ->assertJsonPath('terms.1.unpriced', 3)
@@ -232,7 +232,7 @@ class IncomeTest extends TestCase
     public function test_a_term_that_already_started_is_never_projected(): void
     {
         $dec = $this->term('Dec', '2026-12-01', '2026-12-31', 'monthly', ['term' => 40]);
-        $this->enrol($this->solo, $dec, 'Ben');
+        $this->studentIn($this->solo, $dec, 'Ben');
         $this->term('Feb', '2027-02-01', '2027-02-28', 'monthly', ['term' => 40]);
 
         $res = $this->actingAs($this->manager)->getJson('/api/manager/stats/income?year=2027')->assertOk()

@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Mail\TwoFactorBlocked;
-use App\Models\Setting;
 use App\Models\User;
 use App\Support\Security\Totp;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,18 +13,19 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Sleep;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 class TwoFactorTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     private User $manager;
 
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::query()->create(['school_name' => 'Swing BCN', 'timezone' => 'Europe/Madrid', 'locale' => 'es']);
+        $this->makeSchool(['school_name' => 'Swing BCN', 'locale' => 'es']);
         $this->manager = User::factory()->manager()->create(['email' => 'ana@example.com']);
     }
 

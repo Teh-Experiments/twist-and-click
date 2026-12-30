@@ -56,12 +56,6 @@ class EventsTest extends TestCase
         app(SessionScheduler::class)->syncAll();
     }
 
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
     public function test_an_event_saved_without_naming_its_button_still_opens(): void
     {
         $this->actingAs($this->manager);

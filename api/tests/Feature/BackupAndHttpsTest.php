@@ -22,12 +22,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /** Settings > System: database copies (also before every update) and "Force HTTPS". */
 class BackupAndHttpsTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     private User $manager;
 
@@ -39,7 +40,7 @@ class BackupAndHttpsTest extends TestCase
         $this->tmp = sys_get_temp_dir().'/dm-'.uniqid();
         File::ensureDirectoryExists($this->tmp);
         config(['dance.backup_path' => $this->tmp.'/backups']);
-        Setting::query()->create(['school_name' => 'Swing BCN', 'timezone' => 'Europe/Madrid', 'locale' => 'es']);
+        $this->makeSchool(['school_name' => 'Swing BCN', 'locale' => 'es']);
         $this->manager = User::factory()->manager()->create(['name' => 'Marta']);
     }
 

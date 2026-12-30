@@ -3,20 +3,20 @@
 namespace Tests\Feature;
 
 use App\Models\Holiday;
-use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /** What no form of the app sends, but a script can: it gets a message, never an error page. */
 class OddInputTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::query()->create(['school_name' => 'Swing', 'timezone' => 'Europe/Madrid', 'locale' => 'en']);
+        $this->makeSchool();
         $this->actingAs(User::factory()->manager()->create());
     }
 

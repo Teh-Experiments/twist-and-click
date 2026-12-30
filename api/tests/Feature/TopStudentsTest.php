@@ -41,10 +41,10 @@ class TopStudentsTest extends TestCase
         $this->winter->prices()->create(['price_unit' => 'term', 'price' => 120]);
     }
 
-    private function enrol(DanceClass $class, string $name, array $extra = [], ?Term $term = null): User
+    private function studentIn(DanceClass $class, string $name, array $extra = [], ?Term $term = null): User
     {
         $user = User::query()->where('name', $name)->first() ?? User::factory()->create(['name' => $name]);
-        Enrolment::query()->create(['user_id' => $user->id, 'dance_class_id' => $class->id, 'term_id' => ($term ?? $this->winter)->id, 'role' => $class->discipline->partnered ? 'leader' : null] + $extra);
+        $this->enrol($user, $class->discipline->partnered ? 'leader' : null, $class, $term ?? $this->winter, $extra);
 
         return $user;
     }
@@ -56,11 +56,11 @@ class TopStudentsTest extends TestCase
 
     public function test_adds_up_each_students_classes_in_a_year_or_in_the_whole_term(): void
     {
-        $ana = $this->enrol($this->lindy, 'Ana');
-        $this->enrol($this->solo, 'Ana');
+        $ana = $this->studentIn($this->lindy, 'Ana');
+        $this->studentIn($this->solo, 'Ana');
         // A role change splits an enrolment: still one.
-        $this->enrol($this->lindy, 'Ben', ['ends_on' => '2027-01-31']);
-        $this->enrol($this->lindy, 'Ben', ['starts_on' => '2027-02-01', 'role' => 'follower']);
+        $this->studentIn($this->lindy, 'Ben', ['ends_on' => '2027-01-31']);
+        $this->studentIn($this->lindy, 'Ben', ['starts_on' => '2027-02-01', 'role' => 'follower']);
         app(SessionScheduler::class)->syncAll();
 
         $year = $this->top();
@@ -82,11 +82,11 @@ class TopStudentsTest extends TestCase
         $this->winter->prices()->first()->update(['couple_price' => 200]);
         $this->winter->bundles()->create(['name' => 'Two', 'classes' => 2, 'price_unit' => 'term', 'price' => 180]);
         $this->makeTerm('Spring', '2027-03-01', '2027-05-31');
-        $ana = $this->enrol($this->lindy, 'Ana');
-        $ben = $this->enrol($this->lindy, 'Ben', ['role' => 'follower']);
+        $ana = $this->studentIn($this->lindy, 'Ana');
+        $ben = $this->studentIn($this->lindy, 'Ben', ['role' => 'follower']);
         ClassCouple::query()->create(['term_id' => $this->winter->id, 'dance_class_id' => $this->lindy->id, 'first_user_id' => $ana->id, 'second_user_id' => $ben->id]);
-        $this->enrol($this->lindy, 'Cris');
-        $this->enrol($this->solo, 'Cris');
+        $this->studentIn($this->lindy, 'Cris');
+        $this->studentIn($this->solo, 'Cris');
         app(SessionScheduler::class)->syncAll();
 
         $term = collect($this->top('?term_id='.$this->winter->id)['data'])->pluck('enrolled', 'name');
@@ -102,8 +102,8 @@ class TopStudentsTest extends TestCase
 
     public function test_says_how_often_each_came_and_who_may_be_drifting_away(): void
     {
-        $ana = $this->enrol($this->lindy, 'Ana');
-        $this->enrol($this->lindy, 'Ben');
+        $ana = $this->studentIn($this->lindy, 'Ana');
+        $this->studentIn($this->lindy, 'Ben');
         // Dates are only made from today on: made before the term, and looked at now.
         CarbonImmutable::setTestNow('2026-10-30 10:00:00');
         app(SessionScheduler::class)->syncAll();
@@ -126,9 +126,9 @@ class TopStudentsTest extends TestCase
     public function test_lists_ten_and_says_how_many_more_bring_in_as_much_as_the_last(): void
     {
         foreach (range(1, 12) as $n) {
-            $this->enrol($this->lindy, sprintf('Student %02d', $n));
+            $this->studentIn($this->lindy, sprintf('Student %02d', $n));
         }
-        $this->enrol($this->solo, 'Student 12');
+        $this->studentIn($this->solo, 'Student 12');
         app(SessionScheduler::class)->syncAll();
 
         $top = $this->top();
@@ -139,10 +139,10 @@ class TopStudentsTest extends TestCase
 
     public function test_leaves_out_who_owes_nothing_or_had_their_data_deleted_and_marks_who_left(): void
     {
-        $this->enrol($this->lindy, 'Gone')->forceFill(['active' => false, 'erased_at' => CarbonImmutable::now()])->save();
-        $this->enrol($this->lindy, 'Left')->update(['active' => false]);
+        $this->studentIn($this->lindy, 'Gone')->forceFill(['active' => false, 'erased_at' => CarbonImmutable::now()])->save();
+        $this->studentIn($this->lindy, 'Left')->update(['active' => false]);
         $this->winter->classPrices()->create(['dance_class_id' => $this->solo->id, 'price_unit' => 'term', 'price' => 0]);
-        $this->enrol($this->solo, 'Free');
+        $this->studentIn($this->solo, 'Free');
         app(SessionScheduler::class)->syncAll();
 
         $top = $this->top();

@@ -52,23 +52,12 @@ class EnrolmentDatesTest extends TestCase
         $this->actingAs($this->manager);
     }
 
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
-    private function enrol(User $student, array $extra = [], string $role = 'follower')
+    private function postEnrolment(User $student, array $extra = [], string $role = 'follower')
     {
         return $this->postJson('/api/manager/enrolments', $extra + [
             'user_id' => $student->id, 'dance_class_id' => $this->lindy->id,
             'term_id' => $this->winter->id, 'role' => $role,
         ]);
-    }
-
-    private function sessionOn(string $date): ClassSession
-    {
-        return ClassSession::query()->where('dance_class_id', $this->lindy->id)->where('date', $date)->sole();
     }
 
     /** The students expected at a session, as name => role. */
@@ -82,7 +71,7 @@ class EnrolmentDatesTest extends TestCase
 
     public function test_enrolling_before_the_term_starts_covers_the_whole_term(): void
     {
-        $this->enrol($this->lola)->assertCreated()
+        $this->postEnrolment($this->lola)->assertCreated()
             ->assertJsonPath('data.starts_on', null)
             ->assertJsonPath('data.ends_on', null);
     }
@@ -90,7 +79,7 @@ class EnrolmentDatesTest extends TestCase
     public function test_someone_added_mid_term_only_counts_from_the_next_class(): void
     {
         CarbonImmutable::setTestNow('2027-01-12 18:30:00'); // during Tuesday's class
-        $this->enrol($this->lola)->assertCreated()->assertJsonPath('data.starts_on', '2027-01-13');
+        $this->postEnrolment($this->lola)->assertCreated()->assertJsonPath('data.starts_on', '2027-01-13');
 
         $this->assertSame([], $this->roster('2027-01-12'));
         $this->assertSame(['Lola' => 'follower'], $this->roster('2027-01-26'));
@@ -103,17 +92,17 @@ class EnrolmentDatesTest extends TestCase
     public function test_a_start_date_can_be_chosen_and_must_be_inside_the_term(): void
     {
         CarbonImmutable::setTestNow('2027-01-13 10:00:00');
-        $this->enrol($this->lola, ['starts_on' => '2027-01-04'])->assertCreated()->assertJsonPath('data.starts_on', null);
+        $this->postEnrolment($this->lola, ['starts_on' => '2027-01-04'])->assertCreated()->assertJsonPath('data.starts_on', null);
         $this->assertSame(['Lola' => 'follower'], $this->roster('2027-01-05'));
 
-        $this->enrol(User::factory()->create(), ['starts_on' => '2027-02-02'])->assertJsonValidationErrors('starts_on');
-        $this->enrol(User::factory()->create(), ['starts_on' => '2027-01-20', 'ends_on' => '2027-01-10'])
+        $this->postEnrolment(User::factory()->create(), ['starts_on' => '2027-02-02'])->assertJsonValidationErrors('starts_on');
+        $this->postEnrolment(User::factory()->create(), ['starts_on' => '2027-01-20', 'ends_on' => '2027-01-10'])
             ->assertJsonValidationErrors('ends_on');
     }
 
     public function test_removing_mid_term_keeps_the_classes_already_held(): void
     {
-        $id = $this->enrol($this->lola)->json('data.id');
+        $id = $this->postEnrolment($this->lola)->json('data.id');
 
         CarbonImmutable::setTestNow('2027-01-13 10:00:00');
         $this->deleteJson("/api/manager/enrolments/$id")->assertOk()
@@ -140,7 +129,7 @@ class EnrolmentDatesTest extends TestCase
         // The only date gone by was a holiday: she never had a class to keep, or to pay.
         Holiday::query()->create(['name' => 'Reyes', 'starts_on' => '2027-01-05', 'ends_on' => '2027-01-06']);
         app(SessionScheduler::class)->syncAll();
-        $id = $this->enrol($this->lola)->json('data.id');
+        $id = $this->postEnrolment($this->lola)->json('data.id');
 
         CarbonImmutable::setTestNow('2027-01-07 10:00:00');
         $this->deleteJson("/api/manager/enrolments/$id")->assertNoContent();
@@ -149,7 +138,7 @@ class EnrolmentDatesTest extends TestCase
 
     public function test_changing_role_mid_term_keeps_the_old_role_in_past_classes(): void
     {
-        $id = $this->enrol($this->lola)->json('data.id');
+        $id = $this->postEnrolment($this->lola)->json('data.id');
 
         CarbonImmutable::setTestNow('2027-01-13 10:00:00');
         $this->putJson("/api/manager/enrolments/$id", ['role' => 'leader'])->assertOk()
@@ -168,7 +157,7 @@ class EnrolmentDatesTest extends TestCase
 
     public function test_changing_role_and_back_before_the_next_class_leaves_one_enrolment(): void
     {
-        $id = $this->enrol($this->lola)->json('data.id');
+        $id = $this->postEnrolment($this->lola)->json('data.id');
 
         CarbonImmutable::setTestNow('2027-01-13 10:00:00');
         $new = $this->putJson("/api/manager/enrolments/$id", ['role' => 'leader'])->json('data.id');
@@ -189,7 +178,7 @@ class EnrolmentDatesTest extends TestCase
 
     public function test_changing_role_back_keeps_a_last_day_set_for_later(): void
     {
-        $id = $this->enrol($this->lola, ['ends_on' => '2027-01-27'])->json('data.id');
+        $id = $this->postEnrolment($this->lola, ['ends_on' => '2027-01-27'])->json('data.id');
 
         CarbonImmutable::setTestNow('2027-01-13 10:00:00');
         $new = $this->putJson("/api/manager/enrolments/$id", ['role' => 'leader'])->json('data.id');
@@ -200,7 +189,7 @@ class EnrolmentDatesTest extends TestCase
 
     public function test_changing_role_back_after_a_class_in_the_other_role_keeps_that_class(): void
     {
-        $id = $this->enrol($this->lola)->json('data.id');
+        $id = $this->postEnrolment($this->lola)->json('data.id');
 
         CarbonImmutable::setTestNow('2027-01-06 10:00:00');
         $new = $this->putJson("/api/manager/enrolments/$id", ['role' => 'leader'])->json('data.id');
@@ -215,9 +204,9 @@ class EnrolmentDatesTest extends TestCase
 
     public function test_changing_role_does_not_join_an_enrolment_after_a_gap(): void
     {
-        $this->enrol($this->lola, ['ends_on' => '2027-01-10'])->assertCreated();
+        $this->postEnrolment($this->lola, ['ends_on' => '2027-01-10'])->assertCreated();
         CarbonImmutable::setTestNow('2027-01-13 10:00:00');
-        $id = $this->enrol($this->lola, ['starts_on' => '2027-01-20'], 'leader')->json('data.id');
+        $id = $this->postEnrolment($this->lola, ['starts_on' => '2027-01-20'], 'leader')->json('data.id');
 
         $this->putJson("/api/manager/enrolments/$id", ['role' => 'follower'])
             ->assertJsonPath('data.id', $id)
@@ -227,16 +216,16 @@ class EnrolmentDatesTest extends TestCase
 
     public function test_changing_role_before_any_class_just_changes_it(): void
     {
-        $id = $this->enrol($this->lola)->json('data.id');
+        $id = $this->postEnrolment($this->lola)->json('data.id');
         $this->putJson("/api/manager/enrolments/$id", ['role' => 'leader'])->assertJsonPath('data.id', $id);
         $this->assertSame(1, Enrolment::query()->count());
     }
 
     public function test_a_student_can_come_back_later_in_the_term_but_not_twice_at_once(): void
     {
-        $this->enrol($this->lola, ['ends_on' => '2027-01-10'])->assertCreated()->assertJsonPath('data.ends_on', '2027-01-10');
-        $this->enrol($this->lola, ['starts_on' => '2027-01-08'])->assertJsonValidationErrors('user_id');
-        $this->enrol($this->lola, ['starts_on' => '2027-01-20'])->assertCreated();
+        $this->postEnrolment($this->lola, ['ends_on' => '2027-01-10'])->assertCreated()->assertJsonPath('data.ends_on', '2027-01-10');
+        $this->postEnrolment($this->lola, ['starts_on' => '2027-01-08'])->assertJsonValidationErrors('user_id');
+        $this->postEnrolment($this->lola, ['starts_on' => '2027-01-20'])->assertCreated();
 
         $this->assertSame(['Lola' => 'follower'], $this->roster('2027-01-05'));
         $this->assertSame([], $this->roster('2027-01-12'));
@@ -246,7 +235,7 @@ class EnrolmentDatesTest extends TestCase
     public function test_dates_can_be_corrected(): void
     {
         CarbonImmutable::setTestNow('2027-01-13 10:00:00');
-        $id = $this->enrol($this->lola)->json('data.id');
+        $id = $this->postEnrolment($this->lola)->json('data.id');
 
         $this->putJson("/api/manager/enrolments/$id", ['starts_on' => '2027-01-04', 'ends_on' => '2027-01-31'])
             ->assertOk()->assertJsonPath('data.starts_on', null)->assertJsonPath('data.ends_on', null);
@@ -256,8 +245,8 @@ class EnrolmentDatesTest extends TestCase
     public function test_renew_only_copies_students_still_in_the_class_at_the_end(): void
     {
         $spring = $this->makeTerm('Spring', '2027-02-01', '2027-02-28');
-        $this->enrol($this->lola, ['ends_on' => '2027-01-15'])->assertCreated();
-        $this->enrol(User::factory()->create(), [], 'leader')->assertCreated();
+        $this->postEnrolment($this->lola, ['ends_on' => '2027-01-15'])->assertCreated();
+        $this->postEnrolment(User::factory()->create(), [], 'leader')->assertCreated();
 
         $this->postJson("/api/manager/terms/{$spring->id}/renew", ['from_term_id' => $this->winter->id])
             ->assertJsonPath('created', 1);
@@ -268,8 +257,8 @@ class EnrolmentDatesTest extends TestCase
     {
         $spring = $this->makeTerm('Spring', '2027-02-01', '2027-02-28');
         app(SessionScheduler::class)->syncAll();
-        $this->enrol($this->lola)->assertCreated();
-        $this->enrol($this->lola, ['term_id' => $spring->id])->assertCreated();
+        $this->postEnrolment($this->lola)->assertCreated();
+        $this->postEnrolment($this->lola, ['term_id' => $spring->id])->assertCreated();
         $claim = SpotClaim::query()->create([
             'user_id' => $this->lola->id, 'class_session_id' => $this->sessionOn('2027-01-26')->id,
             'role' => 'follower', 'claimed_at' => now(),
@@ -291,7 +280,7 @@ class EnrolmentDatesTest extends TestCase
 
     public function test_class_edit_warns_before_removing_dates_with_notices(): void
     {
-        $this->enrol($this->lola)->assertCreated();
+        $this->postEnrolment($this->lola)->assertCreated();
         Absence::query()->create(['user_id' => $this->lola->id, 'class_session_id' => $this->sessionOn('2027-01-26')->id, 'noticed_at' => now()]);
         $input = $this->lindy->only(['discipline_id', 'level_id', 'room_id', 'starts_at', 'duration_minutes']);
 

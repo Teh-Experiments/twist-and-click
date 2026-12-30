@@ -126,7 +126,7 @@ class ScheduleChangesTest extends CouplesTestCase
 
     public function test_only_the_dates_after_the_change_are_asked_about(): void
     {
-        $session = ClassSession::query()->where('dance_class_id', $this->lindy->id)->where('date', '2027-01-19')->firstOrFail();
+        $session = $this->sessionOn('2027-01-19');
         Absence::query()->create(['user_id' => $this->ana->id, 'class_session_id' => $session->id, 'noticed_at' => now()]);
         $this->change(['weekday' => 4, 'starts_at' => '21:00', 'from' => '2027-02-01'])->assertOk();
         $this->assertDatabaseCount('absences', 1);

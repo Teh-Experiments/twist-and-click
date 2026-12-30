@@ -2,23 +2,23 @@
 
 namespace Tests\Feature;
 
-use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use RuntimeException;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /** Errors Laravel answers itself, in the language of the screen. */
 class ErrorTextsTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
         config(['app.debug' => false]);
-        Setting::query()->create(['school_name' => 'Swing', 'timezone' => 'Europe/Madrid', 'locale' => 'es']);
+        $this->makeSchool(['locale' => 'es']);
         Route::middleware('web')->get('/api/broken', fn () => throw new RuntimeException('A secret detail'));
         Route::middleware(['web', 'throttle:1,1,once'])->get('/once', fn () => response('ok'));
         Route::middleware('web')->get('/api/mail-down', fn () => abort(503, __('passwords.mail_failed')));

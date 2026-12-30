@@ -55,9 +55,9 @@ class ProgressTest extends TestCase
         app(SessionScheduler::class)->syncAll();
 
         $this->fran = User::factory()->create(['name' => 'Fran']);
-        $this->enrol($this->beginners, $this->december, 'follower');
-        $this->enrol($this->intermediate, $this->january, 'follower');
-        $this->enrol($this->balboa, $this->january, 'leader');
+        $this->enrol($this->fran, 'follower', $this->beginners, $this->december);
+        $this->enrol($this->fran, 'follower', $this->intermediate, $this->january);
+        $this->enrol($this->fran, 'leader', $this->balboa, $this->january);
         CarbonImmutable::setTestNow('2027-01-18 10:00:00');
 
         // A notice in time, made up with a recovery that week; a late one in January.
@@ -65,22 +65,12 @@ class ProgressTest extends TestCase
         RecoveryUse::query()->create(['user_id' => $this->fran->id, 'used_on' => '2026-12-18']);
         $this->absent($this->intermediate, '2027-01-14', late: true);
         // And an open spot covered in the Beginners class.
-        SpotClaim::query()->create(['user_id' => $this->fran->id, 'class_session_id' => $this->on($this->beginners, '2027-01-05')->id, 'role' => 'follower', 'claimed_at' => now()]);
-    }
-
-    private function enrol(DanceClass $class, Term $term, string $role): void
-    {
-        Enrolment::query()->create(['user_id' => $this->fran->id, 'dance_class_id' => $class->id, 'term_id' => $term->id, 'role' => $role]);
-    }
-
-    private function on(DanceClass $class, string $date): ClassSession
-    {
-        return ClassSession::query()->where('dance_class_id', $class->id)->where('date', $date)->firstOrFail();
+        SpotClaim::query()->create(['user_id' => $this->fran->id, 'class_session_id' => $this->sessionOn('2027-01-05', $this->beginners)->id, 'role' => 'follower', 'claimed_at' => now()]);
     }
 
     private function absent(DanceClass $class, string $date, bool $late = false): void
     {
-        Absence::query()->create(['user_id' => $this->fran->id, 'class_session_id' => $this->on($class, $date)->id, 'noticed_at' => now(), 'late' => $late]);
+        Absence::query()->create(['user_id' => $this->fran->id, 'class_session_id' => $this->sessionOn($date, $class)->id, 'noticed_at' => now(), 'late' => $late]);
     }
 
     public function test_this_term_with_the_one_before_to_compare(): void
@@ -177,7 +167,7 @@ class ProgressTest extends TestCase
     public function test_a_no_show_recorded_by_the_school_is_told_apart(): void
     {
         $teacher = User::factory()->manager()->create();
-        $session = $this->on($this->balboa, '2027-01-12');
+        $session = $this->sessionOn('2027-01-12', $this->balboa);
         Absence::query()->create([
             'user_id' => $this->fran->id, 'class_session_id' => $session->id, 'late' => true,
             'noticed_at' => $session->starts_at->addMinutes(10), 'recorded_by' => $teacher->id,

@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Enums\SessionStatus;
 use App\Models\Absence;
-use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Discipline;
 use App\Models\Enrolment;
@@ -50,17 +49,6 @@ class RecoveriesLimitsCalendarTest extends TestCase
         $this->lindy = $this->makeClass();
         app(SessionScheduler::class)->syncAll();
         Enrolment::query()->create(['user_id' => $this->lola->id, 'dance_class_id' => $this->lindy->id, 'term_id' => $this->winter->id, 'role' => 'follower']);
-    }
-
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
-    private function sessionOn(string $date): ClassSession
-    {
-        return ClassSession::query()->where('date', $date)->sole();
     }
 
     private function report(string $date)
