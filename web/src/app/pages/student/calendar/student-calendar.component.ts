@@ -1,16 +1,17 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../core/language.service';
 import { StudentApiService } from '../../../core/student-api.service';
 import { AvailableSpot, Enrolment, StudentSession } from '../../../core/school.model';
 import { SessionService } from '../../../core/session.service';
 import { StudentPartnersService } from '../../../core/student-partners.service';
+import { AbsenceList } from '../../../core/models/absences.model';
 import { StudentSpotsService } from '../../../core/student-spots.service';
 import { addDays, formatDate, fromIsoDate } from '../../../shared/dates.utils';
 import { NextClassComponent } from './next-class/next-class.component';
 import { Colourable, disciplineTint } from '../../../shared/discipline-colour.utils';
 import { keepFocus } from '../../../shared/keep-focus.utils';
-import { loader } from '../../../shared/loader.utils';
+import { Loader, loader } from '../../../shared/loader.utils';
 import { PartnerLineComponent } from '../../../shared/partners/partner-line/partner-line.component';
 import { STAGE, UI } from '../../../shared/ui.imports';
 import { UsualTimesComponent } from '../../../shared/usual-times/usual-times.component';
@@ -41,7 +42,7 @@ import { WelcomeCardComponent } from './welcome-card/welcome-card.component';
 import { storeFlag, storedFlag } from '../../../shared/stored-flag.utils';
 
 /** Whether they folded the next two weeks, on this device. */
-const FOLDED = 'tc.home.agenda-folded';
+const FOLDED = 'home.agenda-folded';
 
 /**
  * The student's Home: the next class on the dark stage with "I can't come"
@@ -88,7 +89,8 @@ export class StudentCalendarComponent {
   private readonly away = inject(AwayService);
 
   protected readonly upcomingDays = UPCOMING_DAYS;
-  protected readonly today = inject(SchoolClockService).today;
+  private readonly clock = inject(SchoolClockService);
+  protected readonly today = this.clock.today;
   protected readonly view = signal<CalendarView>('upcoming');
   protected readonly folded = signal(storedFlag(FOLDED));
   /** First day of the month shown in the month view. */
@@ -97,12 +99,13 @@ export class StudentCalendarComponent {
   protected readonly enrolled = loader(
     () => true,
     async () => (await this.api.classes()).data,
+    { whenBack: true },
   );
   /** From today on. The next class may be further out than the list, so it looks beyond it. */
   protected readonly ahead = loader(
     () => this.today(),
     (today) => this.api.sessions(today, addDays(today, 45)),
-    { keep: true },
+    { keep: true, whenBack: true },
   );
   /** The month shown; null in the list of the next days, which `ahead` covers. */
   protected readonly monthDates = loader(
@@ -111,11 +114,13 @@ export class StudentCalendarComponent {
       const [from, to] = days?.split(' ') ?? [];
       return from && to ? this.api.sessions(from, to) : null;
     },
+    { whenBack: true },
   );
-  private readonly absences = loader(
+  private readonly absences: Loader<AbsenceList | null> = loader(
     () => true,
-    // The figure is a shortcut; My absences shows the error if there is one.
-    () => this.api.absences().catch(() => null),
+    // The figure is a shortcut: when it can't be had, the one on screen stays, and My absences shows the error.
+    () => this.api.absences().catch(() => this.absences.value() ?? null),
+    { whenBack: true },
   );
   private readonly partnersAsked = signal(false);
   protected readonly failed = computed(() => this.enrolled.failed() || this.ahead.failed());
@@ -186,7 +191,13 @@ export class StudentCalendarComponent {
   );
 
   constructor() {
-    void this.partners.refreshQuietly().then(() => this.partnersAsked.set(true));
+    // On opening the page, and again each time they come back to it.
+    effect(() => {
+      this.clock.visits();
+      untracked(() => {
+        void this.partners.refreshQuietly().then(() => this.partnersAsked.set(true));
+      });
+    });
   }
 
   protected retry(): void {

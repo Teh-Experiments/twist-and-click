@@ -1,3 +1,4 @@
+import { installKey } from '../core/install-key.utils';
 import { storeFlag, storedFlag } from './stored-flag.utils';
 
 describe('stored flags', () => {
@@ -7,11 +8,12 @@ describe('stored flags', () => {
   });
 
   it('are remembered until switched off', () => {
-    expect(storedFlag('tc.test')).toBe(false);
-    storeFlag('tc.test', true);
-    expect(storedFlag('tc.test')).toBe(true);
-    storeFlag('tc.test', false);
-    expect(storedFlag('tc.test')).toBe(false);
+    expect(storedFlag('test')).toBe(false);
+    storeFlag('test', true);
+    expect(storedFlag('test')).toBe(true);
+    expect(localStorage.getItem(installKey('test'))).toBe('1');
+    storeFlag('test', false);
+    expect(storedFlag('test')).toBe(false);
   });
 
   it('are off when the browser refuses storage', () => {
@@ -20,7 +22,7 @@ describe('stored flags', () => {
     };
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(refuse);
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(refuse);
-    expect(() => storeFlag('tc.test', true)).not.toThrow();
-    expect(storedFlag('tc.test')).toBe(false);
+    expect(() => storeFlag('test', true)).not.toThrow();
+    expect(storedFlag('test')).toBe(false);
   });
 });

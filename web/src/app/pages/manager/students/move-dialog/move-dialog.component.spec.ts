@@ -34,6 +34,8 @@ describe('MoveDialogComponent', () => {
 
   const emails = { sent: 1, mail_configured: true };
 
+  const tick = (el: HTMLElement, id: string) => el.querySelector<HTMLElement>(id)!.click();
+
   async function render(from: Enrolment = mine, enrolments: Enrolment[] = [from]) {
     const api = mockService(EnrolmentsApiService, {
       termOverview: {
@@ -158,5 +160,22 @@ describe('MoveDialogComponent', () => {
     move(el).click();
     await settle(fixture);
     expect(api.moveEnrolment).toHaveBeenCalledWith(40, expect.objectContaining({ notify: false }));
+  });
+
+  it('keeps what was unticked when the class is chosen or changed afterwards', async () => {
+    const next = enrolment({ id: 42, term_id: 8, term: winter });
+    const { fixture, el, api } = await render(mine, [mine, next]);
+    tick(el, '#mv-notify');
+    choose(el, '#mv-class', '20:30');
+    await settle(fixture);
+    tick(el, '#mv-later');
+    choose(el, '#mv-class', 'Tango');
+    await settle(fixture);
+    clickButton(el, 'enrolments.move');
+    await settle(fixture);
+    expect(api.moveEnrolment).toHaveBeenCalledWith(
+      40,
+      expect.objectContaining({ dance_class_id: 12, notify: false, later_terms: false }),
+    );
   });
 });

@@ -155,7 +155,7 @@ green or red. The steps below say what each means and how to fix it.
    default it does not believe the visitor address a proxy forwards, because
    anyone could fake it. Behind such a service every visitor would then look
    like the same one. Add a line to `api/.env` with the service's addresses,
-   comma separated, for example `TRUSTED_PROXIES=173.245.48.0/20,103.21.244.0/22`
+   comma separated, for example `DANCE_TRUSTED_PROXIES=173.245.48.0/20,103.21.244.0/22`
    (Cloudflare publishes its list).
 
 ## 7. Set up email
@@ -319,7 +319,8 @@ details change, correct the `DB_` values in `api/.env`.
    with the one from the `api/.env` you kept.
 3. Log in and open **Settings > System**. The app saves its first copy, which
    creates the folder `api/storage/app/private/backups`.
-4. Upload your copy to that folder and reload the page: it is in the list.
+4. Upload your copy to that folder, with the name it was downloaded with, and
+   reload the page: it is in the list.
 5. Click **Put this copy back** on it and type your password.
 6. Log in again, now with the email and password you had at the school. The
    manager of step 1 is gone.
@@ -332,6 +333,24 @@ password again in **Settings > Email**; students need a new calendar link.
 Two-step login is then off for everybody: until each person sets it up again in
 **My profile**, their password is enough to log in. If you are a manager, do it
 straight away.
+
+## Optional lines in `api/.env`
+
+The wizard writes there only what is your school's own. Nobody needs the lines
+below, but someone technical can add one, each on a line of its own. Changes
+count from the next page on.
+
+| Line | What for |
+| --- | --- |
+| `DANCE_BACKUP_PATH=/home/youruser/copies` | Another folder for the database copies. Outside the website's folder. |
+| `DANCE_RECAP_PATH=/home/youruser/videos` | Another folder for the class recap videos. |
+| `DANCE_SKINS_PATH=/home/youruser/skins` | Another folder for the skins you add. |
+| `DANCE_LEAKED_PASSWORD_CHECK=false` | New passwords are no longer checked against the list of leaked ones. |
+| `DANCE_TRUSTED_PROXIES=…` | The addresses of a CDN or proxy in front of the app (step 6). |
+| `MAIL_HOST=…`, `MAIL_PORT=587`, `MAIL_USERNAME=…`, `MAIL_PASSWORD=…` | The email account, while the form in **Settings > Email** is empty. |
+
+When you change one of the three folders, move what is in the old one to the
+new one.
 
 ## Common problems
 

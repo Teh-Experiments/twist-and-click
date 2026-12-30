@@ -19,7 +19,7 @@ import { UI } from '../../../../shared/ui.imports';
 })
 export class WelcomeCardComponent {
   private readonly user = inject(SessionService).user;
-  private readonly key = `tc.welcome.${this.user()?.id}`;
+  private readonly key = `welcome.${this.user()?.id}`;
   private readonly closed = signal(storedFlag(this.key));
 
   protected readonly shown = computed(() => !!this.user()?.is_new && !this.closed());

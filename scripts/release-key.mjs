@@ -4,11 +4,8 @@
 // post-quantum SLH-DSA key unless given -E, and installs built with one would
 // never show the "new version" notice.
 
-export const keyCommand =
-  "minisign -G -E -p minisign.pub -s ~/.minisign/twist-and-click.key";
-
-/** Why the key (a minisign.pub file or its key line) can't be used, or null. */
-export function releaseKeyProblem(text) {
+/** Why the key in `file` (its whole text or only its key line) can't be used, or null. */
+export function releaseKeyProblem(text, file) {
   const line = String(text)
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -22,8 +19,7 @@ export function releaseKeyProblem(text) {
     return null;
   }
   return (
-    "minisign.pub is not an Ed25519 minisign key, which the app needs to " +
-    "check updates. Make the key pair again with -E: " +
-    keyCommand
+    `The key in ${file} is not an Ed25519 minisign key, which the app needs to check updates. ` +
+    `Make the key pair again with -E (docs/releasing.md): minisign -G -E -p ${file} -s <its secret key>`
   );
 }

@@ -8,6 +8,7 @@ import { ownAnswers, ownSignal } from './own.utils';
 import { NoticesService } from './notices.service';
 import { PushApiService } from './push-api.service';
 import { PushBrowserService } from './push-browser.service';
+import { SchoolClockService } from './school-clock.service';
 import { SessionService } from './session.service';
 
 /** Where this browser remembers whose notifications it shows, at this school. */
@@ -33,6 +34,7 @@ export class PushService {
   private readonly router = inject(Router);
   private readonly notices = inject(NoticesService);
   private readonly board = inject(BulletinBoardService);
+  private readonly clock = inject(SchoolClockService);
   private readonly asking = ownAnswers();
   private going?: { user: number | undefined; done: Promise<void> };
 
@@ -59,7 +61,11 @@ export class PushService {
   /** Called once, when the app starts. Whoever never turned them on asks for nothing. */
   start(): void {
     this.browser.listen({
-      open: (page) => void this.router.navigateByUrl(page),
+      open: (page) => {
+        void this.router.navigateByUrl(page);
+        // It may be the page already open, which then only has to load again.
+        this.clock.cameBack();
+      },
       told: () => {
         void this.notices.refreshQuietly();
         void this.board.refreshQuietly();
@@ -205,7 +211,7 @@ export class PushService {
   }
 
   private hadKey(): string {
-    return installKey(`push-had.${this.session.user()?.id}`);
+    return `push-had.${this.session.user()?.id}`;
   }
 
   private setHad(on: boolean): void {

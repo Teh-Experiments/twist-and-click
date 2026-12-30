@@ -7,6 +7,7 @@ use App\Mail\SpotOpened;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
+use App\Models\Notice;
 use App\Models\OutboxMessage;
 use App\Models\PushDevice;
 use App\Models\PushMessage;
@@ -296,6 +297,8 @@ class PushTest extends TestCase
         app(PushQueue::class)->send();
 
         $this->assertSame([0, 1], [PushMessage::query()->count(), OutboxMessage::query()->count()]);
+        // From now on the Notices page goes by the email alone.
+        $this->assertSame([null], Notice::query()->pluck('push_message_id')->all());
     }
 
     public function test_one_phone_gone_and_another_that_takes_it_is_enough(): void

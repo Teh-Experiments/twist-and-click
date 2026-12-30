@@ -38,7 +38,7 @@ class DatabaseRestore
     /** A batch is sent before it gets longer than this: a server refuses a very long one (posters are kept in the rows). */
     private const BATCH_BYTES = 1_000_000;
 
-    public function __construct(private readonly DatabaseBackup $copies, private readonly RecapFiles $recaps, private readonly MissedDataSteps $steps, private readonly ErasePerson $erase, private readonly Enrolments $enrolments, private readonly Substitutes $substitutes) {}
+    public function __construct(private readonly DatabaseBackup $backup, private readonly SavedCopies $copies, private readonly RecapFiles $recaps, private readonly MissedDataSteps $steps, private readonly ErasePerson $erase, private readonly Enrolments $enrolments, private readonly Substitutes $substitutes) {}
 
     /**
      * Replaces the data of every table with the copy's. Columns added since
@@ -51,7 +51,7 @@ class DatabaseRestore
         LongWork::allow();
         [$file, $meta] = $this->open($name);
 
-        $tables = $this->copies->tables();
+        $tables = $this->backup->tables();
         $kept = $this->accessNow();
         $columns = array_combine($tables, array_map(fn ($t) => array_flip(Schema::getColumnListing($t)), $tables));
         $count = 0;
@@ -114,7 +114,7 @@ class DatabaseRestore
     private function open(string $name): array
     {
         $path = $this->copies->path($name) ?? throw new RuntimeException('No such copy.');
-        if (! DatabaseBackup::isWhole($path)) {
+        if (! SavedCopies::isWhole($path)) {
             throw new RuntimeException('This copy is damaged: part of it is missing.');
         }
         $file = gzopen($path, 'rb') ?: throw new RuntimeException('Cannot read the copy.');

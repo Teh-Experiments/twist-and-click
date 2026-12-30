@@ -16,8 +16,8 @@ use Throwable;
  * when it is newer than this one. Only a plain GET with the app's version in
  * the User-Agent; nothing about the school is sent. The school can turn it off.
  * With a release key built in (config dance.update_key) the file only counts
- * when its minisign signature verifies, and the link shown is the download
- * address built into the release.
+ * when its minisign signature verifies. The link shown is the download address
+ * built into this release, never one from the file.
  */
 class UpdateCheck
 {
@@ -28,7 +28,10 @@ class UpdateCheck
      * off or the file could not be read. Never waits on the network: a
      * missing answer is fetched after the response, for the next visit.
      *
-     * @return array{version: string, url: string|null, notes: string|null}|null
+     * `needs_php` is the PHP version it asks for, when this server's is older:
+     * with the new files on it, no page would open.
+     *
+     * @return array{version: string, url: string|null, notes: string|null, needs_php: string|null}|null
      */
     public function newer(): ?array
     {
@@ -44,9 +47,17 @@ class UpdateCheck
         $latest = Cache::get(self::CACHE);
         $current = (string) config('dance.version');
 
-        return is_array($latest) && $current !== 'dev' && version_compare($latest['version'], $current, '>')
-            ? ['version' => $latest['version'], 'url' => $latest['url'], 'notes' => $latest['notes']]
-            : null;
+        if (! is_array($latest) || $current === 'dev' || version_compare($latest['version'], $current, '<=')) {
+            return null;
+        }
+        $php = $latest['php'];
+
+        return [
+            'version' => $latest['version'],
+            'url' => config('dance.download_url') ?: null,
+            'notes' => $latest['notes'],
+            'needs_php' => $php !== null && version_compare(PHP_VERSION, $php, '<') ? $php : null,
+        ];
     }
 
     public function enabled(): bool
@@ -68,8 +79,8 @@ class UpdateCheck
             if (is_array($data) && is_string($data['version'] ?? null) && preg_match('/^\d+\.\d+\.\d+$/', $data['version'])) {
                 $latest = [
                     'version' => $data['version'],
-                    'url' => $this->downloadUrl($address, $data['url'] ?? null),
                     'notes' => is_string($data['notes'] ?? null) ? mb_substr($data['notes'], 0, 500) : null,
+                    'php' => is_string($data['php'] ?? null) && preg_match('/^\d+\.\d+$/', $data['php']) ? $data['php'] : null,
                 ];
             }
         } catch (Throwable $e) {
@@ -101,22 +112,5 @@ class UpdateCheck
         }
 
         return Minisign::verify($body, $this->fetch($address.'.minisig'), (string) $key);
-    }
-
-    /**
-     * The link shown with the notice: the download address built into this
-     * release, or else the feed's own link when it is on the feed's host.
-     */
-    private function downloadUrl(string $address, mixed $url): ?string
-    {
-        $builtIn = config('dance.download_url');
-        if (filled($builtIn)) {
-            return (string) $builtIn;
-        }
-
-        // Compared as text, and only plain characters: browsers and PHP read
-        // "https://evil.example\@school.example/" as two different hosts.
-        return is_string($url) && str_starts_with($url, 'https://'.parse_url($address, PHP_URL_HOST).'/')
-            && preg_match('/^[\x21-\x7E]+$/', $url) && strpbrk($url, '\\@"<>') === false ? $url : null;
     }
 }

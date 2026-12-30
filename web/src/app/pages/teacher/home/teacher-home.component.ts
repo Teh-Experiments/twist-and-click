@@ -47,7 +47,7 @@ export class TeacherHomeComponent {
   protected readonly sessions = loader(
     () => this.clock.today(),
     async (today) => (await this.api.sessions(addDays(today, -7), addDays(today, 7))).data,
-    { keep: true },
+    { keep: true, whenBack: true },
   );
   protected readonly days = computed(() =>
     teacherDays(this.sessions.value() ?? [], this.clock.today()),

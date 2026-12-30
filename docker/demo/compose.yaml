@@ -22,7 +22,7 @@ services:
       DANCE_DEMO_MAX_COPIES: ${DANCE_DEMO_MAX_COPIES:-300}
       DEMO_WORKERS: ${DEMO_WORKERS:-50}
       # Only the server's own proxy can reach this container.
-      TRUSTED_PROXIES: "*"
+      DANCE_TRUSTED_PROXIES: "*"
     expose:
       - "80"
     volumes:

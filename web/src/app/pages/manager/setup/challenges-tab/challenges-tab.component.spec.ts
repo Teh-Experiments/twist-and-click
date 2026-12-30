@@ -162,4 +162,12 @@ describe('ChallengesTabComponent', () => {
       'challenges.edit: Balboa week',
     ]);
   });
+
+  it('opens one form for a double click', async () => {
+    const { fixture, el, dialogs } = await render();
+    clickButton(el, 'challenges.add');
+    clickButton(el, 'challenges.add');
+    await settle(fixture);
+    expect(dialogs.open).toHaveBeenCalledTimes(1);
+  });
 });

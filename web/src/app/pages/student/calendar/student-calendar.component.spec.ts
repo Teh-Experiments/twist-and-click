@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { SchoolClockService } from '../../../core/school-clock.service';
 import { SessionService } from '../../../core/session.service';
 import { StudentApiService } from '../../../core/student-api.service';
 import { StudentSpotsService } from '../../../core/student-spots.service';
@@ -355,5 +356,29 @@ describe('StudentCalendarComponent', () => {
     // Tomorrow's may fall in the next month.
     const both = next.date.slice(0, 7) === today.slice(0, 7) ? 2 : 1;
     expect(classes()).toBe(both);
+  });
+
+  it('loads again when they come back, perhaps because of a notification', async () => {
+    const { api, el, fixture } = await render();
+    api.sessions.mockResolvedValue({
+      data: [{ ...next, status: 'cancelled', cancel_reason: 'manual' }],
+      holidays: [],
+      timezone: 'Europe/Madrid',
+      notice_hours: 4,
+    });
+    TestBed.inject(SchoolClockService).cameBack();
+    await settle(fixture);
+    expect(el.querySelector('app-next-class')).toBeNull();
+    expect(api.partnerRequests).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the classes to make up on screen when they come back with no connection', async () => {
+    const { api, el, fixture } = await render();
+    expect(textOf(el)).toContain('3 absences.recoveries');
+    api.absences.mockRejectedValue(new Error('offline'));
+    TestBed.inject(SchoolClockService).cameBack();
+    await settle(fixture);
+    expect(api.absences).toHaveBeenCalledTimes(2);
+    expect(textOf(el)).toContain('3 absences.recoveries');
   });
 });

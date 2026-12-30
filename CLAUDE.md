@@ -166,6 +166,12 @@ only through `@spartan-ng/helm/<name>`.
   read what changed.
 - Composer resolves packages for PHP 8.3 (`config.platform` in
   `api/composer.json`), the oldest a school may have: raise both together.
+- Emails wait in the outbox as they were written, also across an update. After
+  1.0.0, a property added to a Mailable needs a default outside the constructor,
+  or the ones already waiting have none.
+- `api/.env` holds only what is the school's own: a line the wizard writes stays
+  there for ever. A choice of the app is a default in `config/`; what a school
+  may want to change is in the install guide's list of optional lines.
 - Pint style and Larastan level 7. Give new model relations a
   `@return BelongsTo<Model, $this>` style block.
 - News a person can get on their phone: its Mailable implements `GoesToPhones`

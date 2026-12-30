@@ -2,15 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Models\OutboxMessage;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Attendance\SpotAlerts;
 use App\Support\System\DailyUpkeep;
 use App\Support\System\DatabaseBackup;
+use App\Support\System\DatabaseStatus;
 use App\Support\System\GuestSessions;
 use App\Support\System\OwnFiles;
+use App\Support\System\SavedCopies;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -50,7 +54,7 @@ class DailyUpkeepTest extends TestCase
     /** @return list<string> the reason of each copy, newest first */
     private function copies(): array
     {
-        return array_column(app(DatabaseBackup::class)->list(), 'reason');
+        return array_column(app(SavedCopies::class)->list(), 'reason');
     }
 
     /** @return array<string, mixed> one line of the Health list */
@@ -98,19 +102,45 @@ class DailyUpkeepTest extends TestCase
         $this->assertCount(2, $this->copies());
     }
 
+    /** Its code is the new version's, and the tables are still the old one's. */
+    public function test_the_scheduled_task_waits_while_a_new_version_waits_for_update_now(): void
+    {
+        Artisan::call('migrate:rollback', ['--step' => 1]);
+        $this->assertTrue(app(DatabaseStatus::class)->updateRequired());
+
+        $this->artisan('schedule:run')->assertSuccessful();
+
+        $this->assertSame([], $this->copies());
+        $this->assertFalse(Cache::has(SpotAlerts::CRON_SEEN));
+    }
+
+    /** With a scheduled task or without one. */
+    public function test_sent_emails_are_forgotten_after_a_month(): void
+    {
+        $email = fn (string $status) => OutboxMessage::query()->create(['user_id' => $this->manager->id, 'kind' => 'test', 'subject' => 'Ana', 'payload' => '', 'status' => $status])->id;
+        $email(OutboxMessage::SENT);
+        $waiting = $email(OutboxMessage::WAITING);
+        $this->travel(31)->days();
+        $recent = $email(OutboxMessage::SENT);
+
+        app(DailyUpkeep::class)->runIfDue();
+
+        $this->assertSame([$waiting, $recent], OutboxMessage::query()->orderBy('id')->pluck('id')->all());
+    }
+
     public function test_a_week_of_daily_copies_is_kept_apart_from_the_managers_own(): void
     {
         $backups = app(DatabaseBackup::class);
         $mine = $backups->create('manual');
-        for ($day = 0; $day < DatabaseBackup::KEEP_DAILY + 3; $day++) {
+        for ($day = 0; $day < SavedCopies::KEEP_DAILY + 3; $day++) {
             $this->travel(1)->days();
             app(DailyUpkeep::class)->runIfDue();
         }
 
-        $this->assertSame(array_fill(0, DatabaseBackup::KEEP_DAILY, 'daily'), array_slice($this->copies(), 0, DatabaseBackup::KEEP_DAILY));
+        $this->assertSame(array_fill(0, SavedCopies::KEEP_DAILY, 'daily'), array_slice($this->copies(), 0, SavedCopies::KEEP_DAILY));
         // Ten days of them did not push out the one the manager made.
-        $this->assertContains($mine, array_column($backups->list(), 'name'));
-        $this->assertCount(DatabaseBackup::KEEP_DAILY + 1, $backups->list());
+        $this->assertContains($mine, array_column(app(SavedCopies::class)->list(), 'name'));
+        $this->assertCount(SavedCopies::KEEP_DAILY + 1, app(SavedCopies::class)->list());
     }
 
     public function test_the_health_list_says_when_the_copies_stopped_or_stay_on_the_hosting(): void
@@ -122,7 +152,7 @@ class DailyUpkeepTest extends TestCase
         // Saved, but all of them where the database is: a lost hosting takes both.
         $this->assertSame(['warn', null], [$this->health('copies')['state'], $this->health('copies')['detail']['last_download']]);
 
-        $name = app(DatabaseBackup::class)->list()[0]['name'];
+        $name = app(SavedCopies::class)->list()[0]['name'];
         $this->post("/api/manager/system/backups/{$name}/download", ['current_password' => 'password'])->assertOk();
         $this->assertSame('ok', $this->health('copies')['state']);
 

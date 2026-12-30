@@ -362,6 +362,7 @@ export function systemInfo(over: Partial<SystemInfo> = {}): SystemInfo {
       },
     },
     demo_data: true,
+    demo_own_students: 0,
     https: { enabled: false, available: true, secure: true },
     cron: { last_run: null },
     ...over,

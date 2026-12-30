@@ -80,6 +80,16 @@ describe('NextClassComponent', () => {
     expect(textOf(away.el)).toContain('partners.stillExpected');
   });
 
+  it('counts the days of the calendar, not each 24 hours', () => {
+    TestBed.configureTestingModule({ providers: [provideTestApp()] });
+    const morning = Date.parse('2027-01-04T07:30:00Z');
+    const { el, fixture } = render({ date: '2027-01-06', starts_at: '2027-01-06T19:00:00Z' });
+    TestBed.inject(SchoolClockService).now.set(morning);
+    fixture.detectChanges();
+    // 60 hours, which would round to 3 days.
+    expect(textOf(el)).toContain('pasado mañana');
+  });
+
   it('counts down while the page stays open', () => {
     const { el, fixture } = render({ starts_at: inHours(5) });
     const clock = TestBed.inject(SchoolClockService);

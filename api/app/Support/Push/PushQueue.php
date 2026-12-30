@@ -8,6 +8,7 @@ use App\Models\PushMessage;
 use App\Models\User;
 use App\Support\Mail\Outbox;
 use App\Support\Mail\SchoolMail;
+use App\Support\Mail\SealedMessage;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Mail\Mailable;
@@ -52,7 +53,7 @@ class PushQueue
         $row = PushMessage::query()->create([
             'user_id' => $user->id,
             'kind' => $kind,
-            'payload' => Outbox::seal($message),
+            'payload' => SealedMessage::seal($message),
             'emailed' => $emailed,
             'available_at' => $availableAt ?? CarbonImmutable::now(),
             'expires_at' => $expiresAt,
@@ -130,18 +131,19 @@ class PushQueue
         $all = [];
         foreach ($batch as $row) {
             try {
-                $message = Outbox::open($row->payload, $row->user);
+                $message = SealedMessage::open($row->payload, $row->user);
                 if ($message instanceof GoesToPhones && $message instanceof Mailable) {
                     $all += $this->notifications($row, $message);
                     $news[$row->id] = $message;
 
                     continue;
                 }
+                // Nothing left to say, as when the class was deleted.
+                Notices::dropped('push_message_id', $row->id);
             } catch (Throwable $e) {
                 // One that cannot be read must not hold the rest for ever.
                 report($e);
             }
-            // Nothing left to say, as when the class was deleted.
             $row->delete();
         }
         $how = $this->client->send($all);
@@ -179,7 +181,10 @@ class PushQueue
     private function emailInstead(PushMessage $row, Mailable $message): void
     {
         $row->delete();
-        if (! $row->emailed && SchoolMail::configured()) {
+        if ($row->emailed) {
+            // The email is the only way left: the Notices page goes by that one.
+            Notices::dropped('push_message_id', $row->id);
+        } elseif (SchoolMail::configured()) {
             $email = $this->outbox->add($row->user, $message, $row->kind, $row->expires_at);
             Notice::query()->where('push_message_id', $row->id)->update(['push_message_id' => null, 'outbox_message_id' => $email->id]);
         }

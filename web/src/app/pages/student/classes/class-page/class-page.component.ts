@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../../core/language.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
@@ -58,7 +58,7 @@ export class ClassPageComponent {
   protected readonly page = loader(
     () => `${this.id()}:${Number(this.term()) || ''}`,
     () => this.api.myClass(Number(this.id()), Number(this.term()) || undefined),
-    { keep: true },
+    { keep: true, whenBack: true },
   );
   protected readonly data = computed(() => this.page.value() ?? null);
   /** Not one of theirs, or gone: trying again would not help. */
@@ -147,7 +147,11 @@ export class ClassPageComponent {
   });
 
   constructor() {
-    void this.partners.refreshQuietly();
+    // On opening the page, and again each time they come back to it.
+    effect(() => {
+      this.clock.visits();
+      untracked(() => void this.partners.refreshQuietly());
+    });
   }
 
   protected async report(s: StudentSession): Promise<void> {

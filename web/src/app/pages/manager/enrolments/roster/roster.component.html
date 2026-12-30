@@ -46,7 +46,7 @@
               [options]="e.partner && !dates.ended ? planOptionsWithPartner() : planOptions()"
               [value]="planOf(e)"
               (valueChange)="changePlan(e, $event!)"
-              [disabled]="dates.ended"
+              [disabled]="dates.ended || busy()"
               [aria-label]="'enrolments.plan' | translate"
             />
           }
@@ -90,7 +90,7 @@
             [value]="e.role"
             [placeholder]="'enrolments.role' | translate"
             (valueChange)="changeRole(e, $event!)"
-            [disabled]="dates.ended"
+            [disabled]="dates.ended || busy()"
             [aria-label]="'enrolments.role' | translate"
           />
         }
@@ -103,7 +103,7 @@
             data-testid="partner-button"
             [class.text-primary]="paired"
             (click)="editPartner(e)"
-            [disabled]="dates.ended || !e.role"
+            [disabled]="dates.ended || !e.role || busy()"
             [attr.aria-label]="(paired ? 'partners.options' : 'partners.add') | translate"
             [hlmTooltip]="(paired ? 'partners.options' : 'partners.add') | translate"
           >
@@ -115,6 +115,7 @@
           variant="ghost"
           size="icon-sm"
           (click)="editDates(e)"
+          [disabled]="busy()"
           [attr.aria-label]="'enrolments.datesTitle' | translate"
           [hlmTooltip]="'enrolments.datesTitle' | translate"
         >
@@ -125,6 +126,7 @@
           variant="ghost"
           size="icon-sm"
           (click)="remove(e)"
+          [disabled]="busy()"
           [attr.aria-label]="
             (dates.over ? 'enrolments.deleteEnded' : 'enrolments.remove') | translate
           "
@@ -180,7 +182,9 @@
       hlmBtn
       variant="outline"
       type="submit"
-      [disabled]="!chosen() || (withPartner() && !partner()) || (partnered() && !addModel().role)"
+      [disabled]="
+        !chosen() || (withPartner() && !partner()) || (partnered() && !addModel().role) || busy()
+      "
     >
       <ng-icon name="iconoirPlus" aria-hidden="true" /> {{ 'common.add' | translate }}
     </button>

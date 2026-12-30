@@ -31,18 +31,27 @@
             @if (newer.notes) {
               <p>{{ newer.notes }}</p>
             }
-            <p>
-              {{ 'settings.updates.how' | translate }}
-              @if (newer.url) {
-                <a
-                  class="text-primary font-medium underline-offset-4 hover:underline"
-                  [href]="newer.url"
-                  target="_blank"
-                  rel="noopener"
-                  >{{ 'settings.updates.download' | translate }}</a
-                >
-              }
-            </p>
+            @if (newer.needs_php) {
+              <p>
+                {{
+                  'settings.updates.needsPhp'
+                    | translate: { needed: newer.needs_php, current: sys.php }
+                }}
+              </p>
+            } @else {
+              <p>
+                {{ 'settings.updates.how' | translate }}
+                @if (newer.url) {
+                  <a
+                    class="text-primary font-medium underline-offset-4 hover:underline"
+                    [href]="newer.url"
+                    target="_blank"
+                    rel="noopener"
+                    >{{ 'settings.updates.download' | translate }}</a
+                  >
+                }
+              </p>
+            }
           </div>
         }
         <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -101,13 +110,17 @@
           </h2>
           <p hlmCardDescription>{{ 'settings.system.demoLoaded' | translate }}</p>
         </div>
-        <div hlmCardContent>
+        <div hlmCardContent class="flex flex-col items-start gap-4">
+          @if (sys.demo_own_students; as n) {
+            <p class="text-sm">
+              {{ countKey('settings.system.demoOwnStudents', n) | translate: { n } }}
+            </p>
+          }
           <button
             hlmBtn
             variant="outline"
             class="text-destructive hover:text-destructive"
             (click)="removeDemo()"
-            [disabled]="removing()"
           >
             <ng-icon name="iconoirTrash" aria-hidden="true" />
             {{ 'settings.system.removeDemo' | translate }}

@@ -4,7 +4,7 @@ import { isAndroid, isAppleTouch, isOnHomeScreen, isTouch } from './device.utils
 import { HomeScreenWay, InstallPromptEvent } from './models/home-screen.model';
 
 /** Where this browser remembers that the app is on the home screen already. */
-const KEPT = 'tc.on-home-screen';
+const KEPT = 'on-home-screen';
 
 /**
  * What the browser itself does to put the app on the home screen of a phone.

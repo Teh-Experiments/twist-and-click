@@ -50,6 +50,7 @@ export class EventDetailComponent {
         throw err;
       }
     },
+    { whenBack: true },
   );
   protected readonly event = computed(() => this.found.value() ?? null);
   protected readonly today = this.clock.today;

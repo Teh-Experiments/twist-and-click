@@ -17,17 +17,30 @@ export class SchoolClockService {
   readonly timezone = computed(
     () => this.session.school()?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
   );
+  /**
+   * How many times they came back to the app, or opened a notification in it:
+   * what a page shows may be old by then. See `whenBack` in loader().
+   */
+  readonly visits = signal(0);
   /** Today as "YYYY-MM-DD" in the school's time zone. */
   readonly today = computed(() => isoDateIn(this.now(), this.timezone()));
 
   constructor() {
     const tick = () => this.now.set(Date.now());
     const timer = setInterval(tick, 60_000);
-    const onVisible = () => document.visibilityState === 'visible' && tick();
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      tick();
+      this.cameBack();
+    };
     document.addEventListener('visibilitychange', onVisible);
     inject(DestroyRef).onDestroy(() => {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
     });
+  }
+
+  cameBack(): void {
+    this.visits.update((n) => n + 1);
   }
 }

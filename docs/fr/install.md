@@ -183,7 +183,7 @@ comment la corriger.
    falsifier. Derrière un tel service, tous les visiteurs auraient donc l'air
    d'être le même. Ajoutez une ligne à `api/.env` avec les adresses du service,
    séparées par des virgules, par exemple
-   `TRUSTED_PROXIES=173.245.48.0/20,103.21.244.0/22` (Cloudflare publie sa
+   `DANCE_TRUSTED_PROXIES=173.245.48.0/20,103.21.244.0/22` (Cloudflare publie sa
    liste).
 
 ## 7. Configurer l'e-mail
@@ -366,8 +366,8 @@ changent, corrigez les valeurs `DB_` dans `api/.env`.
    sa ligne `APP_KEY` par celle du `api/.env` que vous avez gardé.
 3. Connectez-vous et ouvrez **Paramètres > Système**. L'application enregistre
    sa première copie, ce qui crée le dossier `api/storage/app/private/backups`.
-4. Envoyez votre copie dans ce dossier et rechargez la page : elle apparaît dans
-   la liste.
+4. Envoyez votre copie dans ce dossier, sous le nom avec lequel elle a été
+   téléchargée, et rechargez la page : elle apparaît dans la liste.
 5. Cliquez sur **Restaurer cette copie** sur celle-ci et saisissez votre mot de
    passe.
 6. Reconnectez-vous, cette fois avec l'e-mail et le mot de passe que vous aviez
@@ -384,6 +384,24 @@ vers le calendrier. La connexion en deux étapes est alors désactivée pour tou
 le monde : tant que chacun ne l'a pas réactivée dans **Mon profil**, son mot de
 passe suffit pour se connecter. Si vous êtes responsable, faites-le tout de
 suite.
+
+## Lignes facultatives dans `api/.env`
+
+L'assistant n'y écrit que ce qui est propre à votre école. Personne n'a besoin des
+lignes ci-dessous, mais quelqu'un de technique peut en ajouter, chacune sur sa
+propre ligne. Les changements comptent dès la page suivante.
+
+| Ligne | À quoi elle sert |
+| --- | --- |
+| `DANCE_BACKUP_PATH=/home/votreutilisateur/copies` | Un autre dossier pour les copies de la base de données. Hors du dossier du site. |
+| `DANCE_RECAP_PATH=/home/votreutilisateur/videos` | Un autre dossier pour les vidéos récap des cours. |
+| `DANCE_SKINS_PATH=/home/votreutilisateur/habillages` | Un autre dossier pour les habillages que vous ajoutez. |
+| `DANCE_LEAKED_PASSWORD_CHECK=false` | Les nouveaux mots de passe ne sont plus comparés à la liste de ceux qui ont fuité. |
+| `DANCE_TRUSTED_PROXIES=…` | Les adresses d'un CDN ou d'un proxy devant l'application (étape 6). |
+| `MAIL_HOST=…`, `MAIL_PORT=587`, `MAIL_USERNAME=…`, `MAIL_PASSWORD=…` | Le compte e-mail, tant que le formulaire de **Paramètres > E-mail** est vide. |
+
+Si vous changez l'un des trois dossiers, déplacez dans le nouveau ce que contient
+l'ancien.
 
 ## Problèmes courants
 

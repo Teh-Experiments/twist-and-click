@@ -10,20 +10,33 @@ namespace App\Support\Security;
 class Minisign
 {
     /**
-     * @param  string  $publicKey  the second line of minisign.pub (or the whole file)
+     * Whether one of the keys signed it.
+     *
      * @param  string  $signature  the whole .minisig file
+     * @param  string  $publicKeys  one minisign.pub or several, one after the other
      */
-    public static function verify(string $data, string $signature, string $publicKey): bool
+    public static function verify(string $data, string $signature, string $publicKeys): bool
     {
         if (! function_exists('sodium_crypto_sign_verify_detached')) {
             return false;
         }
-        $key = self::decodeLine($publicKey, 42);
+        foreach (self::lines($publicKeys) as $key) {
+            if (self::signedWith($key, $data, $signature)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function signedWith(string $publicKey, string $data, string $signature): bool
+    {
+        $key = self::decode($publicKey, 42);
         $lines = preg_split('/\r?\n/', trim($signature)) ?: [];
         if ($key === null || count($lines) < 4 || ! str_starts_with($lines[2], 'trusted comment: ')) {
             return false;
         }
-        $sig = self::decodeLine($lines[1], 74);
+        $sig = self::decode($lines[1], 74);
         $global = base64_decode(trim($lines[3]), true);
         if ($sig === null || $global === false || strlen($global) !== 64 || substr($key, 0, 2) !== 'Ed') {
             return false;
@@ -47,14 +60,19 @@ class Minisign
             && sodium_crypto_sign_verify_detached($global, $signed.$trusted, $publicBytes);
     }
 
-    /** The base64 line of a key or signature file, decoded, or null if it has another length. */
-    private static function decodeLine(string $text, int $length): ?string
+    /** @return list<string> the lines that are not comments: the keys */
+    private static function lines(string $text): array
     {
-        $lines = array_values(array_filter(
+        return array_values(array_filter(
             preg_split('/\r?\n/', trim($text)) ?: [],
             fn (string $line) => ! str_starts_with($line, 'untrusted comment:'),
         ));
-        $bytes = base64_decode(trim($lines[0] ?? ''), true);
+    }
+
+    /** A line in base64, decoded, or null if it has another length. */
+    private static function decode(string $line, int $length): ?string
+    {
+        $bytes = base64_decode(trim($line), true);
 
         return $bytes !== false && strlen($bytes) === $length ? $bytes : null;
     }

@@ -32,8 +32,7 @@ class ClassesBackOn extends Mailable implements GoesToPhones, LooksAgain
 
     /**
      * When and where each was when it was put back on, by session id: a date
-     * that moves meanwhile has news of its own. Has a default outside the
-     * constructor, for emails that were waiting since before there was one.
+     * that moves meanwhile has news of its own.
      *
      * @var array<int, array{at: string, room: string}>
      */
@@ -92,7 +91,7 @@ class ClassesBackOn extends Mailable implements GoesToPhones, LooksAgain
         return new PushText(
             trans_choice('mail.back_on_title', $sessions->count()),
             $sessions->count() === 1 ? __($this->forTeacher ? 'mail.back_on_body_teacher' : 'mail.back_on_body', $facts($sessions[0])) : __('mail.back_on_body_many'),
-            $this->page ?? ($this->forTeacher ? 'teacher' : 'student'),
+            $this->page,
             $sessions->count() === 1 ? [] : PushText::classes($sessions),
             $this->note,
         );
@@ -113,7 +112,7 @@ class ClassesBackOn extends Mailable implements GoesToPhones, LooksAgain
             // Not 'note': a public property of the same name would win over it.
             'noteText' => SchoolMail::note($this->note),
             'teaching' => $this->forTeacher,
-            'url' => SchoolMail::appUrl($this->page ?? ($this->forTeacher ? 'teacher' : 'student')),
+            'url' => SchoolMail::appUrl($this->page),
         ]);
     }
 

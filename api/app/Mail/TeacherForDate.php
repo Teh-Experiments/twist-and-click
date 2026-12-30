@@ -45,7 +45,7 @@ class TeacherForDate extends Mailable implements GoesToPhones
             'class' => $this->session->danceClass->title(),
             'when' => SchoolMail::when($this->session, null),
             'room' => $this->session->place()->name,
-        ]).' '.$after), $this->page ?? ($this->teaching ? 'teacher/sessions/'.$this->session->id : 'teacher'), note: $this->note);
+        ]).' '.$after), $this->page, note: $this->note);
     }
 
     public function content(): Content
@@ -65,7 +65,7 @@ class TeacherForDate extends Mailable implements GoesToPhones
             // Not 'note': a public property of the same name would win over it.
             'noteText' => SchoolMail::note($this->note),
             'after' => $this->teaching ? __('mail.teaching_after') : null,
-            'url' => SchoolMail::appUrl($this->page ?? ($this->teaching ? 'teacher/sessions/'.$this->session->id : 'teacher')),
+            'url' => SchoolMail::appUrl($this->page),
         ]);
     }
 }

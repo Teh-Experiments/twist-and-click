@@ -37,20 +37,22 @@ export class StudentSpotsComponent {
   /** Its spot is neither free nor theirs any more. */
   protected readonly gone = computed(() => {
     const id = Number(this.session());
-    if (!id || !this.loaded.value() || !this.enabled()) return false;
+    if (!id || this.loaded.loading() || !this.loaded.value() || !this.enabled()) return false;
     return (
       !this.available().some((s) => s.id === id) && !this.mine().some((m) => m.session.id === id)
     );
   });
 
+  /** Asked again when another notification changes the date in the address. */
   protected readonly loaded = loader(
-    () => true,
+    () => this.session(),
     async () => {
       const res = await this.api.spots();
       // Keep the tab badge and the Home banner in step.
       this.store.available.set(res.enabled ? res.available : []);
       return res;
     },
+    { keep: true, whenBack: true },
   );
   protected readonly enabled = computed(() => this.loaded.value()?.enabled ?? true);
   protected readonly available = computed<AvailableSpot[]>(

@@ -1,6 +1,7 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LANGUAGES, LanguageService } from '../../../core/language.service';
+import { SchoolClockService } from '../../../core/school-clock.service';
 import { StudentApiService } from '../../../core/student-api.service';
 import { StudentPartnersService } from '../../../core/student-partners.service';
 import { StudentSession } from '../../../core/school.model';
@@ -43,11 +44,13 @@ export class StudentClassesComponent {
   private readonly language = inject(LanguageService);
   private readonly partners = inject(StudentPartnersService);
   private readonly away = inject(AwayService);
+  private readonly clock = inject(SchoolClockService);
   protected readonly actions = inject(SessionActionsService);
 
   protected readonly loaded = loader(
     () => true,
     () => this.api.myClasses(),
+    { whenBack: true },
   );
   protected readonly data = computed(() => this.loaded.value() ?? null);
 
@@ -68,7 +71,11 @@ export class StudentClassesComponent {
   );
 
   constructor() {
-    void this.partners.refreshQuietly();
+    // On opening the page, and again each time they come back to it.
+    effect(() => {
+      this.clock.visits();
+      untracked(() => void this.partners.refreshQuietly());
+    });
   }
 
   protected async report(s: StudentSession): Promise<void> {

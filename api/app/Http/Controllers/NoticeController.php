@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\NoticeResource;
-use App\Models\Notice;
 use App\Support\Push\Notices;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -19,7 +18,7 @@ class NoticeController extends Controller
     {
         $user = $request->user();
         $now = CarbonImmutable::now();
-        $notices = Notice::query()->where('user_id', $user->id)
+        $notices = Notices::told($user)
             ->whereBetween('available_at', [$now->subDays(Notices::KEEP_DAYS), $now])
             ->orderByDesc('available_at')->orderByDesc('id')->limit(self::MOST)->get();
 

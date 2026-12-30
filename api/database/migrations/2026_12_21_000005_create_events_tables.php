@@ -70,7 +70,6 @@ return new class extends Migration
 
         Schema::table('users', function (Blueprint $table) {
             $table->dateTime('events_seen_at')->nullable();
-            $table->boolean('event_emails')->default(true);
             $table->boolean('calendar_events')->default(true);
         });
     }
@@ -78,7 +77,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['events_seen_at', 'event_emails', 'calendar_events']);
+            $table->dropColumn(['events_seen_at', 'calendar_events']);
         });
         Schema::dropIfExists('event_posters');
         Schema::dropIfExists('event_dates');

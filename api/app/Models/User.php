@@ -44,7 +44,6 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
             'invited_at' => 'datetime',
             'erased_at' => 'immutable_datetime',
             'password' => 'hashed',
@@ -62,9 +61,7 @@ class User extends Authenticatable
             'reached_out_at' => 'immutable_datetime',
             'events_seen_at' => 'immutable_datetime',
             'recaps_seen_at' => 'immutable_datetime',
-            'event_emails' => 'boolean',
             'calendar_events' => 'boolean',
-            'partner_emails' => 'boolean',
             'notice_choices' => 'array',
             'notices_seen_at' => 'immutable_datetime',
         ];

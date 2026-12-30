@@ -1,15 +1,8 @@
 import { Holiday, Term } from '../../../core/school.model';
-import { addDays, fromIsoDate } from '../../../shared/dates.utils';
+import { addDays, daysBetween, fromIsoDate } from '../../../shared/dates.utils';
 
 /** Where a term or a holiday stands against today. */
 export type DateStatus = 'current' | 'upcoming' | 'past';
-
-const DAY = 86_400_000;
-
-/** Whole days from one plain date to another (negative when `to` is earlier). */
-export function daysBetween(from: string, to: string): number {
-  return Math.round((fromIsoDate(to).getTime() - fromIsoDate(from).getTime()) / DAY);
-}
 
 export function dateStatus(r: { starts_on: string; ends_on: string }, today: string): DateStatus {
   if (r.ends_on < today) return 'past';

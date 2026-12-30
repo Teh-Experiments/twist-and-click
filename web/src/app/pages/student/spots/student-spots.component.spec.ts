@@ -174,4 +174,18 @@ describe('StudentSpotsComponent', () => {
     expect(textOf(el)).toContain('student.inProgress');
     expect(textOf(el)).not.toContain('spots.release');
   });
+
+  it('looks again when a notification brings them to another date', async () => {
+    const none = { enabled: true, available: [], mine: [], timezone: 'UTC', pause: null };
+    const spots = vi.fn().mockResolvedValue(none);
+    const { fixture, el } = await render(spots);
+    spots.mockResolvedValue({ ...none, available: [availableSpot({ id: 555 })] });
+    fixture.componentRef.setInput('session', '555');
+    fixture.detectChanges();
+    // Not before the answer: the list on screen is from before the spot opened.
+    expect(el.querySelector('[data-testid=spot-gone]')).toBeNull();
+    await settle(fixture);
+    expect(el.querySelector('[data-testid=spot-gone]')).toBeNull();
+    expect(el.querySelectorAll('app-ticket').length).toBe(1);
+  });
 });

@@ -15,18 +15,25 @@ The version comes from the root `package.json` and is written to
 old files (the zip never contains `api/.env` or `api/storage`), then a manager
 clicks **Update now** in the app, which saves a copy of the database and runs
 the pending migrations. So a release must only add new migrations, never
-change one that has shipped.
+change one that has shipped. For the same reason a file that a later version
+no longer has stays at every school: never count on one being gone. Write it
+empty instead, as the build does with `api/UPDATE_URL` and its neighbours.
 
 Next to the zip the build writes its SHA-256 checksum, `latest.json`
-(`{version, url, notes, sha256}`) and `notes.md`; the notes come from the
+(`{version, notes, php, sha256}`) and `notes.md`; the notes come from the
 version's section of `CHANGELOG.md`: `notes.md` has them all, for GitHub, and
 `latest.json` only the plain paragraph they start with, which Settings > System
-shows as it is (up to 500 characters, without Markdown). With `UPDATE_URL` set, the zip also gets
-`api/UPDATE_URL`: installs read that address once a day and Settings > System
-says when a newer version is out (schools can turn the check off).
+shows as it is (up to 500 characters, without Markdown). `php` is the oldest
+version of PHP the release runs on (`config.platform` in `api/composer.json`):
+a school whose server has an older one is told to change that first, instead of
+being offered a download that would leave it without an app.
+
+`UPDATE_URL` goes into `api/UPDATE_URL`: installs read that address once a day
+and Settings > System says when a newer version is out (schools can turn the
+check off).
 `DOWNLOAD_URL` goes into `api/DOWNLOAD_URL`, `SOURCE_URL` (the public
-repository) into `api/SOURCE_URL` and `minisign.pub` into `api/UPDATE_KEY` and
-the zip's root. `SOURCE_URL` is the **Source code** link of the login page and
+repository) into `api/SOURCE_URL`, `minisign.pub` into `api/UPDATE_KEY` and the
+zip's root, and `minisign-spare.pub`, if there is one, into `api/UPDATE_KEY` too. `SOURCE_URL` is the **Source code** link of the login page and
 Settings > System; without it there is no link, unless the school sets its own
 address. To see it in development, set `DANCE_SOURCE_URL` in `api/.env`.
 
@@ -72,7 +79,15 @@ Once, before the first public release:
   `U0` instead of `RW`), and the release build and
   `scripts/publish-release.mjs` stop on one. Commit `minisign.pub`; keep the
   `.key` file and its password in your password manager's backup, never in
-  the repository or GitHub. Losing it means schools must trust a new key by
+  the repository or GitHub.
+- A spare key pair, for the day the first is lost: the same command with
+  `-p minisign-spare.pub -s <somewhere else>/twist-and-click-spare.key`. Commit
+  `minisign-spare.pub` and keep its `.key` away from the first one, on a USB
+  stick for example. Installs accept a `latest.json` signed with either, but
+  only the keys that were in the zip they have: one made after 1.0.0 does not
+  help the schools that stay on it. To publish with the spare one, copy
+  `minisign-spare.pub` over `minisign.pub` and set `MINISIGN_KEY` to its `.key`.
+  Without a spare, losing the key means that schools must trust a new one by
   hand.
 - Repository variables (Settings > Secrets and variables > Actions):
   `UPDATE_URL` (the public address of `latest.json`, e.g.

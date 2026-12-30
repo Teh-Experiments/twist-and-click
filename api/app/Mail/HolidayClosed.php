@@ -60,7 +60,7 @@ class HolidayClosed extends Mailable implements GoesToPhones, LooksAgain
         return new PushText(
             __('mail.holiday_title'),
             __('mail.holiday_body', ['holiday' => $this->holiday, 'dates' => $this->dates()]),
-            $this->page ?? ($this->forTeacher ? 'teacher' : 'student'),
+            $this->page,
             PushText::classes($this->sessions()->with(['danceClass.discipline', 'danceClass.level'])->orderBy('starts_at')->get()),
         );
     }
@@ -78,7 +78,7 @@ class HolidayClosed extends Mailable implements GoesToPhones, LooksAgain
                 'when' => SchoolMail::when($s, $this->locale),
             ])->all(),
             'more' => max(0, $sessions->count() - self::LISTED),
-            'url' => SchoolMail::appUrl($this->page ?? ($this->forTeacher ? 'teacher' : 'student')),
+            'url' => SchoolMail::appUrl($this->page),
         ]);
     }
 

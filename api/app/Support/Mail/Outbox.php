@@ -4,15 +4,13 @@ namespace App\Support\Mail;
 
 use App\Models\OutboxMessage;
 use App\Models\User;
+use App\Support\Push\Notices;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
-use Illuminate\Contracts\Encryption\DecryptException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Mail\Mailable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Localizable;
@@ -60,7 +58,7 @@ class Outbox
             'user_id' => $user->id,
             'kind' => $kind,
             'subject' => Str::limit($this->subject($user, $message), 250),
-            'payload' => self::seal($message),
+            'payload' => SealedMessage::seal($message),
             'available_at' => $availableAt ?? CarbonImmutable::now(),
             'expires_at' => $expiresAt,
         ]);
@@ -190,7 +188,7 @@ class Outbox
     }
 
     /** Sent emails are kept a month, for the list in Settings. */
-    public function prune(): int
+    public static function prune(): int
     {
         return OutboxMessage::query()->whereIn('status', [OutboxMessage::SENT, OutboxMessage::EXPIRED])
             ->where('updated_at', '<', CarbonImmutable::now()->subDays(30))
@@ -201,9 +199,10 @@ class Outbox
     {
         try {
             $user = $row->user ?? throw new \RuntimeException('The person no longer exists.');
-            $message = self::open($row->payload, $user);
+            $message = SealedMessage::open($row->payload, $user);
             if ($message === null) {
                 $row->update(['status' => OutboxMessage::EXPIRED, 'payload' => '']);
+                Notices::dropped('outbox_message_id', $row->id);
 
                 return false;
             }
@@ -245,31 +244,6 @@ class Outbox
         $this->limits->resume();
 
         return true;
-    }
-
-    /**
-     * An email as it waits in the table: encrypted with the app's key, because
-     * a reset or invitation email carries its link, which lets in whoever reads it.
-     */
-    public static function seal(Mailable|Notification $message): string
-    {
-        return Crypt::encryptString(serialize($message));
-    }
-
-    /**
-     * What a sealed email says now; null when there is nothing left to say, as when
-     * the class it is about was deleted, or when it was not written by
-     * this app with this key (nothing else is ever read back as an email).
-     */
-    public static function open(string $payload, User $user): mixed
-    {
-        try {
-            $message = unserialize(Crypt::decryptString($payload));
-        } catch (Throwable $e) {
-            return $e instanceof ModelNotFoundException || $e instanceof DecryptException ? null : throw $e;
-        }
-
-        return $message instanceof LooksAgain ? $message->asItStands($user) : $message;
     }
 
     /** The subject as the person will read it, for the list in Settings. */

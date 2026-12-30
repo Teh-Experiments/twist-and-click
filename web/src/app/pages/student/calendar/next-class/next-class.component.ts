@@ -2,7 +2,7 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { LanguageService } from '../../../../core/language.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
 import { StudentSession } from '../../../../core/school.model';
-import { formatDate, fromIsoDate, relativeFrom } from '../../../../shared/dates.utils';
+import { formatDate, fromIsoDate, relativeDay, relativeFrom } from '../../../../shared/dates.utils';
 import { RoleChipComponent } from '../../../../shared/role-chip/role-chip.component';
 import { hasStarted } from '../../../../shared/sessions/session-status.utils';
 import { STAGE, UI } from '../../../../shared/ui.imports';
@@ -40,10 +40,15 @@ export class NextClassComponent {
 
   /** It is going on: nothing can be changed any more. */
   protected readonly started = computed(() => hasStarted(this.session(), this.clock.now()));
-  /** "in 4 days", "tomorrow". */
-  protected readonly relative = computed(() =>
-    relativeFrom(this.session().starts_at, this.language.current(), this.clock.now()),
-  );
+  /** "in 4 days", "tomorrow", and on the day itself "in 3 hours". */
+  protected readonly relative = computed(() => {
+    const { date, starts_at } = this.session();
+    const lang = this.language.current();
+    const today = this.clock.today();
+    return date > today
+      ? relativeDay(date, lang, today)
+      : relativeFrom(starts_at, lang, this.clock.now());
+  });
 
   /** The date disc: short weekday, day number and short month. */
   protected readonly parts = computed(() => {

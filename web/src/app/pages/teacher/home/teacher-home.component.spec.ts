@@ -148,4 +148,11 @@ describe('TeacherHomeComponent', () => {
     await settle(fixture);
     expect(api.sessions).toHaveBeenLastCalledWith('2026-12-15', '2026-12-29');
   });
+
+  it('loads again when they come back, perhaps because of a notification', async () => {
+    const { api, fixture } = await render(vi.fn().mockResolvedValue({ data: [] }));
+    TestBed.inject(SchoolClockService).cameBack();
+    await settle(fixture);
+    expect(api.sessions).toHaveBeenCalledTimes(2);
+  });
 });

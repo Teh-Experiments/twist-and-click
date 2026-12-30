@@ -13,8 +13,10 @@ use App\Support\System\DatabaseBackup;
 use App\Support\System\DatabaseRestore;
 use App\Support\System\DatabaseStatus;
 use App\Support\System\HttpsRule;
+use App\Support\System\SavedCopies;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -64,7 +66,7 @@ class BackupAndHttpsTest extends TestCase
         $this->assertSame(['Sala 1'], Room::query()->pluck('name')->all());
         $this->assertSame('Swing BCN', Setting::query()->value('school_name'));
         $this->assertSame('Marta', User::query()->find($this->manager->id)->name);
-        $this->assertCount(2, app(DatabaseBackup::class)->list());
+        $this->assertCount(2, app(SavedCopies::class)->list());
     }
 
     /** Hosting gives a page half a minute; a copy of a big school, putting it back or an update can take longer. */
@@ -83,7 +85,7 @@ class BackupAndHttpsTest extends TestCase
         $copies = app(DatabaseBackup::class);
 
         $this->assertSame('300', $limitAfter(fn () => $copies->create('manual')));
-        $this->assertSame('300', $limitAfter(fn () => app(DatabaseRestore::class)->from($copies->list()[0]['name'])));
+        $this->assertSame('300', $limitAfter(fn () => app(DatabaseRestore::class)->from(app(SavedCopies::class)->list()[0]['name'])));
         $this->assertSame('300', $limitAfter(fn () => app(DatabaseStatus::class)->update()));
         // The scheduled task has no limit, and keeps none; a hosting that gives more keeps what it gives.
         $copies->create('daily');
@@ -212,7 +214,7 @@ class BackupAndHttpsTest extends TestCase
         // The old link, which needed only the session, is gone.
         $this->get("/api/manager/system/backups/{$name}")->assertStatus(405);
 
-        $this->assertSame([$name], array_column(app(DatabaseBackup::class)->list(), 'name'));
+        $this->assertSame([$name], array_column(app(SavedCopies::class)->list(), 'name'));
         $this->assertSame(0, AuditEvent::query()->whereIn('action', ['backup_downloaded', 'backup_restored', 'backup_deleted'])->count());
     }
 
@@ -230,7 +232,7 @@ class BackupAndHttpsTest extends TestCase
         $this->postJson('/api/manager/system/backups/backup-20270101-000000-aaaaaa-manual.jsonl.gz/restore', $password)->assertNotFound();
 
         $this->deleteJson("/api/manager/system/backups/{$name}", $password)->assertNoContent();
-        $this->assertSame([], app(DatabaseBackup::class)->list());
+        $this->assertSame([], app(SavedCopies::class)->list());
 
         $this->actingAs(User::factory()->create())->getJson('/api/manager/system/backups')->assertForbidden();
     }
@@ -244,10 +246,10 @@ class BackupAndHttpsTest extends TestCase
             $backups->create('manual');
         }
 
-        $names = array_column($backups->list(), 'name');
-        $this->assertCount(DatabaseBackup::KEEP + 1, $names);
+        $names = array_column(app(SavedCopies::class)->list(), 'name');
+        $this->assertCount(SavedCopies::KEEP + 1, $names);
         $this->assertContains($beforeUpdate, $names);
-        $this->assertCount(DatabaseBackup::KEEP + 1, array_unique($names));
+        $this->assertCount(SavedCopies::KEEP + 1, array_unique($names));
     }
 
     public function test_a_restored_copy_does_not_bring_back_old_passwords_or_deactivated_managers(): void
@@ -344,7 +346,7 @@ class BackupAndHttpsTest extends TestCase
         $restore()->assertStatus(500);
         $this->assertSame('Sala nueva', Room::query()->sole()->name);
         // Trying again and again saves no copy of now, which would push out the school's own, and logs nothing.
-        $this->assertSame([$name], array_column(app(DatabaseBackup::class)->list(), 'name'));
+        $this->assertSame([$name], array_column(app(SavedCopies::class)->list(), 'name'));
         $this->assertDatabaseMissing('audit_events', ['action' => 'backup_restored']);
 
         $save($original);
@@ -365,7 +367,7 @@ class BackupAndHttpsTest extends TestCase
         } catch (RuntimeException) {
         }
 
-        $this->assertSame([], app(DatabaseBackup::class)->list());
+        $this->assertSame([], app(SavedCopies::class)->list());
         $this->assertSame([], File::files($this->tmp.'/backups'));
     }
 
@@ -380,7 +382,7 @@ class BackupAndHttpsTest extends TestCase
             ->assertOk()
             ->assertJsonPath('applied', ['2027_01_01_000001_new'])
             ->assertJsonPath('backup', fn ($n) => str_ends_with($n, '-update.jsonl.gz'));
-        $this->assertSame('update', app(DatabaseBackup::class)->list()[0]['reason']);
+        $this->assertSame('update', app(SavedCopies::class)->list()[0]['reason']);
     }
 
     public function test_an_update_stops_when_the_copy_cannot_be_saved_and_says_why(): void
@@ -415,7 +417,7 @@ class BackupAndHttpsTest extends TestCase
         // Not "already running": the failed try let go of it.
         $this->postJson('/api/manager/system/update')->assertStatus(500);
         $this->assertDatabaseMissing('audit_events', ['action' => 'update']);
-        $this->assertCount(2, app(DatabaseBackup::class)->list());
+        $this->assertCount(2, app(SavedCopies::class)->list());
     }
 
     public function test_force_https_writes_the_rule_and_puts_it_back(): void
@@ -486,12 +488,28 @@ class BackupAndHttpsTest extends TestCase
         $copies->create('manual');
 
         $this->assertSame([false, true], [file_exists($old), file_exists($now)]);
-        $this->assertCount(2, $copies->list());
-        $this->assertSame("{$this->tmp}/backups/{$name}", $copies->path($name));
+        $this->assertCount(2, app(SavedCopies::class)->list());
+        $this->assertSame("{$this->tmp}/backups/{$name}", app(SavedCopies::class)->path($name));
         // Only names the app gives its copies lead to a file: never out of the folder.
         foreach (['../../.env', basename($now), 'backup-20270101-000000-aaaaaa-manual.jsonl.gz/../x', ''] as $odd) {
-            $this->assertNull($copies->path($odd), $odd);
+            $this->assertNull(app(SavedCopies::class)->path($odd), $odd);
         }
+    }
+
+    /** The install guide has schools upload a copy here, and a browser or a person may have changed its name. */
+    public function test_a_file_with_another_name_in_the_folder_stops_nothing(): void
+    {
+        $name = app(DatabaseBackup::class)->create('manual');
+        copy("{$this->tmp}/backups/{$name}", "{$this->tmp}/backups/backup-old-school.jsonl.gz");
+        copy("{$this->tmp}/backups/{$name}", $twice = "{$this->tmp}/backups/".str_replace('.jsonl.gz', ' (1).jsonl.gz', $name));
+
+        $this->actingAs($this->manager)->getJson('/api/manager/system/backups')->assertOk()->assertJsonPath('data.*.name', [$name]);
+        $this->postJson('/api/manager/system/backups')->assertCreated()->assertJsonCount(2, 'data');
+        $this->getJson('/api/manager/system')->assertOk();
+        Artisan::call('migrate:rollback', ['--step' => 1]);
+        $this->postJson('/api/manager/system/update')->assertOk();
+        // Not the app's: it doesn't delete them either.
+        $this->assertFileExists($twice);
     }
 
     /** The activity log is there to say what happened, never to stop it. */
@@ -501,7 +519,7 @@ class BackupAndHttpsTest extends TestCase
 
         $this->actingAs($this->manager)->postJson('/api/manager/system/backups')->assertCreated();
 
-        $this->assertCount(1, app(DatabaseBackup::class)->list());
+        $this->assertCount(1, app(SavedCopies::class)->list());
         $this->assertSame(0, AuditEvent::query()->count());
     }
 
@@ -533,7 +551,7 @@ class BackupAndHttpsTest extends TestCase
             $backups->create('update');
         }
 
-        $names = array_column($backups->list(), 'name');
+        $names = array_column(app(SavedCopies::class)->list(), 'name');
         $this->assertContains($good, $names);
         $this->assertNotContains($older, $names);
     }
@@ -545,7 +563,7 @@ class BackupAndHttpsTest extends TestCase
         $status->shouldReceive('updateRequired')->andReturn(true);
         $status->shouldReceive('update')->never();
         $this->actingAs($this->manager)->postJson('/api/manager/system/update')->assertConflict();
-        $this->assertSame([], app(DatabaseBackup::class)->list());
+        $this->assertSame([], app(SavedCopies::class)->list());
     }
 
     public function test_a_copy_of_another_install_gives_nobody_the_password_of_someone_else(): void
@@ -584,7 +602,7 @@ class BackupAndHttpsTest extends TestCase
     public function test_the_oldest_copy_can_be_put_back(): void
     {
         $oldest = app(DatabaseBackup::class)->create('manual');
-        foreach (range(2, DatabaseBackup::KEEP) as $i) {
+        foreach (range(2, SavedCopies::KEEP) as $i) {
             // Names go by the second: without this, which one is the oldest is chance.
             $this->travel(1)->seconds();
             app(DatabaseBackup::class)->create('manual');
@@ -594,7 +612,7 @@ class BackupAndHttpsTest extends TestCase
 
         $this->actingAs($this->manager)->postJson("/api/manager/system/backups/{$oldest}/restore", ['current_password' => 'password'])->assertOk();
         $this->assertDatabaseMissing('rooms', ['name' => 'Sala 2']);
-        $this->assertContains($oldest, array_column(app(DatabaseBackup::class)->list(), 'name'));
+        $this->assertContains($oldest, array_column(app(SavedCopies::class)->list(), 'name'));
     }
 
     public function test_an_address_that_passed_to_someone_else_since_does_not_swap_their_passwords(): void

@@ -128,12 +128,4 @@ class PartnerBackTest extends CouplesTestCase
         // The 19th was never part of it.
         $this->assertSame(['paused', 'absent'], $this->told());
     }
-
-    public function test_an_email_waiting_since_before_the_update_still_leaves(): void
-    {
-        $news = new PartnerNews('back', 'Ana', $this->lindy, $this->sessionOn('2027-01-12'));
-        app(Outbox::class)->add($this->ben, $news, 'partner');
-        $this->later();
-        $this->assertSame(['back'], $this->told());
-    }
 }

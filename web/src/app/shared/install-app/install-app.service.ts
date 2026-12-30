@@ -6,7 +6,7 @@ import { storeFlag, storedFlag } from '../stored-flag.utils';
 import { InstallGuideComponent, InstallGuideData } from './install-guide/install-guide.component';
 
 /** Where this device remembers that they don't want it suggested. */
-const CLOSED = 'tc.install-offer';
+const CLOSED = 'install-offer';
 
 /** "Install the app": what the menus and the suggestion on Home do on a phone. */
 @Injectable({ providedIn: 'root' })

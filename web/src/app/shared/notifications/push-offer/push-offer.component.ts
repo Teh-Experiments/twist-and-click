@@ -2,7 +2,6 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { PushService } from '../../../core/push.service';
 import { SessionService } from '../../../core/session.service';
 import { storeFlag, storedFlag } from '../../stored-flag.utils';
-import { installKey } from '../../../core/install-key.utils';
 import { UI } from '../../ui.imports';
 import { InstallAppService } from '../../install-app/install-app.service';
 import { InstallOfferComponent } from '../../install-app/install-offer/install-offer.component';
@@ -25,7 +24,7 @@ export class PushOfferComponent {
   private readonly push = inject(PushService);
   protected readonly install = inject(InstallAppService);
   private readonly user = inject(SessionService).user;
-  private readonly key = installKey(`push-offer.${this.user()?.id}`);
+  private readonly key = `push-offer.${this.user()?.id}`;
   private readonly closed = signal(storedFlag(this.key));
   private readonly phone = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false;
 

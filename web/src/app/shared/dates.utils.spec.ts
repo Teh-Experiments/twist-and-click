@@ -1,10 +1,12 @@
 import {
+  daysBetween,
   addDays,
   addMinutes,
   formatInstant,
   isoDateIn,
   monthRange,
   namesMonths,
+  relativeDay,
   relativeFrom,
   startOfWeek,
   toIsoDate,
@@ -44,6 +46,17 @@ describe('instants', () => {
     ).toBe('15:00');
     expect(formatInstant('2027-01-05T19:00:00Z', 'en', 'Europe/Madrid')).toBe('Tue, Jan 5, 20:00');
     expect(formatInstant('2027-01-04T23:05:00Z', 'en', 'Europe/Madrid')).toBe('Tue, Jan 5, 00:05');
+  });
+
+  it('counts days between plain dates, across a clock change', () => {
+    expect(daysBetween('2026-10-20', '2026-10-30')).toBe(10);
+    expect(daysBetween('2026-10-30', '2026-10-20')).toBe(-10);
+  });
+
+  it('says how far a date is in days of the calendar', () => {
+    expect(relativeDay('2027-01-05', 'en', '2027-01-04')).toBe('tomorrow');
+    expect(relativeDay('2027-01-06', 'en', '2027-01-04')).toBe('in 2 days');
+    expect(relativeDay('2027-01-06', 'es', '2027-01-04')).toBe('pasado mañana');
   });
 
   it('describes the time left in the largest sensible unit', () => {

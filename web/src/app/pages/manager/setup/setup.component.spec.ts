@@ -237,6 +237,16 @@ describe('SetupComponent', () => {
     await settle(fixture);
   });
 
+  it('opens the prices once for a double click', async () => {
+    const { el, fixture } = await render('terms');
+    const open = vi.spyOn(TestBed.inject(DialogService), 'open').mockResolvedValue(undefined);
+    const button = el.querySelector<HTMLButtonElement>('[data-testid=term-prices]')!;
+    button.click();
+    button.click();
+    await settle(fixture);
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
   it('has a button to edit a term beside its prices', async () => {
     const { el, fixture } = await render('terms');
     const open = vi.spyOn(TestBed.inject(DialogService), 'open').mockResolvedValue(undefined);

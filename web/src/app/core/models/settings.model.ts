@@ -181,7 +181,13 @@ export interface SystemInfo {
   updates: {
     available: boolean;
     enabled: boolean;
-    newer: { version: string; url: string | null; notes: string | null } | null;
+    newer: {
+      version: string;
+      url: string | null;
+      notes: string | null;
+      /** The PHP it asks for, when the server's is older: that comes first. */
+      needs_php: string | null;
+    } | null;
   };
   /** The "Source code" link (null: none), and the school's own address when it changed the code. */
   source: { url: string | null; own: string | null };
@@ -196,6 +202,8 @@ export interface SystemInfo {
     account: MailAccount & { has_password: boolean };
   };
   demo_data: boolean;
+  /** The school's own students who are in the example's classes or terms: they lose those enrolments with it. */
+  demo_own_students: number;
   /** The "Force HTTPS" switch: on, whether the app can write its .htaccess, and whether this page uses https. */
   https: { enabled: boolean; available: boolean; secure: boolean };
   /** When the hosting's scheduled task last ran (it sends open spot emails on time). */

@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             // 'manager' or 'student' (see App\Enums\Role). A string keeps room for more roles later.
             $table->string('role', 20)->default('student')->index();

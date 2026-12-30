@@ -6,11 +6,12 @@
 // the school's hosting). Output, in build/:
 //   twist-and-click-<version>.zip         the release
 //   twist-and-click-<version>.zip.sha256  its checksum, to check a download
-//   latest.json                         {version, url, notes, sha256}: the file the
+//   latest.json                         {version, notes, php, sha256}: the file the
 //                                       app reads to say a new version is out
-//                                       (url from DOWNLOAD_URL, notes from the
-//                                       paragraph that the version's section of
-//                                       CHANGELOG.md starts with)
+//                                       (notes from the paragraph that the
+//                                       version's section of CHANGELOG.md starts
+//                                       with, php from api/composer.json: a server
+//                                       with an older one is told so)
 //   notes.md                            the whole section, for the GitHub release
 //
 // Signing happens afterwards, on the maintainer's computer, with
@@ -25,14 +26,17 @@
 //   api/VERSION                      the version shown in Settings > System
 //   api/MIGRATIONS                   the names of this version's migrations, so that after
 //                                    going back to it the app ignores a later one's
-//   api/UPDATE_URL                   where the app checks for new versions (only when
-//                                    the UPDATE_URL environment variable is set)
+//   api/UPDATE_URL                   where the app checks for new versions
+//                                    (UPDATE_URL environment variable)
 //   api/DOWNLOAD_URL                 the link shown with the "new version" notice
 //                                    (DOWNLOAD_URL environment variable)
 //   api/SOURCE_URL                   the "Source code" link of the login page and
 //                                    Settings > System (SOURCE_URL variable)
-//   api/UPDATE_KEY                   public minisign key that latest.json must be
-//                                    signed with (minisign.pub at the repository root)
+//   api/UPDATE_KEY                   public minisign keys that latest.json must be
+//                                    signed with: minisign.pub at the repository
+//                                    root, and minisign-spare.pub if there is one
+//   (these four are always there, empty when there is nothing to say: an update
+//   is extracted over the old files, so a missing one would leave the last one's)
 //   guides/<language>/*.html         the guides, rendered from docs/<language>/
 //   README.html                      links to the guides, for whoever opens the zip
 //   LICENSE                          Twist and Click's own licence (MIT)
@@ -92,8 +96,12 @@ const API_EXCLUDES = [
   "DOWNLOAD_URL",
   "SOURCE_URL",
   "UPDATE_KEY",
-  // Development tools' settings: their packages are not installed in a release.
+  // Development tools' settings and data: their packages are not installed in a release.
   "config/scramble.php",
+  "phpstan.neon",
+  "database/factories",
+  "database/seeders",
+  "README.md",
   // For developers: the tests' description of the API, and a .env that opens the app without the wizard.
   "openapi.json",
   ".env.example",
@@ -158,9 +166,17 @@ if (!releaseKey) {
   console.warn(
     "No minisign.pub: installs of this zip will take an unsigned latest.json.",
   );
-} else if (releaseKeyProblem(releaseKey)) {
-  throw new Error(releaseKeyProblem(releaseKey));
 }
+// Its secret half is kept apart from the other's, for the day that one is lost:
+// schools then go on seeing the notice of new versions, signed with this one.
+const spareKey = existsSync(join(root, "minisign-spare.pub"))
+  ? readFileSync(join(root, "minisign-spare.pub"), "utf8")
+  : null;
+const releaseKeys = [releaseKey, spareKey].filter(Boolean);
+const keyProblem =
+  (releaseKey && releaseKeyProblem(releaseKey, "minisign.pub")) ||
+  (spareKey && releaseKeyProblem(spareKey, "minisign-spare.pub"));
+if (keyProblem) throw new Error(keyProblem);
 const notes =
   process.env.RELEASE_NOTES ||
   changelogNotes(join(root, "CHANGELOG.md"), version);
@@ -212,9 +228,9 @@ for (const [name, value] of [
   ["UPDATE_URL", process.env.UPDATE_URL],
   ["DOWNLOAD_URL", process.env.DOWNLOAD_URL],
   ["SOURCE_URL", process.env.SOURCE_URL],
-  ["UPDATE_KEY", releaseKey],
+  ["UPDATE_KEY", releaseKeys.map((key) => key.trim()).join("\n")],
 ]) {
-  if (value) writeFileSync(join(stage, "api", name), value.trim() + "\n");
+  writeFileSync(join(stage, "api", name), (value ?? "").trim() + "\n");
 }
 const guides = renderGuides(join(root, "docs"), join(stage, "guides"));
 const links = guides.map(
@@ -255,13 +271,17 @@ await new Promise((resolve, reject) => {
 // 5. Checksum and the "latest version" file
 const sha256 = createHash("sha256").update(readFileSync(zipPath)).digest("hex");
 writeFileSync(`${zipPath}.sha256`, `${sha256}  ${basename(zipPath)}\n`);
+const composer = JSON.parse(
+  readFileSync(join(root, "api/composer.json"), "utf8"),
+);
 writeFileSync(
   join(buildDir, "latest.json"),
   JSON.stringify(
     {
       version,
-      url: process.env.DOWNLOAD_URL || null,
       notes: summary,
+      // "8.3": the oldest PHP its packages were chosen for.
+      php: composer.config.platform.php.split(".").slice(0, 2).join("."),
       sha256,
     },
     null,

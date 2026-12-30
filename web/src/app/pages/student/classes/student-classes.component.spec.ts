@@ -16,6 +16,7 @@ import {
 import { myClass, myClasses, pastClass } from '../../../../testing/student-classes.fixtures';
 import { myWaitlistEntry } from '../../../../testing/waitlist.fixtures';
 import { StudentClassesComponent } from './student-classes.component';
+import { SchoolClockService } from '../../../core/school-clock.service';
 import { AwayService } from '../away/away.service';
 
 describe('StudentClassesComponent', () => {
@@ -141,5 +142,13 @@ describe('StudentClassesComponent', () => {
     await settle(fixture);
     expect(open).toHaveBeenCalledTimes(2);
     expect(api.myClasses).toHaveBeenCalled();
+  });
+
+  it('loads again when they come back, perhaps because of a notification', async () => {
+    const { api, fixture } = await render(myClasses());
+    TestBed.inject(SchoolClockService).cameBack();
+    await settle(fixture);
+    expect(api.myClasses).toHaveBeenCalledTimes(2);
+    expect(api.partnerRequests).toHaveBeenCalledTimes(2);
   });
 });

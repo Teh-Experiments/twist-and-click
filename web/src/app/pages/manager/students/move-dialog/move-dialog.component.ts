@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { form, required } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -82,14 +82,10 @@ export class MoveDialogComponent implements OnInit {
 
   private readonly picked = signal<number | null>(null);
   protected readonly selected = computed(() => this.classes().find((c) => c.id === this.picked()));
-  /** The role they had in the old class, or their usual one when it had none. */
-  private readonly model = linkedSignal(() => {
-    const cls = this.selected();
-    return {
-      role: this.from.role ?? (cls ? usualRole(this.data.student, cls.discipline.id) : null),
-      later: !!this.laterTerms,
-      notify: true,
-    } as { role: DanceRole | null; later: boolean; notify: boolean };
+  private readonly model = signal<{ role: DanceRole | null; later: boolean; notify: boolean }>({
+    role: this.from.role,
+    later: !!this.laterTerms,
+    notify: true,
   });
   protected readonly form = form(
     this.model,
@@ -113,8 +109,12 @@ export class MoveDialogComponent implements OnInit {
     }
   }
 
+  /** The role is the one they had in the old class, or their usual one when it had none. */
   protected pick(id: number | null): void {
     this.picked.set(id);
+    const cls = this.selected();
+    const role = this.from.role ?? (cls ? usualRole(this.data.student, cls.discipline.id) : null);
+    this.model.update((m) => ({ ...m, role }));
   }
 
   protected nameOf(c: Pick<ClassWithCounts, 'weekday' | 'starts_at' | 'discipline' | 'level'>) {

@@ -102,12 +102,12 @@ class EveryEmail
         $weekly = ['weekday' => 2, 'starts_at' => '19:00', 'duration_minutes' => 60, 'room' => 'Big room'];
 
         return [
-            'class cancelled, student' => new SessionCancelled($first, 'The floor is wet.'),
-            'class back on, student' => new ClassesBackOn([$first->id], 'The floor is dry.'),
-            'classes back on, two' => new ClassesBackOn($this->ids(2)),
-            'classes back on, many' => new ClassesBackOn($this->ids(21)),
-            'holiday, one day' => new HolidayClosed('Epiphany', '2027-01-12', '2027-01-12', $this->ids(1)),
-            'class moved, one day' => new SessionMoved($first, $times, ['start' => '20:30', 'end' => '21:30', 'room' => 'Attic'], 'Just this once.'),
+            'class cancelled, student' => (new SessionCancelled($first, 'The floor is wet.'))->opening('student'),
+            'class back on, student' => (new ClassesBackOn([$first->id], 'The floor is dry.'))->opening('student'),
+            'classes back on, two' => (new ClassesBackOn($this->ids(2)))->opening('student'),
+            'classes back on, many' => (new ClassesBackOn($this->ids(21)))->opening('student'),
+            'holiday, one day' => (new HolidayClosed('Epiphany', '2027-01-12', '2027-01-12', $this->ids(1)))->opening('student'),
+            'class moved, one day' => (new SessionMoved($first, $times, ['start' => '20:30', 'end' => '21:30', 'room' => 'Attic'], 'Just this once.'))->opening('student'),
             'timetable, new time' => new ScheduleChanged($this->class, $weekly, ['starts_at' => '19:30', 'duration_minutes' => 75] + $weekly, '2027-02-02'),
             'timetable, new day' => new ScheduleChanged($this->class, $weekly, ['weekday' => 4] + $weekly, '2027-02-04'),
             'timetable, new day, a date less' => new ScheduleChanged($this->class, $weekly, ['weekday' => 4] + $weekly, '2027-02-04', ['2027-02-02']),
@@ -118,7 +118,7 @@ class EveryEmail
             'helping out, leader' => new CoveringForSchool($first, 'leader'),
             'helping out, follower' => new CoveringForSchool($first, 'follower'),
             'spot freed by the school' => new SpotFreed($first),
-            'spot lost to another class at that hour' => (new SpotFreed($first))->busy(),
+            'spot lost to another class at that hour' => new SpotFreed($first, busy: true),
             'moved to another class' => new MovedToClass($this->enrolment('leader'), $this->class),
             'moved to another class, both roles' => new MovedToClass($this->enrolment('both'), $this->class),
             'place from the waiting list' => new PlaceGiven($this->enrolment('follower')),
@@ -139,13 +139,13 @@ class EveryEmail
         $leos->update(['own_teacher_name' => 'Leo']);
 
         return [
-            'teaches one date' => new TeacherForDate($first, true, 'Leo has a fever.'),
-            'does not teach one date' => new TeacherForDate($leos, false),
+            'teaches one date' => (new TeacherForDate($first, true, 'Leo has a fever.'))->opening('teacher/sessions/'.$first->id),
+            'does not teach one date' => (new TeacherForDate($leos, false))->opening('teacher'),
             'teaches a weekly class, about to change' => new TeacherForClass($this->classOfToms(), true),
             'does not teach a weekly class any more' => new TeacherForClass($this->class, false),
-            'class cancelled, teacher, no note' => new SessionCancelled($first, null, forTeacher: true),
-            'class back on, teacher, no note' => new ClassesBackOn([$first->id], forTeacher: true),
-            'holiday, many days, teacher' => new HolidayClosed('Long break', '2027-01-12', '2027-06-08', $this->ids(22), forTeacher: true),
+            'class cancelled, teacher, no note' => (new SessionCancelled($first, null, forTeacher: true))->opening('teacher'),
+            'class back on, teacher, no note' => (new ClassesBackOn([$first->id], forTeacher: true))->opening('teacher'),
+            'holiday, many days, teacher' => (new HolidayClosed('Long break', '2027-01-12', '2027-06-08', $this->ids(22), forTeacher: true))->opening('teacher'),
         ];
     }
 

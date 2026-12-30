@@ -78,6 +78,8 @@ export class RosterComponent {
   private readonly api = inject(EnrolmentsApiService);
   private readonly notify = inject(NotifyService);
   private readonly action = actionRunner(() => this.roster.reload());
+  /** A change is on its way: the next one waits, or it would be lost. */
+  protected readonly busy = this.action.busy;
   private readonly dialogs = inject(DialogService);
   private readonly couples = inject(CouplesService);
   private readonly language = inject(LanguageService);

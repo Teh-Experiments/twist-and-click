@@ -114,7 +114,6 @@ class ClassesBackOnTest extends TestCase
 
         $teacher = (new ClassesBackOn([$id], null, forTeacher: true))->locale('en');
         $teacher->assertSeeInText('Its students are told too.');
-        $this->assertStringContainsString('/teacher', $teacher->render());
     }
 
     public function test_deleting_a_holiday_tells_each_person_once_with_all_their_classes(): void

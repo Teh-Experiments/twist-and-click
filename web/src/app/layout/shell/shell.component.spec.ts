@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { SessionService } from '../../core/session.service';
+import { SchoolClockService } from '../../core/school-clock.service';
 import { NoticesService } from '../../core/notices.service';
 import { BulletinBoardService } from '../../core/bulletin-board.service';
 import { RecapsService } from '../../core/recaps.service';
@@ -77,22 +78,25 @@ describe('ShellComponent', () => {
     expect(spots.refresh).not.toHaveBeenCalled();
   });
 
-  it('has the bell for everyone, which catches up when they come back to the app', async () => {
-    const { el, session } = await render();
+  it('has the bell for everyone', async () => {
+    const { el } = await render();
     expect(el.querySelector('[data-testid="notices-bell"]')).not.toBeNull();
     expect(notices.refreshQuietly).toHaveBeenCalledTimes(1);
     expect(board.refreshQuietly).not.toHaveBeenCalled();
-    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
-    document.dispatchEvent(new Event('visibilitychange'));
-    expect(notices.refreshQuietly).toHaveBeenCalledTimes(1);
-    hidden.mockReturnValue(false);
-    document.dispatchEvent(new Event('visibilitychange'));
+  });
+
+  it('catches up with what is new when they come back to the app', async () => {
+    const { fixture, session } = await render(studentUser);
+    const clock = TestBed.inject(SchoolClockService);
+    clock.cameBack();
+    await settle(fixture);
     expect(notices.refreshQuietly).toHaveBeenCalledTimes(2);
-    expect(board.refreshQuietly).toHaveBeenCalledTimes(1);
+    expect(board.refreshQuietly).toHaveBeenCalledTimes(2);
+    expect(spots.refresh).toHaveBeenCalledTimes(2);
     session.updateRequired.set(true);
-    document.dispatchEvent(new Event('visibilitychange'));
+    clock.cameBack();
+    await settle(fixture);
     expect(notices.refreshQuietly).toHaveBeenCalledTimes(2);
-    hidden.mockRestore();
   });
 
   it("shows the student's menu with the number of open spots", async () => {

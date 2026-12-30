@@ -1,7 +1,6 @@
 import { holiday, term } from '../../../../testing/fixtures';
 import {
   dateStatus,
-  daysBetween,
   formatSpan,
   hoursLabel,
   sortByStatus,
@@ -15,9 +14,7 @@ import {
 const span = (starts_on: string, ends_on: string) => ({ starts_on, ends_on });
 
 describe('setup records', () => {
-  it('counts days between plain dates, across a clock change', () => {
-    expect(daysBetween('2026-10-20', '2026-10-30')).toBe(10);
-    expect(daysBetween('2026-10-30', '2026-10-20')).toBe(-10);
+  it('counts the days of a span, both ends included', () => {
     expect(spanDays(span('2026-12-24', '2026-12-26'))).toBe(3);
     expect(spanDays(span('2026-12-24', '2026-12-24'))).toBe(1);
   });

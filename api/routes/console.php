@@ -14,7 +14,9 @@ use App\Support\Schedule\ScheduleChanges;
 use App\Support\Security\Audit;
 use App\Support\Security\TwoFactor;
 use App\Support\System\DailyUpkeep;
+use App\Support\System\DatabaseStatus;
 use App\Support\System\GuestSessions;
+use App\Support\System\Installation;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -38,7 +40,6 @@ Artisan::command('push:send', function (PushQueue $phones) {
 Artisan::command('outbox:send', function (Outbox $outbox) {
     Cache::forever(SpotAlerts::CRON_SEEN, CarbonImmutable::now()->getTimestamp());
     $this->info($outbox->send().' emails sent.');
-    $outbox->prune();
 })->purpose('Send the waiting emails, within the hourly limit');
 
 Artisan::command('two-factor:off {email : The account that lost its phone and recovery codes}', function (TwoFactor $twoFactor) {
@@ -95,25 +96,30 @@ if (DemoMode::enabled()) {
     Schedule::call(fn () => Artisan::call('demo:reset', ['--force' => true]))->name('demo:reset')->dailyAt('04:00')
         ->timezone(rescue(fn () => Setting::loaded()?->timezone, null, false) ?: 'Europe/Madrid');
 } else {
+    // As for the pages: not before the school is installed, nor while a new version waits for "Update now",
+    // whose code expects tables that are not there yet.
+    $ready = fn () => Installation::isInstalled() && ! app(DatabaseStatus::class)->updateRequired();
+    $everyRun = fn (string $name, callable $work) => Schedule::call($work)->everyMinute()->name($name)->when($ready);
+
     // The activity log keeps a year. Once a day, but looked at in every run: a daily() task
     // is skipped for ever where the hosting never starts this at exactly 00:00.
-    Schedule::call(fn () => Audit::pruneIfDue())->everyMinute()->name('audit:prune');
+    $everyRun('audit:prune', fn () => Audit::pruneIfDue());
     // Badges of students who have not opened the app, so the managers' figures cover everyone. Once an hour,
     // but looked at in every run, for the same reason: hourly() waits for minute 0.
-    Schedule::call(fn () => app(Achievements::class)->refreshIfDue())->everyMinute()->name('achievements:refresh');
+    $everyRun('achievements:refresh', fn () => app(Achievements::class)->refreshIfDue());
     // Class recap videos past their last day, and uploads nobody finished. Once a day, as the activity log.
-    Schedule::call(fn () => app(RecapFiles::class)->cleanIfDue())->everyMinute()->name('recaps:clean');
+    $everyRun('recaps:clean', fn () => app(RecapFiles::class)->cleanIfDue());
     // A copy of the database, the secret files closed to other hosting accounts, and the data of
     // students who left long ago, where the school asked for that. Once a day too.
-    Schedule::call(fn () => app(DailyUpkeep::class)->runIfDue())->everyMinute()->name('upkeep:daily');
+    $everyRun('upkeep:daily', fn () => app(DailyUpkeep::class)->runIfDue());
     // Sessions of visitors who never logged in, past the newest few thousand.
-    Schedule::call(fn () => app(GuestSessions::class)->trim())->everyMinute()->name('sessions:trim');
+    $everyRun('sessions:trim', fn () => app(GuestSessions::class)->trim());
     // Weekly classes whose new day, time or room starts today. Once a day too.
-    Schedule::call(fn () => app(ScheduleChanges::class)->applyDueOnce())->everyMinute()->name('classes:changes');
+    $everyRun('classes:changes', fn () => app(ScheduleChanges::class)->applyDueOnce());
     // In this same process, never with Schedule::command(): that starts another PHP, which many hostings
     // don't allow (proc_open is off). After ten minutes a run that was cut short no longer holds back the next.
-    Schedule::call(fn () => Artisan::call('spots:alerts'))->everyMinute()->name('spots:alerts')->withoutOverlapping(10);
+    $everyRun('spots:alerts', fn () => Artisan::call('spots:alerts'))->withoutOverlapping(10);
     // After the open spot check, so what it says leaves in the same minute; phones first, so what cannot reach them goes by email.
-    Schedule::call(fn () => Artisan::call('push:send'))->everyMinute()->name('push:send')->withoutOverlapping(10);
-    Schedule::call(fn () => Artisan::call('outbox:send'))->everyMinute()->name('outbox:send')->withoutOverlapping(10);
+    $everyRun('push:send', fn () => Artisan::call('push:send'))->withoutOverlapping(10);
+    $everyRun('outbox:send', fn () => Artisan::call('outbox:send'))->withoutOverlapping(10);
 }

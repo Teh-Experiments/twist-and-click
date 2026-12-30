@@ -172,7 +172,7 @@ Ordnung bringst.
    standardmäßig nicht, weil jeder sie fälschen könnte. Hinter so einem Dienst sähen
    dann alle wie dieselbe Person aus. Trage in `api/.env` eine Zeile mit den Adressen
    des Dienstes ein, durch Kommas getrennt, zum Beispiel
-   `TRUSTED_PROXIES=173.245.48.0/20,103.21.244.0/22` (Cloudflare veröffentlicht seine
+   `DANCE_TRUSTED_PROXIES=173.245.48.0/20,103.21.244.0/22` (Cloudflare veröffentlicht seine
    Liste).
 
 ## 7. E-Mail einrichten
@@ -346,8 +346,8 @@ Anbieter. Wenn sich die Angaben zur Datenbank ändern, korrigiere die Werte mit
    durch die aus der `api/.env`, die du aufbewahrt hast.
 3. Logge dich ein und öffne **Einstellungen > System**. Die App speichert ihre
    erste Kopie und legt dabei den Ordner `api/storage/app/private/backups` an.
-4. Lade deine Kopie in diesen Ordner hoch und lade die Seite neu: Sie steht in der
-   Liste.
+4. Lade deine Kopie in diesen Ordner hoch, mit dem Namen, unter dem sie
+   heruntergeladen wurde, und lade die Seite neu: Sie steht in der Liste.
 5. Klick bei ihr auf **Diese Kopie zurückspielen** und gib dein Passwort ein.
 6. Logge dich noch einmal ein, jetzt mit der E-Mail-Adresse und dem Passwort, die
    du in der Schule hattest. Das Verwaltungskonto aus Schritt 1 gibt es nicht mehr.
@@ -361,6 +361,24 @@ lesen. Gib das E-Mail-Passwort unter **Einstellungen > E-Mail** neu ein; die
 Teilnehmenden brauchen einen neuen Kalenderlink. Der Zwei-Schritt-Login ist dann
 für alle aus: Bis ihn jede Person unter **Mein Profil** neu einrichtet, reicht
 ihr Passwort zum Einloggen. Als Verwaltung solltest du das sofort tun.
+
+## Optionale Zeilen in `api/.env`
+
+Der Assistent schreibt dort nur hinein, was zu deiner Schule gehört. Niemand
+braucht die Zeilen hier unten, aber jemand mit technischen Kenntnissen kann
+welche ergänzen, jede in einer eigenen Zeile. Änderungen gelten ab der nächsten
+Seite.
+
+| Zeile | Wofür |
+| --- | --- |
+| `DANCE_BACKUP_PATH=/home/deinbenutzer/kopien` | Ein anderer Ordner für die Kopien der Datenbank. Außerhalb des Ordners der Website. |
+| `DANCE_RECAP_PATH=/home/deinbenutzer/videos` | Ein anderer Ordner für die Recap-Videos der Kurse. |
+| `DANCE_SKINS_PATH=/home/deinbenutzer/designs` | Ein anderer Ordner für die Designs, die du hinzufügst. |
+| `DANCE_LEAKED_PASSWORD_CHECK=false` | Neue Passwörter werden nicht mehr mit der Liste der geleakten verglichen. |
+| `DANCE_TRUSTED_PROXIES=…` | Die Adressen eines CDN oder Proxys vor der App (Schritt 6). |
+| `MAIL_HOST=…`, `MAIL_PORT=587`, `MAIL_USERNAME=…`, `MAIL_PASSWORD=…` | Das E-Mail-Konto, solange das Formular in **Einstellungen > E-Mail** leer ist. |
+
+Wenn du einen der drei Ordner änderst, verschiebe in den neuen, was im alten liegt.
 
 ## Häufige Probleme
 

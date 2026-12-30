@@ -678,9 +678,13 @@
       "testSent": "Test email sent to {{to}}.",
       "demo": "Example data",
       "demoLoaded": "The example school from the installation is still loaded. Remove it before you start using the app for real.",
+      "demoOwnStudents": {
+        "one": "{{n}} of your own students is enrolled in the example classes or terms: that enrolment and its attendance go too.",
+        "other": "{{n}} of your own students are enrolled in the example classes or terms: those enrolments and their attendance go too."
+      },
       "removeDemo": "Remove example data",
       "removeDemoTitle": "Remove the example data?",
-      "removeDemoMessage": "This deletes the example students, disciplines, rooms, terms, classes and holidays, and everything that depends on them (enrolments, absences, or levels added to an example discipline). Anything you created separately stays. This cannot be undone.",
+      "removeDemoMessage": "This deletes the example students, disciplines, rooms, terms, classes and holidays, and everything that depends on them (enrolments, absences, or levels added to an example discipline). Your own students stay, but not their enrolments and attendance in the example classes and terms. Anything else you created separately stays. This cannot be undone.",
       "demoRemoved": "Example data removed.",
       "mailHost": "Outgoing mail server (SMTP)",
       "mailHostExample": "mail.myschool.com",
@@ -852,6 +856,7 @@
     "updates": {
       "newer": "Version {{version}} is out",
       "how": "Download it and follow \"Updating to a new version\" in the install guide.",
+      "needsPhp": "It needs PHP {{needed}} and your server has {{current}}. Change it in your hosting's panel before you download it.",
       "download": "Download",
       "check": "Check once a day whether a new version is out (only this version number is sent)."
     },

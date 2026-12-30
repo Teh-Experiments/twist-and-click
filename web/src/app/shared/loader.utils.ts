@@ -9,6 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { NotifyService } from '../core/notify.service';
+import { SchoolClockService } from '../core/school-clock.service';
 
 /** What a page loads, and how it is going. */
 export interface Loader<T> {
@@ -31,11 +32,15 @@ export interface Loader<T> {
  * What was on screen goes when `params` changes, since it is about something
  * else; with `keep` it stays until the new answer comes. `params` should give a
  * plain value (an id, a date), since any new object loads again.
+ *
+ * With `whenBack` it also loads again when they come back to the app or open a
+ * notification: for the pages notifications open, never for one with a form
+ * that would lose what was typed.
  */
 export function loader<P, T>(
   params: () => P,
   load: (params: P) => Promise<T>,
-  options: { keep?: boolean } = {},
+  options: { keep?: boolean; whenBack?: boolean } = {},
 ): Loader<T> {
   const notify = inject(NotifyService);
   const wanted = computed(params);
@@ -44,7 +49,7 @@ export function loader<P, T>(
   const error = signal<unknown>(null);
   let last = 0;
 
-  async function run(again: boolean): Promise<void> {
+  async function run(again: boolean, quietly = false): Promise<void> {
     const turn = ++last;
     loading.set(true);
     error.set(null);
@@ -55,8 +60,9 @@ export function loader<P, T>(
     } catch (err) {
       if (turn !== last) return;
       // What is on screen is still about the right thing, only not the latest.
-      if (again && value() !== undefined) notify.error(err);
-      else {
+      if (again && value() !== undefined) {
+        if (!quietly) notify.error(err);
+      } else {
         value.set(undefined);
         error.set(err);
       }
@@ -69,6 +75,16 @@ export function loader<P, T>(
     wanted();
     untracked(() => void run(false));
   });
+  if (options.whenBack) {
+    const { visits } = inject(SchoolClockService);
+    let seen = visits();
+    effect(() => {
+      if (visits() === seen) return;
+      seen = visits();
+      // A phone just woken may have no connection yet: what is on screen stays, and nothing is said.
+      untracked(() => void (loading() || run(true, true)));
+    });
+  }
   inject(DestroyRef).onDestroy(() => last++);
 
   return {

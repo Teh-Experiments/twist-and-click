@@ -109,6 +109,18 @@ describe('RecapUploadService', () => {
     expect(api.finish).not.toHaveBeenCalled();
   });
 
+  it('stops at once when a piece fails after Cancel was pressed', async () => {
+    const { wait, stop, send } = setup(
+      vi.fn().mockImplementation(() => {
+        stop.abort();
+        return Promise.reject(refused(0));
+      }),
+    );
+    wait.mockRestore();
+    const late = new Promise((done) => setTimeout(() => done('still waiting'), 500));
+    await expect(Promise.race([send(), late])).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
   it('waits the seconds it is told', async () => {
     const { service, wait, stop } = setup(keeps());
     wait.mockRestore();
@@ -118,5 +130,17 @@ describe('RecapUploadService', () => {
     );
     stop.abort();
     expect(stop.signal.aborted).toBe(true);
+  });
+
+  it('is no failure when Cancel cuts off the last try', async () => {
+    let tries = 0;
+    const { stop, send } = setup(
+      vi.fn().mockImplementation(() => {
+        if (++tries === 7) stop.abort();
+        return Promise.reject(refused(0));
+      }),
+    );
+    await expect(send()).rejects.toMatchObject({ name: 'AbortError' });
+    expect(tries).toBe(7);
   });
 });

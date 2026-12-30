@@ -43,12 +43,19 @@ describe('RecapsApiService', () => {
     await start;
 
     const bytes = new Blob(['abc']);
-    const piece = api.piece(5, 6, bytes);
+    const cancelled = new AbortController();
+    const piece = api.piece(5, 6, bytes, cancelled.signal);
     const put = http.expectOne('api/recaps/5/pieces?at=6');
     expect(put.request.body).toBe(bytes);
     expect(put.request.headers.get('Content-Type')).toBe('application/octet-stream');
     put.flush({ received: 9 });
     expect((await piece).received).toBe(9);
+
+    const stopped = api.piece(5, 9, bytes, cancelled.signal);
+    const second = http.expectOne('api/recaps/5/pieces?at=9');
+    cancelled.abort();
+    await expect(stopped).rejects.toThrow();
+    expect(second.cancelled).toBe(true);
 
     const finish = api.finish(5, 'data:image/jpeg;base64,x');
     http.expectOne('api/recaps/5/finish').flush({ data: recap() });

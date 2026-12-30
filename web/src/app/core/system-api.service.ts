@@ -19,7 +19,8 @@ export class SystemApiService {
   updateDatabase = () => this.http.post<{ applied: string[] }>('system/update', {});
   saveMail = (m: MailAccount) => this.http.put<SystemInfo>('system/mail', m);
   sendTestEmail = () => this.http.post<{ sent_to: string }>('system/test-email', {});
-  removeDemoData = () => this.http.delete('system/demo-data');
+  removeDemoData = (current_password: string) =>
+    this.http.delete('system/demo-data', { current_password });
   outbox = (status?: OutboxStatus) =>
     this.http.get<OutboxList>('system/outbox', status ? { status } : undefined);
   retryOutbox = () => this.http.post<{ retried: number }>('system/outbox/retry', {});

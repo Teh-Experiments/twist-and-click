@@ -10,6 +10,7 @@ use App\Models\ClassScheduleChange;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Discipline;
+use App\Models\Enrolment;
 use App\Models\Event;
 use App\Models\Holiday;
 use App\Models\Level;
@@ -26,6 +27,7 @@ use App\Support\Demo\Schools\DemoSchools;
 use App\Support\Demo\Schools\Swingeando;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -41,6 +43,11 @@ use Illuminate\Support\Str;
  * week, a class starting in a few hours with open spots right now (one
  * already covered), a challenge for the whole school, one student on a
  * pause and recap videos of some recent classes.
+ *
+ * "Demo" is two things here. This one, the example school, can be in a real
+ * school's database, beside its own data, until a manager removes it
+ * (settings.demo_data). The public demo (DemoMode, DemoCopies) is a website to
+ * try the app on, and never in a school's: it is filled with this one.
  *
  * It needs no developer tools, so the install wizard can offer it. The demo
  * students' and teachers' addresses end in @demo.example and they cannot
@@ -161,6 +168,23 @@ class DemoSchool
     public function isLoaded(): bool
     {
         return ! empty(Setting::current()->demo_data);
+    }
+
+    /**
+     * How many of the school's own students are in the example's classes or
+     * terms: remove() takes those enrolments and their attendance too.
+     */
+    public function ownStudents(): int
+    {
+        $max = Setting::current()->demo_data['max_ids'] ?? null;
+        if ($max === null) {
+            return 0;
+        }
+
+        return Enrolment::query()
+            ->where(fn (Builder $q) => $q->where('term_id', '<=', $max['Term'])->orWhere('dance_class_id', '<=', $max['DanceClass']))
+            ->whereRelation('user', 'email', 'not like', '%@'.self::EMAIL_DOMAIN)
+            ->distinct()->count('user_id');
     }
 
     /**

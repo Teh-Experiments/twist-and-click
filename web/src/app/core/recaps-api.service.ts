@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, fromEvent, takeUntil } from 'rxjs';
 import { Recap, RecapsList } from './models/recap.model';
 
 /** Class recaps: the list each person may see, adding a video in pieces, the notes, and their changes. */
@@ -20,13 +20,18 @@ export class RecapsApiService {
         note,
       }),
     );
-  /** Sends the bytes from `at` on; answers how many the server has, where the next piece starts. */
-  piece = (id: number, at: number, bytes: Blob) =>
+  /**
+   * Sends the bytes from `at` on; answers how many the server has, where the
+   * next piece starts. Stopped half way when `cancelled` says so.
+   */
+  piece = (id: number, at: number, bytes: Blob, cancelled: AbortSignal) =>
     firstValueFrom(
-      this.http.put<{ received: number }>(`api/recaps/${id}/pieces`, bytes, {
-        params: { at },
-        headers: { 'Content-Type': 'application/octet-stream' },
-      }),
+      this.http
+        .put<{ received: number }>(`api/recaps/${id}/pieces`, bytes, {
+          params: { at },
+          headers: { 'Content-Type': 'application/octet-stream' },
+        })
+        .pipe(takeUntil(fromEvent(cancelled, 'abort'))),
     );
   /** Every byte is in: checks the video and shows it to the class. */
   finish = (id: number, poster: string | null) =>
