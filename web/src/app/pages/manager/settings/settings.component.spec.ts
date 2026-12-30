@@ -11,7 +11,7 @@ import { schoolSettings, systemInfo } from '../../../../testing/fixtures';
 import {
   clickButton,
   fill,
-  mockDialogs,
+  formDialogs,
   mockNotify,
   mockService,
   mockServices,
@@ -44,7 +44,7 @@ describe('SettingsComponent', () => {
         api.provider,
         skins.provider,
         notify.provider,
-        mockDialogs(true).provider,
+        formDialogs({ current_password: 'secret' }).provider,
       ],
     });
     vi.spyOn(TestBed.inject(SessionService), 'load').mockResolvedValue();
