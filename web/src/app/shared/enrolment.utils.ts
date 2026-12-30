@@ -54,3 +54,24 @@ export function isEnded(e: Pick<Enrolment, 'ends_on'>, today: string): boolean {
 export function isOver(e: Pick<Enrolment, 'ends_on' | 'term'>, today: string): boolean {
   return isEnded(e, today) || (e.term !== undefined && e.term.ends_on < today);
 }
+
+/**
+ * Shows a choice at once and saves it; puts back what there was when saving
+ * fails, or answers false because the manager took it back. Resolves with
+ * whether it stayed.
+ */
+export async function showAtOnce(
+  show: () => void,
+  putBack: () => void,
+  save: () => Promise<unknown>,
+): Promise<boolean> {
+  show();
+  try {
+    const kept = (await save()) !== false;
+    if (!kept) putBack();
+    return kept;
+  } catch (err) {
+    putBack();
+    throw err;
+  }
+}

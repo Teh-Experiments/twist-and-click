@@ -6,7 +6,6 @@ import { LanguageService } from '../../../core/language.service';
 import { NotifyService } from '../../../core/notify.service';
 import { StatsApiService } from '../../../core/stats-api.service';
 import { ClassesApiService } from '../../../core/classes-api.service';
-import { SetupApiService } from '../../../core/setup-api.service';
 import { SchoolClockService } from '../../../core/school-clock.service';
 import {
   CoveringStudent,
@@ -65,7 +64,6 @@ import { actionRunner } from '../../../shared/action-runner.utils';
 export class SessionDetailComponent {
   private readonly statsApi = inject(StatsApiService);
   private readonly classesApi = inject(ClassesApiService);
-  private readonly setupApi = inject(SetupApiService);
   private readonly notify = inject(NotifyService);
   private readonly dialogs = inject(DialogService);
   private readonly language = inject(LanguageService);
@@ -154,18 +152,9 @@ export class SessionDetailComponent {
     const s = this.detail()!;
     let changed: boolean | undefined;
     await this.opening.run(async () => {
-      const [classes, disciplines, rooms] = await Promise.all([
-        this.classesApi.list(),
-        this.setupApi.disciplines(),
-        this.setupApi.rooms(),
-      ]);
-      const danceClass = classes.find((c) => c.id === s.class.id);
+      const danceClass = (await this.classesApi.list()).find((c) => c.id === s.class.id);
       if (!danceClass) return;
-      changed = await this.dialogs.open<boolean>(
-        ClassDialogComponent,
-        { disciplines, rooms, danceClass },
-        'lg',
-      );
+      changed = await this.dialogs.open<boolean>(ClassDialogComponent, { danceClass }, 'lg');
     });
     if (!changed) return;
     try {

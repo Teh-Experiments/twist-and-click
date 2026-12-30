@@ -1,6 +1,6 @@
 <div hlmDialogHeader>
   <h2 hlmDialogTitle class="pe-8 text-lg">
-    @if (options()?.missing; as m) {
+    @if (options.value()?.missing; as m) {
       {{ countKey('spots.hand.missing.' + m.role, m.count) | translate: { n: m.count } }}
     } @else {
       {{ 'spots.hand.open' | translate }}
@@ -11,7 +11,9 @@
     <span class="tabular">{{ session.start }}</span>. {{ 'spots.hand.help' | translate }}
   </p>
 </div>
-@if (options(); as o) {
+@if (options.failed()) {
+  <app-load-failed (retry)="options.reload()" />
+} @else if (options.value(); as o) {
   @if (!o.missing) {
     <p class="text-muted-foreground text-sm">{{ 'spots.hand.none' | translate }}</p>
   } @else {
@@ -91,7 +93,7 @@
       </span>
     </label>
   }
-} @else if (!error()) {
+} @else {
   <app-list-skeleton [count]="3" />
 }
 <app-form-error [text]="error()" />

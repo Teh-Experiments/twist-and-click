@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, output } from '@angular/core';
+import { actionRunner } from '../../../../shared/action-runner.utils';
 import { form } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../../core/language.service';
@@ -81,6 +82,8 @@ export class RecapsTabComponent {
       })),
   );
 
+  private readonly action = actionRunner(() => this.list.reload());
+
   protected readonly model = unsavedForm(this.settings, formOf);
   protected readonly form = form(this.model, {
     submission: {
@@ -105,12 +108,6 @@ export class RecapsTabComponent {
       message: 'recaps.deleteHelp',
     });
     if (!ok) return;
-    try {
-      await this.recapsApi.remove(r.id);
-      this.notify.success('common.deleted');
-    } catch (err) {
-      this.notify.error(err);
-    }
-    await this.list.reload();
+    await this.action.run(() => this.recapsApi.remove(r.id), 'common.deleted');
   }
 }

@@ -3,12 +3,12 @@ import { form } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-import { errorMessage } from '../../../../core/notify.service';
 import { StudentsApiService } from '../../../../core/students-api.service';
 import { ImportResult, ImportRow } from '../../../../core/school.model';
 import { decodeCsv, parseCsv } from '../../../../shared/csv.utils';
 import { holdDialogWhile, injectDialogRef } from '../../../../shared/dialog.service';
 import { FORM } from '../../../../shared/form.imports';
+import { sendForm } from '../../../../shared/forms/form-errors.utils';
 import { SelectOption } from '../../../../shared/forms/select/select.component';
 import { countKey } from '../../../../shared/labels.utils';
 import { plainText } from '../../../../shared/lists.utils';
@@ -57,7 +57,7 @@ function skipped(
 })
 export class ImportDialogComponent {
   protected readonly ref = injectDialogRef<boolean>();
-  protected readonly held = holdDialogWhile(() => this.busy());
+  protected readonly held = holdDialogWhile(() => this.form().submitting());
   private readonly api = inject(StudentsApiService);
   private readonly translate = inject(TranslateService);
 
@@ -71,11 +71,10 @@ export class ImportDialogComponent {
     invite: false,
   });
   protected readonly form = form(this.model, {
-    submission: { action: async () => void (await this.save()) },
+    submission: { action: (f) => sendForm(f, this.error, this.translate, () => this.save()) },
   });
   protected readonly hasHeaders = computed(() => this.model().has_headers);
   private readonly columns = computed(() => this.model().columns);
-  protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly result = signal<ImportResult | null>(null);
   protected readonly invited = signal<{ sent: number; failed: number } | null>(null);
@@ -182,20 +181,11 @@ export class ImportDialogComponent {
     this.form.columns().value.set(found);
   }
 
-  async save(): Promise<void> {
-    const rows = this.complete();
+  private async save(): Promise<void> {
     if (!this.ready() || this.tooMany()) return;
-    this.busy.set(true);
-    this.error.set('');
-    try {
-      const result = await this.api.import(rows, null);
-      this.result.set(result);
-      if (this.model().invite && result.created.length) await this.sendInvitations(result.created);
-    } catch (err) {
-      this.error.set(errorMessage(err, this.translate));
-    } finally {
-      this.busy.set(false);
-    }
+    const result = await this.api.import(this.complete(), null);
+    this.result.set(result);
+    if (this.model().invite && result.created.length) await this.sendInvitations(result.created);
   }
 
   private async sendInvitations(ids: number[]): Promise<void> {

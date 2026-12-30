@@ -1,4 +1,5 @@
-import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { actionRunner } from '../../../../shared/action-runner.utils';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
@@ -41,6 +42,7 @@ import { StudentHistoryComponent } from './student-history/student-history.compo
 import { StudentLevelsComponent } from './student-levels/student-levels.component';
 import { StudentPausesComponent } from './student-pauses/student-pauses.component';
 import { SchoolClockService } from '../../../../core/school-clock.service';
+import { showAtOnce } from '../../../../shared/enrolment.utils';
 import { loader } from '../../../../shared/loader.utils';
 import { AccountStatusComponent } from '../../../../shared/account-status/account-status.component';
 
@@ -135,13 +137,13 @@ export class StudentDetailComponent {
       return { student: student.data, absences, levels: levels.styles, terms };
     },
   );
+  private readonly action = actionRunner(() => this.loaded.reload());
+  protected readonly busy = this.action.busy;
   protected readonly student = computed(() => this.loaded.value()?.student ?? null);
   protected readonly absences = computed(() => this.loaded.value()?.absences ?? null);
   protected readonly levels = computed<StyleLevels[]>(() => this.loaded.value()?.levels ?? []);
   /** For the price options of their classes. */
   protected readonly terms = computed<Term[]>(() => this.loaded.value()?.terms ?? []);
-  /** An invitation on its way: pressing twice would send two emails. */
-  protected readonly inviting = signal(false);
   protected readonly invitedOn = computed(() => {
     const at = this.student()?.invited_at;
     return at
@@ -178,16 +180,8 @@ export class StudentDetailComponent {
   }
 
   async invite(s: Student): Promise<void> {
-    this.inviting.set(true);
-    try {
-      await this.studentsApi.invite(s.id);
+    if (await this.action.run(() => this.studentsApi.invite(s.id)))
       this.notify.sent('students.inviteSent');
-      await this.loaded.reload();
-    } catch (err) {
-      this.notify.error(err);
-    } finally {
-      this.inviting.set(false);
-    }
   }
 
   async enrol(s: Student): Promise<void> {
@@ -218,24 +212,22 @@ export class StudentDetailComponent {
     values: Partial<Enrolment>,
     save: () => Promise<unknown>,
   ): Promise<void> {
-    const before = this.student()!;
-    const show = (student: Student) => this.loaded.value.update((l) => l && { ...l, student });
-    show({
-      ...before,
-      enrolments: before.enrolments?.map((x) => (x.id === e.id ? { ...x, ...values } : x)),
-    });
-    try {
-      // The manager can still leave a role as it was.
-      if ((await save()) === false) {
-        show(before);
-        return;
-      }
-      this.notify.success('common.saved');
-      await this.loaded.reload();
-    } catch (err) {
-      show(before);
-      this.notify.error(err);
-    }
+    const show = (values: Partial<Enrolment>) =>
+      this.loaded.value.update((l) => {
+        const enrolments = l?.student.enrolments?.map((x) =>
+          x.id === e.id ? { ...x, ...values } : x,
+        );
+        return l && { ...l, student: { ...l.student, enrolments } };
+      });
+    await this.action.run(
+      () =>
+        showAtOnce(
+          () => show(values),
+          () => show({ role: e.role, price_unit: e.price_unit }),
+          save,
+        ),
+      (kept) => (kept ? 'common.saved' : undefined),
+    );
   }
 
   async editPartner(e: Enrolment): Promise<void> {
@@ -246,13 +238,7 @@ export class StudentDetailComponent {
 
   /** Asks first, and with a partner whether they leave too; see CouplesService.remove. */
   async remove(e: Enrolment): Promise<void> {
-    try {
-      const left = await this.couples.remove(e, this.student()!.name);
-      if (left?.ended) this.notify.success('enrolments.endedToast');
-      if (left) await this.loaded.reload();
-    } catch (err) {
-      this.notify.error(err);
-    }
+    await this.action.run(() => this.couples.remove(e, this.student()!.name));
   }
 
   /** To another class of the same term, from its next date on. */
@@ -278,13 +264,10 @@ export class StudentDetailComponent {
       }))
     )
       return;
-    try {
-      await this.studentsApi.update(s.id, { active });
-      this.notify.success(active ? 'students.reactivated' : 'students.deactivated');
-      await this.loaded.reload();
-    } catch (err) {
-      this.notify.error(err);
-    }
+    await this.action.run(
+      () => this.studentsApi.update(s.id, { active }),
+      active ? 'students.reactivated' : 'students.deactivated',
+    );
   }
 
   /** Their data was deleted: there is no page to show any more. */

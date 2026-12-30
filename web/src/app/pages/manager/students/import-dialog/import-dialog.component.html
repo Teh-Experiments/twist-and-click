@@ -8,7 +8,7 @@
     <p class="font-semibold">
       {{ countKey('import.created', r.created.length) | translate: { n: r.created.length } }}
     </p>
-    @if (busy()) {
+    @if (held()) {
       <p class="text-muted-foreground text-sm">
         {{ 'import.inviting' | translate: { done: progress(), total: r.created.length } }}
       </p>
@@ -35,7 +35,7 @@
     }
   </div>
   <div hlmDialogFooter>
-    <button hlmBtn (click)="close()" [disabled]="busy()">{{ 'common.close' | translate }}</button>
+    <button hlmBtn (click)="close()" [disabled]="held()">{{ 'common.close' | translate }}</button>
   </div>
 } @else {
   <form [formRoot]="form" class="flex flex-col gap-6">
@@ -53,12 +53,11 @@
       </div>
 
       @if (table().length) {
-        <label class="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+        <label class="flex items-center gap-3 text-sm" for="im-headers">
+          <hlm-checkbox
+            inputId="im-headers"
             [checked]="hasHeaders()"
-            (change)="setHeaders($any($event.target).checked)"
-            id="im-headers"
+            (checkedChange)="setHeaders($event === true)"
           />
           {{ 'import.hasHeaders' | translate }}
         </label>
@@ -126,8 +125,8 @@
           <app-form-error [text]="'import.tooMany' | translate" />
         }
 
-        <label class="flex items-start gap-2 text-sm">
-          <input type="checkbox" class="mt-1" [formField]="form.invite" id="im-invite" />
+        <label class="flex items-start gap-3 text-sm" for="im-invite">
+          <hlm-checkbox inputId="im-invite" class="mt-0.5" [formField]="form.invite" />
           <span>
             {{ 'import.invite' | translate }}
             <span class="text-muted-foreground block">{{ 'import.inviteHint' | translate }}</span>
@@ -144,7 +143,7 @@
       <button
         hlmBtn
         type="submit"
-        [disabled]="busy() || checked.loading() || !ready() || tooMany()"
+        [disabled]="form().submitting() || checked.loading() || !ready() || tooMany()"
       >
         {{ 'import.action' | translate: { n: ready() } }}
       </button>

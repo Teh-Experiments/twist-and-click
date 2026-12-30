@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ClassesApiService } from '../../../../core/classes-api.service';
+import { SetupApiService } from '../../../../core/setup-api.service';
 import { StaffApiService } from '../../../../core/staff-api.service';
 import { danceClass, discipline, room } from '../../../../../testing/fixtures';
 import { teacher } from '../../../../../testing/teacher.fixtures';
@@ -29,9 +30,10 @@ describe('ClassDialogComponent', () => {
   });
 
   async function render(
-    data: Partial<ClassDialogData>,
+    data: ClassDialogData,
     answers: unknown[] = [],
     teachers?: StandIns<StaffApiService>['teachers'],
+    choices: Partial<StandIns<SetupApiService>> = {},
   ) {
     const school = mockService(StaffApiService, teachers ? { teachers } : {});
     const api = mockService(ClassesApiService, {
@@ -41,12 +43,18 @@ describe('ClassDialogComponent', () => {
       reach: { students: 12, mail_configured: true },
       cancelChange: { data: UNUSED, emails: null, spots_freed: 0, today_at: null },
     });
-    const dialog = provideDialog({ disciplines: [discipline(), blues], rooms: [room()], ...data });
+    const dialog = provideDialog(data);
+    const setup = mockService(SetupApiService, {
+      disciplines: [discipline(), blues],
+      rooms: [room()],
+      ...choices,
+    });
     TestBed.configureTestingModule({
       imports: [ClassDialogComponent],
       providers: [
         provideTestApp(),
         school.provider,
+        setup.provider,
         api.provider,
         mockNotify().provider,
         formDialogs(...answers).provider,
@@ -333,8 +341,17 @@ describe('ClassDialogComponent', () => {
     expect(ref.close).toHaveBeenCalledWith(true);
   });
 
+  it('loads what can be chosen again when that failed', async () => {
+    const rooms = vi.fn().mockRejectedValueOnce(new Error('x')).mockResolvedValue([room()]);
+    const { el, fixture } = await render({ danceClass: danceClass() }, [], undefined, { rooms });
+    expect(el.querySelector('form')).toBeNull();
+    clickButton(el, 'common.tryAgain');
+    await settle(fixture);
+    expect(textOf(el.querySelector('#cd-level')!)).toContain('Beginners');
+  });
+
   it('works without rooms', async () => {
-    const { el } = await render({ rooms: [] });
+    const { el } = await render({}, [], undefined, { rooms: [] });
     expect(el.querySelector<HTMLSelectElement>('#cd-room')!.value).toBe('');
   });
 

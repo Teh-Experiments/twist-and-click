@@ -1,4 +1,5 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
+import { actionRunner } from '../../../../shared/action-runner.utils';
 import { disabled, email, form, max, min, required } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
 import { NotifyService } from '../../../../core/notify.service';
@@ -52,7 +53,7 @@ export class EmailTabComponent {
   readonly system = input.required<SystemInfo>();
   readonly saved = output<SystemInfo>();
 
-  protected readonly sending = signal(false);
+  protected readonly action = actionRunner();
 
   private readonly model = unsavedForm(this.system, accountForm);
   protected readonly form = form(
@@ -99,14 +100,9 @@ export class EmailTabComponent {
   }
 
   async testEmail(): Promise<void> {
-    this.sending.set(true);
-    try {
-      const res = await this.api.sendTestEmail();
-      this.notify.success(this.translate.instant('settings.system.testSent', { to: res.sent_to }));
-    } catch (err) {
-      this.notify.error(err);
-    } finally {
-      this.sending.set(false);
-    }
+    await this.action.run(
+      () => this.api.sendTestEmail(),
+      (res) => this.translate.instant('settings.system.testSent', { to: res.sent_to }) as string,
+    );
   }
 }

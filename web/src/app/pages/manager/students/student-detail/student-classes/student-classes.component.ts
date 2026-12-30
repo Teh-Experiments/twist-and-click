@@ -4,7 +4,7 @@ import { SchoolClockService } from '../../../../../core/school-clock.service';
 import { DanceRole, Enrolment, PriceUnit, Term } from '../../../../../core/school.model';
 import { weekdayNames } from '../../../../../shared/dates.utils';
 import { disciplineTint } from '../../../../../shared/discipline-colour.utils';
-import { changedRole, enrolmentSpan } from '../../../../../shared/enrolment.utils';
+import { enrolmentSpan } from '../../../../../shared/enrolment.utils';
 import { SelectComponent } from '../../../../../shared/forms/select/select.component';
 import { keyedOptions } from '../../../../../shared/forms/select/select.utils';
 import { ROLES } from '../../../../../shared/labels.utils';
@@ -15,6 +15,7 @@ import {
   planChoices,
   priceEach,
 } from '../../../../../shared/plan-options.utils';
+import { EnrolmentDatesComponent } from '../../../../../shared/enrolment-dates/enrolment-dates.component';
 import { UI } from '../../../../../shared/ui.imports';
 
 /**
@@ -27,7 +28,7 @@ import { UI } from '../../../../../shared/ui.imports';
  */
 @Component({
   selector: 'app-student-classes',
-  imports: [UI, SelectComponent],
+  imports: [UI, EnrolmentDatesComponent, SelectComponent],
   host: { class: 'block' },
   templateUrl: './student-classes.component.html',
   styleUrl: './student-classes.component.scss',
@@ -68,10 +69,6 @@ export class StudentClassesComponent {
         tint: disciplineTint(e.class!.discipline),
         weekday: this.weekdays()[e.class!.weekday - 1],
         dates,
-        /** Out of the class, or still in it with another role. */
-        leftKey: changedRole(e, this.items(), this.today())
-          ? 'enrolments.changedRole'
-          : 'enrolments.leftOn',
         pickRole: open && e.class!.discipline.partnered,
         /** Partnered and still running: its partner shows, and can be chosen when editable. */
         partner,

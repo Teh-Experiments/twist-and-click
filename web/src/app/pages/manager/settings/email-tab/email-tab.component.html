@@ -135,7 +135,7 @@
             variant="outline"
             type="button"
             (click)="testEmail()"
-            [disabled]="sending() || form().dirty() || session.demo()"
+            [disabled]="action.busy() || form().dirty() || session.demo()"
           >
             <ng-icon name="iconoirSendDiagonal" aria-hidden="true" />
             {{ 'settings.system.sendTest' | translate }}

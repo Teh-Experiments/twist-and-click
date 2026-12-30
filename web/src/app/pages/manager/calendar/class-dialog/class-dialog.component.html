@@ -8,158 +8,164 @@
     {{ (data.danceClass ? 'timetable.everyWeek' : 'timetable.newEveryWeek') | translate }}
   </p>
 </div>
-<form [formRoot]="form" class="flex flex-col gap-5">
-  <div class="grid gap-5 sm:grid-cols-2">
-    <div hlmField>
-      <label hlmFieldLabel for="cd-discipline">{{ 'timetable.discipline' | translate }}</label>
-      <app-select
-        id="cd-discipline"
-        [formField]="form.discipline_id"
-        [options]="disciplineOptions"
-      />
-      <app-field-error [field]="form.discipline_id" />
-    </div>
-    <div hlmField>
-      <label hlmFieldLabel for="cd-level">{{ 'timetable.level' | translate }}</label>
-      <app-select id="cd-level" [formField]="form.level_id" [options]="levelOptions()" />
-      <app-field-error [field]="form.level_id" />
-      @if (form.discipline_id().value() && !levels().length) {
-        <p hlmFieldDescription>{{ 'timetable.noLevels' | translate }}</p>
-      }
-    </div>
-    <div hlmField>
-      <label hlmFieldLabel for="cd-room">{{ 'timetable.room' | translate }}</label>
-      <app-select id="cd-room" [formField]="form.room_id" [options]="roomOptions" />
-      <app-field-error [field]="form.room_id" />
-    </div>
-    <div hlmField>
-      <label hlmFieldLabel for="cd-weekday">{{ 'timetable.weekday' | translate }}</label>
-      <app-select id="cd-weekday" [formField]="form.weekday" [options]="weekdayOptions()" />
-      <app-field-error [field]="form.weekday" />
-    </div>
-    <div hlmField>
-      <label hlmFieldLabel for="cd-start">{{ 'timetable.start' | translate }}</label>
-      <input hlmInput id="cd-start" type="time" [formField]="form.starts_at" />
-      <app-field-error [field]="form.starts_at" />
-    </div>
-    <div hlmField>
-      <label hlmFieldLabel for="cd-duration">{{ 'timetable.duration' | translate }}</label>
-      <input
-        hlmInput
-        id="cd-duration"
-        type="number"
-        step="15"
-        [formField]="form.duration_minutes"
-      />
-      <app-field-error [field]="form.duration_minutes" />
-    </div>
-  </div>
-  <app-class-from
-    [field]="form.from"
-    [danceClass]="data.danceClass"
-    [starting]="starting"
-    [changed]="changed()"
-    [(notify)]="notify"
-    (cancelChange)="cancelChange()"
-  />
-  <div class="flex flex-col gap-3" data-testid="teachers">
-    <div hlmField>
-      <label hlmFieldLabel for="cd-teachers">{{ 'timetable.teachers' | translate }}</label>
-      @if (teacherChoices().length) {
-        <!-- A dropdown that keeps open while ticking several teachers -->
-        <button
-          type="button"
-          id="cd-teachers"
-          class="select-trigger"
-          [hlmDropdownMenuTrigger]="teacherMenu"
-          align="start"
-          aria-haspopup="menu"
-        >
-          <span class="truncate" [class.text-muted-foreground]="!teacherIds().length">{{
-            teacherSummary() || ('timetable.chooseTeachers' | translate)
-          }}</span>
-          <ng-icon
-            name="iconoirNavArrowDown"
-            class="text-muted-foreground ms-auto shrink-0"
-            aria-hidden="true"
-          />
-        </button>
-      } @else if (teachers.failed()) {
-        <app-load-failed inline (retry)="teachers.reload()" />
-      } @else if (teachers.value()) {
-        <p class="text-muted-foreground text-sm">{{ 'timetable.noTeachers' | translate }}</p>
-      }
-    </div>
-    <!-- A name without an account, for a teacher who has none: only while no account is chosen -->
-    @if (!teacherIds().length) {
+@if (choices.failed()) {
+  <app-load-failed (retry)="choices.reload()" />
+} @else if (!choices.value()) {
+  <app-list-skeleton [count]="3" />
+} @else {
+  <form [formRoot]="form" class="flex flex-col gap-5">
+    <div class="grid gap-5 sm:grid-cols-2">
       <div hlmField>
-        <label hlmFieldLabel for="cd-teacher" class="font-normal">{{
-          'timetable.teacherName' | translate
-        }}</label>
-        <input hlmInput id="cd-teacher" [formField]="form.teacher_name" />
-        <p hlmFieldDescription>{{ 'timetable.teacherNameHint' | translate }}</p>
-        <app-field-error [field]="form.teacher_name" />
-      </div>
-    }
-    @if (teachersChanged()) {
-      <label class="flex items-start gap-3 text-sm" for="cd-notify-teachers">
-        <hlm-checkbox
-          inputId="cd-notify-teachers"
-          class="mt-0.5"
-          [checked]="notify()"
-          (checkedChange)="notify.set($event === true)"
+        <label hlmFieldLabel for="cd-discipline">{{ 'timetable.discipline' | translate }}</label>
+        <app-select
+          id="cd-discipline"
+          [formField]="form.discipline_id"
+          [options]="disciplineOptions()"
         />
-        {{ 'timetable.notifyTeachers' | translate }}
-      </label>
-    }
-  </div>
-  <ng-template #teacherMenu>
-    <hlm-dropdown-menu class="max-h-72 min-w-64 overflow-y-auto" data-testid="teacher-menu">
-      @for (t of teacherChoices(); track t.id) {
-        <button
-          hlmDropdownMenuCheckbox
-          [checked]="teacherIds().includes(t.id)"
-          (triggered)="toggleTeacher(t.id, !teacherIds().includes(t.id))"
-        >
-          <hlm-dropdown-menu-checkbox-indicator />
-          {{ t.name }}
-        </button>
-      }
-    </hlm-dropdown-menu>
-  </ng-template>
-  <div class="flex flex-col gap-3">
-    <label class="flex items-start gap-3 text-sm" for="cd-block">
-      <hlm-checkbox inputId="cd-block" [formField]="form.open_spots_blocked" class="mt-0.5" />
-      {{ 'timetable.blockSpots' | translate }}
-    </label>
-    <label class="flex items-start gap-3 text-sm" for="cd-active">
-      <hlm-checkbox inputId="cd-active" [formField]="form.active" class="mt-0.5" />
-      {{ 'timetable.activeHelp' | translate }}
-    </label>
-  </div>
-  <app-form-error [text]="error()" />
-  <div hlmDialogFooter class="sm:justify-between">
-    @if (data.danceClass) {
-      <button
-        hlmBtn
-        variant="ghost"
-        type="button"
-        class="text-destructive hover:text-destructive"
-        [disabled]="held()"
-        (click)="remove()"
-      >
-        {{ 'common.delete' | translate }}
-      </button>
-    } @else {
-      <span></span>
-    }
-    <div class="flex flex-col-reverse gap-2 sm:flex-row">
-      <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
-        {{ 'common.cancel' | translate }}
-      </button>
-      <button hlmBtn type="submit" [disabled]="busy() || form().submitting()">
-        {{ 'common.save' | translate }}
-      </button>
+        <app-field-error [field]="form.discipline_id" />
+      </div>
+      <div hlmField>
+        <label hlmFieldLabel for="cd-level">{{ 'timetable.level' | translate }}</label>
+        <app-select id="cd-level" [formField]="form.level_id" [options]="levelOptions()" />
+        <app-field-error [field]="form.level_id" />
+        @if (form.discipline_id().value() && !levels().length) {
+          <p hlmFieldDescription>{{ 'timetable.noLevels' | translate }}</p>
+        }
+      </div>
+      <div hlmField>
+        <label hlmFieldLabel for="cd-room">{{ 'timetable.room' | translate }}</label>
+        <app-select id="cd-room" [formField]="form.room_id" [options]="roomOptions()" />
+        <app-field-error [field]="form.room_id" />
+      </div>
+      <div hlmField>
+        <label hlmFieldLabel for="cd-weekday">{{ 'timetable.weekday' | translate }}</label>
+        <app-select id="cd-weekday" [formField]="form.weekday" [options]="weekdayOptions()" />
+        <app-field-error [field]="form.weekday" />
+      </div>
+      <div hlmField>
+        <label hlmFieldLabel for="cd-start">{{ 'timetable.start' | translate }}</label>
+        <input hlmInput id="cd-start" type="time" [formField]="form.starts_at" />
+        <app-field-error [field]="form.starts_at" />
+      </div>
+      <div hlmField>
+        <label hlmFieldLabel for="cd-duration">{{ 'timetable.duration' | translate }}</label>
+        <input
+          hlmInput
+          id="cd-duration"
+          type="number"
+          step="15"
+          [formField]="form.duration_minutes"
+        />
+        <app-field-error [field]="form.duration_minutes" />
+      </div>
     </div>
-  </div>
-</form>
+    <app-class-from
+      [field]="form.from"
+      [danceClass]="data.danceClass"
+      [starting]="starting"
+      [changed]="changed()"
+      [(notify)]="notify"
+      (cancelChange)="cancelChange()"
+    />
+    <div class="flex flex-col gap-3" data-testid="teachers">
+      <div hlmField>
+        <label hlmFieldLabel for="cd-teachers">{{ 'timetable.teachers' | translate }}</label>
+        @if (teacherChoices().length) {
+          <!-- A dropdown that keeps open while ticking several teachers -->
+          <button
+            type="button"
+            id="cd-teachers"
+            class="select-trigger"
+            [hlmDropdownMenuTrigger]="teacherMenu"
+            align="start"
+            aria-haspopup="menu"
+          >
+            <span class="truncate" [class.text-muted-foreground]="!teacherIds().length">{{
+              teacherSummary() || ('timetable.chooseTeachers' | translate)
+            }}</span>
+            <ng-icon
+              name="iconoirNavArrowDown"
+              class="text-muted-foreground ms-auto shrink-0"
+              aria-hidden="true"
+            />
+          </button>
+        } @else if (teachers.failed()) {
+          <app-load-failed inline (retry)="teachers.reload()" />
+        } @else if (teachers.value()) {
+          <p class="text-muted-foreground text-sm">{{ 'timetable.noTeachers' | translate }}</p>
+        }
+      </div>
+      <!-- A name without an account, for a teacher who has none: only while no account is chosen -->
+      @if (!teacherIds().length) {
+        <div hlmField>
+          <label hlmFieldLabel for="cd-teacher" class="font-normal">{{
+            'timetable.teacherName' | translate
+          }}</label>
+          <input hlmInput id="cd-teacher" [formField]="form.teacher_name" />
+          <p hlmFieldDescription>{{ 'timetable.teacherNameHint' | translate }}</p>
+          <app-field-error [field]="form.teacher_name" />
+        </div>
+      }
+      @if (teachersChanged()) {
+        <label class="flex items-start gap-3 text-sm" for="cd-notify-teachers">
+          <hlm-checkbox
+            inputId="cd-notify-teachers"
+            class="mt-0.5"
+            [checked]="notify()"
+            (checkedChange)="notify.set($event === true)"
+          />
+          {{ 'timetable.notifyTeachers' | translate }}
+        </label>
+      }
+    </div>
+    <ng-template #teacherMenu>
+      <hlm-dropdown-menu class="max-h-72 min-w-64 overflow-y-auto" data-testid="teacher-menu">
+        @for (t of teacherChoices(); track t.id) {
+          <button
+            hlmDropdownMenuCheckbox
+            [checked]="teacherIds().includes(t.id)"
+            (triggered)="toggleTeacher(t.id, !teacherIds().includes(t.id))"
+          >
+            <hlm-dropdown-menu-checkbox-indicator />
+            {{ t.name }}
+          </button>
+        }
+      </hlm-dropdown-menu>
+    </ng-template>
+    <div class="flex flex-col gap-3">
+      <label class="flex items-start gap-3 text-sm" for="cd-block">
+        <hlm-checkbox inputId="cd-block" [formField]="form.open_spots_blocked" class="mt-0.5" />
+        {{ 'timetable.blockSpots' | translate }}
+      </label>
+      <label class="flex items-start gap-3 text-sm" for="cd-active">
+        <hlm-checkbox inputId="cd-active" [formField]="form.active" class="mt-0.5" />
+        {{ 'timetable.activeHelp' | translate }}
+      </label>
+    </div>
+    <app-form-error [text]="error()" />
+    <div hlmDialogFooter class="sm:justify-between">
+      @if (data.danceClass) {
+        <button
+          hlmBtn
+          variant="ghost"
+          type="button"
+          class="text-destructive hover:text-destructive"
+          [disabled]="held()"
+          (click)="remove()"
+        >
+          {{ 'common.delete' | translate }}
+        </button>
+      } @else {
+        <span></span>
+      }
+      <div class="flex flex-col-reverse gap-2 sm:flex-row">
+        <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button hlmBtn type="submit" [disabled]="busy() || form().submitting()">
+          {{ 'common.save' | translate }}
+        </button>
+      </div>
+    </div>
+  </form>
+}

@@ -7,9 +7,10 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { LanguageService } from '../../../../core/language.service';
 import { errorMessage } from '../../../../core/notify.service';
+import { SetupApiService } from '../../../../core/setup-api.service';
 import { StaffApiService } from '../../../../core/staff-api.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
-import { DanceClass, DanceClassInput, Discipline, Room } from '../../../../core/school.model';
+import { DanceClass, DanceClassInput } from '../../../../core/school.model';
 import { changesOf } from '../../../../shared/changes.utils';
 import { weekdayNames } from '../../../../shared/dates.utils';
 import {
@@ -25,11 +26,10 @@ import { ClassFromComponent } from './class-from/class-from.component';
 import { ClassSavingService } from './class-saving.service';
 import { changesSchedule, openingDate, startsLater } from './class-schedule.utils';
 import { loader } from '../../../../shared/loader.utils';
+import { ListSkeletonComponent } from '../../../../shared/ui/list-skeleton/list-skeleton.component';
 import { LoadFailedComponent } from '../../../../shared/ui/load-failed/load-failed.component';
 
 export interface ClassDialogData {
-  disciplines: Discipline[];
-  rooms: Room[];
   /** The class to edit; missing when creating one. */
   danceClass?: DanceClass;
   /** Defaults for a new class, e.g. the weekday column it was added from. */
@@ -49,6 +49,12 @@ type ClassModel = Omit<
   from: string;
 };
 
+/** What is no longer in use stays in the list, but can't be chosen. */
+const choose = (
+  all: { id: number; name: string; active: boolean }[] = [],
+): SelectOption<number | null>[] =>
+  all.map((x) => ({ value: x.id, label: x.name, disabled: !x.active }));
+
 /**
  * Create or edit a weekly class, from the Calendar or a class date. It says
  * that it changes the class every week, and from which date. Tells the person
@@ -61,6 +67,7 @@ type ClassModel = Omit<
   imports: [
     FORM,
     ClassFromComponent,
+    ListSkeletonComponent,
     LoadFailedComponent,
     HlmButton,
     HlmDialogImports,
@@ -76,6 +83,7 @@ export class ClassDialogComponent {
   protected readonly ref = injectDialogRef<boolean>();
   protected readonly held = holdDialogWhile(() => this.busy() || this.form().submitting());
   private readonly api = inject(StaffApiService);
+  private readonly setupApi = inject(SetupApiService);
   private readonly saving = inject(ClassSavingService);
   private readonly today = inject(SchoolClockService).today;
   private readonly translate = inject(TranslateService);
@@ -101,6 +109,15 @@ export class ClassDialogComponent {
       .join(', '),
   );
 
+  /** What can be chosen. A new class starts in the first room. */
+  protected readonly choices = loader(async () => {
+    const [disciplines, rooms] = await Promise.all([
+      this.setupApi.disciplines(),
+      this.setupApi.rooms(),
+    ]);
+    this.model.update((m) => ({ ...m, room_id: m.room_id ?? rooms[0]?.id ?? null }));
+    return { disciplines, rooms };
+  });
   private readonly before = this.initial();
   private readonly model = signal(this.before);
   protected readonly form = form(
@@ -123,7 +140,8 @@ export class ClassDialogComponent {
 
   protected readonly levels = computed(
     () =>
-      this.data.disciplines.find((d) => d.id === this.form.discipline_id().value())?.levels ?? [],
+      this.choices.value()?.disciplines.find((d) => d.id === this.form.discipline_id().value())
+        ?.levels ?? [],
   );
   protected readonly levelOptions = computed(() =>
     optionsFrom(
@@ -132,14 +150,8 @@ export class ClassDialogComponent {
       (l) => l.name,
     ),
   );
-  protected readonly disciplineOptions: SelectOption<number | null>[] = this.data.disciplines.map(
-    (d) => ({ value: d.id, label: d.name, disabled: !d.active }),
-  );
-  protected readonly roomOptions: SelectOption<number | null>[] = this.data.rooms.map((r) => ({
-    value: r.id,
-    label: r.name,
-    disabled: !r.active,
-  }));
+  protected readonly disciplineOptions = computed(() => choose(this.choices.value()?.disciplines));
+  protected readonly roomOptions = computed(() => choose(this.choices.value()?.rooms));
   protected readonly weekdayOptions = computed(() =>
     this.weekdays().map((label, i) => ({ value: i + 1, label })),
   );
@@ -165,6 +177,7 @@ export class ClassDialogComponent {
   constructor() {
     // A different discipline means a different list of levels.
     effect(() => {
+      if (!this.choices.value()) return;
       const level = this.form.level_id().value();
       if (level !== null && !this.levels().some((l) => l.id === level))
         this.form.level_id().value.set(null);
@@ -179,7 +192,7 @@ export class ClassDialogComponent {
     return {
       discipline_id: pick('discipline_id', null),
       level_id: pick('level_id', null),
-      room_id: pick('room_id', this.data.rooms[0]?.id ?? null),
+      room_id: pick('room_id', null),
       weekday: pick('weekday', 1),
       starts_at: pick('starts_at', '19:00'),
       duration_minutes: pick('duration_minutes', 60),

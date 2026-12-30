@@ -4,12 +4,7 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { LanguageService } from '../../../../core/language.service';
 import { errorMessage } from '../../../../core/notify.service';
-import {
-  CancellationEmails,
-  CoverOptions,
-  CoverStudent,
-  SessionDetail,
-} from '../../../../core/school.model';
+import { CancellationEmails, CoverStudent, SessionDetail } from '../../../../core/school.model';
 import { SessionDatesApiService } from '../../../../core/session-dates-api.service';
 import { formatDate } from '../../../../shared/dates.utils';
 import {
@@ -18,6 +13,7 @@ import {
   injectDialogRef,
 } from '../../../../shared/dialog.service';
 import { FORM } from '../../../../shared/form.imports';
+import { loader } from '../../../../shared/loader.utils';
 import { countKey } from '../../../../shared/labels.utils';
 import { UI } from '../../../../shared/ui.imports';
 import { coverGroups } from './cover-dialog.utils';
@@ -43,7 +39,7 @@ export class CoverDialogComponent {
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
 
-  protected readonly options = signal<CoverOptions | null>(null);
+  protected readonly options = loader(() => this.api.coverOptions(this.session.id));
   protected readonly search = signal('');
   protected readonly everyone = signal(false);
   protected readonly chosen = signal<CoverStudent | null>(null);
@@ -60,17 +56,13 @@ export class CoverDialogComponent {
     }),
   );
   protected readonly groups = computed(() =>
-    coverGroups(this.options()?.students ?? [], this.search(), this.everyone()),
+    coverGroups(this.options.value()?.students ?? [], this.search(), this.everyone()),
   );
   /** Students not shown until they are asked for. */
   protected readonly hidden = computed(() => {
     const shown = this.groups().reduce((n, g) => n + g.students.length, 0);
-    return this.search().trim() ? 0 : (this.options()?.students.length ?? 0) - shown;
+    return this.search().trim() ? 0 : (this.options.value()?.students.length ?? 0) - shown;
   });
-
-  constructor() {
-    void this.load();
-  }
 
   /** "Advanced · Follower · other role". */
   protected about(s: CoverStudent): string {
@@ -93,14 +85,6 @@ export class CoverDialogComponent {
       this.error.set(errorMessage(err, this.translate));
     } finally {
       this.busy.set(false);
-    }
-  }
-
-  private async load(): Promise<void> {
-    try {
-      this.options.set(await this.api.coverOptions(this.session.id));
-    } catch (err) {
-      this.error.set(errorMessage(err, this.translate));
     }
   }
 }

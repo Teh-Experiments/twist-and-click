@@ -85,7 +85,7 @@
     <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
       {{ 'common.cancel' | translate }}
     </button>
-    <button hlmBtn type="submit" [disabled]="form().submitting() || !selected() || needsRole()">
+    <button hlmBtn type="submit" [disabled]="form().submitting() || form().invalid()">
       {{ 'common.add' | translate }}
     </button>
   </div>

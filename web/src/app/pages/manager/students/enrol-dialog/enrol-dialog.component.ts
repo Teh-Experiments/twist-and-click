@@ -97,9 +97,14 @@ export class EnrolDialogComponent {
     /** The term's price option; null for its default. */
     price_unit: null as PriceUnit | null,
   });
-  protected readonly form = form(this.model, (p) => required(p.class_id), {
-    submission: { action: (f) => sendForm(f, this.error, this.translate, () => this.save()) },
-  });
+  protected readonly form = form(
+    this.model,
+    (p) => {
+      required(p.class_id);
+      required(p.role, { when: () => !!this.selected()?.discipline.partnered });
+    },
+    { submission: { action: (f) => sendForm(f, this.error, this.translate, () => this.save()) } },
+  );
   /** The chosen term's price options: with more than one, the student picks how they pay. */
   protected readonly options = computed(() =>
     classPriceOptions(this.term(), this.form.class_id().value()),
@@ -132,11 +137,6 @@ export class EnrolDialogComponent {
       ? { unit: only.price_unit, amount: priceEach(only, this.withPartner()) }
       : null;
   });
-
-  /** Partnered and no role chosen yet. */
-  protected readonly needsRole = computed(
-    () => !!this.selected()?.discipline.partnered && !this.model().role,
-  );
 
   constructor() {
     // Each class starts from the student's usual role in its discipline.

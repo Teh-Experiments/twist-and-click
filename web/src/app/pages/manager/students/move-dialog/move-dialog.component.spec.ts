@@ -36,7 +36,11 @@ describe('MoveDialogComponent', () => {
 
   const tick = (el: HTMLElement, id: string) => el.querySelector<HTMLElement>(id)!.click();
 
-  async function render(from: Enrolment = mine, enrolments: Enrolment[] = [from]) {
+  async function render(
+    from: Enrolment = mine,
+    enrolments: Enrolment[] = [from],
+    failures: Error[] = [],
+  ) {
     const api = mockService(EnrolmentsApiService, {
       termOverview: {
         term: term(),
@@ -50,6 +54,7 @@ describe('MoveDialogComponent', () => {
       },
       move: vi.fn().mockResolvedValue({ emails }),
     });
+    for (const failure of failures) api.mock.termOverview.mockRejectedValueOnce(failure);
     const dialog = provideDialog({ enrolment: from, student: student({ enrolments }) });
     TestBed.configureTestingModule({
       imports: [MoveDialogComponent],
@@ -145,12 +150,13 @@ describe('MoveDialogComponent', () => {
     expect(ref.close).toHaveBeenCalledWith();
   });
 
-  it('says when the classes could not be loaded', async () => {
-    const { fixture, el, api } = await render();
-    api.termOverview.mockRejectedValue(new Error('x'));
-    await fixture.componentInstance.ngOnInit();
+  it('loads the classes again when that failed', async () => {
+    const { fixture, el } = await render(mine, [mine], [new Error('x')]);
+    clickButton(el, 'common.tryAgain');
     await settle(fixture);
-    expect(el.querySelector('[role=alert]')).not.toBeNull();
+    choose(el, '#mv-class', '20:30');
+    await settle(fixture);
+    expect(move(el).disabled).toBe(false);
   });
 
   it('tells the student unless unticked', async () => {

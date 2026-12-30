@@ -97,7 +97,7 @@
                     [variant]="s.invitation_pending || s.never_invited ? 'default' : 'outline'"
                     size="sm"
                     (click)="invite(s)"
-                    [disabled]="inviting()"
+                    [disabled]="busy()"
                   >
                     <ng-icon name="iconoirSendDiagonal" aria-hidden="true" />
                     {{

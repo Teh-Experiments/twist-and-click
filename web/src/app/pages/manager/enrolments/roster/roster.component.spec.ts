@@ -68,7 +68,7 @@ describe('RosterComponent', () => {
     const couples = mockService(CouplesService, {
       edit: true,
       changeRole: true,
-      remove: { ended: true },
+      remove: true,
     });
     const notify = mockNotify();
     TestBed.configureTestingModule({
@@ -350,17 +350,6 @@ describe('RosterComponent', () => {
     expect(textOf(el)).not.toContain('enrolments.leftOn');
   });
 
-  it('says when a removed student keeps the classes already held', async () => {
-    const { fixture, el, notify, couples } = await render();
-    couples.remove.mockResolvedValueOnce(null);
-    clickButton(el, 'enrolments.remove');
-    await settle(fixture);
-    expect(notify.success).not.toHaveBeenCalled();
-    clickButton(el, 'enrolments.remove');
-    await settle(fixture);
-    expect(notify.success).toHaveBeenCalledWith('enrolments.endedToast');
-  });
-
   it('corrects the dates', async () => {
     const { fixture, el, api, host } = await render(
       undefined,
@@ -386,7 +375,7 @@ describe('RosterComponent', () => {
   });
 
   it('reports failures and says when the class is empty', async () => {
-    const { fixture, el, notify, couples } = await render(vi.fn().mockResolvedValue({ data: [] }));
+    const { fixture, el, couples } = await render(vi.fn().mockResolvedValue({ data: [] }));
     expect(textOf(el)).toContain('enrolments.emptyClass');
     couples.remove.mockRejectedValue(new Error('x'));
     await fixture.debugElement.children[0].componentInstance.remove(enrolment());
@@ -491,7 +480,6 @@ describe('RosterComponent', () => {
     clickButton(el, 'enrolments.remove');
     await settle(fixture);
     expect(couples.remove).toHaveBeenCalledWith(enrolment({ partner }), 'Eva Ruiz');
-    expect(notify.success).toHaveBeenCalledWith('enrolments.endedToast');
   });
 
   it('puts a dropdown back when its choice is refused or taken back', async () => {

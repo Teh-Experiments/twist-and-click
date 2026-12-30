@@ -221,12 +221,7 @@ export class CalendarComponent implements OnInit {
     if (danceClass) await this.open({ danceClass });
   }
 
-  private async open(extra: Partial<ClassDialogData>): Promise<void> {
-    const data: ClassDialogData = {
-      disciplines: this.disciplines(),
-      rooms: this.rooms(),
-      ...extra,
-    };
+  private async open(data: ClassDialogData): Promise<void> {
     if (await this.dialogs.open<boolean>(ClassDialogComponent, data, 'lg')) {
       await this.reload();
     }

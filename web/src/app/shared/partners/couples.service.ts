@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { CouplesApiService } from '../../core/couples-api.service';
 import { EnrolmentsApiService } from '../../core/enrolments-api.service';
+import { NotifyService } from '../../core/notify.service';
 import { SchoolClockService } from '../../core/school-clock.service';
 import { ClassSummary, DanceRole, Enrolment } from '../../core/school.model';
 import { askFirst } from '../confirm-dialog/ask-first.utils';
@@ -27,6 +28,7 @@ export class CouplesService {
   private readonly dialogs = inject(DialogService);
   private readonly translate = inject(TranslateService);
   private readonly clock = inject(SchoolClockService);
+  private readonly notify = inject(NotifyService);
 
   /** Opens the student's partner in the class; true when it changed. */
   async edit(e: Enrolment, danceClass: ClassSummary, name: string): Promise<boolean> {
@@ -59,10 +61,17 @@ export class CouplesService {
    * Takes a student out of the class from its next date, after asking; with a
    * partner, also whether they leave too. One that is already over is deleted,
    * which takes them out of the classes they were in, so that is asked: at
-   * once, or when the API says they had already left. Null when cancelled;
-   * `ended` when past classes keep them.
+   * once, or when the API says they had already left. Says what was done;
+   * false when cancelled.
    */
-  async remove(e: Enrolment, name: string): Promise<{ ended: boolean } | null> {
+  async remove(e: Enrolment, name: string): Promise<boolean> {
+    const left = await this.takeOut(e, name);
+    // Past classes keep someone who only leaves.
+    if (left) this.notify.success(left.ended ? 'enrolments.endedToast' : 'common.deleted');
+    return !!left;
+  }
+
+  private async takeOut(e: Enrolment, name: string): Promise<{ ended: boolean } | null> {
     const over = isOver(e, this.clock.today());
     const title = this.translate.instant('enrolments.removeConfirm', { name });
     if (e.partner && !over) return this.removeCouple(e, title);

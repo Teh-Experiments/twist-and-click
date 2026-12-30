@@ -28,11 +28,12 @@ import { schoolMoney, priceUnitOf } from '../../../../shared/money.utils';
 import { classPriceOptions, planChoices } from '../../../../shared/plan-options.utils';
 import { usualRole } from '../../../../shared/usual-role.utils';
 import { DialogService } from '../../../../shared/dialog.service';
-import { EnrolmentSpan, changedRole, enrolmentSpan } from '../../../../shared/enrolment.utils';
+import { EnrolmentSpan, enrolmentSpan, showAtOnce } from '../../../../shared/enrolment.utils';
 import { editEnrolmentDates } from '../../../../shared/enrolment-dates.utils';
 import { CouplesService } from '../../../../shared/partners/couples.service';
 import { currentByStudent } from '../../../../shared/partners/partners.utils';
 import { StudentSearchComponent } from '../../../../shared/student-search/student-search.component';
+import { EnrolmentDatesComponent } from '../../../../shared/enrolment-dates/enrolment-dates.component';
 import { loader } from '../../../../shared/loader.utils';
 import { ROLES } from '../../../../shared/labels.utils';
 import { SchoolClockService } from '../../../../core/school-clock.service';
@@ -59,7 +60,7 @@ const ROLE_STRIPE: Record<DanceRole, string> = {
  */
 @Component({
   selector: 'app-roster',
-  imports: [UI, FORM, RouterLink, StudentSearchComponent],
+  imports: [UI, FORM, RouterLink, EnrolmentDatesComponent, StudentSearchComponent],
   templateUrl: './roster.component.html',
   styleUrl: './roster.component.scss',
 })
@@ -141,12 +142,6 @@ export class RosterComponent {
     return enrolmentSpan(e, this.language.current(), this.today());
   }
 
-  /** Out of the class, or still in it with another role. */
-  protected leftKey(e: Enrolment): string {
-    const same = changedRole(e, this.enrolments(), this.today());
-    return same ? 'enrolments.changedRole' : 'enrolments.leftOn';
-  }
-
   constructor() {
     let shown: number | undefined;
     effect(() => {
@@ -182,8 +177,7 @@ export class RosterComponent {
 
   protected async editPartner(e: Enrolment): Promise<void> {
     if (await this.couples.edit(e, this.danceClass(), e.student!.name)) {
-      this.changed.emit();
-      await this.roster.reload();
+      await this.saved();
     }
   }
 
@@ -204,38 +198,42 @@ export class RosterComponent {
   ): Promise<void> {
     const show = (shown: Partial<Enrolment>) =>
       this.roster.value.update((all) => all?.map((x) => (x.id === e.id ? { ...x, ...shown } : x)));
-    const putBack = () => show({ role: e.role, price_unit: e.price_unit });
-    show(values);
-    await this.change(async () => {
-      try {
-        if ((await save()) === false) putBack();
-      } catch (err) {
-        putBack();
-        throw err;
-      }
-    });
+    await this.change(
+      () =>
+        showAtOnce(
+          () => show(values),
+          () => show({ role: e.role, price_unit: e.price_unit }),
+          save,
+        ),
+      (kept) => (kept ? 'common.saved' : undefined),
+    );
   }
 
   /** Asks first; see CouplesService.remove. */
   async remove(e: Enrolment): Promise<void> {
-    await this.change(async () => {
-      const left = await this.couples.remove(e, e.student?.name ?? '');
-      if (left?.ended) this.notify.success('enrolments.endedToast');
-    });
+    await this.change(() => this.couples.remove(e, e.student?.name ?? ''));
   }
 
   /** Correct the first and last day, e.g. someone who joined a week before being added. */
   async editDates(e: Enrolment): Promise<void> {
     if (await editEnrolmentDates(this.dialogs, this.api, e)) {
-      this.changed.emit();
-      await this.roster.reload();
+      await this.saved();
     }
   }
 
   /** Changes something in the class; the lists around it count again when it worked. */
-  private async change(what: () => Promise<unknown>): Promise<boolean> {
-    const done = await this.action.run(what);
-    if (done) this.changed.emit();
-    return done;
+  private async change<T>(
+    what: () => Promise<T>,
+    done?: (answer: T) => string | undefined,
+  ): Promise<boolean> {
+    const worked = await this.action.run(what, done);
+    if (worked) this.changed.emit();
+    return worked;
+  }
+
+  private async saved(): Promise<void> {
+    this.notify.success('common.saved');
+    this.changed.emit();
+    await this.roster.reload();
   }
 }

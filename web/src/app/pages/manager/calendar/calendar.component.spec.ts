@@ -219,7 +219,6 @@ describe('CalendarComponent', () => {
       ClassDialogComponent,
       expect.objectContaining({
         danceClass: expect.objectContaining({ id: 10 }),
-        rooms: expect.arrayContaining([expect.objectContaining({ id: 5 })]),
       }),
       'lg',
     );

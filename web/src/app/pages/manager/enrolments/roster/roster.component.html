@@ -67,19 +67,7 @@
               (click)="editDates(e)"
               [hlmTooltip]="'enrolments.datesTitle' | translate"
             >
-              @if (dates.ended) {
-                {{ leftKey(e) | translate: { date: dates.until } }}
-              } @else {
-                @if (dates.from) {
-                  {{ 'enrolments.fromDate' | translate: { date: dates.from } }}
-                }
-                @if (dates.from && dates.until) {
-                  ·
-                }
-                @if (dates.until) {
-                  {{ 'enrolments.untilDate' | translate: { date: dates.until } }}
-                }
-              }
+              <app-enrolment-dates [enrolment]="e" [among]="enrolments()" />
             </button>
           }
         </div>

@@ -5,6 +5,7 @@ import { SchoolSettings, ThemeMode } from '../../../../core/school.model';
 import { SessionService } from '../../../../core/session.service';
 import { ThemeService } from '../../../../core/theme.service';
 import { UI } from '../../../../shared/ui.imports';
+import { actionRunner } from '../../../../shared/action-runner.utils';
 import { changesOf } from '../../../../shared/changes.utils';
 import { SchoolLogoComponent } from '../../../../shared/ui/school-logo/school-logo.component';
 import { LogoImageService } from '../logo-image.service';
@@ -40,7 +41,8 @@ export class AppearanceTabComponent implements OnDestroy {
   readonly saved = output<SchoolSettings>();
 
   protected readonly swatches = SWATCHES;
-  protected readonly busy = signal(false);
+  private readonly action = actionRunner();
+  protected readonly busy = this.action.busy;
   protected readonly loaded = loader(() => this.skins.load());
 
   private readonly savedSkin = computed(() => this.settings().skin);
@@ -144,8 +146,7 @@ export class AppearanceTabComponent implements OnDestroy {
   }
 
   async save(): Promise<void> {
-    this.busy.set(true);
-    try {
+    await this.action.run(async () => {
       const look = { accent_color: this.accent(), skin: this.skin(), theme_lock: this.lock() };
       const payload: Partial<SchoolSettings> = changesOf(look, {
         accent_color: this.savedAccent(),
@@ -161,11 +162,6 @@ export class AppearanceTabComponent implements OnDestroy {
       this.saved.emit(saved);
       await this.session.load();
       this.theme.applySchool(this.session.school());
-      this.notify.success('common.saved');
-    } catch (err) {
-      this.notify.error(err);
-    } finally {
-      this.busy.set(false);
-    }
+    }, 'common.saved');
   }
 }

@@ -10,7 +10,6 @@ import {
   classStatsDetail,
   counts,
   danceClass,
-  discipline,
   room,
   sessionDetail,
   visitor,
@@ -60,8 +59,6 @@ describe('SessionDetailComponent', () => {
       removeVisitor: vi.fn().mockResolvedValue({}),
       priceVisitor: vi.fn().mockResolvedValue(null),
       classStats: vi.fn().mockResolvedValue(classStatsDetail()),
-      disciplines: vi.fn().mockResolvedValue([discipline()]),
-      rooms: vi.fn().mockResolvedValue([room()]),
     });
     const classes = mockService(ClassesApiService, { list: [danceClass()] });
     const notify = mockNotify();
@@ -211,7 +208,7 @@ describe('SessionDetailComponent', () => {
     await settle(fixture);
     expect(dialogs.open).toHaveBeenCalledWith(
       ClassDialogComponent,
-      { disciplines: [discipline()], rooms: [room()], danceClass: danceClass() },
+      { danceClass: danceClass() },
       'lg',
     );
     expect(notify.success).not.toHaveBeenCalled(); // the dialog says it

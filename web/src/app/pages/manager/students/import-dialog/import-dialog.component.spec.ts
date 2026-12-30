@@ -79,7 +79,9 @@ describe('ImportDialogComponent', () => {
   it('works without headers, finding the email by its content, and columns can be changed', async () => {
     const { fixture, el, pick } = await render();
     await pick('Eva Ruiz,eva@example.com\nPepe,pepe@example.com\n');
-    expect(el.querySelector<HTMLInputElement>('#im-headers')!.checked).toBe(false);
+    expect(el.querySelector<HTMLElement>('#im-headers')!.getAttribute('aria-checked')).toBe(
+      'false',
+    );
     expect(textOf(el)).toContain('import.column');
     expect(textOf(el.querySelector('#im-email')!)).toContain('eva@example.com');
     choose(el, '#im-phone', 'import.column');

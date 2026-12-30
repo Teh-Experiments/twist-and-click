@@ -1,11 +1,12 @@
-import { Component, computed, effect, inject, input, model, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { ClassReach, ClassesApiService } from '../../../../../core/classes-api.service';
+import { ClassesApiService } from '../../../../../core/classes-api.service';
 import { LanguageService } from '../../../../../core/language.service';
 import { DanceClass } from '../../../../../core/school.model';
 import { FORM } from '../../../../../shared/form.imports';
+import { loader } from '../../../../../shared/loader.utils';
 import { changeTexts, countKey } from '../../../../../shared/labels.utils';
 
 /**
@@ -33,7 +34,22 @@ export class ClassFromComponent {
   private readonly api = inject(ClassesApiService);
   private readonly language = inject(LanguageService);
 
-  protected readonly reach = signal<ClassReach | null>(null);
+  /** The class and the date to count the students for; empty while nothing they notice changes. */
+  private readonly asked = computed(() => {
+    const id = this.danceClass()?.id;
+    const from = this.field()().value();
+    return id && from && this.changed() ? `${id} ${from}` : '';
+  });
+  private readonly counted = loader(
+    () => this.asked(),
+    async (asked) => {
+      const [id, from] = asked.split(' ');
+      return asked ? this.api.reach(Number(id), from) : null;
+    },
+    { keep: true },
+  );
+  /** Nothing is said when they could not be counted. */
+  protected readonly reach = computed(() => this.counted.value() ?? null);
   protected readonly reachKey = computed(() => {
     const n = this.reach()?.students ?? 0;
     return n ? countKey('timetable.reach', n) : 'timetable.reach.zero';
@@ -44,20 +60,9 @@ export class ClassFromComponent {
   );
 
   constructor() {
-    effect(() => {
-      const id = this.danceClass()?.id;
-      const from = this.field()().value();
-      if (id && from && this.changed()) void this.load(id, from);
-      else this.reach.set(null);
-    });
-  }
-
-  private async load(id: number, from: string): Promise<void> {
-    const reach = await this.api.reach(id, from).catch(() => null);
-    // Another date may have been chosen while this one loaded.
-    if (this.field()().value() !== from || !this.changed()) return;
-    this.reach.set(reach);
     // Nothing to ask for, so saving does not complain that no email went out.
-    if (reach && !reach.mail_configured) this.notify.set(false);
+    effect(() => {
+      if (this.reach()?.mail_configured === false) this.notify.set(false);
+    });
   }
 }

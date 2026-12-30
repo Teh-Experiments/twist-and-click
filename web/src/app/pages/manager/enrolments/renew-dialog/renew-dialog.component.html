@@ -4,68 +4,69 @@
   </h2>
   <p class="text-muted-foreground text-sm">{{ 'enrolments.renewHelp' | translate }}</p>
 </div>
-<div hlmField>
-  <label hlmFieldLabel for="rn-from">{{ 'enrolments.renewFrom' | translate }}</label>
-  <app-select
-    id="rn-from"
-    [options]="options"
-    [value]="from()"
-    (valueChange)="$event && choose($event)"
-  />
-</div>
-@if (preview()) {
-  @if (warn()) {
-    <p class="bg-peach text-peach-ink rounded-lg px-3 py-2 text-sm" data-testid="renew-warning">
-      {{ 'enrolments.renewWarning' | translate: { term: data.target.name } }}
-    </p>
+<form [formRoot]="form" class="flex flex-col gap-6">
+  <div hlmField>
+    <label hlmFieldLabel for="rn-from">{{ 'enrolments.renewFrom' | translate }}</label>
+    <app-select id="rn-from" [formField]="form.from" [options]="options" />
+  </div>
+  @if (preview.failed()) {
+    <app-load-failed (retry)="preview.reload()" />
+  } @else if (preview.loading()) {
+    <app-list-skeleton [count]="3" />
+  } @else if (preview.value()) {
+    @if (warn()) {
+      <p class="bg-peach text-peach-ink rounded-lg px-3 py-2 text-sm" data-testid="renew-warning">
+        {{ 'enrolments.renewWarning' | translate: { term: data.target.name } }}
+      </p>
+    }
+    @for (group of groups(); track group.key) {
+      <section [attr.data-testid]="'renew-' + group.key">
+        <label
+          class="flex items-center gap-3 border-b pb-2 text-sm font-semibold"
+          [for]="'rn-' + group.key"
+        >
+          <hlm-checkbox
+            [inputId]="'rn-' + group.key"
+            [checked]="allTicked(group)"
+            (checkedChange)="toggle(group.students, $event === true)"
+          />
+          {{
+            'enrolments.renewGroup.' + group.key
+              | translate: { term: data.target.name, n: group.students.length }
+          }}
+        </label>
+        <ul class="divide-y">
+          @for (s of group.students; track s.id) {
+            <li>
+              <label class="flex items-start gap-3 py-2.5 text-sm" [for]="'rn-student-' + s.id">
+                <hlm-checkbox
+                  [inputId]="'rn-student-' + s.id"
+                  class="mt-0.5"
+                  [checked]="ticked().has(s.id)"
+                  (checkedChange)="toggle([s], $event === true)"
+                />
+                <span class="min-w-0">
+                  <span class="block font-medium">{{ s.name }}</span>
+                  @for (line of classesOf(s); track $index) {
+                    <span class="text-muted-foreground block">{{ line }}</span>
+                  }
+                </span>
+              </label>
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <p class="text-muted-foreground text-sm">{{ 'enrolments.renewNone' | translate }}</p>
+    }
   }
-  @for (group of groups(); track group.key) {
-    <section [attr.data-testid]="'renew-' + group.key">
-      <label
-        class="flex items-center gap-3 border-b pb-2 text-sm font-semibold"
-        [for]="'rn-' + group.key"
-      >
-        <hlm-checkbox
-          [inputId]="'rn-' + group.key"
-          [checked]="allTicked(group)"
-          (checkedChange)="toggle(group.students, $event === true)"
-        />
-        {{
-          'enrolments.renewGroup.' + group.key
-            | translate: { term: data.target.name, n: group.students.length }
-        }}
-      </label>
-      <ul class="divide-y">
-        @for (s of group.students; track s.id) {
-          <li>
-            <label class="flex items-start gap-3 py-2.5 text-sm" [for]="'rn-student-' + s.id">
-              <hlm-checkbox
-                [inputId]="'rn-student-' + s.id"
-                class="mt-0.5"
-                [checked]="ticked().has(s.id)"
-                (checkedChange)="toggle([s], $event === true)"
-              />
-              <span class="min-w-0">
-                <span class="block font-medium">{{ s.name }}</span>
-                @for (line of classesOf(s); track $index) {
-                  <span class="text-muted-foreground block">{{ line }}</span>
-                }
-              </span>
-            </label>
-          </li>
-        }
-      </ul>
-    </section>
-  } @empty {
-    <p class="text-muted-foreground text-sm">{{ 'enrolments.renewNone' | translate }}</p>
-  }
-}
-<app-form-error [text]="error()" />
-<div hlmDialogFooter>
-  <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
-    {{ 'common.cancel' | translate }}
-  </button>
-  <button hlmBtn type="button" [disabled]="busy() || !count()" (click)="save()">
-    {{ submitKey() | translate: { n: count() } }}
-  </button>
-</div>
+  <app-form-error [text]="error()" />
+  <div hlmDialogFooter>
+    <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
+      {{ 'common.cancel' | translate }}
+    </button>
+    <button hlmBtn type="submit" [disabled]="form().submitting() || !count()">
+      {{ submitKey() | translate: { n: count() } }}
+    </button>
+  </div>
+</form>

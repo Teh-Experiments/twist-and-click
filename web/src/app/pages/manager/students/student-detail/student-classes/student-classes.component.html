@@ -74,21 +74,9 @@
               {{ 'enrolments.bundled' | translate }}
             </p>
           }
-          @if (dates.ended) {
+          @if (dates.from || dates.until) {
             <p class="text-muted-foreground text-xs">
-              {{ row.leftKey | translate: { date: dates.until } }}
-            </p>
-          } @else if (dates.from || dates.until) {
-            <p class="text-muted-foreground text-xs">
-              @if (dates.from) {
-                {{ 'enrolments.fromDate' | translate: { date: dates.from } }}
-              }
-              @if (dates.from && dates.until) {
-                ·
-              }
-              @if (dates.until) {
-                {{ 'enrolments.untilDate' | translate: { date: dates.until } }}
-              }
+              <app-enrolment-dates [enrolment]="e" [among]="items()" />
             </p>
           }
         </div>

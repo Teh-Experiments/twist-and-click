@@ -522,19 +522,14 @@ describe('StudentDetailComponent', () => {
 
     vi.spyOn(couples, 'changeRole').mockResolvedValue(false);
     const loads = api.get.mock.calls.length;
+    notify.success.mockClear();
     await page.changeRole(mine, 'both');
-    expect(api.get).toHaveBeenCalledTimes(loads);
+    expect(notify.success).not.toHaveBeenCalled();
 
-    const remove = vi
-      .spyOn(couples, 'remove')
-      .mockResolvedValueOnce(null)
-      .mockResolvedValue({ ended: true });
+    const remove = vi.spyOn(couples, 'remove').mockResolvedValue(true);
     await page.remove(mine);
-    expect(api.get).toHaveBeenCalledTimes(loads);
-    await page.remove(mine);
-    expect(remove).toHaveBeenCalledTimes(2);
-    expect(api.get).toHaveBeenCalledTimes(loads + 1);
-    expect(notify.success).toHaveBeenCalledWith('enrolments.endedToast');
+    expect(remove).toHaveBeenCalledWith(mine, eva.name);
+    expect(api.get).toHaveBeenCalledTimes(loads + 2);
   });
 
   it('loads the student again when a pause changes, so another tab does not bring it back', async () => {
