@@ -1,11 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { SetupApiService } from '../../../../core/setup-api.service';
-import { termPrices } from '../../../../../testing/fixtures';
+import { term, termPrices } from '../../../../../testing/fixtures';
 import {
   choose,
+  clickButton,
   fill,
   mockDialogs,
+  mockNotify,
   mockService,
   provideDialog,
   provideTestApp,
@@ -22,17 +24,31 @@ describe('TermPricesComponent', () => {
     prices = termPrices(),
     save: StandIns<SetupApiService>['saveTermPrices'] = termPrices(),
     dialogs = mockDialogs(),
+    load: StandIns<SetupApiService>['termPrices'] = prices,
   ) {
-    const api = mockService(SetupApiService, { saveTermPrices: save });
-    const dialog = provideDialog({ prices });
+    const api = mockService(SetupApiService, { termPrices: load, saveTermPrices: save });
+    const notify = mockNotify();
+    const dialog = provideDialog({ term: prices.term });
     TestBed.configureTestingModule({
       imports: [TermPricesComponent],
-      providers: [provideTestApp(), api.provider, dialogs.provider, ...dialog.providers],
+      providers: [
+        provideTestApp(),
+        api.provider,
+        notify.provider,
+        dialogs.provider,
+        ...dialog.providers,
+      ],
     });
     const fixture = TestBed.createComponent(TermPricesComponent);
     fixture.detectChanges();
     await settle(fixture);
-    return { fixture, el: fixture.nativeElement as HTMLElement, api: api.mock, ref: dialog.ref };
+    return {
+      fixture,
+      el: fixture.nativeElement as HTMLElement,
+      api: api.mock,
+      notify: notify.mock,
+      ref: dialog.ref,
+    };
   }
 
   it('shows a price per option, the default, and each class’s own prices', async () => {
@@ -348,22 +364,19 @@ describe('TermPricesComponent', () => {
     expect(textOf(empty.el)).toContain('setup.term.noClasses');
   });
 
-  it('loads the prices before opening them', async () => {
-    const api = mockService(SetupApiService, { termPrices: termPrices() });
-    const dialogs = mockService(DialogService, { open: termPrices() });
-    TestBed.configureTestingModule({ providers: [api.provider, dialogs.provider] });
-    const saved = await openTermPrices(
-      TestBed.inject(DialogService),
-      TestBed.inject(SetupApiService),
-      { id: 7 },
+  it('opens as a dialog, and loads the prices again when that failed', async () => {
+    const open = vi.fn().mockResolvedValue(termPrices());
+    expect(await openTermPrices({ open } as unknown as DialogService, term())).toEqual(
+      termPrices(),
     );
-    expect(api.mock.termPrices).toHaveBeenCalledWith(7);
-    expect(dialogs.mock.open).toHaveBeenCalledWith(
-      TermPricesComponent,
-      { prices: termPrices() },
-      'lg',
-    );
-    expect(saved).toEqual(termPrices());
+    expect(open).toHaveBeenCalledWith(TermPricesComponent, { term: term() }, 'lg');
+
+    const loading = vi.fn().mockRejectedValueOnce(new Error('x')).mockResolvedValue(termPrices());
+    const { el, fixture } = await render(termPrices(), undefined, undefined, loading);
+    expect(el.querySelector('form')).toBeNull();
+    clickButton(el, 'common.tryAgain');
+    await settle(fixture);
+    expect(el.querySelector<HTMLInputElement>('#tp-price-month')!.value).toBe('35');
   });
 
   it('takes a comma for the cents in every price', async () => {

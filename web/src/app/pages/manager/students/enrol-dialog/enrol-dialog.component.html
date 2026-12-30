@@ -79,11 +79,7 @@
       <app-field-error [field]="form.starts_on" />
       <p hlmFieldDescription>{{ 'enrolments.firstDayHint' | translate }}</p>
     </div>
-    @if (error()) {
-      <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
-        {{ error() }}
-      </p>
-    }
+    <app-form-error [text]="error()" />
   </div>
   <div hlmDialogFooter>
     <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">

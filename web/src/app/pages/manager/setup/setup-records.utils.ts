@@ -4,6 +4,12 @@ import { addDays, daysBetween, fromIsoDate } from '../../../shared/dates.utils';
 /** Where a term or a holiday stands against today. */
 export type DateStatus = 'current' | 'upcoming' | 'past';
 
+export const STATUS_TONE: Record<DateStatus, 'success' | 'accent' | 'muted'> = {
+  current: 'success',
+  upcoming: 'accent',
+  past: 'muted',
+};
+
 export function dateStatus(r: { starts_on: string; ends_on: string }, today: string): DateStatus {
   if (r.ends_on < today) return 'past';
   return r.starts_on > today ? 'upcoming' : 'current';

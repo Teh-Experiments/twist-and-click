@@ -37,10 +37,10 @@ describe('HolidayDialogComponent', () => {
       visitors: [],
       ...over,
     };
-    const api = mockService(HolidaysApiService, { preview });
+    const saved = { ...holiday(), emails: 43 };
+    const api = mockService(HolidaysApiService, { preview, create: saved, update: saved });
     const notify = mockNotify();
-    const save = vi.fn().mockResolvedValue({ ...holiday(), emails: 43 });
-    const dialog = provideDialog({ holiday: edited, save });
+    const dialog = provideDialog({ holiday: edited });
     TestBed.configureTestingModule({
       imports: [HolidayDialogComponent],
       providers: [provideTestApp(), api.provider, notify.provider, dialog.providers],
@@ -49,7 +49,7 @@ describe('HolidayDialogComponent', () => {
     fixture.detectChanges();
     await settle(fixture);
     const el = fixture.nativeElement as HTMLElement;
-    return { fixture, el, api: api.mock, notify: notify.mock, save, ref: dialog.ref };
+    return { fixture, el, api: api.mock, notify: notify.mock, ref: dialog.ref };
   }
 
   type Page = Awaited<ReturnType<typeof render>>;
@@ -64,7 +64,7 @@ describe('HolidayDialogComponent', () => {
 
   it('shows what it cancels once both days are in, and emails the people when saved', async () => {
     const page = await render();
-    const { el, api, save, notify, ref, fixture } = page;
+    const { el, api, notify, ref, fixture } = page;
     expect(box(el)).toBeNull();
     await write(page, '2026-12-26', '2026-12-24');
     // The wrong way round: nothing to ask about.
@@ -76,7 +76,7 @@ describe('HolidayDialogComponent', () => {
     expect(textOf(box(el)!)).toContain('setup.holiday.more');
     submit(el);
     await settle(fixture);
-    expect(save).toHaveBeenCalledWith({
+    expect(api.create).toHaveBeenCalledWith({
       name: 'Christmas',
       starts_on: '2026-12-24',
       ends_on: '2026-12-26',
@@ -93,8 +93,8 @@ describe('HolidayDialogComponent', () => {
     page.el.querySelector<HTMLElement>('#hd-notify')!.click();
     submit(page.el);
     await settle(page.fixture);
-    expect(page.save).toHaveBeenCalledWith(expect.objectContaining({ notify: false }));
-    expect(page.notify.success).not.toHaveBeenCalled();
+    expect(page.api.create).toHaveBeenCalledWith(expect.objectContaining({ notify: false }));
+    expect(page.notify.success).toHaveBeenCalledExactlyOnceWith('common.saved');
     TestBed.resetTestingModule();
     const off = await render({ mail_configured: false });
     await write(off);
@@ -102,7 +102,7 @@ describe('HolidayDialogComponent', () => {
     expect(textOf(box(off.el)!)).toContain('timetable.notifyOff');
     submit(off.el);
     await settle(off.fixture);
-    expect(off.save).toHaveBeenCalledWith(expect.objectContaining({ notify: false }));
+    expect(off.api.create).toHaveBeenCalledWith(expect.objectContaining({ notify: false }));
   });
 
   it('names the visitors, whom the app can’t write to', async () => {
@@ -133,7 +133,10 @@ describe('HolidayDialogComponent', () => {
     expect(textOf(box(page.el)!)).toContain('setup.holiday.notifyChanges');
     submit(page.el);
     await settle(page.fixture);
-    expect(page.save).toHaveBeenCalledWith(expect.objectContaining({ notify: true }));
+    expect(page.api.update).toHaveBeenCalledWith(
+      holiday().id,
+      expect.objectContaining({ notify: true }),
+    );
   });
 
   it('can be saved without the preview, and shows what the server refused', async () => {
@@ -143,7 +146,7 @@ describe('HolidayDialogComponent', () => {
     expect(box(page.el)).toBeNull();
     expect(textOf(page.el)).toContain('common.loadFailed');
     expect(textOf(page.el)).toContain('setup.holiday.savedUnseen');
-    page.save.mockRejectedValue(
+    page.api.create.mockRejectedValue(
       new HttpErrorResponse({ status: 422, error: { message: 'Overlaps another.' } }),
     );
     submit(page.el);
@@ -171,7 +174,7 @@ describe('HolidayDialogComponent', () => {
     expect(save().disabled).toBe(false);
     submit(page.el);
     await settle(page.fixture);
-    expect(page.save).toHaveBeenCalledWith(expect.objectContaining({ notify: true }));
+    expect(page.api.create).toHaveBeenCalledWith(expect.objectContaining({ notify: true }));
   });
 
   it('shows why the days are refused', async () => {
@@ -186,9 +189,8 @@ describe('HolidayDialogComponent', () => {
 
   it('opens in a dialog', async () => {
     const open = vi.fn().mockResolvedValue(undefined);
-    const data = { save: vi.fn() };
-    await openHoliday({ open } as unknown as DialogService, data);
-    expect(open).toHaveBeenCalledWith(HolidayDialogComponent, data);
+    await openHoliday({ open } as unknown as DialogService, holiday());
+    expect(open).toHaveBeenCalledWith(HolidayDialogComponent, { holiday: holiday() });
   });
 
   it('starts the last day as the first, and leaves alone one that was picked', async () => {

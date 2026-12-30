@@ -30,11 +30,7 @@
           {{ 'auth.demo.teacher' | translate }}
         </button>
       </div>
-      @if (error()) {
-        <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
-          {{ error() }}
-        </p>
-      }
+      <app-form-error [text]="error()" />
     </div>
   }
   @if (askCode()) {
@@ -54,11 +50,7 @@
         <app-field-error [field]="codeForm.code" />
         <p hlmFieldDescription id="l-code-help">{{ 'auth.twoFactor.codeHelp' | translate }}</p>
       </div>
-      @if (error()) {
-        <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
-          {{ error() }}
-        </p>
-      }
+      <app-form-error [text]="error()" />
       <button hlmBtn type="submit" class="w-full" [disabled]="codeForm().submitting()">
         {{ 'auth.login' | translate }}
       </button>
@@ -101,11 +93,7 @@
           'auth.remember' | translate
         }}</label>
       </div>
-      @if (error()) {
-        <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
-          {{ error() }}
-        </p>
-      }
+      <app-form-error [text]="error()" />
       <button hlmBtn type="submit" class="w-full" [disabled]="form().submitting()">
         {{ 'auth.login' | translate }}
       </button>

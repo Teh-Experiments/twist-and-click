@@ -71,19 +71,19 @@
           }
         </ul>
         @if (!requirementsOk() && requirements().length) {
-          <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
-            {{ 'install.reqFailed' | translate }}
-          </p>
+          <app-form-error [text]="'install.reqFailed' | translate" />
         }
         @if (insecure) {
-          <p class="bg-peach text-peach-ink rounded-lg px-3 py-2 text-sm" role="alert" data-testid="no-https">
+          <p
+            class="bg-peach text-peach-ink rounded-lg px-3 py-2 text-sm"
+            role="alert"
+            data-testid="no-https"
+          >
             {{ 'install.noHttps' | translate }}
           </p>
         }
         @if (filesExposed()) {
-          <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
-            {{ 'install.privateFailed' | translate }}
-          </p>
+          <app-form-error [text]="'install.privateFailed' | translate" />
         }
         <form [formRoot]="access" class="flex flex-col gap-5">
           @if (requirementsOk() && codeFolder()) {
@@ -106,14 +106,7 @@
               </p>
             </div>
           }
-          @if (codeError()) {
-            <p
-              class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm"
-              role="alert"
-            >
-              {{ codeError() }}
-            </p>
-          }
+          <app-form-error [text]="codeError()" />
           <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button hlmBtn variant="outline" type="button" (click)="checkRequirements()">
               <ng-icon name="iconoirRefreshDouble" aria-hidden="true" />
@@ -167,14 +160,7 @@
               />
             </div>
           </div>
-          @if (dbError()) {
-            <p
-              class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm"
-              role="alert"
-            >
-              {{ dbError() }}
-            </p>
-          }
+          <app-form-error [text]="dbError()" />
           <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
             <button hlmBtn variant="ghost" type="button" (click)="step.set(0)">
               <ng-icon name="iconoirArrowLeft" aria-hidden="true" />
@@ -268,14 +254,7 @@
               </p>
             </div>
           }
-          @if (error()) {
-            <p
-              class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm"
-              role="alert"
-            >
-              {{ error() }}
-            </p>
-          }
+          <app-form-error [text]="error()" />
           <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
             <button hlmBtn variant="ghost" type="button" (click)="step.set(1)">
               <ng-icon name="iconoirArrowLeft" aria-hidden="true" />

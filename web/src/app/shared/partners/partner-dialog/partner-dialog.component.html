@@ -11,11 +11,7 @@
     <span>{{ 'partners.together' | translate: { one: data.name, other: partner.name } }}</span>
   </p>
   <p class="text-muted-foreground text-sm">{{ 'partners.fromNext' | translate }}</p>
-  @if (error()) {
-    <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
-      {{ error() }}
-    </p>
-  }
+  <app-form-error [text]="error()" />
   <div hlmDialogFooter class="flex-wrap">
     <button hlmBtn variant="outline" type="button" (click)="swap()" [disabled]="busy()">
       <ng-icon name="iconoirDataTransferBoth" aria-hidden="true" />
@@ -66,11 +62,7 @@
           </div>
         }
       }
-      @if (error()) {
-        <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
-          {{ error() }}
-        </p>
-      }
+      <app-form-error [text]="error()" />
     </div>
     <div hlmDialogFooter>
       <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">

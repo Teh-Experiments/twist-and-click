@@ -4,8 +4,7 @@ import {
   ClassLimit,
   TermInput,
   TermPrices,
-  PriceOption,
-  PriceUnit,
+  TermPricesInput,
   Discipline,
   Level,
   Room,
@@ -51,22 +50,6 @@ export class SetupApiService {
   classLimits = (term_id?: number) =>
     this.http.get<{ data: ClassLimit[] }>('manager/class-limits', { term_id });
   termPrices = (id: number) => this.http.get<TermPrices>(`manager/terms/${id}/prices`);
-  /** `confirm` accepts moving the students who paid in a way no longer offered (else a 409). */
-  saveTermPrices = (
-    id: number,
-    body: {
-      options: PriceOption[];
-      price_unit: PriceUnit | null;
-      classes: {
-        dance_class_id: number;
-        prices: { price_unit: PriceUnit; price: number | null }[];
-      }[];
-      bundles?: {
-        name: string;
-        classes: number;
-        prices: { price_unit: PriceUnit; price: number | null }[];
-      }[];
-      confirm?: boolean;
-    },
-  ) => this.http.put<TermPrices>(`manager/terms/${id}/prices`, body);
+  saveTermPrices = (id: number, body: TermPricesInput) =>
+    this.http.put<TermPrices>(`manager/terms/${id}/prices`, body);
 }

@@ -137,11 +137,7 @@
       {{ 'timetable.activeHelp' | translate }}
     </label>
   </div>
-  @if (error()) {
-    <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
-      {{ error() }}
-    </p>
-  }
+  <app-form-error [text]="error()" />
   <div hlmDialogFooter class="sm:justify-between">
     @if (data.danceClass) {
       <button

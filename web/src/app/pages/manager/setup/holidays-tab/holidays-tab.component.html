@@ -1,0 +1,38 @@
+<app-record-list
+  help="setup.holiday.help"
+  addLabel="setup.holiday.add"
+  empty="setup.holiday.empty"
+  foldedLabel="setup.holiday.past"
+  [records]="loaded"
+  [rows]="current()"
+  [folded]="past()"
+  (add)="add()"
+  (open)="edit($event)"
+>
+  <ng-template #card let-h>
+    <div class="flex items-center gap-3.5">
+      @let d = tile(h.starts_on);
+      <app-date-circle [weekday]="d.weekday" [day]="d.day" [holiday]="!isPast(h)" />
+      <div class="min-w-0 flex-1">
+        <p class="font-semibold">{{ h.name }}</p>
+        <p class="text-muted-foreground text-sm">
+          {{ span(h) }} ·
+          {{ count('setup.holiday.days', days(h)) | translate: { n: days(h) } }}
+          @if (termOf(h); as t) {
+            · {{ t.name }}
+          }
+        </p>
+      </div>
+      <span
+        class="rounded-full px-3 py-1 text-sm font-semibold whitespace-nowrap tabular"
+        [class]="!isPast(h) && h.sessions_count ? 'bg-pink text-pink-ink' : 'text-muted-foreground'"
+        data-testid="holiday-off"
+      >
+        {{
+          count('setup.holiday.classesOff', h.sessions_count ?? 0)
+            | translate: { n: h.sessions_count ?? 0 }
+        }}
+      </span>
+    </div>
+  </ng-template>
+</app-record-list>

@@ -233,3 +233,22 @@ export interface TermPrices {
   visit_price: number | null;
   classes: { class: ClassSummary; prices: PriceOption[]; visit_price: number | null }[];
 }
+
+/** A term's prices to save. */
+export interface TermPricesInput {
+  options: PriceOption[];
+  price_unit: PriceUnit | null;
+  visit_price: number | null;
+  classes: {
+    dance_class_id: number;
+    visit_price: number | null;
+    prices: { price_unit: PriceUnit; price: number | null; couple_price: number | null }[];
+  }[];
+  bundles: {
+    name: string;
+    classes: number;
+    prices: { price_unit: PriceUnit; price: number | null }[];
+  }[];
+  /** Yes to moving the students who paid in a way no longer offered (else a 409). */
+  confirm?: boolean;
+}
