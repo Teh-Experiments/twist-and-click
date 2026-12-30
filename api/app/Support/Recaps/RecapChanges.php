@@ -28,7 +28,7 @@ class RecapChanges
         return max(self::MAX_NOTE, (int) $longest);
     }
 
-    public function __construct(private readonly RecapAccess $access) {}
+    public function __construct(private readonly RecapAccess $access, private readonly RecapFiles $files) {}
 
     /**
      * Writes the notes of a date, or deletes them with null. $was is what the
@@ -87,7 +87,7 @@ class RecapChanges
             $file = $recap->file;
             $recap->poster()->delete();
             $recap->update(['file' => null, 'size' => 0, 'received' => 0, 'duration_seconds' => null]);
-            DB::afterCommit(fn () => app(RecapFiles::class)->delete($file));
+            DB::afterCommit(fn () => $this->files->delete($file));
         }, attempts: 3);
     }
 

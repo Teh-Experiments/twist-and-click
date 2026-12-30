@@ -5,6 +5,7 @@ namespace App\Support\Demo\Schools;
 use App\Enums\PriceUnit;
 use App\Enums\TermPeriod;
 use App\Models\Term;
+use App\Support\Demo\DemoSchoolEvents;
 use Carbon\CarbonImmutable;
 
 /**
@@ -188,12 +189,12 @@ class CabaretSwing extends DemoSchoolProfile
                 'tagline' => 'Una charla sobre la historia del swing y práctica después',
                 'description' => "Empezamos con una charla corta y seguimos bailando.\nTrae tus preguntas.",
                 'price' => 'Gratis para alumnos', 'link' => $form('charla'),
-                'dates' => [DemoEvents::on($day->next(CarbonImmutable::FRIDAY)->addWeek(), '20:00', '22:30')],
+                'dates' => [DemoSchoolEvents::on($day->next(CarbonImmutable::FRIDAY)->addWeek(), '20:00', '22:30')],
             ],
             [
                 'name' => in_array($party->month, [11, 12, 1], true) ? 'Fiesta de Navidad '.$party->year : 'Fiesta de fin de trimestre',
                 'kind' => 'party', 'room' => 'Sala 1', 'tagline' => 'La fiesta de la escuela',
-                'link' => $form('fiesta'), 'dates' => [DemoEvents::on($party)],
+                'link' => $form('fiesta'), 'dates' => [DemoSchoolEvents::on($party)],
             ],
             [
                 'name' => 'Festival de aniversario '.$festival->year, 'kind' => 'festival',
@@ -201,17 +202,17 @@ class CabaretSwing extends DemoSchoolProfile
                 'description' => 'Celebramos diez años de escuela con profes invitados, bailes cada noche y música en directo.',
                 'venue' => 'Varias salas de la ciudad', 'price' => 'Pases en el formulario', 'hosts' => 'Profes invitados y banda en directo',
                 'link' => $form('festival'), 'extra' => ['https://cabaret.example/festival-horario.pdf', 'Horario (PDF)'],
-                'dates' => [DemoEvents::on($festival, last: $festival->addDays(2))],
+                'dates' => [DemoSchoolEvents::on($festival, last: $festival->addDays(2))],
             ],
             [
                 'name' => 'Práctica mensual', 'kind' => 'practice', 'room' => 'Sala 1',
                 'tagline' => 'Para practicar lo aprendido', 'price' => 'Incluida en tu tarifa',
-                'dates' => array_map(fn ($d) => DemoEvents::on($d, '20:30', '23:00'), DemoEvents::monthly($day, CarbonImmutable::FRIDAY, 1)),
+                'dates' => array_map(fn ($d) => DemoSchoolEvents::on($d, '20:30', '23:00'), DemoSchoolEvents::monthly($day, CarbonImmutable::FRIDAY, 1)),
             ],
             [
                 'name' => 'Baile de domingo', 'kind' => 'social', 'room' => 'Sala 1', 'tagline' => 'Baile social de domingo por la mañana',
                 'price' => 'Incluido en el Pase Total · 7 € para el resto',
-                'dates' => array_map(fn ($d) => DemoEvents::on($d, '12:00', '14:30'), DemoEvents::monthly($day, CarbonImmutable::SUNDAY, -1)),
+                'dates' => array_map(fn ($d) => DemoSchoolEvents::on($d, '12:00', '14:30'), DemoSchoolEvents::monthly($day, CarbonImmutable::SUNDAY, -1)),
             ],
         ];
     }

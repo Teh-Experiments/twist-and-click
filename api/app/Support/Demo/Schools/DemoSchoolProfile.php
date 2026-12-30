@@ -73,6 +73,21 @@ abstract class DemoSchoolProfile
      */
     abstract public function openSpotsClass(): array;
 
+    /**
+     * Whether each student takes classes near their own level, as many as they
+     * want. A small school just fills its classes.
+     */
+    public function enrolsByLevel(): bool
+    {
+        return true;
+    }
+
+    /** @return list<string> levels where anyone can go, whatever they know */
+    public function openLevels(): array
+    {
+        return [];
+    }
+
     /** The price option one student in four pays instead of the default (paying at once), if any. */
     public function payAtOnce(): ?PriceUnit
     {
@@ -91,7 +106,7 @@ abstract class DemoSchoolProfile
     }
 
     /**
-     * The school's events around today (see DemoEvents).
+     * The school's events around today (see DemoSchoolEvents).
      *
      * @return list<array<string, mixed>>
      */

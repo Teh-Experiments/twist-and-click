@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support\Demo\Schools;
+namespace App\Support\Demo;
 
 use App\Enums\SessionStatus;
 use App\Models\ClassSession;
@@ -19,7 +19,7 @@ use Carbon\CarbonImmutable;
  * They all play the same short drawn clip (resources/demo). As many other
  * classes have only notes.
  */
-class DemoRecaps
+class DemoSchoolRecaps
 {
     private const NOTES = [
         'Swingout desde cerrada y el giro nuevo. Fijaos en el cambio de peso del 5.',

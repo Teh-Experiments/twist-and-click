@@ -26,7 +26,7 @@ class DemoSchoolBoard
 
     public function create(Term $current, ?User $star): void
     {
-        $next = Term::query()->where('starts_on', '>', $current->ends_on->toDateString())->orderBy('starts_on')->first() ?? $current;
+        $next = $current->next() ?? $current;
         // One student of each class with partners, whoever joined it first after the one before.
         $people = Enrolment::query()->with(['user', 'danceClass.discipline'])->where('term_id', $current->id)->toTermEnd()->whereNotNull('role')
             ->when($star, fn ($q) => $q->where('user_id', '!=', $star->id))->orderBy('dance_class_id')->orderByDesc('id')->get()->toBase()

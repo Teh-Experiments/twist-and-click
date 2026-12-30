@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * is no "file". While one uploads, "received" says how many bytes are in;
  * only a "ready" recap is shown to anybody. Deleting the row deletes its
  * file. When a class or term is deleted the database drops the row by
- * itself, and the daily cleanup finds the file (RecapFiles).
+ * itself, and the daily cleanup finds the file (RecapCleanup).
  */
 #[Fillable(['class_session_id', 'user_id', 'state', 'file', 'size', 'received', 'duration_seconds', 'note', 'published_at'])]
 class SessionRecap extends Model

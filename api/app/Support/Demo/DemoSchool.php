@@ -3,7 +3,6 @@
 namespace App\Support\Demo;
 
 use App\Enums\Role;
-use App\Enums\TeacherScope;
 use App\Enums\TermPeriod;
 use App\Models\Challenge;
 use App\Models\ClassScheduleChange;
@@ -20,18 +19,13 @@ use App\Models\SessionRecap;
 use App\Models\Setting;
 use App\Models\Term;
 use App\Models\User;
-use App\Support\Demo\Schools\DemoEvents;
-use App\Support\Demo\Schools\DemoRecaps;
 use App\Support\Demo\Schools\DemoSchoolProfile;
 use App\Support\Demo\Schools\DemoSchools;
-use App\Support\Demo\Schools\Swingeando;
+use App\Support\Schedule\SchoolClock;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
  * An example school to explore the app with, one of three (DemoSchools):
@@ -59,10 +53,19 @@ class DemoSchool
     public const EMAIL_DOMAIN = 'demo.example';
 
     public function __construct(
+        private readonly SchoolClock $clock,
         private readonly SessionScheduler $scheduler,
-        private readonly DemoSchoolActivity $activity,
-        private readonly DemoSchoolHistory $history,
+        private readonly DemoSchoolPeople $people,
         private readonly DemoSchoolEnrolments $enrolments,
+        private readonly DemoSchoolHistory $history,
+        private readonly DemoSchoolAttendance $attendance,
+        private readonly DemoSchoolOpenSpots $openSpots,
+        private readonly DemoSchoolCouples $couples,
+        private readonly DemoSchoolVisitors $visitors,
+        private readonly DemoSchoolWaitlist $waitlist,
+        private readonly DemoSchoolBoard $board,
+        private readonly DemoSchoolEvents $events,
+        private readonly DemoSchoolRecaps $recaps,
     ) {}
 
     /**
@@ -78,7 +81,7 @@ class DemoSchool
             $levels = $this->disciplines($school);
             $rooms = collect($school->rooms())->map(fn (int $capacity, string $name) => Room::query()->create(['name' => $name, 'capacity' => $capacity]));
 
-            $teachers = $this->teachers($school, $teacher);
+            $teachers = $this->people->teachers($school, $teacher);
             $classes = [];
             foreach ($school->timetable() as [$discipline, $level, $room, $weekday, $start, $minutes, $names]) {
                 $classes[] = $class = DanceClass::query()->create([
@@ -94,7 +97,7 @@ class DemoSchool
             }
 
             // Three terms before this one, this one and the next, with the school's prices.
-            $today = CarbonImmutable::now($this->scheduler->timezone());
+            $today = CarbonImmutable::now($this->clock->timezone());
             $terms = [];
             foreach ($school->terms($today) as $t) {
                 $terms[] = $term = Term::query()->create([
@@ -115,23 +118,14 @@ class DemoSchool
                 Holiday::query()->create(['name' => $name, 'starts_on' => $first->toDateString(), 'ends_on' => $last->toDateString()]);
             }
 
-            // Build the sessions from the start of the first term, so there is
-            // a history of classes already held for the statistics.
-            $realNow = CarbonImmutable::hasTestNow() ? CarbonImmutable::now() : null;
-            CarbonImmutable::setTestNow(CarbonImmutable::parse($terms[0]->starts_on->toDateString(), $this->scheduler->timezone())->utc()->addHours(12));
-            $this->scheduler->syncAll();
-            CarbonImmutable::setTestNow($realNow);
+            $this->datesSince($terms[0]);
 
-            $students = $this->students($school);
+            $students = $this->people->students($school);
             if ($student) {
                 $students->prepend($student);
             }
-            $current = $this->scheduler->currentTerm();
-            if ($school instanceof Swingeando) {
-                $this->enrolments->fill($students, $current, $school);
-            } else {
-                $this->enrolments->spread($students, $current, $school, $student);
-            }
+            $current = $this->clock->currentTerm();
+            $this->enrolments->create($students, $current, $school, $student);
             if ($student) {
                 $this->history->oneLevelPerStyle($student, $current);
             }
@@ -139,20 +133,27 @@ class DemoSchool
             if ($student) {
                 $this->history->otherRole($student, $current);
             }
-            $this->activity->pastAbsences();
-            $this->activity->pastSpotClaims();
+            $this->attendance->pastAbsences();
+            $this->attendance->pastSpotClaims();
             if ($student) {
                 $this->history->tidy($student, $past);
             }
-            $this->activity->upcomingNotices();
-            $this->activity->openSpotsNow($students, $student, $levels, $school, $teachers);
-            $this->activity->engagement($students);
-            (new DemoSchoolCouples)->create($current, $student);
-            (new DemoSchoolVisitors)->create($current);
-            (new DemoSchoolWaitlist)->create($students, $current, $student);
-            (new DemoSchoolBoard)->create($current, $student);
-            (new DemoEvents)->create($school->events($today), $rooms, CarbonImmutable::now());
-            $recapsSwitchedOn = (new DemoRecaps)->create($student);
+            $this->attendance->upcomingNotices();
+            $this->openSpots->create($students, $student, $levels, $school, $teachers);
+            Challenge::query()->create([
+                'title' => 'Reto del trimestre',
+                'target' => 1000,
+                'starts_on' => $current->starts_on->toDateString(),
+                'ends_on' => $current->ends_on->toDateString(),
+            ]);
+            $this->attendance->pause($students);
+            $this->enrolments->renew($current);
+            $this->couples->create($current, $student);
+            $this->visitors->create($current);
+            $this->waitlist->create($students, $current, $student);
+            $this->board->create($current, $student);
+            $this->events->create($school->events($today), $rooms, CarbonImmutable::now());
+            $recapsSwitchedOn = $this->recaps->create($student);
 
             Setting::current()->update(['demo_data' => [
                 'created_at' => CarbonImmutable::now()->toIso8601String(),
@@ -163,6 +164,22 @@ class DemoSchool
                     ->all(),
             ]]);
         });
+    }
+
+    /**
+     * Makes the class dates from the first day of the oldest term, so there is
+     * a history of classes already held for the statistics. The scheduler only
+     * makes dates from today on, so meanwhile "now" is that day.
+     */
+    private function datesSince(Term $oldest): void
+    {
+        $now = CarbonImmutable::getTestNow();
+        CarbonImmutable::setTestNow(CarbonImmutable::parse($oldest->starts_on->toDateString(), $this->clock->timezone())->utc()->addHours(12));
+        try {
+            $this->scheduler->syncAll();
+        } finally {
+            CarbonImmutable::setTestNow($now);
+        }
     }
 
     public function isLoaded(): bool
@@ -205,10 +222,10 @@ class DemoSchool
             // Sessions, enrolments, couples, absences and spot claims go with their class or term.
             DanceClass::query()->where('id', '<=', $max['DanceClass'])->delete();
             Term::query()->where('id', '<=', $max['Term'])->delete();
-            // Demo data loaded before challenges existed lists none; pauses go with their student.
-            Challenge::query()->where('id', '<=', $max['Challenge'] ?? 0)->delete();
+            // Pauses go with their student.
+            Challenge::query()->where('id', '<=', $max['Challenge'])->delete();
             // Dates and posters go with their event.
-            Event::query()->where('id', '<=', $max['Event'] ?? 0)->delete();
+            Event::query()->where('id', '<=', $max['Event'])->delete();
             RecoveryUse::query()->where('note', DemoSchoolHistory::RECOVERY_NOTE)->delete();
             Holiday::query()->where('id', '<=', $max['Holiday'])->delete();
             // The school may have made classes of its own with these: they keep them.
@@ -221,7 +238,7 @@ class DemoSchool
                 ->whereNotIn('id', ClassSession::query()->whereNotNull('own_room_id')->select('own_room_id'))
                 ->delete();
             // Videos stay on if the school has added its own since; notes don't need them on.
-            $recapsOff = ($demo['recaps_switched_on'] ?? false) && SessionRecap::query()->whereNotNull('file')->doesntExist();
+            $recapsOff = $demo['recaps_switched_on'] && SessionRecap::query()->whereNotNull('file')->doesntExist();
             Setting::current()->update(['demo_data' => null] + ($recapsOff ? ['recaps_enabled' => false] : []));
         });
     }
@@ -242,43 +259,5 @@ class DemoSchool
         }
 
         return $levels;
-    }
-
-    /**
-     * The school's teachers, who cannot log in, except its login teacher
-     * when a teacher who can is given: they get that teacher's classes.
-     *
-     * @return array<string, User> by first name
-     */
-    private function teachers(DemoSchoolProfile $school, ?User $teacher): array
-    {
-        $password = Hash::make(Str::random(40));
-        $teachers = [];
-        foreach ($school->teachers() as $name) {
-            $teachers[$name] = $name === $school->loginTeacher() && $teacher ? $teacher : User::query()->create([
-                'name' => $name,
-                'email' => Str::slug($name).'.teacher@'.self::EMAIL_DOMAIN,
-                'password' => $password,
-                'role' => Role::Teacher,
-                'teacher_scope' => TeacherScope::Assigned,
-            ]);
-        }
-
-        return $teachers;
-    }
-
-    /** @return Collection<int, User> */
-    private function students(DemoSchoolProfile $school): Collection
-    {
-        // They cannot log in: nobody knows this password.
-        $password = Hash::make(Str::random(40));
-
-        return collect($school->studentNames())->map(fn (string $name) => User::query()->create([
-            'name' => $name,
-            'email' => Str::slug($name, '.').'@'.self::EMAIL_DOMAIN,
-            'password' => $password,
-            'role' => Role::Student,
-            'active' => true,
-        ]));
     }
 }

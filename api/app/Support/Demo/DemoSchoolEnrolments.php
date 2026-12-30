@@ -5,6 +5,7 @@ namespace App\Support\Demo;
 use App\Enums\DanceRole;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
+use App\Models\RenewalAnswer;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Demo\Schools\DemoSchoolProfile;
@@ -14,11 +15,39 @@ use Illuminate\Support\Collection;
 class DemoSchoolEnrolments
 {
     /**
-     * Swingeando: fills this term's classes, a little unbalanced on purpose.
+     * @param  Collection<int, User>  $students
+     * @param  User|null  $star  the student who can log in
+     */
+    public function create(Collection $students, Term $term, DemoSchoolProfile $school, ?User $star): void
+    {
+        $school->enrolsByLevel() ? $this->spread($students, $term, $school, $star) : $this->fill($students, $term, $school);
+    }
+
+    /**
+     * Renewals under way: about two in three students already in the next
+     * term, and some of the rest marked as going on or leaving, so the guide
+     * to change terms has a bit of everything.
+     */
+    public function renew(Term $term): void
+    {
+        $next = $term->next();
+        $userRow = DemoRows::of(User::class);
+        Enrolment::query()->where('term_id', $term->id)->toTermEnd()->get()
+            ->filter(fn (Enrolment $e) => crc32('renew-'.$userRow[$e->user_id]) % 3 !== 0)
+            ->each(fn (Enrolment $e) => $next?->enrolments()->create($e->only(['user_id', 'dance_class_id', 'role', 'price_unit'])));
+        Enrolment::query()->where('term_id', $term->id)->toTermEnd()->distinct()->pluck('user_id')
+            ->filter(fn (int $id) => crc32('renew-'.$userRow[$id]) % 3 === 0 && crc32('answer-'.$userRow[$id]) % 2 === 0)
+            ->each(fn (int $id) => RenewalAnswer::query()->create([
+                'term_id' => $term->id, 'user_id' => $id, 'going_on' => crc32('stays-'.$userRow[$id]) % 3 !== 0,
+            ]));
+    }
+
+    /**
+     * A small school: fills this term's classes, a little unbalanced on purpose.
      *
      * @param  Collection<int, User>  $students
      */
-    public function fill(Collection $students, Term $term, DemoSchoolProfile $school): void
+    private function fill(Collection $students, Term $term, DemoSchoolProfile $school): void
     {
         $row = DemoRows::of(DanceClass::class);
         $userRow = DemoRows::of(User::class);
@@ -54,7 +83,7 @@ class DemoSchoolEnrolments
      *
      * @param  Collection<int, User>  $students
      */
-    public function spread(Collection $students, Term $term, DemoSchoolProfile $school, ?User $star): void
+    private function spread(Collection $students, Term $term, DemoSchoolProfile $school, ?User $star): void
     {
         $classes = DanceClass::query()->with(['discipline', 'level', 'room'])->orderBy('id')->get();
         $top = $classes->groupBy('discipline_id')->map(fn ($c) => max(1, $c->max(fn (DanceClass $x) => $x->level->position) - 1));
@@ -72,8 +101,8 @@ class DemoSchoolEnrolments
             $leads = ($hash >> 12) % 9;
             $picked = $classes
                 ->filter(fn (DanceClass $c) => ($size[$c->id] ?? 0) < min($c->room->capacity ?? 20, 16))
-                ->sortBy(function (DanceClass $c) use ($skill, $top, $row, $u) {
-                    $open = in_array($c->level->name, ['Multinivel'], true);
+                ->sortBy(function (DanceClass $c) use ($skill, $top, $row, $u, $school) {
+                    $open = in_array($c->level->name, $school->openLevels(), true);
                     $place = $open ? $skill : ($c->level->position - 1) / $top[$c->discipline_id];
 
                     return abs($place - $skill) + (crc32($row[$c->id].'/'.$u) % 100) / 400;

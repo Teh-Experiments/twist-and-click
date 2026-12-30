@@ -4,6 +4,7 @@ namespace App\Support\Demo\Schools;
 
 use App\Enums\PriceUnit;
 use App\Models\Term;
+use App\Support\Demo\DemoSchoolEvents;
 use App\Support\Skins\SkinManifest;
 use Carbon\CarbonImmutable;
 
@@ -138,19 +139,24 @@ class Swingeando extends DemoSchoolProfile
             [
                 'name' => 'Social del mes', 'kind' => 'social', 'room' => 'Sala grande', 'tagline' => 'Baile social con DJ',
                 'price' => '4 € alumnos, 6 € el resto',
-                'dates' => array_map(fn ($d) => DemoEvents::on($d, '21:30', '01:00'), DemoEvents::monthly($day, CarbonImmutable::SATURDAY, -1)),
+                'dates' => array_map(fn ($d) => DemoSchoolEvents::on($d, '21:30', '01:00'), DemoSchoolEvents::monthly($day, CarbonImmutable::SATURDAY, -1)),
             ],
             [
                 'name' => 'Taller de Balboa', 'kind' => 'workshop', 'room' => 'Sala pequeña', 'tagline' => 'Tres horas de Balboa con un profe invitado',
                 'audience' => 'Nivel intermedio o más', 'hosts' => 'Profe invitado', 'price' => '35 €',
                 'link' => ['https://forms.example/swingeando-taller', 'sign_up'],
-                'dates' => [DemoEvents::on($day->addWeeks(2)->next(CarbonImmutable::SATURDAY), '11:00', '14:00')],
+                'dates' => [DemoSchoolEvents::on($day->addWeeks(2)->next(CarbonImmutable::SATURDAY), '11:00', '14:00')],
             ],
             [
                 'name' => 'Fiesta de fin de trimestre', 'kind' => 'party', 'room' => 'Sala grande',
                 'tagline' => 'Para celebrar el trimestre bailando', 'price' => 'Gratis para alumnos',
-                'dates' => [DemoEvents::on($party->toDateString() > $day->toDateString() ? $party : $day->addWeeks(4)->next(CarbonImmutable::FRIDAY), '21:00', '01:00')],
+                'dates' => [DemoSchoolEvents::on($party->toDateString() > $day->toDateString() ? $party : $day->addWeeks(4)->next(CarbonImmutable::FRIDAY), '21:00', '01:00')],
             ],
         ];
+    }
+
+    public function enrolsByLevel(): bool
+    {
+        return false;
     }
 }
