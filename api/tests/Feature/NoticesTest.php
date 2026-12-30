@@ -8,6 +8,7 @@ use App\Models\ClassSession;
 use App\Models\Notice;
 use App\Models\OutboxMessage;
 use App\Models\PushMessage;
+use App\Models\Room;
 use App\Models\User;
 use App\Support\Mail\Outbox;
 use App\Support\Push\Notices;
@@ -15,13 +16,17 @@ use App\Support\Push\PushQueue;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Mail;
 use Tests\Support\FakePushService;
+use Tests\Support\SmallSchoolTestCase;
+use Tests\Support\SomeoneElseFirst;
 
 /**
  * Everything people are told, to their phone or by email as each one chose,
  * and the list of it in the app. Ana and Ben are partners in Lucy's class.
  */
-class NoticesTest extends CouplesTestCase
+class NoticesTest extends SmallSchoolTestCase
 {
+    use SomeoneElseFirst;
+
     private FakePushService $service;
 
     private User $lucy;
@@ -200,5 +205,37 @@ class NoticesTest extends CouplesTestCase
         $this->actingAs($this->ana)->getJson('/api/notices')->assertJsonCount(1, 'data');
         $this->assertSame(1, Notices::prune());
         $this->assertSame(1, Notice::query()->count());
+    }
+
+    /** Saved one by one, by name, the notices stopped a term being renewed at that moment, which holds the same students by id. */
+    public function test_news_for_a_whole_class_holds_its_people_before_the_first_is_told(): void
+    {
+        $this->actingAs($this->manager);
+        $session = $this->sessionOn('2027-01-19');
+        $small = Room::query()->create(['name' => 'Small'])->id;
+        // Ana and Ben are told of all of it, a teacher only of some.
+        $this->lindy->teachers()->detach();
+        $news = [
+            'cancelled' => fn () => $this->patchJson("/api/manager/sessions/{$session->id}", ['status' => 'cancelled']),
+            'back on' => fn () => $this->patchJson("/api/manager/sessions/{$session->id}", ['status' => 'scheduled']),
+            'moved' => fn () => $this->putJson("/api/manager/sessions/{$this->sessionOn('2027-01-26')->id}/times", [
+                'starts_at' => '21:00', 'duration_minutes' => 60, 'room_id' => $small, 'notify' => true,
+            ]),
+            'a holiday' => fn () => $this->postJson('/api/manager/holidays', [
+                'name' => 'Works', 'starts_on' => '2027-02-01', 'ends_on' => '2027-02-07', 'notify' => true,
+            ]),
+            'another hour every week' => fn () => $this->putJson("/api/manager/classes/{$this->lindy->id}", [
+                'starts_at' => '18:00', 'notify' => true,
+            ] + $this->lindy->only(['discipline_id', 'level_id', 'room_id', 'weekday', 'duration_minutes'])),
+        ];
+
+        foreach ($news as $what => $send) {
+            [$before, $held] = [Notice::query()->count(), null];
+            $this->someoneElseFirst('users', function () use (&$held) {
+                $held = Notice::query()->count();
+            });
+            $send()->assertSuccessful();
+            $this->assertSame([$before, $before + 2], [$held, Notice::query()->count()], $what);
+        }
     }
 }

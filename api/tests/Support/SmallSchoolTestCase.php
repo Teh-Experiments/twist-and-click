@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Support;
 
 use App\Models\DanceClass;
 use App\Models\OutboxMessage;
@@ -9,16 +9,16 @@ use App\Models\User;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /**
- * A school for the tests about partners. Today is Monday 11 January 2027, in
- * a term from 4 January to 28 February. Lindy hop is on Tuesdays (one class
- * held, on the 5th; the next is on the 12th, and changes count from today) and Balboa on Thursdays; solo
- * jazz, on Wednesdays, has no partners.
+ * A small school with everything in place, for tests that don't need their own.
+ * Today is Monday 11 January 2027, in a term from 4 January to 28 February.
+ * Lindy hop is on Tuesdays (one class held, on the 5th; the next is on the
+ * 12th, and changes count from today) and Balboa on Thursdays; solo jazz, on
+ * Wednesdays, has no partners. Ana, Ben and Eva are students, in no class yet.
  */
-abstract class CouplesTestCase extends TestCase
+abstract class SmallSchoolTestCase extends TestCase
 {
     use MakesSchool, RefreshDatabase;
 

@@ -33,13 +33,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Tests\Support\FakePushService;
+use Tests\Support\SmallSchoolTestCase;
 use Tests\Support\SomeoneElseFirst;
 
 /**
  * Deleting a person's data for good. Ana left the school and asks for it:
  * the classes she took still count, and nothing says they were hers.
  */
-class PersonalDataTest extends CouplesTestCase
+class PersonalDataTest extends SmallSchoolTestCase
 {
     use SomeoneElseFirst;
 

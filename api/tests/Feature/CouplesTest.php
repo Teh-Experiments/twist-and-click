@@ -10,13 +10,18 @@ use App\Models\Enrolment;
 use App\Models\PartnerRequest;
 use App\Models\Term;
 use App\Models\User;
+use App\Support\Partners\Couples;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\SmallSchoolTestCase;
+use Tests\Support\SomeoneElseFirst;
 
 /** Linking two students as partners in a class, and what every later change does to the link. */
-class CouplesTest extends CouplesTestCase
+class CouplesTest extends SmallSchoolTestCase
 {
+    use SomeoneElseFirst;
+
     public function test_a_discipline_with_partners_cannot_become_individual(): void
     {
         $this->actingAs($this->manager);
@@ -280,5 +285,43 @@ class CouplesTest extends CouplesTestCase
         $one = $queries();
         array_map(fn () => $couple(), range(1, 4));
         $this->assertSame($one, $queries());
+    }
+
+    public function test_a_couple_separated_by_the_school_stays_apart_when_one_comes_back(): void
+    {
+        $mine = $this->enrol($this->ana, 'leader');
+        $this->enrol($this->ben, 'follower');
+        $couple = $this->link($this->ana, $this->ben);
+        CarbonImmutable::setTestNow('2027-01-19 20:30:00');
+        $this->deleteJson("/api/manager/couples/{$couple}")->assertNoContent();
+        $this->deleteJson("/api/manager/enrolments/{$mine->id}")->assertOk();
+        $this->putJson("/api/manager/enrolments/{$mine->id}", ['ends_on' => null])->assertOk();
+
+        $this->assertSame('2027-01-19', ClassCouple::query()->sole()->ends_on?->toDateString());
+        CarbonImmutable::setTestNow('2027-01-20 10:00:00');
+        $this->assertSame(['Ana' => null, 'Ben' => null], $this->partners());
+    }
+
+    public function test_a_couple_no_longer_linked_does_not_swap_roles(): void
+    {
+        $this->enrol($this->ana, 'leader');
+        $this->enrol($this->ben, 'follower');
+        $couple = $this->link($this->ana, $this->ben);
+        CarbonImmutable::setTestNow('2027-01-19 20:30:00');
+        $this->postJson("/api/manager/couples/{$couple}/swap-roles")->assertNoContent();
+        $this->deleteJson("/api/manager/couples/{$couple}")->assertNoContent();
+
+        $this->postJson("/api/manager/couples/{$couple}/swap-roles")->assertJsonValidationErrors('partner');
+        $this->assertSame(4, Enrolment::query()->count());
+    }
+
+    public function test_a_student_is_not_linked_to_two_partners(): void
+    {
+        $this->enrol($this->ana, 'follower');
+        $this->enrol($this->ben, 'leader');
+        $this->enrol($this->eva, 'leader');
+        $this->someoneElseFirst('users', fn () => app(Couples::class)->link($this->lindy, $this->term, $this->ana, $this->eva));
+
+        $this->askToLink($this->ana, $this->ben)->assertUnprocessable()->assertJsonPath('message', 'Ana already has a partner in this class.');
     }
 }

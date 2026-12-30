@@ -12,12 +12,13 @@ use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
+use Tests\Support\SmallSchoolTestCase;
 
 /**
  * Another time or room for one date of a weekly class. Lindy hop is on
  * Tuesdays at 19:00 in the big room; today is Monday 11 January.
  */
-class DateChangesTest extends CouplesTestCase
+class DateChangesTest extends SmallSchoolTestCase
 {
     private Room $small;
 
@@ -134,5 +135,21 @@ class DateChangesTest extends CouplesTestCase
             ->assertJsonPath('message', __('school.room_busy', ['time' => '19:00', 'class' => $other->fresh()->title()]));
         $this->change(['starts_at' => '20:30'], $moved->fresh())->assertOk();
         $this->patchJson($url, ['status' => 'scheduled', 'notify' => false])->assertOk();
+    }
+
+    public function test_one_date_can_end_at_midnight_but_not_after_it(): void
+    {
+        $url = '/api/manager/sessions/'.$this->sessionOn('2027-01-12')->id.'/times';
+        $times = ['starts_at' => '23:00', 'room_id' => $this->lindy->room_id, 'notify' => false];
+        $this->actingAs($this->manager);
+        $this->putJson($url, $times + ['duration_minutes' => 75])->assertUnprocessable()->assertJsonValidationErrors('duration_minutes');
+        $this->putJson($url, $times + ['duration_minutes' => 60])->assertOk()->assertJsonPath('data.end', '00:00');
+    }
+
+    public function test_a_date_that_was_held_keeps_its_time(): void
+    {
+        $this->actingAs($this->manager)->putJson('/api/manager/sessions/'.$this->sessionOn('2027-01-05')->id.'/times', [
+            'starts_at' => '20:00', 'duration_minutes' => 60, 'room_id' => $this->lindy->room_id, 'notify' => false,
+        ])->assertUnprocessable()->assertJsonPath('message', __('school.date_started'));
     }
 }

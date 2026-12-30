@@ -27,6 +27,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\MakesSchool;
 use Tests\Support\SomeoneElseFirst;
@@ -104,6 +105,17 @@ class RecapsTest extends TestCase
         }
 
         return $this->postJson("/api/recaps/{$id}/finish", ['poster' => self::PNG]);
+    }
+
+    /** One already there, without its video.
+     *
+     * @param  array<string, mixed>  $with */
+    private function recap(array $with = []): SessionRecap
+    {
+        return SessionRecap::query()->create($with + [
+            'class_session_id' => $this->sessionOn('2027-01-05')->id, 'user_id' => $this->manager->id,
+            'file' => Str::random(20).'.mp4', 'size' => 100, 'state' => 'ready', 'published_at' => now(),
+        ]);
     }
 
     public function test_a_teacher_adds_a_recap_and_the_class_watches_it(): void
@@ -570,5 +582,19 @@ class RecapsTest extends TestCase
         $this->withoutDefer();
         $this->actingAs($this->lola)->getJson('/api/events')->assertOk();
         $this->assertSame(0, SessionRecap::query()->count());
+    }
+
+    public function test_a_recap_without_a_picture_has_none_to_send(): void
+    {
+        $recap = $this->recap();
+        $this->actingAs($this->manager)->get("/api/recaps/$recap->id/poster")->assertNotFound();
+    }
+
+    public function test_a_piece_of_a_video_has_a_largest_size(): void
+    {
+        $recap = $this->recap(['state' => 'uploading', 'published_at' => null, 'size' => RecapUploads::MAX_PIECE * 3]);
+        $this->actingAs($this->manager)->call('PUT', "/api/recaps/$recap->id/pieces?at=0",
+            server: ['CONTENT_TYPE' => 'application/octet-stream'], content: str_repeat('x', RecapUploads::MAX_PIECE + 1))
+            ->assertStatus(413);
     }
 }

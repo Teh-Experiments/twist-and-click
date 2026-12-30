@@ -103,4 +103,15 @@ class StatsTest extends TestCase
         // Without a term it uses the current one.
         $this->getJson('/api/manager/stats')->assertJsonPath('term.name', 'January');
     }
+
+    public function test_a_school_without_terms_has_no_statistics_and_no_goals(): void
+    {
+        $this->makeSchool();
+        $class = $this->makeClass();
+        $this->actingAs(User::factory()->manager()->create());
+        $this->getJson('/api/manager/stats')->assertNotFound();
+        $this->getJson('/api/manager/stats/classes/'.$class->id)->assertNotFound();
+        $this->actingAs(User::factory()->create())->putJson('/api/student/goal', ['classes' => 5, 'term_id' => 1])
+            ->assertUnprocessable()->assertJsonPath('message', __('students.no_term'));
+    }
 }

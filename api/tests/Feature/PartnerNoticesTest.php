@@ -12,9 +12,10 @@ use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
+use Tests\Support\SmallSchoolTestCase;
 
 /** What a student is told about their partner's absences, on screen and by email. */
-class PartnerNoticesTest extends CouplesTestCase
+class PartnerNoticesTest extends SmallSchoolTestCase
 {
     protected function setUp(): void
     {

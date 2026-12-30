@@ -11,9 +11,10 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\SmallSchoolTestCase;
 
 /** Emails about something that went before they left: nobody gets them, and they don't end up as failed in Settings. */
-class StaleEmailsTest extends CouplesTestCase
+class StaleEmailsTest extends SmallSchoolTestCase
 {
     /** @return array<string, array{0: string, 1: class-string}> */
     public static function emails(): array

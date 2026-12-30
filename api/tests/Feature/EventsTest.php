@@ -343,4 +343,16 @@ class EventsTest extends TestCase
         }
         $this->assertSame(0, Event::query()->count());
     }
+
+    public function test_a_draft_and_its_poster_are_only_for_managers(): void
+    {
+        $event = Event::query()->create(['name' => 'Social', 'kind' => 'social', 'state' => 'draft']);
+        $event->poster()->create(['image' => 'data:image/png;base64,'.base64_encode('png'), 'fingerprint' => 'abc']);
+        $this->actingAs($this->ana)->getJson("/api/events/$event->id")->assertNotFound();
+        $this->get("/api/events/$event->id/poster")->assertNotFound();
+        $this->actingAs($this->manager)->get("/api/events/$event->id/poster")->assertOk();
+
+        $event->poster()->delete();
+        $this->get("/api/events/$event->id/poster")->assertNotFound();
+    }
 }

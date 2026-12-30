@@ -13,5 +13,5 @@ parameters:
 services:
     # $collection->values()->all() is a list.
     -
-        class: Tests\Support\ListOfValues
+        class: Tests\Extensions\ListOfValues
         tags: [phpstan.broker.dynamicMethodReturnTypeExtension]

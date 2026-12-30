@@ -8,9 +8,10 @@ use App\Models\User;
 use App\Support\Partners\Couples;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
+use Tests\Support\SmallSchoolTestCase;
 
 /** Whoever loses their partner, or gets a no from one they asked, hears of it. */
-class PartnerLeavesTest extends CouplesTestCase
+class PartnerLeavesTest extends SmallSchoolTestCase
 {
     private const LEFT = 'Ben: Ana is no longer in Lindy hop Beginners';
 

@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Auth\TwoFactorLoginController;
 use App\Mail\TwoFactorBlocked;
 use App\Models\User;
 use App\Support\Security\Totp;
+use App\Support\Security\TwoFactor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -50,6 +52,15 @@ class TwoFactorTest extends TestCase
         $this->travel(30)->seconds();
 
         return [$secret, $codes];
+    }
+
+    /** Logs in up to the second step, and returns a code that would be right now. */
+    private function passwordAccepted(): string
+    {
+        [$secret] = $this->turnOn();
+        $this->postJson('/api/auth/login', ['email' => 'ana@example.com', 'password' => 'password'])->assertOk()->assertJsonPath('two_factor', true);
+
+        return $this->code($secret);
     }
 
     public function test_the_totp_codes_match_the_rfc_examples(): void
@@ -352,5 +363,33 @@ class TwoFactorTest extends TestCase
         $this->assertNotSame($before, $this->manager->fresh()->remember_token);
         $this->assertFalse(DB::table('sessions')->where('id', 'stolen')->exists());
         $this->assertTrue(DB::table('sessions')->where('id', 'somebody-else')->exists());
+    }
+
+    public function test_the_code_of_a_two_step_login_is_asked_for_only_a_while(): void
+    {
+        $code = $this->passwordAccepted();
+        $this->travel(6)->minutes();
+        $this->postJson('/api/auth/two-factor', ['code' => $code])
+            ->assertUnprocessable()->assertJsonPath('errors.code.0', __('auth.two_factor_expired'));
+    }
+
+    public function test_someone_switched_off_halfway_through_a_two_step_login_stays_out(): void
+    {
+        $code = $this->passwordAccepted();
+        $this->manager->update(['active' => false]);
+        $this->postJson('/api/auth/two-factor', ['code' => $code])
+            ->assertUnprocessable()->assertJsonPath('errors.code.0', __('auth.two_factor_expired'));
+        $this->assertGuest();
+    }
+
+    public function test_a_second_step_reset_by_a_manager_meanwhile_sends_them_back_to_the_password(): void
+    {
+        $code = $this->passwordAccepted();
+        app(TwoFactor::class)->disable($this->manager->refresh());
+        $this->postJson('/api/auth/two-factor', ['code' => $code])
+            ->assertUnprocessable()->assertJsonPath('errors.code.0', __('auth.two_factor_expired'));
+        $this->assertGuest();
+        // Nothing is left waiting for a code.
+        $this->assertNull(session(TwoFactorLoginController::PENDING));
     }
 }

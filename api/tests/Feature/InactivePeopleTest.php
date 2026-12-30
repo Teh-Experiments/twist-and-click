@@ -14,13 +14,14 @@ use App\Support\Attendance\SpotAlerts;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Mail;
+use Tests\Support\SmallSchoolTestCase;
 
 /**
  * Accounts and classes that were switched off: no emails, and no place in
  * the lists and figures. Ana left the school; Eva did not. Both are still in
  * Lindy hop, and so are its two teachers, of whom one left.
  */
-class InactivePeopleTest extends CouplesTestCase
+class InactivePeopleTest extends SmallSchoolTestCase
 {
     protected function setUp(): void
     {

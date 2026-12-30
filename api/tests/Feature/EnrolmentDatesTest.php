@@ -8,9 +8,12 @@ use App\Models\DanceClass;
 use App\Models\Discipline;
 use App\Models\Enrolment;
 use App\Models\Holiday;
+use App\Models\Notice;
 use App\Models\SpotClaim;
 use App\Models\Term;
 use App\Models\User;
+use App\Support\Enrolment\Enrolments;
+use App\Support\Enrolment\RoleChanges;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -304,5 +307,18 @@ class EnrolmentDatesTest extends TestCase
         $input = $this->lindy->only(['discipline_id', 'level_id', 'room_id', 'starts_at', 'duration_minutes']);
         $this->putJson("/api/manager/classes/{$this->lindy->id}", ['weekday' => 4] + $input)->assertOk();
         $this->assertTrue(ClassSession::query()->where('date', '2027-01-07')->exists());
+    }
+
+    public function test_a_role_changed_from_what_was_read_a_while_ago_starts_from_what_is_saved(): void
+    {
+        $read = $this->enrol($this->lola, 'leader', null, $this->winter);
+        // With a class held, the change is a new enrolment.
+        CarbonImmutable::setTestNow('2027-01-11 10:00:00');
+        $roles = app(RoleChanges::class);
+        $roles->change(Enrolment::query()->findOrFail($read->id), 'follower');
+
+        $this->assertSame('follower', $roles->change($read, 'follower')->role->value);
+        $this->assertDatabaseCount('enrolments', 2);
+        $this->assertDatabaseHas('enrolments', ['id' => $read->id, 'role' => 'leader']);
     }
 }

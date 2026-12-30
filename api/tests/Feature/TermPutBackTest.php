@@ -9,12 +9,13 @@ use App\Models\RemovedDate;
 use App\Models\TeacherAbsence;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Tests\Support\SmallSchoolTestCase;
 
 /**
  * A term shortened by mistake and put right, or a class moved and moved back:
  * the dates that come back are as they were, not ordinary classes nobody expects.
  */
-class TermPutBackTest extends CouplesTestCase
+class TermPutBackTest extends SmallSchoolTestCase
 {
     private User $lucy;
 

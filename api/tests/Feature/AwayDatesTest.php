@@ -9,9 +9,10 @@ use App\Models\Enrolment;
 use App\Models\Setting;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Mail;
+use Tests\Support\SmallSchoolTestCase;
 
 /** "I'll be away": a student's notices for several classes at once. Today is Monday 11 January. */
-class AwayDatesTest extends CouplesTestCase
+class AwayDatesTest extends SmallSchoolTestCase
 {
     protected function setUp(): void
     {

@@ -16,13 +16,14 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Tests\Support\FakePushService;
+use Tests\Support\SmallSchoolTestCase;
 
 /**
  * A class cancelled and put back on a moment later: only whoever heard that it
  * was off hears that it is on. Ana and Ben are in Lucy's class on Tuesdays;
  * today is Monday 11 January. Only Ana has a phone with notifications.
  */
-class OffAndOnTest extends CouplesTestCase
+class OffAndOnTest extends SmallSchoolTestCase
 {
     private User $lucy;
 

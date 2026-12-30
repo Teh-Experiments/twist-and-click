@@ -20,10 +20,11 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\FakePushService;
+use Tests\Support\SmallSchoolTestCase;
 use Tests\Support\SomeoneElseFirst;
 
 /** Students look for someone to enrol or practise with, and only give their address to those they say yes to. */
-class BulletinBoardTest extends CouplesTestCase
+class BulletinBoardTest extends SmallSchoolTestCase
 {
     use SomeoneElseFirst;
 

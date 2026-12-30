@@ -7,10 +7,13 @@ use App\Models\Discipline;
 use App\Models\Enrolment;
 use App\Models\Holiday;
 use App\Models\Room;
+use App\Models\Term;
 use App\Models\User;
+use App\Support\Enrolment\Enrolments;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
@@ -89,5 +92,14 @@ class SetupListsTest extends TestCase
         $this->getJson("/api/manager/terms/{$january->id}/enrolments")->assertOk()
             ->assertJsonPath('classes.0.capacity', 30)
             ->assertJsonPath('classes.0.counts.total', 3);
+    }
+
+    public function test_what_was_saved_a_moment_ago_by_someone_else_is_a_normal_refusal(): void
+    {
+        $this->makeSchool();
+        // After this request looked, and before it saved.
+        Room::creating(fn (Room $room) => $room->name === 'New' ? DB::table('rooms')->insert(['name' => 'New']) : null);
+        $this->actingAs(User::factory()->manager()->create())->postJson('/api/manager/rooms', ['name' => 'New', 'capacity' => 10])
+            ->assertUnprocessable()->assertJsonPath('message', 'This is already there: someone may have just added it. Reload the page.');
     }
 }

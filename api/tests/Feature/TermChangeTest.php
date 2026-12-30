@@ -8,15 +8,20 @@ use App\Models\RenewalAnswer;
 use App\Models\Room;
 use App\Models\Term;
 use App\Models\User;
+use App\Support\Enrolment\Enrolments;
 use App\Support\Schedule\SessionScheduler;
 use App\Support\Stats\IncomeForecast;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Tests\Support\SmallSchoolTestCase;
+use Tests\Support\SomeoneElseFirst;
 
 /** The guide from one term to the next. Winter ends on 28 February 2027 and Spring starts on 1 March. */
-class TermChangeTest extends CouplesTestCase
+class TermChangeTest extends SmallSchoolTestCase
 {
+    use SomeoneElseFirst;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -294,5 +299,15 @@ class TermChangeTest extends CouplesTestCase
         $this->enrol($this->ana, 'follower', $this->balboa);
         $this->getJson('/api/manager/term-change')->assertJsonPath('students.0.enrolled', false)
             ->assertJsonPath('students.0.classes.0.enrolled', true)->assertJsonPath('students.0.classes.1.enrolled', false);
+    }
+
+    public function test_a_student_who_leaves_as_the_term_is_renewed_is_not_signed_up_again(): void
+    {
+        $read = $this->enrol($this->ana, 'leader');
+        $spring = $this->spring();
+        $this->someoneElseFirst('users', fn () => app(Enrolments::class)->remove($read->fresh()));
+
+        $this->postJson("/api/manager/terms/{$spring->id}/renew", ['from_term_id' => $this->term->id])
+            ->assertOk()->assertJsonPath('created', 0);
     }
 }

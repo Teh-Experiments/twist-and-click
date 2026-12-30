@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\SessionStatus;
-use App\Models\Absence;
 use App\Models\DanceClass;
 use App\Models\Discipline;
 use App\Models\Enrolment;
@@ -15,16 +13,15 @@ use App\Support\Attendance\Absences;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Password;
 use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /**
- * Recoveries marked as used (by managers) and their expiry, the school's absence limit per term and the
- * calendar link. Today is Monday 2027-01-04; Lola dances Lindy hop on
+ * Recoveries marked as used (by managers), when they expire, and the notices
+ * that give none. Today is Monday 2027-01-04; Lola dances Lindy hop on
  * Tuesdays at 19:00 Madrid (18:00 UTC), the 5th, 12th, 19th and 26th.
  */
-class RecoveriesLimitsCalendarTest extends TestCase
+class RecoveriesTest extends TestCase
 {
     use MakesSchool, RefreshDatabase;
 
@@ -138,95 +135,6 @@ class RecoveriesLimitsCalendarTest extends TestCase
             ->assertJsonPath('recoveries', 0)
             ->assertJsonPath('recoveries_used', 1)
             ->assertJsonPath('recoveries_expired', 0);
-    }
-
-    public function test_a_limit_of_one_absence_reads_well(): void
-    {
-        Setting::current()->update(['max_absences_per_term' => 1]);
-        $this->report('2027-01-05')->assertCreated();
-        $this->report('2027-01-12')->assertStatus(422)->assertJsonPath('message', 'You have used the one absence the school allows this term. Please contact the school.');
-    }
-
-    public function test_the_school_can_limit_absences_per_term(): void
-    {
-        $this->actingAs($this->manager)->putJson('/api/manager/settings', [
-            'school_name' => 'Swing', 'timezone' => 'Europe/Madrid', 'locale' => 'en', 'max_absences_per_term' => 2,
-        ])->assertOk()->assertJsonPath('max_absences_per_term', 2);
-
-        $this->report('2027-01-05')->assertCreated();
-        $this->report('2027-01-12')->assertCreated();
-        $this->report('2027-01-26')->assertStatus(422)->assertJsonPath('message', 'You have reached the school\'s limit of 2 absences this term. Please contact the school.');
-
-        $this->getJson('/api/student/absences')->assertJsonPath('absence_limit', ['max' => 2, 'used' => 2, 'term_id' => $this->winter->id, 'term' => 'Winter']);
-        $this->getJson('/api/student/sessions?from=2027-01-04&to=2027-01-31')
-            ->assertJsonPath('absence_limit.max', 2)
-            ->assertJsonPath('absence_limit.used.'.$this->winter->id, 2)
-            ->assertJsonPath('data.0.limit_reached', false) // already reported
-            ->assertJsonPath('data.2.date', '2027-01-19')
-            ->assertJsonPath('data.2.limit_reached', true)
-            ->assertJsonPath('data.2.can_report', false);
-
-        // A manager can still record one.
-        $this->actingAs($this->manager)
-            ->postJson('/api/manager/sessions/'.$this->sessionOn('2027-01-26')->id.'/absences', ['user_id' => $this->lola->id])
-            ->assertCreated();
-
-        // Empty means no limit again.
-        $this->putJson('/api/manager/settings', [
-            'school_name' => 'Swing', 'timezone' => 'Europe/Madrid', 'locale' => 'en', 'max_absences_per_term' => null,
-        ])->assertJsonPath('max_absences_per_term', null);
-        $this->actingAs($this->lola)->getJson('/api/student/absences')->assertJsonPath('absence_limit', null);
-    }
-
-    public function test_the_calendar_link_serves_the_students_classes(): void
-    {
-        Absence::query()->create(['user_id' => $this->lola->id, 'class_session_id' => $this->sessionOn('2027-01-12')->id, 'noticed_at' => now()]);
-        $this->sessionOn('2027-01-19')->update(['status' => SessionStatus::Cancelled]);
-
-        $url = $this->actingAs($this->lola)->getJson('/api/student/calendar-link')->assertOk()->json('url');
-        $this->assertSame($url, $this->getJson('/api/student/calendar-link')->json('url'), 'The same link every time.');
-        $path = parse_url($url, PHP_URL_PATH);
-
-        $this->app['auth']->forgetGuards();
-        $ics = $this->get($path)->assertOk()->assertHeader('Content-Type', 'text/calendar; charset=utf-8')->getContent();
-        $this->assertStringContainsString("BEGIN:VCALENDAR\r\n", $ics);
-        $this->assertSame(4, substr_count($ics, 'BEGIN:VEVENT'));
-        $this->assertStringContainsString('DTSTART:20270105T180000Z', $ics);
-        // The absence shows only as tentative: a leaked link does not tell when she skipped.
-        $this->assertStringNotContainsString('absence', $ics);
-        $this->assertSame(1, substr_count($ics, 'STATUS:TENTATIVE'));
-        $this->assertSame(hash('sha256', basename($path, '.ics')), $this->lola->fresh()->getRawOriginal('calendar_token'), 'Only its hash is looked up.');
-        $this->assertStringContainsString("SUMMARY:Cancelled: Lindy hop Beginners\r\n", $ics);
-        $this->assertSame(1, substr_count($ics, 'STATUS:CANCELLED'));
-        $this->assertStringContainsString('X-WR-CALNAME:Swing\; Lab', $ics);
-    }
-
-    public function test_resetting_the_link_stops_the_old_one(): void
-    {
-        $old = parse_url($this->actingAs($this->lola)->getJson('/api/student/calendar-link')->json('url'), PHP_URL_PATH);
-        $new = parse_url($this->postJson('/api/student/calendar-link/reset')->json('url'), PHP_URL_PATH);
-        $this->assertNotSame($old, $new);
-
-        $this->get($old)->assertNotFound();
-        $this->get($new)->assertOk();
-        $this->get('/api/calendar/short.ics')->assertNotFound();
-
-        $this->lola->update(['active' => false]);
-        $this->get($new)->assertNotFound();
-        $this->lola->update(['active' => true]);
-        $this->get($new)->assertNotFound();
-    }
-
-    public function test_a_password_reset_stops_the_link(): void
-    {
-        $url = parse_url($this->actingAs($this->lola)->getJson('/api/student/calendar-link')->json('url'), PHP_URL_PATH);
-        $token = Password::createToken($this->lola);
-        $this->postJson('/api/auth/reset-password', [
-            'token' => $token, 'email' => $this->lola->email, 'password' => 'New-password-1', 'password_confirmation' => 'New-password-1',
-        ])->assertOk();
-
-        $this->app['auth']->forgetGuards();
-        $this->get($url)->assertNotFound();
     }
 
     private function useOn(string $day)

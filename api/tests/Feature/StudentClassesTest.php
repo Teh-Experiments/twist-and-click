@@ -14,13 +14,14 @@ use App\Models\User;
 use App\Support\Schedule\PastTimes;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
+use Tests\Support\SmallSchoolTestCase;
 
 /**
  * "My classes" of a student. Today is Wednesday 27 January 2027: Lindy hop,
  * on Tuesdays, has been held on the 5th, 12th, 19th and 26th, and four dates
  * are left in February.
  */
-class StudentClassesTest extends CouplesTestCase
+class StudentClassesTest extends SmallSchoolTestCase
 {
     protected function setUp(): void
     {

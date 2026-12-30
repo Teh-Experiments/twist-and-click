@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Support;
+namespace Tests\Extensions;
 
 use Illuminate\Support\Collection;
 use PhpParser\Node\Expr\MethodCall;

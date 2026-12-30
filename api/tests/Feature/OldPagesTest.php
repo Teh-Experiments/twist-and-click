@@ -6,12 +6,13 @@ use App\Enums\TeacherScope;
 use App\Models\Event;
 use App\Models\Room;
 use App\Models\User;
+use Tests\Support\SmallSchoolTestCase;
 
 /**
  * Two managers with the same page open: what one saves stays when the other
  * saves a page opened before, as only what was changed there is sent.
  */
-class OldPagesTest extends CouplesTestCase
+class OldPagesTest extends SmallSchoolTestCase
 {
     protected function setUp(): void
     {

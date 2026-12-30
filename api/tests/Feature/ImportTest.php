@@ -3,15 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Notifications\Invitation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
-/** Importing students from a spreadsheet, and more than one manager. */
-class ImportAndManagersTest extends TestCase
+/** Importing students from a spreadsheet. */
+class ImportTest extends TestCase
 {
     use MakesSchool, RefreshDatabase;
 
@@ -74,70 +73,6 @@ class ImportAndManagersTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->postJson('/api/manager/students/import', ['rows' => [['name' => 'A', 'email' => 'a@example.com']]])
             ->assertForbidden();
-    }
-
-    public function test_invitations_go_out_a_few_at_a_time(): void
-    {
-        $students = User::factory()->count(3)->create();
-        $inactive = User::factory()->inactive()->create();
-
-        $this->postJson('/api/manager/students/invitations', ['ids' => [...$students->pluck('id'), $inactive->id, $this->manager->id]])
-            ->assertOk()
-            ->assertJson(['sent' => 3]);
-        Notification::assertSentTo($students, Invitation::class);
-        Notification::assertNotSentTo([$inactive, $this->manager], Invitation::class);
-
-        $this->postJson('/api/manager/students/invitations', ['ids' => range(1, 21)])->assertJsonValidationErrors('ids');
-    }
-
-    public function test_a_manager_invites_another(): void
-    {
-        $this->postJson('/api/manager/managers', ['name' => 'Jon', 'email' => 'jon@example.com', 'current_password' => 'password'])
-            ->assertCreated()
-            ->assertJsonPath('data.invitation_pending', true)
-            ->assertJsonPath('invitation_sent', true);
-
-        $jon = User::query()->where('email', 'jon@example.com')->sole();
-        $this->assertTrue($jon->isManager());
-        Notification::assertSentTo($jon, Invitation::class, function (Invitation $n) use ($jon) {
-            return str_contains(implode(' ', $n->toMail($jon)->introLines), 'made you a manager');
-        });
-
-        $this->getJson('/api/manager/managers')
-            ->assertJsonCount(2, 'data')
-            ->assertJsonPath('data.0.name', 'Jon')
-            ->assertJsonPath('data.1.is_me', true);
-
-        $this->postJson("/api/manager/managers/{$jon->id}/invite")->assertOk();
-        $this->postJson('/api/manager/managers', ['name' => 'Dup', 'email' => 'jon@example.com', 'current_password' => 'password'])->assertJsonValidationErrors('email');
-    }
-
-    public function test_managers_are_deactivated_but_never_themselves(): void
-    {
-        $jon = User::factory()->manager()->create();
-        $student = User::factory()->create();
-
-        $this->putJson("/api/manager/managers/{$this->manager->id}", ['active' => false])->assertStatus(422);
-        $this->putJson("/api/manager/managers/{$jon->id}", ['active' => false])->assertOk()->assertJsonPath('data.active', false);
-        $this->putJson("/api/manager/managers/{$student->id}", ['active' => false])->assertNotFound();
-        // 0 is "false" too: no way round the rule.
-        $this->putJson("/api/manager/managers/{$this->manager->id}", ['active' => 0])->assertStatus(422);
-        // A colleague's address is theirs to change, with their password.
-        $this->putJson("/api/manager/managers/{$jon->id}", ['email' => 'mine@evil.test'])->assertOk();
-        $this->assertNotSame('mine@evil.test', $jon->fresh()->email);
-
-        // A deactivated manager cannot log in.
-        $this->postJson('/api/auth/logout');
-        $this->postJson('/api/auth/login', ['email' => $jon->email, 'password' => 'password'])->assertStatus(422);
-    }
-
-    public function test_a_borrowed_session_cannot_add_a_manager(): void
-    {
-        $this->postJson('/api/manager/managers', ['name' => 'Eve', 'email' => 'eve@example.com'])->assertJsonValidationErrors('current_password');
-        // Not even whether the address is taken.
-        $this->postJson('/api/manager/managers', ['name' => 'Eve', 'email' => $this->manager->email, 'current_password' => 'wrong'])
-            ->assertJsonValidationErrors('current_password')->assertJsonMissingValidationErrors('email');
-        $this->assertDatabaseMissing('users', ['email' => 'eve@example.com']);
     }
 
     public function test_a_long_list_hashes_one_password_nobody_knows(): void

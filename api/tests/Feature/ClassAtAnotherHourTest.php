@@ -10,9 +10,10 @@ use App\Models\SpotClaim;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Mail;
+use Tests\Support\SmallSchoolTestCase;
 
 /** Lindy hop moves to 21:00, where Ana, its student, holds a spot in another class: she can't be at both. */
-class ClassAtAnotherHourTest extends CouplesTestCase
+class ClassAtAnotherHourTest extends SmallSchoolTestCase
 {
     private DanceClass $late;
 

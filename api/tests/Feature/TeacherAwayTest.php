@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\SessionStatus;
 use App\Mail\TeacherCannotTeach;
 use App\Models\Absence;
 use App\Models\ClassSession;
@@ -10,13 +11,14 @@ use App\Models\User;
 use App\Support\Mail\Outbox;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Mail;
+use Tests\Support\SmallSchoolTestCase;
 
 /**
  * What a teacher tells the school before a class: that a student can't come,
  * or that they can't teach it. Lucy teaches Lindy hop, on Tuesdays at 19:00;
  * today is Monday 11 January.
  */
-class TeacherAwayTest extends CouplesTestCase
+class TeacherAwayTest extends SmallSchoolTestCase
 {
     private User $lucy;
 
@@ -136,5 +138,18 @@ class TeacherAwayTest extends CouplesTestCase
         CarbonImmutable::setTestNow('2027-01-11 10:30:00');
         app(Outbox::class)->send();
         Mail::assertSent(TeacherCannotTeach::class, 1);
+    }
+
+    public function test_a_teacher_marks_nothing_on_a_cancelled_date(): void
+    {
+        $past = $this->sessionOn('2027-01-05');
+        foreach ([$past, $this->tuesday] as $session) {
+            $session->update(['status' => SessionStatus::Cancelled]);
+        }
+        $this->actingAs($this->lucy);
+        $this->postJson("/api/teacher/sessions/$past->id/no-shows", ['user_id' => $this->ana->id])
+            ->assertUnprocessable()->assertJsonPath('message', __('absences.cancelled'));
+        $this->postJson("/api/teacher/sessions/{$this->tuesday->id}/away")
+            ->assertUnprocessable()->assertJsonPath('message', __('absences.cancelled'));
     }
 }

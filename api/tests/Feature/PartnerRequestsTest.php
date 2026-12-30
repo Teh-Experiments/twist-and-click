@@ -8,6 +8,7 @@ use App\Models\Notice;
 use App\Models\OutboxMessage;
 use App\Models\PartnerRequest;
 use App\Models\Setting;
+use App\Models\Term;
 use App\Models\User;
 use App\Support\Mail\Outbox;
 use App\Support\Partners\PartnerRequests;
@@ -16,10 +17,14 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Tests\Support\SmallSchoolTestCase;
+use Tests\Support\SomeoneElseFirst;
 
 /** Students ask for a partner; the partner accepts and a manager approves. */
-class PartnerRequestsTest extends CouplesTestCase
+class PartnerRequestsTest extends SmallSchoolTestCase
 {
+    use SomeoneElseFirst;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -390,5 +395,43 @@ class PartnerRequestsTest extends CouplesTestCase
         $row = $this->getJson('/api/manager/partner-requests')->json('data.4');
         $this->assertSame(['Asks 4', 'leader', 'Asked 4', 'both', true],
             [$row['student']['name'], $row['role'], $row['partner']['name'], $row['partner_role'], $row['partner_in_class']]);
+    }
+
+    public function test_partners_are_only_for_partner_classes_and_people_in_them(): void
+    {
+        $this->enrol($this->ana, null, $this->solo);
+        $this->actingAs($this->ana)->postJson('/api/student/partner-requests', [
+            'dance_class_id' => $this->solo->id, 'term_id' => $this->term->id, 'email' => 'ben@example.com',
+        ])->assertUnprocessable()->assertJsonPath('message', __('couples.not_partnered'));
+
+        // Ana left Balboa after asking: there is nobody to link Ben to.
+        $request = PartnerRequest::query()->create([
+            'user_id' => $this->ana->id, 'dance_class_id' => $this->balboa->id, 'term_id' => $this->term->id, 'partner_email' => 'ben@example.com',
+        ]);
+        $this->actingAs($this->manager)->postJson("/api/manager/partner-requests/$request->id/approve")
+            ->assertUnprocessable()->assertJsonPath('message', __('couples.not_in_class', ['name' => 'Ana']));
+    }
+
+    public function test_a_request_already_answered_is_not_answered_again(): void
+    {
+        $requests = app(PartnerRequests::class);
+        $request = $requests->ask($this->ana, $this->lindy, $this->term, 'ben@example.com');
+        $this->someoneElseFirst('users', fn () => $requests->answer($request->fresh(), $this->ben, false));
+
+        $this->actingAs($this->ben)->putJson("/api/student/partner-requests/{$request->id}", ['accept' => true])->assertNotFound();
+    }
+
+    public function test_a_request_taken_back_as_the_partner_says_yes_tells_them(): void
+    {
+        $this->enrol($this->ben, 'leader');
+        $requests = app(PartnerRequests::class);
+        $request = $requests->ask($this->ana, $this->lindy, $this->term, 'ben@example.com');
+        $this->someoneElseFirst('partner_requests', fn () => $requests->answer($request->fresh(), $this->ben, true));
+
+        $this->actingAs($this->ana)->deleteJson("/api/student/partner-requests/{$request->id}")->assertNoContent();
+
+        // Ben said yes: he hears that it is off, though the news that he was asked never left.
+        $this->assertDatabaseMissing('partner_requests', ['id' => $request->id]);
+        $this->assertSame(['Ben: Ana no longer asks to be your partner in Lindy hop Beginners'], $this->mails());
     }
 }

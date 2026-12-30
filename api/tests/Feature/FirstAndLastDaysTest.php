@@ -18,12 +18,13 @@ use App\Support\Schedule\SchoolClock;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
+use Tests\Support\SmallSchoolTestCase;
 
 /**
  * The first and the last day of anything with dates are part of it. Lindy hop is on 5, 12, 19 and 26
  * January and 2, 9, 16 and 23 February; the term ends on Sunday the 28th.
  */
-class FirstAndLastDaysTest extends CouplesTestCase
+class FirstAndLastDaysTest extends SmallSchoolTestCase
 {
     /** In Lindy hop from the 12th to the 19th, both included. */
     private function twoWeeks(User $student): Enrolment

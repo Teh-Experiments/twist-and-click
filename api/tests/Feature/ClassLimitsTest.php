@@ -9,9 +9,10 @@ use App\Models\Term;
 use App\Models\User;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
+use Tests\Support\SmallSchoolTestCase;
 
 /** How many students a class takes in a term, instead of what its room holds. The lindy class's room holds two. */
-class ClassLimitsTest extends CouplesTestCase
+class ClassLimitsTest extends SmallSchoolTestCase
 {
     protected function setUp(): void
     {

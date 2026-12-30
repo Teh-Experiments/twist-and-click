@@ -17,14 +17,18 @@ use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
+use Tests\Support\SmallSchoolTestCase;
+use Tests\Support\SomeoneElseFirst;
 
 /**
  * A weekly class that changes its day, time or room from a date to come.
  * Today is Monday 11 January 2027; Lindy hop is on Tuesdays at 19:00 in the
  * big room, and Ana is in it.
  */
-class ScheduleChangesTest extends CouplesTestCase
+class ScheduleChangesTest extends SmallSchoolTestCase
 {
+    use SomeoneElseFirst;
+
     private Room $small;
 
     protected function setUp(): void
@@ -270,5 +274,16 @@ class ScheduleChangesTest extends CouplesTestCase
         CarbonImmutable::setTestNow('2027-03-08 10:00:00');
         $this->getJson("/api/manager/stats/classes/{$this->lindy->id}?term_id={$this->term->id}")->assertOk()
             ->assertJsonPath('class.starts_at', '19:00')->assertJsonPath('class.room.name', 'Big');
+    }
+
+    public function test_a_class_saved_by_two_managers_is_the_last_one_whole(): void
+    {
+        $save = fn (array $changes) => $this->change($changes)->assertOk();
+        $this->someoneElseFirst('settings', fn () => $save(['room_id' => $this->small->id]));
+
+        // The room of the first one does not stay with the length of the second.
+        $save(['duration_minutes' => 90]);
+        $saved = DanceClass::query()->findOrFail($this->lindy->id);
+        $this->assertSame([$this->lindy->room_id, 90], [$saved->room_id, $saved->duration_minutes]);
     }
 }

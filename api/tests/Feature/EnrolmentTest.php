@@ -11,17 +11,20 @@ use App\Models\Room;
 use App\Models\Setting;
 use App\Models\Term;
 use App\Models\User;
+use App\Support\Enrolment\Enrolments;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Validation\ValidationException;
 use Tests\Support\MakesSchool;
+use Tests\Support\SomeoneElseFirst;
 use Tests\TestCase;
 
 /** Enrolments, term renewal and the student calendar. Today is Monday 2027-01-04. */
 class EnrolmentTest extends TestCase
 {
-    use MakesSchool, RefreshDatabase;
+    use MakesSchool, RefreshDatabase, SomeoneElseFirst;
 
     private User $manager;
 
@@ -271,5 +274,20 @@ class EnrolmentTest extends TestCase
         $this->putJson("/api/manager/holidays/{$id}", ['name' => 'Snow', 'starts_on' => '2027-01-11', 'ends_on' => '2027-01-31', 'notify' => true])
             ->assertOk()->assertJsonPath('emails', 0);
         $this->assertSame(3, OutboxMessage::query()->count());
+    }
+
+    public function test_a_student_deactivated_meanwhile_is_not_enrolled(): void
+    {
+        $old = $this->lola->fresh();
+        $this->lola->update(['active' => false]);
+        $this->expectException(ValidationException::class);
+        app(Enrolments::class)->enrol($old, $this->lindyTue, $this->winter, ['role' => 'leader']);
+    }
+
+    public function test_a_student_is_not_enrolled_twice(): void
+    {
+        $this->someoneElseFirst('users', fn () => app(Enrolments::class)->enrol($this->lola, $this->lindyTue, $this->winter, ['role' => 'leader']));
+
+        $this->postEnrolment($this->lola, $this->lindyTue, 'leader')->assertUnprocessable()->assertJsonPath('message', 'This student is already in this class for that term.');
     }
 }

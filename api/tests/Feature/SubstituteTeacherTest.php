@@ -15,13 +15,14 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Tests\Support\SmallSchoolTestCase;
 use Tests\Support\SomeoneElseFirst;
 
 /**
  * Someone else teaches one date of a weekly class. Lucy teaches Lindy hop, on
  * Tuesdays at 19:00; Marc teaches nothing. Today is Monday 11 January.
  */
-class SubstituteTeacherTest extends CouplesTestCase
+class SubstituteTeacherTest extends SmallSchoolTestCase
 {
     use SomeoneElseFirst;
 

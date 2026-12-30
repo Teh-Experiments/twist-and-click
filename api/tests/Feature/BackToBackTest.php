@@ -5,9 +5,10 @@ namespace Tests\Feature;
 use App\Models\ClassSession;
 use App\Models\Holiday;
 use App\Support\Schedule\SessionScheduler;
+use Tests\Support\SmallSchoolTestCase;
 
 /** One class can start the minute another ends, in the same room or for the same person. */
-class BackToBackTest extends CouplesTestCase
+class BackToBackTest extends SmallSchoolTestCase
 {
     /** @return array<string, mixed> */
     private function times(string $start, array $with = []): array
@@ -62,5 +63,14 @@ class BackToBackTest extends CouplesTestCase
             ->getJson('/api/manager/sessions/'.$this->sessionOn('2027-01-12')->id.'/cover')->assertOk()->json('data.students'))->keyBy('name');
         // The same level as theirs is enough.
         $this->assertSame(['good', 'good'], [$options['Ben']['fit'], $options['Eva']['fit']]);
+    }
+
+    public function test_a_weekly_class_can_end_at_midnight_but_not_after_it(): void
+    {
+        $friday = ['weekday' => 5, 'starts_at' => '23:00', 'duration_minutes' => 60] + $this->lindy->only(['discipline_id', 'level_id', 'room_id']);
+        $this->actingAs($this->manager);
+        $this->postJson('/api/manager/classes', ['duration_minutes' => 75] + $friday)
+            ->assertUnprocessable()->assertJsonValidationErrors('duration_minutes');
+        $this->postJson('/api/manager/classes', $friday)->assertCreated();
     }
 }

@@ -90,4 +90,17 @@ class RenewalReminderTest extends TestCase
             ->assertStatus(422)->assertJsonValidationErrors('ids');
         $this->assertSame(0, OutboxMessage::query()->count());
     }
+
+    public function test_the_same_reminder_sent_twice_is_one_email(): void
+    {
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'mail.example.com']);
+        Mail::fake();
+        $ana = User::factory()->create();
+        $this->enrol($ana, 'leader', null, $this->autumn);
+        $remind = fn () => $this->postJson('/api/manager/students/reminders', ['term_id' => $this->spring->id, 'ids' => [$ana->id]]);
+        $remind()->assertJsonPath('sent', 1);
+        $remind()->assertJsonPath('sent', 0)->assertJsonPath('skipped', 1);
+        CarbonImmutable::setTestNow('2027-01-04 10:02:00');
+        $remind()->assertJsonPath('sent', 1);
+    }
 }

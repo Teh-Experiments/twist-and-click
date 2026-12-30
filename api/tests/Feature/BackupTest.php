@@ -12,12 +12,10 @@ use App\Support\Attendance\AttendanceCache;
 use App\Support\System\DatabaseBackup;
 use App\Support\System\DatabaseRestore;
 use App\Support\System\DatabaseStatus;
-use App\Support\System\HttpsRule;
 use App\Support\System\SavedCopies;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
@@ -25,8 +23,8 @@ use RuntimeException;
 use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
-/** Settings > System: database copies (also before every update) and "Force HTTPS". */
-class BackupAndHttpsTest extends TestCase
+/** Settings > System: copies of the database, and putting one back. */
+class BackupTest extends TestCase
 {
     use MakesSchool, RefreshDatabase;
 
@@ -370,110 +368,6 @@ class BackupAndHttpsTest extends TestCase
         $this->assertSame([], File::files($this->tmp.'/backups'));
     }
 
-    public function test_updating_saves_a_copy_first(): void
-    {
-        $status = $this->mock(DatabaseStatus::class);
-        $status->shouldReceive('updateRequired')->andReturn(true);
-        $status->shouldReceive('pendingMigrations')->andReturn([]);
-        $status->shouldReceive('update')->once()->andReturn(['2027_01_01_000001_new']);
-
-        $this->actingAs($this->manager)->postJson('/api/manager/system/update')
-            ->assertOk()
-            ->assertJsonPath('applied', ['2027_01_01_000001_new'])
-            ->assertJsonPath('backup', fn ($n) => str_ends_with($n, '-update.jsonl.gz'));
-        $this->assertSame('update', app(SavedCopies::class)->list()[0]['reason']);
-    }
-
-    public function test_an_update_stops_when_the_copy_cannot_be_saved_and_says_why(): void
-    {
-        $status = $this->mock(DatabaseStatus::class);
-        $status->shouldReceive('updateRequired')->andReturn(true);
-        $status->shouldReceive('pendingMigrations')->andReturn([]);
-        $status->shouldNotReceive('update');
-        // A file where the folder should be: nothing can be written there.
-        File::put($this->tmp.'/taken', '');
-        config(['dance.backup_path' => $this->tmp.'/taken/backups']);
-        $this->actingAs($this->manager);
-
-        $this->postJson('/api/manager/system/update')->assertStatus(500)
-            ->assertJsonPath('message', "Could not save a copy of the database: Cannot create the folder {$this->tmp}/taken/backups.");
-        $this->postJson('/api/manager/system/backups')->assertStatus(500)
-            ->assertJsonPath('message', "Could not save a copy of the database: Cannot create the folder {$this->tmp}/taken/backups.");
-        $this->assertDatabaseMissing('audit_events', ['action' => 'update']);
-        $this->assertDatabaseMissing('audit_events', ['action' => 'backup_created']);
-    }
-
-    public function test_an_update_that_fails_says_why_and_can_be_tried_again(): void
-    {
-        $status = $this->mock(DatabaseStatus::class);
-        $status->shouldReceive('updateRequired')->andReturn(true);
-        $status->shouldReceive('pendingMigrations')->andReturn([]);
-        $status->shouldReceive('update')->twice()->andThrow(new RuntimeException('Table rooms is locked'));
-        $this->actingAs($this->manager);
-
-        $this->postJson('/api/manager/system/update')->assertStatus(500)
-            ->assertJsonPath('message', 'The database could not be updated: Table rooms is locked');
-        // Not "already running": the failed try let go of it.
-        $this->postJson('/api/manager/system/update')->assertStatus(500);
-        $this->assertDatabaseMissing('audit_events', ['action' => 'update']);
-        $this->assertCount(2, app(SavedCopies::class)->list());
-    }
-
-    public function test_force_https_writes_the_rule_and_puts_it_back(): void
-    {
-        $file = $this->tmp.'/.htaccess';
-        copy(base_path('../release/root.htaccess'), $file);
-        $this->app->instance(HttpsRule::class, new HttpsRule($file));
-
-        $this->actingAs($this->manager)->getJson('/api/manager/system')
-            ->assertJsonPath('https', ['enabled' => false, 'available' => true, 'secure' => false]);
-        // Only from an https page, so the certificate is known to work.
-        $this->putJson('/api/manager/system/https', ['enabled' => true])->assertJsonValidationErrors('enabled');
-
-        $this->putJson('https://localhost/api/manager/system/https', ['enabled' => true])
-            ->assertOk()->assertJsonPath('in_file', true);
-        $this->assertStringContainsString('RewriteRule ^ https://', (string) file_get_contents($file));
-        $this->assertTrue(Setting::query()->value('force_https'));
-
-        // A new version uploaded over it: the rule comes back while people use the app.
-        copy(base_path('../release/root.htaccess'), $file);
-        $this->travel(11)->minutes();
-        $this->getJson('https://localhost/api/manager/system')->assertOk();
-        $this->assertTrue(app(HttpsRule::class)->inFile());
-
-        $this->putJson('https://localhost/api/manager/system/https', ['enabled' => false])->assertOk()->assertJsonPath('in_file', false);
-        $this->assertStringContainsString(HttpsRule::BEGIN, (string) file_get_contents($file));
-    }
-
-    public function test_a_full_disk_leaves_the_htaccess_as_it_was(): void
-    {
-        if (! is_writable('/dev/full')) {
-            $this->markTestSkipped('No /dev/full here.');
-        }
-        $file = $this->tmp.'/.htaccess';
-        copy(base_path('../release/root.htaccess'), $file);
-        $before = (string) file_get_contents($file);
-        // What the new text goes to first has no room.
-        symlink('/dev/full', $file.'.part');
-        $this->assertFalse((new HttpsRule($file))->apply(true));
-        $this->assertSame($before, (string) file_get_contents($file));
-
-        chmod($file, 0640);
-        $this->assertTrue((new HttpsRule($file))->apply(true));
-        $this->assertStringContainsString('RewriteRule ^ https://', (string) file_get_contents($file));
-        clearstatcache();
-        $this->assertSame([0640, false], [fileperms($file) & 0777, file_exists($file.'.part')]);
-    }
-
-    public function test_an_htaccess_with_nowhere_to_put_the_rule_is_left_alone(): void
-    {
-        $file = $this->tmp.'/.htaccess';
-        file_put_contents($file, "Options -Indexes\n");
-
-        $this->assertFalse((new HttpsRule($file))->apply(true));
-        $this->assertSame("Options -Indexes\n", (string) file_get_contents($file));
-    }
-
     public function test_a_copy_left_half_way_goes_after_a_day_and_odd_names_are_no_copies(): void
     {
         $copies = app(DatabaseBackup::class);
@@ -522,21 +416,6 @@ class BackupAndHttpsTest extends TestCase
         $this->assertSame(0, AuditEvent::query()->count());
     }
 
-    public function test_an_older_htaccess_gets_the_rule_after_rewrite_engine_on(): void
-    {
-        $file = $this->tmp.'/.htaccess';
-        file_put_contents($file, "<IfModule mod_rewrite.c>\n    RewriteEngine On\n    RewriteRule ^ index.html [L]\n</IfModule>\n");
-        $rule = new HttpsRule($file);
-
-        $this->assertTrue($rule->apply(true));
-        $text = (string) file_get_contents($file);
-        $this->assertLessThan(strpos($text, 'index.html'), strpos($text, 'https://'));
-        $this->assertFalse((new HttpsRule($this->tmp.'/missing'))->apply(true));
-        $this->actingAs($this->manager)
-            ->putJson('/api/manager/system/https', ['enabled' => true])
-            ->assertJsonValidationErrors('enabled');
-    }
-
     public function test_a_failed_update_tried_again_keeps_the_copy_from_before_the_first_try(): void
     {
         $backups = app(DatabaseBackup::class);
@@ -553,16 +432,6 @@ class BackupAndHttpsTest extends TestCase
         $names = array_column(app(SavedCopies::class)->list(), 'name');
         $this->assertContains($good, $names);
         $this->assertNotContains($older, $names);
-    }
-
-    public function test_an_update_already_running_is_not_started_again(): void
-    {
-        Cache::lock('system:update', 600)->get();
-        $status = $this->mock(DatabaseStatus::class);
-        $status->shouldReceive('updateRequired')->andReturn(true);
-        $status->shouldReceive('update')->never();
-        $this->actingAs($this->manager)->postJson('/api/manager/system/update')->assertConflict();
-        $this->assertSame([], app(SavedCopies::class)->list());
     }
 
     public function test_a_copy_of_another_install_gives_nobody_the_password_of_someone_else(): void

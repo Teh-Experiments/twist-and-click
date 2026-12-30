@@ -17,6 +17,7 @@ use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\MakesSchool;
+use Tests\Support\SomeoneElseFirst;
 use Tests\TestCase;
 
 /**
@@ -37,7 +38,7 @@ use Tests\TestCase;
  */
 class EngagementTest extends TestCase
 {
-    use MakesSchool, RefreshDatabase;
+    use MakesSchool, RefreshDatabase, SomeoneElseFirst;
 
     private User $manager;
 
@@ -328,5 +329,14 @@ class EngagementTest extends TestCase
         $this->assertStringNotContainsString('Balboa', $ics);
         $this->assertSame(1, substr_count($ics, 'STATUS:CANCELLED'));
         $this->assertSame(0, substr_count($ics, 'STATUS:TENTATIVE'));
+    }
+
+    public function test_a_pause_deleted_by_two_managers_at_once_is_deleted_once(): void
+    {
+        $pause = $this->s['Ana']->pauses()->create(['starts_on' => '2027-01-26', 'ends_on' => '2027-02-05', 'created_by' => $this->manager->id]);
+        $this->someoneElseFirst('users', fn () => StudentPause::query()->whereKey($pause->id)->delete());
+
+        // The second one finds it gone, and tells Ana's partners nothing from dates read before.
+        $this->actingAs($this->manager)->deleteJson("/api/manager/pauses/{$pause->id}")->assertNotFound();
     }
 }

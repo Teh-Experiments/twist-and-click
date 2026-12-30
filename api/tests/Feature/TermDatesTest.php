@@ -11,9 +11,10 @@ use App\Models\Setting;
 use App\Models\Term;
 use Carbon\CarbonImmutable;
 use RuntimeException;
+use Tests\Support\SmallSchoolTestCase;
 
 /** Shortening or deleting a term, and deleting a class, say which students lose something first. */
-class TermDatesTest extends CouplesTestCase
+class TermDatesTest extends SmallSchoolTestCase
 {
     private function setDates(string $from, string $to, array $more = [])
     {
