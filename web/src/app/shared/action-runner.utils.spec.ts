@@ -27,6 +27,21 @@ describe('actionRunner', () => {
     expect(action.busy()).toBe(false);
   });
 
+  it('gives the keyboard back its button once the page has loaded again, however long it takes', async () => {
+    const button = document.body.appendChild(document.createElement('button'));
+    const { action } = setup(async () => {
+      button.disabled = true;
+      button.blur();
+      // Longer than keepFocus goes on trying.
+      await new Promise((done) => setTimeout(done, 700));
+      button.disabled = false;
+    });
+    button.focus();
+    await action.run(async () => 1);
+    await vi.waitFor(() => expect(document.activeElement).toBe(button));
+    button.remove();
+  });
+
   it('says why it failed, and still loads the page again', async () => {
     const after = vi.fn();
     const { action, notify } = setup(after);

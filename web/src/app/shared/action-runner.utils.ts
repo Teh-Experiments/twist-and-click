@@ -33,23 +33,26 @@ export function actionRunner(after?: () => unknown): ActionRunner {
     async run(action, done) {
       if (busy()) return false;
       busy.set(true);
-      let worked = false;
-      let calledOff = false;
-      try {
-        const answer = await keepFocus(action);
-        worked = true;
-        calledOff = answer === false;
-        const message = typeof done === 'function' ? done(answer) : done;
-        if (message && !calledOff) notify.success(message);
-      } catch (err) {
-        notify.error(err);
-      }
-      try {
-        if (!calledOff) await after?.();
-      } finally {
-        busy.set(false);
-      }
-      return worked;
+      // Until the buttons are back: one that waits can't have the focus.
+      return keepFocus(async () => {
+        let worked = false;
+        let calledOff = false;
+        try {
+          const answer = await action();
+          worked = true;
+          calledOff = answer === false;
+          const message = typeof done === 'function' ? done(answer) : done;
+          if (message && !calledOff) notify.success(message);
+        } catch (err) {
+          notify.error(err);
+        }
+        try {
+          if (!calledOff) await after?.();
+        } finally {
+          busy.set(false);
+        }
+        return worked;
+      });
     },
   };
 }
