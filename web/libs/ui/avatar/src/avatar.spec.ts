@@ -40,7 +40,7 @@ class Host {
 }
 
 describe('HlmAvatar', () => {
-  it('keeps the classes given to each part', () => {
+  it('gives each part its look, and keeps the classes it is given', () => {
     const fixture = TestBed.createComponent(Parts);
     fixture.detectChanges();
     const parts: Element[] = [...fixture.nativeElement.querySelectorAll('.mine')];
@@ -50,6 +50,9 @@ describe('HlmAvatar', () => {
       'avatar-group',
       'avatar',
     ]);
+    // None is left with just that.
+    const plain = parts.filter((part) => part.classList.length === 1);
+    expect(plain.map((part) => part.getAttribute('data-slot'))).toEqual([]);
   });
 
   it('HlmAvatarFallback shows the initials in a muted circle when there is no picture', () => {

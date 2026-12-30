@@ -91,7 +91,7 @@ function render() {
 }
 
 describe('HlmDropdownMenu', () => {
-  it('keeps the classes given to each part', () => {
+  it('gives each part its look, and keeps the classes it is given', () => {
     const fixture = TestBed.createComponent(Parts);
     fixture.detectChanges();
     const parts: Element[] = [...fixture.nativeElement.querySelectorAll('.mine')];
@@ -108,6 +108,9 @@ describe('HlmDropdownMenu', () => {
       'dropdown-menu-trigger',
       'dropdown-menu',
     ]);
+    // None is left with just that.
+    const plain = parts.filter((part) => part.classList.length === 1);
+    expect(plain.map((part) => part.getAttribute('data-slot'))).toEqual([]);
   });
 
   it('HlmDropdownMenuCheckboxCdk keeps the menu open when a checkbox row is picked', () => {

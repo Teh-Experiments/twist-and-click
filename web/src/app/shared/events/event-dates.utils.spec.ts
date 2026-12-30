@@ -79,6 +79,9 @@ describe('event dates', () => {
       ],
     });
     expect(nextDates([e], '2026-12-14').map((o) => o.date.id)).toEqual([2, 3, 4]);
+    // Thirty days, today included: 1 March is not in them until 31 January.
+    expect(nextDates([e], '2027-01-30')).toEqual([]);
+    expect(nextDates([e], '2027-01-31').map((o) => o.date.id)).toEqual([6]);
   });
 
   it("groups the students' events: coming up, to be announced, past", () => {

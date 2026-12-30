@@ -65,7 +65,7 @@ async function settle() {
 }
 
 describe('HlmDialog', () => {
-  it('keeps the classes given to each part', () => {
+  it('gives each part its look, and keeps the classes it is given', () => {
     const fixture = TestBed.createComponent(Parts);
     fixture.detectChanges();
     const parts: Element[] = [...fixture.nativeElement.querySelectorAll('.mine')];
@@ -75,6 +75,9 @@ describe('HlmDialog', () => {
       'dialog-trigger',
       null,
     ]);
+    // Only what has no look of its own is left with just that.
+    const plain = parts.filter((part) => part.classList.length === 1);
+    expect(plain.map((part) => part.getAttribute('data-slot'))).toEqual(['dialog-trigger', null]);
   });
 
   it('HlmDialogClose closes the dialog it sits in', async () => {

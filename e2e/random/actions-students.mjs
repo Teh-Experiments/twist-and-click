@@ -76,7 +76,7 @@ export const studentActions = (w) => ({
     ],
   ],
   goal: [
-    1,
+    4,
     async () => {
       const t = await w.some(`select id from terms where ${w.today} between starts_on and ends_on`);
       const goal = { classes: 1 + w.below(30), term_id: t?.id };

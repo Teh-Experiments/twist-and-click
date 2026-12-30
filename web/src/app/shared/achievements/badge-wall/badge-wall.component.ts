@@ -12,8 +12,6 @@ import { BadgeComponent } from '../badge/badge.component';
 import { MAX_PINNED, Medal, medalOf, schoolMedal } from '../badge.utils';
 import { countKey } from '../../labels.utils';
 
-/** The most badges a student can show first on their profile. */
-
 interface Row {
   badge: BadgeState;
   medal: Medal;

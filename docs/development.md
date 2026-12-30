@@ -293,10 +293,10 @@ imports.
 
 ### Frontend structure
 
-The same rules hold in `web/src/app` and in the spartan copies in
+The same names hold in `web/src/app` and in the spartan copies in
 `web/libs/ui` (see `CLAUDE.md` for the full list). Every component has its own
-folder with four files of the same name: `x.component.ts`,
-`x.component.html`, `x.component.scss` and `x.component.spec.ts`. Logic that
+folder with files of the same name: `x.component.ts`, `x.component.html`,
+`x.component.scss` and, in the app, `x.component.spec.ts`. Logic that
 is not about the template goes beside it in a `*.service.ts` (data loading,
 calculations), and the other files say what they hold in their suffix:
 `*.directive.ts`, `*.pipe.ts`, `*.guard.ts`, `*.interceptor.ts`,
@@ -479,16 +479,18 @@ pnpm random:night               # nine long runs, three at once; about half an h
   and the rule says so.
 - **A new feature** that students or managers change records with needs an
   action (`actions-*.mjs`), and a rule if there is something it must never do.
-  A run fails when an action was refused every time with the same words: the
-  API may have come to ask for something the run doesn't send.
+  A run fails when an action was refused twenty times, always with the same
+  words, and never accepted: the API may have come to ask for something the run
+  doesn't send. Only a long run tries the rare ones that often.
 
 ### What CI runs
 
 To save GitHub minutes, a small first job (`scripts/ci-plan.mjs`) picks what
 each change needs:
 
-- **A pull request** runs the jobs for the files it changes. With API changes
-  that is PHP 8.3 on SQLite (with the style checks and the 95% coverage gate)
+- **A pull request** runs the jobs for the files it changes. With changes
+  to the API, or to what its tests read (the web app's texts, icons, limits and
+  design tokens), that is PHP 8.3 on SQLite (with the style checks and the 95% coverage gate)
   and the newest PHP on MySQL; a new migration or a
   change in the API's packages adds both MariaDB versions. A new push stops the
   run of the one before.

@@ -46,7 +46,7 @@ import {
 class Parts {}
 
 describe('HlmItem', () => {
-  it('keeps the classes given to each part', () => {
+  it('gives each part its look, and keeps the classes it is given', () => {
     const fixture = TestBed.createComponent(Parts);
     fixture.detectChanges();
     const parts: Element[] = [...fixture.nativeElement.querySelectorAll('.mine')];
@@ -62,6 +62,9 @@ describe('HlmItem', () => {
       'item-title',
       'item',
     ]);
+    // None is left with just that.
+    const plain = parts.filter((part) => part.classList.length === 1);
+    expect(plain.map((part) => part.getAttribute('data-slot'))).toEqual([]);
   });
 
   it('item config defaults to the default look for items and their media', () => {

@@ -4,8 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { BadgeBoard } from '../../../core/models/achievements.model';
 import { BadgeComponent } from '../badge/badge.component';
-import { MAX_PINNED } from '../badge.utils';
-import { earnedMedals } from '../badge.utils';
+import { MAX_PINNED, earnedMedals } from '../badge.utils';
 
 /**
  * Above the student's badge wall: the badges they pinned to show first on

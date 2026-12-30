@@ -46,7 +46,7 @@ function render() {
 }
 
 describe('HlmNativeSelect', () => {
-  it('keeps the classes given to each part', () => {
+  it('gives each part its look, and keeps the classes it is given', () => {
     const fixture = TestBed.createComponent(Parts);
     fixture.detectChanges();
     const parts: Element[] = [...fixture.nativeElement.querySelectorAll('.mine')];
@@ -54,6 +54,9 @@ describe('HlmNativeSelect', () => {
       'native-select-optgroup',
       'native-select-option',
     ]);
+    // None is left with just that.
+    const plain = parts.filter((part) => part.classList.length === 1);
+    expect(plain.map((part) => part.getAttribute('data-slot'))).toEqual([]);
   });
 
   it('HlmNativeSelect wraps a styled select with its arrow, in the size and classes it is given', () => {

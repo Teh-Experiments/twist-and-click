@@ -50,7 +50,7 @@ class ContentHost {}
 class Host {}
 
 describe('HlmPopover', () => {
-  it('keeps the classes given to each part', () => {
+  it('gives each part its look, and keeps the classes it is given', () => {
     const fixture = TestBed.createComponent(Parts);
     fixture.detectChanges();
     const parts: Element[] = [...fixture.nativeElement.querySelectorAll('.mine')];
@@ -58,6 +58,12 @@ describe('HlmPopover', () => {
       'popover-description',
       'popover-header',
       'popover-title',
+      'popover-trigger',
+      'popover',
+    ]);
+    // Only what has no look of its own is left with just that.
+    const plain = parts.filter((part) => part.classList.length === 1);
+    expect(plain.map((part) => part.getAttribute('data-slot'))).toEqual([
       'popover-trigger',
       'popover',
     ]);

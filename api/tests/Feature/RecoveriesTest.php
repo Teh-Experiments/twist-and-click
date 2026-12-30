@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\DanceClass;
-use App\Models\Discipline;
 use App\Models\Enrolment;
 use App\Models\Setting;
 use App\Models\StudentPause;
@@ -37,11 +36,10 @@ class RecoveriesTest extends TestCase
     {
         parent::setUp();
         CarbonImmutable::setTestNow('2027-01-04 10:00:00');
-        $this->makeSchool(['school_name' => 'Swing; Lab']);
+        $this->makeSchool();
         $this->manager = User::factory()->manager()->create();
         $this->lola = User::factory()->create(['name' => 'Lola']);
 
-        $lindy = Discipline::query()->create(['name' => 'Lindy hop', 'partnered' => true]);
         $this->winter = $this->makeTerm('Winter', '2027-01-04', '2027-01-31');
         $this->lindy = $this->makeClass();
         app(SessionScheduler::class)->syncAll();

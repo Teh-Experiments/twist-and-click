@@ -36,7 +36,7 @@ class Host {
 }
 
 describe('HlmInputGroup', () => {
-  it('keeps the classes given to each part', () => {
+  it('gives each part its look, and keeps the classes it is given', () => {
     const fixture = TestBed.createComponent(Parts);
     fixture.detectChanges();
     const parts: Element[] = [...fixture.nativeElement.querySelectorAll('.mine')];
@@ -47,6 +47,9 @@ describe('HlmInputGroup', () => {
       'input-group-control',
       'input-group',
     ]);
+    // None is left with just that.
+    const plain = parts.filter((part) => part.classList.length === 1);
+    expect(plain.map((part) => part.getAttribute('data-slot'))).toEqual([]);
   });
 
   it('HlmInputGroupButton is a small ghost button that never submits by itself', () => {

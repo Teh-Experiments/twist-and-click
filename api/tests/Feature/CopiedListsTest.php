@@ -83,7 +83,7 @@ class CopiedListsTest extends TestCase
             'seconds of a recap' => [RecapUploads::MAX_SECONDS, 'MAX_SECONDS', 'shared/recaps/recap-video.service.ts'],
             'size of a recap' => [RecapUploads::MAX_BYTES, 'MAX_BYTES', 'shared/recaps/recap-video.service.ts'],
             'letters of the notes of a class' => [RecapChanges::MAX_NOTE, 'MAX_NOTE', 'shared/recaps/recap.utils.ts'],
-            'pinned badges' => ['Http/Controllers/Student/AchievementController.php#pinned', 'MAX_PINNED', 'shared/achievements/badge-wall/badge-wall.component.ts'],
+            'pinned badges' => ['Http/Controllers/Student/AchievementController.php#pinned', 'MAX_PINNED', 'shared/achievements/badge.utils.ts'],
         ];
     }
 

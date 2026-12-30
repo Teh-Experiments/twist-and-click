@@ -16,6 +16,11 @@ const IN_CLASS = `e.dance_class_id = s.dance_class_id and e.term_id = s.term_id
 const movedAt = (moved, id) =>
   `case ${id} ${[...moved].map(([key, at]) => `when ${key} then ${at}`).join(' ')} else '1970-01-01' end`;
 
+/** When a student joined a class that term, as SQL: a change of role after a class held is a new enrolment. */
+const joined = (e) =>
+  `(select min(j.created_at) from enrolments j where j.user_id = ${e}.user_id
+    and j.dance_class_id = ${e}.dance_class_id and j.term_id = ${e}.term_id)`;
+
 /**
  * `moved` says when each class last changed its day or hour, by id: a manager
  * may move one to when some of its students have another, and sort it out
@@ -36,7 +41,7 @@ export const attendance = (now, today, moved) => ({
     and time(c.starts_at) < addtime(d.starts_at, sec_to_time(d.duration_minutes * 60))
     and time(d.starts_at) < addtime(c.starts_at, sec_to_time(c.duration_minutes * 60))
     and least(a.last_day, b.last_day) > ${today} + interval 7 day
-    and greatest(a.created_at, b.created_at) > greatest(${movedAt(moved, 'c.id')}, ${movedAt(moved, 'd.id')})`,
+    and greatest(${joined('a')}, ${joined('b')}) > greatest(${movedAt(moved, 'c.id')}, ${movedAt(moved, 'd.id')})`,
 
   'Someone has a spot in their own class': `select k.id, k.user_id, s.id session_id, e.id enrolment_id
     from ${SPOTS} join ${E} e on e.user_id = k.user_id and ${IN_CLASS} where ${OPEN} > ${now}`,
