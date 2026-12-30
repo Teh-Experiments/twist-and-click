@@ -45,6 +45,8 @@ async function stylesOf(page: Page, skin: string): Promise<string | null> {
 
 async function wear(page: Page, skin: string, dark: boolean, accent?: string): Promise<void> {
   const css = await stylesOf(page, skin);
+  // Without the entering animations, so nothing is half faded when it is measured.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript((d) => localStorage.setItem('tc.theme', d ? 'dark' : 'light'), dark);
   await page.route('**/api/session', async (route) => {
     const response = await route.fetch();
@@ -78,10 +80,11 @@ async function faintText(page: Page, role: 'student' | 'manager', skin: string) 
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('data-skin', skin);
     await page.waitForLoadState('networkidle');
-    // Let entering animations finish, so nothing is half faded.
-    await page.waitForTimeout(400);
-    const low = await lowContrast(page);
-    if (low.length) found[path] = low;
+    // Not the login page, nor a screen still empty: those would read well too.
+    await expect(page).toHaveURL(path);
+    const { measured, faint } = await lowContrast(page);
+    expect(measured, `texts on ${path}`).toBeGreaterThan(15);
+    if (faint.length) found[path] = faint;
   }
   return found;
 }
@@ -115,9 +118,9 @@ test('the menu behind the user name sits on its own background', async ({ page }
   await expect(menu.getByRole('menuitem', { name: 'Cerrar sesión' })).toBeVisible();
   // An inline box paints only slivers of its background, leaving dark text on the dark sidebar.
   await expect(menu).not.toHaveCSS('display', 'inline');
-  // Let the opening animation finish, so nothing is half faded.
-  await page.waitForTimeout(400);
-  expect(await lowContrast(page)).toEqual([]);
+  const { measured, faint } = await lowContrast(page);
+  expect(measured).toBeGreaterThan(15);
+  expect(faint).toEqual([]);
 });
 
 test('a manager adds a skin from a ZIP, the school wears it, and it can be removed', async ({

@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { choose, login, unique } from './helpers';
+import { choose, day, login, unique } from './helpers';
 
 /**
  * Three days after today at the school (1 = Monday). The demo adds a class
@@ -7,9 +7,7 @@ import { choose, login, unique } from './helpers';
  * so today or tomorrow, at any time: a weekday that is neither stays clear.
  */
 function clearWeekday(): number {
-  const short = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'Europe/Madrid' });
-  const today = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(short.format(new Date()));
-  return ((today + 3) % 7) + 1;
+  return new Date(day(3)).getUTCDay() || 7;
 }
 
 /** From Friday on, that weekday is next week, and a new class has no dates before today. */
@@ -83,7 +81,7 @@ test('saving a class says who would have two at the same time, and asks first', 
 });
 
 test('a weekly class changes its time from a date to come', async ({ page }) => {
-  const from = new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10);
+  const from = day(14);
   await login(page, 'manager');
   await page.goto('/manager/calendar');
   await page
@@ -142,15 +140,10 @@ test('one date moves to another time and back, and the rest stay', async ({ page
 test('someone fills the place of a missing leader or follower, just that day', async ({ page }) => {
   await login(page, 'manager');
   // A date to come that is short of a role, past the class other tests use today.
-  const id = await page.evaluate(async () => {
-    const day = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
-    const res = await fetch(`/api/manager/sessions?from=${day(2)}&to=${day(28)}`, {
-      headers: { Accept: 'application/json' },
-    });
-    const { data } = await res.json();
-    type Row = { id: number; status: string; counts: { missing: { count: number } | null } };
-    return (data as Row[]).find((s) => s.status === 'scheduled' && s.counts.missing)?.id;
-  });
+  const res = await page.request.get(`/api/manager/sessions?from=${day(2)}&to=${day(28)}`);
+  type Row = { id: number; status: string; counts: { missing: { count: number } | null } };
+  const { data }: { data: Row[] } = await res.json();
+  const id = data.find((s) => s.status === 'scheduled' && s.counts.missing)?.id;
   expect(id).toBeTruthy();
   await page.goto(`/manager/sessions/${id}`);
   const missing = page.getByTestId('cover-row');

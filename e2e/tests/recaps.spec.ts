@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 import { join } from 'node:path';
-import { login, logout, unique } from './helpers';
+import { day, login, logout, unique } from './helpers';
 
 /** The example school's own clip: 8 seconds of H.264, small enough to be sent as it is. */
 const CLIP = join(__dirname, '../../api/resources/demo/recap.mp4');
@@ -27,7 +27,6 @@ test('a teacher adds the recap video of a class that ended, edits its notes and 
   page,
 }) => {
   await login(page, 'teacher');
-  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
   const res = await page.request.get(`/api/teacher/sessions?from=${day(-14)}&to=${day(0)}`);
   const date = ((await res.json()) as Dates).data.find((s) => s.can_add_recap && !s.has_recap)!;
 
