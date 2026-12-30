@@ -16,6 +16,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 // Every pull request with API changes: the oldest and the newest PHP, SQLite
 // and MySQL. The browser tests (e2e) run on MariaDB 10.6.
@@ -50,8 +51,15 @@ const PACKAGES = /^(package\.json|web\/package\.json|pnpm-.*\.yaml)$/;
 const COMPOSER = /^api\/composer\.(json|lock)$/;
 
 const RULES = {
-  // The API tests also read the release's .htaccess and the design tokens.
-  api: [/^api\//, /^release\//, /^web\/src\/styles\/tokens\.css$/],
+  // The API tests also read the release's .htaccess, the design tokens, and the
+  // web app's texts, icons and limits, which must be the API's own (CopiedListsTest).
+  api: [
+    /^api\//,
+    /^release\//,
+    /^web\/public\//,
+    /^web\/src\/styles\/tokens\.css$/,
+    /^web\/src\/app\/.*(?<!\.spec)\.ts$/,
+  ],
   databases: [/^api\/database\/migrations\//, COMPOSER],
   web: [/^web\//, /^api\/openapi\.json$/, /^scripts\/check-/, PACKAGES],
   e2e: [
@@ -79,7 +87,8 @@ const CI = /^(\.github\/workflows\/ci\.yml|scripts\/ci-plan\.mjs)$/;
 const NO_CHECKS =
   /^([^/]+\.md|\.github\/(?!workflows\/ci\.yml$).*|\.gitignore|renovate\.json)$/;
 
-function planFor(files) {
+/** The jobs a change to these files needs. */
+export function planFor(files) {
   const hits = (rules) => files.some((f) => rules.some((r) => r.test(f)));
   const known = [NO_CHECKS, ...Object.values(RULES).flat()];
   if (files.some((f) => CI.test(f) || !known.some((r) => r.test(f)))) {
@@ -195,10 +204,12 @@ async function plan() {
   return [EVERYTHING, "started by hand"];
 }
 
-const [jobs, why] = await plan();
-const lines = Object.entries(jobs).map(
-  ([job, value]) => `${job}=${JSON.stringify(value)}`,
-);
-console.log([`Because of ${why}:`, ...lines].join("\n"));
-if (process.env.GITHUB_OUTPUT)
-  appendFileSync(process.env.GITHUB_OUTPUT, lines.join("\n") + "\n");
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [jobs, why] = await plan();
+  const lines = Object.entries(jobs).map(
+    ([job, value]) => `${job}=${JSON.stringify(value)}`,
+  );
+  console.log([`Because of ${why}:`, ...lines].join("\n"));
+  if (process.env.GITHUB_OUTPUT)
+    appendFileSync(process.env.GITHUB_OUTPUT, lines.join("\n") + "\n");
+}
