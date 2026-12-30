@@ -42,7 +42,7 @@ class SessionCancelled extends Mailable implements GoesToPhones, LooksAgain
             'class' => $this->session->danceClass->title(),
             'when' => SchoolMail::when($this->session, null),
             'room' => $this->session->place()->name,
-        ]), $this->page ?? ($this->forTeacher ? 'teacher' : 'student'), note: $this->note);
+        ]), $this->page, note: $this->note);
     }
 
     public function content(): Content
@@ -55,7 +55,7 @@ class SessionCancelled extends Mailable implements GoesToPhones, LooksAgain
             // Not 'note': a public property of the same name would win over it.
             'noteText' => SchoolMail::note($this->note),
             'teaching' => $this->forTeacher,
-            'url' => SchoolMail::appUrl($this->page ?? ($this->forTeacher ? 'teacher' : 'student')),
+            'url' => SchoolMail::appUrl($this->page),
         ]);
     }
 }

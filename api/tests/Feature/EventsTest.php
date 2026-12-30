@@ -212,7 +212,7 @@ class EventsTest extends TestCase
 
     public function test_students_are_emailed_only_when_the_manager_asks(): void
     {
-        $this->bea->forceFill(['event_emails' => false])->save();
+        $this->bea->forceFill(['notice_choices' => ['events' => ['push' => false, 'email' => false]]])->save();
         $this->actingAs($this->manager);
         $id = $this->postJson('/api/manager/events', $this->social(['state' => 'draft']))->json('data.id');
 

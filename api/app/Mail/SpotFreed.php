@@ -20,18 +20,8 @@ class SpotFreed extends Mailable implements GoesToPhones
 {
     use SerializesModels;
 
-    /** Has a default outside the constructor, for emails that were waiting since before there was one. */
-    public bool $busy = false;
-
-    public function __construct(public readonly ClassSession $session) {}
-
-    /** They have another class at that hour now. */
-    public function busy(): static
-    {
-        $this->busy = true;
-
-        return $this;
-    }
+    /** @param  bool  $busy  they have another class at that hour now */
+    public function __construct(public readonly ClassSession $session, public readonly bool $busy = false) {}
 
     public function envelope(): Envelope
     {

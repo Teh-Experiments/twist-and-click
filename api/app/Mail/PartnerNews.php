@@ -34,28 +34,20 @@ class PartnerNews extends Mailable implements GoesToPhones, LooksAgain
 {
     use SerializesModels;
 
-    /**
-     * The dates of "away". Has a default outside the constructor, for emails
-     * that were waiting in the outbox since before there was one.
-     *
-     * @var list<string>
-     */
-    public array $dates = [];
-
-    /** Of "back" and "unpaused": who is coming after all, and the last day this is about. Null in emails from before there were any. */
+    /** Of "back" and "unpaused": who is coming after all, and the last day this is about. */
     public ?int $studentId = null;
 
     public ?string $until = null;
 
-    /** Of "asked": the request, while it waits for their answer. Null in emails from before there was one. */
+    /** Of "asked": the request, while it waits for their answer. */
     public ?int $requestId = null;
 
-    /** Of "linked": their place in the class, and the first day with the partner. Null in emails from before there were any. */
+    /** Of "linked": their place in the class, and the first day with the partner. */
     public ?Enrolment $enrolment = null;
 
     public ?string $together = null;
 
-    /** @param  list<string>  $dates */
+    /** @param  list<string>  $dates  of "away" */
     public function __construct(
         public readonly string $news,
         public readonly string $name,
@@ -64,10 +56,8 @@ class PartnerNews extends Mailable implements GoesToPhones, LooksAgain
         public readonly ?string $term = null,
         public readonly ?string $awayFrom = null,
         public readonly ?string $awayUntil = null,
-        array $dates = [],
-    ) {
-        $this->dates = $dates;
-    }
+        public readonly array $dates = [],
+    ) {}
 
     /** Who is coming after all, on a day from the session's to this one: looked at again when the email leaves. */
     public function coming(User $student, string $until): static

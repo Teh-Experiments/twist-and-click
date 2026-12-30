@@ -48,9 +48,6 @@ return new class extends Migration
             $table->index(['dance_class_id', 'term_id']);
         });
 
-        Schema::table('users', function (Blueprint $table) {
-            $table->boolean('partner_emails')->default(true);
-        });
         Schema::table('term_prices', function (Blueprint $table) {
             $table->decimal('couple_price', 8, 2)->nullable();
         });
@@ -63,7 +60,6 @@ return new class extends Migration
     {
         Schema::table('class_prices', fn (Blueprint $table) => $table->dropColumn('couple_price'));
         Schema::table('term_prices', fn (Blueprint $table) => $table->dropColumn('couple_price'));
-        Schema::table('users', fn (Blueprint $table) => $table->dropColumn('partner_emails'));
         Schema::dropIfExists('partner_requests');
         Schema::dropIfExists('class_couples');
     }

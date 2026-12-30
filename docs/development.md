@@ -57,6 +57,12 @@ partner requests are waiting, and the bulletin board has posts, with someone
 interested in one of `student@example.com`'s. Reseed (`php artisan migrate:fresh --seed`) to
 move that class to the current time again.
 
+The code says "demo" for two things. The example school (`DemoSchool` and the
+other `DemoSchool...` classes, `settings.demo_data`) can be in a real school's
+database, beside its own data, until a manager removes it: take care there. The
+public demo (`DemoMode`, `DemoCopies`, `DANCE_DEMO_MODE`) is a website to try the
+app on, and a school never runs it.
+
 There are three example schools (`App\Support\Demo\Schools\`), each with
 its own skin, timetable and prices:
 

@@ -44,6 +44,11 @@ use Illuminate\Support\Str;
  * already covered), a challenge for the whole school, one student on a
  * pause and recap videos of some recent classes.
  *
+ * "Demo" is two things here. This one, the example school, can be in a real
+ * school's database, beside its own data, until a manager removes it
+ * (settings.demo_data). The public demo (DemoMode, DemoCopies) is a website to
+ * try the app on, and never in a school's: it is filled with this one.
+ *
  * It needs no developer tools, so the install wizard can offer it. The demo
  * students' and teachers' addresses end in @demo.example and they cannot
  * log in. What it creates is remembered in the settings so remove() can

@@ -40,7 +40,7 @@ class SessionMoved extends Mailable implements GoesToPhones
             __('mail.moved_title'),
             __('mail.moved_body', ['class' => $this->session->danceClass->title(), 'date' => $this->day()])
                 .' '.__('mail.schedule_now')." {$this->after['start']}–{$this->after['end']} ({$this->after['room']}).",
-            $this->page ?? ($this->forTeacher ? 'teacher' : 'student'),
+            $this->page,
             note: $this->note,
         );
     }
@@ -55,7 +55,7 @@ class SessionMoved extends Mailable implements GoesToPhones
             'new' => $this->times($this->after),
             // Not 'note': a public property of the same name would win over it.
             'noteText' => SchoolMail::note($this->note),
-            'url' => SchoolMail::appUrl($this->page ?? ($this->forTeacher ? 'teacher' : 'student')),
+            'url' => SchoolMail::appUrl($this->page),
         ]);
     }
 

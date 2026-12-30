@@ -115,12 +115,11 @@ class NotificationsTest extends TestCase
             ->assertJsonPath('emails.sent', 4)
             ->assertJsonPath('emails.teachers', 1);
 
-        Mail::assertSent(SessionCancelled::class, fn (SessionCancelled $m) => $m->hasTo($marta->email) && $m->forTeacher && $m->note === 'Room flooded');
+        Mail::assertSent(SessionCancelled::class, fn (SessionCancelled $m) => $m->hasTo($marta->email) && $m->forTeacher && $m->note === 'Room flooded' && str_starts_with($m->page, 'teacher'));
         Mail::assertNotSent(SessionCancelled::class, fn (SessionCancelled $m) => $m->hasTo($off->email) || $m->hasTo($other->email));
 
         $mail = (new SessionCancelled($this->tuesday->load('danceClass.room'), null, forTeacher: true))->locale('en');
         $mail->assertSeeInText('Your class Lindy hop Intermediate on Tuesday 5 January, 19:00 (Big) is cancelled. Its students are told too.');
-        $this->assertStringContainsString('/teacher', $mail->render());
     }
 
     public function test_the_email_names_the_class_and_the_local_time(): void

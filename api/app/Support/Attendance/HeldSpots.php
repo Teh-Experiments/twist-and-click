@@ -112,7 +112,7 @@ class HeldSpots
         $student = User::query()->with('pushDevices')->find($userId);
         if ($student?->active) {
             // Pointless once the class has started.
-            $this->notices->tell($student, (new SpotFreed($session))->busy(), NoticeGroup::Classes, 'spot_freed', $session->starts_at);
+            $this->notices->tell($student, new SpotFreed($session, busy: true), NoticeGroup::Classes, 'spot_freed', $session->starts_at);
         }
     }
 

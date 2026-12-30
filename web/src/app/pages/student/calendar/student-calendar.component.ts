@@ -41,7 +41,7 @@ import { WelcomeCardComponent } from './welcome-card/welcome-card.component';
 import { storeFlag, storedFlag } from '../../../shared/stored-flag.utils';
 
 /** Whether they folded the next two weeks, on this device. */
-const FOLDED = 'tc.home.agenda-folded';
+const FOLDED = 'home.agenda-folded';
 
 /**
  * The student's Home: the next class on the dark stage with "I can't come"

@@ -211,7 +211,7 @@ export class PushService {
   }
 
   private hadKey(): string {
-    return installKey(`push-had.${this.session.user()?.id}`);
+    return `push-had.${this.session.user()?.id}`;
   }
 
   private setHad(on: boolean): void {

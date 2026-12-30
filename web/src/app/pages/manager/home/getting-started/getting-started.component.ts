@@ -7,8 +7,8 @@ import { UI } from '../../../../shared/ui.imports';
 import { SETUP_STEPS, STEPS, setupState } from './setup-steps.utils';
 
 /** On this device: the steps were seen while some were left, and the ready line was closed. */
-const STARTED = 'tc.setup.started';
-const CLOSED = 'tc.setup.ready-closed';
+const STARTED = 'setup.started';
+const CLOSED = 'setup.ready-closed';
 
 /**
  * The manager's "Getting started" box on Today: the first steps with a tick

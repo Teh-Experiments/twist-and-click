@@ -33,22 +33,9 @@ class Notices
     public static function choice(User $user, NoticeGroup $group): array
     {
         $chosen = $user->notice_choices[$group->value] ?? null;
-        if ($chosen === null && self::turnedOff($user, $group)) {
-            return ['push' => false, 'email' => false];
-        }
         $usual = $group->usual();
 
         return ['push' => (bool) ($chosen['push'] ?? $usual['push']), 'email' => (bool) ($chosen['email'] ?? $usual['email'])];
-    }
-
-    /** With the switches there were for these emails before there were notifications. */
-    private static function turnedOff(User $user, NoticeGroup $group): bool
-    {
-        return match ($group) {
-            NoticeGroup::Events => $user->event_emails === false,
-            NoticeGroup::Partner => $user->partner_emails === false,
-            default => false,
-        };
     }
 
     /** @return array{push: bool, email: bool} the ways this person can be told now; neither when they chose not to be */

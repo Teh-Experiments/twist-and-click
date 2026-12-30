@@ -24,7 +24,7 @@ export interface School {
   locale: string;
   /** The school's accent colour as #rrggbb, or null for the default violet. */
   accent_color?: string | null;
-  /** The school's skin (see skins.config.ts); missing from older servers. */
+  /** The school's skin (see skins.config.ts). */
   skin?: string;
   /** Its styles, or null for the default look. */
   skin_css?: string | null;

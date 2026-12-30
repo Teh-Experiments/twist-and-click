@@ -78,14 +78,6 @@ class NoticesTest extends CouplesTestCase
         $this->choose($this->manager, 'teachers', false, false)->assertJsonValidationErrors('email');
     }
 
-    public function test_the_old_switches_for_event_and_partner_emails_still_count(): void
-    {
-        $this->ana->forceFill(['event_emails' => false, 'partner_emails' => false])->save();
-        $this->assertSame(['classes pushemail', 'spots push', 'partner ', 'events ', 'reminders email'], $this->choicesOf($this->ana));
-        $this->choose($this->ana, 'events', true, false)->assertOk();
-        $this->assertContains('events push', $this->choicesOf($this->ana));
-    }
-
     public function test_a_cancelled_class_reaches_the_phone_and_the_inbox_and_stays_in_the_app(): void
     {
         $this->service->phoneOf($this->ana);

@@ -18,27 +18,17 @@ class ScheduleChanged extends Mailable implements GoesToPhones
     use OpensPage, SerializesModels;
 
     /**
-     * Dates that are not held any more. Has a default outside the constructor,
-     * for emails that were waiting in the outbox since before there were any.
-     *
-     * @var list<string>
-     */
-    public array $off = [];
-
-    /**
      * @param  array{weekday: int, starts_at: string, duration_minutes: int, room: string}|null  $before  null for a class that had not started
      * @param  array{weekday: int, starts_at: string, duration_minutes: int, room: string}  $after
-     * @param  list<string>  $off
+     * @param  list<string>  $off  dates that are not held any more
      */
     public function __construct(
         public readonly DanceClass $class,
         public readonly ?array $before,
         public readonly array $after,
         public readonly string $firstDate,
-        array $off = [],
-    ) {
-        $this->off = $off;
-    }
+        public readonly array $off = [],
+    ) {}
 
     public function envelope(): Envelope
     {
@@ -54,7 +44,7 @@ class ScheduleChanged extends Mailable implements GoesToPhones
             $this->newDay() ? __('mail.schedule_notices') : null,
         ];
 
-        return new PushText(__($this->before ? 'mail.schedule_title' : 'mail.schedule_title_start'), implode(' ', array_filter($body)), $this->page ?? '');
+        return new PushText(__($this->before ? 'mail.schedule_title' : 'mail.schedule_title_start'), implode(' ', array_filter($body)), $this->page);
     }
 
     public function content(): Content
@@ -68,7 +58,7 @@ class ScheduleChanged extends Mailable implements GoesToPhones
             // Not 'off': the public property of that name would win over it.
             'gone' => $this->gone(),
             'moved' => $this->newDay(),
-            'url' => SchoolMail::appUrl($this->page ?? ''),
+            'url' => SchoolMail::appUrl($this->page),
         ]);
     }
 
