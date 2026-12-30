@@ -36,6 +36,7 @@ describe('EnrolmentsComponent', () => {
     name: 'Now',
     starts_on: addDays(today, -5),
     ends_on: addDays(today, 60),
+    current: true,
   });
   const previous = term({
     id: 6,

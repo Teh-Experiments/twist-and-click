@@ -3537,10 +3537,12 @@ export interface components {
       starts_on: string | null;
       ends_on: string | null;
       /**
-       * @description The term's price option the student pays; empty for its default.
+       * @description The term's price option the student pays: theirs, or the default one. Empty when the term has no price.
        * @enum {string|null}
        */
       price_unit: 'term' | 'quarter' | 'month' | 'week' | 'class' | null;
+      /** @description On the student's page: a bundle of the term is charged instead of what the class costs alone. */
+      bundled?: boolean;
       /** @description Who they dance with in this class now, or next; null when enrolled alone. */
       partner: {
         couple_id: number;
@@ -14816,6 +14818,7 @@ export interface operations {
             sessions_count: number;
             holiday_sessions_count: number;
             students_count: number;
+            current: boolean;
           }[];
         };
       };

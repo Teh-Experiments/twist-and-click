@@ -34,8 +34,14 @@ class EnrolmentResource extends JsonResource
             // Empty: from the start of the term, until its end.
             'starts_on' => $this->starts_on?->toDateString(),
             'ends_on' => $this->ends_on?->toDateString(),
-            // The term's price option the student pays; empty for its default.
-            'price_unit' => $this->price_unit?->value,
+            // The term's price option the student pays: theirs, or the default one. Empty when the term has no price.
+            'price_unit' => $this->term->optionFor($this->price_unit)?->price_unit->value,
+            /**
+             * On the student's page: a bundle of the term is charged instead of what the class costs alone.
+             *
+             * @var bool
+             */
+            'bundled' => $this->whenHas('bundled'),
             // Who they dance with in this class now, or next; null when enrolled alone.
             'partner' => $this->couple ? [
                 'couple_id' => $this->couple->id,

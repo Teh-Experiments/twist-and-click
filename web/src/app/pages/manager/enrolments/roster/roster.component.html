@@ -44,7 +44,7 @@
               class="me-1"
               data-testid="plan"
               [options]="e.partner && !dates.ended ? planOptionsWithPartner() : planOptions()"
-              [value]="planOf(e)"
+              [value]="e.price_unit"
               (valueChange)="changePlan(e, $event!)"
               [disabled]="dates.ended || busy()"
               [aria-label]="'enrolments.plan' | translate"

@@ -25,10 +25,9 @@ import { loader } from '../../../../shared/loader.utils';
 import { schoolMoney } from '../../../../shared/money.utils';
 import { classPriceOptions, planChoices, priceEach } from '../../../../shared/plan-options.utils';
 import { usualRole } from '../../../../shared/usual-role.utils';
-import { ROLES, classLabel, currentTerm } from '../../../../shared/labels.utils';
+import { ROLES, classLabel } from '../../../../shared/labels.utils';
 import { LoadFailedComponent } from '../../../../shared/ui/load-failed/load-failed.component';
 import { StudentSearchComponent } from '../../../../shared/student-search/student-search.component';
-import { SchoolClockService } from '../../../../core/school-clock.service';
 import { keyedOptions, optionsFrom } from '../../../../shared/forms/select/select.utils';
 import { FullClassComponent } from '../../enrolments/full-class/full-class.component';
 
@@ -56,7 +55,6 @@ export class EnrolDialogComponent {
   private readonly setupApi = inject(SetupApiService);
   private readonly enrolmentsApi = inject(EnrolmentsApiService);
   private readonly studentsApi = inject(StudentsApiService);
-  private readonly clock = inject(SchoolClockService);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
 
@@ -146,7 +144,7 @@ export class EnrolDialogComponent {
         this.model.update((m) => ({ ...m, role: usualRole(this.student, cls.discipline.id) }));
     });
     effect(() => {
-      const current = currentTerm(this.terms(), this.clock.today());
+      const current = this.terms().find((t) => t.current);
       if (current) untracked(() => this.selectTerm(current.id));
     });
   }

@@ -26496,6 +26496,9 @@
                                             },
                                             "students_count": {
                                                 "type": "integer"
+                                            },
+                                            "current": {
+                                                "type": "boolean"
                                             }
                                         },
                                         "required": [
@@ -26512,7 +26515,8 @@
                                             "visit_price",
                                             "sessions_count",
                                             "holiday_sessions_count",
-                                            "students_count"
+                                            "students_count",
+                                            "current"
                                         ]
                                     }
                                 }
@@ -30472,7 +30476,7 @@
                             "string",
                             "null"
                         ],
-                        "description": "The term's price option the student pays; empty for its default.",
+                        "description": "The term's price option the student pays: theirs, or the default one. Empty when the term has no price.",
                         "enum": [
                             "term",
                             "quarter",
@@ -30481,6 +30485,10 @@
                             "class",
                             null
                         ]
+                    },
+                    "bundled": {
+                        "type": "boolean",
+                        "description": "On the student's page: a bundle of the term is charged instead of what the class costs alone."
                     },
                     "partner": {
                         "type": [

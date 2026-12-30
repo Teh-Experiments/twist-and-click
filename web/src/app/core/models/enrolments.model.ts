@@ -38,8 +38,10 @@ export interface Enrolment {
   starts_on: string | null;
   /** Last day in the class; null: until the end of the term. */
   ends_on: string | null;
-  /** The term's price option the student pays; null for its default. */
+  /** The term's price option the student pays: theirs, or the default one; null when the term has no price. */
   price_unit: PriceUnit | null;
+  /** A bundle of the term is charged instead of what the class costs alone (on the student's page only). */
+  bundled?: boolean;
   /** Who they dance with in this class; null when enrolled alone. */
   partner: EnrolmentPartner | null;
   student?: { id: number; name: string; email: string; active: boolean };

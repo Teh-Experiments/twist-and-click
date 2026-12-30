@@ -1,4 +1,3 @@
-import { Term } from '../core/school.model';
 import { classSummary } from '../../testing/fixtures';
 import {
   changeTexts,
@@ -7,32 +6,10 @@ import {
   classTitle,
   classesWithRole,
   countKey,
-  currentTerm,
   weeklyStart,
   weeklyTime,
   withoutRole,
 } from './labels.utils';
-
-const term = (id: number, starts_on: string, ends_on: string): Term => ({
-  id,
-  name: `T${id}`,
-  starts_on,
-  ends_on,
-  period: 'quarterly',
-  sessions_count: 0,
-  prices: [],
-  price_unit: 'term',
-  bundles: [],
-});
-
-describe('currentTerm', () => {
-  const terms = [term(1, '2027-01-01', '2027-03-31'), term(2, '2027-04-01', '2027-06-30')];
-
-  it('picks the running term', () => expect(currentTerm(terms, '2027-02-10')?.id).toBe(1));
-  it('else the next one', () => expect(currentTerm(terms, '2026-12-20')?.id).toBe(1));
-  it('else the latest one', () => expect(currentTerm(terms, '2027-08-01')?.id).toBe(2));
-  it('handles no terms', () => expect(currentTerm([], '2027-01-01')).toBeUndefined());
-});
 
 it('counts who has no role as what the total has over the rest', () => {
   expect(withoutRole({ leader: 3, follower: 2, both: 1, total: 8 })).toBe(2);

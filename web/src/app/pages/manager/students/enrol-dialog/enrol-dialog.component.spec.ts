@@ -36,6 +36,7 @@ describe('EnrolDialogComponent', () => {
     name: 'Now',
     starts_on: addDays(today, -10),
     ends_on: addDays(today, 60),
+    current: true,
   });
   const next = term({
     id: 8,

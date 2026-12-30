@@ -1,16 +1,5 @@
-import { ClassTimes, RoleTally, ScheduleChange, Term } from '../core/school.model';
+import { ClassTimes, RoleTally, ScheduleChange } from '../core/school.model';
 import { addMinutes, formatDate, weekdayNames } from './dates.utils';
-
-/** The term running today, else the next one, else the most recent one. */
-export function currentTerm(terms: Term[], today: string): Term | undefined {
-  return (
-    terms.find((t) => t.starts_on <= today && t.ends_on >= today) ??
-    [...terms]
-      .filter((t) => t.starts_on > today)
-      .sort((a, b) => a.starts_on.localeCompare(b.starts_on))[0] ??
-    [...terms].sort((a, b) => b.ends_on.localeCompare(a.ends_on))[0]
-  );
-}
 
 export const ROLES = ['leader', 'follower', 'both'] as const;
 

@@ -62,6 +62,21 @@ class PriceOptionsTest extends TestCase
         $this->assertSame('month', $ana->refresh()->price_unit?->value);
     }
 
+    public function test_an_enrolment_says_the_price_the_student_pays(): void
+    {
+        foreach (['quarter', null, 'week'] as $unit) {
+            $this->enrol($this->lindy, 'Student '.($unit ?? 'z'), $unit);
+        }
+        $said = fn () => collect($this->actingAs($this->manager)
+            ->getJson("/api/manager/classes/{$this->lindy->id}/enrolments?term_id={$this->q1->id}")->assertOk()->json('data'))
+            ->pluck('price_unit', 'student.name')->all();
+
+        // The default for whoever chose none, or one the term no longer offers.
+        $this->assertSame(['Student quarter' => 'quarter', 'Student week' => 'month', 'Student z' => 'month'], $said());
+        $this->q1->prices()->delete();
+        $this->assertSame([null], array_values(array_unique($said())));
+    }
+
     public function test_a_price_the_term_has_dropped_does_not_stop_a_change_of_class(): void
     {
         $ana = $this->enrol($this->lindy, 'Ana', 'quarter');

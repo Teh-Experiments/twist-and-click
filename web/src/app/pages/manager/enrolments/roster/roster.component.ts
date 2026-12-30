@@ -1,7 +1,6 @@
 import {
   Component,
   computed,
-  effect,
   inject,
   input,
   linkedSignal,
@@ -24,7 +23,7 @@ import {
   Student,
   Term,
 } from '../../../../core/school.model';
-import { schoolMoney, priceUnitOf } from '../../../../shared/money.utils';
+import { schoolMoney } from '../../../../shared/money.utils';
 import { classPriceOptions, planChoices } from '../../../../shared/plan-options.utils';
 import { usualRole } from '../../../../shared/usual-role.utils';
 import { DialogService } from '../../../../shared/dialog.service';
@@ -171,11 +170,6 @@ export class RosterComponent {
     if (await this.couples.edit(e, this.danceClass(), e.student!.name)) {
       this.saved();
     }
-  }
-
-  /** The option a student pays: theirs if the term still offers it, else the default. */
-  protected planOf(e: Enrolment): PriceUnit | undefined {
-    return priceUnitOf(e, this.term());
   }
 
   async changePlan(e: Enrolment, unit: PriceUnit): Promise<void> {

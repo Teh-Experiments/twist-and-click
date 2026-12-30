@@ -15,6 +15,7 @@ use App\Support\Enrolment\StudentList;
 use App\Support\Mail\Invitations;
 use App\Support\Partners\Couples;
 use App\Support\Schedule\SchoolClock;
+use App\Support\Stats\StudentBundles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -76,7 +77,7 @@ class StudentController extends Controller
             ->setStatusCode(201);
     }
 
-    public function show(User $student, Couples $couples): StudentResource
+    public function show(User $student, Couples $couples, StudentBundles $bundles): StudentResource
     {
         $student->load([
             'enrolments' => fn ($q) => $q->with(['term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room'])
@@ -86,6 +87,7 @@ class StudentController extends Controller
             'pauses' => fn ($q) => $q->orderByDesc('starts_on'),
         ]);
         $couples->attach($student->enrolments);
+        $bundles->mark($student->enrolments);
 
         return new StudentResource($student);
     }

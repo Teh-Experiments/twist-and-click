@@ -213,4 +213,51 @@ class BundlePricesTest extends TestCase
         $this->assertEqualsWithDelta(111, $spring['enrolled'], 0.01);
         $this->assertEqualsWithDelta(222, $spring['projected'], 0.01);
     }
+
+    /**
+     * The classes a bundle is charged for on the student's page, by their place in $rows.
+     *
+     * @param  list<array<string, mixed>>  $rows  `class`: which of the five
+     * @return list<int>
+     */
+    private function bundled(array $rows): array
+    {
+        $user = User::factory()->create();
+        foreach ($rows as $i => $row) {
+            $ids[] = Enrolment::query()->create(collect($row)->except('class')->all()
+                + ['user_id' => $user->id, 'dance_class_id' => $this->classes[$row['class'] ?? $i]->id, 'term_id' => $this->term->id])->id;
+        }
+        $said = collect($this->actingAs($this->manager)->getJson("/api/manager/students/{$user->id}")->assertOk()->json('data.enrolments'))->pluck('bundled', 'id');
+
+        return array_values(array_filter(array_keys($rows), fn (int $i) => $said[$ids[$i]]));
+    }
+
+    public function test_the_student_page_says_which_classes_a_bundle_is_charged_for(): void
+    {
+        $this->assertSame([], $this->bundled([[], []]), 'The term has no bundles yet.');
+        $this->term->bundles()->createMany([
+            ['name' => 'Two', 'classes' => 2, 'price_unit' => 'month', 'price' => 80],
+            ['name' => 'Three', 'classes' => 3, 'price_unit' => 'term', 'price' => 300],
+        ]);
+
+        $this->assertSame([], $this->bundled([[]]));
+        // Together however each is paid, in the way of paying of the first they joined.
+        $this->assertSame([0, 1], $this->bundled([['price_unit' => 'month'], ['price_unit' => 'term', 'starts_on' => '2027-01-10']]));
+        $this->assertSame([], $this->bundled([['price_unit' => 'term'], ['price_unit' => 'month', 'starts_on' => '2027-01-10']]));
+        // Also after a change of role in it.
+        $this->assertSame([0, 1, 2], $this->bundled([
+            ['ends_on' => '2027-02-15'], ['class' => 0, 'starts_on' => '2027-02-16'], ['price_unit' => 'term', 'starts_on' => '2027-01-10'],
+        ]));
+        // One ends before the other begins, or both were together only before today.
+        $this->assertSame([], $this->bundled([['ends_on' => '2027-02-20'], ['starts_on' => '2027-02-21']]));
+        $this->assertSame([0, 1], $this->bundled([['ends_on' => '2027-02-20'], ['starts_on' => '2027-02-20']]));
+        $this->assertSame([], $this->bundled([['ends_on' => '2027-02-09'], []]));
+        // A class with its own price stays out.
+        $this->term->classPrices()->create(['dance_class_id' => $this->classes[1]->id, 'price_unit' => 'month', 'price' => 40]);
+        $this->assertSame([], $this->bundled([[], []]));
+        $this->assertSame([0, 2], $this->bundled([[], [], []]));
+
+        CarbonImmutable::setTestNow('2027-04-10 10:00:00');
+        $this->assertSame([], $this->bundled([[], ['class' => 2]]), 'The term is over.');
+    }
 }

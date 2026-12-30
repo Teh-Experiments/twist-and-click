@@ -110,8 +110,7 @@ describe('RosterComponent', () => {
     const roster = vi.fn().mockResolvedValue({
       data: [
         enrolment({ id: 30, price_unit: 'quarter' }),
-        // An option the term no longer offers: its default.
-        enrolment({ id: 31, user_id: 21, price_unit: 'week' }),
+        enrolment({ id: 31, user_id: 21, price_unit: 'month' }),
       ],
     });
     const { fixture, el, host, api } = await render(roster);
@@ -142,7 +141,10 @@ describe('RosterComponent', () => {
   it('gives whoever has a partner their half of the price for a couple', async () => {
     const partner = { couple_id: 1, user_id: 21, name: 'Iván' };
     const roster = vi.fn().mockResolvedValue({
-      data: [enrolment({ id: 30, partner }), enrolment({ id: 31, user_id: 22, partner: null })],
+      data: [
+        enrolment({ id: 30, price_unit: 'month', partner }),
+        enrolment({ id: 31, user_id: 22, price_unit: 'month', partner: null }),
+      ],
     });
     const { fixture, el, host } = await render(roster);
     host.term.set(

@@ -57,7 +57,7 @@
                   variant="inline"
                   data-testid="plan"
                   [options]="plans"
-                  [value]="row.plan ?? null"
+                  [value]="e.price_unit"
                   (valueChange)="changePlan.emit({ e, unit: $event! })"
                   [aria-label]="'enrolments.plan' | translate"
                 />

@@ -71,6 +71,8 @@ export interface Term {
   /** Class dates a holiday cancels, and students enrolled (from the list only). */
   holiday_sessions_count?: number;
   students_count?: number;
+  /** The one running today, or else the next one, or else the last one (from the list only). */
+  current?: boolean;
 }
 
 /** A class in the form of a term: its room's capacity, and its own number of students there if it has one. */

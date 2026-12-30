@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { LanguageService } from '../core/language.service';
 import { SessionService } from '../core/session.service';
-import { Enrolment, PRICE_UNITS, PriceOption, PriceUnit, Term } from '../core/school.model';
+import { PRICE_UNITS, PriceOption, Term } from '../core/school.model';
 
 /** How many decimals a currency has: two for most, none for yen, three for the Kuwaiti dinar. */
 export function currencyDecimals(currency: string): number {
@@ -96,13 +96,4 @@ export function priceOptions(term: Pick<Term, 'prices'> | undefined): PriceOptio
   return [...(term?.prices ?? [])].sort(
     (a, b) => PRICE_UNITS.indexOf(a.price_unit) - PRICE_UNITS.indexOf(b.price_unit),
   );
-}
-
-/** The option a student pays: theirs if the term still offers it, else the term's default. */
-export function priceUnitOf(
-  e: Pick<Enrolment, 'price_unit'>,
-  term: Pick<Term, 'prices' | 'price_unit'> | undefined,
-): PriceUnit | undefined {
-  const offered = term?.prices.some((o) => o.price_unit === e.price_unit);
-  return e.price_unit && offered ? e.price_unit : (term?.price_unit ?? undefined);
 }

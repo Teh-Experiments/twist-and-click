@@ -354,8 +354,11 @@ describe('StudentDetailComponent', () => {
     expect(notify.error).toHaveBeenCalled();
     expect(role()).toBe('roles.leader');
 
+    // The other classes may be in a bundle now, so it asks again.
+    const asked = api.get.mock.calls.length;
     await fixture.componentInstance.changePlan(eva.enrolments![0], 'month');
     expect(api.changePlan).toHaveBeenCalledWith(41, 'month');
+    expect(api.get).toHaveBeenCalledTimes(asked + 1);
   });
 
   it('corrects the dates of a class', async () => {

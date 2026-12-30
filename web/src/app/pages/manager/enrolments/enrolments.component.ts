@@ -26,7 +26,7 @@ import { ClassWithCounts, RenewalResult, Student, Term } from '../../../core/sch
 import { loader } from '../../../shared/loader.utils';
 import { scrollToWhileLoading } from '../../../shared/scroll-to.utils';
 import { addMinutes, weekdayNames } from '../../../shared/dates.utils';
-import { countKey, currentTerm } from '../../../shared/labels.utils';
+import { countKey } from '../../../shared/labels.utils';
 import { ClassWaitlistComponent } from './class-waitlist/class-waitlist.component';
 import { EnrolmentsService, RoleGap } from './enrolments.service';
 import { isFull, placesText } from './full-class/full-class.utils';
@@ -81,10 +81,11 @@ export class EnrolmentsComponent {
     return { terms, students: students.data };
   });
   protected readonly terms = computed<Term[]>(() => this.setup.value()?.terms ?? []);
+  private readonly currentTerm = computed(() => this.terms().find((t) => t.current));
   /** The one a link names, or the current one, until another is chosen. */
   protected readonly termId = linkedSignal<number | null>(() => {
     const asked = this.terms().find((t) => t.id === Number(this.inTerm()));
-    return (asked ?? currentTerm(this.terms(), this.clock.today()))?.id ?? null;
+    return (asked ?? this.currentTerm())?.id ?? null;
   });
   /** The classes of that term with who is in them; null while there is no term. */
   protected readonly overview = loader(
@@ -154,8 +155,7 @@ export class EnrolmentsComponent {
   protected pickTerm(id: number | null): void {
     if (!id || id === this.termId()) return;
     this.termId.set(id);
-    const current = currentTerm(this.terms(), this.clock.today())?.id;
-    this.writeAddress({ inTerm: id === current ? null : id, openClass: null });
+    this.writeAddress({ inTerm: id === this.currentTerm()?.id ? null : id, openClass: null });
   }
 
   /** The term and the last class opened, so coming back from a student finds them. */

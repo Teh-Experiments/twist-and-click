@@ -8,9 +8,8 @@ import { enrolmentSpan } from '../../../../../shared/enrolment.utils';
 import { SelectComponent } from '../../../../../shared/forms/select/select.component';
 import { keyedOptions } from '../../../../../shared/forms/select/select.utils';
 import { ROLES } from '../../../../../shared/labels.utils';
-import { schoolMoney, priceUnitOf } from '../../../../../shared/money.utils';
+import { schoolMoney } from '../../../../../shared/money.utils';
 import {
-  bundledClasses,
   classPriceOptions,
   planChoices,
   priceEach,
@@ -54,13 +53,10 @@ export class StudentClassesComponent {
   protected readonly roleOptions = keyedOptions(ROLES, 'roles.');
 
   private readonly weekdays = computed(() => weekdayNames(this.language.current(), 'short'));
-  private readonly bundled = computed(() =>
-    bundledClasses(this.items(), (e) => this.termOf(e), this.today()),
-  );
   protected readonly rows = computed(() =>
     this.items().map((e) => {
       const dates = enrolmentSpan(e, this.language.current(), this.today());
-      const term = this.termOf(e);
+      const term = this.terms().find((t) => t.id === e.term_id);
       const prices = classPriceOptions(term, e.dance_class_id);
       const open = this.editable() && !dates.ended;
       const partner = !dates.ended ? (e.partner ?? null) : null;
@@ -79,13 +75,8 @@ export class StudentClassesComponent {
             ? { unit: prices[0].price_unit, amount: priceEach(prices[0], !!partner) }
             : null,
         /** A bundle of the term is charged instead of what this class costs alone. */
-        bundled: open && this.bundled().has(e.id),
-        plan: priceUnitOf(e, term),
+        bundled: open && !!e.bundled,
       };
     }),
   );
-
-  private termOf(e: Enrolment): Term | undefined {
-    return this.terms().find((t) => t.id === e.term_id);
-  }
 }
