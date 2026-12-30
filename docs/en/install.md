@@ -26,8 +26,9 @@ use similar names.
 
 In your hosting panel, find **Select PHP Version** or **MultiPHP Manager**
 (in Plesk: **PHP Settings**). Choose **8.3** or newer for your domain and
-save. If the panel lists PHP's extensions there, turn on **zip**: the app only
-needs it to add a skin from a ZIP file.
+save. If the panel lists PHP's extensions there, turn on **zip** and
+**sodium**: the app only needs the first to add a skin from a ZIP file, and the
+second to tell you when a new version is out.
 
 ## 2. Create the app's address
 
@@ -311,7 +312,9 @@ details change, correct the `DB_` values in `api/.env`.
 **Starting again from a downloaded copy.**
 
 1. Install the app on the new hosting as in steps 1 to 5, with a new, empty
-   database. Any school name and manager will do: the copy replaces them.
+   database. Use the newest version, never an older one than the school had:
+   the app refuses a copy saved by a newer version than itself. Any school
+   name and manager will do: the copy replaces them.
 2. In the File Manager, open the new `api/.env` and replace its `APP_KEY` line
    with the one from the `api/.env` you kept.
 3. Log in and open **Settings > System**. The app saves its first copy, which
@@ -416,5 +419,4 @@ if it is an H.264 video of up to 200 MB.
 
 **Your own server with nginx.** For technical people: the zip includes
 `nginx.conf.example` with the configuration equivalent to the `.htaccess`
-files. If you installed an earlier version, add `client_max_body_size` and
-`media-src` from the new example, which recap videos need.
+files.

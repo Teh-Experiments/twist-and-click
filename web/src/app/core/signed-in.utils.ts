@@ -1,6 +1,8 @@
+import { installKey } from './install-key.utils';
+
 /** Per install: two schools in folders of one website have accounts of their own. */
 function key(): string {
-  return 'tc.account:' + new URL(document.baseURI).pathname;
+  return installKey('account');
 }
 
 /** Notes who this browser is logged in as, for its other tabs. */

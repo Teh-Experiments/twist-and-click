@@ -64,6 +64,9 @@ return [
             // Each query sees what others have saved by then. With the server's default, a
             // request that waited its turn for a lock would go on with what it read before.
             'isolation_level' => 'READ COMMITTED',
+            // The app writes its times in UTC. A database left on the hosting's local time would read
+            // them as local: an hour that the clock change skips is refused, and the others move.
+            'timezone' => '+00:00',
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
@@ -87,6 +90,9 @@ return [
             // Each query sees what others have saved by then. With the server's default, a
             // request that waited its turn for a lock would go on with what it read before.
             'isolation_level' => 'READ COMMITTED',
+            // The app writes its times in UTC. A database left on the hosting's local time would read
+            // them as local: an hour that the clock change skips is refused, and the others move.
+            'timezone' => '+00:00',
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),

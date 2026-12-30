@@ -102,7 +102,7 @@ export interface Backup {
 /** How one check of Settings > System > Health went; unknown = could not be checked here. */
 export type HealthState = 'ok' | 'warn' | 'fail' | 'unknown';
 
-/** One check: https, debug, env_private, cron, mail, sender, writable, own_files, copies, disk, php, zip, two_factor, recaps or push. */
+/** One check: https, debug, env_private, cron, mail, sender, writable, own_files, copies, disk, php, zip, sodium, two_factor, recaps or push. */
 export interface HealthCheck {
   key: string;
   state: HealthState;

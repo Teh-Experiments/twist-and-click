@@ -74,6 +74,8 @@ class BackupController extends Controller
         abort_if($this->backups->path($name) === null, 404);
         $this->confirmPassword($request);
         try {
+            // Before the copy of now and the line in the activity log: a copy that is refused changes nothing.
+            $restore->check($name);
             $before = $this->backups->create('restore', keep: $name);
             Audit::record('backup_restored', detail: $name);
             $rows = $restore->from($name);

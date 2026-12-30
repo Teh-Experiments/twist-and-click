@@ -131,7 +131,7 @@ return [
     | PHP extensions the app can do without. Each is a check of Settings >
     | System > Health, whose text says what is missing without it.
     */
-    'optional_extensions' => ['zip'],
+    'optional_extensions' => ['zip', 'sodium'],
 
     /*
     | Addresses of a proxy or CDN in front of the app whose X-Forwarded-For

@@ -27,6 +27,14 @@ class DatabaseRestore
         'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at',
     ];
 
+    /**
+     * The shape of a copy's file. A version that changes it writes a higher
+     * number, and the ones before refuse it. The copy saved before an update is
+     * written by the new version and is the way back to the old one: that copy
+     * keeps the old shape (docs/development.md, "Migrations that change data").
+     */
+    public const FORMAT = 1;
+
     /** A batch is sent before it gets longer than this: a server refuses a very long one (posters are kept in the rows). */
     private const BATCH_BYTES = 1_000_000;
 
@@ -41,17 +49,7 @@ class DatabaseRestore
     public function from(string $name): int
     {
         LongWork::allow();
-        $path = $this->copies->path($name) ?? throw new RuntimeException('No such copy.');
-        // Checked before anything is deleted.
-        if (! DatabaseBackup::isWhole($path)) {
-            throw new RuntimeException('This copy is damaged: part of it is missing.');
-        }
-        $file = gzopen($path, 'rb') ?: throw new RuntimeException('Cannot read the copy.');
-        $meta = json_decode((string) gzgets($file), true);
-        if (($meta['app'] ?? null) !== 'twist-and-click') {
-            gzclose($file);
-            throw new RuntimeException('This file is not a Twist and Click copy.');
-        }
+        [$file, $meta] = $this->open($name);
 
         $tables = $this->copies->tables();
         $kept = $this->accessNow();
@@ -100,6 +98,40 @@ class DatabaseRestore
         $this->recaps->spareLeftBehind();
 
         return $count;
+    }
+
+    /** Says why a copy can't be put back, by throwing: asked before the data of now is saved or deleted. */
+    public function check(string $name): void
+    {
+        gzclose($this->open($name)[0]);
+    }
+
+    /**
+     * Opens a copy that can be put back, past its first line, with what that line says.
+     *
+     * @return array{resource, array<string, mixed>}
+     */
+    private function open(string $name): array
+    {
+        $path = $this->copies->path($name) ?? throw new RuntimeException('No such copy.');
+        if (! DatabaseBackup::isWhole($path)) {
+            throw new RuntimeException('This copy is damaged: part of it is missing.');
+        }
+        $file = gzopen($path, 'rb') ?: throw new RuntimeException('Cannot read the copy.');
+        $meta = json_decode((string) gzgets($file), true);
+        // A newer version's copy holds what this one has no place for: it would be left out without a word.
+        $unknown = array_diff($meta['migrations'] ?? [], DB::table('migrations')->pluck('migration')->all());
+        $problem = match (true) {
+            ($meta['app'] ?? null) !== 'twist-and-click' => 'This file is not a Twist and Click copy.',
+            ($meta['format'] ?? self::FORMAT) > self::FORMAT, $unknown !== [] => (string) __('system.copy_newer', ['version' => $meta['version'] ?? '?']),
+            default => null,
+        };
+        if ($problem !== null) {
+            gzclose($file);
+            throw new RuntimeException($problem);
+        }
+
+        return [$file, $meta];
     }
 
     /**

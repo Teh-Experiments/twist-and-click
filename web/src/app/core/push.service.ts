@@ -3,14 +3,15 @@ import { Router } from '@angular/router';
 import { NoticeGroup, NoticeWays, PushDevice, PushHere, PushStatus } from './models/push.model';
 import { storeFlag, storedFlag } from '../shared/stored-flag.utils';
 import { BulletinBoardService } from './bulletin-board.service';
+import { installKey } from './install-key.utils';
 import { ownAnswers, ownSignal } from './own.utils';
 import { NoticesService } from './notices.service';
 import { PushApiService } from './push-api.service';
 import { PushBrowserService } from './push-browser.service';
 import { SessionService } from './session.service';
 
-/** Where this browser remembers whose notifications it shows. */
-const KEPT = 'push-device';
+/** Where this browser remembers whose notifications it shows, at this school. */
+const keptKey = () => installKey('push-device');
 
 interface Kept {
   user: number;
@@ -204,7 +205,7 @@ export class PushService {
   }
 
   private hadKey(): string {
-    return `tc.push-had.${this.session.user()?.id}`;
+    return installKey(`push-had.${this.session.user()?.id}`);
   }
 
   private setHad(on: boolean): void {
@@ -215,7 +216,7 @@ export class PushService {
   /** What this browser remembers, when it is about whoever is logged in. */
   private kept(): Kept | null {
     try {
-      const kept = JSON.parse(localStorage.getItem(KEPT) ?? 'null') as Kept | null;
+      const kept = JSON.parse(localStorage.getItem(keptKey()) ?? 'null') as Kept | null;
       return kept?.user === this.session.user()?.id ? kept : null;
     } catch {
       return null;
@@ -224,7 +225,7 @@ export class PushService {
 
   private keep(kept: Kept): void {
     try {
-      localStorage.setItem(KEPT, JSON.stringify(kept));
+      localStorage.setItem(keptKey(), JSON.stringify(kept));
     } catch {
       // Without storage the next visit turns them off here.
     }
@@ -233,7 +234,7 @@ export class PushService {
   private forget(): void {
     this.device.set(null);
     try {
-      localStorage.removeItem(KEPT);
+      localStorage.removeItem(keptKey());
     } catch {
       // Nothing was kept.
     }

@@ -929,6 +929,11 @@
         "ok": "Activa: se pueden añadir estilos desde un ZIP.",
         "warn": "Desactivada, así que no se pueden añadir estilos desde un ZIP. Activa la extensión zip en el panel del hosting, donde se elige la versión de PHP. Todo lo demás funciona sin ella."
       },
+      "sodium": {
+        "title": "Extensión sodium de PHP",
+        "ok": "Activa: la aplicación puede comprobar que el aviso de una versión nueva es auténtico.",
+        "warn": "Desactivada, así que la aplicación no puede comprobar que el aviso de una versión nueva es auténtico y nunca lo muestra. Activa la extensión sodium en el panel del hosting, donde se elige la versión de PHP. Todo lo demás funciona sin ella."
+      },
       "two_factor": {
         "title": "Acceso en dos pasos de los gestores",
         "ok": "Todos los gestores entran también con un código de una aplicación de autenticación.",

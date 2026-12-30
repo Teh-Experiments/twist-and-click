@@ -81,6 +81,8 @@ class Installer
      */
     public function install(array $db, array $school, string $appUrl): User
     {
+        // Every table is made here, and then the example school: a table cut half way is hard to mend.
+        LongWork::allow();
         $connection = $this->connectionConfig($db);
         $this->assertCanConnect($connection);
         $this->assertNoSchool($connection);
@@ -120,8 +122,6 @@ class Installer
         if (! empty($school['demo_data']) && DanceClass::query()->doesntExist()) {
             // The example school's data and look; the school keeps the name it typed.
             $example = DemoSchools::get($school['demo_school'] ?? null);
-            // Cabaret's hundred students and a year of classes take a while on slow hosting.
-            LongWork::allow();
             app(DemoSchool::class)->build(school: $example);
             Setting::current()->update(['skin' => $example->skin()]);
         }

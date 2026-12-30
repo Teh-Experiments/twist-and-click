@@ -63,7 +63,7 @@ class HealthTest extends TestCase
 
         $states = $this->states();
 
-        $this->assertSame(['https', 'debug', 'env_private', 'cron', 'mail', 'sender', 'writable', 'own_files', 'copies', 'disk', 'php', 'zip', 'two_factor', 'push'], array_keys($states));
+        $this->assertSame(['https', 'debug', 'env_private', 'cron', 'mail', 'sender', 'writable', 'own_files', 'copies', 'disk', 'php', 'zip', 'sodium', 'two_factor', 'push'], array_keys($states));
         foreach (['https', 'debug', 'env_private', 'cron', 'mail', 'sender', 'writable'] as $key) {
             $this->assertSame('ok', $states[$key], $key);
         }

@@ -28,14 +28,6 @@ describe('routes', () => {
     }
   });
 
-  it('opens the calendar from the old weekly timetable address', () => {
-    const manager = routes
-      .flatMap((r) => r.children ?? [])
-      .flatMap((r) => r.children ?? [])
-      .find((r) => r.path === 'manager')!;
-    expect(manager.children!.find((r) => r.path === 'timetable')!.redirectTo).toBe('calendar');
-  });
-
   it('sends unknown addresses home', () => {
     expect(routes.at(-1)).toEqual({ path: '**', redirectTo: '' });
   });

@@ -116,6 +116,18 @@ class InstallTest extends TestCase
         $this->postJson('/api/install', $this->payload())->assertForbidden();
     }
 
+    /** Hosting gives a page half a minute, and making every table can take longer on a slow one. */
+    public function test_install_asks_for_more_time_than_a_page_gets(): void
+    {
+        ini_set('max_execution_time', '30');
+        try {
+            $this->postJson('/api/install', $this->payload())->assertCreated();
+            $this->assertSame('300', (string) ini_get('max_execution_time'));
+        } finally {
+            set_time_limit(0);
+        }
+    }
+
     public function test_in_a_subfolder_the_login_cookie_stays_inside_it(): void
     {
         $this->withServerVariables(['SCRIPT_NAME' => '/classes/api/public/index.php'])

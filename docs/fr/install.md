@@ -31,8 +31,10 @@ restent en anglais ; les autres panneaux ont des noms proches.
 Dans le panneau de votre hébergement, cherchez **Sélectionner une version de
 PHP** (Select PHP Version) ou **MultiPHP Manager** (dans Plesk : **Paramètres
 PHP**). Choisissez **8.3** ou plus récent pour votre domaine et enregistrez.
-Si le panneau y montre les extensions de PHP, activez **zip** : l'application n'en
-a besoin que pour ajouter un habillage depuis un fichier ZIP.
+Si le panneau y montre les extensions de PHP, activez **zip** et **sodium** :
+l'application n'a besoin de la première que pour ajouter un habillage depuis un
+fichier ZIP, et de la seconde que pour vous prévenir qu'une nouvelle version est
+sortie.
 
 ## 2. Créer l'adresse de l'application
 
@@ -356,8 +358,10 @@ changent, corrigez les valeurs `DB_` dans `api/.env`.
 **Repartir d'une copie téléchargée.**
 
 1. Installez l'application chez le nouvel hébergeur comme aux étapes 1 à 5,
-   avec une base de données neuve et vide. N'importe quel nom d'école et
-   n'importe quel responsable conviennent : la copie les remplace.
+   avec une base de données neuve et vide. Prenez la version la plus récente,
+   jamais une version plus ancienne que celle de l'école : l'application refuse
+   une copie enregistrée avec une version plus récente que la sienne. N'importe quel
+   nom d'école et n'importe quel responsable conviennent : la copie les remplace.
 2. Dans le gestionnaire de fichiers, ouvrez le nouveau `api/.env` et remplacez
    sa ligne `APP_KEY` par celle du `api/.env` que vous avez gardé.
 3. Connectez-vous et ouvrez **Paramètres > Système**. L'application enregistre
@@ -479,6 +483,4 @@ si c'est une vidéo H.264 de 200 Mo au maximum.
 
 **Votre propre serveur avec nginx.** Pour les personnes à l'aise avec la
 technique : le zip contient `nginx.conf.example`, avec la configuration
-équivalente aux fichiers `.htaccess`. Si vous avez installé une version
-antérieure, ajoutez `client_max_body_size` et `media-src` du nouvel exemple : les
-vidéos récap en ont besoin.
+équivalente aux fichiers `.htaccess`.

@@ -8,6 +8,7 @@ import { PushApiService } from './push-api.service';
 import { PushBrowserService } from './push-browser.service';
 import { PushService } from './push.service';
 import { BulletinBoardService } from './bulletin-board.service';
+import { installKey } from './install-key.utils';
 import { NoticesService } from './notices.service';
 import { SessionService } from './session.service';
 
@@ -53,7 +54,7 @@ describe('PushService', () => {
     return { push: TestBed.inject(PushService), api: api.mock, browser, session };
   }
   const keep = (user: number, device: number, endpoint = 'https://push/now') =>
-    localStorage.setItem('push-device', JSON.stringify({ user, device, endpoint }));
+    localStorage.setItem(installKey('push-device'), JSON.stringify({ user, device, endpoint }));
 
   beforeEach(() => {
     localStorage.clear();
@@ -186,7 +187,11 @@ describe('PushService', () => {
     it.each([
       ['they are of someone else who used this browser', () => keep(2, 4), mine],
       ['this device was taken off from another one', () => keep(1, 9), mine],
-      ['nobody remembers whose they are', () => localStorage.setItem('push-device', '{'), mine],
+      [
+        'nobody remembers whose they are',
+        () => localStorage.setItem(installKey('push-device'), '{'),
+        mine,
+      ],
     ])('turns them off when %s', async (_why, before, status) => {
       before();
       const { push, browser, api } = setup(status);
@@ -194,7 +199,7 @@ describe('PushService', () => {
       expect(browser.unsubscribe).toHaveBeenCalled();
       expect(api.addDevice).not.toHaveBeenCalled();
       expect(push.here()).toBe('off');
-      expect(localStorage.getItem('push-device')).toBeNull();
+      expect(localStorage.getItem(installKey('push-device'))).toBeNull();
     });
 
     it('takes this device off when the permission is gone, so the news goes by email', async () => {
@@ -272,7 +277,30 @@ describe('PushService', () => {
     await push.refresh();
     session.user.set(null);
     await push.leave();
-    expect([now, localStorage.getItem('push-device'), push.device()]).toEqual([null, null, null]);
+    expect([now, localStorage.getItem(installKey('push-device')), push.device()]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it('leaves alone what another school in a folder of the same website keeps', async () => {
+    const base = document.createElement('base');
+    document.head.append(base);
+    try {
+      base.href = '/swing/';
+      keep(7, 4);
+      // At the other school they are someone else, who never turned them on.
+      base.href = '/tango/';
+      now = null;
+      const { push } = setup(pushStatus(), { ...studentUser, id: 3 });
+      await push.refresh();
+      expect(push.here()).toBe('off');
+      base.href = '/swing/';
+      expect(localStorage.getItem(installKey('push-device'))).toContain('"device":4');
+    } finally {
+      base.remove();
+    }
   });
 
   it('takes another device off, sends a test and saves how they want the news', async () => {

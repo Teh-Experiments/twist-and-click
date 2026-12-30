@@ -10,6 +10,7 @@ return [
     'test_email_failed' => 'L\'e-mail n\'a pas pu être envoyé : :error',
     'backup_failed' => 'Impossible d\'enregistrer une copie de la base de données : :error',
     'restore_failed' => 'Impossible de restaurer la copie : :error',
+    'copy_newer' => 'Cette copie a été enregistrée avec la version :version, plus récente que celle installée ici. Mettez d\'abord l\'application à jour, puis restaurez la copie.',
     'https_needs_https' => 'Ouvrez d\'abord l\'application en https://, pour vérifier que le certificat fonctionne.',
     'https_not_writable' => 'L\'application ne peut pas modifier son fichier .htaccess ici. Demandez à votre hébergeur de forcer HTTPS.',
     'demo_locked' => 'Non disponible dans la démo.',
