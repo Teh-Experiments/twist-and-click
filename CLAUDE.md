@@ -187,8 +187,10 @@ only through `@spartan-ng/helm/<name>`.
   no list.
 - "Are you sure?" is a 409 made by `App\Support\System\AskFirst`, and "done, with
   nothing to say" is `response()->noContent()`. The rules for a person's name,
-  email, phone and password come from `App\Rules\PersonRules`. `{student}`,
-  `{teacher}` and `{manager}` in a route only find someone of that role.
+  email and phone, and for asking their password again, come from
+  `App\Rules\PersonRules`; a new password follows `Password::defaults()`.
+  `{student}`, `{teacher}` and `{manager}` in a route only find someone of that
+  role whose data was not deleted.
 - What a school can switch off refuses with `App\Support\System\SwitchedOff`, never
   a bare 403: a page left open then says why.
 - Whatever takes the school's data out or can't be undone (a copy of the

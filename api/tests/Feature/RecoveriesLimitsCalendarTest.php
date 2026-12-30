@@ -8,7 +8,6 @@ use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Discipline;
 use App\Models\Enrolment;
-use App\Models\Room;
 use App\Models\Setting;
 use App\Models\StudentPause;
 use App\Models\Term;

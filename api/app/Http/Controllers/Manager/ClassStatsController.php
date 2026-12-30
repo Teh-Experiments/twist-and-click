@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Manager;
 
 use App\Http\Controllers\Controller;
 use App\Models\DanceClass;
-use App\Models\Term;
 use App\Support\Schedule\SchoolClock;
 use App\Support\Stats\ClassStats;
 use Illuminate\Http\JsonResponse;

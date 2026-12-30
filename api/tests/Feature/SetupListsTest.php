@@ -7,7 +7,6 @@ use App\Models\Discipline;
 use App\Models\Enrolment;
 use App\Models\Holiday;
 use App\Models\Room;
-use App\Models\Term;
 use App\Models\User;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;

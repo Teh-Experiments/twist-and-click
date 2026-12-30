@@ -248,7 +248,7 @@ class PartnerNoticesTest extends CouplesTestCase
         $this->assertSame('2027-02-02', $this->lastMail()->session->date->toDateString());
     }
 
-    public function test_a_pause_deleted_and_typed_again_never_says_they_are_back(): void
+    public function test_a_pause_deleted_and_typed_again_with_longer_dates_never_says_they_are_back(): void
     {
         $id = $this->pause('2027-01-18', '2027-01-24');
         $this->at('2027-01-11 11:00:00');

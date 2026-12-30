@@ -540,8 +540,8 @@ a copy when the class has changed since. A query on `dance_classes`, or on
 `api/routes/api.php` says who may call what: the manager's routes are in the
 `manager-*.php` files beside it, a teacher's in `teacher.php` and a student's in
 `student.php`. `WhoMayOpenRoutesTest` fails when a route is open to someone it
-should not be. What a class of `App\Http\Controllers` checks about a person
-(name, email, password) comes from `App\Rules\PersonRules`.
+should not be. The rules for a person's name, email and phone are in
+`App\Rules\PersonRules`.
 
 Until the install wizard has run, the API answers only `GET /api/session` and
 the `/api/install` endpoints. The wizard writes `api/.env`, creates the

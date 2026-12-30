@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\DanceClassResource;
 use App\Models\DanceClass;
 use App\Models\Level;
-use App\Models\Room;
 use App\Rules\PersonRules;
 use App\Support\Mail\SchoolMail;
 use App\Support\Schedule\ClassEdit;

@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\Cache;
  */
 class ScheduledTask
 {
-    private const SEEN = 'scheduled-task:seen';
+    /** An old name, kept so that installs don't forget when it last ran. */
+    private const SEEN = 'spot-alerts:cron-seen';
 
     /** It is running now. */
     public static function mark(): void

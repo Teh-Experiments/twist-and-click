@@ -23,6 +23,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\TrustProxies as BaseTrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -46,6 +47,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToPriorityList(after: EncryptCookies::class, append: OpenDemoCopy::class);
         // Logged out before "auth" checks, so a deactivated account gets a 401.
         $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: EnsureActiveUser::class);
+        // Whose page it is comes before looking up {student}: a "not found" says nothing to who may not ask.
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnsureRole::class);
         // A password change or reset logs the account out everywhere else.
         $middleware->authenticateSessions();
         $middleware->append([SecurityHeaders::class, RequireHttps::class]);

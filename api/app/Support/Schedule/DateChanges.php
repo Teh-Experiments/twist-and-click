@@ -6,7 +6,6 @@ use App\Enums\SessionStatus;
 use App\Mail\SessionMoved;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
-use App\Models\Room;
 use App\Models\User;
 use App\Support\Attendance\Rosters;
 use App\Support\Mail\SchoolMail;

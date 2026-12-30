@@ -73,7 +73,8 @@ class TermCharges
         $enrolments = Enrolment::query()->with('term')->where('term_id', $term->id)->get();
         $expected = $this->forecast->renewals($term);
         $all = $enrolments->toBase()->concat($expected);
-        $owed = $all->map(fn (Enrolment $e) => OwedClass::of($e, $term))->filter()->values();
+        $owes = $all->map(fn (Enrolment $e) => OwedClass::of($e, $term));
+        $owed = $owes->filter()->values();
         // A role change splits an enrolment, still one.
         $who = fn (Enrolment $e) => $e->user_id.'-'.$e->dance_class_id;
 
@@ -91,7 +92,7 @@ class TermCharges
                 'students' => $enrolments->unique('user_id')->count(),
                 'enrolments' => $enrolments->unique($who)->count(),
                 'to_renew' => $expected->count(),
-                'unpriced' => $all->filter(fn (Enrolment $e) => OwedClass::of($e, $term) === null)->unique($who)->count(),
+                'unpriced' => $all->filter(fn (Enrolment $e, int $i) => $owes[$i] === null)->unique($who)->count(),
                 'enrolled' => 0.0,
                 'projected' => 0.0,
                 // How many pay each option.

@@ -2,13 +2,10 @@
 
 namespace App\Http\Controllers\Manager;
 
-use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ClassSummary;
-use App\Models\Term;
 use App\Models\User;
 use App\Support\Achievements\Achievements;
-use App\Support\Attendance\Absences;
 use App\Support\Progress\StudentHistory;
 use App\Support\Progress\StudentLevels;
 use App\Support\Schedule\SchoolClock;
