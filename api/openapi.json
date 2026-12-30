@@ -24312,6 +24312,10 @@
                                         "demo_data": {
                                             "type": "boolean"
                                         },
+                                        "demo_own_students": {
+                                            "type": "integer",
+                                            "description": "The school's own students who lose their enrolments when the example goes."
+                                        },
                                         "https": {
                                             "type": "object",
                                             "properties": {
@@ -24356,6 +24360,7 @@
                                         "database",
                                         "mail",
                                         "demo_data",
+                                        "demo_own_students",
                                         "https",
                                         "cron"
                                     ]
@@ -24776,6 +24781,10 @@
                                         "demo_data": {
                                             "type": "boolean"
                                         },
+                                        "demo_own_students": {
+                                            "type": "integer",
+                                            "description": "The school's own students who lose their enrolments when the example goes."
+                                        },
                                         "https": {
                                             "type": "object",
                                             "properties": {
@@ -24820,6 +24829,7 @@
                                         "database",
                                         "mail",
                                         "demo_data",
+                                        "demo_own_students",
                                         "https",
                                         "cron"
                                     ]
@@ -24911,6 +24921,16 @@
                 "tags": [
                     "System"
                 ],
+                "parameters": [
+                    {
+                        "name": "current_password",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
                 "responses": {
                     "204": {
                         "description": "No content"
@@ -24933,6 +24953,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"

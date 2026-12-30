@@ -7,7 +7,7 @@ import { health, systemInfo } from '../../../../../testing/fixtures';
 import {
   clickButton,
   fill,
-  mockDialogs,
+  formDialogs,
   mockNotify,
   mockService,
   provideTestApp,
@@ -38,7 +38,7 @@ describe('SystemTabComponent', () => {
         provideTestApp(),
         api.provider,
         notify.provider,
-        mockDialogs(...answers).provider,
+        formDialogs(...answers).provider,
       ],
     });
     const fixture = TestBed.createComponent(SystemTabComponent);
@@ -72,8 +72,11 @@ describe('SystemTabComponent', () => {
     expect(api.activity).toHaveBeenCalledTimes(2);
   });
 
-  it('shows the version and guides, and removes the demo data after asking', async () => {
-    const { fixture, el, tab, api, notify, changed } = await render(systemInfo(), [false, true]);
+  it('shows the version and guides, and removes the example data once the password is typed', async () => {
+    const { fixture, el, tab, api, notify, changed } = await render(systemInfo(), [
+      undefined,
+      { current_password: 'secret' },
+    ]);
     TestBed.inject(LanguageService).current.set('en');
     expect(textOf(el)).toContain('1.0.0');
     expect(el.querySelector('img[src="logo.svg"]')!.getAttribute('alt')).toBe('Twist and Click');
@@ -85,7 +88,7 @@ describe('SystemTabComponent', () => {
     expect(api.removeDemoData).not.toHaveBeenCalled();
     clickButton(el, 'settings.system.removeDemo');
     await settle(fixture);
-    expect(api.removeDemoData).toHaveBeenCalled();
+    expect(api.removeDemoData).toHaveBeenCalledWith('secret');
     expect(changed).toHaveBeenCalledWith(expect.objectContaining({ demo_data: false }));
     expect(notify.success).toHaveBeenCalledWith('settings.system.demoRemoved');
   });
@@ -138,11 +141,12 @@ describe('SystemTabComponent', () => {
     );
   });
 
-  it('reports a failed demo removal', async () => {
-    const { fixture, api, notify } = await render(systemInfo(), [true]);
-    api.removeDemoData.mockRejectedValue(new Error('x'));
-    await fixture.componentInstance.removeDemo();
-    expect(notify.error).toHaveBeenCalledTimes(1);
+  it('says how many of the school’s own students are in the example classes', async () => {
+    const none = await render();
+    expect(textOf(none.el)).not.toContain('demoOwnStudents');
+    TestBed.resetTestingModule();
+    const some = await render(systemInfo({ demo_own_students: 3 }));
+    expect(textOf(some.el)).toContain('settings.system.demoOwnStudents.other');
   });
 
   it('hides the health panel and server details in the public demo', async () => {

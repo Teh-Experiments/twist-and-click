@@ -76,6 +76,8 @@ class SystemController extends Controller
                 ],
             ],
             'demo_data' => $demo->isLoaded(),
+            // The school's own students who lose their enrolments when the example goes.
+            'demo_own_students' => $demo->ownStudents(),
             'https' => [
                 'enabled' => (bool) $settings->force_https,
                 // Apache install from the release zip: the app can write its .htaccess.
@@ -226,8 +228,9 @@ class SystemController extends Controller
         return response()->json(['sent_to' => $to]);
     }
 
-    public function destroyDemoData(DemoSchool $demo): JsonResponse
+    public function destroyDemoData(Request $request, DemoSchool $demo): JsonResponse
     {
+        $request->validate(['current_password' => ['bail', 'required', 'string', 'current_password']]);
         $demo->remove();
 
         return response()->json(null, 204);

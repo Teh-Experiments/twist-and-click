@@ -200,7 +200,7 @@ class SystemTest extends TestCase
         $student = User::factory()->create(['email' => 'real@student.test']);
 
         $this->actingAs($this->manager)->getJson('/api/manager/system')->assertJsonPath('demo_data', true);
-        $this->actingAs($this->manager)->deleteJson('/api/manager/system/demo-data')->assertNoContent();
+        $this->actingAs($this->manager)->deleteJson('/api/manager/system/demo-data', ['current_password' => 'password'])->assertNoContent();
 
         $this->assertSame(0, DanceClass::query()->count());
         $this->assertSame(0, Enrolment::query()->count());
@@ -216,6 +216,26 @@ class SystemTest extends TestCase
         $this->actingAs($this->manager)->getJson('/api/manager/system')->assertJsonPath('demo_data', false);
     }
 
+    public function test_removing_the_example_asks_for_the_password_and_says_who_of_the_school_is_in_it(): void
+    {
+        app(DemoSchool::class)->build();
+        $system = fn () => $this->actingAs($this->manager)->getJson('/api/manager/system')->assertOk()->json('demo_own_students');
+        $this->assertSame(0, $system());
+        $student = User::factory()->create();
+        $example = DanceClass::query()->firstOrFail();
+        foreach (Term::query()->limit(2)->pluck('id') as $term) {
+            Enrolment::query()->create(['user_id' => $student->id, 'dance_class_id' => $example->id, 'term_id' => $term, 'role' => 'leader']);
+        }
+        $this->assertSame(1, $system());
+
+        $this->deleteJson('/api/manager/system/demo-data')->assertJsonValidationErrors('current_password');
+        $this->deleteJson('/api/manager/system/demo-data', ['current_password' => 'wrong'])->assertJsonValidationErrors('current_password');
+        $this->assertGreaterThan(0, DanceClass::query()->count());
+
+        $this->deleteJson('/api/manager/system/demo-data', ['current_password' => 'password'])->assertNoContent();
+        $this->assertSame([0, 0], [$system(), Enrolment::query()->count()]);
+    }
+
     public function test_an_example_room_and_discipline_stay_while_a_class_of_the_school_uses_them(): void
     {
         app(DemoSchool::class)->build();
@@ -225,7 +245,7 @@ class SystemTest extends TestCase
         // From another day on it is held in a second room.
         $own->scheduleChange()->create($own->only(['weekday', 'starts_at', 'duration_minutes']) + ['room_id' => $other->id, 'from_date' => '2099-01-01']);
 
-        $this->actingAs($this->manager)->deleteJson('/api/manager/system/demo-data')->assertNoContent();
+        $this->actingAs($this->manager)->deleteJson('/api/manager/system/demo-data', ['current_password' => 'password'])->assertNoContent();
 
         $this->assertSame([$own->id], DanceClass::query()->pluck('id')->all());
         $this->assertSame([$own->discipline_id], Discipline::query()->pluck('id')->all());

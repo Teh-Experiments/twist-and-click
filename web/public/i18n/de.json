@@ -678,9 +678,13 @@
       "testSent": "Test-E-Mail an {{to}} gesendet.",
       "demo": "Beispieldaten",
       "demoLoaded": "Die Beispielschule aus der Installation ist noch da. Entferne sie, bevor du die App richtig nutzt.",
+      "demoOwnStudents": {
+        "one": "{{n}} Person aus deiner eigenen Schule ist in Kursen oder Kursblöcken des Beispiels angemeldet: Diese Anmeldung und ihre Anwesenheiten werden mit gelöscht.",
+        "other": "{{n}} Personen aus deiner eigenen Schule sind in Kursen oder Kursblöcken des Beispiels angemeldet: Diese Anmeldungen und ihre Anwesenheiten werden mit gelöscht."
+      },
       "removeDemo": "Beispieldaten entfernen",
       "removeDemoTitle": "Beispieldaten entfernen?",
-      "removeDemoMessage": "Das löscht die Teilnehmenden, Tanzstile, Räume, Kursblöcke, Kurse und freien Tage des Beispiels und alles, was davon abhängt (Anmeldungen, Abwesenheiten oder Level, die du zu einem Beispielstil hinzugefügt hast). Was du separat angelegt hast, bleibt. Das lässt sich nicht rückgängig machen.",
+      "removeDemoMessage": "Das löscht die Teilnehmenden, Tanzstile, Räume, Kursblöcke, Kurse und freien Tage des Beispiels und alles, was davon abhängt (Anmeldungen, Abwesenheiten oder Level, die du zu einem Beispielstil hinzugefügt hast). Deine eigenen Teilnehmenden bleiben, aber nicht ihre Anmeldungen und Anwesenheiten in den Kursen und Kursblöcken des Beispiels. Was du sonst separat angelegt hast, bleibt. Das lässt sich nicht rückgängig machen.",
       "demoRemoved": "Beispieldaten entfernt.",
       "mailHost": "Postausgangsserver (SMTP)",
       "mailHostExample": "mail.meineschule.de",

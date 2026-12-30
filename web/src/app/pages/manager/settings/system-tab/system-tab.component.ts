@@ -1,12 +1,13 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { LanguageService } from '../../../../core/language.service';
 import { NotifyService } from '../../../../core/notify.service';
 import { SystemApiService } from '../../../../core/system-api.service';
 import { SystemInfo } from '../../../../core/school.model';
 import { SessionService } from '../../../../core/session.service';
-import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../../../../shared/dialog.service';
+import { countKey } from '../../../../shared/labels.utils';
 import { SavedSwitchComponent } from '../../../../shared/forms/saved-switch/saved-switch.component';
+import { withPassword } from '../../../../shared/password-prompt.utils';
 import { UI } from '../../../../shared/ui.imports';
 import { ActivityCardComponent } from './activity-card/activity-card.component';
 import { BackupsCardComponent } from './backups-card/backups-card.component';
@@ -49,7 +50,7 @@ export class SystemTabComponent {
   /** The system after a change (the demo data removed). */
   readonly changed = output<SystemInfo>();
 
-  protected readonly removing = signal(false);
+  protected readonly countKey = countKey;
 
   /** The guides ship with the release, next to the app, in every language. */
   protected guide(name: 'manager' | 'install'): string {
@@ -67,22 +68,21 @@ export class SystemTabComponent {
   }
 
   async removeDemo(): Promise<void> {
-    const ok = await confirm(this.dialogs, {
-      title: 'settings.system.removeDemoTitle',
-      message: 'settings.system.removeDemoMessage',
-      confirm: 'settings.system.removeDemo',
-      tone: 'danger',
-    });
-    if (!ok) return;
-    this.removing.set(true);
-    try {
-      await this.api.removeDemoData();
-      this.changed.emit(await this.api.system());
-      this.notify.success('settings.system.demoRemoved');
-    } catch (err) {
-      this.notify.error(err);
-    } finally {
-      this.removing.set(false);
-    }
+    const done = await withPassword(
+      this.dialogs,
+      {
+        title: 'settings.system.removeDemoTitle',
+        hint: 'settings.system.removeDemoMessage',
+        submitLabel: 'settings.system.removeDemo',
+        danger: true,
+      },
+      async (password) => {
+        await this.api.removeDemoData(password);
+        return this.api.system();
+      },
+    );
+    if (!done) return;
+    this.changed.emit(done);
+    this.notify.success('settings.system.demoRemoved');
   }
 }

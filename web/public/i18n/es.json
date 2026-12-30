@@ -678,9 +678,13 @@
       "testSent": "Correo de prueba enviado a {{to}}.",
       "demo": "Datos de ejemplo",
       "demoLoaded": "La escuela de ejemplo de la instalación sigue cargada. Quítala antes de empezar a usar la aplicación de verdad.",
+      "demoOwnStudents": {
+        "one": "{{n}} de tus propios alumnos está inscrito en las clases o periodos de ejemplo: esa inscripción y su asistencia también se borran.",
+        "other": "{{n}} de tus propios alumnos están inscritos en las clases o periodos de ejemplo: esas inscripciones y su asistencia también se borran."
+      },
       "removeDemo": "Quitar los datos de ejemplo",
       "removeDemoTitle": "¿Quitar los datos de ejemplo?",
-      "removeDemoMessage": "Se borran los alumnos, disciplinas, salas, periodos, clases y festivos de ejemplo, y todo lo que dependa de ellos (inscripciones, ausencias o niveles añadidos a una disciplina de ejemplo). Lo que hayas creado aparte se queda. No se puede deshacer.",
+      "removeDemoMessage": "Se borran los alumnos, disciplinas, salas, periodos, clases y festivos de ejemplo, y todo lo que dependa de ellos (inscripciones, ausencias o niveles añadidos a una disciplina de ejemplo). Tus propios alumnos se quedan, pero no sus inscripciones ni su asistencia en las clases y periodos de ejemplo. Lo demás que hayas creado aparte se queda. No se puede deshacer.",
       "demoRemoved": "Datos de ejemplo quitados.",
       "mailHost": "Servidor de correo saliente (SMTP)",
       "mailHostExample": "mail.miescuela.com",

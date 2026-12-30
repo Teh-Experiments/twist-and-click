@@ -101,13 +101,17 @@
           </h2>
           <p hlmCardDescription>{{ 'settings.system.demoLoaded' | translate }}</p>
         </div>
-        <div hlmCardContent>
+        <div hlmCardContent class="flex flex-col items-start gap-4">
+          @if (sys.demo_own_students; as n) {
+            <p class="text-sm">
+              {{ countKey('settings.system.demoOwnStudents', n) | translate: { n } }}
+            </p>
+          }
           <button
             hlmBtn
             variant="outline"
             class="text-destructive hover:text-destructive"
             (click)="removeDemo()"
-            [disabled]="removing()"
           >
             <ng-icon name="iconoirTrash" aria-hidden="true" />
             {{ 'settings.system.removeDemo' | translate }}

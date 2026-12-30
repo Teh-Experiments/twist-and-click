@@ -13981,6 +13981,8 @@ export interface operations {
               };
             };
             demo_data: boolean;
+            /** @description The school's own students who lose their enrolments when the example goes. */
+            demo_own_students: number;
             https: {
               enabled: boolean;
               /** @description Apache install from the release zip: the app can write its .htaccess. */
@@ -14144,6 +14146,8 @@ export interface operations {
               };
             };
             demo_data: boolean;
+            /** @description The school's own students who lose their enrolments when the example goes. */
+            demo_own_students: number;
             https: {
               enabled: boolean;
               /** @description Apache install from the release zip: the app can write its .htaccess. */
@@ -14209,7 +14213,9 @@ export interface operations {
   };
   'system.destroyDemoData': {
     parameters: {
-      query?: never;
+      query: {
+        current_password: string;
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -14224,6 +14230,7 @@ export interface operations {
         content?: never;
       };
       401: components['responses']['AuthenticationException'];
+      422: components['responses']['ValidationException'];
       /** @description Too many requests */
       429: {
         headers: {

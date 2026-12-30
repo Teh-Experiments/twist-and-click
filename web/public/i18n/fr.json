@@ -678,9 +678,13 @@
       "testSent": "E-mail de test envoyé à {{to}}.",
       "demo": "Données d'exemple",
       "demoLoaded": "L'école d'exemple de l'installation est toujours là. Supprimez-la avant d'utiliser l'application pour de vrai.",
+      "demoOwnStudents": {
+        "one": "{{n}} de vos propres élèves est inscrit dans les cours ou périodes d'exemple : cette inscription et ses présences seront aussi supprimées.",
+        "other": "{{n}} de vos propres élèves sont inscrits dans les cours ou périodes d'exemple : ces inscriptions et leurs présences seront aussi supprimées."
+      },
       "removeDemo": "Supprimer les données d'exemple",
       "removeDemoTitle": "Supprimer les données d'exemple ?",
-      "removeDemoMessage": "Cela supprime les élèves, disciplines, salles, périodes, cours et congés d'exemple, et tout ce qui en dépend (inscriptions, absences ou niveaux ajoutés à une discipline d'exemple). Ce que vous avez créé à part est conservé. Cette action est irréversible.",
+      "removeDemoMessage": "Cela supprime les élèves, disciplines, salles, périodes, cours et congés d'exemple, et tout ce qui en dépend (inscriptions, absences ou niveaux ajoutés à une discipline d'exemple). Vos propres élèves restent, mais pas leurs inscriptions ni leurs présences dans les cours et périodes d'exemple. Le reste de ce que vous avez créé à part est conservé. Cette action est irréversible.",
       "demoRemoved": "Données d'exemple supprimées.",
       "mailHost": "Serveur d'envoi (SMTP)",
       "mailHostExample": "mail.monecole.com",

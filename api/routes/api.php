@@ -107,7 +107,7 @@ Route::middleware('web')->group(function () {
                 Route::post('update', [SystemController::class, 'update'])->middleware('not-demo');
                 Route::put('mail', [SystemController::class, 'updateMail'])->middleware(['up-to-date', 'not-demo']);
                 Route::post('test-email', [SystemController::class, 'testEmail'])->middleware(['throttle:5,1,test-email', 'not-demo']);
-                Route::delete('demo-data', [SystemController::class, 'destroyDemoData'])->middleware(['up-to-date', 'not-demo']);
+                Route::delete('demo-data', [SystemController::class, 'destroyDemoData'])->middleware(['up-to-date', 'not-demo', 'throttle:6,1,demo-data']);
                 Route::get('outbox', [OutboxController::class, 'index'])->middleware('up-to-date');
                 Route::post('outbox/retry', [OutboxController::class, 'retry'])->middleware('up-to-date');
                 // Copies of the database stay reachable during an update, to go back if it fails.

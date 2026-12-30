@@ -10,6 +10,7 @@ use App\Models\ClassScheduleChange;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Discipline;
+use App\Models\Enrolment;
 use App\Models\Event;
 use App\Models\Holiday;
 use App\Models\Level;
@@ -26,6 +27,7 @@ use App\Support\Demo\Schools\DemoSchools;
 use App\Support\Demo\Schools\Swingeando;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -161,6 +163,23 @@ class DemoSchool
     public function isLoaded(): bool
     {
         return ! empty(Setting::current()->demo_data);
+    }
+
+    /**
+     * How many of the school's own students are in the example's classes or
+     * terms: remove() takes those enrolments and their attendance too.
+     */
+    public function ownStudents(): int
+    {
+        $max = Setting::current()->demo_data['max_ids'] ?? null;
+        if ($max === null) {
+            return 0;
+        }
+
+        return Enrolment::query()
+            ->where(fn (Builder $q) => $q->where('term_id', '<=', $max['Term'])->orWhere('dance_class_id', '<=', $max['DanceClass']))
+            ->whereRelation('user', 'email', 'not like', '%@'.self::EMAIL_DOMAIN)
+            ->distinct()->count('user_id');
     }
 
     /**
