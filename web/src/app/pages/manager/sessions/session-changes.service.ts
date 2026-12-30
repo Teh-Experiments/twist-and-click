@@ -177,7 +177,7 @@ export class SessionChangesService {
           notify: v.notify,
         }),
     });
-    return this.done(result, 'common.cancelled');
+    return this.done(result, 'calendar.cancelled');
   }
 
   private cancelPast(s: SessionDetail): Promise<boolean> {
@@ -208,7 +208,7 @@ export class SessionChangesService {
     try {
       return this.done(
         await this.dates.update(s.id, { status: 'cancelled', note: null, notify: false }),
-        'common.cancelled',
+        'calendar.cancelled',
       );
     } catch (err) {
       this.notify.error(err);

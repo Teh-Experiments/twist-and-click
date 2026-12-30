@@ -127,14 +127,20 @@ describe('SessionChangesService', () => {
   });
 
   it('cancels a date', async () => {
-    const { changes, api, notify } = setup({ note: '', notify: false });
-    expect(await changes.cancel(sessionDetail({ ends_at: inHours(3) }))).toBe(true);
+    const { changes, api, notify } = setup({ note: '', notify: false }, { note: '', notify: true });
+    const soon = sessionDetail({ ends_at: inHours(3) });
+    expect(await changes.cancel(soon)).toBe(true);
     expect(api.update).toHaveBeenCalledWith(100, {
       status: 'cancelled',
       note: null,
       notify: false,
     });
     expect(notify.success).toHaveBeenCalledWith('common.saved');
+
+    api.update.mockResolvedValueOnce({ data: {}, emails: { sent: 9, mail_configured: true } });
+    expect(await changes.cancel(soon)).toBe(true);
+    const who = 'told.students.other';
+    expect(notify.success).toHaveBeenLastCalledWith('calendar.cancelledTold', { who });
   });
 
   it('cancels a date already over without offering an email nobody needs', async () => {
