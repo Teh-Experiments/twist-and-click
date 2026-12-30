@@ -8,8 +8,9 @@ export interface ActionRunner {
   readonly busy: Signal<boolean>;
   /**
    * Runs it, then says `done` (a translation key, or how to pick one from the
-   * answer), or why it failed. Resolves with whether it worked. One at a time: the second click of a double click
-   * comes before the buttons are drawn as waiting, and does nothing.
+   * answer), or why it failed. Resolves with whether it worked. One at a time:
+   * the second click of a double click comes before the buttons are drawn as
+   * waiting, and does nothing.
    */
   run<T>(action: () => Promise<T>, done?: string | ((answer: T) => string)): Promise<boolean>;
 }

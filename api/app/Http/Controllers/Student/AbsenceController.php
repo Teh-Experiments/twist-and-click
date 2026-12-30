@@ -31,7 +31,7 @@ class AbsenceController extends Controller
      * not expected there.
      *
      * @response array{
-     *   data: list<AbsenceResource&array{session: SessionResource, can_withdraw: bool}>,
+     *   data: list<AbsenceResource&array{session: SessionResource, deadline: string, can_withdraw: bool}>,
      *   notice_hours: int,
      *   absence_limit: array{max: int, used: int, term_id: int, term: string}|null,
      *   recoveries: int,
@@ -73,7 +73,7 @@ class AbsenceController extends Controller
     /**
      * "I can't attend": report an absence for one of the student's sessions.
      *
-     * @response JsonResponse<array{data: AbsenceResource&array{session: SessionResource, can_withdraw: bool}}, 201>
+     * @response JsonResponse<array{data: AbsenceResource&array{session: SessionResource, deadline: string, can_withdraw: bool}}, 201>
      */
     public function store(Request $request, ClassSession $session): JsonResponse
     {
@@ -88,7 +88,7 @@ class AbsenceController extends Controller
      * "I'll be away": the same for several of their classes at once, all or none.
      *
      * @response JsonResponse<array{
-     *   data: list<AbsenceResource&array{session: SessionResource, can_withdraw: bool}>,
+     *   data: list<AbsenceResource&array{session: SessionResource, deadline: string, can_withdraw: bool}>,
      *   late: int
      * }, 201>
      */

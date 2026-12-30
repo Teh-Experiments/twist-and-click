@@ -21,9 +21,14 @@ export class StudentBadgesService {
 
   /** What the API answered, and for whom: another student logging in here starts empty. */
   private readonly answer = signal<{ user: number | undefined; data: Achievements } | null>(null);
+  /** The badges shown first as just chosen, until the API has answered. */
+  private readonly pins = signal<{ user: number | undefined; pinned: string[] } | null>(null);
   private readonly state = computed(() => {
     const a = this.answer();
-    return a && a.user === this.session.user()?.id ? a.data : null;
+    const pins = this.pins();
+    const me = this.session.user()?.id;
+    if (!a || a.user !== me) return null;
+    return pins && pins.user === me ? { ...a.data, pinned: pins.pinned } : a.data;
   });
 
   /** The school has achievements on. */
@@ -67,23 +72,25 @@ export class StudentBadgesService {
     const pinned = board.pinned.includes(ref)
       ? board.pinned.filter((p) => p !== ref)
       : [...board.pinned, ref];
-    // On screen at once, so a second pin before the answer adds to this one;
-    // the answer then only counts while nothing else has changed them.
-    const now = { ...board, pinned };
-    this.keep(now);
-    let after: Achievements = board;
+    // On screen at once, so a second pin before the answer adds to this one.
+    const pins = { user: this.session.user()?.id, pinned };
+    this.pins.set(pins);
     try {
-      after = await this.api.achievementPreferences({ pinned });
+      await this.prefer({ pinned });
     } catch (err) {
       this.notify.error(err);
     }
-    if (this.state() === now) this.keep(after);
+    if (this.pins() === pins) this.pins.set(null);
   }
 
   /** Fails when it could not be saved. */
   async setHidden(hidden: boolean): Promise<void> {
+    await this.prefer({ hidden });
+  }
+
+  private async prefer(prefs: { pinned?: string[]; hidden?: boolean }): Promise<void> {
     const mine = this.asking();
-    const data = await this.api.achievementPreferences({ hidden });
+    const data = await this.api.achievementPreferences(prefs);
     if (mine()) this.keep(data);
   }
 

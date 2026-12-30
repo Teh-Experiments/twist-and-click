@@ -3116,6 +3116,7 @@
     "inTime": "À temps",
     "late": "Hors délai",
     "lateHelp": "Les cours hors délai ne peuvent pas être rattrapés, et vous ne pourrez pas retirer l'absence.",
+    "turnedLate": "Certains étaient déjà hors délai : ces cours ne pourront pas être rattrapés, ni leur absence retirée.",
     "owedHelp": "Vous avez déjà rattrapé un cours à l'avance. Les absences signalées à temps le compensent, et vous ne pourrez pas retirer celles qui le compensent.",
     "partners": "Nous préviendrons {{names}}.",
     "over": {

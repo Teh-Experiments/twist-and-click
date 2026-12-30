@@ -19,6 +19,6 @@ export function keepHere(name: string, value: string | null, where: Place = 'loc
     if (value === null) window[where].removeItem(name);
     else window[where].setItem(name, value);
   } catch {
-    // It lasts for this visit, in whoever asked for it.
+    // The page that asked keeps its own copy for this visit.
   }
 }

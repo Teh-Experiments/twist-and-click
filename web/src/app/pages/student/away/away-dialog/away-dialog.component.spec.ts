@@ -73,7 +73,7 @@ describe('AwayDialogComponent', () => {
     api.reportAbsences.mockResolvedValue({ data: [], late: 1 });
     submit(el);
     await settle(fixture);
-    expect(notify.success).toHaveBeenCalledWith('away.lateHelp');
+    expect(notify.success).toHaveBeenCalledWith('away.turnedLate');
   });
 
   it('cannot be sent with nothing ticked', async () => {

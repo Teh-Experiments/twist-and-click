@@ -69,7 +69,8 @@ export function sessionActions(reload: () => Promise<unknown>) {
     /** One notice for all their classes between two dates. */
     goAway: () =>
       keepingFocus(async () => {
-        if (await awayDialog.open()) await reload();
+        // Sent by the dialog: only the page is left to bring up to date.
+        if (await awayDialog.open()) await action.run(async () => undefined);
       }),
   };
 }

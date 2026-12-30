@@ -57,7 +57,7 @@ class AbsenceController extends Controller
      * A student's notices, newest session first, with the recoveries earned.
      *
      * @response array{
-     *   data: list<AbsenceResource&array{session: SessionResource, can_withdraw: bool}>,
+     *   data: list<AbsenceResource&array{session: SessionResource, deadline: string, can_withdraw: bool}>,
      *   recoveries: int,
      *   recoveries_earned: int,
      *   recoveries_used: int,

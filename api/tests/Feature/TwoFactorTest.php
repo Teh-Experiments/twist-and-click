@@ -307,12 +307,11 @@ class TwoFactorTest extends TestCase
     {
         [$secret] = $this->turnOn();
         $this->postJson('/api/auth/login', ['email' => 'ana@example.com', 'password' => 'password'])->assertOk();
+        $this->travel(31)->seconds();
         // Another request is checking a code for this account right now.
         $other = Cache::lock('two-factor-login|'.$this->manager->id, 10);
         $other->get();
         Sleep::fake(syncWithCarbon: true);
-        $this->travel(31)->seconds();
-        $other->get();
 
         $this->postJson('/api/auth/two-factor', ['code' => $this->code($secret)])
             ->assertJsonValidationErrors(['code' => __('auth.throttle', ['seconds' => 10])]);

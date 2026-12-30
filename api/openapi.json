@@ -220,12 +220,16 @@
                                                             "session": {
                                                                 "$ref": "#/components/schemas/SessionResource"
                                                             },
+                                                            "deadline": {
+                                                                "type": "string"
+                                                            },
                                                             "can_withdraw": {
                                                                 "type": "boolean"
                                                             }
                                                         },
                                                         "required": [
                                                             "session",
+                                                            "deadline",
                                                             "can_withdraw"
                                                         ]
                                                     }
@@ -800,12 +804,16 @@
                                                             "session": {
                                                                 "$ref": "#/components/schemas/SessionResource"
                                                             },
+                                                            "deadline": {
+                                                                "type": "string"
+                                                            },
                                                             "can_withdraw": {
                                                                 "type": "boolean"
                                                             }
                                                         },
                                                         "required": [
                                                             "session",
+                                                            "deadline",
                                                             "can_withdraw"
                                                         ]
                                                     }
@@ -1039,12 +1047,16 @@
                                                             "session": {
                                                                 "$ref": "#/components/schemas/SessionResource"
                                                             },
+                                                            "deadline": {
+                                                                "type": "string"
+                                                            },
                                                             "can_withdraw": {
                                                                 "type": "boolean"
                                                             }
                                                         },
                                                         "required": [
                                                             "session",
+                                                            "deadline",
                                                             "can_withdraw"
                                                         ]
                                                     }
@@ -1128,12 +1140,16 @@
                                                         "session": {
                                                             "$ref": "#/components/schemas/SessionResource"
                                                         },
+                                                        "deadline": {
+                                                            "type": "string"
+                                                        },
                                                         "can_withdraw": {
                                                             "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
                                                         "session",
+                                                        "deadline",
                                                         "can_withdraw"
                                                     ]
                                                 }
@@ -11281,7 +11297,7 @@
                                 "schema": {
                                     "type": [
                                         "string",
-                                        "object"
+                                        "null"
                                     ]
                                 }
                             }
@@ -29933,6 +29949,10 @@
                     },
                     "session": {
                         "$ref": "#/components/schemas/SessionResource"
+                    },
+                    "deadline": {
+                        "type": "string",
+                        "description": "After this a notice is late, and stays."
                     },
                     "can_withdraw": {
                         "type": "boolean"

@@ -24,9 +24,9 @@ export const routes: Routes = [
           import('./pages/auth/login/login.component').then((m) => m.LoginComponent),
       },
       {
+        // Also for whoever is logged in and opens an old password link.
         path: 'forgot-password',
         title: 'auth.title.forgot',
-        canActivate: [guestGuard],
         loadComponent: () =>
           import('./pages/auth/forgot-password/forgot-password.component').then(
             (m) => m.ForgotPasswordComponent,

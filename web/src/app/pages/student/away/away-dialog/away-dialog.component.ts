@@ -150,7 +150,7 @@ export class AwayDialogComponent {
     }
     this.notify.success(countKey('away.sent', ids.length), { n: ids.length });
     // A deadline passed since the list was shown, so it did not say so.
-    if (late > this.late()) this.notify.success('away.lateHelp');
+    if (late > this.late()) this.notify.success('away.turnedLate');
     this.ref.close(true);
   }
 }

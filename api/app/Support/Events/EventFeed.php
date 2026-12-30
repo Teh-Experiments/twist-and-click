@@ -68,6 +68,9 @@ class EventFeed
             if ($about !== '') {
                 $lines[] = 'DESCRIPTION:'.ICalendar::text($about);
             }
+            if ($event->link_url) {
+                $lines[] = 'URL:'.$event->link_url;
+            }
             $lines = [...$lines, 'STATUS:'.($cancelled ? 'CANCELLED' : 'CONFIRMED'), 'TRANSP:'.($cancelled ? 'TRANSPARENT' : 'OPAQUE'), 'END:VEVENT'];
         }
 

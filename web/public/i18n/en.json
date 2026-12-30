@@ -3116,6 +3116,7 @@
     "inTime": "In time",
     "late": "Late",
     "lateHelp": "Late ones can't be recovered, and you can't take the notice back.",
+    "turnedLate": "Some were already past the deadline: those classes can't be recovered, nor their notices taken back.",
     "owedHelp": "You have already recovered a class in advance. Notices in time make up for it, and you can't take back the ones that do.",
     "partners": "We will tell {{names}}.",
     "over": {

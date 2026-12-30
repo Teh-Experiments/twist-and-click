@@ -42,6 +42,8 @@ export interface StudentSession extends ClassSession {
 export interface Absence extends AbsenceNotice {
   user_id: number;
   session: ClassSession;
+  /** ISO time after which a notice is late, and stays. */
+  deadline: string;
   can_withdraw: boolean;
 }
 

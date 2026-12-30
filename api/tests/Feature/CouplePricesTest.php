@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ClassCouple;
 use App\Models\Term;
 use App\Support\Partners\Couples;
 use App\Support\Schedule\SessionScheduler;
@@ -72,6 +73,11 @@ class CouplePricesTest extends CouplesTestCase
         $this->putJson("/api/manager/terms/{$summer->id}/prices", ['options' => [['price_unit' => 'term', 'price' => 50, 'couple_price' => 80]], 'price_unit' => 'term', 'classes' => []])->assertOk();
         $after = $this->income()['terms'][2];
         $this->assertEquals([130, 1], [$after['projected'], $after['couples']]);
+
+        // She leaves Eva too: all three on their own.
+        ClassCouple::query()->where('term_id', $spring->id)->update(['ends_on' => '2027-03-15']);
+        $after = $this->income()['terms'][2];
+        $this->assertEquals([150, 0], [$after['projected'], $after['couples']]);
     }
 
     public function test_each_of_a_couple_owes_half_the_price_for_two(): void

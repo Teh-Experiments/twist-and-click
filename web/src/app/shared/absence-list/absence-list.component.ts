@@ -1,6 +1,8 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../core/language.service';
+import { SchoolClockService } from '../../core/school-clock.service';
+import { KeptBecause } from '../../core/models/absences.model';
 import { Absence } from '../../core/school.model';
 import { formatDate } from '../dates.utils';
 import { disciplineTint } from '../discipline-colour.utils';
@@ -23,11 +25,12 @@ export class AbsenceListComponent {
   readonly withdraw = output<Absence>();
 
   private readonly language = inject(LanguageService);
+  private readonly now = inject(SchoolClockService).now;
   protected readonly rows = computed(() =>
     this.absences().map((a) => ({
       ...a,
       off: a.session.status === 'cancelled',
-      why: this.canWithdraw() && a.session.status !== 'cancelled' ? a.kept_because : null,
+      ...this.back(a),
       recap: this.recaps().get(a.session.id),
       tint: disciplineTint(a.session.class.discipline),
       date: formatDate(a.session.date, this.language.current(), {
@@ -38,4 +41,13 @@ export class AbsenceListComponent {
       }),
     })),
   );
+
+  /** Whether they can take it back, or why not; its deadline may have passed with the page open. */
+  private back(a: Absence): { canTakeBack: boolean; why: KeptBecause | null } {
+    if (!this.canWithdraw() || a.session.status === 'cancelled')
+      return { canTakeBack: false, why: null };
+    if (a.can_withdraw && Date.parse(a.deadline) <= this.now())
+      return { canTakeBack: false, why: 'deadline' };
+    return { canTakeBack: a.can_withdraw, why: a.kept_because ?? null };
+  }
 }

@@ -108,6 +108,7 @@ class DailyUpkeepTest extends TestCase
         $this->assertFalse(app(DatabaseStatus::class)->updateRequired());
         // Also when an older database takes its place, minutes after the last look.
         Artisan::call('migrate:rollback', ['--step' => 1]);
+        $this->app->forgetScopedInstances();
         $this->assertTrue(app(DatabaseStatus::class)->updateRequired());
 
         $this->artisan('schedule:run')->assertSuccessful();

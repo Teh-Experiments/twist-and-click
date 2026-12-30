@@ -3116,6 +3116,7 @@
     "inTime": "Rechtzeitig",
     "late": "Zu spät",
     "lateHelp": "Zu späte Abmeldungen können nicht nachgeholt und nicht zurückgezogen werden.",
+    "turnedLate": "Einige waren schon über der Frist: Diese Termine können nicht nachgeholt und ihre Abmeldungen nicht zurückgezogen werden.",
     "owedHelp": "Du hast schon im Voraus einen Termin nachgeholt. Rechtzeitige Abmeldungen gleichen ihn aus, und diese kannst du nicht selbst zurückziehen.",
     "partners": "Wir sagen {{names}} Bescheid.",
     "over": {

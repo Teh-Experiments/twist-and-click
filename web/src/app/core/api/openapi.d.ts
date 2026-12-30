@@ -3351,6 +3351,8 @@ export interface components {
       noticed_at: string;
       by_manager: boolean;
       session?: components['schemas']['SessionResource'];
+      /** @description After this a notice is late, and stays. */
+      deadline?: string;
       can_withdraw?: boolean;
       /**
        * @description Why the student can't withdraw it themselves.
@@ -4010,6 +4012,7 @@ export interface operations {
           'application/json': {
             data: (components['schemas']['AbsenceResource'] & {
               session: components['schemas']['SessionResource'];
+              deadline: string;
               can_withdraw: boolean;
             })[];
             recoveries: number;
@@ -4211,6 +4214,7 @@ export interface operations {
           'application/json': {
             data: (components['schemas']['AbsenceResource'] & {
               session: components['schemas']['SessionResource'];
+              deadline: string;
               can_withdraw: boolean;
             })[];
             notice_hours: number;
@@ -4284,6 +4288,7 @@ export interface operations {
           'application/json': {
             data: (components['schemas']['AbsenceResource'] & {
               session: components['schemas']['SessionResource'];
+              deadline: string;
               can_withdraw: boolean;
             })[];
             late: number;
@@ -4326,6 +4331,7 @@ export interface operations {
           'application/json': {
             data: components['schemas']['AbsenceResource'] & {
               session: components['schemas']['SessionResource'];
+              deadline: string;
               can_withdraw: boolean;
             };
           };
@@ -8446,7 +8452,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'text/calendar; charset=utf-8': string | Record<string, never>;
+          'text/calendar; charset=utf-8': string | null;
         };
       };
       401: components['responses']['AuthenticationException'];

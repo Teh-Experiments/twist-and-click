@@ -114,6 +114,28 @@ describe('StudentBadgesService', () => {
     second.resolve(board({ pinned: ['weeks', 'classes'] }));
     await both[1];
     expect(badges.board()?.pinned).toEqual(['weeks', 'classes']);
+
+    // Neither saved: as they were.
+    api.achievementPreferences.mockRejectedValue(new Error('down'));
+    await Promise.all([badges.togglePin('weeks'), badges.togglePin('classes')]);
+    expect(badges.board()?.pinned).toEqual(['weeks', 'classes']);
+  });
+
+  it('keeps a badge pinned while the badges were on their way', async () => {
+    const { badges, api } = setup(board({ pinned: [] }));
+    await badges.load();
+    const old = later<Achievements>();
+    api.achievements.mockReturnValueOnce(old.promise);
+    const loading = badges.load();
+    const saved = later<Achievements>();
+    api.achievementPreferences.mockReturnValueOnce(saved.promise);
+    const pinning = badges.togglePin('weeks');
+    old.resolve(board({ pinned: [] }));
+    await loading;
+    expect(badges.board()?.pinned).toEqual(['weeks']);
+    saved.resolve(board({ pinned: ['weeks'] }));
+    await pinning;
+    expect(badges.board()?.pinned).toEqual(['weeks']);
   });
 
   it('saves the choice to hide achievements, and fails when it is not saved', async () => {
