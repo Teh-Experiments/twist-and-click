@@ -12,6 +12,7 @@ import {
   toIsoDate,
 } from '../../../shared/dates.utils';
 import { classTitle } from '../../../shared/labels.utils';
+import { inTime } from '../session-actions/session-choice.utils';
 
 export interface AgendaDay {
   date: string;
@@ -73,10 +74,6 @@ export class StudentCalendarService {
     return sessions.find((s) => s.status === 'scheduled' && !s.paused && !this.isOver(s));
   }
 
-  inTime(s: StudentSession): boolean {
-    return Date.parse(s.deadline) > this.clock.now();
-  }
-
   /** Amber once fewer than two days are left to report in time. */
   deadlineSoon(s: StudentSession): boolean {
     return Date.parse(s.deadline) - this.clock.now() < 48 * 3600 * 1000;
@@ -85,7 +82,7 @@ export class StudentCalendarService {
   deadlineText(s: StudentSession, timezone: string): string {
     const lang = this.language.current();
     const deadline = formatInstant(s.deadline, lang, timezone);
-    return this.inTime(s)
+    return inTime(s, this.clock.now())
       ? this.translate.instant('absences.deadlineHint', {
           deadline,
           left: relativeFrom(s.deadline, lang, this.clock.now()),
@@ -119,7 +116,7 @@ export class StudentCalendarService {
    */
   reportMessage(s: StudentSession, timezone: string): string {
     const text: string = this.translate.instant(
-      !this.inTime(s)
+      !inTime(s, this.clock.now())
         ? 'absences.confirmLate'
         : s.recovery_owed
           ? 'absences.confirmOwed'

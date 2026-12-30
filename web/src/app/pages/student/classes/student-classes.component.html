@@ -16,7 +16,7 @@
         type="button"
         class="h-auto! min-h-9 max-w-full whitespace-normal!"
         data-testid="away"
-        (click)="goAway()"
+        (click)="actions.goAway()"
       >
         <ng-icon name="iconoirSeaAndSun" aria-hidden="true" />
         {{ 'away.open' | translate }}
@@ -53,8 +53,8 @@
                 [item]="c"
                 [busy]="actions.busy()"
                 [absenceMax]="d.absence_limit?.max ?? null"
-                (report)="report(c.next!)"
-                (withdraw)="withdraw(c.next!)"
+                (report)="actions.report(c.next!, d.timezone)"
+                (withdraw)="actions.withdraw(c.next!)"
               />
             </li>
           }

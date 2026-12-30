@@ -11,36 +11,41 @@
   <app-status tone="accent" icon="iconoirFlash">{{
     'spots.inCalendar' | translate: { role: ('roles.' + s.my_spot.role | translate) }
   }}</app-status>
-  @if (!started() && !readonly()) {
-    <button hlmBtn variant="ghost" size="sm" (click)="release.emit()" [disabled]="busy()">
-      {{ 'spots.release' | translate }}
-    </button>
-  }
 } @else if (s.absence) {
   <app-status [tone]="s.absence.late ? 'warning' : 'success'">{{
     (s.absence.late ? 'absences.notGoingLate' : 'absences.notGoing') | translate
   }}</app-status>
-  @if (s.can_withdraw && !started() && !readonly()) {
+}
+@switch (choice()) {
+  @case ('release') {
+    <button hlmBtn variant="ghost" size="sm" (click)="release.emit()" [disabled]="busy()">
+      {{ 'spots.release' | translate }}
+    </button>
+  }
+  @case ('withdraw') {
     <button hlmBtn variant="ghost" size="sm" (click)="withdraw.emit()" [disabled]="busy()">
       {{ 'absences.withdraw' | translate }}
     </button>
-  } @else if (s.absence.kept_because && !started() && !readonly()) {
+  }
+  @case ('kept') {
     <span class="text-muted-foreground max-w-80 text-xs" data-testid="kept">{{
-      'absences.kept.' + s.absence.kept_because | translate
+      keptBecause(s) | translate
     }}</span>
   }
-} @else if (s.can_report && !started() && !readonly()) {
-  <button hlmBtn variant="outline" size="sm" (click)="report.emit()" [disabled]="busy()">
-    {{ 'absences.cantAttend' | translate }}
-  </button>
-} @else if (s.limit_reached && !started() && !readonly()) {
-  <span
-    class="text-muted-foreground text-xs"
-    tabindex="0"
-    [hlmTooltip]="
-      countKey('absences.limitReached', absenceMax() ?? 0) | translate: { max: absenceMax() }
-    "
-  >
-    {{ 'absences.limitShort' | translate }}
-  </span>
+  @case ('report') {
+    <button hlmBtn variant="outline" size="sm" (click)="report.emit()" [disabled]="busy()">
+      {{ 'absences.cantAttend' | translate }}
+    </button>
+  }
+  @case ('limit') {
+    <span
+      class="text-muted-foreground text-xs"
+      tabindex="0"
+      [hlmTooltip]="
+        countKey('absences.limitReached', absenceMax() ?? 0) | translate: { max: absenceMax() }
+      "
+    >
+      {{ 'absences.limitShort' | translate }}
+    </span>
+  }
 }

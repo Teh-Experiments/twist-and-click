@@ -1,4 +1,5 @@
 import { StudentSession } from '../../../core/school.model';
+import { choiceFor, inTime } from '../session-actions/session-choice.utils';
 
 /** The longest time away asked for at once, in days (the API's limit for a list of dates). */
 export const MAX_DAYS = 62;
@@ -29,8 +30,8 @@ export function awayDates(sessions: StudentSession[], now: number): AwayDate[] {
     .filter((s) => s.status === 'scheduled' && !s.paused && Date.parse(s.starts_at) > now)
     .map((session) => ({
       session,
-      state: stateOf(session),
-      inTime: Date.parse(session.deadline) > now,
+      state: stateOf(session, now),
+      inTime: inTime(session, now),
     }));
 }
 
@@ -41,10 +42,18 @@ export function onPause(sessions: StudentSession[], now: number): boolean {
   );
 }
 
-function stateOf(s: StudentSession): AwayState {
-  if (s.my_spot) return 'spot';
-  if (s.absence) return 'told';
-  return s.can_report ? 'open' : 'limit';
+function stateOf(s: StudentSession, now: number): AwayState {
+  switch (choiceFor(s, now)) {
+    case 'release':
+      return 'spot';
+    case 'withdraw':
+    case 'kept':
+      return 'told';
+    case 'report':
+      return 'open';
+    default:
+      return 'limit';
+  }
 }
 
 /** The dates ticked at first: every one that is open, up to what is left of each term's limit. */

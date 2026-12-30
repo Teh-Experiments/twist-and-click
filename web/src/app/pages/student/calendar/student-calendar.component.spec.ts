@@ -5,6 +5,7 @@ import { StudentApiService } from '../../../core/student-api.service';
 import { StudentSpotsService } from '../../../core/student-spots.service';
 import { addDays, toIsoDate } from '../../../shared/dates.utils';
 import {
+  absence,
   availableSpot,
   enrolment,
   holiday,
@@ -21,7 +22,6 @@ import {
   provideTestApp,
   settle,
   textOf,
-  UNUSED,
 } from '../../../../testing/providers';
 import { SchoolEventsService } from '../../../core/school-events.service';
 import { eventDate, schoolEvent } from '../../../../testing/events.fixtures';
@@ -67,7 +67,7 @@ describe('StudentCalendarComponent', () => {
       }),
       classes: { data: [enrolment(), enrolment({ id: 41, role: null })] },
       absences: absenceList({ recoveries: 3 }),
-      reportAbsence: UNUSED,
+      reportAbsence: { data: absence() },
       withdrawAbsence: {},
       takeSpot: {},
       releaseMySpot: {},
@@ -219,15 +219,6 @@ describe('StudentCalendarComponent', () => {
     clickButton(el, 'spots.release');
     await settle(fixture);
     expect(api.releaseMySpot).toHaveBeenCalledWith(4);
-  });
-
-  it('keeps a spot when the student says no, and reports failures', async () => {
-    const { fixture, api, notify } = await render({}, [false]);
-    await fixture.componentInstance.releaseSpot(covering);
-    expect(api.releaseMySpot).not.toHaveBeenCalled();
-    api.withdrawAbsence.mockRejectedValue(new Error('late'));
-    await fixture.componentInstance.withdraw(reported);
-    expect(notify.error).toHaveBeenCalled();
   });
 
   it('shows the whole month and moves between months', async () => {

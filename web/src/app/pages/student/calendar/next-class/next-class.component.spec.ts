@@ -105,6 +105,9 @@ describe('NextClassComponent', () => {
     expect(textOf(el)).toContain('student.inProgress');
     expect(textOf(el)).not.toContain('absences.cantAttend');
     TestBed.resetTestingModule();
+    const limit = render({ starts_at: inHours(-0.5), can_report: false, limit_reached: true }, 3);
+    expect(textOf(limit.el)).not.toContain('absences.limitReached');
+    TestBed.resetTestingModule();
     const spot = render({ starts_at: inHours(-0.5), my_spot: { id: 3, role: 'leader' } as never });
     expect(textOf(spot.el)).not.toContain('spots.release');
   });

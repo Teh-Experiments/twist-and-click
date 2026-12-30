@@ -10,7 +10,7 @@ import { formatDate } from '../../../shared/dates.utils';
 import { disciplineTint } from '../../../shared/discipline-colour.utils';
 import { hasStarted } from '../../../shared/sessions/session-status.utils';
 import { STAGE, UI } from '../../../shared/ui.imports';
-import { SessionActionsService } from '../session-actions/session-actions.service';
+import { sessionActions } from '../session-actions/session-actions.utils';
 import { SpotAlertsComponent } from './spot-alerts/spot-alerts.component';
 import { loader } from '../../../shared/loader.utils';
 
@@ -30,7 +30,7 @@ export class StudentSpotsComponent {
   private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
   private readonly store = inject(StudentSpotsService);
-  protected readonly actions = inject(SessionActionsService);
+  protected readonly actions = sessionActions(() => this.loaded.reload());
 
   /** ?session= in the address: the date a notification was about. */
   readonly session = input<string>();
@@ -107,13 +107,5 @@ export class StudentSpotsComponent {
       n: open.count,
       role: this.roleName(open.role),
     });
-  }
-
-  async take(s: AvailableSpot): Promise<void> {
-    if (await this.actions.take(s)) await this.loaded.reload();
-  }
-
-  async release(m: MySpot): Promise<void> {
-    if (await this.actions.release(m.session)) await this.loaded.reload();
   }
 }

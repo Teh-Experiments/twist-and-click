@@ -3,19 +3,17 @@ import { Component, computed, effect, inject, input, untracked } from '@angular/
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../../core/language.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
-import { StudentSession } from '../../../../core/school.model';
 import { StudentApiService } from '../../../../core/student-api.service';
 import { StudentPartnersService } from '../../../../core/student-partners.service';
 import { formatDate } from '../../../../shared/dates.utils';
 import { countKey, changeTexts, classTitle } from '../../../../shared/labels.utils';
-import { keepFocus } from '../../../../shared/keep-focus.utils';
 import { loader } from '../../../../shared/loader.utils';
 import { hasStarted } from '../../../../shared/sessions/session-status.utils';
 import { RingComponent } from '../../../../shared/ui/ring/ring.component';
 import { RoleChipComponent } from '../../../../shared/role-chip/role-chip.component';
 import { STAGE, UI } from '../../../../shared/ui.imports';
 import { duration, percent } from '../../progress/progress.utils';
-import { SessionActionsService } from '../../session-actions/session-actions.service';
+import { sessionActions } from '../../session-actions/session-actions.utils';
 import { ClassDatesComponent } from '../class-dates/class-dates.component';
 import { ClassPartnerComponent } from '../class-partner/class-partner.component';
 import { classLine } from '../classes.utils';
@@ -47,7 +45,7 @@ export class ClassPageComponent {
   private readonly language = inject(LanguageService);
   private readonly clock = inject(SchoolClockService);
   private readonly today = this.clock.today;
-  protected readonly actions = inject(SessionActionsService);
+  protected readonly actions = sessionActions(() => this.page.reload());
   protected readonly partners = inject(StudentPartnersService);
 
   /** From the route. */
@@ -152,18 +150,6 @@ export class ClassPageComponent {
       this.clock.visits();
       untracked(() => void this.partners.refreshQuietly());
     });
-  }
-
-  protected async report(s: StudentSession): Promise<void> {
-    await keepFocus(async () => {
-      if (await this.actions.report(s, this.data()!.timezone)) await this.page.reload();
-    }, true);
-  }
-
-  protected async withdraw(s: StudentSession): Promise<void> {
-    await keepFocus(async () => {
-      if (await this.actions.withdraw(s)) await this.page.reload();
-    }, true);
   }
 
   private day(iso: string): string {

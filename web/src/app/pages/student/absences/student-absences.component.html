@@ -1,6 +1,6 @@
 <div class="page">
   <app-page-header icon="iconoirCalendarXmark" tone="pink" [title]="'absences.title' | translate">
-    <button hlmBtn variant="outline" type="button" data-testid="away" (click)="goAway()">
+    <button hlmBtn variant="outline" type="button" data-testid="away" (click)="actions.goAway()">
       <ng-icon name="iconoirSeaAndSun" aria-hidden="true" />
       {{ 'away.open' | translate }}
     </button>
@@ -69,8 +69,8 @@
             class="mb-8 block"
             [absences]="upcoming()"
             [canWithdraw]="true"
-            [busy]="busy()"
-            (withdraw)="withdraw($event)"
+            [busy]="actions.busy()"
+            (withdraw)="actions.withdraw($event.session)"
           />
         }
         @if (pastByMonth().length) {

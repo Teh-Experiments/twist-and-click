@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { SessionService } from '../../../../core/session.service';
 import { StudentApiService } from '../../../../core/student-api.service';
 import { StudentPartnersService } from '../../../../core/student-partners.service';
-import { enrolment, school } from '../../../../../testing/fixtures';
+import { absence, enrolment, school } from '../../../../../testing/fixtures';
 import { myPartnerRequests, partnerRequest } from '../../../../../testing/partners.fixtures';
 import {
   clickButton,
@@ -13,7 +13,6 @@ import {
   provideTestApp,
   settle,
   textOf,
-  UNUSED,
   StandIns,
 } from '../../../../../testing/providers';
 import {
@@ -35,7 +34,7 @@ describe('ClassPageComponent', () => {
     const api = mockService(StudentApiService, {
       myClass,
       partnerRequests: myPartnerRequests(),
-      reportAbsence: UNUSED,
+      reportAbsence: { data: absence() },
       withdrawAbsence: {},
     });
     const notify = mockNotify();

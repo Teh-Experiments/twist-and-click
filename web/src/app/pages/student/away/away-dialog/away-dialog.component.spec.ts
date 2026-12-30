@@ -66,6 +66,16 @@ describe('AwayDialogComponent', () => {
     expect(ref.close).toHaveBeenCalledWith(true);
   });
 
+  it('says when one turned out to be late, its deadline having passed meanwhile', async () => {
+    const { fixture, el, days, api, notify } = await render([first]);
+    await days(today, addDays(today, 7));
+    expect(textOf(el)).not.toContain('away.lateHelp');
+    api.reportAbsences.mockResolvedValue({ data: [], late: 1 });
+    submit(el);
+    await settle(fixture);
+    expect(notify.success).toHaveBeenCalledWith('away.lateHelp');
+  });
+
   it('cannot be sent with nothing ticked', async () => {
     const { fixture, el, days } = await render([first]);
     await days(today, today);

@@ -44,7 +44,7 @@
               <button
                 hlmBtn
                 class="bg-peach-ink! text-peach! h-auto min-h-11 max-w-full self-start py-1.5 whitespace-normal sm:min-h-9 sm:shrink-0 sm:self-center"
-                (click)="take(s)"
+                (click)="actions.take(s)"
                 [disabled]="actions.busy()"
               >
                 {{ 'spots.take' | translate: { role: roleName(s.open.role) } }}
@@ -101,7 +101,7 @@
                     hlmBtn
                     variant="outline"
                     size="sm"
-                    (click)="release(m)"
+                    (click)="actions.release(m.session)"
                     [disabled]="actions.busy()"
                   >
                     {{ 'spots.release' | translate }}
