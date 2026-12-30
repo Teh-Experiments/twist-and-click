@@ -477,6 +477,17 @@ each change needs:
 A file that no rule in the script knows runs everything.
 `node scripts/ci-plan.mjs <path>...` shows what a change to those files runs.
 
+### The tables
+
+The files of `api/database/migrations/` dated 2026-12-30 make every table of
+1.0.0, one file per subject, with a note beside what isn't obvious: start there
+to know the data. (A database made before that day needs
+`php artisan migrate:fresh --seed`.) From 1.0.0 on, a change is a new file.
+
+A school goes back by restoring a copy, never by undoing migrations, so these
+files have no `down()`. Only the newest migration needs one: the tests undo it
+to have one still to be applied.
+
 ### Migrations that change data
 
 A migration that fills a new column or table from the data already there does

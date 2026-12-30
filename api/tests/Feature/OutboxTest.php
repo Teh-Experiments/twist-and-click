@@ -176,21 +176,6 @@ class OutboxTest extends TestCase
         $this->assertSame([OutboxMessage::EXPIRED, ''], [$row->refresh()->status, $row->payload]);
     }
 
-    public function test_emails_left_waiting_by_an_earlier_version_are_encrypted_by_the_update(): void
-    {
-        Mail::fake();
-        $ana = User::factory()->create();
-        $row = OutboxMessage::query()->create([
-            'user_id' => $ana->id, 'kind' => 'test', 'subject' => 'Hola', 'payload' => serialize(new TestEmail), 'available_at' => now(),
-        ]);
-
-        (require database_path('migrations/2026_12_25_000003_encrypt_waiting_emails.php'))->up();
-
-        $this->assertStringNotContainsString('TestEmail', $row->refresh()->payload);
-        $this->assertSame(1, $this->outbox->send());
-        Mail::assertSent(TestEmail::class, 1);
-    }
-
     public function test_the_school_sets_its_hourly_limit(): void
     {
         $this->actingAs($this->manager)->putJson('/api/manager/system/mail', ['mail_hourly_limit' => 5, 'current_password' => 'password'])

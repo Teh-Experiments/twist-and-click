@@ -4,16 +4,14 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Class recap videos: a short video a teacher or manager adds to a class
- * date once it has ended. The video is a file in a private folder (config
- * dance.recap_path); here is what it belongs to and how much of it has
- * arrived. Off until the school turns recaps on.
- */
+/** The recaps of class dates: a video, notes or both. */
 return new class extends Migration
 {
     public function up(): void
     {
+        // A short video of a class date, notes on what it covered, or both. The video
+        // is a file in a private folder (config dance.recap_path). A teacher or manager
+        // adds it once the date has ended, where the school has recaps on.
         Schema::create('session_recaps', function (Blueprint $table) {
             $table->id();
             // Usually one per date; a replacement stands beside the old one while it uploads.
@@ -21,12 +19,12 @@ return new class extends Migration
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
             // App\Models\SessionRecap: "uploading" until the whole file is in and checked, then "ready".
             $table->string('state', 12)->default('uploading');
-            // Name of the file in the recaps folder: random, never the name it had on the phone.
-            $table->string('file', 64);
+            // Name of the file in the recaps folder: random, never the name it had on the phone. Null: only notes.
+            $table->string('file', 64)->nullable();
             $table->unsignedBigInteger('size');
             $table->unsignedBigInteger('received')->default(0);
             $table->unsignedSmallInteger('duration_seconds')->nullable();
-            $table->string('note', 300)->nullable();
+            $table->text('note')->nullable();
             $table->dateTime('published_at')->nullable();
             $table->timestamps();
             $table->index(['state', 'published_at']);
@@ -40,24 +38,5 @@ return new class extends Migration
             $table->string('fingerprint', 10);
             $table->timestamps();
         });
-
-        Schema::table('settings', function (Blueprint $table) {
-            $table->boolean('recaps_enabled')->default(false);
-            $table->unsignedSmallInteger('recap_days')->default(60);
-            $table->unsignedInteger('recap_space_mb')->default(5120);
-        });
-
-        Schema::table('users', function (Blueprint $table) {
-            // The student last opened Recaps: newer ones put a dot on the menu.
-            $table->dateTime('recaps_seen_at')->nullable();
-        });
-    }
-
-    public function down(): void
-    {
-        Schema::table('users', fn (Blueprint $table) => $table->dropColumn('recaps_seen_at'));
-        Schema::table('settings', fn (Blueprint $table) => $table->dropColumn(['recaps_enabled', 'recap_days', 'recap_space_mb']));
-        Schema::dropIfExists('recap_posters');
-        Schema::dropIfExists('session_recaps');
     }
 };

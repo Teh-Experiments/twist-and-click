@@ -144,13 +144,10 @@ class DatabaseRestore
     {
         $columns = array_values(array_intersect(self::ACCESS, Schema::getColumnListing('users')));
 
-        // Before the update that brought it, nobody's data had been deleted.
-        $erased = Schema::hasColumn('users', 'erased_at') ? ['erased_at'] : [];
-
-        return DB::table('users')->get(['id', 'email', 'role', 'created_at', ...$columns, ...$erased])
+        return DB::table('users')->get(['id', 'email', 'role', 'created_at', 'erased_at', ...$columns])
             ->map(fn (object $user) => [
                 'id' => (int) $user->id, 'email' => mb_strtolower((string) $user->email), 'role' => $user->role, 'created_at' => $user->created_at,
-                'erased' => ($user->erased_at ?? null) !== null,
+                'erased' => $user->erased_at !== null,
                 'access' => array_intersect_key((array) $user, array_flip($columns)),
             ])->values()->all();
     }

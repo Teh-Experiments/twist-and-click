@@ -4,13 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * School events beyond the weekly classes: socials, parties, practices,
- * workshops, festivals. An event holds any number of dates (none while they
- * are still to be announced) and at most one poster, kept in the database
- * like the logo so it needs no upload folder on the school's hosting.
- * Students choose whether events reach their inbox and their calendar link.
- */
+/** What the school holds beyond its weekly classes: socials, parties, practices, workshops, festivals. */
 return new class extends Migration
 {
     public function up(): void
@@ -32,7 +26,8 @@ return new class extends Migration
             $table->string('price', 120)->nullable();
             $table->string('audience', 120)->nullable();
             $table->string('hosts', 160)->nullable();
-            // The button to the school's own form or ticket page, and a second link.
+            // The button to the school's own form or ticket page, with one of the app's labels
+            // (App\Enums\EventLinkLabel), and a second link with the school's own words.
             $table->string('link_url', 500)->nullable();
             $table->string('link_label', 12)->nullable();
             $table->string('extra_url', 500)->nullable();
@@ -43,13 +38,14 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // Any number for an event, and none while they are still to be announced.
         Schema::create('event_dates', function (Blueprint $table) {
             $table->id();
             $table->foreignId('event_id')->constrained()->cascadeOnDelete();
             $table->date('starts_on');
             // Only for a run of days, such as a weekend festival.
             $table->date('ends_on')->nullable();
-            // "HH:MM" in the school's time zone; an end before the start is after midnight.
+            // "HH:MM" on the clock of the school; an end before the start is after midnight.
             $table->string('starts_at', 5)->nullable();
             $table->string('ends_at', 5)->nullable();
             $table->string('note', 80)->nullable();
@@ -61,26 +57,11 @@ return new class extends Migration
         Schema::create('event_posters', function (Blueprint $table) {
             $table->id();
             $table->foreignId('event_id')->unique()->constrained()->cascadeOnDelete();
-            // A small data URL (WebP, JPEG or PNG), shrunk by the browser.
+            // A small data URL, like the logo, so it needs no upload folder on the school's hosting.
             $table->mediumText('image');
             // For the poster's address, so lists need not load the image.
             $table->string('fingerprint', 10);
             $table->timestamps();
         });
-
-        Schema::table('users', function (Blueprint $table) {
-            $table->dateTime('events_seen_at')->nullable();
-            $table->boolean('calendar_events')->default(true);
-        });
-    }
-
-    public function down(): void
-    {
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['events_seen_at', 'calendar_events']);
-        });
-        Schema::dropIfExists('event_posters');
-        Schema::dropIfExists('event_dates');
-        Schema::dropIfExists('events');
     }
 };
