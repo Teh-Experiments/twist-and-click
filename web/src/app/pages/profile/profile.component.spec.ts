@@ -17,7 +17,7 @@ import {
   textOf,
 } from '../../../testing/providers';
 import { ProfileComponent } from './profile.component';
-import { ProfileService } from './profile.service';
+import { ProfileApiService } from '../../core/profile-api.service';
 
 describe('ProfileComponent', () => {
   const profile = { saveDetails: vi.fn(), savePassword: vi.fn() };
@@ -29,7 +29,7 @@ describe('ProfileComponent', () => {
       providers: [
         provideTestApp(),
         notify.provider,
-        { provide: ProfileService, useValue: profile },
+        { provide: ProfileApiService, useValue: profile },
         {
           provide: StudentApiService,
           useValue: {

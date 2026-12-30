@@ -323,24 +323,6 @@ describe('SessionService calls', () => {
     expect(service.user()?.locale).toBe('fr');
   });
 
-  it('asks for a reset link and sets a new password', async () => {
-    const forgot = service.forgotPassword('a@example.com');
-    http.expectOne('api/auth/forgot-password').flush({});
-    await forgot;
-    const data = {
-      token: 't',
-      email: 'a@example.com',
-      password: 'p',
-      password_confirmation: 'p',
-      invite: true,
-    };
-    const reset = service.resetPassword(data);
-    const req = http.expectOne('api/auth/reset-password');
-    expect(req.request.body).toEqual(data);
-    req.flush({});
-    await reset;
-  });
-
   it('sends managers to their home, or to their profile while two-step login is owed', () => {
     expect(service.homeFor(manager)).toBe('/manager');
     expect(service.homeFor({ ...manager, two_factor_required: true })).toBe('/profile');

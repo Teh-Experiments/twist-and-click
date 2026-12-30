@@ -6,7 +6,7 @@ import { SessionService } from '../../../core/session.service';
 import { FORM } from '../../../shared/form.imports';
 import { sendFormOrNotify } from '../../../shared/forms/form-errors.utils';
 import { UI } from '../../../shared/ui.imports';
-import { ProfileService } from '../profile.service';
+import { ProfileApiService } from '../../../core/profile-api.service';
 
 /** A new authenticator app being set up: its secret, also as a QR code. */
 interface Setup {
@@ -26,7 +26,7 @@ interface Setup {
   styleUrl: './two-factor.component.scss',
 })
 export class TwoFactorComponent {
-  private readonly profile = inject(ProfileService);
+  private readonly profile = inject(ProfileApiService);
   private readonly notify = inject(NotifyService);
   protected readonly session = inject(SessionService);
 

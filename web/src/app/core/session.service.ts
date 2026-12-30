@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { ApiHttpService } from './api-http.service';
-import { Role, School, SessionInfo, User } from './session.model';
+import { AuthApiService } from './auth-api.service';
+import { ProfileApiService } from './profile-api.service';
+import { Role, School, User } from './session.model';
 import { noteAccount, onAccountNoted, someoneElse } from './signed-in.utils';
 
 /**
@@ -10,7 +11,8 @@ import { noteAccount, onAccountNoted, someoneElse } from './signed-in.utils';
  */
 @Injectable({ providedIn: 'root' })
 export class SessionService {
-  private readonly http = inject(ApiHttpService);
+  private readonly api = inject(AuthApiService);
+  private readonly profile = inject(ProfileApiService);
   private checking = false;
 
   readonly installed = signal(true);
@@ -41,7 +43,7 @@ export class SessionService {
   }
 
   async load(): Promise<void> {
-    const info = await this.http.get<SessionInfo>('session');
+    const info = await this.api.session();
     this.installed.set(info.installed);
     this.updateRequired.set(!!info.update_required);
     this.demo.set(!!info.demo);
@@ -52,25 +54,18 @@ export class SessionService {
 
   /** The user, or null when the account asks for a code from its authenticator app next. */
   async login(email: string, password: string, remember: boolean): Promise<User | null> {
-    const res = await this.http.post<{ user?: User; two_factor?: boolean }>('auth/login', {
-      email,
-      password,
-      remember,
-    });
-    if (!res.user) return null;
-    return this.enter(res.user);
+    const { user } = await this.api.login(email, password, remember);
+    return user ? this.enter(user) : null;
   }
 
   /** The second step of logging in: the app's 6 digits, or a recovery code. */
   async twoFactor(code: string): Promise<User> {
-    const res = await this.http.post<{ user: User }>('auth/two-factor', { code });
-    return this.enter(res.user);
+    return this.enter((await this.api.twoFactor(code)).user);
   }
 
   /** The public demo's "Try as" buttons: logs in to a demo account without a password, in the visitor's own copy of the school. */
   async demoLogin(role: Role): Promise<User> {
-    const res = await this.http.post<{ user: User }>('auth/demo', { role });
-    return this.enter(res.user);
+    return this.enter((await this.api.demoLogin(role)).user);
   }
 
   /** Someone has logged in: what the school only tells its own people is asked for now. */
@@ -84,7 +79,7 @@ export class SessionService {
 
   private async refreshSchool(): Promise<void> {
     try {
-      this.school.set((await this.http.get<SessionInfo>('session')).school);
+      this.school.set((await this.api.session()).school);
     } catch {
       // The next visit asks again; nothing else depends on it.
     }
@@ -100,7 +95,7 @@ export class SessionService {
     if (this.checking || !mine) return;
     this.checking = true;
     try {
-      const { user, school } = await this.http.get<SessionInfo>('session');
+      const { user, school } = await this.api.session();
       if (user && user.id !== mine) this.reload();
       // Or the school has switched off what this page is for: then the page says so.
       else if (user) this.school.set(school);
@@ -117,8 +112,7 @@ export class SessionService {
 
   /** The language chosen in their profile. */
   async saveLocale(locale: string): Promise<void> {
-    const res = await this.http.put<{ user: User }>('profile', { locale });
-    this.user.set(res.user);
+    this.user.set(await this.profile.saveDetails({ locale }));
   }
 
   /**
@@ -126,32 +120,17 @@ export class SessionService {
    * this browser, when it shows their notifications, to end them too.
    */
   async logout(device: number | null = null): Promise<void> {
-    const leave = () => this.http.post('auth/logout', device === null ? {} : { device });
     try {
-      await leave();
+      await this.api.logout(device);
     } catch (err) {
       const status = err instanceof HttpErrorResponse ? err.status : 0;
       // The page had been open too long. This brings a new token and says who is logged in.
       if (status === 419) {
         await this.load();
-        if (this.user()) await leave();
+        if (this.user()) await this.api.logout(device);
       } else if (status !== 401) throw err;
     }
     this.user.set(null);
-  }
-
-  forgotPassword(email: string): Promise<unknown> {
-    return this.http.post('auth/forgot-password', { email });
-  }
-
-  resetPassword(data: {
-    token: string;
-    email: string;
-    password: string;
-    password_confirmation: string;
-    invite?: boolean;
-  }): Promise<unknown> {
-    return this.http.post('auth/reset-password', data);
   }
 
   /**

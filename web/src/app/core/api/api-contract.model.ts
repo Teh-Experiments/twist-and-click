@@ -11,6 +11,8 @@
  * says which one is missing.
  */
 import type { Checked, Fits, Ok } from './contract.model';
+import type { AuthApiService } from '../auth-api.service';
+import type { ProfileApiService } from '../profile-api.service';
 import type { NoticesApiService } from '../notices-api.service';
 import type { PushApiService } from '../push-api.service';
 import type { BoardApiService } from '../board-api.service';
@@ -18,7 +20,6 @@ import type { StudentApiService } from '../student-api.service';
 import type { TeacherApiService } from '../teacher-api.service';
 import type { BadgeBoard } from '../models/achievements.model';
 import type { Enrolment, RoomUsage } from '../school.model';
-import type { SessionInfo, User } from '../session.model';
 import type { InstallStatus } from '../../pages/install/install.service';
 
 export type StudentContract = Checked<
@@ -70,6 +71,25 @@ export type TeacherContract = Checked<
   }
 >;
 
+export type AuthContract = Checked<
+  AuthApiService,
+  {
+    session: Ok<'/session', 'get'>;
+    login: Ok<'/auth/login', 'post'>;
+    twoFactor: Ok<'/auth/two-factor', 'post'>;
+    demoLogin: Ok<'/auth/demo', 'post'>;
+  }
+>;
+
+export type ProfileContract = Checked<
+  ProfileApiService,
+  {
+    saveDetails: Ok<'/profile', 'put'>['user'];
+    startTwoFactor: Ok<'/profile/two-factor', 'post'>['data'];
+    confirmTwoFactor: Ok<'/profile/two-factor/confirm', 'post'>;
+  }
+>;
+
 export type NoticesContract = Checked<
   NoticesApiService,
   { list: Ok<'/notices', 'get'>; seen: Ok<'/notices/seen', 'post'> }
@@ -97,12 +117,5 @@ export type OtherContract = [
   Fits<Board<Ok<'/manager/students/{student}/achievements', 'get'>>, AnyBoard>,
   Fits<Extract<Ok<'/manager/rooms', 'get'>, { classes_count: number }[]>, RoomUsage[]>,
   Fits<Ok<'/manager/enrolments/{enrolment}', 'delete'>, { data: Enrolment; ended: boolean }>,
-  Fits<Ok<'/session', 'get'>, SessionInfo>,
-  Fits<Ok<'/auth/login', 'post'>, { user?: User; two_factor?: boolean }>,
-  Fits<Ok<'/auth/two-factor', 'post'>, { user: User }>,
-  Fits<Ok<'/auth/demo', 'post'>, { user: User }>,
-  Fits<Ok<'/profile', 'put'>, { user: User }>,
-  Fits<Ok<'/profile/two-factor', 'post'>, { data: { secret: string; uri: string } }>,
-  Fits<Ok<'/profile/two-factor/confirm', 'post'>, { recovery_codes: string[]; user: User }>,
   Fits<Ok<'/install/status', 'get'>, InstallStatus>,
 ];

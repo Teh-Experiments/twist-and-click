@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { ApiHttpService } from '../../core/api-http.service';
-import { User } from '../../core/session.model';
+import { ApiHttpService } from './api-http.service';
+import { User } from './session.model';
 
 export interface ProfileDetails {
   name: string;
@@ -18,9 +18,10 @@ export interface PasswordChange {
 
 /** The logged-in user's own details and password, for managers and students alike. */
 @Injectable({ providedIn: 'root' })
-export class ProfileService {
+export class ProfileApiService {
   private readonly http = inject(ApiHttpService);
 
+  /** Only what is given changes. */
   async saveDetails(details: Partial<ProfileDetails>): Promise<User> {
     return (await this.http.put<{ user: User }>('profile', details)).user;
   }

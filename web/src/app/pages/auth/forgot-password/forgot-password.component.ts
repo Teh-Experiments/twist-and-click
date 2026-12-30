@@ -6,7 +6,7 @@ import { FORM } from '../../../shared/form.imports';
 import { sendForm } from '../../../shared/forms/form-errors.utils';
 import { UI } from '../../../shared/ui.imports';
 import { AuthCardComponent } from '../auth-card/auth-card.component';
-import { SessionService } from '../../../core/session.service';
+import { AuthApiService } from '../../../core/auth-api.service';
 
 @Component({
   selector: 'app-forgot-password-page',
@@ -15,7 +15,7 @@ import { SessionService } from '../../../core/session.service';
   styleUrl: './forgot-password.component.scss',
 })
 export class ForgotPasswordComponent {
-  private readonly session = inject(SessionService);
+  private readonly api = inject(AuthApiService);
   private readonly translate = inject(TranslateService);
 
   /** ?email= in the address, from a link that had expired. */
@@ -34,7 +34,7 @@ export class ForgotPasswordComponent {
       submission: {
         action: (f) =>
           sendForm(f, this.error, this.translate, async () => {
-            await this.session.forgotPassword(this.model().email);
+            await this.api.forgotPassword(this.model().email);
             this.sent.set(true);
           }),
       },

@@ -11,14 +11,14 @@ import {
   submit,
   textOf,
 } from '../../../../testing/providers';
-import { ProfileService } from '../profile.service';
+import { ProfileApiService } from '../../../core/profile-api.service';
 import { TwoFactorComponent } from './two-factor.component';
 
 describe('TwoFactorComponent', () => {
   const codes = ['AAAAA-BBBBB', 'CCCCC-DDDDD'];
 
   function render(user = manager) {
-    const profile = mockService(ProfileService, {
+    const profile = mockService(ProfileApiService, {
       startTwoFactor: {
         secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP',
         uri: 'otpauth://totp/x?secret=J',
