@@ -24,7 +24,8 @@ const joined = (e) =>
 /**
  * `moved` says when each class last changed its day or hour, by id: a manager
  * may move one to when some of its students have another, and sort it out
- * later. Only who joins either class after that must have both free.
+ * later. Only who joins either class after that must have both free. A class
+ * that changes its hour from a date to come is left out until it has.
  */
 export const attendance = (now, today, moved) => ({
   // Who was there before the dance was edited is let off: it may have been said to have roles, or none, since.
@@ -41,6 +42,7 @@ export const attendance = (now, today, moved) => ({
     and time(c.starts_at) < addtime(d.starts_at, sec_to_time(d.duration_minutes * 60))
     and time(d.starts_at) < addtime(c.starts_at, sec_to_time(c.duration_minutes * 60))
     and least(a.last_day, b.last_day) > ${today} + interval 7 day
+    and not exists (select 1 from class_schedule_changes w where w.dance_class_id in (c.id, d.id))
     and greatest(${joined('a')}, ${joined('b')}) > greatest(${movedAt(moved, 'c.id')}, ${movedAt(moved, 'd.id')})`,
 
   'Someone has a spot in their own class': `select k.id, k.user_id, s.id session_id, e.id enrolment_id

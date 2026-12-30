@@ -156,5 +156,4 @@ export const studentActions = (w) => ({
       return s && [w.teacher, w.maybe(0.6) ? 'POST' : 'DELETE', `/teacher/sessions/${s.id}/away`];
     },
   ],
-
 });

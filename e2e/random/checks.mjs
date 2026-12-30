@@ -71,11 +71,13 @@ export class Checks {
     this.timezone = this.world.timezone;
   }
 
-  /** Notes the classes that are not when they were. */
+  /** Notes the classes that are not when they were, or won't be from a date on. */
   async lookAtClasses() {
     const { world } = this;
     const classes = await world.rows(
-      `select id, concat_ws(' ', weekday, starts_at, duration_minutes, active) hours from dance_classes`,
+      `select c.id, concat_ws(' ', c.weekday, c.starts_at, c.duration_minutes, c.active,
+        w.from_date, w.weekday, w.starts_at, w.duration_minutes) hours
+        from dance_classes c left join class_schedule_changes w on w.dance_class_id = c.id`,
     );
     for (const { id, hours } of classes) {
       if (this.classes.has(id) && this.classes.get(id) !== hours) this.moved.set(id, world.now);
