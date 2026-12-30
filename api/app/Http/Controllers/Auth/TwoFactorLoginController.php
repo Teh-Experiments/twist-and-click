@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\Security\Audit;
 use App\Support\Security\TwoFactor;
 use App\Support\Security\TwoFactorAttempts;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,16 +36,20 @@ class TwoFactorLoginController extends Controller
         }
 
         // One code at a time per account, so many sent at once cannot slip past the limit together.
-        Cache::lock('two-factor-login|'.$user->id, 10)->block(5, function () use ($request, $user, $code, $twoFactor, $attempts) {
-            // Before looking at the code: once blocked, not even the right one gets in.
-            $this->ensureNotBlocked($request, $user, $attempts);
-            if (! $twoFactor->check($user, $code)) {
-                Audit::record('two_factor_failed', $user);
-                $attempts->wrong($user);
+        try {
+            Cache::lock('two-factor-login|'.$user->id, 10)->block(5, function () use ($request, $user, $code, $twoFactor, $attempts) {
+                // Before looking at the code: once blocked, not even the right one gets in.
                 $this->ensureNotBlocked($request, $user, $attempts);
-                throw ValidationException::withMessages(['code' => __('auth.two_factor_wrong')]);
-            }
-        });
+                if (! $twoFactor->check($user, $code)) {
+                    Audit::record('two_factor_failed', $user);
+                    $attempts->wrong($user);
+                    $this->ensureNotBlocked($request, $user, $attempts);
+                    throw ValidationException::withMessages(['code' => __('auth.two_factor_wrong')]);
+                }
+            });
+        } catch (LockTimeoutException) {
+            throw ValidationException::withMessages(['code' => __('auth.throttle', ['seconds' => 10])]);
+        }
 
         $attempts->clear($user);
         $request->session()->forget(self::PENDING);
