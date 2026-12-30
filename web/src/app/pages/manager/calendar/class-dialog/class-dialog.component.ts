@@ -85,12 +85,9 @@ export class ClassDialogComponent {
   protected readonly error = signal('');
   protected readonly weekdays = computed(() => weekdayNames(this.language.current()));
   /** The school's teacher accounts. Without them the class can still be saved, its teachers as they are. */
-  protected readonly teachers = loader(
-    () => true,
-    async () => (await this.api.teachers()).data,
-  );
+  protected readonly teachers = loader(async () => (await this.api.teachers()).data);
   /** The accounts ticked for this class. */
-  private readonly teachersBefore = this.data.danceClass?.teachers?.map((t) => t.id) ?? [];
+  private readonly teachersBefore = this.data.danceClass?.teachers.map((t) => t.id) ?? [];
   protected readonly teacherIds = signal(this.teachersBefore);
   /** Active teachers, plus inactive ones the class still has. */
   protected readonly teacherChoices = computed(() =>

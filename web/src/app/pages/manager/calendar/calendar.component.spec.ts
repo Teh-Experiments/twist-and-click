@@ -39,13 +39,19 @@ describe('CalendarComponent', () => {
 
   async function render(
     sessions = vi.fn(week),
-    over: Record<string, unknown> = {},
+    { classes: list, ...over }: Record<string, unknown> = {},
     dialogs = mockDialogs(),
     roomParam?: string,
   ) {
-    const api = mockServices([SetupApiService, ClassesApiService, SessionDatesApiService], {
-      sessions,
-      classes: [
+    const api = mockServices([SetupApiService, SessionDatesApiService], {
+      list: sessions,
+      disciplines: [discipline()],
+      rooms: [room(), small],
+      terms: [thisTerm],
+      ...over,
+    });
+    const classes = mockService(ClassesApiService, {
+      list: [
         danceClass({
           teachers: [
             { id: 1, name: 'Ana' },
@@ -55,10 +61,7 @@ describe('CalendarComponent', () => {
         danceClass({ id: 11, weekday: 3, room_id: 5, room: small }),
         danceClass({ id: 12, weekday: 5, active: false, teacher_name: null }),
       ],
-      disciplines: [discipline()],
-      rooms: [room(), small],
-      terms: [thisTerm],
-      ...over,
+      ...(list ? { list: list as never } : {}),
     });
     const notify = mockNotify();
     TestBed.configureTestingModule({
@@ -66,6 +69,7 @@ describe('CalendarComponent', () => {
       providers: [
         provideTestApp(),
         api.provider,
+        classes.provider,
         notify.provider,
         dialogs.provider,
         mockService(EventsApiService, { all: events }).provider,
@@ -79,6 +83,7 @@ describe('CalendarComponent', () => {
       fixture,
       el: fixture.nativeElement as HTMLElement,
       api: api.mock,
+      classes: classes.mock,
       notify: notify.mock,
       dialogs: dialogs.mock,
     };
@@ -167,7 +172,7 @@ describe('CalendarComponent', () => {
 
   it('adds a class from the header or a day, in the room shown', async () => {
     const dialogs = mockDialogs(true);
-    const { fixture, el, api, notify } = await render(vi.fn(week), {}, dialogs);
+    const { fixture, el, api, classes, notify } = await render(vi.fn(week), {}, dialogs);
     clickButton(el, 'timetable.addClass');
     await settle(fixture);
     expect(dialogs.mock.open).toHaveBeenCalledWith(
@@ -176,8 +181,8 @@ describe('CalendarComponent', () => {
       'lg',
     );
     expect(notify.success).not.toHaveBeenCalled(); // the dialog says it
-    expect(api.classes).toHaveBeenCalledTimes(2);
-    expect(api.sessions).toHaveBeenCalledTimes(2);
+    expect(classes.list).toHaveBeenCalledTimes(2);
+    expect(api.list).toHaveBeenCalledTimes(2);
     clickButton(el, 'Small room');
     await settle(fixture);
     const wednesday = grid(el).querySelectorAll('section')[2];

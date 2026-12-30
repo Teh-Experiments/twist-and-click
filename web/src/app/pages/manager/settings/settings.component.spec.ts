@@ -28,9 +28,9 @@ const SETTINGS = schoolSettings();
 describe('SettingsComponent', () => {
   async function render(section?: string, over: Record<string, unknown> = {}) {
     const api = mockServices([SettingsApiService, SystemApiService, StaffApiService], {
-      settings: { ...SETTINGS },
+      get: { ...SETTINGS },
       system: systemInfo(),
-      saveSettings: vi.fn(async (s: Partial<SchoolSettings>) => ({ ...SETTINGS, ...s })),
+      save: vi.fn(async (s: Partial<SchoolSettings>) => ({ ...SETTINGS, ...s })),
       removeDemoData: {},
       managers: { data: [] },
       ...over,
@@ -87,7 +87,7 @@ describe('SettingsComponent', () => {
     await settle(fixture);
     clickButton(appearance, 'common.save');
     await settle(fixture);
-    const sent = api.saveSettings.mock.lastCall![0];
+    const sent = api.save.mock.lastCall![0];
     expect(sent).toMatchObject({ accent_color: '#be123c' });
     expect(sent).not.toHaveProperty('school_name');
     expect(el.querySelector<HTMLInputElement>('#st-name')!.value).toBe('Swing Lab Norte');
@@ -112,7 +112,7 @@ describe('SettingsComponent', () => {
 
   it('reports a failed load', async () => {
     const { el } = await render(undefined, {
-      settings: vi.fn().mockRejectedValue(new Error('x')),
+      get: vi.fn().mockRejectedValue(new Error('x')),
     });
     expect(textOf(el)).toContain('common.loadFailed');
     expect(el.querySelector('#st-name')).toBeNull();
@@ -122,7 +122,7 @@ describe('SettingsComponent', () => {
     'offers to try again in %s when it could not be loaded',
     async (section) => {
       const { fixture, el } = await render(section, {
-        settings: vi
+        get: vi
           .fn()
           .mockRejectedValueOnce(new Error('x'))
           .mockResolvedValue({ ...SETTINGS }),

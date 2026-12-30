@@ -114,7 +114,7 @@ describe('ClassStatsComponent', () => {
         classStatsDetail({
           partnered: false,
           sessions_cancelled: 0,
-          coverers: [{ user_id: 1, name: 'Bea', taken: 2, leader: 1, follower: 1 }],
+          coverers: [{ user_id: 1, name: 'Bea', taken: 2, leader: 1, follower: 1, deleted: false }],
         }),
       ),
     });
@@ -139,7 +139,7 @@ describe('ClassStatsComponent', () => {
           totals: { ...classStatsDetail().totals, sessions: 0, unbalanced: 0, attendance: null },
           sessions: [],
           students: [],
-          coverers: [{ user_id: 1, name: 'Bea', taken: 1, leader: 1, follower: 0 }],
+          coverers: [{ user_id: 1, name: 'Bea', taken: 1, leader: 1, follower: 0, deleted: false }],
         }),
       ),
     });

@@ -22,13 +22,12 @@ import {
   Term,
 } from '../../../../core/school.model';
 import { loader } from '../../../../shared/loader.utils';
-import { formatMoney } from '../../../../shared/money.utils';
+import { schoolMoney } from '../../../../shared/money.utils';
 import { classPriceOptions, planChoices, priceEach } from '../../../../shared/plan-options.utils';
 import { usualRole } from '../../../../shared/usual-role.utils';
 import { ROLES, classLabel, currentTerm } from '../../../../shared/labels.utils';
 import { LoadFailedComponent } from '../../../../shared/ui/load-failed/load-failed.component';
 import { StudentSearchComponent } from '../../../../shared/student-search/student-search.component';
-import { SessionService } from '../../../../core/session.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
 import { keyedOptions, optionsFrom } from '../../../../shared/forms/select/select.utils';
 import { FullClassComponent } from '../../enrolments/full-class/full-class.component';
@@ -60,13 +59,9 @@ export class EnrolDialogComponent {
   private readonly clock = inject(SchoolClockService);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
-  private readonly session = inject(SessionService);
 
   protected readonly roleOptions = keyedOptions(ROLES, 'roles.');
-  protected readonly allTerms = loader(
-    () => true,
-    () => this.setupApi.terms(),
-  );
+  protected readonly allTerms = loader(() => this.setupApi.terms());
   protected readonly terms = computed<Term[]>(() => this.allTerms.value() ?? []);
   protected readonly termId = signal<number | null>(null);
   protected readonly term = computed(() => this.terms().find((t) => t.id === this.termId()));
@@ -109,13 +104,11 @@ export class EnrolDialogComponent {
   protected readonly options = computed(() =>
     classPriceOptions(this.term(), this.form.class_id().value()),
   );
-  protected readonly money = (amount: number) =>
-    formatMoney(amount, this.session.school()?.currency ?? 'EUR', this.language.current());
+  protected readonly money = schoolMoney();
   /** Who can come as their partner, in a partnered class. */
   private readonly everyone = loader(
-    () => true,
     // The dialog works without a list of partners.
-    () => this.studentsApi.students().catch(() => null),
+    () => this.studentsApi.list().catch(() => null),
   );
   protected readonly partners = computed(() =>
     (this.everyone.value()?.data ?? []).filter((s) => s.active && s.id !== this.student.id),

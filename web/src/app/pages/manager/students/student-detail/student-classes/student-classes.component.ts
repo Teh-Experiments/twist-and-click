@@ -1,7 +1,6 @@
 import { Component, booleanAttribute, computed, inject, input, output } from '@angular/core';
 import { LanguageService } from '../../../../../core/language.service';
 import { SchoolClockService } from '../../../../../core/school-clock.service';
-import { SessionService } from '../../../../../core/session.service';
 import { DanceRole, Enrolment, PriceUnit, Term } from '../../../../../core/school.model';
 import { weekdayNames } from '../../../../../shared/dates.utils';
 import { disciplineTint } from '../../../../../shared/discipline-colour.utils';
@@ -9,7 +8,7 @@ import { changedRole, enrolmentSpan } from '../../../../../shared/enrolment.util
 import { SelectComponent } from '../../../../../shared/forms/select/select.component';
 import { keyedOptions } from '../../../../../shared/forms/select/select.utils';
 import { ROLES } from '../../../../../shared/labels.utils';
-import { formatMoney, priceUnitOf } from '../../../../../shared/money.utils';
+import { schoolMoney, priceUnitOf } from '../../../../../shared/money.utils';
 import {
   bundledClasses,
   classPriceOptions,
@@ -36,7 +35,6 @@ import { UI } from '../../../../../shared/ui.imports';
 export class StudentClassesComponent {
   private readonly language = inject(LanguageService);
   private readonly today = inject(SchoolClockService).today;
-  private readonly session = inject(SessionService);
 
   readonly items = input.required<Enrolment[]>();
   readonly editable = input(false, { transform: booleanAttribute });
@@ -51,8 +49,7 @@ export class StudentClassesComponent {
   /** Choose, change or unlink their partner in the class. */
   readonly editPartner = output<Enrolment>();
 
-  protected readonly money = (amount: number) =>
-    formatMoney(amount, this.session.school()?.currency ?? 'EUR', this.language.current());
+  protected readonly money = schoolMoney();
   protected readonly roleOptions = keyedOptions(ROLES, 'roles.');
 
   private readonly weekdays = computed(() => weekdayNames(this.language.current(), 'short'));

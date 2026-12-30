@@ -49,10 +49,7 @@ export class StudentStatsComponent {
   /** From the address: a term id, "all", or nothing for the current term. */
   readonly term = input<string>();
 
-  private readonly loadedTerms = loader(
-    () => true,
-    () => this.setupApi.terms(),
-  );
+  private readonly loadedTerms = loader(() => this.setupApi.terms());
   protected readonly terms = computed(() => this.loadedTerms.value() ?? []);
   /** The term in the address, "all", or nothing for the current one. */
   private readonly asked = computed<Choice | undefined>(() =>

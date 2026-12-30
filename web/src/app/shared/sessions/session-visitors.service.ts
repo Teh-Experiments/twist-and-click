@@ -8,7 +8,7 @@ import { confirm } from '../confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../dialog.service';
 import { FormDialogField, openForm } from '../form-dialog/form-dialog.component';
 import { countKey } from '../labels.utils';
-import { formatMoney } from '../money.utils';
+import { schoolMoney } from '../money.utils';
 
 /**
  * Writes down someone who comes to one class date only, without an account,
@@ -92,9 +92,7 @@ export class SessionVisitorsService {
   }
 
   /** An amount in the school's currency. */
-  money(amount: number): string {
-    return formatMoney(amount, this.session.school()?.currency ?? 'EUR', this.language.current());
-  }
+  readonly money = schoolMoney();
 
   /** What they pay: it can stay empty when the class has a price for a single class. */
   private price(ofClass: number | null): FormDialogField {

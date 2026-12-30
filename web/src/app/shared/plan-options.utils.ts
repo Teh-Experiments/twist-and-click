@@ -22,7 +22,7 @@ export function inBundle(e: Enrolment, term: Term | undefined): boolean {
   );
   const forTwo =
     !!e.partner && priceOptions(term).find((p) => p.price_unit === unit)?.couple_price != null;
-  return !own && !forTwo && !!term?.bundles?.some((b) => b.price_unit === unit);
+  return !own && !forTwo && !!term?.bundles.some((b) => b.price_unit === unit);
 }
 
 /**
@@ -54,7 +54,7 @@ export function bundledClasses(
       .sort((a, b) => since(a).localeCompare(since(b)) || a.e.dance_class_id - b.e.dance_class_id);
     const classes = new Set(present.map((i) => i.e.dance_class_id)).size;
     const unit = present.length ? priceUnitOf(present[0].e, term) : null;
-    if (term.bundles?.some((b) => b.price_unit === unit && b.classes <= classes))
+    if (term.bundles.some((b) => b.price_unit === unit && b.classes <= classes))
       present.forEach((i) => out.add(i.e.id));
   }
   return out;

@@ -30,7 +30,7 @@ export async function editEnrolmentDates(
     ],
     value: e,
     save: (v: Pick<Enrolment, 'starts_on' | 'ends_on'>) =>
-      api.updateEnrolmentDates(e.id, {
+      api.changeDates(e.id, {
         starts_on: v.starts_on || null,
         ends_on: v.ends_on || null,
       }),

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ManagerHttpService } from './manager-http.service';
+import { ApiHttpService } from './api-http.service';
 import {
   SentEmails,
   PriceUnit,
@@ -13,13 +13,15 @@ import {
 /** Who is in which class in a term. */
 @Injectable({ providedIn: 'root' })
 export class EnrolmentsApiService {
-  private readonly http = inject(ManagerHttpService);
+  private readonly http = inject(ApiHttpService);
 
   termOverview = (termId: number) =>
-    this.http.get<{ term: TermDates; classes: ClassWithCounts[] }>(`terms/${termId}/enrolments`);
+    this.http.get<{ term: TermDates; classes: ClassWithCounts[] }>(
+      `manager/terms/${termId}/enrolments`,
+    );
   roster = (classId: number, termId: number) =>
-    this.http.get<{ data: Enrolment[] }>(`classes/${classId}/enrolments`, {
-      term_id: String(termId),
+    this.http.get<{ data: Enrolment[] }>(`manager/classes/${classId}/enrolments`, {
+      term_id: termId,
     });
   enrol = (e: {
     user_id: number;
@@ -32,19 +34,19 @@ export class EnrolmentsApiService {
     starts_on?: string | null;
     /** Enrols them too, if needed, and links the two; the role goes with the student's if left out. */
     partner?: { user_id: number; role?: DanceRole | null };
-  }) => this.http.post<{ data: Enrolment }>('enrolments', e);
+  }) => this.http.post<{ data: Enrolment }>('manager/enrolments', e);
   /** From the next date on: classes already held keep the old role. */
   changeRole = (id: number, role: DanceRole | null) =>
-    this.http.put<{ data: Enrolment }>(`enrolments/${id}`, { role });
+    this.http.put<{ data: Enrolment }>(`manager/enrolments/${id}`, { role });
   /** The term's price option the student pays; null for its default. */
   changePlan = (id: number, price_unit: PriceUnit | null) =>
-    this.http.put<{ data: Enrolment }>(`enrolments/${id}`, { price_unit });
-  updateEnrolmentDates = (id: number, dates: Pick<Enrolment, 'starts_on' | 'ends_on'>) =>
-    this.http.put<{ data: Enrolment }>(`enrolments/${id}`, dates);
+    this.http.put<{ data: Enrolment }>(`manager/enrolments/${id}`, { price_unit });
+  changeDates = (id: number, dates: Pick<Enrolment, 'starts_on' | 'ends_on'>) =>
+    this.http.put<{ data: Enrolment }>(`manager/enrolments/${id}`, dates);
   /** To another class from its next date on, and in later terms too if asked; past classes stay. */
-  moveEnrolment = (id: number, to: EnrolmentMove) =>
+  move = (id: number, to: EnrolmentMove) =>
     this.http.post<{ data: Enrolment; later_terms: number; emails: SentEmails | null }>(
-      `enrolments/${id}/move`,
+      `manager/enrolments/${id}/move`,
       to,
     );
   /**
@@ -53,13 +55,9 @@ export class EnrolmentsApiService {
    * nothing when it was deleted. One that is already over is only deleted
    * with `confirm`; without it the API asks (409, see askFirst).
    */
-  unenrol = (id: number, options: { withPartner?: boolean; confirm?: boolean } = {}) => {
-    const query = [
-      options.withPartner ? 'with_partner=1' : '',
-      options.confirm ? 'confirm=1' : '',
-    ].filter(Boolean);
-    return this.http.delete<{ data: Enrolment; ended: true } | null>(
-      `enrolments/${id}${query.length ? `?${query.join('&')}` : ''}`,
-    );
-  };
+  unenrol = (id: number, options: { withPartner?: boolean; confirm?: boolean } = {}) =>
+    this.http.delete<{ data: Enrolment; ended: true } | null>(`manager/enrolments/${id}`, {
+      with_partner: options.withPartner,
+      confirm: options.confirm,
+    });
 }

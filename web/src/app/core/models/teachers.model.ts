@@ -25,7 +25,7 @@ export interface Teacher {
   /** No invitation has reached them, so they cannot log in yet. */
   never_invited: boolean;
   /** Logs in with a code from an app too; a manager can turn it off for them. */
-  two_factor?: boolean;
+  two_factor: boolean;
   /** The weekly classes they teach, by weekday and time. */
   classes: { id: number; weekday: number; starts_at: string; name: string; active: boolean }[];
   /** The days to come they take over a class from its usual teachers. */
@@ -66,13 +66,13 @@ export interface TeacherSessionDetail extends Omit<TeacherSession, 'counts'> {
   visitors: SessionVisitor[];
   limit: number | null;
   /** On a pause that day (an injury, a trip): not expected. */
-  paused?: { user_id: number; name: string }[];
+  paused: { user_id: number; name: string }[];
   previous_id: number | null;
   next_id: number | null;
   /** Its recap, a video or notes, if it has one. */
-  recap?: Recap | null;
+  recap: Recap | null;
   /** It has started: its notes can be written. */
-  can_add_note?: boolean;
+  can_add_note: boolean;
   /** Their own word that they can't teach it. */
-  my_absence?: TeacherAbsence | null;
+  my_absence: TeacherAbsence | null;
 }

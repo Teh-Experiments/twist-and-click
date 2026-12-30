@@ -31,9 +31,11 @@ export class GettingStartedComponent {
   readonly setup = input.required<DashboardSetup>();
 
   protected readonly steps = computed(() =>
-    SETUP_STEPS.filter((key) => this.setup()[key] !== null && this.setup()[key] !== undefined).map(
-      (key) => ({ key, done: !!this.setup()[key], ...STEPS[key] }),
-    ),
+    SETUP_STEPS.filter((key) => this.setup()[key] !== null).map((key) => ({
+      key,
+      done: !!this.setup()[key],
+      ...STEPS[key],
+    })),
   );
   protected readonly done = computed(() => this.steps().filter((s) => s.done).length);
   protected readonly showDone = signal(false);

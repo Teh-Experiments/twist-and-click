@@ -127,7 +127,7 @@ export class ClassWaitlistComponent {
     }
     const { emails } = placed;
     if (emails && !emails.mail_configured && !emails.sent)
-      this.notify.error(null, 'waitlist.givenMailOff');
+      this.notify.failed('waitlist.givenMailOff');
     else this.notify.success(emails?.sent ? 'waitlist.givenTold' : 'waitlist.given');
     this.changed.emit();
   }

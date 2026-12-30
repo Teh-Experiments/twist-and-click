@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { mockService, provideTestApp, later } from '../../testing/providers';
-import { studentUser } from '../../testing/fixtures';
+import { school, studentUser } from '../../testing/fixtures';
 import { notes, recap, recapsList } from '../../testing/recaps.fixtures';
 import { RecapsApiService } from './recaps-api.service';
 import { RecapsService } from './recaps.service';
@@ -21,12 +21,12 @@ describe('RecapsService', () => {
       ...methods,
     });
     TestBed.configureTestingModule({ providers: [provideTestApp(), api.provider] });
-    TestBed.inject(SessionService).school.set({
-      name: 'Swing Lab',
-      timezone: 'UTC',
-      locale: 'es',
-      recaps,
-    });
+    TestBed.inject(SessionService).school.set(
+      school({
+        name: 'Swing Lab',
+        recaps,
+      }),
+    );
     return { store: TestBed.inject(RecapsService), api: api.mock };
   }
 

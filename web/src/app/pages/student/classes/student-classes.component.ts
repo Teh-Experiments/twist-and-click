@@ -44,11 +44,7 @@ export class StudentClassesComponent {
   private readonly clock = inject(SchoolClockService);
   protected readonly actions = sessionActions(() => this.loaded.reload());
 
-  protected readonly loaded = loader(
-    () => true,
-    () => this.api.myClasses(),
-    { whenBack: true },
-  );
+  protected readonly loaded = loader(() => this.api.myClasses(), { whenBack: true });
   protected readonly data = computed(() => this.loaded.value() ?? null);
 
   protected readonly terms = computed(() => byTerm(this.data()?.current ?? []));

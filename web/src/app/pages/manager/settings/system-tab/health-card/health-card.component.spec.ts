@@ -146,6 +146,6 @@ describe('HealthCardComponent', () => {
     writeText.mockRejectedValue(new Error('denied'));
     clickButton(el, 'settings.health.copy');
     await settle(fixture);
-    expect(notify.error).toHaveBeenCalledWith(expect.any(Error), 'settings.health.copyFailed');
+    expect(notify.failed).toHaveBeenCalledWith('settings.health.copyFailed');
   });
 });

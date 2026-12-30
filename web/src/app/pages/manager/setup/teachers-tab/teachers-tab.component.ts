@@ -57,10 +57,7 @@ export class TeachersTabComponent {
   private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
 
-  protected readonly teachers = loader(
-    () => true,
-    () => this.api.teachers(),
-  );
+  protected readonly teachers = loader(() => this.api.teachers());
   protected readonly list = computed<TeacherList>(
     () => this.teachers.value() ?? { data: [], old_names: [] },
   );
@@ -81,7 +78,7 @@ export class TeachersTabComponent {
       save: (v: TeacherInput) => this.api.createTeacher({ ...v, from_name: fromName ?? null }),
     });
     if (!res) return;
-    if (res.invitation_sent === false) this.notify.error(null, 'teachers.inviteFailed');
+    if (res.invitation_sent === false) this.notify.failed('teachers.inviteFailed');
     else this.notify.success('managers.invited');
     await this.teachers.reload();
   }

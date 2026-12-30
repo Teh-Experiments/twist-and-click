@@ -127,7 +127,7 @@ export class MoveDialogComponent implements OnInit {
   private async save(): Promise<void> {
     const cls = this.selected()!;
     const { role, later, notify } = this.model();
-    const { emails } = await this.api.moveEnrolment(this.from.id, {
+    const { emails } = await this.api.move(this.from.id, {
       dance_class_id: cls.id,
       role: cls.discipline.partnered ? role : null,
       later_terms: later,

@@ -33,10 +33,7 @@ export class NotificationsCardComponent {
   private readonly partners = inject(StudentPartnersService);
   private readonly board = inject(BulletinBoardService);
 
-  protected readonly asked = loader(
-    () => true,
-    () => this.push.refresh(),
-  );
+  protected readonly asked = loader(() => this.push.refresh());
   protected readonly enabled = computed(() => this.push.status()?.enabled !== false);
   /** The kinds of news there is something to choose about. */
   protected readonly choices = computed<NoticeChoice[]>(() =>
@@ -63,7 +60,7 @@ export class NotificationsCardComponent {
   protected async test(): Promise<void> {
     await this.action.run(async () => {
       if (await this.push.test()) this.notify.success('push.testSent');
-      else this.notify.error(null, 'push.testFailed');
+      else this.notify.failed('push.testFailed');
     });
   }
 

@@ -79,7 +79,7 @@ export class IncomeStatsComponent {
   protected readonly unpriced = computed(() => this.stats()?.terms.filter((t) => t.unpriced) ?? []);
   /** The terms with visitors nobody has set a price for. */
   protected readonly unpricedVisitors = computed(
-    () => this.stats()?.terms.filter((t) => t.visitors?.unpriced) ?? [],
+    () => this.stats()?.terms.filter((t) => t.visitors.unpriced) ?? [],
   );
   /** The terms to come with students who have not renewed yet, by name. */
   protected readonly toRenew = computed(() =>

@@ -63,23 +63,20 @@ export class CalendarComponent implements OnInit {
     () => this.shown.start(),
     async (from) => ({
       from,
-      sessions: (await this.datesApi.sessions(from, addDays(from, 6))).data,
+      sessions: (await this.datesApi.list(from, addDays(from, 6))).data,
     }),
     { keep: true },
   );
   /** The weekly classes, and what the class form needs. */
-  protected readonly setup = loader(
-    () => true,
-    async () => {
-      const [classes, disciplines, rooms, terms] = await Promise.all([
-        this.classesApi.classes(),
-        this.setupApi.disciplines(),
-        this.setupApi.rooms(),
-        this.setupApi.terms(),
-      ]);
-      return { classes, disciplines, rooms, terms };
-    },
-  );
+  protected readonly setup = loader(async () => {
+    const [classes, disciplines, rooms, terms] = await Promise.all([
+      this.classesApi.list(),
+      this.setupApi.disciplines(),
+      this.setupApi.rooms(),
+      this.setupApi.terms(),
+    ]);
+    return { classes, disciplines, rooms, terms };
+  });
   protected readonly failed = computed(() => this.week.failed() || this.setup.failed());
   /** Whether the week shown is still on its way, so its days are not taken for empty ones. */
   protected readonly waiting = computed(
@@ -197,7 +194,7 @@ export class CalendarComponent implements OnInit {
 
   /** Its teachers' accounts, or the name typed for one without. */
   protected teacherNames(c: DanceClass): string {
-    return c.teachers?.map((t) => t.name).join(', ') || (c.teacher_name ?? '');
+    return c.teachers.map((t) => t.name).join(', ') || (c.teacher_name ?? '');
   }
 
   protected end(c: DanceClass): string {

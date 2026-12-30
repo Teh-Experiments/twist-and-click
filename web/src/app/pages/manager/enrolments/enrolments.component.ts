@@ -76,16 +76,10 @@ export class EnrolmentsComponent {
   readonly inTerm = input<string>();
   readonly openClass = input<string>();
 
-  protected readonly setup = loader(
-    () => true,
-    async () => {
-      const [terms, students] = await Promise.all([
-        this.setupApi.terms(),
-        this.studentsApi.students(),
-      ]);
-      return { terms, students: students.data };
-    },
-  );
+  protected readonly setup = loader(async () => {
+    const [terms, students] = await Promise.all([this.setupApi.terms(), this.studentsApi.list()]);
+    return { terms, students: students.data };
+  });
   protected readonly terms = computed<Term[]>(() => this.setup.value()?.terms ?? []);
   /** The one a link names, or the current one, until another is chosen. */
   protected readonly termId = linkedSignal<number | null>(() => {

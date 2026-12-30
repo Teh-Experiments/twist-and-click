@@ -1,6 +1,7 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { EventsApiService } from './events-api.service';
 import { SchoolEvent } from './models/event.model';
+import { isLater } from '../shared/dates.utils';
 import { ownAnswers, ownSignal } from './own.utils';
 
 /**
@@ -23,7 +24,10 @@ export class SchoolEventsService {
     const seen = this.seenAt();
     return this.events().filter(
       (e) =>
-        e.state === 'published' && !e.past && e.published_at && (!seen || e.published_at > seen),
+        e.state === 'published' &&
+        !e.past &&
+        e.published_at &&
+        (!seen || isLater(e.published_at, seen)),
     );
   });
 

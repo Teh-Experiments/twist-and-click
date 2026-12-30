@@ -17,7 +17,7 @@ export class StudentPartnersService {
   private asked = 0;
 
   /** Off when the school links partners itself. */
-  readonly canAsk = computed(() => this.session.school()?.partner_requests !== false);
+  readonly canAsk = computed(() => this.session.school()?.partner_requests ?? true);
 
   /** Their own, answered ones included until they hide them. */
   readonly sent = ownSignal<PartnerRequest[]>([]);

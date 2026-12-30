@@ -64,18 +64,15 @@ export class TermDialogComponent {
   private readonly before = this.start();
   private readonly model = signal({ ...this.before, limits: [] as ClassLimitInput[] });
   /** The classes with their numbers as saved. The form can be sent without them: they stay as they are. */
-  protected readonly limits = loader(
-    () => true,
-    async () => {
-      const { data } = await this.api.classLimits(this.data.term?.id);
-      const limits = data.map((l) => ({
-        dance_class_id: l.class.id,
-        max_students: l.max_students,
-      }));
-      this.model.update((m) => ({ ...m, limits }));
-      return data;
-    },
-  );
+  protected readonly limits = loader(async () => {
+    const { data } = await this.api.classLimits(this.data.term?.id);
+    const limits = data.map((l) => ({
+      dance_class_id: l.class.id,
+      max_students: l.max_students,
+    }));
+    this.model.update((m) => ({ ...m, limits }));
+    return data;
+  });
   protected readonly form = form(
     this.model,
     (p) => {

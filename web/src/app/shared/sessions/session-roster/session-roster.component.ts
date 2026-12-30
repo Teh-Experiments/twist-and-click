@@ -61,7 +61,7 @@ export class SessionRosterComponent {
   protected readonly absent = computed(() => this.session().students.filter((st) => st.absence));
 
   protected readonly onPause = computed(
-    () => new Set(this.session().paused?.map((st) => st.user_id)),
+    () => new Set(this.session().paused.map((st) => st.user_id)),
   );
 
   /** How many a column has. Without roles that is the class's own figure, which keeps the visitors apart. */

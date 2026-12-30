@@ -3,6 +3,7 @@ import {
   addDays,
   addMinutes,
   formatInstant,
+  isLater,
   isoDateIn,
   monthRange,
   namesMonths,
@@ -89,5 +90,10 @@ describe('instants', () => {
     expect(named('Octubre–diciembre')).toBe(false);
     expect(named('Autumn 2026')).toBe(false);
     expect(named('Octubre–diciembre 2026', '2026-11-02')).toBe(false);
+  });
+
+  it('compares moments, whichever way each is written', () => {
+    expect(isLater('2026-12-18T10:00:01Z', '2026-12-18T10:00:00+00:00')).toBe(true);
+    expect(isLater('2026-12-18T10:00:00.000000Z', '2026-12-18T10:00:00+00:00')).toBe(false);
   });
 });

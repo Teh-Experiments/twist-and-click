@@ -29,7 +29,7 @@ describe('MoveDialogComponent', () => {
   const tango = classSummary({
     id: 12,
     weekday: 3,
-    discipline: { id: 2, name: 'Tango', partnered: false },
+    discipline: { id: 2, name: 'Tango', partnered: false, colour: null },
   });
 
   const emails = { sent: 1, mail_configured: true };
@@ -48,7 +48,7 @@ describe('MoveDialogComponent', () => {
           classWithCounts({ id: 14, weekday: 6 }),
         ],
       },
-      moveEnrolment: vi.fn().mockResolvedValue({ emails }),
+      move: vi.fn().mockResolvedValue({ emails }),
     });
     const dialog = provideDialog({ enrolment: from, student: student({ enrolments }) });
     TestBed.configureTestingModule({
@@ -89,7 +89,7 @@ describe('MoveDialogComponent', () => {
     expect(textOf(el)).toContain('enrolments.moveLater');
     move(el).click();
     await settle(fixture);
-    expect(api.moveEnrolment).toHaveBeenCalledWith(40, {
+    expect(api.move).toHaveBeenCalledWith(40, {
       dance_class_id: 11,
       role: 'leader',
       later_terms: true,
@@ -101,7 +101,7 @@ describe('MoveDialogComponent', () => {
     await settle(fixture);
     move(el).click();
     await settle(fixture);
-    expect(api.moveEnrolment).toHaveBeenLastCalledWith(40, {
+    expect(api.move).toHaveBeenLastCalledWith(40, {
       dance_class_id: 11,
       role: 'both',
       later_terms: false,
@@ -121,7 +121,7 @@ describe('MoveDialogComponent', () => {
     expect(el.querySelector('#mv-role')).toBeNull();
     move(el).click();
     await settle(fixture);
-    expect(api.moveEnrolment).toHaveBeenCalledWith(43, {
+    expect(api.move).toHaveBeenCalledWith(43, {
       dance_class_id: 12,
       role: null,
       later_terms: false,
@@ -133,7 +133,7 @@ describe('MoveDialogComponent', () => {
     const paired = { ...mine, partner: { couple_id: 5, user_id: 21, name: 'Iván' } };
     const { fixture, el, api, ref } = await render(paired);
     expect(el.querySelector('[data-testid=partner-stays]')).not.toBeNull();
-    api.moveEnrolment.mockRejectedValue(
+    api.move.mockRejectedValue(
       new HttpErrorResponse({ status: 422, error: { message: 'Already in that class.' } }),
     );
     choose(el, '#mv-class', '20:30');
@@ -160,7 +160,7 @@ describe('MoveDialogComponent', () => {
     await settle(fixture);
     move(el).click();
     await settle(fixture);
-    expect(api.moveEnrolment).toHaveBeenCalledWith(40, expect.objectContaining({ notify: false }));
+    expect(api.move).toHaveBeenCalledWith(40, expect.objectContaining({ notify: false }));
   });
 
   it('keeps what was unticked when the class is chosen or changed afterwards', async () => {
@@ -174,7 +174,7 @@ describe('MoveDialogComponent', () => {
     await settle(fixture);
     clickButton(el, 'enrolments.move');
     await settle(fixture);
-    expect(api.moveEnrolment).toHaveBeenCalledWith(
+    expect(api.move).toHaveBeenCalledWith(
       40,
       expect.objectContaining({ dance_class_id: 12, notify: false, later_terms: false }),
     );

@@ -39,10 +39,7 @@ export class DriftingCardComponent {
   private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
 
-  protected readonly list = loader(
-    () => true,
-    () => this.api.drifting(),
-  );
+  protected readonly list = loader(() => this.api.drifting());
   protected readonly all = signal(false);
   protected readonly busy = signal<number | null>(null);
   protected readonly countKey = countKey;

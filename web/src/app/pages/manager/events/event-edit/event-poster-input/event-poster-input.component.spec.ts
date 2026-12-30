@@ -64,7 +64,7 @@ describe('EventPosterInputComponent', () => {
     choose(el, png);
     await new Promise((r) => setTimeout(r));
     expect(picked).toEqual([]);
-    expect(notify.error).toHaveBeenCalledWith(null, 'events.form.badPoster');
+    expect(notify.failed).toHaveBeenCalledWith('events.form.badPoster');
   });
 
   it('takes the poster away', () => {

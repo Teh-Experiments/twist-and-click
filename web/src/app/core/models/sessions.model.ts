@@ -43,14 +43,14 @@ export interface DashboardSession extends ClassSession {
 export interface DashboardAttention {
   pending_invitations: number;
   /** Students who agreed to be partners and wait for a manager. */
-  partner_requests?: number;
+  partner_requests: number;
   mail_configured: boolean;
   /** Dates whose teacher can't come, still to sort out. */
-  teachers_away?: TeacherAwayDate[];
+  teachers_away: TeacherAwayDate[];
   /** Classes with a free place and someone waiting for it. */
-  waitlist?: WaitlistPlace[];
+  waitlist: WaitlistPlace[];
   /** The term is ending: what is left of the change to the next one. */
-  term_change?: TermChangeLeft | null;
+  term_change: TermChangeLeft | null;
 }
 
 /** A date to come whose teacher can't teach it. */
@@ -122,7 +122,7 @@ export interface CalendarSession extends ClassSession {
   /** Not only notes. */
   has_video?: boolean;
   /** The class has ended and its recap video can still be added or replaced. */
-  can_add_recap?: boolean;
+  can_add_recap: boolean;
 }
 
 export interface CoveringStudent {
@@ -132,7 +132,7 @@ export interface CoveringStudent {
   role: 'leader' | 'follower';
   claimed_at: string;
   /** A manager put them there, instead of them taking an open spot. */
-  by_school?: boolean;
+  by_school: boolean;
   /** Their highest level in this discipline this term. */
   level: string | null;
   /** True when that level is above the class's level. */
@@ -163,7 +163,7 @@ export interface MySpot {
   role: 'leader' | 'follower';
   claimed_at: string;
   /** The school put them there, instead of them taking the spot. */
-  by_school?: boolean;
+  by_school: boolean;
   session: ClassSession;
 }
 
@@ -194,7 +194,7 @@ export interface RosterStudent {
   email?: string;
   role: DanceRole | null;
   /** Who they dance with in this class, and whether that person is coming. */
-  partner?: { user_id: number; name: string; coming: boolean } | null;
+  partner: { user_id: number; name: string; coming: boolean } | null;
   absence: AbsenceNotice | null;
 }
 
@@ -224,17 +224,10 @@ export interface VisitorInput {
 /** What the roster of a date needs, for a manager's page or a teacher's. */
 export type RosterSession = Pick<
   SessionDetail,
-  | 'status'
-  | 'class'
-  | 'term'
-  | 'counts'
-  | 'students'
-  | 'covering'
-  | 'visitors'
-  | 'visit_price'
-  | 'limit'
-  | 'paused'
->;
+  'status' | 'class' | 'term' | 'counts' | 'students' | 'covering' | 'visitors' | 'limit' | 'paused'
+> &
+  // Only managers see prices.
+  Partial<Pick<SessionDetail, 'visit_price'>>;
 
 export interface SessionDetail extends DashboardSession {
   term: { id: number; name: string };
@@ -242,19 +235,19 @@ export interface SessionDetail extends DashboardSession {
   students: RosterStudent[];
   visitors: SessionVisitor[];
   /** What coming to this class once costs; null = no price for it. Only managers get it. */
-  visit_price?: number | null;
+  visit_price: number | null;
   /** How many the class takes, or null for any number; visitors can take the date over it. */
   limit: number | null;
   /** On a pause that day (an injury, a trip): not expected, their spot is free. */
-  paused?: { user_id: number; name: string }[];
+  paused: { user_id: number; name: string }[];
   /** The dates before and after of the same weekly class, if any. */
-  previous_id?: number | null;
-  next_id?: number | null;
+  previous_id: number | null;
+  next_id: number | null;
   /** Its recap, a video or notes, if it has one. */
-  recap?: Recap | null;
-  can_add_recap?: boolean;
+  recap: Recap | null;
+  can_add_recap: boolean;
   /** It has started: its notes can be written. */
-  can_add_note?: boolean;
+  can_add_note: boolean;
   /** Its teachers who said they can't teach it. */
-  teachers_away?: TeacherAbsence[];
+  teachers_away: TeacherAbsence[];
 }

@@ -94,11 +94,9 @@ export class StudentCalendarComponent {
   /** First day of the month shown in the month view. */
   protected readonly month = signal(this.today().slice(0, 8) + '01');
 
-  protected readonly enrolled = loader(
-    () => true,
-    async () => (await this.api.classes()).data,
-    { whenBack: true },
-  );
+  protected readonly enrolled = loader(async () => (await this.api.classes()).data, {
+    whenBack: true,
+  });
   /** From today on. The next class may be further out than the list, so it looks beyond it. */
   protected readonly ahead = loader(
     () => this.today(),
@@ -115,7 +113,6 @@ export class StudentCalendarComponent {
     { whenBack: true },
   );
   private readonly absences: Loader<AbsenceList | null> = loader(
-    () => true,
     // The figure is a shortcut: when it can't be had, the one on screen stays, and My absences shows the error.
     () => this.api.absences().catch(() => this.absences.value() ?? null),
     { whenBack: true },

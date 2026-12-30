@@ -116,12 +116,12 @@ describe('StudentBadgesComponent', () => {
     const { fixture, el, api, notify, dialogs } = await render(board(), mockDialogs(), []);
     clickButton(el, 'badges.manage.give');
     await settle(fixture);
-    expect(notify.error).toHaveBeenCalledWith(null, 'badges.manage.noneYet');
+    expect(notify.failed).toHaveBeenCalledWith('badges.manage.noneYet');
     expect(dialogs.open).not.toHaveBeenCalled();
 
     api.list.mockRejectedValue(new Error('down'));
     clickButton(el, 'badges.manage.give');
     await settle(fixture);
-    expect(notify.error).toHaveBeenCalledTimes(2);
+    expect(notify.error).toHaveBeenCalledTimes(1);
   });
 });

@@ -63,13 +63,24 @@ export function mockService<T>(
   return { provider: { provide: token, useValue: mock }, mock: mock as Mocked<T> };
 }
 
+/** The names more than one of the services has. */
+type InTwo<A, B, C, D> =
+  (keyof A & keyof (B & C & D)) | (keyof B & keyof (C & D)) | (keyof C & keyof D);
+
 /**
- * The same for a page that uses several services: their methods are given
- * together, as no two of them share a name.
+ * The same for a page that uses several services: one stand-in for all of
+ * them, with their methods together. A name that two of them have doesn't
+ * compile, since both would get the same answer: use mockService for those.
  */
 export function mockServices<A, B, C = unknown, D = unknown>(
   tokens: [Type<A>, Type<B>, Type<C>?, Type<D>?],
-  methods: NoInfer<StandIns<A> & StandIns<B> & StandIns<C> & StandIns<D>>,
+  methods: NoInfer<
+    StandIns<A> &
+      StandIns<B> &
+      StandIns<C> &
+      StandIns<D> &
+      Partial<Record<InTwo<A, B, C, D>, never>>
+  >,
 ): { provider: Provider; mock: Mocked<A> & Mocked<B> & Mocked<C> & Mocked<D> } {
   const [first, ...others] = tokens as [Type<A>, ...Type<unknown>[]];
   const { provider, mock } = mockService<A>(first, methods);
@@ -86,6 +97,7 @@ export function mockNotify() {
     sent: vi.fn(),
     info: vi.fn(),
     error: vi.fn(),
+    failed: vi.fn(),
     errorText: vi.fn(),
   });
 }

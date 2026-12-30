@@ -20,7 +20,10 @@ import { JoinWaitlistDialogComponent } from './join-waitlist-dialog.component';
 
 describe('JoinWaitlistDialogComponent', () => {
   const solo = fullClass({
-    class: classSummary({ id: 12, discipline: { id: 2, name: 'Solo', partnered: false } }),
+    class: classSummary({
+      id: 12,
+      discipline: { id: 2, name: 'Solo', partnered: false, colour: null },
+    }),
     roles: [],
     role: null,
   });

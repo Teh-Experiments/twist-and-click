@@ -3,20 +3,27 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { itCalls } from '../../testing/api-calls';
 import { provideTestApp } from '../../testing/providers';
-import { ManagerHttpService } from './manager-http.service';
+import { ApiHttpService } from './api-http.service';
 
-describe('ManagerHttpService', () => {
-  itCalls(ManagerHttpService, [
-    ['get', (h) => h.get('rooms', { usage: '1' }), 'GET', 'rooms?usage=1'],
-    ['post', (h) => h.post('rooms', { name: 'A' }), 'POST', 'rooms', { name: 'A' }],
-    ['put', (h) => h.put('rooms/1', { name: 'B' }), 'PUT', 'rooms/1', { name: 'B' }],
-    ['patch', (h) => h.patch('rooms/1', { name: 'C' }), 'PATCH', 'rooms/1', { name: 'C' }],
-    ['delete', (h) => h.delete('rooms/1'), 'DELETE', 'rooms/1'],
+describe('ApiHttpService', () => {
+  itCalls(ApiHttpService, [
+    ['get', (h) => h.get('manager/rooms', { usage: true }), 'GET', 'manager/rooms?usage=1'],
+    ['post', (h) => h.post('manager/rooms', { name: 'A' }), 'POST', 'manager/rooms', { name: 'A' }],
+    ['post without a body', (h) => h.post('notices/seen'), 'POST', 'notices/seen', {}],
+    ['put', (h) => h.put('manager/rooms/1', { name: 'B' }), 'PUT', 'manager/rooms/1', { name: 'B' }],
+    ['put without a body', (h) => h.put('student/board/1/interest'), 'PUT', 'student/board/1/interest', {}],
+    ['patch', (h) => h.patch('manager/visitors/1', { price: 1 }), 'PATCH', 'manager/visitors/1', { price: 1 }],
     [
-      'delete with a body',
-      (h) => h.delete('copies/1', { current_password: 'x' }),
+      'delete, leaving out what is no',
+      (h) => h.delete('manager/holidays/1', { notify: false, other: undefined }),
       'DELETE',
-      'copies/1',
+      'manager/holidays/1',
+    ],
+    [
+      'delete with a password',
+      (h) => h.deleteWithPassword('manager/system/demo-data', 'x'),
+      'DELETE',
+      'manager/system/demo-data',
       { current_password: 'x' },
     ],
   ]);
@@ -24,8 +31,8 @@ describe('ManagerHttpService', () => {
   describe('download', () => {
     function start() {
       TestBed.configureTestingModule({ providers: [provideTestApp()] });
-      const file = TestBed.inject(ManagerHttpService).download('copies/1/download', { a: 1 });
-      const call = TestBed.inject(HttpTestingController).expectOne('api/manager/copies/1/download');
+      const file = TestBed.inject(ApiHttpService).download('copies/1/download', { a: 1 });
+      const call = TestBed.inject(HttpTestingController).expectOne('api/copies/1/download');
       return { file, call };
     }
 

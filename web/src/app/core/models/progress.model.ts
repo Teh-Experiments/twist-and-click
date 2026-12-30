@@ -27,7 +27,7 @@ export interface ActivityItem {
   kind: ActivityKind;
   outcome: ActivityOutcome;
   /** Null for a recovery, which has no class. */
-  discipline: { id: number; name: string; colour?: string | null } | null;
+  discipline: { id: number; name: string; colour: string | null } | null;
   level: string | null;
   start: string | null;
 }
@@ -44,7 +44,7 @@ export interface ProgressWeek {
 export interface StyleCount {
   id: number;
   name: string;
-  colour?: string | null;
+  colour: string | null;
   danced: number;
   minutes: number;
 }
@@ -63,7 +63,7 @@ export interface StudentProgress {
   term: { id: number; name: string } | null;
   summary: ProgressSummary;
   /** Their own goal for the term (classes null until they set one); only for the term period. */
-  goal?: TermGoal | null;
+  goal: TermGoal | null;
   /** The term before this one, to compare with; only for the term period. */
   previous: (ProgressSummary & { name: string }) | null;
   disciplines: StyleCount[];
@@ -76,6 +76,6 @@ export interface StudentProgress {
   };
   weeks: ProgressWeek[];
   /** Every style in their history. */
-  styles: { id: number; name: string; colour?: string | null }[];
+  styles: { id: number; name: string; colour: string | null }[];
   bests: PersonalBests;
 }

@@ -25,7 +25,7 @@ export function sayTold(
   told: Told | null,
 ): void {
   if (!told) notify.success('common.saved');
-  else if (!told.mail_configured) notify.error(null, key + 'MailOff');
+  else if (!told.mail_configured) notify.failed(key + 'MailOff');
   else if (!told.sent && !told.teachers) notify.success('told.nobody');
   else notify.success(key + 'Told', { who: toldWho(told, translate) });
 }

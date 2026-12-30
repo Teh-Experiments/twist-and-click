@@ -1,6 +1,5 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { ApiHttpService } from '../../core/api-http.service';
 import { User } from '../../core/session.model';
 
 export interface ProfileDetails {
@@ -20,38 +19,35 @@ export interface PasswordChange {
 /** The logged-in user's own details and password, for managers and students alike. */
 @Injectable({ providedIn: 'root' })
 export class ProfileService {
-  private readonly http = inject(HttpClient);
+  private readonly http = inject(ApiHttpService);
 
   async saveDetails(details: Partial<ProfileDetails>): Promise<User> {
-    return (await firstValueFrom(this.http.put<{ user: User }>('api/profile', details))).user;
+    return (await this.http.put<{ user: User }>('profile', details)).user;
   }
 
   savePassword(change: PasswordChange): Promise<unknown> {
-    return firstValueFrom(this.http.put('api/profile/password', change));
+    return this.http.put('profile/password', change);
   }
 
   /** Two-step login, step 1: a new secret for the authenticator app. */
   async startTwoFactor(current_password: string): Promise<{ secret: string; uri: string }> {
-    const res = await firstValueFrom(
-      this.http.post<{ data: { secret: string; uri: string } }>('api/profile/two-factor', {
+    const res = await this.http.post<{ data: { secret: string; uri: string } }>(
+      'profile/two-factor',
+      {
         current_password,
-      }),
+      },
     );
     return res.data;
   }
 
   /** Step 2: the app's first code turns it on and gives the recovery codes, shown once. */
   confirmTwoFactor(code: string): Promise<{ recovery_codes: string[]; user: User }> {
-    return firstValueFrom(
-      this.http.post<{ recovery_codes: string[]; user: User }>('api/profile/two-factor/confirm', {
-        code,
-      }),
-    );
+    return this.http.post<{ recovery_codes: string[]; user: User }>('profile/two-factor/confirm', {
+      code,
+    });
   }
 
   disableTwoFactor(current_password: string): Promise<unknown> {
-    return firstValueFrom(
-      this.http.delete('api/profile/two-factor', { body: { current_password } }),
-    );
+    return this.http.deleteWithPassword('profile/two-factor', current_password);
   }
 }

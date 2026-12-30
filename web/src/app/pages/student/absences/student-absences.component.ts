@@ -27,10 +27,7 @@ export class StudentAbsencesComponent {
   /** Past dates with a recap video link to it. */
   protected readonly recaps = inject(RecapsService).bySession;
 
-  protected readonly loaded = loader(
-    () => true,
-    () => this.api.absences(),
-  );
+  protected readonly loaded = loader(() => this.api.absences());
   protected readonly absences = computed<Absence[]>(() => this.loaded.value()?.data ?? []);
   protected readonly limit = computed(() => this.loaded.value()?.absence_limit ?? null);
   protected readonly hours = computed(() => this.loaded.value()?.notice_hours ?? 4);

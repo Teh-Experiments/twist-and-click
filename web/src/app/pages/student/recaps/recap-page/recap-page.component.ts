@@ -20,10 +20,7 @@ export class RecapPageComponent {
   /** From the route. */
   readonly id = input.required<string>();
 
-  protected readonly opening = loader(
-    () => true,
-    () => this.store.refresh(),
-  );
+  protected readonly opening = loader(() => this.store.refresh());
 
   protected readonly recap = computed(
     () => this.store.recaps().find((r) => r.id === Number(this.id())) ?? null,

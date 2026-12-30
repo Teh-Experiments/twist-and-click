@@ -200,7 +200,7 @@ export class EventEditComponent {
     const added = await repeatDates(this.dialogs, this.today(), this.model().dates);
     if (!added) return;
     if (added.length) this.model.update((m) => ({ ...m, dates: [...m.dates, ...added] }));
-    else this.notify.error(null, 'events.repeat.none');
+    else this.notify.failed('events.repeat.none');
   }
 
   /** Asks first: students see it cancelled at once, and may be emailed. */

@@ -152,7 +152,7 @@ describe('ClassWaitlistComponent', () => {
     });
     expect(notify.success).toHaveBeenLastCalledWith('waitlist.givenTold');
     await give();
-    expect(notify.error).toHaveBeenCalledWith(null, 'waitlist.givenMailOff');
+    expect(notify.failed).toHaveBeenCalledWith('waitlist.givenMailOff');
     await give();
     expect(notify.success).toHaveBeenLastCalledWith('waitlist.given');
     expect(changed).toHaveBeenCalledTimes(3);
@@ -193,7 +193,9 @@ describe('ClassWaitlistComponent', () => {
   });
 
   it('asks for no role in a class without them, and stays open when refused', async () => {
-    const solo = classWithCounts({ discipline: { id: 2, name: 'Solo', partnered: false } });
+    const solo = classWithCounts({
+      discipline: { id: 2, name: 'Solo', partnered: false, colour: null },
+    });
     const add = vi.fn().mockRejectedValue(new HttpErrorResponse({ status: 422 }));
     const ctx = await render({ add }, [], solo);
     clickButton(ctx.el, 'waitlist.add');

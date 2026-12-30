@@ -53,7 +53,7 @@ describe('ChallengesTabComponent', () => {
       removeChallenge: UNUSED,
     });
     const school = mockService(ClassesApiService, {
-      classes: [danceClass(), danceClass({ id: 11, active: false })],
+      list: [danceClass(), danceClass({ id: 11, active: false })],
     });
     const notify = mockNotify();
     TestBed.configureTestingModule({
@@ -139,7 +139,7 @@ describe('ChallengesTabComponent', () => {
     await settle(fixture);
     expect(notify.error).toHaveBeenCalledTimes(1);
 
-    school.classes.mockRejectedValue(new Error('down'));
+    school.list.mockRejectedValue(new Error('down'));
     rows()[0].querySelector('button')!.click();
     await settle(fixture);
     clickButton(fixture.nativeElement as HTMLElement, 'challenges.add');

@@ -98,7 +98,7 @@ export class StudentsComponent implements OnInit {
   /** Asked again for a new term or search; the old rows stay meanwhile, dimmed. */
   protected readonly list = loader(
     () => `${this.termId() ?? ''}:${this.query().trim()}`,
-    () => this.studentsApi.students(this.query().trim(), this.termId() ?? undefined),
+    () => this.studentsApi.list(this.query().trim(), this.termId() ?? undefined),
     { keep: true },
   );
   protected readonly students = computed<Student[]>(() => this.list.value()?.data ?? []);
@@ -271,10 +271,10 @@ export class StudentsComponent implements OnInit {
       ],
       value: { invite: true, locale: null },
       save: async (v: Partial<Student> & { invite: boolean }) => {
-        const res = await this.studentsApi.createStudent(v);
+        const res = await this.studentsApi.create(v);
         created = res.data;
         if (res.invitation_sent === true) this.notify.success('students.inviteSent');
-        if (res.invitation_sent === false) this.notify.error(null, 'students.inviteFailed');
+        if (res.invitation_sent === false) this.notify.failed('students.inviteFailed');
       },
     });
     if (ok && created) await this.router.navigate(['/manager/students', created.id]);

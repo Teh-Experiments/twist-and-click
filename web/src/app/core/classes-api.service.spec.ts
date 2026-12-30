@@ -10,7 +10,7 @@ describe('ClassesApiService', () => {
     TestBed.configureTestingModule({ providers: [provideTestApp()] });
     const http = TestBed.inject(HttpTestingController);
     const api = TestBed.inject(ClassesApiService);
-    const list = api.classes();
+    const list = api.list();
     http.expectOne('api/manager/classes').flush({ data: [danceClass()] });
     expect(await list).toEqual([danceClass()]);
     const added = api.create({ weekday: 1 } as never);
@@ -21,15 +21,21 @@ describe('ClassesApiService', () => {
   });
 
   itCalls(ClassesApiService, [
-    ['update', (a) => a.update(10, { weekday: 1 } as never), 'PUT', 'classes/10', { weekday: 1 }],
-    ['remove', (a) => a.remove(10), 'DELETE', 'classes/10'],
-    ['remove, confirmed', (a) => a.remove(10, true), 'DELETE', 'classes/10?confirm=1'],
-    ['reach', (a) => a.reach(10, '2027-02-01'), 'GET', 'classes/10/reach?from=2027-02-01'],
+    [
+      'update',
+      (a) => a.update(10, { weekday: 1 } as never),
+      'PUT',
+      'manager/classes/10',
+      { weekday: 1 },
+    ],
+    ['remove', (a) => a.remove(10), 'DELETE', 'manager/classes/10'],
+    ['remove, confirmed', (a) => a.remove(10, true), 'DELETE', 'manager/classes/10?confirm=1'],
+    ['reach', (a) => a.reach(10, '2027-02-01'), 'GET', 'manager/classes/10/reach?from=2027-02-01'],
     [
       'cancelChange',
       (a) => a.cancelChange(10, { notify: true, confirm: false }),
       'DELETE',
-      'classes/10/schedule-change?notify=1&confirm=0',
+      'manager/classes/10/schedule-change?notify=1',
     ],
   ]);
 });

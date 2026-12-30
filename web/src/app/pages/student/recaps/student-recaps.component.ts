@@ -32,15 +32,12 @@ export class StudentRecapsComponent {
   /** Ids that were new when the page opened, so their mark stays while it is open. */
   private readonly freshIds = signal<Set<number>>(new Set());
 
-  protected readonly opening = loader(
-    () => true,
-    async () => {
-      await this.store.refresh();
-      const fresh = this.store.fresh();
-      this.freshIds.set(new Set(fresh.map((r) => r.id)));
-      if (fresh.length) await this.store.markSeen();
-    },
-  );
+  protected readonly opening = loader(async () => {
+    await this.store.refresh();
+    const fresh = this.store.fresh();
+    this.freshIds.set(new Set(fresh.map((r) => r.id)));
+    if (fresh.length) await this.store.markSeen();
+  });
 
   protected readonly classes = computed<SelectOption<number | null>[]>(() => {
     const names = new Map(

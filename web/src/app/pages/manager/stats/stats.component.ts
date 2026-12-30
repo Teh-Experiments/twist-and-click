@@ -55,10 +55,7 @@ export class StatsComponent {
   protected readonly tab = computed(() => (this.view() === 'income' ? 'income' : 'attendance'));
   protected readonly language = inject(LanguageService);
 
-  private readonly loadedTerms = loader(
-    () => true,
-    () => this.setupApi.terms(),
-  );
+  private readonly loadedTerms = loader(() => this.setupApi.terms());
   protected readonly terms = computed(() => this.loadedTerms.value() ?? []);
   /** The statistics of the term in the address, or of the current one. */
   private readonly loadedStats = loader(

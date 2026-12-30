@@ -83,7 +83,7 @@ export class TwoFactorComponent {
       this.notify.success('profile.twoFactor.copied');
     } catch {
       // Some browsers refuse; the codes are on screen to copy by hand.
-      this.notify.error(null, 'profile.twoFactor.copyFailed');
+      this.notify.failed('profile.twoFactor.copyFailed');
     }
   }
 

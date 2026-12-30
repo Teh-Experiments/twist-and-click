@@ -99,7 +99,7 @@ describe('TeachersTabComponent', () => {
     clickButton(el, 'teachers.makeAccount');
     await settle(fixture);
     expect(api.createTeacher).toHaveBeenLastCalledWith({ ...value, from_name: 'Marta y Pablo' });
-    expect(notify.error).toHaveBeenCalledWith(null, 'teachers.inviteFailed');
+    expect(notify.failed).toHaveBeenCalledWith('teachers.inviteFailed');
 
     clickButton(el, 'teachers.add');
     await settle(fixture);

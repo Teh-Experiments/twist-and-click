@@ -42,14 +42,11 @@ export class NoticesComponent {
     () => new Set([...this.wereFresh(), ...this.store.fresh().map((n) => n.id)]),
   );
 
-  protected readonly opening = loader(
-    () => true,
-    async () => {
-      await this.store.refresh();
-      this.wereFresh.set(new Set(this.store.fresh().map((n) => n.id)));
-      if (this.store.fresh().length) await this.store.markSeen();
-    },
-  );
+  protected readonly opening = loader(async () => {
+    await this.store.refresh();
+    this.wereFresh.set(new Set(this.store.fresh().map((n) => n.id)));
+    if (this.store.fresh().length) await this.store.markSeen();
+  });
 
   protected readonly items = computed(() => {
     const [lang, zone, fresh] = [this.language.current(), this.clock.timezone(), this.fresh()];

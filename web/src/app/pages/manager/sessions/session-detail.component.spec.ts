@@ -21,6 +21,7 @@ import {
   formDialogs,
   mockDialogs,
   mockNotify,
+  mockService,
   mockServices,
   provideTestApp,
   settle,
@@ -48,28 +49,31 @@ describe('SessionDetailComponent', () => {
     dialogs = mockDialogs(...answers),
     load = vi.fn(() => Promise.resolve({ data: detail })),
   ) {
-    const api = mockServices(
-      [SetupApiService, ClassesApiService, SessionDatesApiService, StatsApiService],
-      {
-        settleTeacher: UNUSED,
-        session: load,
-        updateSession: vi.fn().mockResolvedValue({}),
-        recordAbsence: vi.fn().mockResolvedValue({}),
-        removeAbsence: vi.fn().mockResolvedValue({}),
-        releaseSpot: vi.fn().mockResolvedValue({}),
-        addVisitor: vi.fn().mockResolvedValue({}),
-        removeVisitor: vi.fn().mockResolvedValue({}),
-        priceVisitor: vi.fn().mockResolvedValue(null),
-        classStats: vi.fn().mockResolvedValue(classStatsDetail()),
-        classes: vi.fn().mockResolvedValue([danceClass()]),
-        disciplines: vi.fn().mockResolvedValue([discipline()]),
-        rooms: vi.fn().mockResolvedValue([room()]),
-      },
-    );
+    const api = mockServices([SetupApiService, SessionDatesApiService, StatsApiService], {
+      settleTeacher: UNUSED,
+      get: load,
+      update: vi.fn().mockResolvedValue({}),
+      recordAbsence: vi.fn().mockResolvedValue({}),
+      removeAbsence: vi.fn().mockResolvedValue({}),
+      releaseSpot: vi.fn().mockResolvedValue({}),
+      addVisitor: vi.fn().mockResolvedValue({}),
+      removeVisitor: vi.fn().mockResolvedValue({}),
+      priceVisitor: vi.fn().mockResolvedValue(null),
+      classStats: vi.fn().mockResolvedValue(classStatsDetail()),
+      disciplines: vi.fn().mockResolvedValue([discipline()]),
+      rooms: vi.fn().mockResolvedValue([room()]),
+    });
+    const classes = mockService(ClassesApiService, { list: [danceClass()] });
     const notify = mockNotify();
     TestBed.configureTestingModule({
       imports: [SessionDetailComponent],
-      providers: [provideTestApp(), api.provider, notify.provider, dialogs.provider],
+      providers: [
+        provideTestApp(),
+        api.provider,
+        classes.provider,
+        notify.provider,
+        dialogs.provider,
+      ],
     });
     vi.stubGlobal(
       'ResizeObserver',
@@ -88,6 +92,7 @@ describe('SessionDetailComponent', () => {
       el: fixture.nativeElement as HTMLElement,
       page: fixture.componentInstance as Page,
       api: api.mock,
+      classes: classes.mock,
       notify: notify.mock,
       dialogs: dialogs.mock,
     };
@@ -109,9 +114,9 @@ describe('SessionDetailComponent', () => {
     await click('visitors.add');
     expect(api.addVisitor).toHaveBeenCalledWith(100, visiting);
     expect(notify.success).toHaveBeenCalledWith('visitors.added');
-    expect(api.session).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(2);
     await click('visitors.add');
-    expect(api.session).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(2);
     await click('visitors.remove');
     expect(api.removeVisitor).toHaveBeenCalledWith(80);
     await click('visitors.remove');
@@ -130,9 +135,9 @@ describe('SessionDetailComponent', () => {
     };
     await change();
     expect(api.priceVisitor).toHaveBeenCalledWith(80, 9);
-    expect(api.session).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(2);
     await change();
-    expect(api.session).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(2);
   });
 
   const started = () => new Date(Date.now() - 2 * 3600_000).toISOString();
@@ -184,10 +189,13 @@ describe('SessionDetailComponent', () => {
     const detail = sessionDetail({
       id: 101,
       starts_at: started(),
-      class: { ...sessionDetail().class, discipline: { id: 2, name: 'Solo', partnered: false } },
+      class: {
+        ...sessionDetail().class,
+        discipline: { id: 2, name: 'Solo', partnered: false, colour: null },
+      },
     });
     const { el, api, fixture } = await render(detail);
-    api.session.mockResolvedValue({ data: { ...detail } });
+    api.get.mockResolvedValue({ data: { ...detail } });
     api.classStats.mockResolvedValue(stats);
     await fixture.componentInstance['loaded'].reload();
     await settle(fixture);
@@ -207,9 +215,9 @@ describe('SessionDetailComponent', () => {
       'lg',
     );
     expect(notify.success).not.toHaveBeenCalled(); // the dialog says it
-    expect(api.session).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(2);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-    api.session.mockRejectedValueOnce(new Error('gone'));
+    api.get.mockRejectedValueOnce(new Error('gone'));
     await page.editClass();
     expect(navigate).toHaveBeenCalledWith('/manager/calendar');
   });
@@ -221,14 +229,14 @@ describe('SessionDetailComponent', () => {
   });
 
   it('does nothing when the weekly class is not found or the form is closed, and reports errors', async () => {
-    const { page, api, notify, dialogs } = await render();
+    const { page, classes, notify, dialogs } = await render();
     await page.editClass();
     expect(dialogs.open).toHaveBeenCalledTimes(1);
     expect(notify.success).not.toHaveBeenCalled();
-    api.classes.mockResolvedValueOnce([]);
+    classes.list.mockResolvedValueOnce([]);
     await page.editClass();
     expect(dialogs.open).toHaveBeenCalledTimes(1);
-    api.classes.mockRejectedValueOnce(new Error('x'));
+    classes.list.mockRejectedValueOnce(new Error('x'));
     await page.editClass();
     expect(notify.error).toHaveBeenCalled();
   });
@@ -237,7 +245,7 @@ describe('SessionDetailComponent', () => {
     const { fixture, el, api, dialogs } = await render(sessionDetail(), [true, true]);
     el.querySelector<HTMLButtonElement>('[data-testid="block-spots"]')!.click();
     await settle(fixture);
-    expect(api.updateSession).toHaveBeenCalledWith(100, { open_spots_blocked: true });
+    expect(api.update).toHaveBeenCalledWith(100, { open_spots_blocked: true });
     el.querySelector<HTMLButtonElement>('[data-testid="edit-class"]')!.click();
     await settle(fixture);
     expect(dialogs.open).toHaveBeenCalledWith(ClassDialogComponent, expect.anything(), 'lg');
@@ -282,12 +290,12 @@ describe('SessionDetailComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/manager/sessions', 99], { replaceUrl: true });
     fixture.componentRef.setInput('id', '99');
     await settle(fixture);
-    expect(api.session).toHaveBeenLastCalledWith(99);
+    expect(api.get).toHaveBeenLastCalledWith(99);
   });
 
   it('shows who is coming by role, who covers a spot and who is not coming', async () => {
     const { el, api } = await render();
-    expect(api.session).toHaveBeenCalledWith(100);
+    expect(api.get).toHaveBeenCalledWith(100);
     const text = textOf(el);
     expect(text).toContain('session.leaders');
     expect(text).toContain('session.bothRoles');
@@ -303,7 +311,7 @@ describe('SessionDetailComponent', () => {
     await settle(fixture);
     expect(api.recordAbsence).toHaveBeenCalledWith(100, 30);
     expect(notify.success).toHaveBeenCalledWith('common.saved');
-    expect(api.session).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(2);
   });
 
   it('removes an absence and releases a spot after asking', async () => {
@@ -351,11 +359,11 @@ describe('SessionDetailComponent', () => {
       () => page.teachers(),
       () => page.teachersBack(),
     ]) {
-      api.session.mockClear();
+      api.get.mockClear();
       await act();
-      expect(api.session).not.toHaveBeenCalled();
+      expect(api.get).not.toHaveBeenCalled();
       await act();
-      expect(api.session).toHaveBeenCalledTimes(1);
+      expect(api.get).toHaveBeenCalledTimes(1);
     }
     expect(cancel).toHaveBeenCalledWith(detail);
     expect(move).toHaveBeenCalledWith(detail);
@@ -376,17 +384,17 @@ describe('SessionDetailComponent', () => {
       .spyOn(TestBed.inject(SessionChangesService), 'restore')
       .mockResolvedValueOnce(false)
       .mockResolvedValue(true);
-    api.session.mockClear();
+    api.get.mockClear();
     await page.restore();
-    expect(api.session).not.toHaveBeenCalled();
+    expect(api.get).not.toHaveBeenCalled();
     await page.restore();
     expect(restore).toHaveBeenCalledWith(next);
-    expect(api.session).toHaveBeenCalledTimes(1);
+    expect(api.get).toHaveBeenCalledTimes(1);
     TestBed.resetTestingModule();
     const past = { starts_at: '2020-01-01T18:00:00Z', ends_at: '2020-01-01T19:00:00Z' };
     const over = await render(sessionDetail({ ...off, ...past }));
     await over.page.restore();
-    expect(over.api.updateSession).toHaveBeenCalledWith(100, { status: 'scheduled' });
+    expect(over.api.update).toHaveBeenCalledWith(100, { status: 'scheduled' });
   });
 
   it('offers to cancel for good a date with its own time that a holiday calls off', async () => {
@@ -408,16 +416,16 @@ describe('SessionDetailComponent', () => {
       .spyOn(TestBed.inject(SessionChangesService), 'cancelForGood')
       .mockResolvedValueOnce(false)
       .mockResolvedValue(true);
-    api.session.mockClear();
+    api.get.mockClear();
     expect(await menu(el)).toContain('calendar.cancelForGood');
     clickButton(document.body, 'calendar.cancelForGood');
     await settle(fixture);
     expect(good).toHaveBeenCalledWith(next);
-    expect(api.session).not.toHaveBeenCalled();
+    expect(api.get).not.toHaveBeenCalled();
     await menu(el);
     clickButton(document.body, 'calendar.cancelForGood');
     await settle(fixture);
-    expect(api.session).toHaveBeenCalledTimes(1);
+    expect(api.get).toHaveBeenCalledTimes(1);
   });
 
   it('offers to fill the missing role until the class ends', async () => {
@@ -427,11 +435,11 @@ describe('SessionDetailComponent', () => {
       .spyOn(TestBed.inject(SessionChangesService), 'cover')
       .mockResolvedValueOnce(false)
       .mockResolvedValue(true);
-    api.session.mockClear();
+    api.get.mockClear();
     clickButton(el, 'spots.hand.open');
     await page.cover();
     expect(cover).toHaveBeenCalledTimes(2);
-    expect(api.session).toHaveBeenCalledTimes(1);
+    expect(api.get).toHaveBeenCalledTimes(1);
     TestBed.resetTestingModule();
     const past = { starts_at: '2020-01-01T18:00:00Z', ends_at: '2020-01-01T19:00:00Z' };
     const over = await render(sessionDetail({ counts, ...past }));
@@ -441,7 +449,7 @@ describe('SessionDetailComponent', () => {
   it('blocks the spots of the date', async () => {
     const { page, api } = await render();
     await page.update({ open_spots_blocked: true });
-    expect(api.updateSession).toHaveBeenLastCalledWith(100, { open_spots_blocked: true });
+    expect(api.update).toHaveBeenLastCalledWith(100, { open_spots_blocked: true });
   });
 
   it('shows a cancelled session without the student actions', async () => {
@@ -475,7 +483,7 @@ describe('SessionDetailComponent', () => {
     expect(textOf(el)).toContain('session.spotsBlockedChip');
     expect(textOf(el)).toContain('session.spotsBlockedSession');
     clickButton(el, 'calendar.unblockSpots');
-    expect(api.updateSession).toHaveBeenCalledWith(base.id, { open_spots_blocked: false });
+    expect(api.update).toHaveBeenCalledWith(base.id, { open_spots_blocked: false });
   });
 
   it('says spots are blocked for the whole class, without an unblock button', async () => {
@@ -493,14 +501,14 @@ describe('SessionDetailComponent', () => {
     clickButton(el, 'session.markAbsent');
     await settle(fixture);
     expect(notify.error).toHaveBeenCalledTimes(1);
-    api.session.mockRejectedValue(new Error('gone'));
+    api.get.mockRejectedValue(new Error('gone'));
     await fixture.componentInstance['loaded'].reload();
     expect(notify.error).toHaveBeenCalledTimes(2);
   });
 
   it('says that a deleted date is no longer here', async () => {
     const { fixture, el, api } = await render();
-    api.session.mockRejectedValue(notFoundError);
+    api.get.mockRejectedValue(notFoundError);
     fixture.componentRef.setInput('id', '12345');
     await settle(fixture);
     expect(textOf(el)).toContain('common.notFound');
@@ -514,7 +522,7 @@ describe('SessionDetailComponent', () => {
       .query(By.directive(SessionRecapComponent))
       .componentInstance.changed.emit();
     await settle(fixture);
-    expect(api.session).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(2);
   });
 
   it('offers to write notes in a school without recap videos', async () => {
@@ -544,6 +552,6 @@ describe('SessionDetailComponent', () => {
     const { api, fixture } = await render();
     TestBed.inject(SchoolClockService).cameBack();
     await settle(fixture);
-    expect(api.session).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(2);
   });
 });

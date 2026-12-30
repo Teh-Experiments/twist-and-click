@@ -30,8 +30,11 @@ export class PriceBoxDirective implements FormValueControl<number | null> {
 
   protected readonly text = transformedValue(this.value, {
     parse: (text: string) => {
-      const currency = this.session.school()?.currency ?? 'EUR';
-      const amount = readAmount(text, this.language.current(), currencyDecimals(currency));
+      const amount = readAmount(
+        text,
+        this.language.current(),
+        currencyDecimals(this.session.currency()),
+      );
       return amount === undefined ? { error: { kind: 'price' } } : { value: amount };
     },
     format: (amount) => (amount === null ? '' : amountText(amount, this.language.current())),

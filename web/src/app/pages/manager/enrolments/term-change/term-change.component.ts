@@ -66,10 +66,7 @@ export class TermChangeComponent {
   /** One dialog at a time: the second click of a double click comes before the first dialog has opened. */
   private readonly opening = actionRunner();
 
-  protected readonly loaded = loader(
-    () => true,
-    () => this.load(),
-  );
+  protected readonly loaded = loader(() => this.load());
   protected readonly change = computed(() => this.loaded.value()?.change ?? null);
   private readonly classes = computed(() => this.loaded.value()?.classes ?? []);
   protected readonly requests = computed(() => this.loaded.value()?.requests ?? 0);

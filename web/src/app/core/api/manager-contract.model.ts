@@ -33,7 +33,7 @@ export type BadgesContract = Checked<
 export type ClassesContract = Checked<
   ClassesApiService,
   {
-    classes: Ok<'/manager/classes', 'get'>['data'];
+    list: Ok<'/manager/classes', 'get'>['data'];
     create: Ok<'/manager/classes', 'post'>['data'];
     update: Ok<'/manager/classes/{class}', 'put'>;
     reach: Ok<'/manager/classes/{class}/reach', 'get'>;
@@ -107,8 +107,8 @@ export type RecapsContract = Checked<
 export type SettingsContract = Checked<
   SettingsApiService,
   {
-    settings: Ok<'/manager/settings', 'get'>;
-    saveSettings: Ok<'/manager/settings', 'put'>;
+    get: Ok<'/manager/settings', 'get'>;
+    save: Ok<'/manager/settings', 'put'>;
   }
 >;
 
@@ -159,18 +159,18 @@ export type SetupContract = Checked<
 export type StudentsContract = Checked<
   StudentsApiService,
   {
-    studentAbsences: Ok<'/manager/students/{student}/absences', 'get'>;
-    studentLevels: Ok<'/manager/students/{student}/levels', 'get'>;
+    absences: Ok<'/manager/students/{student}/absences', 'get'>;
+    levels: Ok<'/manager/students/{student}/levels', 'get'>;
     useRecovery: Ok<'/manager/students/{student}/recoveries', 'post'>;
     undoRecovery: Ok<'/manager/recoveries/{use}', 'delete'>;
-    students: Ok<'/manager/students', 'get'>;
-    student: Ok<'/manager/students/{student}', 'get'>;
-    createStudent: Ok<'/manager/students', 'post'>;
-    updateStudent: Ok<'/manager/students/{student}', 'put'>;
-    inviteStudent: Ok<'/manager/students/{student}/invite', 'post'>;
+    list: Ok<'/manager/students', 'get'>;
+    get: Ok<'/manager/students/{student}', 'get'>;
+    create: Ok<'/manager/students', 'post'>;
+    update: Ok<'/manager/students/{student}', 'put'>;
+    invite: Ok<'/manager/students/{student}/invite', 'post'>;
     checkImport: Ok<'/manager/students/import/check', 'post'>;
-    importStudents: Ok<'/manager/students/import', 'post'>;
-    inviteStudents: Ok<'/manager/students/invitations', 'post'>;
+    import: Ok<'/manager/students/import', 'post'>;
+    inviteMany: Ok<'/manager/students/invitations', 'post'>;
   }
 >;
 
@@ -208,18 +208,18 @@ export type EnrolmentsContract = Checked<
     enrol: Ok<'/manager/enrolments', 'post'>;
     changeRole: Ok<'/manager/enrolments/{enrolment}', 'put'>;
     changePlan: Ok<'/manager/enrolments/{enrolment}', 'put'>;
-    updateEnrolmentDates: Ok<'/manager/enrolments/{enrolment}', 'put'>;
-    moveEnrolment: Ok<'/manager/enrolments/{enrolment}/move', 'post'>;
+    changeDates: Ok<'/manager/enrolments/{enrolment}', 'put'>;
+    move: Ok<'/manager/enrolments/{enrolment}/move', 'post'>;
   }
 >;
 
 export type SessionDatesContract = Checked<
   SessionDatesApiService,
   {
-    sessions: Ok<'/manager/sessions', 'get'>;
-    session: Ok<'/manager/sessions/{session}', 'get'>;
+    list: Ok<'/manager/sessions', 'get'>;
+    get: Ok<'/manager/sessions/{session}', 'get'>;
     recordAbsence: Ok<'/manager/sessions/{session}/absences', 'post'>;
-    updateSession: Ok<'/manager/sessions/{session}', 'patch'>;
+    update: Ok<'/manager/sessions/{session}', 'patch'>;
     changeTimes: Ok<'/manager/sessions/{session}/times', 'put'>;
     teacherChoices: Ok<'/manager/sessions/{session}/teachers', 'get'>['data'];
     changeTeachers: Ok<'/manager/sessions/{session}/teachers', 'put'>;

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { board } from '../../testing/achievements.fixtures';
-import { studentUser } from '../../testing/fixtures';
+import { school, studentUser } from '../../testing/fixtures';
 import { mockNotify, mockService, provideTestApp, later } from '../../testing/providers';
 import { Achievements } from './models/achievements.model';
 import { SessionService } from './session.service';
@@ -20,7 +20,7 @@ describe('StudentBadgesService', () => {
     });
     const session = TestBed.inject(SessionService);
     session.user.set(studentUser);
-    session.school.set({ name: 'Swing', timezone: 'Europe/Madrid', locale: 'es', achievements });
+    session.school.set(school({ name: 'Swing', achievements }));
     return {
       badges: TestBed.inject(StudentBadgesService),
       api: api.mock,

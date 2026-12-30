@@ -26,10 +26,9 @@ const GB = 1024;
 const SPACES = [1, 2, 5, 10, 20, 50, 100].map((n) => n * GB);
 
 const formOf = (s: SchoolSettings) => ({
-  recaps_enabled: s.recaps_enabled ?? false,
-  // null is a choice: no last day.
-  recap_days: s.recap_days === undefined ? 60 : s.recap_days,
-  recap_space_mb: s.recap_space_mb ?? 5 * GB,
+  recaps_enabled: s.recaps_enabled,
+  recap_days: s.recap_days,
+  recap_space_mb: s.recap_space_mb,
 });
 
 /**
@@ -70,10 +69,7 @@ export class RecapsTabComponent {
       .map((mb) => ({ value: mb, label: this.bytes(mb * 1024 * 1024) })),
   );
 
-  protected readonly list = loader(
-    () => true,
-    () => this.recapsApi.list(),
-  );
+  protected readonly list = loader(() => this.recapsApi.list());
   protected readonly rows = computed(() =>
     [...(this.list.value()?.data ?? [])]
       .sort((a, b) => b.size - a.size)
@@ -90,9 +86,7 @@ export class RecapsTabComponent {
     submission: {
       action: (f) =>
         sendFormOrNotify(f, this.notify, async () => {
-          const saved = await this.api.saveSettings(
-            changesOf(this.model(), formOf(this.settings())),
-          );
+          const saved = await this.api.save(changesOf(this.model(), formOf(this.settings())));
           f().reset(formOf(saved));
           this.saved.emit(saved);
           await Promise.all([this.session.load(), this.list.reload()]);

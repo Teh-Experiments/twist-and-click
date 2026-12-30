@@ -88,7 +88,7 @@ describe('TeachersDialogComponent', () => {
   });
 
   it('only asks for a name in a school without teacher accounts', async () => {
-    const { el, ref } = await render({ class: { ...taught.class, teachers: undefined } }, []);
+    const { el, ref } = await render({ class: { ...taught.class, teachers: [] } }, []);
     expect(el.querySelector('fieldset')).toBeNull();
     expect(el.querySelector('#td-name')).not.toBeNull();
     clickButton(el, 'common.cancel');

@@ -24,7 +24,7 @@ import {
   Student,
   Term,
 } from '../../../../core/school.model';
-import { formatMoney, priceUnitOf } from '../../../../shared/money.utils';
+import { schoolMoney, priceUnitOf } from '../../../../shared/money.utils';
 import { classPriceOptions, planChoices } from '../../../../shared/plan-options.utils';
 import { usualRole } from '../../../../shared/usual-role.utils';
 import { DialogService } from '../../../../shared/dialog.service';
@@ -35,7 +35,6 @@ import { currentByStudent } from '../../../../shared/partners/partners.utils';
 import { StudentSearchComponent } from '../../../../shared/student-search/student-search.component';
 import { loader } from '../../../../shared/loader.utils';
 import { ROLES } from '../../../../shared/labels.utils';
-import { SessionService } from '../../../../core/session.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
 import { keyedOptions } from '../../../../shared/forms/select/select.utils';
 import { avatarClass, initials } from '../../../../shared/student-avatar.utils';
@@ -84,10 +83,8 @@ export class RosterComponent {
   private readonly couples = inject(CouplesService);
   private readonly language = inject(LanguageService);
   private readonly today = inject(SchoolClockService).today;
-  private readonly session = inject(SessionService);
 
-  private readonly money = (amount: number) =>
-    formatMoney(amount, this.session.school()?.currency ?? 'EUR', this.language.current());
+  private readonly money = schoolMoney();
   protected readonly roleOptions = keyedOptions(ROLES, 'roles.');
   protected readonly avatar = avatarClass;
   protected readonly initials = initials;

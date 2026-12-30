@@ -8528,6 +8528,15 @@
                 "tags": [
                     "Discipline"
                 ],
+                "parameters": [
+                    {
+                        "name": "usage",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -8600,6 +8609,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -20205,6 +20217,15 @@
                 "tags": [
                     "Room"
                 ],
+                "parameters": [
+                    {
+                        "name": "usage",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -20285,6 +20306,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"

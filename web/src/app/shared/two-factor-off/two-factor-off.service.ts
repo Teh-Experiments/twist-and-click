@@ -1,12 +1,10 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { ApiHttpService } from '../../core/api-http.service';
 
 /** For managers: turning off the two-step login of a student or teacher. */
 @Injectable({ providedIn: 'root' })
 export class TwoFactorOffService {
-  private readonly http = inject(HttpClient);
+  private readonly http = inject(ApiHttpService);
 
-  turnOff = (userId: number) =>
-    firstValueFrom(this.http.delete(`api/manager/users/${userId}/two-factor`));
+  turnOff = (userId: number) => this.http.delete(`manager/users/${userId}/two-factor`);
 }

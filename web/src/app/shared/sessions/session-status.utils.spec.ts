@@ -60,7 +60,7 @@ describe('sessionStatus', () => {
   it('shows nothing without counts, partner roles or students', () => {
     expect(sessionStatus(session())).toBeNull();
     const solo = session({
-      class: classSummary({ discipline: { id: 2, name: 'Tango', partnered: false } }),
+      class: classSummary({ discipline: { id: 2, name: 'Tango', partnered: false, colour: null } }),
     });
     expect(sessionStatus(solo, counts())).toBeNull();
     expect(sessionStatus(session(), { enrolled: 0, missing: null })).toBeNull();

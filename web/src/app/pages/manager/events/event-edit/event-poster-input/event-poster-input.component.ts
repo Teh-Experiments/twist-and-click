@@ -38,7 +38,7 @@ export class EventPosterInputComponent {
     try {
       this.picked.emit(await this.images.shrink(file));
     } catch {
-      this.notify.error(null, 'events.form.badPoster');
+      this.notify.failed('events.form.badPoster');
     }
   }
 }

@@ -140,7 +140,7 @@ export class SetupComponent {
 
   /** How many bundles a term offers (it lists one row per bundle and option). */
   protected bundleCount(t: Term): number {
-    return new Set((t.bundles ?? []).map((b) => b.classes)).size;
+    return new Set(t.bundles.map((b) => b.classes)).size;
   }
 
   /** Opens a term's prices; the cards reload after a save. */

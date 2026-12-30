@@ -57,10 +57,7 @@ export class HealthCardComponent {
   private readonly notify = inject(NotifyService);
   private readonly language = inject(LanguageService);
 
-  protected readonly health = loader(
-    () => true,
-    () => this.api.health(),
-  );
+  protected readonly health = loader(() => this.api.health());
   /** Checks that are not green, worst first, so they show at the top. */
   protected readonly checks = computed(() => {
     const order: HealthState[] = ['fail', 'warn', 'unknown', 'ok'];
@@ -79,8 +76,8 @@ export class HealthCardComponent {
       const text = await this.api.diagnostics();
       await navigator.clipboard.writeText(text);
       this.notify.success('settings.health.copied');
-    } catch (err) {
-      this.notify.error(err, 'settings.health.copyFailed');
+    } catch {
+      this.notify.failed('settings.health.copyFailed');
     }
   }
 

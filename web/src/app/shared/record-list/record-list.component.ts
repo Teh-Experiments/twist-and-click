@@ -70,10 +70,7 @@ export class RecordListComponent<T extends { id: number }> {
   private readonly dialogs = inject(DialogService);
   private readonly notify = inject(NotifyService);
 
-  readonly records = loader(
-    () => true,
-    () => this.config().load(),
-  );
+  readonly records = loader(() => this.config().load());
   protected readonly rows = computed(() => this.records.value() ?? []);
 
   private readonly sorted = computed(() => {

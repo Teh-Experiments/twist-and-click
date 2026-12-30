@@ -42,10 +42,7 @@ export class ClassStatsComponent {
   /** The term from the address (?term=). */
   readonly term = input<string>();
 
-  private readonly loadedTerms = loader(
-    () => true,
-    () => this.setupApi.terms(),
-  );
+  private readonly loadedTerms = loader(() => this.setupApi.terms());
   protected readonly terms = computed(() => this.loadedTerms.value() ?? []);
   /** The class in the address, in the term it says or the current one. */
   private readonly loadedDetail = loader(

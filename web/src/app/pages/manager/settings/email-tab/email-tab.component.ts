@@ -23,7 +23,7 @@ function accountForm(system: SystemInfo) {
     mail_password: '',
     mail_from_address: a.mail_from_address ?? '',
     mail_from_name: a.mail_from_name ?? '',
-    mail_hourly_limit: (a.mail_hourly_limit ?? 100) as number | null,
+    mail_hourly_limit: a.mail_hourly_limit as number | null,
     mail_daily_limit: a.mail_daily_limit ?? null,
     current_password: '',
   };

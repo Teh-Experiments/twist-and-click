@@ -67,7 +67,7 @@ describe('GiveBadgeService', () => {
   it('says to make a badge first, or that the list could not load', async () => {
     const { service, api, notify, dialogs } = setUp([]);
     expect(await service.give(5)).toBe(false);
-    expect(notify.error).toHaveBeenCalledWith(null, 'badges.manage.noneYet');
+    expect(notify.failed).toHaveBeenCalledWith('badges.manage.noneYet');
     const down = new Error('down');
     api.list.mockRejectedValue(down);
     expect(await service.give(5)).toBe(false);

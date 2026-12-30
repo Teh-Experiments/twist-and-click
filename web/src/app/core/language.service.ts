@@ -58,7 +58,7 @@ export class LanguageService {
     try {
       await firstValueFrom(this.translate.use(lang));
     } catch {
-      if (remember) this.notify.error(null, 'common.loadFailed');
+      if (remember) this.notify.failed('common.loadFailed');
       return false;
     }
     // Another one was chosen while this one loaded.

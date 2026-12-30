@@ -34,10 +34,7 @@ export class ActivityCardComponent {
   private readonly session = inject(SessionService);
   private readonly translate = inject(TranslateService);
 
-  protected readonly events = loader(
-    () => true,
-    () => this.api.activity(),
-  );
+  protected readonly events = loader(() => this.api.activity());
   /** The first lines; the rest one click away. */
   protected readonly showAll = signal(false);
   protected readonly first = 10;

@@ -7339,7 +7339,9 @@ export interface operations {
   };
   'disciplines.index': {
     parameters: {
-      query?: never;
+      query?: {
+        usage?: boolean;
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -7364,6 +7366,7 @@ export interface operations {
         };
       };
       401: components['responses']['AuthenticationException'];
+      422: components['responses']['ValidationException'];
       /** @description Too many requests */
       429: {
         headers: {
@@ -12201,7 +12204,9 @@ export interface operations {
   };
   'rooms.index': {
     parameters: {
-      query?: never;
+      query?: {
+        usage?: boolean;
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -12226,6 +12231,7 @@ export interface operations {
         };
       };
       401: components['responses']['AuthenticationException'];
+      422: components['responses']['ValidationException'];
       /** @description Too many requests */
       429: {
         headers: {

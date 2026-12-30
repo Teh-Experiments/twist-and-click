@@ -15,7 +15,6 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { LanguageService } from '../../../../core/language.service';
 import { SetupApiService } from '../../../../core/setup-api.service';
-import { SessionService } from '../../../../core/session.service';
 import {
   ClassSummary,
   PRICE_UNITS,
@@ -32,7 +31,7 @@ import {
 } from '../../../../shared/dialog.service';
 import { FORM } from '../../../../shared/form.imports';
 import { sendForm } from '../../../../shared/forms/form-errors.utils';
-import { formatMoney } from '../../../../shared/money.utils';
+import { schoolMoney } from '../../../../shared/money.utils';
 import { keyedOptions } from '../../../../shared/forms/select/select.utils';
 import { UnitPrices, byUnit, byUnitErrors, isSet } from './term-prices.utils';
 import { className, weeklyStart } from '../../../../shared/labels.utils';
@@ -85,7 +84,7 @@ export class TermPricesComponent {
   private readonly dialogs = inject(DialogService);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
-  private readonly session = inject(SessionService);
+  protected readonly money = schoolMoney();
   protected readonly error = signal('');
   protected readonly units = PRICE_UNITS;
 
@@ -94,7 +93,7 @@ export class TermPricesComponent {
     options: byUnit(this.data.prices.options),
     couples: byUnit(this.data.prices.options, 'couple_price'),
     price_unit: this.data.prices.term.price_unit,
-    bundles: (this.data.prices.bundles ?? []).map((b) => ({
+    bundles: this.data.prices.bundles.map((b) => ({
       name: b.name,
       classes: b.classes,
       prices: byUnit(b.prices),
@@ -240,10 +239,6 @@ export class TermPricesComponent {
 
   protected when(c: ClassSummary): string {
     return `${weeklyStart(c, this.language.current())} · ${c.room.name}`;
-  }
-
-  protected money(v: number): string {
-    return formatMoney(v, this.session.school()?.currency ?? 'EUR', this.language.current());
   }
 }
 

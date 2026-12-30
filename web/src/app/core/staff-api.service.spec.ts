@@ -3,21 +3,21 @@ import { StaffApiService } from './staff-api.service';
 
 describe('StaffApiService', () => {
   itCalls(StaffApiService, [
-    ['managers', (a) => a.managers(), 'GET', 'managers'],
+    ['managers', (a) => a.managers(), 'GET', 'manager/managers'],
     [
       'createManager',
       (a) => a.createManager({ name: 'Jon', email: 'jon@example.com', current_password: 'mine' }),
       'POST',
-      'managers',
+      'manager/managers',
       { name: 'Jon', email: 'jon@example.com', current_password: 'mine' },
     ],
     [
       'updateManager',
       (a) => a.updateManager(2, { active: false }),
       'PUT',
-      'managers/2',
+      'manager/managers/2',
       { active: false },
     ],
-    ['inviteManager', (a) => a.inviteManager(2), 'POST', 'managers/2/invite', {}],
+    ['inviteManager', (a) => a.inviteManager(2), 'POST', 'manager/managers/2/invite', {}],
   ]);
 });

@@ -49,21 +49,21 @@ export function rulesOf(s: SchoolSettings): SchoolRules {
     locale: s.locale,
     contact_phone: s.contact_phone ?? '',
     contact_email: s.contact_email ?? '',
-    currency: s.currency ?? 'EUR',
+    currency: s.currency,
     absence_notice_hours: s.absence_notice_hours,
     max_absences_per_term: s.max_absences_per_term ?? null,
     recovery_days: s.recovery_days ?? null,
     open_spots_enabled: s.open_spots_enabled,
-    open_spots_from: s.open_spots_from ?? 1,
-    partner_requests_enabled: s.partner_requests_enabled ?? true,
-    waitlist_join_enabled: s.waitlist_join_enabled ?? true,
-    bulletin_board_enabled: s.bulletin_board_enabled ?? true,
-    push_enabled: s.push_enabled ?? true,
-    achievements_enabled: s.achievements_enabled ?? true,
+    open_spots_from: s.open_spots_from,
+    partner_requests_enabled: s.partner_requests_enabled,
+    waitlist_join_enabled: s.waitlist_join_enabled,
+    bulletin_board_enabled: s.bulletin_board_enabled,
+    push_enabled: s.push_enabled,
+    achievements_enabled: s.achievements_enabled,
     achievement_families_off: s.achievement_families_off ?? [],
-    two_factor_students: s.two_factor_students ?? false,
-    two_factor_teachers: s.two_factor_teachers ?? false,
-    two_factor_managers: s.two_factor_managers ?? false,
+    two_factor_students: s.two_factor_students,
+    two_factor_teachers: s.two_factor_teachers,
+    two_factor_managers: s.two_factor_managers,
     erase_former_after_years: s.erase_former_after_years ?? null,
   };
 }
@@ -166,7 +166,7 @@ export class RulesTabComponent {
         action: (f) =>
           sendFormOrNotify(f, this.notify, async () => {
             if (!(await this.sureOfTimezone())) return;
-            const saved = await this.api.saveSettings(
+            const saved = await this.api.save(
               changesOf(settingsOf(this.model()), rulesOf(this.settings())),
             );
             f().reset(formOf(saved));

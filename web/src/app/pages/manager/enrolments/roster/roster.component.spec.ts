@@ -63,7 +63,7 @@ describe('RosterComponent', () => {
       roster,
       enrol: UNUSED,
       changePlan: UNUSED,
-      updateEnrolmentDates: UNUSED,
+      changeDates: UNUSED,
     });
     const couples = mockService(CouplesService, {
       edit: true,
@@ -223,7 +223,7 @@ describe('RosterComponent', () => {
 
     host.danceClass.set(
       classWithCounts({
-        ...classSummary({ discipline: { id: 2, name: 'Tango', partnered: false } }),
+        ...classSummary({ discipline: { id: 2, name: 'Tango', partnered: false, colour: null } }),
       }),
     );
     await settle(fixture);
@@ -234,7 +234,7 @@ describe('RosterComponent', () => {
     const { fixture, el, host, api } = await render();
     host.danceClass.set(
       classWithCounts({
-        ...classSummary({ discipline: { id: 2, name: 'Tango', partnered: false } }),
+        ...classSummary({ discipline: { id: 2, name: 'Tango', partnered: false, colour: null } }),
       }),
     );
     await settle(fixture);
@@ -368,7 +368,7 @@ describe('RosterComponent', () => {
     );
     clickButton(el, 'enrolments.datesTitle');
     await settle(fixture);
-    expect(api.updateEnrolmentDates).toHaveBeenCalledWith(40, {
+    expect(api.changeDates).toHaveBeenCalledWith(40, {
       starts_on: '2026-09-08',
       ends_on: null,
     });

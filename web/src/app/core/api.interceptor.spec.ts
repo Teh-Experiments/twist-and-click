@@ -1,3 +1,4 @@
+import { manager } from '../../testing/fixtures';
 import { Dialog } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
 import {
@@ -89,7 +90,14 @@ describe('apiInterceptor and expired sessions', () => {
     session = TestBed.inject(SessionService);
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
-    session.user.set({ id: 1, name: 'Ana', email: 'a@example.com', role: 'manager', locale: null });
+    session.user.set({
+      ...manager,
+      id: 1,
+      name: 'Ana',
+      email: 'a@example.com',
+      role: 'manager',
+      locale: null,
+    });
   });
 
   afterEach(() => backend.verify());

@@ -18,11 +18,11 @@ describe('ImportDialogComponent', () => {
   async function render() {
     const api = mockService(StudentsApiService, {
       checkImport: vi.fn().mockResolvedValue({ skipped: [] }),
-      importStudents: vi.fn().mockResolvedValue({
+      import: vi.fn().mockResolvedValue({
         created: [1, 2],
         skipped: [{ row: 2, email: 'pepe@example.com', reason: 'exists' }],
       }),
-      inviteStudents: vi.fn().mockResolvedValue({ sent: 2 }),
+      inviteMany: vi.fn().mockResolvedValue({ sent: 2 }),
     });
     const dialog = provideDialog({});
     TestBed.configureTestingModule({
@@ -61,14 +61,14 @@ describe('ImportDialogComponent', () => {
     clickButton(el, 'import.action');
     await settle(fixture);
     await settle(fixture);
-    expect(api.importStudents).toHaveBeenCalledWith(
+    expect(api.import).toHaveBeenCalledWith(
       [
         { name: 'Eva Ruiz', email: 'eva@example.com', phone: '600' },
         { name: 'Pepe', email: 'pepe@example.com', phone: null },
       ],
       null,
     );
-    expect(api.inviteStudents).toHaveBeenCalledWith([1, 2]);
+    expect(api.inviteMany).toHaveBeenCalledWith([1, 2]);
     expect(textOf(el)).toContain('import.created');
     expect(textOf(el)).toContain('import.invited');
     expect(textOf(el)).toContain('import.skipped.exists');
@@ -109,7 +109,7 @@ describe('ImportDialogComponent', () => {
 
   it('counts in the result the rows it never sent', async () => {
     const { fixture, el, api, pick } = await render();
-    api.importStudents.mockResolvedValue({
+    api.import.mockResolvedValue({
       created: [1],
       skipped: [{ row: 1, email: 'pepe@example.com', reason: 'invalid' }],
     });
@@ -127,7 +127,7 @@ describe('ImportDialogComponent', () => {
     await pick(CSV);
     expect((fixture.componentInstance as unknown as { ready(): number }).ready()).toBe(2);
     clickButton(el, 'import.action');
-    expect(api.importStudents).toHaveBeenCalled();
+    expect(api.import).toHaveBeenCalled();
   });
 
   it('says when the file is empty, and when the import fails', async () => {
@@ -135,7 +135,7 @@ describe('ImportDialogComponent', () => {
     await pick('\n');
     expect(textOf(el)).toContain('import.empty');
     await pick(CSV);
-    api.importStudents.mockRejectedValue(
+    api.import.mockRejectedValue(
       new HttpErrorResponse({
         status: 422,
         error: { message: 'x', errors: { rows: ['Too many'] } },
@@ -148,11 +148,11 @@ describe('ImportDialogComponent', () => {
 
   it('counts invitations that could not be sent', async () => {
     const { fixture, el, api, pick } = await render();
-    api.importStudents.mockResolvedValue({
+    api.import.mockResolvedValue({
       created: Array.from({ length: 12 }, (_, i) => i + 1),
       skipped: [],
     });
-    api.inviteStudents
+    api.inviteMany
       .mockResolvedValueOnce({ sent: 9, failed: 1 })
       .mockRejectedValueOnce(new Error('x'));
     await pick(CSV);
@@ -161,7 +161,7 @@ describe('ImportDialogComponent', () => {
     clickButton(el, 'import.action');
     await settle(fixture);
     await settle(fixture);
-    expect(api.inviteStudents).toHaveBeenCalledTimes(2);
+    expect(api.inviteMany).toHaveBeenCalledTimes(2);
     expect(textOf(el)).toContain('import.inviteFailed');
   });
 
@@ -169,12 +169,12 @@ describe('ImportDialogComponent', () => {
     const { fixture, el, api, pick } = await render();
     const page = fixture.componentInstance as unknown as { save(): Promise<void> };
     await page.save();
-    expect(api.importStudents).not.toHaveBeenCalled();
+    expect(api.import).not.toHaveBeenCalled();
     const many = Array.from({ length: 501 }, (_, i) => `S${i};s${i}@example.com`).join('\n');
     await pick('Name;Email\n' + many);
     expect(textOf(el)).toContain('import.tooMany');
     await page.save();
-    expect(api.importStudents).not.toHaveBeenCalled();
+    expect(api.import).not.toHaveBeenCalled();
   });
 
   it('closes with false when nothing was imported', async () => {

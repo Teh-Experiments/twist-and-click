@@ -23,7 +23,7 @@ export function activityItem(over: Partial<ActivityItem> = {}): ActivityItem {
     date: '2027-01-05',
     kind: 'class',
     outcome: 'danced',
-    discipline: { id: 1, name: 'Lindy hop' },
+    discipline: { id: 1, name: 'Lindy hop', colour: null },
     level: 'Intermediate',
     start: '19:00',
     ...over,
@@ -38,8 +38,8 @@ export function progress(over: Partial<StudentProgress> = {}): StudentProgress {
     summary: progressSummary(),
     previous: { name: 'December', ...progressSummary({ held: 5, own_danced: 4, attendance: 0.8 }) },
     disciplines: [
-      { id: 1, name: 'Lindy hop', danced: 3, minutes: 180 },
-      { id: 2, name: 'Balboa', danced: 1, minutes: 60 },
+      { id: 1, name: 'Lindy hop', danced: 3, minutes: 180, colour: null },
+      { id: 2, name: 'Balboa', danced: 1, minutes: 60, colour: null },
     ],
     roles: { leader: 1, follower: 3, both: 0 },
     activity: {
@@ -49,7 +49,7 @@ export function progress(over: Partial<StudentProgress> = {}): StudentProgress {
         activityItem(),
         activityItem({
           kind: 'spot',
-          discipline: { id: 2, name: 'Balboa' },
+          discipline: { id: 2, name: 'Balboa', colour: null },
           level: 'Beginners',
           start: '20:30',
         }),
@@ -82,8 +82,8 @@ export function progress(over: Partial<StudentProgress> = {}): StudentProgress {
       { week: '2027-01-18', danced: 0, minutes: 0, parts: [] },
     ],
     styles: [
-      { id: 1, name: 'Lindy hop' },
-      { id: 2, name: 'Balboa' },
+      { id: 1, name: 'Lindy hop', colour: null },
+      { id: 2, name: 'Balboa', colour: null },
     ],
     bests: {
       since: '2026-09-15',
@@ -92,6 +92,7 @@ export function progress(over: Partial<StudentProgress> = {}): StudentProgress {
       busiest_week: { week: '2027-01-04', danced: 4 },
       best_term: { name: 'Autumn', held: 24, attendance: 0.9167 },
     },
+    goal: null,
     ...over,
   };
 }
@@ -105,7 +106,7 @@ export function myLevels(): MyLevels {
   return {
     styles: [
       {
-        discipline: { id: 1, name: 'Lindy hop' },
+        discipline: { id: 1, name: 'Lindy hop', colour: null },
         ladder: [level(1, 'Beginners'), level(2, 'Intermediate'), level(3, 'Advanced')],
         active: true,
         roles: [
@@ -151,7 +152,7 @@ export function myLevels(): MyLevels {
         ],
       },
       {
-        discipline: { id: 2, name: 'Solo jazz' },
+        discipline: { id: 2, name: 'Solo jazz', colour: null },
         ladder: [level(9, 'Open')],
         active: false,
         roles: [

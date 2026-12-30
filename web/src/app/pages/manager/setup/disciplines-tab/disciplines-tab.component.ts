@@ -61,10 +61,7 @@ export class DisciplinesTabComponent {
   private readonly dialogs = inject(DialogService);
   private readonly action = actionRunner(() => this.disciplines.reload());
 
-  protected readonly disciplines = loader(
-    () => true,
-    () => this.api.disciplineUsage(),
-  );
+  protected readonly disciplines = loader(() => this.api.disciplineUsage());
 
   async addDiscipline(): Promise<void> {
     const saved = await openForm(this.dialogs, {

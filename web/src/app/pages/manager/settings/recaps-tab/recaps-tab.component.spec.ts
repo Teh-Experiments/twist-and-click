@@ -36,7 +36,7 @@ describe('RecapsTabComponent', () => {
     ...answers: unknown[]
   ) {
     const school = mockService(SettingsApiService, {
-      saveSettings: vi.fn(async (s: Partial<SchoolSettings>) => ({ ...settings, ...s })),
+      save: vi.fn(async (s: Partial<SchoolSettings>) => ({ ...settings, ...s })),
     });
     const api = mockService(RecapsApiService, { list: full, remove: UNUSED, ...methods });
     const notify = mockNotify();
@@ -77,7 +77,7 @@ describe('RecapsTabComponent', () => {
     await settle(fixture);
     submit(el);
     await settle(fixture);
-    expect(school.saveSettings).toHaveBeenCalledWith(
+    expect(school.save).toHaveBeenCalledWith(
       // Only its own part: the rules may have changed since the page opened.
       { recaps_enabled: true, recap_days: 30, recap_space_mb: 10_240 },
     );
@@ -92,7 +92,7 @@ describe('RecapsTabComponent', () => {
     await settle(fixture);
     submit(el);
     await settle(fixture);
-    expect(school.saveSettings).toHaveBeenCalledWith({ recap_space_mb: 10_240 });
+    expect(school.save).toHaveBeenCalledWith({ recap_space_mb: 10_240 });
   });
 
   it('can keep the videos with no last day, and says what that means', async () => {
@@ -104,7 +104,7 @@ describe('RecapsTabComponent', () => {
     expect(textOf(el)).not.toContain('settings.recaps.daysHint');
     submit(el);
     await settle(fixture);
-    expect(school.saveSettings).toHaveBeenCalledWith(expect.objectContaining({ recap_days: null }));
+    expect(school.save).toHaveBeenCalledWith(expect.objectContaining({ recap_days: null }));
     TestBed.resetTestingModule();
     const kept = await render(schoolSettings({ recap_days: null }));
     expect(textOf(kept.el)).toContain('settings.recaps.keepHint');

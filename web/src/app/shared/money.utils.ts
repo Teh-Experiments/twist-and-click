@@ -1,3 +1,6 @@
+import { inject } from '@angular/core';
+import { LanguageService } from '../core/language.service';
+import { SessionService } from '../core/session.service';
 import { Enrolment, PRICE_UNITS, PriceOption, PriceUnit, Term } from '../core/school.model';
 
 /** How many decimals a currency has: two for most, none for yen, three for the Kuwaiti dinar. */
@@ -28,6 +31,13 @@ export function formatMoney(
       ? { notation: 'compact', maximumFractionDigits: 1 }
       : { minimumFractionDigits: whole ? 0 : decimals, maximumFractionDigits: decimals }),
   }).format(amount);
+}
+
+/** Writes amounts in the school's currency, as the reader's language does: `money = schoolMoney()`, then `money(120)`. */
+export function schoolMoney(): (amount: number) => string {
+  const session = inject(SessionService);
+  const language = inject(LanguageService);
+  return (amount) => formatMoney(amount, session.currency(), language.current());
 }
 
 /**
@@ -93,6 +103,6 @@ export function priceUnitOf(
   e: Pick<Enrolment, 'price_unit'>,
   term: Pick<Term, 'prices' | 'price_unit'> | undefined,
 ): PriceUnit | undefined {
-  const offered = term?.prices?.some((o) => o.price_unit === e.price_unit);
+  const offered = term?.prices.some((o) => o.price_unit === e.price_unit);
   return e.price_unit && offered ? e.price_unit : (term?.price_unit ?? undefined);
 }

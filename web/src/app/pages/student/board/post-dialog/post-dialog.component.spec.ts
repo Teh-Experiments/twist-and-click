@@ -4,7 +4,7 @@ import {
   choose,
   clickButton,
   mockNotify,
-  mockServices,
+  mockService,
   optionsOf,
   provideDialog,
   provideTestApp,
@@ -20,14 +20,20 @@ import { PostDialogComponent } from './post-dialog.component';
 describe('PostDialogComponent', () => {
   async function render(options: Partial<BoardOptions> = {}, asked = vi.fn()) {
     const post = vi.fn().mockResolvedValue(undefined);
-    const api = mockServices([BoardApiService, BulletinBoardService], {
+    const api = mockService(BoardApiService, {
       options: asked.mockResolvedValue(boardOptions(options)),
-      post,
     });
+    const board = mockService(BulletinBoardService, { post });
     const dialog = provideDialog({});
     const notify = mockNotify();
     TestBed.configureTestingModule({
-      providers: [provideTestApp(), api.provider, dialog.providers, notify.provider],
+      providers: [
+        provideTestApp(),
+        api.provider,
+        board.provider,
+        dialog.providers,
+        notify.provider,
+      ],
     });
     const fixture = TestBed.createComponent(PostDialogComponent);
     await settle(fixture);

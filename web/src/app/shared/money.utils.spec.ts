@@ -1,4 +1,15 @@
-import { amountText, readAmount, formatMoney, moneyTicks, priceUnitOf } from './money.utils';
+import { TestBed } from '@angular/core/testing';
+import { provideTestApp } from '../../testing/providers';
+import { school as schoolData } from '../../testing/fixtures';
+import { SessionService } from '../core/session.service';
+import {
+  amountText,
+  readAmount,
+  formatMoney,
+  moneyTicks,
+  priceUnitOf,
+  schoolMoney,
+} from './money.utils';
 
 describe('money utils', () => {
   it('shows whole amounts without cents and others with two decimals', () => {
@@ -85,5 +96,14 @@ describe('money utils', () => {
     expect(priceUnitOf({ price_unit: 'week' }, term)).toBe('month');
     expect(priceUnitOf({ price_unit: null }, term)).toBe('month');
     expect(priceUnitOf({ price_unit: null }, undefined)).toBeUndefined();
+  });
+
+  it("writes amounts in the school's currency and the reader's language", () => {
+    TestBed.configureTestingModule({ providers: [provideTestApp()] });
+    const money = TestBed.runInInjectionContext(() => schoolMoney());
+    const { school } = TestBed.inject(SessionService);
+    expect(money(20)).toBe(formatMoney(20, 'EUR', 'es'));
+    school.set(schoolData({ currency: 'JPY' }));
+    expect(money(20)).toBe(formatMoney(20, 'JPY', 'es'));
   });
 });

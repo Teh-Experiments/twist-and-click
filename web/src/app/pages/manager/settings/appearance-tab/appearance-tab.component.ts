@@ -3,7 +3,6 @@ import { NotifyService } from '../../../../core/notify.service';
 import { SettingsApiService } from '../../../../core/settings-api.service';
 import { SchoolSettings, ThemeMode } from '../../../../core/school.model';
 import { SessionService } from '../../../../core/session.service';
-import { DEFAULT_SKIN } from '../../../../core/skins.config';
 import { ThemeService } from '../../../../core/theme.service';
 import { UI } from '../../../../shared/ui.imports';
 import { changesOf } from '../../../../shared/changes.utils';
@@ -42,12 +41,9 @@ export class AppearanceTabComponent implements OnDestroy {
 
   protected readonly swatches = SWATCHES;
   protected readonly busy = signal(false);
-  protected readonly loaded = loader(
-    () => true,
-    () => this.skins.load(),
-  );
+  protected readonly loaded = loader(() => this.skins.load());
 
-  private readonly savedSkin = computed(() => this.settings().skin ?? DEFAULT_SKIN.id);
+  private readonly savedSkin = computed(() => this.settings().skin);
   /** The skin being tried out; null while it is the saved one. */
   private readonly triedSkin = signal<string | null>(null);
   protected readonly skin = computed(() => this.triedSkin() ?? this.savedSkin());
@@ -99,7 +95,7 @@ export class AppearanceTabComponent implements OnDestroy {
    */
   protected async skinChanged(id: string): Promise<void> {
     try {
-      if (id === this.savedSkin()) this.saved.emit(await this.api.settings());
+      if (id === this.savedSkin()) this.saved.emit(await this.api.get());
       await this.session.load();
     } catch (err) {
       this.notify.error(err);
@@ -143,7 +139,7 @@ export class AppearanceTabComponent implements OnDestroy {
     try {
       this.newLogo.set(await this.logoImage.shrink(file));
     } catch {
-      this.notify.error(null, 'settings.appearance.badImage');
+      this.notify.failed('settings.appearance.badImage');
     }
   }
 
@@ -157,7 +153,7 @@ export class AppearanceTabComponent implements OnDestroy {
         theme_lock: this.savedLock(),
       });
       if (this.newLogo() !== undefined) payload.logo = this.newLogo();
-      const saved = await this.api.saveSettings(payload);
+      const saved = await this.api.save(payload);
       this.tried.set(undefined);
       this.triedLock.set(undefined);
       this.triedSkin.set(null);

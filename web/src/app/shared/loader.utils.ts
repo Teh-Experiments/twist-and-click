@@ -24,10 +24,16 @@ export interface Loader<T> {
   reload(): Promise<void>;
 }
 
+interface LoaderOptions {
+  keep?: boolean;
+  whenBack?: boolean;
+}
+
 /**
- * Loads something for a page, and again whenever what it depends on (`params`)
- * changes. Only the answer to the last request counts: one that comes late,
- * after moving on to another week or term, or leaving the page, is dropped.
+ * Loads something for a page: `loader(load)` once, `loader(params, load)`
+ * again whenever what it depends on (`params`) changes. Only the answer to the
+ * last request counts: one that comes late, after moving on to another week or
+ * term, or leaving the page, is dropped.
  *
  * What was on screen goes when `params` changes, since it is about something
  * else; with `keep` it stays until the new answer comes. `params` should give a
@@ -40,8 +46,19 @@ export interface Loader<T> {
 export function loader<P, T>(
   params: () => P,
   load: (params: P) => Promise<T>,
-  options: { keep?: boolean; whenBack?: boolean } = {},
+  options?: LoaderOptions,
+): Loader<T>;
+export function loader<T>(load: () => Promise<T>, options?: LoaderOptions): Loader<T>;
+export function loader<P, T>(
+  first: (() => P) | (() => Promise<T>),
+  second?: ((params: P) => Promise<T>) | LoaderOptions,
+  third?: LoaderOptions,
 ): Loader<T> {
+  // Without params, what is given first is the loading itself.
+  const alone = typeof second !== 'function';
+  const params = alone ? () => null as P : (first as () => P);
+  const load = alone ? (first as () => Promise<T>) : second;
+  const options = (alone ? second : third) ?? {};
   const notify = inject(NotifyService);
   const wanted = computed(params);
   const value = signal<T | undefined>(undefined);

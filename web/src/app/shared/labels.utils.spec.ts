@@ -20,6 +20,9 @@ const term = (id: number, starts_on: string, ends_on: string): Term => ({
   ends_on,
   period: 'quarterly',
   sessions_count: 0,
+  prices: [],
+  price_unit: 'term',
+  bundles: [],
 });
 
 describe('currentTerm', () => {

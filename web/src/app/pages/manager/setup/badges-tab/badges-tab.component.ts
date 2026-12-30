@@ -63,10 +63,7 @@ export class BadgesTabComponent {
   private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
 
-  protected readonly loaded = loader(
-    () => true,
-    () => this.load(),
-  );
+  protected readonly loaded = loader(() => this.load());
   protected readonly list = computed<SchoolBadgeList>(() => this.loaded.value() ?? EMPTY);
   /** Every award of the badges opened with "Show more", by badge id. */
   private readonly opened = signal<ReadonlyMap<number, SchoolBadgeAward[]>>(new Map());
@@ -176,7 +173,7 @@ export class BadgesTabComponent {
   async give(badge: SchoolBadge, to: 'class' | 'student'): Promise<void> {
     await this.opening.run(async () => {
       const options = to === 'class' ? await this.classes() : await this.students();
-      if (!options.length) return this.notify.error(null, `badges.manage.none.${to}`);
+      if (!options.length) return this.notify.failed(`badges.manage.none.${to}`);
       const result = await openForm(this.dialogs, {
         title: `badges.manage.giveTo.${to}`,
         fields: [
@@ -192,13 +189,13 @@ export class BadgesTabComponent {
       });
       if (!result) return;
       const n = result.awarded;
-      if (n === 0) this.notify.error(null, 'badges.manage.nobody');
+      if (n === 0) this.notify.failed('badges.manage.nobody');
       await this.reload(n === 0 ? null : 'badges.manage.given');
     });
   }
 
   private async classes(): Promise<{ value: number; label: string }[]> {
-    return (await this.classesApi.classes())
+    return (await this.classesApi.list())
       .filter((c) => c.active)
       .map((c) => ({
         value: c.id,
@@ -207,7 +204,7 @@ export class BadgesTabComponent {
   }
 
   private async students(): Promise<{ value: number; label: string }[]> {
-    return (await this.studentsApi.students()).data
+    return (await this.studentsApi.list()).data
       .filter((s) => s.active)
       .map((s) => ({ value: s.id, label: s.name }));
   }

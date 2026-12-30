@@ -143,3 +143,8 @@ export function namesMonths(name: string, from: string, to: string, langs: reado
     )
   );
 }
+
+/** Whether one moment comes after another, however the API writes each ("...Z" or "...+00:00"). */
+export function isLater(a: string, b: string): boolean {
+  return Date.parse(a) > Date.parse(b);
+}

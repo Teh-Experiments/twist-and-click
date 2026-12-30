@@ -3,7 +3,7 @@ import { LanguageService } from '../../core/language.service';
 import { NoticesApiService } from '../../core/notices-api.service';
 import { NoticesService } from '../../core/notices.service';
 import { SessionService } from '../../core/session.service';
-import { studentUser } from '../../../testing/fixtures';
+import { school, studentUser } from '../../../testing/fixtures';
 import { notice } from '../../../testing/push.fixtures';
 import {
   clickButton,
@@ -26,7 +26,7 @@ describe('NoticesComponent', () => {
     });
     const session = TestBed.inject(SessionService);
     session.user.set(studentUser);
-    session.school.set({ name: 'Swing Lab', timezone: 'Europe/Madrid', locale: 'es' });
+    session.school.set(school({ name: 'Swing Lab' }));
     TestBed.inject(LanguageService).current.set('en');
     const fixture = TestBed.createComponent(NoticesComponent);
     fixture.detectChanges();

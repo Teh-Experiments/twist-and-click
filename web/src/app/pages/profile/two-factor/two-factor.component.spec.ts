@@ -91,7 +91,7 @@ describe('TwoFactorComponent', () => {
     writeText.mockRejectedValueOnce(new Error('denied'));
     clickButton(el, 'profile.twoFactor.copy');
     await settle(fixture);
-    expect(notify.error).toHaveBeenCalledWith(null, 'profile.twoFactor.copyFailed');
+    expect(notify.failed).toHaveBeenCalledWith('profile.twoFactor.copyFailed');
   });
 
   it('can be left half way', async () => {

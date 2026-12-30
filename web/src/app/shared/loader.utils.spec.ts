@@ -35,8 +35,16 @@ class ReturningPage {
   readonly data: Loader<string> = loader(() => this.week(), load, { whenBack: true });
 }
 
+@Component({ template: '' })
+class OncePage {
+  readonly week = input(1);
+  readonly data: Loader<string> = loader(() => load(this.week()));
+}
+
 describe('loader', () => {
-  function render(page: typeof WeekPage | typeof KeepingPage | typeof ReturningPage = WeekPage) {
+  function render(
+    page: typeof WeekPage | typeof KeepingPage | typeof ReturningPage | typeof OncePage = WeekPage,
+  ) {
     requests = [];
     const notify = mockNotify();
     TestBed.configureTestingModule({ providers: [provideTestApp(), notify.provider] });
@@ -147,5 +155,13 @@ describe('loader', () => {
     requests[0].answer('one');
     await new Promise((r) => setTimeout(r));
     expect(data.value()).toBeUndefined();
+  });
+
+  it('loads only once when not told what it depends on', async () => {
+    const { fixture, go, data } = render(OncePage);
+    requests[0].answer('one');
+    await settle(fixture);
+    go(2);
+    expect([requests.length, data.value()]).toEqual([1, 'one']);
   });
 });

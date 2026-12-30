@@ -4,7 +4,7 @@ import { SchoolSettings } from '../../../../core/school.model';
 import { SessionService } from '../../../../core/session.service';
 import { SkinsApiService } from '../../../../core/skins-api.service';
 import { ThemeService } from '../../../../core/theme.service';
-import { schoolSettings } from '../../../../../testing/fixtures';
+import { school, schoolSettings } from '../../../../../testing/fixtures';
 import {
   clickButton,
   mockNotify,
@@ -35,12 +35,12 @@ describe('AppearanceTabComponent', () => {
 
   async function render(settings: SchoolSettings = schoolSettings()) {
     const api = mockService(SettingsApiService, {
-      saveSettings: vi.fn(async (s: Partial<SchoolSettings>) => ({
+      save: vi.fn(async (s: Partial<SchoolSettings>) => ({
         ...settings,
         ...s,
         logo_url: s.logo ?? settings.logo_url,
       })),
-      settings: vi.fn(async () => schoolSettings({ skin: 'escenario' })),
+      get: vi.fn(async () => schoolSettings({ skin: 'escenario' })),
     });
     const skins = mockService(SkinsApiService, { list: skinList() });
     const notify = mockNotify();
@@ -102,7 +102,7 @@ describe('AppearanceTabComponent', () => {
     expect(tab.logoPreview()).toBe('data:image/webp;base64,AA');
     clickButton(el, 'common.save');
     await settle(fixture);
-    expect(api.saveSettings).toHaveBeenCalledWith(
+    expect(api.save).toHaveBeenCalledWith(
       // Only its own part: the rules may have changed since the page opened.
       {
         accent_color: '#be123c',
@@ -122,7 +122,7 @@ describe('AppearanceTabComponent', () => {
     tab.removeLogo();
     expect(tab.logoPreview()).toBeNull();
     await tab.save();
-    expect(api.saveSettings).toHaveBeenCalledWith(
+    expect(api.save).toHaveBeenCalledWith(
       expect.objectContaining({ accent_color: null, logo: null }),
     );
   });
@@ -139,7 +139,7 @@ describe('AppearanceTabComponent', () => {
     expect(el.querySelector('[data-skin-id="neon"]')!.getAttribute('aria-checked')).toBe('true');
     expect(tab.dirty()).toBe(true);
     await tab.save();
-    expect(api.saveSettings).toHaveBeenCalledWith({ skin: 'neon' });
+    expect(api.save).toHaveBeenCalledWith({ skin: 'neon' });
     expect(tab.dirty()).toBe(false);
   });
 
@@ -160,7 +160,7 @@ describe('AppearanceTabComponent', () => {
     await settle(fixture);
     clickButton(el, 'theme.dark');
     await tab.save();
-    expect(api.saveSettings).toHaveBeenCalledWith(expect.objectContaining({ theme_lock: 'dark' }));
+    expect(api.save).toHaveBeenCalledWith(expect.objectContaining({ theme_lock: 'dark' }));
     expect(tab.dirty()).toBe(false);
   });
 
@@ -172,13 +172,13 @@ describe('AppearanceTabComponent', () => {
     expect(tab.dirty()).toBe(false);
     expect(setAccent).toHaveBeenLastCalledWith('#0f766e');
     expect(setSkin).toHaveBeenLastCalledWith('bosque');
-    TestBed.inject(SessionService).school.set({
-      name: 'S',
-      timezone: 'UTC',
-      locale: 'es',
-      accent_color: '#123456',
-      skin: 'escenario',
-    });
+    TestBed.inject(SessionService).school.set(
+      school({
+        name: 'S',
+        accent_color: '#123456',
+        skin: 'escenario',
+      }),
+    );
     fixture.destroy();
     expect(setAccent).toHaveBeenLastCalledWith('#123456');
     expect(setSkin).toHaveBeenLastCalledWith('escenario');
@@ -202,7 +202,7 @@ describe('AppearanceTabComponent', () => {
     tab.setSkin('neon');
     load.mockRejectedValue(new Error('offline'));
     await tab.skinChanged('bosque');
-    expect(api.settings).not.toHaveBeenCalled();
+    expect(api.get).not.toHaveBeenCalled();
     expect(notify.error).toHaveBeenCalled();
     expect(setSkin).toHaveBeenLastCalledWith('neon');
   });
@@ -226,13 +226,13 @@ describe('AppearanceTabComponent', () => {
     expect(logo.shrink).not.toHaveBeenCalled();
     logo.shrink.mockRejectedValue(new Error('type'));
     await pick([new File(['x'], 'a.gif', { type: 'image/gif' })]);
-    expect(notify.error).toHaveBeenCalledWith(null, 'settings.appearance.badImage');
+    expect(notify.failed).toHaveBeenCalledWith('settings.appearance.badImage');
   });
 
   it('reports a failed save', async () => {
     const { tab, api, notify } = await render();
     tab.setAccent('#334155');
-    api.saveSettings.mockRejectedValue(new Error('x'));
+    api.save.mockRejectedValue(new Error('x'));
     await tab.save();
     expect(notify.error).toHaveBeenCalled();
     expect(tab.dirty()).toBe(true);

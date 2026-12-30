@@ -77,23 +77,23 @@ describe('StudentDetailComponent', () => {
     dialogs = mockDialogs(),
     load = vi.fn().mockResolvedValue({ data: eva }),
     tab?: string,
-    levels: StandIns<StudentsApiService>['studentLevels'] = myLevels(),
+    levels: StandIns<StudentsApiService>['levels'] = myLevels(),
     achievements = true,
   ) {
     const api = mockServices(
       [SetupApiService, StudentsApiService, EnrolmentsApiService, StatsApiService],
       {
-        student: load,
+        get: load,
         terms: [term()],
         studentStats: studentStats(),
-        studentAbsences: { data: notices, ...recoverySummary() },
-        studentLevels: levels,
-        updateStudent: UNUSED,
-        inviteStudent: { invitation_sent: true },
+        absences: { data: notices, ...recoverySummary() },
+        levels: levels,
+        update: UNUSED,
+        invite: { invitation_sent: true },
         unenrol: UNUSED,
         changeRole: UNUSED,
         changePlan: UNUSED,
-        updateEnrolmentDates: UNUSED,
+        changeDates: UNUSED,
         useRecovery: recoverySummary({ recoveries: 1, recoveries_used: 2 }),
         undoRecovery: recoverySummary({ recoveries: 3, recoveries_used: 0, recovery_uses: [] }),
       },
@@ -145,7 +145,7 @@ describe('StudentDetailComponent', () => {
     expect(textOf(el)).toContain('students.neverInvitedHelp');
     clickButton(el, 'students.sendInvitation');
     await settle(fixture);
-    expect(api.inviteStudent).toHaveBeenCalled();
+    expect(api.invite).toHaveBeenCalled();
   });
 
   it('offers to turn off two-step login when the student has it on', async () => {
@@ -193,7 +193,7 @@ describe('StudentDetailComponent', () => {
 
   it("shows the student, their classes of now in weekly order, and this term's absences", async () => {
     const { el, api } = await render();
-    expect(api.student).toHaveBeenCalledWith(20);
+    expect(api.get).toHaveBeenCalledWith(20);
     const text = textOf(el);
     expect(text).toContain('Eva Ruiz');
     expect(text).toContain('600 000 000');
@@ -211,7 +211,7 @@ describe('StudentDetailComponent', () => {
 
   it('shows their levels at a glance, first, also on a phone', async () => {
     const { el, api } = await render();
-    expect(api.studentLevels).toHaveBeenCalledWith(20);
+    expect(api.levels).toHaveBeenCalledWith(20);
     const levels = el.querySelector<HTMLElement>('app-student-levels')!;
     expect(levels.querySelectorAll('[data-testid=role-level]').length).toBe(3);
     expect(textOf(levels)).toMatch(/Lindy hop.*roles\.leader\s*Advanced/);
@@ -304,14 +304,14 @@ describe('StudentDetailComponent', () => {
     const { fixture, el, api } = await render(formDialogs({ name: 'Eva R.' }));
     clickButton(el, 'common.edit');
     await settle(fixture);
-    expect(api.updateStudent).toHaveBeenCalledWith(20, { name: 'Eva R.' });
-    expect(api.student).toHaveBeenCalledTimes(2);
+    expect(api.update).toHaveBeenCalledWith(20, { name: 'Eva R.' });
+    expect(api.get).toHaveBeenCalledTimes(2);
   });
 
   it('does not reload when editing is cancelled', async () => {
     const { fixture, api } = await render(formDialogs(undefined));
     await fixture.componentInstance.edit(eva);
-    expect(api.student).toHaveBeenCalledTimes(1);
+    expect(api.get).toHaveBeenCalledTimes(1);
   });
 
   it('sends the invitation again', async () => {
@@ -321,9 +321,9 @@ describe('StudentDetailComponent', () => {
     // Pressed again while the first one is on its way.
     clickButton(el, 'students.resendInvite');
     await settle(fixture);
-    expect(api.inviteStudent).toHaveBeenCalledExactlyOnceWith(20);
+    expect(api.invite).toHaveBeenCalledExactlyOnceWith(20);
     expect(notify.sent).toHaveBeenCalledWith('students.inviteSent');
-    api.inviteStudent.mockRejectedValue(new Error('smtp'));
+    api.invite.mockRejectedValue(new Error('smtp'));
     await fixture.componentInstance.invite(eva);
     expect(notify.error).toHaveBeenCalled();
   });
@@ -336,7 +336,7 @@ describe('StudentDetailComponent', () => {
     expect(dialogs.mock.open).toHaveBeenCalledWith(EnrolDialogComponent, eva);
     expect(notify.success).toHaveBeenCalledWith('common.saved');
     await fixture.componentInstance.enrol(eva);
-    expect(api.student).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(2);
   });
 
   it('changes the role and the price option of a class, going back if it fails', async () => {
@@ -346,7 +346,7 @@ describe('StudentDetailComponent', () => {
     await settle(fixture);
     expect(api.changeRole).toHaveBeenCalledWith(43, 'follower');
     expect(notify.success).toHaveBeenCalledWith('common.saved');
-    expect(api.student).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(2);
 
     api.changeRole.mockRejectedValue(new Error('x'));
     choose(el, '[data-testid=role]', 'roles.both');
@@ -364,14 +364,14 @@ describe('StudentDetailComponent', () => {
     );
     clickButton(el, 'enrolments.datesTitle');
     await settle(fixture);
-    expect(api.updateEnrolmentDates).toHaveBeenCalledWith(43, {
+    expect(api.changeDates).toHaveBeenCalledWith(43, {
       starts_on: '2026-10-05',
       ends_on: null,
     });
-    expect(api.student).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(2);
     clickButton(el, 'enrolments.datesTitle');
     await settle(fixture);
-    expect(api.student).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(2);
   });
 
   it('marks a student as left after asking, and brings them back', async () => {
@@ -382,17 +382,17 @@ describe('StudentDetailComponent', () => {
     const { fixture, el, api, notify } = await render(mockDialogs(false, true), load);
     clickButton(el, 'students.deactivate');
     await settle(fixture);
-    expect(api.updateStudent).not.toHaveBeenCalled();
+    expect(api.update).not.toHaveBeenCalled();
     clickButton(el, 'students.deactivate');
     await settle(fixture);
     // Nothing else, or it would undo what someone changed since the page was opened.
-    expect(api.updateStudent).toHaveBeenCalledWith(20, { active: false });
+    expect(api.update).toHaveBeenCalledWith(20, { active: false });
     expect(notify.success).toHaveBeenCalledWith('students.deactivated');
     clickButton(el, 'students.reactivate');
     await settle(fixture);
-    expect(api.updateStudent).toHaveBeenLastCalledWith(20, { active: true });
+    expect(api.update).toHaveBeenLastCalledWith(20, { active: true });
     expect(notify.success).toHaveBeenLastCalledWith('students.reactivated');
-    api.updateStudent.mockRejectedValue(new Error('x'));
+    api.update.mockRejectedValue(new Error('x'));
     await fixture.componentInstance.setActive(eva, true);
     expect(notify.error).toHaveBeenCalled();
   });
@@ -411,17 +411,17 @@ describe('StudentDetailComponent', () => {
       enrolment: expect.objectContaining({ id: 43 }),
       student: eva,
     });
-    expect(api.student).toHaveBeenCalledTimes(1);
+    expect(api.get).toHaveBeenCalledTimes(1);
     clickButton(el, 'enrolments.move');
     await settle(fixture);
     expect(notify.success).toHaveBeenCalledWith('enrolments.moved');
-    expect(api.student).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(2);
     clickButton(el, 'enrolments.move');
     await settle(fixture);
     expect(notify.success).toHaveBeenLastCalledWith('enrolments.movedTold');
     clickButton(el, 'enrolments.move');
     await settle(fixture);
-    expect(notify.error).toHaveBeenCalledWith(null, 'enrolments.movedMailOff');
+    expect(notify.failed).toHaveBeenCalledWith('enrolments.movedMailOff');
   });
 
   it('removes an enrolment after asking', async () => {
@@ -521,29 +521,29 @@ describe('StudentDetailComponent', () => {
     expect(notify.success).toHaveBeenCalledWith('common.saved');
 
     vi.spyOn(couples, 'changeRole').mockResolvedValue(false);
-    const loads = api.student.mock.calls.length;
+    const loads = api.get.mock.calls.length;
     await page.changeRole(mine, 'both');
-    expect(api.student).toHaveBeenCalledTimes(loads);
+    expect(api.get).toHaveBeenCalledTimes(loads);
 
     const remove = vi
       .spyOn(couples, 'remove')
       .mockResolvedValueOnce(null)
       .mockResolvedValue({ ended: true });
     await page.remove(mine);
-    expect(api.student).toHaveBeenCalledTimes(loads);
+    expect(api.get).toHaveBeenCalledTimes(loads);
     await page.remove(mine);
     expect(remove).toHaveBeenCalledTimes(2);
-    expect(api.student).toHaveBeenCalledTimes(loads + 1);
+    expect(api.get).toHaveBeenCalledTimes(loads + 1);
     expect(notify.success).toHaveBeenCalledWith('enrolments.endedToast');
   });
 
   it('loads the student again when a pause changes, so another tab does not bring it back', async () => {
     const { fixture, api } = await render();
-    expect(api.student).toHaveBeenCalledTimes(1);
+    expect(api.get).toHaveBeenCalledTimes(1);
     fixture.debugElement
       .query(By.directive(StudentPausesComponent))
       .componentInstance.changed.emit();
     await settle(fixture);
-    expect(api.student).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(2);
   });
 });

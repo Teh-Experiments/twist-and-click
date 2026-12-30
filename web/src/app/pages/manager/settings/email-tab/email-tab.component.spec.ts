@@ -160,6 +160,8 @@ describe('EmailTabComponent', () => {
       mail_username: null,
       mail_from_address: null,
       mail_from_name: null,
+      mail_hourly_limit: 100,
+      mail_daily_limit: null,
       has_password: false,
     };
     const { el } = await render(empty);

@@ -20,7 +20,7 @@ describe('EnrolmentsService', () => {
       service().gap(classWithCounts({ counts: { leader: 0, follower: 0, both: 0, total: 0 } })),
     ).toBeNull();
     const solo = classWithCounts({
-      ...classSummary({ discipline: { id: 2, name: 'Tango', partnered: false } }),
+      ...classSummary({ discipline: { id: 2, name: 'Tango', partnered: false, colour: null } }),
       counts: { leader: 0, follower: 5, both: 0, total: 5 },
     });
     expect(service().gap(solo)).toBeNull();
@@ -30,7 +30,9 @@ describe('EnrolmentsService', () => {
     const counts = { leader: 4, follower: 4, both: 0, total: 9 };
     const unsaid = classWithCounts({ weekday: 2, counts });
     expect(service().withoutRole(unsaid)).toBe(1);
-    const solo = classSummary({ discipline: { id: 2, name: 'Tango', partnered: false } });
+    const solo = classSummary({
+      discipline: { id: 2, name: 'Tango', partnered: false, colour: null },
+    });
     expect(service().withoutRole(classWithCounts({ ...solo, counts }))).toBe(0);
     const only = { unbalanced: true, waited: false };
     expect(service().byWeekday([unsaid], only, 'en')).toHaveLength(1);

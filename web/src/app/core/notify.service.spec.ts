@@ -47,7 +47,7 @@ describe('NotifyService', () => {
     const spy = vi.spyOn(toast, 'error');
     service.error(new Error('x'));
     expect(spy).toHaveBeenLastCalledWith('Algo falló', { duration: 6000 });
-    service.error(null, 'done');
+    service.failed('done');
     expect(spy).toHaveBeenLastCalledWith('Hecho', { duration: 6000 });
   });
 });

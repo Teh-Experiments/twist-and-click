@@ -2,6 +2,7 @@ import { Injectable, computed, inject } from '@angular/core';
 import { Recap } from './models/recap.model';
 import { RecapsApiService } from './recaps-api.service';
 import { SessionService } from './session.service';
+import { isLater } from '../shared/dates.utils';
 import { ownAnswers, ownSignal } from './own.utils';
 
 /**
@@ -26,9 +27,7 @@ export class RecapsService {
   /** Recaps added since the student last opened the page. */
   readonly fresh = computed(() => {
     const seen = this.seenAt();
-    return this.recaps().filter(
-      (r) => r.published_at && (!seen || Date.parse(r.published_at) > Date.parse(seen)),
-    );
+    return this.recaps().filter((r) => r.published_at && (!seen || isLater(r.published_at, seen)));
   });
 
   /** The recap of each class date, to link to it from a list of dates. */

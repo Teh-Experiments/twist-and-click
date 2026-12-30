@@ -18,7 +18,7 @@ export class BulletinBoardService {
   private since = 0;
 
   /** Whether the school has the board. */
-  readonly enabled = computed(() => !!this.session.school()?.bulletin_board);
+  readonly enabled = computed(() => this.session.school()?.bulletin_board ?? false);
 
   readonly posts = ownSignal<BoardPost[]>([]);
   readonly mine = ownSignal<BoardPost[]>([]);

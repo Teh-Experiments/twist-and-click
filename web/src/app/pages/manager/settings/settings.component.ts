@@ -48,14 +48,8 @@ export class SettingsComponent {
     SECTIONS.includes(this.section() as Section) ? (this.section() as Section) : 'rules',
   );
 
-  protected readonly settings = loader(
-    () => true,
-    () => this.settingsApi.settings(),
-  );
-  protected readonly system = loader(
-    () => true,
-    () => this.systemApi.system(),
-  );
+  protected readonly settings = loader(() => this.settingsApi.get());
+  protected readonly system = loader(() => this.systemApi.system());
 
   protected select(section: string): void {
     if (section === this.current()) return;

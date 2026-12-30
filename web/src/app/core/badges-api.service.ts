@@ -1,6 +1,5 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { ApiHttpService } from './api-http.service';
 import { Tone } from '../shared/ui/tone.utils';
 import {
   AchievementFigures,
@@ -8,8 +7,6 @@ import {
   SchoolBadge,
   SchoolBadgeAward,
 } from './models/achievements.model';
-
-const BASE = 'api/manager';
 
 /** What a manager fills in for one of the school's own badges. */
 export type SchoolBadgeInput = Pick<SchoolBadge, 'name' | 'description' | 'icon' | 'tone'>;
@@ -28,23 +25,21 @@ export interface SchoolBadgeList {
 /** Manager endpoints for achievements: a student's badges and the school's own. */
 @Injectable({ providedIn: 'root' })
 export class BadgesApiService {
-  private readonly http = inject(HttpClient);
+  private readonly http = inject(ApiHttpService);
 
   /** A student's badges as they see them, even if they chose to hide them. */
   ofStudent = (studentId: number) =>
-    firstValueFrom(this.http.get<Achievements>(`${BASE}/students/${studentId}/achievements`));
-  list = () => firstValueFrom(this.http.get<SchoolBadgeList>(`${BASE}/badges`));
+    this.http.get<Achievements>(`manager/students/${studentId}/achievements`);
+  list = () => this.http.get<SchoolBadgeList>(`manager/badges`);
   /** Everyone who has a badge, latest first (the list only sends the latest). */
   awards = (id: number) =>
-    firstValueFrom(this.http.get<{ data: SchoolBadgeAward[] }>(`${BASE}/badges/${id}/awards`));
-  create = (badge: SchoolBadgeInput) =>
-    firstValueFrom(this.http.post<SavedBadge>(`${BASE}/badges`, badge));
+    this.http.get<{ data: SchoolBadgeAward[] }>(`manager/badges/${id}/awards`);
+  create = (badge: SchoolBadgeInput) => this.http.post<SavedBadge>(`manager/badges`, badge);
   update = (id: number, badge: SchoolBadgeInput) =>
-    firstValueFrom(this.http.put<SavedBadge>(`${BASE}/badges/${id}`, badge));
-  remove = (id: number) => firstValueFrom(this.http.delete(`${BASE}/badges/${id}`));
+    this.http.put<SavedBadge>(`manager/badges/${id}`, badge);
+  remove = (id: number) => this.http.delete(`manager/badges/${id}`);
   /** Hand a badge to some students, or to everyone in a class right now. */
   award = (id: number, to: { student_ids?: number[]; class_id?: number; note?: string | null }) =>
-    firstValueFrom(this.http.post<{ awarded: number }>(`${BASE}/badges/${id}/awards`, to));
-  removeAward = (awardId: number) =>
-    firstValueFrom(this.http.delete(`${BASE}/badge-awards/${awardId}`));
+    this.http.post<{ awarded: number }>(`manager/badges/${id}/awards`, to);
+  removeAward = (awardId: number) => this.http.delete(`manager/badge-awards/${awardId}`);
 }

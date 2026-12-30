@@ -126,10 +126,10 @@ export class StudentDetailComponent {
     () => Number(this.id()),
     async (id) => {
       const [student, absences, levels, terms] = await Promise.all([
-        this.studentsApi.student(id),
-        this.studentsApi.studentAbsences(id),
+        this.studentsApi.get(id),
+        this.studentsApi.absences(id),
         // The page works without them.
-        this.studentsApi.studentLevels(id).catch(() => ({ styles: [] })),
+        this.studentsApi.levels(id).catch(() => ({ styles: [] })),
         this.setupApi.terms().catch(() => []),
       ]);
       return { student: student.data, absences, levels: levels.styles, terms };
@@ -171,7 +171,7 @@ export class StudentDetailComponent {
       title: 'students.edit',
       fields: STUDENT_FIELDS,
       value: s,
-      save: (v: Partial<Student>) => this.studentsApi.updateStudent(s.id, v),
+      save: (v: Partial<Student>) => this.studentsApi.update(s.id, v),
       onlyChanged: true,
     });
     if (saved) await this.loaded.reload();
@@ -180,7 +180,7 @@ export class StudentDetailComponent {
   async invite(s: Student): Promise<void> {
     this.inviting.set(true);
     try {
-      await this.studentsApi.inviteStudent(s.id);
+      await this.studentsApi.invite(s.id);
       this.notify.sent('students.inviteSent');
       await this.loaded.reload();
     } catch (err) {
@@ -261,7 +261,7 @@ export class StudentDetailComponent {
     const moved = await this.dialogs.open<Moved>(MoveDialogComponent, data);
     if (!moved) return;
     const { emails } = moved;
-    if (emails && !emails.mail_configured) this.notify.error(null, 'enrolments.movedMailOff');
+    if (emails && !emails.mail_configured) this.notify.failed('enrolments.movedMailOff');
     else this.notify.success(emails?.sent ? 'enrolments.movedTold' : 'enrolments.moved');
     await this.loaded.reload();
   }
@@ -279,7 +279,7 @@ export class StudentDetailComponent {
     )
       return;
     try {
-      await this.studentsApi.updateStudent(s.id, { active });
+      await this.studentsApi.update(s.id, { active });
       this.notify.success(active ? 'students.reactivated' : 'students.deactivated');
       await this.loaded.reload();
     } catch (err) {

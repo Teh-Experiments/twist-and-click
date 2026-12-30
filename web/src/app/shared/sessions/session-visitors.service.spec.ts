@@ -33,7 +33,7 @@ describe('SessionVisitorsService', () => {
     // A teacher's: without prices.
     const solo = sessionDetail({
       visit_price: undefined,
-      class: classSummary({ discipline: { id: 2, name: 'Tap', partnered: false } }),
+      class: classSummary({ discipline: { id: 2, name: 'Tap', partnered: false, colour: null } }),
     });
     expect(await service.add(solo, save)).toBe(false);
     expect(fields(open).map((f) => f.key)).toEqual(['name', 'note']);

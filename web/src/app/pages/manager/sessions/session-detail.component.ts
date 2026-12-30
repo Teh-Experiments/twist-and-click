@@ -82,7 +82,7 @@ export class SessionDetailComponent {
   /** The date in the address; the last one stays on screen while stepping to the next. */
   protected readonly loaded = loader(
     () => Number(this.id()),
-    async (id) => (await this.dates.session(id)).data,
+    async (id) => (await this.dates.get(id)).data,
     { keep: true, whenBack: true },
   );
   protected readonly detail = computed(() => this.loaded.value() ?? null);
@@ -155,7 +155,7 @@ export class SessionDetailComponent {
     let changed: boolean | undefined;
     await this.opening.run(async () => {
       const [classes, disciplines, rooms] = await Promise.all([
-        this.classesApi.classes(),
+        this.classesApi.list(),
         this.setupApi.disciplines(),
         this.setupApi.rooms(),
       ]);
@@ -169,17 +169,14 @@ export class SessionDetailComponent {
     });
     if (!changed) return;
     try {
-      this.loaded.value.set((await this.dates.session(s.id)).data);
+      this.loaded.value.set((await this.dates.get(s.id)).data);
     } catch {
       await this.router.navigateByUrl('/manager/calendar');
     }
   }
 
   async update(changes: { status?: 'scheduled' | 'cancelled'; open_spots_blocked?: boolean }) {
-    await this.action.run(
-      () => this.dates.updateSession(this.detail()!.id, changes),
-      'common.saved',
-    );
+    await this.action.run(() => this.dates.update(this.detail()!.id, changes), 'common.saved');
   }
 
   /** Cancel this date, telling the students expected at it. */

@@ -9,7 +9,7 @@ import { RecapsService } from '../../core/recaps.service';
 import { SchoolEventsService } from '../../core/school-events.service';
 import { StudentSpotsService } from '../../core/student-spots.service';
 import { schoolEvent } from '../../../testing/events.fixtures';
-import { availableSpot, manager, studentUser } from '../../../testing/fixtures';
+import { school, availableSpot, manager, studentUser } from '../../../testing/fixtures';
 import { boardInterested, boardPost } from '../../../testing/board.fixtures';
 import { notes, recap } from '../../../testing/recaps.fixtures';
 import { teacherUser } from '../../../testing/teacher.fixtures';
@@ -37,7 +37,7 @@ describe('ShellComponent', () => {
     });
     const session = TestBed.inject(SessionService);
     session.user.set(user);
-    session.school.set({ name: 'Swing Lab', timezone: 'UTC', locale: 'es' });
+    session.school.set(school({ name: 'Swing Lab' }));
     board = TestBed.inject(BulletinBoardService);
     vi.spyOn(board, 'refreshQuietly').mockResolvedValue();
     recapsStore = TestBed.inject(RecapsService);

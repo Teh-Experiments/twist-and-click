@@ -73,7 +73,9 @@ describe('StudentClassesComponent', () => {
     expect(removed.map((e) => e.id)).toEqual([1, 2]);
   });
 
-  const solo = classSummary({ discipline: { id: 2, name: 'Tango', partnered: false } });
+  const solo = classSummary({
+    discipline: { id: 2, name: 'Tango', partnered: false, colour: null },
+  });
 
   const prices = [
     { price_unit: 'month' as const, price: 40 },

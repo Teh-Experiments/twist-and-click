@@ -33,7 +33,7 @@ describe('openMissingPage', () => {
     expect(assign).toHaveBeenCalledWith('/student/spots');
     fail(gone);
     expect(assign).toHaveBeenCalledTimes(1);
-    expect(notify.error).toHaveBeenCalledWith(null, 'common.loadFailed');
+    expect(notify.failed).toHaveBeenCalledWith('common.loadFailed');
     fail(gone, '/student/events');
     expect(assign).toHaveBeenLastCalledWith('/student/events');
   });
@@ -45,14 +45,14 @@ describe('openMissingPage', () => {
     });
     fail(gone);
     expect(assign).not.toHaveBeenCalled();
-    expect(notify.error).toHaveBeenCalledWith(null, 'common.loadFailed');
+    expect(notify.failed).toHaveBeenCalledWith('common.loadFailed');
   });
 
   it('only says so without a connection', () => {
     const { fail, assign, notify } = setup(false);
     fail(gone);
     expect(assign).not.toHaveBeenCalled();
-    expect(notify.error).toHaveBeenCalled();
+    expect(notify.failed).toHaveBeenCalled();
   });
 
   it('leaves other failures alone', () => {
@@ -60,6 +60,6 @@ describe('openMissingPage', () => {
     fail(new Error('guard'));
     fail('text');
     expect(assign).not.toHaveBeenCalled();
-    expect(notify.error).not.toHaveBeenCalled();
+    expect(notify.failed).not.toHaveBeenCalled();
   });
 });

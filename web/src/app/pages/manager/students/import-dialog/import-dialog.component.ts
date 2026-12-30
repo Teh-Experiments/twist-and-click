@@ -188,7 +188,7 @@ export class ImportDialogComponent {
     this.busy.set(true);
     this.error.set('');
     try {
-      const result = await this.api.importStudents(rows, null);
+      const result = await this.api.import(rows, null);
       this.result.set(result);
       if (this.model().invite && result.created.length) await this.sendInvitations(result.created);
     } catch (err) {
@@ -202,7 +202,7 @@ export class ImportDialogComponent {
     const total = { sent: 0, failed: 0 };
     for (let i = 0; i < ids.length; i += INVITE_BATCH) {
       try {
-        const r = await this.api.inviteStudents(ids.slice(i, i + INVITE_BATCH));
+        const r = await this.api.inviteMany(ids.slice(i, i + INVITE_BATCH));
         total.sent += r.sent;
       } catch {
         total.failed += Math.min(INVITE_BATCH, ids.length - i);

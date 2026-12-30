@@ -1,3 +1,4 @@
+import { school } from './fixtures';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -7,7 +8,7 @@ import { SessionService } from '../app/core/session.service';
 import { provideTestApp } from './providers';
 
 /** Helpers for the specs of the login, forgot and reset password pages. */
-export const authSchool = { name: 'Swing Lab', timezone: 'Europe/Madrid', locale: 'es' };
+export const authSchool = school({ name: 'Swing Lab' });
 
 export function setupAuthPage<T>(component: Type<T>, inputs: Record<string, unknown> = {}) {
   TestBed.configureTestingModule({

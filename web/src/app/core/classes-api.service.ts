@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ManagerHttpService } from './manager-http.service';
+import { ApiHttpService } from './api-http.service';
 import { CancellationEmails, DanceClass, DanceClassInput } from './school.model';
 
 /** A saved class, and what saving it did besides. */
@@ -22,21 +22,19 @@ export interface ClassReach {
 /** The weekly classes. `confirm` accepts what a 409 asks about: dates with notices or spots that go, two classes at once. */
 @Injectable({ providedIn: 'root' })
 export class ClassesApiService {
-  private readonly http = inject(ManagerHttpService);
+  private readonly http = inject(ApiHttpService);
 
-  classes = async () => (await this.http.get<{ data: DanceClass[] }>('classes')).data;
+  list = async () => (await this.http.get<{ data: DanceClass[] }>('manager/classes')).data;
   create = async (c: DanceClassInput & { confirm?: boolean }) =>
-    (await this.http.post<{ data: DanceClass }>('classes', c)).data;
+    (await this.http.post<{ data: DanceClass }>('manager/classes', c)).data;
   /** Only what changes: the rest stays as it is. */
   update = (id: number, c: Partial<DanceClassInput> & { confirm?: boolean }) =>
-    this.http.put<SavedClass>(`classes/${id}`, c);
-  remove = (id: number, confirm = false) =>
-    this.http.delete(`classes/${id}${confirm ? '?confirm=1' : ''}`);
+    this.http.put<SavedClass>(`manager/classes/${id}`, c);
+  remove = (id: number, confirm = false) => this.http.delete(`manager/classes/${id}`, { confirm });
   /** The students a change from this date is for. */
-  reach = (id: number, from: string) => this.http.get<ClassReach>(`classes/${id}/reach`, { from });
+  reach = (id: number, from: string) =>
+    this.http.get<ClassReach>(`manager/classes/${id}/reach`, { from });
   /** Takes back the change that has not arrived yet. */
   cancelChange = (id: number, options: { notify: boolean; confirm: boolean }) =>
-    this.http.delete<SavedClass>(
-      `classes/${id}/schedule-change?notify=${+options.notify}&confirm=${+options.confirm}`,
-    );
+    this.http.delete<SavedClass>(`manager/classes/${id}/schedule-change`, options);
 }

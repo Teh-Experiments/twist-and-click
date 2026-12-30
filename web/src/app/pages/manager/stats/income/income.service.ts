@@ -90,7 +90,7 @@ export class IncomeService {
                   )
                   .join(' · ')
               : '',
-            (t.bundles ?? [])
+            t.bundles
               .map((b) =>
                 this.translate.instant('income.bundleStudents', { name: b.name, n: b.students }),
               )
@@ -98,7 +98,7 @@ export class IncomeService {
             t.couples
               ? this.translate.instant(countKey('income.couples', t.couples), { n: t.couples })
               : '',
-            t.visitors?.count
+            t.visitors.count
               ? `${this.visitors(t.visitors.count)} (${this.money(t.visitors.income, currency)})`
               : '',
           ]

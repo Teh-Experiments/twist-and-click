@@ -88,7 +88,7 @@ export class StudentsActionsComponent {
     let sent = 0;
     try {
       for (const part of chunk(ids, INVITATIONS_PER_CALL)) {
-        sent += (await this.api.inviteStudents(part)).sent;
+        sent += (await this.api.inviteMany(part)).sent;
       }
       this.notify.success(countKey('students.resend.sent', sent), { n: sent });
       this.cleared.emit();

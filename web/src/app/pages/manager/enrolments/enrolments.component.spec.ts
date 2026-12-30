@@ -56,7 +56,7 @@ describe('EnrolmentsComponent', () => {
   ) {
     const api = mockServices([SetupApiService, StudentsApiService, EnrolmentsApiService], {
       terms: [current, previous],
-      students: studentList([student()]),
+      list: studentList([student()]),
       termOverview: vi
         .fn()
         .mockResolvedValue({ term: current, classes: [classWithCounts(), balanced] }),
