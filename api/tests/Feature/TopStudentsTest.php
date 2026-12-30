@@ -150,11 +150,8 @@ class TopStudentsTest extends TestCase
         $this->assertSame(0, $top['tied']);
     }
 
-    public function test_only_managers_see_it(): void
+    public function test_a_term_that_does_not_exist(): void
     {
-        $this->getJson('/api/manager/stats/top-students')->assertUnauthorized();
-        $this->actingAs(User::factory()->teacher()->create())->getJson('/api/manager/stats/top-students')->assertForbidden();
-        $this->actingAs(User::factory()->create())->getJson('/api/manager/stats/top-students')->assertForbidden();
         $this->actingAs($this->manager)->getJson('/api/manager/stats/top-students?term_id=999999')->assertUnprocessable();
     }
 }

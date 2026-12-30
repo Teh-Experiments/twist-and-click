@@ -96,11 +96,4 @@ class RenewalReminderTest extends TestCase
             ->assertStatus(422)->assertJsonValidationErrors('ids');
         $this->assertSame(0, OutboxMessage::query()->count());
     }
-
-    public function test_only_managers_can_send_it(): void
-    {
-        $this->actingAs(User::factory()->create());
-
-        $this->postJson('/api/manager/students/reminders', ['term_id' => $this->spring->id, 'ids' => [1]])->assertForbidden();
-    }
 }

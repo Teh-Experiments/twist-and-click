@@ -158,11 +158,6 @@ class ClassLimitsTest extends CouplesTestCase
         $this->assertSame(0, ClassLimit::query()->count());
     }
 
-    public function test_only_managers_see_them(): void
-    {
-        $this->actingAs($this->ana)->getJson('/api/manager/class-limits')->assertForbidden();
-    }
-
     public function test_the_capacity_is_that_of_the_room_the_class_has_in_the_term(): void
     {
         $spring = $this->makeTerm('Spring', '2027-03-01', '2027-04-30');

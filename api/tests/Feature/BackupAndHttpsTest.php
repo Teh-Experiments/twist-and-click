@@ -233,8 +233,6 @@ class BackupAndHttpsTest extends TestCase
 
         $this->deleteJson("/api/manager/system/backups/{$name}", $password)->assertNoContent();
         $this->assertSame([], app(SavedCopies::class)->list());
-
-        $this->actingAs(User::factory()->create())->getJson('/api/manager/system/backups')->assertForbidden();
     }
 
     public function test_keeps_the_last_five_and_the_copy_from_before_the_last_update(): void

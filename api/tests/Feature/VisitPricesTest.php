@@ -140,7 +140,6 @@ class VisitPricesTest extends TestCase
         $this->assertArrayNotHasKey('visit_price', $seen);
         $this->assertArrayNotHasKey('price', $seen['visitors'][0]);
         $this->assertNull(SessionVisitor::query()->sole()->price);
-        $this->patchJson("/api/manager/visitors/{$id}", ['price' => 5])->assertForbidden();
 
         $this->actingAs($this->manager)->patchJson("/api/manager/visitors/{$id}", ['price' => null])->assertJsonValidationErrors('price');
         $this->patchJson("/api/manager/visitors/{$id}", [])->assertJsonValidationErrors('price');

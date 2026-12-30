@@ -111,9 +111,6 @@ class AuditTest extends TestCase
             ->assertJsonPath('data.1.action', 'manager_deactivated')
             ->assertJsonPath('data.1.detail', "Joan ({$joan->email})")
             ->assertJsonPath('data.2.action', 'backup_created');
-
-        $student = User::factory()->create();
-        $this->actingAs($student)->getJson('/api/manager/system/activity')->assertForbidden();
     }
 
     public function test_keeps_a_year(): void

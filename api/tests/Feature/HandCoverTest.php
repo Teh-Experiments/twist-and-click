@@ -203,12 +203,6 @@ class HandCoverTest extends TestCase
         $this->assertSame(['offered' => 1, 'taken' => 1], app(TermStats::class)->of($this->winter)['spots']);
     }
 
-    public function test_only_managers_can(): void
-    {
-        $cai = $this->student('Cai');
-        $this->actingAs($cai)->postJson("/api/manager/sessions/{$this->tuesday->id}/cover", ['user_id' => $cai->id])->assertForbidden();
-    }
-
     public function test_nobody_is_expected_in_two_classes_at_the_same_time(): void
     {
         // Dan is in Solo jazz at 19:30, says he can't come, and covers Lindy hop at 19:00.

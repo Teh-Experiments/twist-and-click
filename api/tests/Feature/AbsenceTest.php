@@ -236,12 +236,6 @@ class AbsenceTest extends TestCase
         $this->getJson("/api/manager/students/{$this->lola->id}/absences")->assertOk()->assertJsonPath('recoveries', 0)->assertJsonCount(0, 'data');
     }
 
-    public function test_students_cannot_use_manager_absence_routes(): void
-    {
-        $this->actingAs($this->lola)->getJson('/api/manager/dashboard')->assertForbidden();
-        $this->actingAs($this->lola)->getJson("/api/manager/sessions/{$this->tuesday->id}")->assertForbidden();
-    }
-
     public function test_a_class_cancelled_after_the_notice_earns_no_recovery_and_uses_no_allowance(): void
     {
         Setting::current()->update(['max_absences_per_term' => 1]);

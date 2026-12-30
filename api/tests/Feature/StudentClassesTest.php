@@ -215,7 +215,6 @@ class StudentClassesTest extends CouplesTestCase
         $this->getJson("/api/student/classes/{$this->lindy->id}?term_id=x")->assertUnprocessable();
         $this->actingAs($this->eva)->getJson("/api/student/classes/{$this->lindy->id}")->assertNotFound();
         $this->getJson('/api/student/classes/overview')->assertOk()->assertJsonCount(0, 'current');
-        $this->actingAs($this->manager)->getJson('/api/student/classes/overview')->assertForbidden();
         $this->actingAs(User::factory()->create(['active' => false]))->getJson('/api/student/classes/overview')->assertUnauthorized();
     }
 

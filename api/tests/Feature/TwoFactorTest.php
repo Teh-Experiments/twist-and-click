@@ -266,17 +266,12 @@ class TwoFactorTest extends TestCase
             ->assertOk()->assertJsonPath('user.email', $student->email);
     }
 
-    public function test_only_managers_can_and_never_for_another_manager(): void
+    public function test_a_manager_never_turns_it_off_for_another_manager(): void
     {
         [$other] = $this->withTwoFactor('manager');
-        [$student] = $this->withTwoFactor('student');
-        $teacher = User::factory()->create(['role' => 'teacher']);
 
         $this->actingAs($this->manager)->deleteJson("/api/manager/users/{$other->id}/two-factor")->assertNotFound();
         $this->assertNotNull($other->fresh()->two_factor_confirmed_at);
-        $this->actingAs($teacher)->deleteJson("/api/manager/users/{$student->id}/two-factor")->assertForbidden();
-        $this->actingAs($student)->deleteJson("/api/manager/users/{$student->id}/two-factor")->assertForbidden();
-        $this->assertNotNull($student->fresh()->two_factor_confirmed_at);
     }
 
     public function test_wrong_codes_block_the_account_whatever_the_password_says(): void

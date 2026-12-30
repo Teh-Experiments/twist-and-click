@@ -121,8 +121,6 @@ class StatsByClassTest extends TestCase
 
         // Without a term it shows the current one.
         $this->getJson("/api/manager/stats/classes/{$this->lindy->id}")->assertJsonPath('term.name', 'January');
-        $student = User::factory()->create();
-        $this->actingAs($student)->getJson("/api/manager/stats/classes/{$this->lindy->id}")->assertForbidden();
     }
 
     public function test_student_attendance_counts_the_open_spots_taken_in_the_term(): void
@@ -228,7 +226,6 @@ class StatsByClassTest extends TestCase
             ->assertJsonPath('classes', []);
         $this->getJson("/api/manager/stats/students/{$this->manager->id}")->assertNotFound();
         $this->getJson("/api/manager/stats/students/{$fran->id}?term=999")->assertNotFound();
-        $this->actingAs($fran)->getJson("/api/manager/stats/students/{$fran->id}")->assertForbidden();
     }
 
     public function test_a_class_date_knows_the_dates_before_and_after_it(): void

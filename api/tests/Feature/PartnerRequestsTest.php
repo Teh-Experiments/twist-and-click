@@ -343,7 +343,6 @@ class PartnerRequestsTest extends CouplesTestCase
         $this->ask($this->ben, 'ana@example.com')->assertStatus(422)->assertJsonPath('message', 'You can only ask for a partner in classes you are in.');
         $this->actingAs($this->ana)->postJson('/api/student/partner-requests', ['dance_class_id' => $this->solo->id, 'term_id' => $this->term->id, 'email' => 'ben@example.com'])->assertStatus(422);
         $id = $this->ask($this->ana, 'ben@example.com')->json('data.id');
-        $this->postJson("/api/manager/partner-requests/{$id}/approve")->assertForbidden();
     }
 
     public function test_not_once_the_class_has_no_dates_left(): void

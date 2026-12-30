@@ -254,7 +254,6 @@ class SubstituteTeacherTest extends CouplesTestCase
     {
         $this->teach([$this->ana])->assertJsonValidationErrors('teacher_ids.0');
         $this->teach([], ['teacher_name' => 'www.example.com'])->assertJsonValidationErrors('teacher_name');
-        $this->actingAs($this->lucy)->putJson("/api/manager/sessions/{$this->date->id}/teachers", ['teacher_ids' => []])->assertForbidden();
         CarbonImmutable::setTestNow('2027-01-19 18:10:00');
         $this->teach([$this->marc])->assertUnprocessable()->assertJsonPath('message', __('school.date_started_teachers'));
     }

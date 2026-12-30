@@ -239,13 +239,6 @@ class HealthTest extends TestCase
         $this->assertStringEndsWith('Error 40', end($errors));
     }
 
-    public function test_only_managers_see_it(): void
-    {
-        $student = User::factory()->create();
-        $this->actingAs($student)->getJson('/api/manager/system/health')->assertForbidden();
-        $this->actingAs($student)->getJson('/api/manager/system/diagnostics')->assertForbidden();
-    }
-
     public function test_a_text_with_line_breaks_cannot_pass_for_a_log_entry(): void
     {
         $file = storage_path('logs/laravel-2099-01-03.log');

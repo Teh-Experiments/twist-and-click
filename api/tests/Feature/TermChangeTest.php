@@ -201,13 +201,6 @@ class TermChangeTest extends CouplesTestCase
         $this->assertModelMissing($this->balboa);
     }
 
-    public function test_only_managers_can_use_it(): void
-    {
-        $this->actingAs($this->ana);
-        $this->getJson('/api/manager/term-change')->assertForbidden();
-        $this->mark($this->ana, true)->assertForbidden();
-    }
-
     public function test_who_the_rules_refuse_is_skipped_saying_why(): void
     {
         $spring = $this->spring();

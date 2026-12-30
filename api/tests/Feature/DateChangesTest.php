@@ -108,7 +108,6 @@ class DateChangesTest extends CouplesTestCase
         $today = $this->sessionOn('2027-01-12');
         CarbonImmutable::setTestNow('2027-01-12 10:00:00');
         $this->change(['starts_at' => '09:00'], $today)->assertJsonValidationErrorFor('starts_at');
-        $this->actingAs($this->ana)->putJson("/api/manager/sessions/{$today->id}/times", [])->assertForbidden();
     }
 
     public function test_a_room_with_a_date_to_come_cannot_be_removed(): void

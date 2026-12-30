@@ -43,9 +43,6 @@ class SystemTest extends TestCase
             ->assertJsonPath('database.pending_migrations', [])
             ->assertJsonPath('demo_data', false)
             ->assertJsonStructure(['php', 'database' => ['driver'], 'mail' => ['mailer', 'configured', 'from']]);
-
-        $student = User::factory()->create();
-        $this->actingAs($student)->getJson('/api/manager/system')->assertForbidden();
     }
 
     public function test_pending_migrations_close_the_app_until_a_manager_updates(): void

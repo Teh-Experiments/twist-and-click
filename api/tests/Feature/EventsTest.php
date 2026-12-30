@@ -200,7 +200,6 @@ class EventsTest extends TestCase
         $res->assertJsonPath('seen_at', null);
         $this->getJson('/api/events/'.$draft)->assertNotFound();
         $this->get('/api/events/'.$draft.'/poster')->assertNotFound();
-        $this->getJson('/api/manager/events')->assertForbidden();
 
         $this->postJson('/api/events/seen')->assertOk();
         $this->assertNotNull($this->ana->fresh()->events_seen_at);

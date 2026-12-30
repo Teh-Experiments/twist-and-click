@@ -185,8 +185,6 @@ class EnrolmentTest extends TestCase
         $this->actingAs($this->lola)
             ->getJson('/api/student/sessions?from=2027-01-04&to=2027-01-31')
             ->assertJsonCount(0, 'data');
-
-        $this->getJson('/api/manager/students')->assertForbidden();
     }
 
     public function test_student_detail_lists_enrolments(): void

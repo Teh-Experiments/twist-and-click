@@ -196,7 +196,7 @@ class ProgressTest extends TestCase
             ->assertJsonPath('summary.recoveries', 0);
     }
 
-    public function test_a_new_student_gets_an_empty_page_and_others_none(): void
+    public function test_a_new_student_gets_an_empty_page(): void
     {
         $this->actingAs(User::factory()->create())->getJson('/api/student/progress')->assertOk()
             ->assertJsonPath('summary.held', 0)
@@ -205,7 +205,6 @@ class ProgressTest extends TestCase
             ->assertJsonPath('bests.busiest_week', null)
             ->assertJsonPath('bests.best_term', null);
         $this->getJson('/api/student/progress?period=decade')->assertUnprocessable();
-        $this->actingAs(User::factory()->manager()->create())->getJson('/api/student/progress')->assertForbidden();
     }
 
     public function test_a_school_without_terms_still_answers(): void

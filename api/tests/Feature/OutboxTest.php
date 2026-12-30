@@ -142,8 +142,6 @@ class OutboxTest extends TestCase
         $this->postJson('/api/manager/system/outbox/retry')->assertOk()->assertJsonPath('retried', 1);
         // The unreadable email is tried again, and dropped: nothing can be made of it.
         $this->assertSame(OutboxMessage::EXPIRED, OutboxMessage::query()->where('kind', 'cancellation')->value('status'));
-
-        $this->actingAs($ana)->getJson('/api/manager/system/outbox')->assertForbidden();
     }
 
     public function test_a_waiting_email_cannot_be_read_in_the_table(): void

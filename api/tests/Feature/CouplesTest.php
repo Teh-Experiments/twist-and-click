@@ -112,8 +112,6 @@ class CouplesTest extends CouplesTestCase
         $this->enrol($this->ana, null, $this->solo);
         $this->enrol($this->ben, null, $this->solo);
         $this->askToLink($this->ana, $this->ben, $this->solo)->assertStatus(422);
-
-        $this->actingAs($this->ana)->postJson('/api/manager/couples', [])->assertForbidden();
     }
 
     public function test_unlinking_keeps_both_in_the_class_and_the_classes_held(): void

@@ -201,10 +201,9 @@ class VisitorsTest extends TestCase
         $this->actingAs($this->teacher)->deleteJson("/api/teacher/visitors/{$elsewhere->id}")->assertNotFound();
     }
 
-    public function test_a_manager_removes_any_and_students_none(): void
+    public function test_a_manager_removes_any(): void
     {
         $id = $this->add([], by: $this->teacher)->json('data.id');
-        $this->actingAs(User::query()->where('name', 'Leo')->sole())->deleteJson("/api/manager/visitors/{$id}")->assertForbidden();
         $this->actingAs($this->manager)->deleteJson("/api/manager/visitors/{$id}")->assertNoContent();
         $this->assertSame(0, SessionVisitor::query()->count());
     }

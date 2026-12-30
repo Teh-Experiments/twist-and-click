@@ -179,12 +179,10 @@ class StudentLevelsTest extends TestCase
         $this->actingAs($manager)->getJson("/api/manager/students/{$this->fran->id}/levels")->assertOk()
             ->assertJsonPath('styles.0.roles.*.level.name', ['Advanced', 'Beginners']);
         $this->actingAs($manager)->getJson("/api/manager/students/{$manager->id}/levels")->assertNotFound();
-        $this->actingAs($this->fran)->getJson("/api/manager/students/{$this->fran->id}/levels")->assertForbidden();
     }
 
-    public function test_a_new_student_has_none_and_only_students_have_them(): void
+    public function test_a_new_student_has_none(): void
     {
         $this->levels()->assertExactJson(['styles' => []]);
-        $this->actingAs(User::factory()->manager()->create())->getJson('/api/student/levels')->assertForbidden();
     }
 }

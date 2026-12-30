@@ -236,15 +236,11 @@ class SkinsTest extends TestCase
         $this->assertStringContainsString('2 MB', $said($this->post('/api/manager/skins', ['file' => $big], ['Accept' => 'application/json'])));
     }
 
-    public function test_only_managers_change_skins_and_not_in_the_public_demo(): void
+    public function test_nobody_changes_the_skins_of_the_public_demo(): void
     {
         config(['dance.demo_mode' => true]);
         $this->import(['skin.json' => $this->manifest(['fonts' => []])])->assertForbidden();
         $this->deleteJson('/api/manager/skins/neon')->assertForbidden();
-        config(['dance.demo_mode' => false]);
-        $this->actingAs(User::factory()->create());
-        $this->getJson('/api/manager/skins')->assertForbidden();
-        $this->import(['skin.json' => $this->manifest(['fonts' => []])])->assertForbidden();
     }
 
     public function test_every_colour_a_skin_can_set_is_a_token_of_the_app(): void

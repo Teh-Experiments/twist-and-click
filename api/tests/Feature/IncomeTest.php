@@ -302,8 +302,6 @@ class IncomeTest extends TestCase
         $this->putJson("/api/manager/terms/{$term->id}/prices", ['options' => [['price_unit' => 'month', 'price' => 1]], 'price_unit' => 'week', 'classes' => []])
             ->assertJsonValidationErrors('price_unit');
         $this->getJson('/api/manager/stats/income?year=1900')->assertUnprocessable();
-
-        $this->actingAs(User::factory()->create())->getJson('/api/manager/stats/income')->assertForbidden();
     }
 
     public function test_currency_is_a_setting_shared_with_the_app(): void

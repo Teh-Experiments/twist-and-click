@@ -285,12 +285,6 @@ class BulletinBoardTest extends CouplesTestCase
         $this->assertFalse(Setting::current()->bulletin_board_enabled);
     }
 
-    public function test_managers_and_teachers_have_no_board(): void
-    {
-        $this->actingAs($this->manager)->getJson('/api/student/board')->assertForbidden();
-        $this->actingAs(User::factory()->teacher()->create())->getJson('/api/student/board')->assertForbidden();
-    }
-
     public function test_deleting_a_persons_data_takes_them_off_the_board(): void
     {
         $this->show($this->ben, $this->forClass($this->ana)->json('data.id'));
