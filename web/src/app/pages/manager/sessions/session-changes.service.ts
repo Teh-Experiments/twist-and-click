@@ -1,4 +1,3 @@
-import { hasEnded } from '../../../shared/sessions/session-status.utils';
 import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { NotifyService } from '../../../core/notify.service';
@@ -19,6 +18,7 @@ import { sayTold } from '../../../shared/told.utils';
 import { CoverDialogComponent } from './cover-dialog/cover-dialog.component';
 import { TeachersDialogComponent } from './teachers-dialog/teachers-dialog.component';
 import { FormDialogField, openForm } from '../../../shared/form-dialog/form-dialog.component';
+import { hasEnded } from '../../../shared/sessions/session-status.utils';
 
 interface Telling {
   note: string | null;

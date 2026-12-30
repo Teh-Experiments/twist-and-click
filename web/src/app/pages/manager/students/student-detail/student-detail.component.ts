@@ -226,7 +226,7 @@ export class StudentDetailComponent {
           () => show({ role: e.role, price_unit: e.price_unit }),
           save,
         ),
-      (kept) => (kept ? 'common.saved' : undefined),
+      'common.saved',
     );
   }
 

@@ -99,7 +99,7 @@ export class TermsTabComponent {
           { title: 'setup.term.deleteConfirm', confirm: 'common.delete' },
           (yes) => this.api.deleteTerm(term.id, yes),
         ),
-      (answer) => (answer === false ? undefined : 'common.deleted'),
+      'common.deleted',
     );
   }
 }

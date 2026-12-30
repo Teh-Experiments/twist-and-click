@@ -128,6 +128,17 @@ describe('SettingsComponent', () => {
     expect(api.outbox).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps what is typed in System while another section is open', async () => {
+    const { fixture, el } = await render('system');
+    const source = () => el.querySelector<HTMLInputElement>('app-source-card input')!;
+    fill(el, 'app-source-card input', 'https://example.com/code');
+    fixture.componentRef.setInput('section', 'rules');
+    await settle(fixture);
+    fixture.componentRef.setInput('section', 'system');
+    await settle(fixture);
+    expect(source().value).toBe('https://example.com/code');
+  });
+
   it('reports a failed load', async () => {
     const { el } = await render(undefined, {
       get: vi.fn().mockRejectedValue(new Error('x')),

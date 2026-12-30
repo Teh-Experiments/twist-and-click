@@ -9,7 +9,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Which of one student's enrolments are paid with a bundle instead of on
- * their own, by Income's rules (TermCharges).
+ * their own, by Income's rules (TermCharges). Couples are those there are:
+ * unlike Income's forecast, none is counted because it danced last term.
  *
  * @phpstan-import-type BundleSpan from IncomeSpans
  */

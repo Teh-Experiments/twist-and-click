@@ -38,6 +38,15 @@ describe('actionRunner', () => {
     expect(action.busy()).toBe(false);
   });
 
+  it('says and loads nothing when the action was called off', async () => {
+    const after = vi.fn();
+    const { action, notify } = setup(after);
+    expect(await action.run(async () => false, 'common.saved')).toBe(true);
+    expect(notify.success).not.toHaveBeenCalled();
+    expect(after).not.toHaveBeenCalled();
+    expect(action.busy()).toBe(false);
+  });
+
   it('says nothing when there is nothing to say', async () => {
     const { action, notify } = setup();
     expect(await action.run(async () => undefined)).toBe(true);

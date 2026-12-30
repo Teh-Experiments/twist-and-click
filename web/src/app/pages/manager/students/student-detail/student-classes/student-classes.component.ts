@@ -38,6 +38,8 @@ export class StudentClassesComponent {
 
   readonly items = input.required<Enrolment[]>();
   readonly editable = input(false, { transform: booleanAttribute });
+  /** Something is being saved: what changes a class waits. */
+  readonly busy = input(false);
   /** For their price options, when editable. */
   readonly terms = input<Term[]>([]);
   readonly remove = output<Enrolment>();

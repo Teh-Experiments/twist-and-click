@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { Router } from '@angular/router';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { SettingsApiService } from '../../../core/settings-api.service';
@@ -47,6 +47,12 @@ export class SettingsComponent {
   protected readonly current = computed<Section>(() =>
     SECTIONS.includes(this.section() as Section) ? (this.section() as Section) : 'rules',
   );
+
+  /** System has been looked at: it asks for a lot, so it isn't drawn before. */
+  protected readonly systemOpened = linkedSignal<Section, boolean>({
+    source: this.current,
+    computation: (section, before) => before?.value || section === 'system',
+  });
 
   protected readonly settings = loader(() => this.settingsApi.get());
   protected readonly system = loader(() => this.systemApi.system());

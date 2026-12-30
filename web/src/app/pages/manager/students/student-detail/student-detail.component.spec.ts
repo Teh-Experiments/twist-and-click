@@ -354,6 +354,18 @@ describe('StudentDetailComponent', () => {
     expect(notify.error).toHaveBeenCalled();
     expect(role()).toBe('roles.leader');
 
+    // A second change waits for the first instead of being dropped.
+    let answer = (_: unknown) => {};
+    api.changeRole.mockReturnValue(new Promise((done) => (answer = done)));
+    choose(el, '[data-testid=role]', 'roles.follower');
+    await settle(fixture);
+    const waits = () =>
+      [...el.querySelectorAll('app-student-classes button')].every((b) => b.matches(':disabled'));
+    expect(waits()).toBe(true);
+    answer(null);
+    await settle(fixture);
+    expect(waits()).toBe(false);
+
     // The other classes may be in a bundle now, so it asks again.
     const asked = api.get.mock.calls.length;
     await fixture.componentInstance.changePlan(eva.enrolments![0], 'month');
@@ -532,7 +544,8 @@ describe('StudentDetailComponent', () => {
     const remove = vi.spyOn(couples, 'remove').mockResolvedValue(true);
     await page.remove(mine);
     expect(remove).toHaveBeenCalledWith(mine, eva.name);
-    expect(api.get).toHaveBeenCalledTimes(loads + 2);
+    // Nothing to load again when the role stays as it was.
+    expect(api.get).toHaveBeenCalledTimes(loads + 1);
   });
 
   it('loads the student again when a pause changes, so another tab does not bring it back', async () => {

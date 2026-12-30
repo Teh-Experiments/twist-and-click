@@ -76,7 +76,7 @@ export class RosterComponent {
 
   private readonly api = inject(EnrolmentsApiService);
   private readonly notify = inject(NotifyService);
-  private readonly action = actionRunner();
+  private readonly action = actionRunner(() => this.changed.emit());
   /** A change is on its way: the next one waits, or it would be lost. */
   protected readonly busy = computed(() => this.action.busy() || this.roster.loading());
   private readonly dialogs = inject(DialogService);
@@ -147,7 +147,7 @@ export class RosterComponent {
     const partner = this.withPartner() ? this.partner() : null;
     const role = this.partnered() ? this.addModel().role : null;
     if (!student || (this.withPartner() && !partner) || (this.partnered() && !role)) return;
-    const added = await this.change(() =>
+    const added = await this.action.run(() =>
       this.api.enrol({
         user_id: student.id,
         dance_class_id: this.danceClass().id,
@@ -184,7 +184,7 @@ export class RosterComponent {
   ): Promise<void> {
     const show = (shown: Partial<Enrolment>) =>
       this.roster.value.update((all) => all?.map((x) => (x.id === e.id ? { ...x, ...shown } : x)));
-    await this.change(
+    await this.action.run(
       () =>
         showAtOnce(
           () => show(values),
@@ -197,7 +197,7 @@ export class RosterComponent {
 
   /** Asks first; see CouplesService.remove. */
   async remove(e: Enrolment): Promise<void> {
-    await this.change(() => this.couples.remove(e, e.student?.name ?? ''));
+    await this.action.run(() => this.couples.remove(e, e.student?.name ?? ''));
   }
 
   /** Correct the first and last day, e.g. someone who joined a week before being added. */
@@ -205,17 +205,6 @@ export class RosterComponent {
     if (await editEnrolmentDates(this.dialogs, this.api, e)) {
       this.saved();
     }
-  }
-
-  /** Changes something in the class and tells the page, unless it was taken back (false). */
-  private async change(what: () => Promise<unknown>, done?: string): Promise<boolean> {
-    let answer: unknown;
-    const worked = await this.action.run(
-      async () => (answer = await what()),
-      () => (answer === false ? undefined : done),
-    );
-    if (answer !== false) this.changed.emit();
-    return worked;
   }
 
   private saved(): void {

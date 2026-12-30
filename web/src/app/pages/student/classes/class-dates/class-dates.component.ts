@@ -1,4 +1,3 @@
-import { hasEnded } from '../../../../shared/sessions/session-status.utils';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../../core/language.service';
@@ -13,6 +12,7 @@ import { StatusTone } from '../../../../shared/ui/status-badge/status-badge.comp
 import { UI } from '../../../../shared/ui.imports';
 import { UsualTimesComponent } from '../../../../shared/usual-times/usual-times.component';
 import { SessionActionsComponent } from '../../session-actions/session-actions.component';
+import { hasEnded } from '../../../../shared/sessions/session-status.utils';
 
 /** How many dates to come show before "see all". */
 const UPCOMING = 4;

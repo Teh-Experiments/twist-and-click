@@ -60,8 +60,7 @@ class EnrolmentResource extends JsonResource
                 'starts_on' => $this->term->starts_on->toDateString(),
                 'ends_on' => $this->term->ends_on->toDateString(),
             ]),
-            'class' => $this->whenLoaded('danceClass', fn () => $this->relationLoaded('term')
-                ? ClassSummary::in($this->danceClass, $this->term) : ClassSummary::of($this->danceClass)),
+            'class' => $this->whenLoaded('danceClass', fn () => ClassSummary::in($this->danceClass, $this->term)),
         ];
     }
 }

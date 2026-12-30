@@ -231,10 +231,12 @@ export class SessionDetailComponent {
       confirm: 'session.removeAbsence',
     });
     if (ok)
-      await this.action.run(() =>
-        removeNotice(this.dialogs, this.notify, (confirmed) =>
-          this.dates.removeAbsence(st.absence!.id, confirmed),
-        ),
+      await this.action.run(
+        () =>
+          removeNotice(this.dialogs, (confirmed) =>
+            this.dates.removeAbsence(st.absence!.id, confirmed),
+          ),
+        'common.saved',
       );
   }
 

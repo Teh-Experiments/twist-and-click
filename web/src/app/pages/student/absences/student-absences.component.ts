@@ -1,4 +1,3 @@
-import { hasEnded } from '../../../shared/sessions/session-status.utils';
 import { Component, computed, inject } from '@angular/core';
 import { LanguageService } from '../../../core/language.service';
 import { SchoolClockService } from '../../../core/school-clock.service';
@@ -13,6 +12,7 @@ import { UI } from '../../../shared/ui.imports';
 import { sessionActions } from '../session-actions/session-actions.utils';
 import { loader } from '../../../shared/loader.utils';
 import { countKey } from '../../../shared/labels.utils';
+import { hasEnded } from '../../../shared/sessions/session-status.utils';
 
 /** Recoveries (with those used), the school's limit if any, then upcoming notices (which can be withdrawn), then past ones by month. */
 @Component({

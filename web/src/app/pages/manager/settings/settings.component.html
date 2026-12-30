@@ -48,16 +48,21 @@
         <app-list-skeleton [count]="3" />
       }
     </div>
-    <!-- Drawn only while open, so what they list is fresh each time. -->
+    <!-- Drawn only while open, so what it lists is fresh each time. -->
     <div hlmTabsContent="managers">
       @if (current() === 'managers') {
         <app-managers-tab />
       }
     </div>
     <div hlmTabsContent="system">
-      @if (current() === 'system') {
+      <!-- Drawn from the first time it opens, then kept: a copy may be running in it, or something typed. -->
+      @if (systemOpened()) {
         @if (system.value(); as sys) {
-          <app-system-tab [system]="sys" (changed)="system.value.set($event)" />
+          <app-system-tab
+            [system]="sys"
+            [open]="current() === 'system'"
+            (changed)="system.value.set($event)"
+          />
         } @else if (system.failed()) {
           <app-load-failed (retry)="system.reload()" />
         } @else {

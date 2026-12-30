@@ -8,9 +8,11 @@ export interface ActionRunner {
   readonly busy: Signal<boolean>;
   /**
    * Runs it, then says `done` (a translation key, or how to pick one from the
-   * answer, undefined to say nothing), or why it failed. Resolves with whether it worked. One at a time:
-   * the second click of a double click comes before the buttons are drawn as
-   * waiting, and does nothing.
+   * answer, undefined to say nothing), or why it failed. Resolves with whether
+   * it worked. An action that answers `false` was called off ("Cancel" on what
+   * it asked): it worked, but nothing changed, so nothing is said or loaded.
+   * One at a time: the second click of a double click comes before the buttons
+   * are drawn as waiting, and does nothing.
    */
   run<T>(
     action: () => Promise<T>,
@@ -32,16 +34,18 @@ export function actionRunner(after?: () => unknown): ActionRunner {
       if (busy()) return false;
       busy.set(true);
       let worked = false;
+      let calledOff = false;
       try {
         const answer = await keepFocus(action);
         worked = true;
+        calledOff = answer === false;
         const message = typeof done === 'function' ? done(answer) : done;
-        if (message) notify.success(message);
+        if (message && !calledOff) notify.success(message);
       } catch (err) {
         notify.error(err);
       }
       try {
-        await after?.();
+        if (!calledOff) await after?.();
       } finally {
         busy.set(false);
       }
