@@ -16,7 +16,7 @@ use PHPUnit\Framework\Attributes\PostCondition;
  * lock taken away by mistake shows on SQLite, where locks do nothing.
  *
  * The table to name is the one the app holds, not the one that changes:
- * `users` for `User::lock`, `settings` for `Timetable::change`.
+ * `users` for `User::lock`, `settings` for `TimetableLock::change`.
  *
  * Both share one transaction here: when the first is refused, what the other
  * one did is undone too. Check the reason of the refusal, not what is saved.

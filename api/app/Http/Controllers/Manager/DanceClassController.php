@@ -14,7 +14,7 @@ use App\Support\Schedule\RemovalImpact;
 use App\Support\Schedule\ScheduleChangeNotices;
 use App\Support\Schedule\ScheduleChanges;
 use App\Support\Schedule\SchoolClock;
-use App\Support\Schedule\Timetable;
+use App\Support\Schedule\TimetableLock;
 use App\Support\System\AskFirst;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -117,7 +117,7 @@ class DanceClassController extends Controller
         $hasPast = $class->sessions()->where('starts_at', '<=', CarbonImmutable::now())->exists();
         abort_if($hasPast, 422, __('school.class_has_history'));
         $confirmed = $request->boolean('confirm');
-        $question = Timetable::change(function () use ($confirmed, $class) {
+        $question = TimetableLock::change(function () use ($confirmed, $class) {
             $class = DanceClass::query()->findOrFail($class->id);
             $question = $confirmed ? null : $this->impact->ofDeleting($class, 'school.class_delete_removes');
             if ($question === null) {

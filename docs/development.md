@@ -311,7 +311,7 @@ one spec, `<name>/src/<name>.spec.ts`. The 95% coverage gate counts the app and
 web/src/app/
   core/       app-wide services, API clients, guards, models, icons
   layout/     the shell (menus, bottom bar) and the update panel
-  pages/      one folder per screen: auth, install, manager, student, profile
+  pages/      one folder per area: auth, events, install, manager, notices, profile, student, teacher
   shared/     dialogs, lists and utils used by several screens; shared/ui/ for small pieces
 web/src/testing/  helpers and fixtures for the specs
 ```

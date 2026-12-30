@@ -4,7 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { BadgeBoard } from '../../../core/models/achievements.model';
 import { BadgeComponent } from '../badge/badge.component';
-import { MAX_PINNED } from '../badge-wall/badge-wall.component';
+import { MAX_PINNED } from '../badge.utils';
 import { earnedMedals } from '../badge.utils';
 
 /**

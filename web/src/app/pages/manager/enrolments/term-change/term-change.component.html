@@ -4,22 +4,7 @@
     tone="sky"
     back="/manager/enrolments"
     [title]="'termChange.title' | translate"
-    [subtitle]="
-      change()?.term
-        ? ((change()!.next
-            ? 'termChange.fromTo'
-            : ended()
-              ? 'termChange.endedOn'
-              : 'termChange.endsOn'
-          )
-          | translate
-            : {
-                from: change()!.term!.name,
-                to: change()!.next?.name,
-                date: date(change()!.term!.ends_on),
-              })
-        : null
-    "
+    [subtitle]="subtitle()"
   />
 
   @if (loaded.failed()) {
@@ -57,7 +42,7 @@
         [number]="2"
         [heading]="'termChange.who.title' | translate"
         [done]="done().who"
-        [keepOpen]="!!loaded.value()"
+        [keepOpen]="true"
         [summary]="'termChange.who.summary' | translate: { yes: stays(), no: leaves() }"
       >
         <p class="text-muted-foreground mb-4 text-sm">{{ 'termChange.who.help' | translate }}</p>

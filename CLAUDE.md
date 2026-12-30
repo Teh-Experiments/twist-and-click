@@ -186,7 +186,7 @@ only through `@spartan-ng/helm/<name>`.
   never `Outbox` directly, so it goes the way they chose. Tests send to
   `Tests\Support\FakePushService`, never to a real service.
 - What two people could do at once holds the rows first (`User::lock`,
-  `Timetable::change`) and reads again after. Its test uses
+  `TimetableLock::change`) and reads again after. Its test uses
   `Tests\Support\SomeoneElseFirst`, which also fails when the lock goes.
 - A new table or column that says something about a person (a name, a note,
   a request) is forgotten in `App\Support\Privacy\ErasePerson`, with a line in

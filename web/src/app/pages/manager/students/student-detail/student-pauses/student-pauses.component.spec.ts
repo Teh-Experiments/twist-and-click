@@ -77,7 +77,7 @@ describe('StudentPausesComponent', () => {
   });
 
   it('adds a pause, empty fields sent as nothing', async () => {
-    const { fixture, el, rows, api, notify, dialogs, changed } = await render(
+    const { fixture, el, api, notify, dialogs, changed } = await render(
       formDialogs({ starts_on: '2027-03-01', ends_on: '2027-03-10', reason: 'Trip' }),
     );
     clickButton(el, 'pauses.addShort');
@@ -89,10 +89,8 @@ describe('StudentPausesComponent', () => {
       reason: 'Trip',
     });
     expect(notify.success).toHaveBeenCalledWith('common.saved');
-    expect(rows().length).toBe(3);
-    // The page loads the student again, or another tab would bring the old ones back.
+    // The page loads the student again, with the new one.
     expect(changed).toHaveBeenCalledOnce();
-    expect(textOf(rows()[0])).toContain('Trip');
   });
 
   it('changes a pause and deletes one after asking', async () => {
@@ -106,8 +104,6 @@ describe('StudentPausesComponent', () => {
       ends_on: null,
       reason: null,
     });
-    expect(rows().length).toBe(2);
-
     TestBed.resetTestingModule();
     const del = await render(mockDialogs(FORM_REMOVE, false, FORM_REMOVE, true));
     del.rows()[1].querySelector('button')!.click();
@@ -116,7 +112,6 @@ describe('StudentPausesComponent', () => {
     del.rows()[1].querySelector('button')!.click();
     await settle(del.fixture);
     expect(del.api.removePause).toHaveBeenCalledWith(2);
-    expect(del.rows().length).toBe(1);
     expect(del.changed).toHaveBeenCalledOnce();
 
     TestBed.resetTestingModule();

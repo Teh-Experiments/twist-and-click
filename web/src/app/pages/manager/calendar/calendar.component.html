@@ -103,7 +103,13 @@
       </ng-template>
       <ng-template #items let-day let-compact="compact">
         @for (s of day.sessions; track s.id) {
-          <app-session-block [session]="s" [compact]="compact" (edit)="edit($event)" />
+          <app-session-block
+            [session]="s"
+            [compact]="compact"
+            link="/manager/sessions"
+            [editable]="true"
+            (edit)="edit($event)"
+          />
         }
         @for (c of day.planned; track c.id) {
           <ng-container *ngTemplateOutlet="planned; context: { $implicit: c }" />

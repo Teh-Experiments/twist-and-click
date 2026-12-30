@@ -1,26 +1,28 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { PushService } from '../../../core/push.service';
-import { SessionService } from '../../../core/session.service';
-import { storeFlag, storedFlag } from '../../stored-flag.utils';
-import { UI } from '../../ui.imports';
-import { InstallAppService } from '../../install-app/install-app.service';
-import { InstallOfferComponent } from '../../install-app/install-offer/install-offer.component';
-import { PushHereComponent } from '../push-here/push-here.component';
+import { PushService } from '../../core/push.service';
+import { SessionService } from '../../core/session.service';
+import { storeFlag, storedFlag } from '../stored-flag.utils';
+import { UI } from '../ui.imports';
+import { InstallAppService } from '../install-app/install-app.service';
+import { InstallOfferComponent } from '../install-app/install-offer/install-offer.component';
+import { PushHereComponent } from '../notifications/push-here/push-here.component';
 
 /**
- * Suggests notifications once, on Home: until the person turns them on or
- * says "Not now", which is remembered on this device. On a computer, only to
- * those who have them on nowhere: the phone is what matters. On a phone with
- * nothing to say about them, it suggests installing the app instead.
+ * One suggestion on Home: notifications, or else installing the app.
+ *
+ * Notifications come first, until the person turns them on or says "Not now",
+ * which is remembered on this device. On a computer, only to those who have
+ * them on nowhere: the phone is what matters. On a phone with nothing to say
+ * about them, installing the app takes the place.
  */
 @Component({
-  selector: 'app-push-offer',
+  selector: 'app-home-offer',
   imports: [UI, PushHereComponent, InstallOfferComponent],
   host: { class: 'block' },
-  templateUrl: './push-offer.component.html',
-  styleUrl: './push-offer.component.scss',
+  templateUrl: './home-offer.component.html',
+  styleUrl: './home-offer.component.scss',
 })
-export class PushOfferComponent {
+export class HomeOfferComponent {
   private readonly push = inject(PushService);
   protected readonly install = inject(InstallAppService);
   private readonly user = inject(SessionService).user;

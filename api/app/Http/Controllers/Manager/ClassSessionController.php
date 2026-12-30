@@ -17,7 +17,7 @@ use App\Support\Attendance\SpotAlerts;
 use App\Support\Schedule\Cancellations;
 use App\Support\Schedule\SchoolClock;
 use App\Support\Schedule\TeacherAway;
-use App\Support\Schedule\Timetable;
+use App\Support\Schedule\TimetableLock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -138,7 +138,7 @@ class ClassSessionController extends Controller
             'note' => ['sometimes', 'nullable', 'string', 'max:500'],
             'notify' => ['sometimes', 'boolean'],
         ]);
-        [$session, $emails, $freed] = Timetable::change(function () use ($request, $session, $data, $cancellations, $held) {
+        [$session, $emails, $freed] = TimetableLock::change(function () use ($request, $session, $data, $cancellations, $held) {
             $session = ClassSession::query()->findOrFail($session->id);
             $before = $session->status;
             match ($data['status'] ?? null) {

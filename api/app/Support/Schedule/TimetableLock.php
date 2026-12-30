@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
  * managers saving a class, a term or a holiday at once would each work out the
  * dates from what the other is changing.
  */
-class Timetable
+class TimetableLock
 {
     /**
      * Runs a change once no other one is running. It can run again from the

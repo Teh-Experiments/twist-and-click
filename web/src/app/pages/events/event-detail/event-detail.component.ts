@@ -4,12 +4,8 @@ import { LanguageService } from '../../../core/language.service';
 import { SchoolEvent } from '../../../core/models/event.model';
 import { SchoolClockService } from '../../../core/school-clock.service';
 import { SessionService } from '../../../core/session.service';
-import {
-  eventDateLabel,
-  lastDayOf,
-  linkify,
-  mapLink,
-} from '../../../shared/events/event-dates.utils';
+import { eventDateLabel, lastDayOf } from '../../../shared/events/event-dates.utils';
+import { linkify, mapLink } from './event-detail.utils';
 import { kindInfo } from '../../../shared/events/event-kinds.config';
 import { EventPosterComponent } from '../../../shared/events/event-poster/event-poster.component';
 import { UI } from '../../../shared/ui.imports';

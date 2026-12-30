@@ -12,7 +12,7 @@ use App\Rules\PersonRules;
 use App\Support\Demo\DemoMode;
 use App\Support\Mail\Invitations;
 use App\Support\Schedule\Substitutes;
-use App\Support\Schedule\Timetable;
+use App\Support\Schedule\TimetableLock;
 use App\Support\Security\Audit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -91,7 +91,7 @@ class TeacherController extends Controller
             // The boolean rule also lets 0, "0" and "1" through.
             $data['active'] = $request->boolean('active');
         }
-        $teacher = Timetable::change(function () use ($teacher, $data, $substitutes) {
+        $teacher = TimetableLock::change(function () use ($teacher, $data, $substitutes) {
             $teacher = User::query()->findOrFail($teacher->id);
             $teacher->update($data);
             if ($teacher->wasChanged('active') && ! $teacher->active) {

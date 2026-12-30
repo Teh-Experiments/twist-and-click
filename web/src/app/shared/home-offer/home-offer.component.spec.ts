@@ -1,16 +1,16 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { studentUser } from '../../../../testing/fixtures';
-import { clickButton, provideTestApp, settle, textOf } from '../../../../testing/providers';
-import { pushDevice, pushStatus } from '../../../../testing/push.fixtures';
-import { PushHere, PushStatus } from '../../../core/models/push.model';
-import { PushService } from '../../../core/push.service';
-import { HomeScreenService } from '../../../core/home-screen.service';
-import { HomeScreenWay } from '../../../core/models/home-screen.model';
-import { SessionService } from '../../../core/session.service';
-import { PushOfferComponent } from './push-offer.component';
+import { studentUser } from '../../../testing/fixtures';
+import { clickButton, provideTestApp, settle, textOf } from '../../../testing/providers';
+import { pushDevice, pushStatus } from '../../../testing/push.fixtures';
+import { PushHere, PushStatus } from '../../core/models/push.model';
+import { PushService } from '../../core/push.service';
+import { HomeScreenService } from '../../core/home-screen.service';
+import { HomeScreenWay } from '../../core/models/home-screen.model';
+import { SessionService } from '../../core/session.service';
+import { HomeOfferComponent } from './home-offer.component';
 
-describe('PushOfferComponent', () => {
+describe('HomeOfferComponent', () => {
   async function render(
     state: PushHere,
     answer: PushStatus | null = pushStatus(),
@@ -29,7 +29,7 @@ describe('PushOfferComponent', () => {
       known.set(true);
     });
     TestBed.configureTestingModule({
-      imports: [PushOfferComponent],
+      imports: [HomeOfferComponent],
       providers: [
         provideTestApp(),
         {
@@ -40,7 +40,7 @@ describe('PushOfferComponent', () => {
       ],
     });
     TestBed.inject(SessionService).user.set(studentUser);
-    const fixture = TestBed.createComponent(PushOfferComponent);
+    const fixture = TestBed.createComponent(HomeOfferComponent);
     await settle(fixture);
     const el = fixture.nativeElement as HTMLElement;
     return {

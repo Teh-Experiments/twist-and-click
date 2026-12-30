@@ -13,7 +13,7 @@ use Symfony\Component\Finder\Finder;
  */
 class TransactionsTest extends TestCase
 {
-    /** Always inside Timetable::change(), which tries again itself, or with nobody else in the app. */
+    /** Always inside TimetableLock::change(), which tries again itself, or with nobody else in the app. */
     private const ELSEWHERE = [
         'Support/Schedule/SessionScheduler.php', 'Support/Schedule/ScheduleChanges.php', 'Support/Schedule/TermDates.php',
         'Support/System/DatabaseRestore.php', 'Support/Demo/DemoMode.php', 'Support/Demo/DemoSchool.php',

@@ -8,7 +8,7 @@ use App\Models\Holiday;
 use App\Models\Level;
 use App\Models\Room;
 use App\Models\User;
-use App\Support\Schedule\Timetable;
+use App\Support\Schedule\TimetableLock;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -253,7 +253,7 @@ class ScheduleTest extends TestCase
         DB::listen(function ($query) use (&$asked) {
             $asked[] = $query->sql;
         });
-        $level = Timetable::change(fn () => DB::transactionLevel());
+        $level = TimetableLock::change(fn () => DB::transactionLevel());
 
         $this->assertGreaterThan(DB::transactionLevel(), $level);
         // Before anything else, the school's own row, held until the change is saved.

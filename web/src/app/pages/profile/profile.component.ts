@@ -33,7 +33,7 @@ function shownOf(user: User | null): Omit<ProfileDetails, 'current_password'> {
 
 /**
  * Who is signed in (with logging out), personal details and language,
- * appearance (unless the school set one for everyone), and password. Managers get two columns on wide screens.
+ * appearance (unless the school set one for everyone), and password.
  */
 @Component({
   selector: 'app-profile-page',

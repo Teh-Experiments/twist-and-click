@@ -12,6 +12,8 @@ describe('SessionBlockComponent', () => {
     const fixture = TestBed.createComponent(SessionBlockComponent);
     fixture.componentRef.setInput('session', calendarSession(over));
     fixture.componentRef.setInput('compact', compact);
+    fixture.componentRef.setInput('link', '/manager/sessions');
+    fixture.componentRef.setInput('editable', true);
     fixture.detectChanges();
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
@@ -37,7 +39,6 @@ describe('SessionBlockComponent', () => {
     const fixture = TestBed.createComponent(SessionBlockComponent);
     fixture.componentRef.setInput('session', calendarSession());
     fixture.componentRef.setInput('link', '/teacher/sessions');
-    fixture.componentRef.setInput('editable', false);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('a')!.getAttribute('href')).toMatch(/^\/teacher\/sessions\/\d+$/);

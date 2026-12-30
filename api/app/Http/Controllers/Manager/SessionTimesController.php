@@ -7,7 +7,7 @@ use App\Http\Resources\SessionResource;
 use App\Models\ClassSession;
 use App\Support\Attendance\HeldSpots;
 use App\Support\Schedule\DateChanges;
-use App\Support\Schedule\Timetable;
+use App\Support\Schedule\TimetableLock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -28,7 +28,7 @@ class SessionTimesController extends Controller
             'note' => ['sometimes', 'nullable', 'string', 'max:500'],
             'notify' => ['sometimes', 'boolean'],
         ]);
-        [$session, $emails, $freed] = Timetable::change(function () use ($request, $session, $changes, $held, $data) {
+        [$session, $emails, $freed] = TimetableLock::change(function () use ($request, $session, $changes, $held, $data) {
             $session = ClassSession::query()
                 ->with(SessionResource::WITH)->findOrFail($session->id);
             $before = $changes->times($session);

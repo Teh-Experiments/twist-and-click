@@ -8,7 +8,7 @@ use App\Models\ClassSession;
 use App\Rules\PersonRules;
 use App\Rules\PlainName;
 use App\Support\Schedule\Substitutes;
-use App\Support\Schedule\Timetable;
+use App\Support\Schedule\TimetableLock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -40,7 +40,7 @@ class SessionTeachersController extends Controller
             'note' => ['sometimes', 'nullable', 'string', 'max:500'],
             'notify' => ['sometimes', 'boolean'],
         ]);
-        [$session, $emails] = Timetable::change(function () use ($request, $session, $data) {
+        [$session, $emails] = TimetableLock::change(function () use ($request, $session, $data) {
             $session = ClassSession::query()
                 ->with(SessionResource::WITH)->findOrFail($session->id);
             $changed = $this->substitutes->change($session, array_map(intval(...), array_values($data['teacher_ids'])), $data['teacher_name'] ?? null);

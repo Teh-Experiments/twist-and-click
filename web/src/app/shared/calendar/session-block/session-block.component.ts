@@ -24,9 +24,9 @@ export class SessionBlockComponent {
   /** Laid out for a narrow column of the week grid. */
   readonly compact = input(false);
   /** Where a click goes: the date's page under this path. */
-  readonly link = input('/manager/sessions');
+  readonly link = input.required<string>();
   /** Shows the pencil that edits the weekly class (managers). */
-  readonly editable = input(true);
+  readonly editable = input(false);
   /** The weekly class to edit. */
   readonly edit = output<number>();
 

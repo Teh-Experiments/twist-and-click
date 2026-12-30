@@ -76,7 +76,11 @@ describe('badge utils', () => {
   });
 
   it('puts the pinned badges first on the shelf, or else the latest', () => {
-    expect(shelf(board(), 3).map((m) => m.ref)).toEqual(['school:7', 'rescue', 'full_month']);
+    expect(
+      shelf(board())
+        .slice(0, 3)
+        .map((m) => m.ref),
+    ).toEqual(['school:7', 'rescue', 'full_month']);
     expect(shelf(board({ pinned: ['weeks', 'gone', 'classes'] })).map((m) => m.ref)).toEqual([
       'weeks',
       'classes',

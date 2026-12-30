@@ -12,7 +12,7 @@ use App\Support\Enrolment\ClassLimits;
 use App\Support\Schedule\RemovalImpact;
 use App\Support\Schedule\SchoolClock;
 use App\Support\Schedule\TermDates;
-use App\Support\Schedule\Timetable;
+use App\Support\Schedule\TimetableLock;
 use App\Support\System\AskFirst;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -106,7 +106,7 @@ class TermController extends Controller
     public function store(Request $request): JsonResponse
     {
         $limits = $this->validatedLimits($request);
-        $term = Timetable::change(function () use ($request, $limits) {
+        $term = TimetableLock::change(function () use ($request, $limits) {
             $term = Term::query()->create($this->validated($request));
             $this->copyFromBefore($term);
             $this->limits->save($term, $limits);
@@ -144,7 +144,7 @@ class TermController extends Controller
     {
         $limits = $this->validatedLimits($request);
 
-        return Timetable::change(function () use ($request, $term, $limits) {
+        return TimetableLock::change(function () use ($request, $term, $limits) {
             $term = Term::query()->findOrFail($term->id);
             $term->fill($this->validated($request, $term));
             $question = $this->dates->question($term);
@@ -164,7 +164,7 @@ class TermController extends Controller
         $hasPast = $term->sessions()->where('starts_at', '<=', CarbonImmutable::now())->exists();
         abort_if($hasPast, 422, __('school.term_has_history'));
         $confirmed = $request->boolean('confirm');
-        $question = Timetable::change(function () use ($confirmed, $term) {
+        $question = TimetableLock::change(function () use ($confirmed, $term) {
             $term = Term::query()->findOrFail($term->id);
             $question = $confirmed ? null : $this->impact->ofDeleting($term, 'school.term_delete_removes');
             if ($question === null) {

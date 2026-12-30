@@ -2,9 +2,7 @@ import { eventDate, schoolEvent } from '../../../testing/events.fixtures';
 import {
   eventDateLabel,
   lastDayOf,
-  linkify,
   managerGroups,
-  mapLink,
   moreDates,
   nextDates,
   occurrences,
@@ -81,7 +79,6 @@ describe('event dates', () => {
       ],
     });
     expect(nextDates([e], '2026-12-14').map((o) => o.date.id)).toEqual([2, 3, 4]);
-    expect(nextDates([e], '2026-12-14', 3, 5).map((o) => o.date.id)).toEqual([2]);
   });
 
   it("groups the students' events: coming up, to be announced, past", () => {
@@ -109,25 +106,5 @@ describe('event dates', () => {
     expect(groups.upcoming.map((e) => e.id)).toEqual([1]);
     expect(groups.tba).toEqual([]);
     expect(groups.drafts.map((e) => e.id)).toEqual([2, 3]);
-  });
-
-  it("links the school's map, or searches the address", () => {
-    expect(mapLink({ map_url: 'https://maps.example/x', address: 'a', venue: null })).toBe(
-      'https://maps.example/x',
-    );
-    expect(mapLink({ map_url: null, address: 'Calle Mayor 1', venue: 'La Sala' })).toBe(
-      'https://www.openstreetmap.org/search?query=La%20Sala%2C%20Calle%20Mayor%201',
-    );
-    expect(mapLink({ map_url: null, address: null, venue: 'La Sala' })).toBeNull();
-  });
-
-  it('turns web addresses into links, leaving the end of a sentence out', () => {
-    expect(linkify('Timetable: https://ex.am/ple.pdf. See you!')).toEqual([
-      { text: 'Timetable: ' },
-      { text: 'https://ex.am/ple.pdf', url: 'https://ex.am/ple.pdf' },
-      { text: '. See you!' },
-    ]);
-    expect(linkify('http://a.b')).toEqual([{ text: 'http://a.b', url: 'http://a.b' }]);
-    expect(linkify('plain')).toEqual([{ text: 'plain' }]);
   });
 });

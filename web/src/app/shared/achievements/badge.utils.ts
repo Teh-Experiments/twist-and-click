@@ -128,11 +128,14 @@ export function unseenMedals(board: BadgeBoard): Medal[] {
   });
 }
 
+/** How many badges a person can pin, as many as fit in a row. */
+export const MAX_PINNED = 5;
+
 /** The badges to show first: the ones they pinned, or else their latest. */
-export function shelf(board: BadgeBoard, size = 5): Medal[] {
+export function shelf(board: BadgeBoard): Medal[] {
   const mine = earnedMedals(board);
   const pinned = board.pinned.flatMap((ref) => mine.find((m) => m.ref === ref) ?? []);
-  return (pinned.length ? pinned : mine).slice(0, size);
+  return (pinned.length ? pinned : mine).slice(0, MAX_PINNED);
 }
 
 /** The full board when the API answered with one (not off, not hidden without it). */

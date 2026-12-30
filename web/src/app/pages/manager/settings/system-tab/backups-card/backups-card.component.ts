@@ -15,10 +15,10 @@ import { saveFile } from '../../../../../shared/save-file.utils';
 
 /**
  * Settings > System: copies of the database. One is saved every day and
- * before every update; a manager can make one, download it, or put its data
- * back (after a bad update, for example), each with their password. A week
- * of daily copies is kept, the last five of the others, and the one from
- * before the last update.
+ * before every update, and a manager can make one. Downloading it, deleting it
+ * or putting its data back (after a bad update, for example) asks for their
+ * password. A week of daily copies is kept, the last five of the others, and
+ * the one from before the last update.
  */
 @Component({
   selector: 'app-backups-card',
