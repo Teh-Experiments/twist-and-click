@@ -508,4 +508,19 @@ describe('RosterComponent', () => {
     expect(shown()).toBe(before);
     expect(host.changes).toBeLessThan(2);
   });
+
+  it('waits for one change before taking the next, which would be lost', async () => {
+    const two = [enrolment({ id: 30 }), enrolment({ id: 31, user_id: 21 })];
+    const { fixture, el, couples } = await render(vi.fn().mockResolvedValue({ data: two }));
+    let saved!: (ok: boolean) => void;
+    couples.changeRole.mockReturnValueOnce(new Promise<boolean>((done) => (saved = done)));
+    const second = () =>
+      el.querySelector<HTMLButtonElement>('li:nth-child(2) app-select button')!.disabled;
+    choose(el, 'li:nth-child(1) app-select', 'roles.follower');
+    await settle(fixture);
+    expect(second()).toBe(true);
+    saved(true);
+    await settle(fixture);
+    expect(second()).toBe(false);
+  });
 });
