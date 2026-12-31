@@ -19,13 +19,6 @@ class SchoolSetupTest extends TestCase
         $this->actingAs(User::factory()->manager()->create());
     }
 
-    public function test_students_cannot_use_setup_endpoints(): void
-    {
-        $this->actingAs(User::factory()->create())
-            ->getJson('/api/manager/disciplines')
-            ->assertForbidden();
-    }
-
     public function test_disciplines_with_levels_in_order(): void
     {
         $id = $this->postJson('/api/manager/disciplines', ['name' => 'Lindy hop', 'partnered' => true])

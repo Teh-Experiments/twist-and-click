@@ -4,10 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\ClassSession;
 use App\Models\Discipline;
+use App\Models\Holiday;
 use App\Models\Level;
 use App\Models\Room;
 use App\Models\User;
-use App\Support\Schedule\Timetable;
+use App\Support\Schedule\TimetableLock;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -38,12 +39,6 @@ class ScheduleTest extends TestCase
         $this->lindy = Discipline::query()->create(['name' => 'Lindy hop', 'partnered' => true]);
         $this->beginners = $this->lindy->levels()->create(['name' => 'Beginners', 'position' => 1]);
         $this->room = Room::query()->create(['name' => 'Big room']);
-    }
-
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
     }
 
     private function term(string $from = '2027-01-04', string $to = '2027-03-31'): array
@@ -258,7 +253,7 @@ class ScheduleTest extends TestCase
         DB::listen(function ($query) use (&$asked) {
             $asked[] = $query->sql;
         });
-        $level = Timetable::change(fn () => DB::transactionLevel());
+        $level = TimetableLock::change(fn () => DB::transactionLevel());
 
         $this->assertGreaterThan(DB::transactionLevel(), $level);
         // Before anything else, the school's own row, held until the change is saved.
@@ -267,5 +262,24 @@ class ScheduleTest extends TestCase
         if (DB::getDriverName() !== 'sqlite') {
             $this->assertStringContainsString('for update', $asked[0]);
         }
+    }
+
+    public function test_the_same_holiday_is_added_once(): void
+    {
+        $holiday = ['name' => 'Fair', 'starts_on' => '2027-01-12', 'ends_on' => '2027-01-13'];
+        $id = $this->postJson('/api/manager/holidays', $holiday)->assertCreated()->json('id');
+        $this->postJson('/api/manager/holidays', $holiday)->assertUnprocessable()
+            ->assertJsonPath('errors.starts_on.0', 'There is already a holiday on exactly these dates: Fair.');
+        // Its own name can change.
+        $this->putJson("/api/manager/holidays/{$id}", ['name' => 'Town fair'] + $holiday)->assertOk();
+    }
+
+    public function test_a_holiday_lasts_a_year_at_most(): void
+    {
+        $wrong = ['name' => 'Summer', 'starts_on' => '2027-08-01', 'ends_on' => '2062-08-31'];
+        $this->postJson('/api/manager/holidays', $wrong)
+            ->assertJsonValidationErrors(['ends_on' => 'A holiday can last a year at most. Check the year of the last day.']);
+        $this->getJson('/api/manager/holidays/preview?starts_on=2027-08-01&ends_on=2062-08-31')->assertJsonValidationErrors('ends_on');
+        $this->postJson('/api/manager/holidays', ['ends_on' => '2028-07-31'] + $wrong)->assertCreated();
     }
 }

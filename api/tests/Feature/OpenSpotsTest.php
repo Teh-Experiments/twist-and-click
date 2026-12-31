@@ -62,16 +62,10 @@ class OpenSpotsTest extends TestCase
         $this->advancedSameTime = $this->makeClass(level: 'Advanced', position: 3, room: 'Small');
         $this->lindy = $this->target->discipline;
         app(SessionScheduler::class)->syncAll();
-        $this->tuesday = ClassSession::query()->where('dance_class_id', $this->target->id)->where('date', '2027-01-05')->firstOrFail();
+        $this->tuesday = $this->sessionOn('2027-01-05', $this->target);
 
         $this->students($this->target, 'follower', 10);
         $this->students($this->target, 'leader', 7);
-    }
-
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
     }
 
     /** @return list<User> */

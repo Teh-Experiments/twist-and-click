@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { actionRunner } from '../../../../../shared/action-runner.utils';
 import { TranslateService } from '@ngx-translate/core';
 import { EngagementApiService } from '../../../../../core/engagement-api.service';
@@ -45,18 +45,17 @@ export class StudentPausesComponent {
   readonly studentId = input.required<number>();
   readonly name = input.required<string>();
   readonly pauses = input<StudentPause[]>([]);
-  /** One was added, changed or deleted: the page that holds them is out of date. */
+  /** One was added, changed or deleted: the page loads the student again, with its pauses. */
   readonly changed = output<void>();
 
-  protected readonly list = linkedSignal(() => this.pauses());
-  private readonly action = actionRunner();
+  private readonly action = actionRunner(() => this.changed.emit());
 
   protected readonly rows = computed(() => {
     const lang = this.language.current();
     const today = this.today();
     const day = (d: string) =>
       formatDate(d, lang, { day: 'numeric', month: 'short', year: 'numeric' });
-    return this.list().map((p) => ({
+    return this.pauses().map((p) => ({
       pause: p,
       dates: p.ends_on
         ? (this.translate.instant('pauses.range', {
@@ -81,7 +80,7 @@ export class StudentPausesComponent {
       value: { starts_on: this.today() },
       save: (v: PauseInput) => this.api.addPause(this.studentId(), this.clean(v)),
     });
-    if (saved) this.done(saved.data, null);
+    if (saved) this.saved();
   }
 
   async edit(p: StudentPause): Promise<void> {
@@ -93,7 +92,7 @@ export class StudentPausesComponent {
       removeLabel: 'common.delete',
     });
     if (saved === FORM_REMOVE) await this.remove(p);
-    else if (saved) this.done(saved.data, p.id);
+    else if (saved) this.saved();
   }
 
   private async remove(p: StudentPause): Promise<void> {
@@ -103,18 +102,10 @@ export class StudentPausesComponent {
       confirm: 'common.delete',
       tone: 'danger',
     });
-    if (!sure) return;
-    if (!(await this.action.run(() => this.api.removePause(p.id), 'common.deleted'))) return;
-    this.list.update((l) => l.filter((x) => x.id !== p.id));
-    this.changed.emit();
+    if (sure) await this.action.run(() => this.api.removePause(p.id), 'common.deleted');
   }
 
-  private done(pause: StudentPause, replaced: number | null): void {
-    this.list.update((l) =>
-      [...l.filter((x) => x.id !== replaced), pause].sort((a, b) =>
-        b.starts_on.localeCompare(a.starts_on),
-      ),
-    );
+  private saved(): void {
     this.notify.success('common.saved');
     this.changed.emit();
   }

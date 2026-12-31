@@ -17,12 +17,13 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Testing\Fakes\MailFake;
 use Symfony\Component\Mailer\Exception\TransportException;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /** The outbox and the provider's limits: the school's own hourly and daily ones, and the pause when the provider refuses. */
 class SendingLimitsTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     private User $manager;
 
@@ -31,7 +32,7 @@ class SendingLimitsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::query()->create(['school_name' => 'Swing BCN', 'timezone' => 'Europe/Madrid', 'locale' => 'es']);
+        $this->makeSchool(['school_name' => 'Swing BCN', 'locale' => 'es']);
         $this->manager = User::factory()->manager()->create();
         $this->outbox = app(Outbox::class);
         CarbonImmutable::setTestNow('2027-01-05 10:00:00');

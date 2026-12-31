@@ -17,7 +17,7 @@ type Section = (typeof SECTIONS)[number];
 
 /**
  * School settings in six sections, kept in ?section=: school rules,
- * recap videos, appearance (logo and accent colour), the email account, the managers,
+ * recap videos, appearance (skin, logo, colours, light or dark), the email account, the managers,
  * and the system. Each section is its own component; this page loads the
  * settings and system information they share.
  */

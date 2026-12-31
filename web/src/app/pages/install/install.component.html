@@ -53,7 +53,7 @@
     @switch (step()) {
       @case (0) {
         <ul class="flex flex-col divide-y rounded-lg border">
-          @for (req of requirements(); track req.key) {
+          @for (req of requirements(); track req.key + req.detail) {
             <li class="flex items-start gap-3 px-3 py-2.5 text-sm">
               <!-- The colour goes on a span: ng-icon's own beats a class on it. -->
               <span class="mt-0.5 flex shrink-0" [class]="look(req).colour">

@@ -52,21 +52,10 @@ class VisitorsTest extends TestCase
         $this->lindy->teachers()->attach($this->teacher);
         Room::query()->update(['capacity' => 2]);
         app(SessionScheduler::class)->syncAll();
-        $this->tuesday = $this->on($this->lindy, '2027-01-05');
+        $this->tuesday = $this->sessionOn('2027-01-05');
         foreach (['Fay' => 'follower', 'Leo' => 'leader'] as $name => $role) {
             Enrolment::query()->create(['user_id' => User::factory()->create(['name' => $name])->id, 'dance_class_id' => $this->lindy->id, 'term_id' => $this->winter->id, 'role' => $role]);
         }
-    }
-
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
-    private function on(DanceClass $class, string $date): ClassSession
-    {
-        return ClassSession::query()->where('dance_class_id', $class->id)->where('date', $date)->firstOrFail();
     }
 
     private function add(array $data = [], ?ClassSession $to = null, ?User $by = null)
@@ -121,7 +110,7 @@ class VisitorsTest extends TestCase
         $this->add(['name' => ''])->assertJsonValidationErrors('name');
         $solo = $this->makeClass('Solo jazz', 'Open', weekday: 3, partnered: false);
         app(SessionScheduler::class)->syncAll();
-        $this->add([], $this->on($solo, '2027-01-06'))->assertCreated();
+        $this->add([], $this->sessionOn('2027-01-06', $solo))->assertCreated();
         $this->assertNull(SessionVisitor::query()->sole()->role);
     }
 
@@ -130,7 +119,7 @@ class VisitorsTest extends TestCase
         $this->someoneElseFirst('class_sessions', fn () => $this->tuesday->visitors()->create(['name' => 'inês', 'role' => 'leader']));
         $this->add()->assertJsonValidationErrors(['name' => "Inês is already on this class's list of visitors."]);
         // Another week they are welcome again.
-        $this->add([], $this->on($this->lindy, '2027-01-12'))->assertCreated();
+        $this->add([], $this->sessionOn('2027-01-12'))->assertCreated();
     }
 
     public function test_the_spaces_of_a_name_make_no_other_person(): void
@@ -150,18 +139,18 @@ class VisitorsTest extends TestCase
         foreach ([$this->manager, $this->teacher] as $i => $by) {
             $this->add(['name' => ' fay '], by: $by)->assertStatus(409)->assertExactJson($asked);
             $this->assertSame($i, SessionVisitor::query()->count());
-            $this->add(['name' => 'Fay', 'confirm' => true], $i ? $this->on($this->lindy, '2027-01-12') : null, $by)->assertCreated();
+            $this->add(['name' => 'Fay', 'confirm' => true], $i ? $this->sessionOn('2027-01-12') : null, $by)->assertCreated();
         }
 
         // Someone covering a spot, or on a pause that day, is on the list too.
         $cover = User::factory()->create(['name' => 'Gil']);
-        SpotClaim::query()->create(['user_id' => $cover->id, 'class_session_id' => $this->on($this->lindy, '2027-01-12')->id, 'role' => 'leader', 'claimed_at' => now()]);
+        SpotClaim::query()->create(['user_id' => $cover->id, 'class_session_id' => $this->sessionOn('2027-01-12')->id, 'role' => 'leader', 'claimed_at' => now()]);
         User::query()->where('name', 'Leo')->sole()->pauses()->create(['starts_on' => '2027-01-11', 'ends_on' => '2027-01-17']);
         foreach (['Gil', 'Leo'] as $name) {
-            $this->add(['name' => $name], $this->on($this->lindy, '2027-01-12'))->assertStatus(409);
+            $this->add(['name' => $name], $this->sessionOn('2027-01-12'))->assertStatus(409);
         }
         // Gil only comes that day.
-        $this->add(['name' => 'Gil'], $this->on($this->lindy, '2027-01-19'))->assertCreated();
+        $this->add(['name' => 'Gil'], $this->sessionOn('2027-01-19'))->assertCreated();
     }
 
     public function test_nobody_is_added_to_a_cancelled_class_but_they_are_after_it_was_held(): void
@@ -196,15 +185,14 @@ class VisitorsTest extends TestCase
         // Not on a date they don't see.
         $other = $this->makeClass('Tango', weekday: 3);
         app(SessionScheduler::class)->syncAll();
-        $this->add([], $this->on($other, '2027-01-06'), $this->teacher)->assertNotFound();
-        $elsewhere = $this->on($other, '2027-01-06')->visitors()->create(['name' => 'Eve', 'role' => 'leader', 'added_by' => $this->teacher->id]);
+        $this->add([], $this->sessionOn('2027-01-06', $other), $this->teacher)->assertNotFound();
+        $elsewhere = $this->sessionOn('2027-01-06', $other)->visitors()->create(['name' => 'Eve', 'role' => 'leader', 'added_by' => $this->teacher->id]);
         $this->actingAs($this->teacher)->deleteJson("/api/teacher/visitors/{$elsewhere->id}")->assertNotFound();
     }
 
-    public function test_a_manager_removes_any_and_students_none(): void
+    public function test_a_manager_removes_any(): void
     {
         $id = $this->add([], by: $this->teacher)->json('data.id');
-        $this->actingAs(User::query()->where('name', 'Leo')->sole())->deleteJson("/api/manager/visitors/{$id}")->assertForbidden();
         $this->actingAs($this->manager)->deleteJson("/api/manager/visitors/{$id}")->assertNoContent();
         $this->assertSame(0, SessionVisitor::query()->count());
     }

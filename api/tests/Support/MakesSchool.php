@@ -2,11 +2,14 @@
 
 namespace Tests\Support;
 
+use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Discipline;
+use App\Models\Enrolment;
 use App\Models\Room;
 use App\Models\Setting;
 use App\Models\Term;
+use App\Models\User;
 
 /**
  * The parts nearly every test's school has. What a test does not say is a
@@ -51,6 +54,26 @@ trait MakesSchool
             'weekday' => $weekday,
             'starts_at' => $at,
             'duration_minutes' => 60,
+        ]);
+    }
+
+    /** The date of a class on that day; of the test's `$lindy` when it doesn't say which. */
+    protected function sessionOn(string $date, ?DanceClass $class = null): ClassSession
+    {
+        return ClassSession::query()->where('dance_class_id', ($class ?? $this->lindy)->id)->where('date', $date)->sole();
+    }
+
+    /**
+     * In the class for the whole term, unless `$more` has other dates; in the test's `$lindy` and `$term`
+     * when it doesn't say which.
+     *
+     * @param  array<string, mixed>  $more
+     */
+    protected function enrol(User $student, ?string $role, ?DanceClass $class = null, ?Term $term = null, array $more = []): Enrolment
+    {
+        return Enrolment::query()->create($more + [
+            'user_id' => $student->id, 'dance_class_id' => ($class ?? $this->lindy)->id,
+            'term_id' => ($term ?? $this->term)->id, 'role' => $role,
         ]);
     }
 }

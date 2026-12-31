@@ -15,19 +15,20 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /** Settings > System > Health and "Copy diagnostic info". */
 class HealthTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     private User $manager;
 
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::query()->create(['school_name' => 'Swing BCN', 'timezone' => 'Europe/Madrid', 'locale' => 'es']);
+        $this->makeSchool(['school_name' => 'Swing BCN', 'locale' => 'es']);
         $this->manager = User::factory()->manager()->create();
         config(['app.url' => 'https://school.test/classes', 'app.debug' => false]);
     }
@@ -237,13 +238,6 @@ class HealthTest extends TestCase
 
         $this->assertCount(Diagnostics::ERRORS, $errors);
         $this->assertStringEndsWith('Error 40', end($errors));
-    }
-
-    public function test_only_managers_see_it(): void
-    {
-        $student = User::factory()->create();
-        $this->actingAs($student)->getJson('/api/manager/system/health')->assertForbidden();
-        $this->actingAs($student)->getJson('/api/manager/system/diagnostics')->assertForbidden();
     }
 
     public function test_a_text_with_line_breaks_cannot_pass_for_a_log_entry(): void

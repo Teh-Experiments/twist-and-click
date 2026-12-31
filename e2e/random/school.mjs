@@ -41,7 +41,7 @@ export class School {
     this.env = {
       ...process.env,
       ...server,
-      DB_CONNECTION: process.env.DB_CONNECTION ?? 'mariadb',
+      DB_CONNECTION: process.env.DB_CONNECTION ?? 'mysql',
       DB_DATABASE: database,
       PHP_INI_SCAN_DIR: `${process.env.PHP_INI_SCAN_DIR ?? ''}${delimiter}${ini}`,
       RANDOM_CLOCK: this.clock,

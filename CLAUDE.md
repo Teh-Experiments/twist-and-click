@@ -92,8 +92,9 @@ spartan/ui copies in `web/libs/ui`. `pnpm lint:names`
   (`x.component.spec.ts`, `x.utils.spec.ts`). In `web/src/app` every
   component, directive, pipe, service, guard, interceptor, resolver, utils,
   validators and routes file has one; models, configs and import bundles
-  don't need one. In `web/libs/ui` every file has one. No shared spec files
-  that test several components.
+  don't need one. No shared spec files there that test several components.
+  In `web/libs/ui` each family has one spec for all its parts,
+  `<name>/src/<name>.spec.ts`: they only make sense together.
 - `pnpm test:web` fails below 95% statements, branches, functions or lines,
   counted over `web/src/app` and `web/libs/ui` together.
 - `ng generate` from `web/` already produces these names (see
@@ -109,9 +110,10 @@ adding or updating one with the spartan CLI
 (`npx @spartan-ng/cli@<brain version> ui <name>` from `web/`), run
 `pnpm helm:names` from the root: it renames the CLI's files to the rules
 above (moving inline templates to `.html`) and fixes their imports. Then run
-`pnpm exec prettier --write libs/ui` from `web/` and `ng build`, and write a
-spec for each new file (test what it does inside the family it belongs to:
-a select item inside a select, a dialog title inside an open dialog). If the CLI
+`pnpm exec prettier --write libs/ui` from `web/` and `ng build`, and add each
+new part to its family's spec: to the list of parts that keep their classes, and
+a test of what it does, if it does something (a select item inside a select).
+If the CLI
 rewrote a file that was already renamed, the script names both files: move
 the changes into the renamed one and delete the new copy. Import helm code
 only through `@spartan-ng/helm/<name>`.
@@ -184,7 +186,7 @@ only through `@spartan-ng/helm/<name>`.
   never `Outbox` directly, so it goes the way they chose. Tests send to
   `Tests\Support\FakePushService`, never to a real service.
 - What two people could do at once holds the rows first (`User::lock`,
-  `Timetable::change`) and reads again after. Its test uses
+  `TimetableLock::change`) and reads again after. Its test uses
   `Tests\Support\SomeoneElseFirst`, which also fails when the lock goes.
 - A new table or column that says something about a person (a name, a note,
   a request) is forgotten in `App\Support\Privacy\ErasePerson`, with a line in

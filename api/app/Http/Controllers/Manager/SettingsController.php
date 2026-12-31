@@ -9,7 +9,7 @@ use App\Rules\ReadableImage;
 use App\Support\Achievements\Catalogue;
 use App\Support\Demo\DemoMode;
 use App\Support\Schedule\SessionScheduler;
-use App\Support\Schedule\Timetable;
+use App\Support\Schedule\TimetableLock;
 use App\Support\Security\TwoFactor;
 use App\Support\Skins\SkinLibrary;
 use App\Support\Skins\SkinManifest;
@@ -89,7 +89,7 @@ class SettingsController extends Controller
             $data['accent_color'] = strtolower($data['accent_color']);
         }
 
-        $settings = Timetable::change(function () use ($data, $scheduler) {
+        $settings = TimetableLock::change(function () use ($data, $scheduler) {
             $settings = Setting::current();
             $settings->update($data);
             // Class times are local times, so their UTC start changes with the time zone.

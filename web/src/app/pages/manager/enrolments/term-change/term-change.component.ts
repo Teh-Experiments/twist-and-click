@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { CouplesApiService } from '../../../../core/couples-api.service';
 import { LanguageService } from '../../../../core/language.service';
 import { NotifyService } from '../../../../core/notify.service';
@@ -58,6 +59,7 @@ export class TermChangeComponent {
   private readonly dialogs = inject(DialogService);
   private readonly notify = inject(NotifyService);
   private readonly language = inject(LanguageService);
+  private readonly translate = inject(TranslateService);
   private readonly clock = inject(SchoolClockService);
 
   protected readonly loaded = loader(() => this.load());
@@ -97,6 +99,19 @@ export class TermChangeComponent {
   protected readonly ended = computed(
     () => (this.change()?.term?.ends_on ?? '') < this.clock.today(),
   );
+
+  /** "From Autumn to Winter", or when this one ends while there is no next one. */
+  protected readonly subtitle = computed(() => {
+    this.language.follow();
+    const { term, next } = this.change() ?? {};
+    if (!term) return null;
+    const key = next ? 'fromTo' : this.ended() ? 'endedOn' : 'endsOn';
+    return this.translate.instant(`termChange.${key}`, {
+      from: term.name,
+      to: next?.name,
+      date: this.date(term.ends_on),
+    }) as string;
+  });
 
   protected date(iso: string): string {
     return formatDate(iso, this.language.current(), { day: 'numeric', month: 'long' });

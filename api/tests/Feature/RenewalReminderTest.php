@@ -38,12 +38,6 @@ class RenewalReminderTest extends TestCase
         $this->lindy = $this->makeClass(level: 'Open');
     }
 
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
     public function test_only_active_students_not_in_the_term_get_it(): void
     {
         Mail::fake();
@@ -97,10 +91,16 @@ class RenewalReminderTest extends TestCase
         $this->assertSame(0, OutboxMessage::query()->count());
     }
 
-    public function test_only_managers_can_send_it(): void
+    public function test_the_same_reminder_sent_twice_is_one_email(): void
     {
-        $this->actingAs(User::factory()->create());
-
-        $this->postJson('/api/manager/students/reminders', ['term_id' => $this->spring->id, 'ids' => [1]])->assertForbidden();
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'mail.example.com']);
+        Mail::fake();
+        $ana = User::factory()->create();
+        $this->enrol($ana, 'leader', null, $this->autumn);
+        $remind = fn () => $this->postJson('/api/manager/students/reminders', ['term_id' => $this->spring->id, 'ids' => [$ana->id]]);
+        $remind()->assertJsonPath('sent', 1);
+        $remind()->assertJsonPath('sent', 0)->assertJsonPath('skipped', 1);
+        CarbonImmutable::setTestNow('2027-01-04 10:02:00');
+        $remind()->assertJsonPath('sent', 1);
     }
 }

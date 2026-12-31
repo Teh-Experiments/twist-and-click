@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { SessionService } from '../../../../core/session.service';
 import { storeFlag, storedFlag } from '../../../../shared/stored-flag.utils';
-import { PushOfferComponent } from '../../../../shared/notifications/push-offer/push-offer.component';
+import { HomeOfferComponent } from '../../../../shared/home-offer/home-offer.component';
 import { UI } from '../../../../shared/ui.imports';
 
 /**
@@ -12,7 +12,7 @@ import { UI } from '../../../../shared/ui.imports';
  */
 @Component({
   selector: 'app-welcome-card',
-  imports: [UI, PushOfferComponent],
+  imports: [UI, HomeOfferComponent],
   host: { class: 'block' },
   templateUrl: './welcome-card.component.html',
   styleUrl: './welcome-card.component.scss',

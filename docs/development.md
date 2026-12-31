@@ -293,24 +293,25 @@ imports.
 
 ### Frontend structure
 
-The same rules hold in `web/src/app` and in the spartan copies in
+The same names hold in `web/src/app` and in the spartan copies in
 `web/libs/ui` (see `CLAUDE.md` for the full list). Every component has its own
-folder with four files of the same name: `x.component.ts`,
-`x.component.html`, `x.component.scss` and `x.component.spec.ts`. Logic that
+folder with files of the same name: `x.component.ts`, `x.component.html`,
+`x.component.scss` and, in the app, `x.component.spec.ts`. Logic that
 is not about the template goes beside it in a `*.service.ts` (data loading,
 calculations), and the other files say what they hold in their suffix:
 `*.directive.ts`, `*.pipe.ts`, `*.guard.ts`, `*.interceptor.ts`,
 `*.model.ts` (types), `*.utils.ts` (plain functions), `*.config.ts` (static
 lists), `*.token.ts` (injection tokens). One Angular class per file.
-Every file in `web/libs/ui` has its spec too, and the 95% coverage gate
-counts the app and `web/libs/ui` together. `pnpm lint:names`
+In `web/libs/ui` a family of parts (a dialog, its title, its buttons...) shares
+one spec, `<name>/src/<name>.spec.ts`. The 95% coverage gate counts the app and
+`web/libs/ui` together. `pnpm lint:names`
 (`scripts/check-file-names.mjs`, also in CI) fails when a file breaks them.
 
 ```
 web/src/app/
   core/       app-wide services, API clients, guards, models, icons
   layout/     the shell (menus, bottom bar) and the update panel
-  pages/      one folder per screen: auth, install, manager, student, profile
+  pages/      one folder per area: auth, events, install, manager, notices, profile, student, teacher
   shared/     dialogs, lists and utils used by several screens; shared/ui/ for small pieces
 web/src/testing/  helpers and fixtures for the specs
 ```
@@ -371,17 +372,24 @@ Larastan reads each model's `casts()` and the relation types in their
 CI runs the API tests on SQLite, MySQL 8.0, MariaDB 10.6 and MariaDB 10.11,
 some on PHP 8.3 and some on the newest PHP (see [What CI runs](#what-ci-runs)). To run them on MySQL or MariaDB locally, point the
 `DB_*` variables at an empty database, for example
-`DB_CONNECTION=mariadb DB_DATABASE=dance_test DB_USERNAME=root DB_PASSWORD=root pnpm test:api`
-(the tests wipe it).
+`DB_CONNECTION=mysql DB_DATABASE=dance_test DB_USERNAME=root DB_PASSWORD=root pnpm test:api`
+(the tests wipe it). MariaDB goes by `mysql` too, as in every school's `.env`.
 
 The trait `Tests\Support\MakesSchool` makes the settings, terms and classes a
-test needs (`$this->makeClass('Balboa', weekday: 4)`): say only what matters to
-the test, so a new required column is one edit.
+test needs (`$this->makeClass('Balboa', weekday: 4)`), enrols a student
+(`$this->enrol($ana, 'leader')`) and finds a class's date
+(`$this->sessionOn('2027-01-12')`): say only what matters to the test, so a new
+required column is one edit. `Tests\Support\SmallSchoolTestCase` has all of it
+in place already: extend it when any small school will do.
+
+A test goes in the file of the feature whose rule it checks, also when the case
+is rare, refused, or two people at once: whoever changes how absences work
+reads `AbsenceTest`, not a file of odd cases.
 
 Two people pressing at once is tested in one process: the trait
 `Tests\Support\SomeoneElseFirst` runs a second request just as the first is
 about to hold a row, and fails when it never holds it (see
-`AtTheSameTimeTest`). SQLite ignores locks, so without it a lock taken away by
+`EnrolmentTest`). SQLite ignores locks, so without it a lock taken away by
 mistake would pass every test.
 
 A test for a bug that was fixed is worth keeping only if it notices the bug:
@@ -471,14 +479,18 @@ pnpm random:night               # nine long runs, three at once; about half an h
   and the rule says so.
 - **A new feature** that students or managers change records with needs an
   action (`actions-*.mjs`), and a rule if there is something it must never do.
+  A run fails when an action was refused twenty times, always with the same
+  words, and never accepted: the API may have come to ask for something the run
+  doesn't send. Only a long run tries the rare ones that often.
 
 ### What CI runs
 
 To save GitHub minutes, a small first job (`scripts/ci-plan.mjs`) picks what
 each change needs:
 
-- **A pull request** runs the jobs for the files it changes. With API changes
-  that is PHP 8.3 on SQLite (with the style checks and the 95% coverage gate)
+- **A pull request** runs the jobs for the files it changes. With changes
+  to the API, or to what its tests read (the web app's texts, icons, limits and
+  design tokens), that is PHP 8.3 on SQLite (with the style checks and the 95% coverage gate)
   and the newest PHP on MySQL; a new migration or a
   change in the API's packages adds both MariaDB versions. A new push stops the
   run of the one before.
@@ -487,6 +499,9 @@ each change needs:
 - **Every night** runs the audit and, when main has changed, both MariaDB
   versions, the release zip test and the demo's container.
 - **Actions > CI > Run workflow** runs everything, on any branch.
+
+The random runs are in none of these: start one by hand (`pnpm random:night`)
+before a release and after a change to how people enrol, pair up or take spots.
 
 A file that no rule in the script knows runs everything.
 `node scripts/ci-plan.mjs <path>...` shows what a change to those files runs.

@@ -7,9 +7,10 @@ use App\Models\Term;
 use App\Support\Partners\Couples;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
+use Tests\Support\SmallSchoolTestCase;
 
 /** A price for the two of a couple together, and what each owes in Statistics > Income. */
-class CouplePricesTest extends CouplesTestCase
+class CouplePricesTest extends SmallSchoolTestCase
 {
     protected function setUp(): void
     {

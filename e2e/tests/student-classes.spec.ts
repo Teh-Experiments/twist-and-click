@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { choose, login } from './helpers';
+import { choose, day, login } from './helpers';
 
 test("a manager changes a class's role and dates on the student's page", async ({ page }) => {
   await login(page, 'manager');
@@ -75,7 +75,6 @@ test('a holiday says which classes it cancels before it is saved', async ({ page
   await page.getByRole('button', { name: 'Nuevo festivo' }).click();
   const dialog = page.getByRole('dialog');
   // A whole week, two weeks from now: some class falls in it, or the term is over by then.
-  const day = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   await dialog.getByLabel('Nombre').fill('Obras en la sala');
   await dialog.getByLabel('Primer día').fill(day(14));
   await dialog.getByLabel('Último día').fill(day(20));
@@ -89,7 +88,6 @@ test('a cancelled class and a deleted holiday offer to say the classes are back 
   page,
 }) => {
   await login(page, 'manager');
-  const day = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   const range = `from=${day(3)}&to=${day(10)}`;
   const { data } = await (await page.request.get(`/api/manager/sessions?${range}`)).json();
   const session = data.find((s: { status: string }) => s.status === 'scheduled');

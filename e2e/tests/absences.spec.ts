@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { login } from './helpers';
+import { day, login } from './helpers';
 
 test('a student says they cannot come to a class, then takes it back', async ({ page }) => {
   await login(page, 'student');
@@ -23,7 +23,6 @@ test('a student who will be away tells the school about every class at once', as
   await page.goto('/student/absences');
   await page.getByRole('button', { name: 'Voy a estar fuera' }).click();
   const dialog = page.getByRole('dialog');
-  const day = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   await dialog.getByLabel('Primer día').fill(day(8));
   await dialog.getByLabel('Último día').fill(day(28));
   const send = dialog.getByRole('button', { name: /^Avisar de \d+ clases$/ });

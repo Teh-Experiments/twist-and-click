@@ -9,9 +9,10 @@ use App\Models\Term;
 use App\Models\User;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
+use Tests\Support\SmallSchoolTestCase;
 
 /** How many students a class takes in a term, instead of what its room holds. The lindy class's room holds two. */
-class ClassLimitsTest extends CouplesTestCase
+class ClassLimitsTest extends SmallSchoolTestCase
 {
     protected function setUp(): void
     {
@@ -156,11 +157,6 @@ class ClassLimitsTest extends CouplesTestCase
         $this->assertSame([$this->lindy->id => 8], ClassLimit::query()->pluck('max_students', 'dance_class_id')->all());
         $this->deleteJson("/api/manager/terms/{$spring->id}")->assertNoContent();
         $this->assertSame(0, ClassLimit::query()->count());
-    }
-
-    public function test_only_managers_see_them(): void
-    {
-        $this->actingAs($this->ana)->getJson('/api/manager/class-limits')->assertForbidden();
     }
 
     public function test_the_capacity_is_that_of_the_room_the_class_has_in_the_term(): void

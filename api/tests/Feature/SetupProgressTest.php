@@ -7,18 +7,19 @@ use App\Models\User;
 use App\Support\Demo\DemoSchool;
 use App\Support\System\ScheduledTask;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 class SetupProgressTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     private User $manager;
 
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::query()->create(['school_name' => 'Swing', 'timezone' => 'Europe/Madrid', 'locale' => 'es']);
+        $this->makeSchool(['locale' => 'es']);
         $this->manager = User::factory()->manager()->create();
         config(['mail.default' => 'log']);
     }

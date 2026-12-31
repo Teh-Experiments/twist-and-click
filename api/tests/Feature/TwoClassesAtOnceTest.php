@@ -6,13 +6,14 @@ use App\Models\DanceClass;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Testing\TestResponse;
+use Tests\Support\SmallSchoolTestCase;
 
 /**
  * Saving a weekly class that leaves someone with two classes at the same hour
  * says who, and is saved once the manager agrees. Today is Monday 11 January
  * 2027; Lindy hop is on Tuesdays and Balboa on Thursdays, both at 19:00.
  */
-class TwoClassesAtOnceTest extends CouplesTestCase
+class TwoClassesAtOnceTest extends SmallSchoolTestCase
 {
     private Room $small;
 

@@ -53,11 +53,11 @@ class BundlePricesTest extends TestCase
         ] + $extra)->assertOk();
     }
 
-    private function enrol(string $name, array $classes, array $extra = []): User
+    private function studentIn(string $name, array $classes, array $extra = []): User
     {
         $user = User::factory()->create(['name' => $name]);
         foreach ($classes as $i) {
-            Enrolment::query()->create(['user_id' => $user->id, 'dance_class_id' => $this->classes[$i]->id, 'term_id' => $this->term->id] + $extra);
+            $this->enrol($user, null, $this->classes[$i], more: $extra);
         }
 
         return $user;
@@ -119,13 +119,13 @@ class BundlePricesTest extends TestCase
     public function test_income_charges_each_student_the_bundle_for_their_classes(): void
     {
         $this->saveBundles();
-        $this->enrol('One', [0]);
-        $this->enrol('Two', [0, 1]);
-        $this->enrol('Three', [0, 1, 2]);
+        $this->studentIn('One', [0]);
+        $this->studentIn('Two', [0, 1]);
+        $this->studentIn('Three', [0, 1, 2]);
         // Five classes: a Pass (3) and a Regular (2).
-        $this->enrol('Five', [0, 1, 2, 3, 4]);
+        $this->studentIn('Five', [0, 1, 2, 3, 4]);
         // Pays the term at once: Regular, 216 for the term.
-        $this->enrol('Term', [3, 4], ['price_unit' => 'term']);
+        $this->studentIn('Term', [3, 4], ['price_unit' => 'term']);
 
         $res = $this->getJson('/api/manager/stats/income?year=2027')->assertOk();
         // Each month: 45 + 80 + 111 + (111 + 80), and 216 for the term spread over its 90 days.
@@ -145,7 +145,7 @@ class BundlePricesTest extends TestCase
         $this->saveBundles();
         // An Iniciación class at 40 a month, on its own.
         $this->term->classPrices()->create(['dance_class_id' => $this->classes[4]->id, 'price_unit' => 'month', 'price' => 40]);
-        $this->enrol('Ana', [3, 4]);
+        $this->studentIn('Ana', [3, 4]);
 
         $res = $this->getJson('/api/manager/stats/income?year=2027')->assertOk();
         $this->assertEqualsWithDelta(45 + 40, $res->json('months.0.enrolled'), 0.01);
@@ -155,7 +155,7 @@ class BundlePricesTest extends TestCase
     public function test_a_second_class_mid_term_moves_the_student_to_the_bigger_bundle(): void
     {
         $this->saveBundles();
-        $ana = $this->enrol('Ana', [0]);
+        $ana = $this->studentIn('Ana', [0]);
         Enrolment::query()->create(['user_id' => $ana->id, 'dance_class_id' => $this->classes[1]->id, 'term_id' => $this->term->id, 'starts_on' => '2027-02-01']);
 
         $res = $this->getJson('/api/manager/stats/income?year=2027')->assertOk();
@@ -170,7 +170,7 @@ class BundlePricesTest extends TestCase
             'options' => [['price_unit' => 'month', 'price' => 45]], 'classes' => [],
             'bundles' => [['name' => 'Regular', 'classes' => 2, 'prices' => [['price_unit' => 'month', 'price' => 80]]]],
         ])->assertOk();
-        $this->enrol('Ana', [0, 1, 2]);
+        $this->studentIn('Ana', [0, 1, 2]);
 
         $res = $this->getJson('/api/manager/stats/income?year=2027')->assertOk();
         $this->assertEqualsWithDelta(80 + 45, $res->json('months.0.enrolled'), 0.01);
@@ -198,7 +198,7 @@ class BundlePricesTest extends TestCase
     public function test_a_place_already_given_does_not_confirm_the_classes_still_to_renew(): void
     {
         $this->saveBundles();
-        $ana = $this->enrol('Ana', [0, 1]);
+        $ana = $this->studentIn('Ana', [0, 1]);
         $next = $this->makeTerm('Spring', '2027-04-01', '2027-06-30', 'quarterly', ['price_unit' => 'month']);
         $next->prices()->create(['price_unit' => 'month', 'price' => 45]);
         foreach (['Regular' => [2, 80], 'Pass' => [3, 111]] as $name => [$classes, $price]) {

@@ -9,7 +9,6 @@ use App\Models\Discipline;
 use App\Models\Enrolment;
 use App\Models\RecoveryUse;
 use App\Models\Room;
-use App\Models\Setting;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Demo\DemoSchool;
@@ -17,12 +16,13 @@ use App\Support\Demo\DemoSchoolHistory;
 use App\Support\Progress\StudentLevels;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /** The example school has a year behind it, so progress and badges have something to show. */
 class DemoSchoolHistoryTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     private User $student;
 
@@ -30,7 +30,7 @@ class DemoSchoolHistoryTest extends TestCase
     {
         parent::setUp();
         CarbonImmutable::setTestNow('2026-11-18 10:00:00');
-        Setting::query()->create(['school_name' => 'Swing', 'timezone' => 'Europe/Madrid', 'locale' => 'es']);
+        $this->makeSchool(['locale' => 'es']);
         $this->student = User::factory()->create(['email' => 'me@example.com']);
         app(DemoSchool::class)->build($this->student);
     }

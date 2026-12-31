@@ -7,7 +7,6 @@ use App\Enums\SessionStatus;
 use App\Models\Absence;
 use App\Models\ClassCouple;
 use App\Models\ClassSession;
-use App\Models\DanceClass;
 use App\Models\Setting;
 use App\Models\StudentPause;
 use App\Models\Term;
@@ -15,13 +14,14 @@ use App\Models\User;
 use App\Support\Schedule\PastTimes;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
+use Tests\Support\SmallSchoolTestCase;
 
 /**
  * "My classes" of a student. Today is Wednesday 27 January 2027: Lindy hop,
  * on Tuesdays, has been held on the 5th, 12th, 19th and 26th, and four dates
  * are left in February.
  */
-class StudentClassesTest extends CouplesTestCase
+class StudentClassesTest extends SmallSchoolTestCase
 {
     protected function setUp(): void
     {
@@ -32,14 +32,9 @@ class StudentClassesTest extends CouplesTestCase
         CarbonImmutable::setTestNow('2027-01-27 10:00:00');
     }
 
-    private function on(string $date, ?DanceClass $class = null): ClassSession
-    {
-        return ClassSession::query()->where('dance_class_id', ($class ?? $this->lindy)->id)->where('date', $date)->firstOrFail();
-    }
-
     private function absent(string $date, bool $late = false): void
     {
-        $session = $this->on($date);
+        $session = $this->sessionOn($date);
         Absence::query()->create([
             'user_id' => $this->ana->id, 'class_session_id' => $session->id, 'late' => $late,
             'noticed_at' => $session->starts_at->subHours($late ? 1 : 24),
@@ -59,7 +54,7 @@ class StudentClassesTest extends CouplesTestCase
     {
         $this->enrol($this->ben, 'leader');
         ClassCouple::query()->create(['dance_class_id' => $this->lindy->id, 'term_id' => $this->term->id, 'first_user_id' => $this->ana->id, 'second_user_id' => $this->ben->id]);
-        $this->on('2027-02-09')->update(['status' => SessionStatus::Cancelled, 'cancel_reason' => CancelReason::Manual]);
+        $this->sessionOn('2027-02-09')->update(['status' => SessionStatus::Cancelled, 'cancel_reason' => CancelReason::Manual]);
         $this->absent('2027-02-16');
 
         $res = $this->actingAs($this->ana)->getJson('/api/student/classes/overview')->assertOk()
@@ -114,7 +109,7 @@ class StudentClassesTest extends CouplesTestCase
         $spring = $this->spring();
         $this->enrol($this->ana, 'follower', term: $spring);
         // The last date of the winter was at another hour, on its own; since then the class is on Fridays.
-        $this->on('2027-02-23')->update(['own_starts_at' => '18:00']);
+        $this->sessionOn('2027-02-23')->update(['own_starts_at' => '18:00']);
         CarbonImmutable::setTestNow('2027-03-10 10:00:00');
         $this->lindy->update(['weekday' => 5, 'starts_at' => '20:30']);
         $read = 0;
@@ -215,7 +210,6 @@ class StudentClassesTest extends CouplesTestCase
         $this->getJson("/api/student/classes/{$this->lindy->id}?term_id=x")->assertUnprocessable();
         $this->actingAs($this->eva)->getJson("/api/student/classes/{$this->lindy->id}")->assertNotFound();
         $this->getJson('/api/student/classes/overview')->assertOk()->assertJsonCount(0, 'current');
-        $this->actingAs($this->manager)->getJson('/api/student/classes/overview')->assertForbidden();
         $this->actingAs(User::factory()->create(['active' => false]))->getJson('/api/student/classes/overview')->assertUnauthorized();
     }
 

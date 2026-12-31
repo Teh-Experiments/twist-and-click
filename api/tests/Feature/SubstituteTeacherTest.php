@@ -15,13 +15,14 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Tests\Support\SmallSchoolTestCase;
 use Tests\Support\SomeoneElseFirst;
 
 /**
  * Someone else teaches one date of a weekly class. Lucy teaches Lindy hop, on
  * Tuesdays at 19:00; Marc teaches nothing. Today is Monday 11 January.
  */
-class SubstituteTeacherTest extends CouplesTestCase
+class SubstituteTeacherTest extends SmallSchoolTestCase
 {
     use SomeoneElseFirst;
 
@@ -254,7 +255,6 @@ class SubstituteTeacherTest extends CouplesTestCase
     {
         $this->teach([$this->ana])->assertJsonValidationErrors('teacher_ids.0');
         $this->teach([], ['teacher_name' => 'www.example.com'])->assertJsonValidationErrors('teacher_name');
-        $this->actingAs($this->lucy)->putJson("/api/manager/sessions/{$this->date->id}/teachers", ['teacher_ids' => []])->assertForbidden();
         CarbonImmutable::setTestNow('2027-01-19 18:10:00');
         $this->teach([$this->marc])->assertUnprocessable()->assertJsonPath('message', __('school.date_started_teachers'));
     }

@@ -51,7 +51,7 @@ class StatsTest extends TestCase
         $enrol($soloThu, null, $january, 'Sam');
         $enrol($lindyTue, 'leader', $december, 'Old');
 
-        $session = fn (DanceClass $c, string $date) => ClassSession::query()->where('dance_class_id', $c->id)->where('date', $date)->firstOrFail();
+        $session = fn (DanceClass $c, string $date) => $this->sessionOn($date, $c);
         $absent = fn (User $u, ClassSession $s, bool $late) => Absence::query()->create(['user_id' => $u->id, 'class_session_id' => $s->id, 'noticed_at' => now(), 'late' => $late]);
         $absent($fran, $session($lindyTue, '2027-01-05'), false);
         $absent($fran, $session($lindyTue, '2027-01-12'), true);
@@ -102,7 +102,16 @@ class StatsTest extends TestCase
 
         // Without a term it uses the current one.
         $this->getJson('/api/manager/stats')->assertJsonPath('term.name', 'January');
+    }
 
-        CarbonImmutable::setTestNow();
+    public function test_a_school_without_terms_has_no_statistics_and_no_goals(): void
+    {
+        $this->makeSchool();
+        $class = $this->makeClass();
+        $this->actingAs(User::factory()->manager()->create());
+        $this->getJson('/api/manager/stats')->assertNotFound();
+        $this->getJson('/api/manager/stats/classes/'.$class->id)->assertNotFound();
+        $this->actingAs(User::factory()->create())->putJson('/api/student/goal', ['classes' => 5, 'term_id' => 1])
+            ->assertUnprocessable()->assertJsonPath('message', __('students.no_term'));
     }
 }

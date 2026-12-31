@@ -11,17 +11,20 @@ use App\Models\Room;
 use App\Models\Setting;
 use App\Models\Term;
 use App\Models\User;
+use App\Support\Enrolment\Enrolments;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Validation\ValidationException;
 use Tests\Support\MakesSchool;
+use Tests\Support\SomeoneElseFirst;
 use Tests\TestCase;
 
 /** Enrolments, term renewal and the student calendar. Today is Monday 2027-01-04. */
 class EnrolmentTest extends TestCase
 {
-    use MakesSchool, RefreshDatabase;
+    use MakesSchool, RefreshDatabase, SomeoneElseFirst;
 
     private User $manager;
 
@@ -51,13 +54,7 @@ class EnrolmentTest extends TestCase
         $this->actingAs($this->manager);
     }
 
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
-    private function enrol(User $student, DanceClass $class, ?string $role = 'follower', ?Term $term = null)
+    private function postEnrolment(User $student, DanceClass $class, ?string $role = 'follower', ?Term $term = null)
     {
         return $this->postJson('/api/manager/enrolments', [
             'user_id' => $student->id, 'dance_class_id' => $class->id,
@@ -67,9 +64,9 @@ class EnrolmentTest extends TestCase
 
     public function test_enrol_with_role_and_see_roster_and_counts(): void
     {
-        $this->enrol($this->lola, $this->lindyTue, 'follower')->assertCreated()->assertJsonPath('data.role', 'follower');
-        $this->enrol(User::factory()->create(['name' => 'Pepe']), $this->lindyTue, 'leader')->assertCreated();
-        $this->enrol(User::factory()->create(['name' => 'Ana']), $this->lindyTue, 'both')->assertCreated();
+        $this->postEnrolment($this->lola, $this->lindyTue, 'follower')->assertCreated()->assertJsonPath('data.role', 'follower');
+        $this->postEnrolment(User::factory()->create(['name' => 'Pepe']), $this->lindyTue, 'leader')->assertCreated();
+        $this->postEnrolment(User::factory()->create(['name' => 'Ana']), $this->lindyTue, 'both')->assertCreated();
 
         $this->getJson("/api/manager/classes/{$this->lindyTue->id}/enrolments?term_id={$this->winter->id}")
             ->assertJsonCount(3, 'data')
@@ -84,31 +81,31 @@ class EnrolmentTest extends TestCase
 
     public function test_partnered_classes_need_a_role_and_individual_ones_have_none(): void
     {
-        $this->enrol($this->lola, $this->lindyTue, null)->assertJsonValidationErrors('role');
+        $this->postEnrolment($this->lola, $this->lindyTue, null)->assertJsonValidationErrors('role');
 
-        $this->enrol(User::factory()->create(), $this->soloTue, 'leader')
+        $this->postEnrolment(User::factory()->create(), $this->soloTue, 'leader')
             ->assertCreated()
             ->assertJsonPath('data.role', null);
     }
 
     public function test_no_double_enrolment_and_no_time_clash(): void
     {
-        $this->enrol($this->lola, $this->lindyTue)->assertCreated();
-        $this->enrol($this->lola, $this->lindyTue)->assertJsonValidationErrors('user_id');
+        $this->postEnrolment($this->lola, $this->lindyTue)->assertCreated();
+        $this->postEnrolment($this->lola, $this->lindyTue)->assertJsonValidationErrors('user_id');
 
         // Solo jazz on Tuesday 19:30 overlaps Lindy hop 19:00-20:00.
-        $this->enrol($this->lola, $this->soloTue, null)->assertJsonValidationErrors('dance_class_id');
+        $this->postEnrolment($this->lola, $this->soloTue, null)->assertJsonValidationErrors('dance_class_id');
     }
 
     public function test_only_active_students_can_be_enrolled(): void
     {
-        $this->enrol(User::factory()->inactive()->create(), $this->lindyTue)->assertJsonValidationErrors('user_id');
-        $this->enrol($this->manager, $this->lindyTue)->assertJsonValidationErrors('user_id');
+        $this->postEnrolment(User::factory()->inactive()->create(), $this->lindyTue)->assertJsonValidationErrors('user_id');
+        $this->postEnrolment($this->manager, $this->lindyTue)->assertJsonValidationErrors('user_id');
     }
 
     public function test_change_role_and_remove(): void
     {
-        $id = $this->enrol($this->lola, $this->lindyTue)->json('data.id');
+        $id = $this->postEnrolment($this->lola, $this->lindyTue)->json('data.id');
 
         $this->putJson("/api/manager/enrolments/$id", ['role' => 'leader'])->assertJsonPath('data.role', 'leader');
         $this->deleteJson("/api/manager/enrolments/$id")->assertNoContent();
@@ -119,8 +116,8 @@ class EnrolmentTest extends TestCase
     {
         $spring = $this->makeTerm('Spring', '2027-02-01', '2027-02-28');
         $gone = User::factory()->create();
-        $this->enrol($this->lola, $this->lindyTue, 'leader')->assertCreated();
-        $this->enrol($gone, $this->lindyTue)->assertCreated();
+        $this->postEnrolment($this->lola, $this->lindyTue, 'leader')->assertCreated();
+        $this->postEnrolment($gone, $this->lindyTue)->assertCreated();
         $gone->update(['active' => false]);
 
         $this->postJson("/api/manager/terms/{$spring->id}/renew", ['from_term_id' => $this->winter->id])
@@ -137,8 +134,8 @@ class EnrolmentTest extends TestCase
         $spring = $this->makeTerm('Spring', '2027-02-01', '2027-02-28');
         $zoe = User::factory()->create(['name' => 'Zoe']);
         $abe = User::factory()->create(['name' => 'Abe']);
-        $this->enrol($zoe, $this->lindyTue, 'leader')->assertCreated();
-        $this->enrol($abe, $this->lindyTue, 'follower')->assertCreated();
+        $this->postEnrolment($zoe, $this->lindyTue, 'leader')->assertCreated();
+        $this->postEnrolment($abe, $this->lindyTue, 'follower')->assertCreated();
         $url = "/api/manager/terms/{$spring->id}";
 
         $this->getJson("$url/renewable?from_term_id={$this->winter->id}")->assertOk()
@@ -162,7 +159,7 @@ class EnrolmentTest extends TestCase
 
     public function test_student_sees_their_sessions_holidays_and_classes(): void
     {
-        $this->enrol($this->lola, $this->lindyTue, 'follower')->assertCreated();
+        $this->postEnrolment($this->lola, $this->lindyTue, 'follower')->assertCreated();
 
         $this->actingAs($this->lola);
         $res = $this->getJson('/api/student/sessions?from=2027-01-04&to=2027-01-31')->assertOk();
@@ -180,18 +177,16 @@ class EnrolmentTest extends TestCase
 
     public function test_students_only_see_their_own_classes(): void
     {
-        $this->enrol(User::factory()->create(), $this->lindyTue)->assertCreated();
+        $this->postEnrolment(User::factory()->create(), $this->lindyTue)->assertCreated();
 
         $this->actingAs($this->lola)
             ->getJson('/api/student/sessions?from=2027-01-04&to=2027-01-31')
             ->assertJsonCount(0, 'data');
-
-        $this->getJson('/api/manager/students')->assertForbidden();
     }
 
     public function test_student_detail_lists_enrolments(): void
     {
-        $this->enrol($this->lola, $this->lindyTue)->assertCreated();
+        $this->postEnrolment($this->lola, $this->lindyTue)->assertCreated();
 
         $this->getJson("/api/manager/students/{$this->lola->id}")
             ->assertJsonPath('data.enrolments.0.class.level.name', 'Beginners')
@@ -210,8 +205,8 @@ class EnrolmentTest extends TestCase
             'room_id' => Room::query()->where('name', 'Small')->value('id'), 'weekday' => 2, 'starts_at' => '19:00', 'duration_minutes' => 30,
         ]);
         app(SessionScheduler::class)->syncAll();
-        $id = $this->enrol($this->lola, $this->lindyTue)->json('data.id');
-        $this->enrol($this->lola, $this->lindyTue, 'follower', $spring)->assertCreated();
+        $id = $this->postEnrolment($this->lola, $this->lindyTue)->json('data.id');
+        $this->postEnrolment($this->lola, $this->lindyTue, 'follower', $spring)->assertCreated();
 
         CarbonImmutable::setTestNow('2027-01-06 10:00:00');
         $this->postJson("/api/manager/enrolments/{$id}/move", ['dance_class_id' => $this->lindyTue->id, 'role' => 'leader'])->assertStatus(422);
@@ -242,9 +237,9 @@ class EnrolmentTest extends TestCase
 
     public function test_a_holiday_shows_what_it_cancels_and_emails_each_person_once(): void
     {
-        $this->enrol($this->lola, $this->lindyTue)->assertCreated();
+        $this->postEnrolment($this->lola, $this->lindyTue)->assertCreated();
         $solista = User::factory()->create(['name' => 'Solista', 'locale' => 'es']);
-        $this->enrol($solista, $this->soloTue, null)->assertCreated();
+        $this->postEnrolment($solista, $this->soloTue, null)->assertCreated();
         $teacher = User::factory()->create(['name' => 'Profe', 'role' => 'teacher']);
         $this->lindyTue->teachers()->attach($teacher->id);
 
@@ -279,5 +274,20 @@ class EnrolmentTest extends TestCase
         $this->putJson("/api/manager/holidays/{$id}", ['name' => 'Snow', 'starts_on' => '2027-01-11', 'ends_on' => '2027-01-31', 'notify' => true])
             ->assertOk()->assertJsonPath('emails', 0);
         $this->assertSame(3, OutboxMessage::query()->count());
+    }
+
+    public function test_a_student_deactivated_meanwhile_is_not_enrolled(): void
+    {
+        $old = $this->lola->fresh();
+        $this->lola->update(['active' => false]);
+        $this->expectException(ValidationException::class);
+        app(Enrolments::class)->enrol($old, $this->lindyTue, $this->winter, ['role' => 'leader']);
+    }
+
+    public function test_a_student_is_not_enrolled_twice(): void
+    {
+        $this->someoneElseFirst('users', fn () => app(Enrolments::class)->enrol($this->lola, $this->lindyTue, $this->winter, ['role' => 'leader']));
+
+        $this->postEnrolment($this->lola, $this->lindyTue, 'leader')->assertUnprocessable()->assertJsonPath('message', 'This student is already in this class for that term.');
     }
 }

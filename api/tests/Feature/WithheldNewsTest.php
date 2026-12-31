@@ -10,9 +10,10 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Tests\Support\FakePushService;
+use Tests\Support\SmallSchoolTestCase;
 
 /** News that is no longer true when its turn comes (LooksAgain) is not sent, and the app doesn't say it either. */
-class WithheldNewsTest extends CouplesTestCase
+class WithheldNewsTest extends SmallSchoolTestCase
 {
     protected function setUp(): void
     {

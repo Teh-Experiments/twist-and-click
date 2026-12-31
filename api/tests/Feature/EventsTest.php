@@ -56,12 +56,6 @@ class EventsTest extends TestCase
         app(SessionScheduler::class)->syncAll();
     }
 
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
     public function test_an_event_saved_without_naming_its_button_still_opens(): void
     {
         $this->actingAs($this->manager);
@@ -200,7 +194,6 @@ class EventsTest extends TestCase
         $res->assertJsonPath('seen_at', null);
         $this->getJson('/api/events/'.$draft)->assertNotFound();
         $this->get('/api/events/'.$draft.'/poster')->assertNotFound();
-        $this->getJson('/api/manager/events')->assertForbidden();
 
         $this->postJson('/api/events/seen')->assertOk();
         $this->assertNotNull($this->ana->fresh()->events_seen_at);
@@ -349,5 +342,17 @@ class EventsTest extends TestCase
                 ->assertUnprocessable()->assertJsonValidationErrors(['poster']);
         }
         $this->assertSame(0, Event::query()->count());
+    }
+
+    public function test_a_draft_and_its_poster_are_only_for_managers(): void
+    {
+        $event = Event::query()->create(['name' => 'Social', 'kind' => 'social', 'state' => 'draft']);
+        $event->poster()->create(['image' => 'data:image/png;base64,'.base64_encode('png'), 'fingerprint' => 'abc']);
+        $this->actingAs($this->ana)->getJson("/api/events/$event->id")->assertNotFound();
+        $this->get("/api/events/$event->id/poster")->assertNotFound();
+        $this->actingAs($this->manager)->get("/api/events/$event->id/poster")->assertOk();
+
+        $event->poster()->delete();
+        $this->get("/api/events/$event->id/poster")->assertNotFound();
     }
 }

@@ -6,7 +6,6 @@ use App\Enums\SessionStatus;
 use App\Models\Absence;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
-use App\Models\Enrolment;
 use App\Models\Holiday;
 use App\Models\Setting;
 use App\Models\Term;
@@ -31,7 +30,7 @@ class AbsenceTest extends TestCase
 
     private User $lola;
 
-    private Term $winter;
+    private Term $term;
 
     private DanceClass $lindy;
 
@@ -45,29 +44,13 @@ class AbsenceTest extends TestCase
         $this->manager = User::factory()->manager()->create();
         $this->lola = User::factory()->create(['name' => 'Lola']);
 
-        $this->winter = $this->makeTerm('Winter', '2027-01-04', '2027-01-31');
+        $this->term = $this->makeTerm('Winter', '2027-01-04', '2027-01-31');
         Holiday::query()->create(['name' => 'Fiesta', 'starts_on' => '2027-01-19', 'ends_on' => '2027-01-19']);
         $this->lindy = $this->makeClass();
         app(SessionScheduler::class)->syncAll();
         $this->tuesday = $this->sessionOn('2027-01-05');
 
         $this->enrol($this->lola, 'follower');
-    }
-
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
-    private function sessionOn(string $date): ClassSession
-    {
-        return ClassSession::query()->where('dance_class_id', $this->lindy->id)->where('date', $date)->firstOrFail();
-    }
-
-    private function enrol(User $student, ?string $role): void
-    {
-        Enrolment::query()->create(['user_id' => $student->id, 'dance_class_id' => $this->lindy->id, 'term_id' => $this->winter->id, 'role' => $role]);
     }
 
     private function report(?ClassSession $session = null)
@@ -234,12 +217,6 @@ class AbsenceTest extends TestCase
         $id = Absence::query()->value('id');
         $this->deleteJson("/api/manager/absences/{$id}")->assertNoContent();
         $this->getJson("/api/manager/students/{$this->lola->id}/absences")->assertOk()->assertJsonPath('recoveries', 0)->assertJsonCount(0, 'data');
-    }
-
-    public function test_students_cannot_use_manager_absence_routes(): void
-    {
-        $this->actingAs($this->lola)->getJson('/api/manager/dashboard')->assertForbidden();
-        $this->actingAs($this->lola)->getJson("/api/manager/sessions/{$this->tuesday->id}")->assertForbidden();
     }
 
     public function test_a_class_cancelled_after_the_notice_earns_no_recovery_and_uses_no_allowance(): void

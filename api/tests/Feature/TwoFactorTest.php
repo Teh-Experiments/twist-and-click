@@ -2,10 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Auth\TwoFactorLoginController;
 use App\Mail\TwoFactorBlocked;
-use App\Models\Setting;
 use App\Models\User;
 use App\Support\Security\Totp;
+use App\Support\Security\TwoFactor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -14,18 +15,19 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Sleep;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 class TwoFactorTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     private User $manager;
 
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::query()->create(['school_name' => 'Swing BCN', 'timezone' => 'Europe/Madrid', 'locale' => 'es']);
+        $this->makeSchool(['school_name' => 'Swing BCN', 'locale' => 'es']);
         $this->manager = User::factory()->manager()->create(['email' => 'ana@example.com']);
     }
 
@@ -50,6 +52,15 @@ class TwoFactorTest extends TestCase
         $this->travel(30)->seconds();
 
         return [$secret, $codes];
+    }
+
+    /** Logs in up to the second step, and returns a code that would be right now. */
+    private function passwordAccepted(): string
+    {
+        [$secret] = $this->turnOn();
+        $this->postJson('/api/auth/login', ['email' => 'ana@example.com', 'password' => 'password'])->assertOk()->assertJsonPath('two_factor', true);
+
+        return $this->code($secret);
     }
 
     public function test_the_totp_codes_match_the_rfc_examples(): void
@@ -266,17 +277,12 @@ class TwoFactorTest extends TestCase
             ->assertOk()->assertJsonPath('user.email', $student->email);
     }
 
-    public function test_only_managers_can_and_never_for_another_manager(): void
+    public function test_a_manager_never_turns_it_off_for_another_manager(): void
     {
         [$other] = $this->withTwoFactor('manager');
-        [$student] = $this->withTwoFactor('student');
-        $teacher = User::factory()->create(['role' => 'teacher']);
 
         $this->actingAs($this->manager)->deleteJson("/api/manager/users/{$other->id}/two-factor")->assertNotFound();
         $this->assertNotNull($other->fresh()->two_factor_confirmed_at);
-        $this->actingAs($teacher)->deleteJson("/api/manager/users/{$student->id}/two-factor")->assertForbidden();
-        $this->actingAs($student)->deleteJson("/api/manager/users/{$student->id}/two-factor")->assertForbidden();
-        $this->assertNotNull($student->fresh()->two_factor_confirmed_at);
     }
 
     public function test_wrong_codes_block_the_account_whatever_the_password_says(): void
@@ -357,5 +363,33 @@ class TwoFactorTest extends TestCase
         $this->assertNotSame($before, $this->manager->fresh()->remember_token);
         $this->assertFalse(DB::table('sessions')->where('id', 'stolen')->exists());
         $this->assertTrue(DB::table('sessions')->where('id', 'somebody-else')->exists());
+    }
+
+    public function test_the_code_of_a_two_step_login_is_asked_for_only_a_while(): void
+    {
+        $code = $this->passwordAccepted();
+        $this->travel(6)->minutes();
+        $this->postJson('/api/auth/two-factor', ['code' => $code])
+            ->assertUnprocessable()->assertJsonPath('errors.code.0', __('auth.two_factor_expired'));
+    }
+
+    public function test_someone_switched_off_halfway_through_a_two_step_login_stays_out(): void
+    {
+        $code = $this->passwordAccepted();
+        $this->manager->update(['active' => false]);
+        $this->postJson('/api/auth/two-factor', ['code' => $code])
+            ->assertUnprocessable()->assertJsonPath('errors.code.0', __('auth.two_factor_expired'));
+        $this->assertGuest();
+    }
+
+    public function test_a_second_step_reset_by_a_manager_meanwhile_sends_them_back_to_the_password(): void
+    {
+        $code = $this->passwordAccepted();
+        app(TwoFactor::class)->disable($this->manager->refresh());
+        $this->postJson('/api/auth/two-factor', ['code' => $code])
+            ->assertUnprocessable()->assertJsonPath('errors.code.0', __('auth.two_factor_expired'));
+        $this->assertGuest();
+        // Nothing is left waiting for a code.
+        $this->assertNull(session(TwoFactorLoginController::PENDING));
     }
 }

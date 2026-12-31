@@ -105,7 +105,7 @@ class ScheduleChanges
         if (! $due()->exists()) {
             return;
         }
-        Timetable::change(fn () => $due()->with('danceClass')->get()->each(function (ClassScheduleChange $change) {
+        TimetableLock::change(fn () => $due()->with('danceClass')->get()->each(function (ClassScheduleChange $change) {
             $class = $change->danceClass;
             if ($class->room_id !== $change->room_id) {
                 $this->keepRoom($class, $class->room_id, $change->from_date);

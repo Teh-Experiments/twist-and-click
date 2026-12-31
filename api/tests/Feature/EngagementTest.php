@@ -6,7 +6,6 @@ use App\Enums\SessionStatus;
 use App\Models\Absence;
 use App\Models\Achievement;
 use App\Models\Challenge;
-use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Models\RecoveryUse;
@@ -18,6 +17,7 @@ use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\MakesSchool;
+use Tests\Support\SomeoneElseFirst;
 use Tests\TestCase;
 
 /**
@@ -38,7 +38,7 @@ use Tests\TestCase;
  */
 class EngagementTest extends TestCase
 {
-    use MakesSchool, RefreshDatabase;
+    use MakesSchool, RefreshDatabase, SomeoneElseFirst;
 
     private User $manager;
 
@@ -93,36 +93,25 @@ class EngagementTest extends TestCase
         $this->s['Gil']->forceFill(['reached_out_at' => now()->subDays(5)])->save();
     }
 
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
-    private function on(string $date, ?DanceClass $class = null): ClassSession
-    {
-        return ClassSession::query()->where('dance_class_id', ($class ?? $this->lindy)->id)->where('date', $date)->sole();
-    }
-
     private function absent(string $name, string $date): void
     {
-        Absence::query()->create(['user_id' => $this->s[$name]->id, 'class_session_id' => $this->on($date)->id, 'noticed_at' => now(), 'late' => false]);
+        Absence::query()->create(['user_id' => $this->s[$name]->id, 'class_session_id' => $this->sessionOn($date)->id, 'noticed_at' => now(), 'late' => false]);
     }
 
     public function test_a_student_on_a_pause_is_off_the_class_list(): void
     {
-        $res = $this->actingAs($this->manager)->getJson('/api/manager/sessions/'.$this->on('2027-01-19')->id)->assertOk();
+        $res = $this->actingAs($this->manager)->getJson('/api/manager/sessions/'.$this->sessionOn('2027-01-19')->id)->assertOk();
 
         $this->assertNotContains('Eva', array_column($res->json('data.students'), 'name'));
         $res->assertJsonPath('data.paused', [['user_id' => $this->s['Eva']->id, 'name' => 'Eva']])
             ->assertJsonPath('data.counts.enrolled.total', 5);
         // The 5th was before the pause.
-        $this->getJson('/api/manager/sessions/'.$this->on('2027-01-05')->id)->assertJsonPath('data.paused', [])
+        $this->getJson('/api/manager/sessions/'.$this->sessionOn('2027-01-05')->id)->assertJsonPath('data.paused', [])
             ->assertJsonPath('data.counts.enrolled.total', 6);
 
         $teacher = User::factory()->teacher()->create();
         $this->lindy->teachers()->attach($teacher->id);
-        $this->actingAs($teacher)->getJson('/api/teacher/sessions/'.$this->on('2027-01-19')->id)
+        $this->actingAs($teacher)->getJson('/api/teacher/sessions/'.$this->sessionOn('2027-01-19')->id)
             ->assertJsonPath('data.paused.0.name', 'Eva');
     }
 
@@ -142,7 +131,7 @@ class EngagementTest extends TestCase
         // The notice for the 12th no longer uses up her one absence of the term.
         $calendar->assertJsonPath('absence_limit.used.'.$this->january->id, 0);
 
-        $this->postJson('/api/student/sessions/'.$this->on('2027-01-26')->id.'/absence')->assertStatus(422)
+        $this->postJson('/api/student/sessions/'.$this->sessionOn('2027-01-26')->id.'/absence')->assertStatus(422)
             ->assertJsonPath('message', 'This date is in a pause (an injury, a trip...): nothing to report.');
     }
 
@@ -176,7 +165,6 @@ class EngagementTest extends TestCase
 
         $this->deleteJson("/api/manager/pauses/{$id}")->assertNoContent();
         $this->assertSame(1, StudentPause::query()->where('user_id', $fede->id)->count());
-        $this->actingAs($fede)->postJson("/api/manager/students/{$fede->id}/pauses", ['starts_on' => '2027-04-01'])->assertForbidden();
     }
 
     public function test_the_list_of_students_drifting_away(): void
@@ -236,7 +224,6 @@ class EngagementTest extends TestCase
         $this->assertContains('Cris', array_column($this->getJson('/api/manager/students/drifting')->json('data'), 'name'));
 
         $this->putJson("/api/manager/students/{$this->s['Gil']->id}/reached-out", ['done' => false])->assertJsonPath('reached_out_at', null);
-        $this->actingAs($this->s['Ana'])->getJson('/api/manager/students/drifting')->assertForbidden();
     }
 
     private function term(string $name): int
@@ -329,12 +316,11 @@ class EngagementTest extends TestCase
     {
         $marta = User::factory()->teacher()->create(['name' => 'Marta']);
         $this->lindy->teachers()->attach($marta->id);
-        $this->on('2027-01-26')->update(['status' => SessionStatus::Cancelled]);
+        $this->sessionOn('2027-01-26')->update(['status' => SessionStatus::Cancelled]);
 
         $url = $this->actingAs($marta)->getJson('/api/teacher/calendar-link')->assertOk()->json('url');
         $this->assertNotSame($url, $this->postJson('/api/teacher/calendar-link/reset')->json('url'));
         $url = $this->getJson('/api/teacher/calendar-link')->json('url');
-        $this->actingAs($this->s['Ana'])->getJson('/api/teacher/calendar-link')->assertForbidden();
 
         $this->app['auth']->forgetGuards();
         $ics = $this->get(parse_url($url, PHP_URL_PATH))->assertOk()->getContent();
@@ -343,5 +329,14 @@ class EngagementTest extends TestCase
         $this->assertStringNotContainsString('Balboa', $ics);
         $this->assertSame(1, substr_count($ics, 'STATUS:CANCELLED'));
         $this->assertSame(0, substr_count($ics, 'STATUS:TENTATIVE'));
+    }
+
+    public function test_a_pause_deleted_by_two_managers_at_once_is_deleted_once(): void
+    {
+        $pause = $this->s['Ana']->pauses()->create(['starts_on' => '2027-01-26', 'ends_on' => '2027-02-05', 'created_by' => $this->manager->id]);
+        $this->someoneElseFirst('users', fn () => StudentPause::query()->whereKey($pause->id)->delete());
+
+        // The second one finds it gone, and tells Ana's partners nothing from dates read before.
+        $this->actingAs($this->manager)->deleteJson("/api/manager/pauses/{$pause->id}")->assertNotFound();
     }
 }

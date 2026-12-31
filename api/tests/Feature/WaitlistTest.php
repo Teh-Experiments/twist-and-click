@@ -11,10 +11,11 @@ use App\Models\User;
 use App\Models\WaitlistEntry;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
+use Tests\Support\SmallSchoolTestCase;
 use Tests\Support\SomeoneElseFirst;
 
 /** Waiting for a place. The lindy class has room for two, and Ben and Cleo are in it until the end of Winter. */
-class WaitlistTest extends CouplesTestCase
+class WaitlistTest extends SmallSchoolTestCase
 {
     use SomeoneElseFirst;
 

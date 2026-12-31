@@ -36,7 +36,7 @@ class ClassEdit
      */
     public function add(array $fields, array $teacherIds, ?CarbonImmutable $from, bool $confirmed): ClassEdited
     {
-        return Timetable::change(function () use ($fields, $teacherIds, $from, $confirmed) {
+        return TimetableLock::change(function () use ($fields, $teacherIds, $from, $confirmed) {
             $class = new DanceClass;
             $this->changes->prepare($class, $fields, $from);
             $this->rooms->refuse($class);
@@ -57,7 +57,7 @@ class ClassEdit
      */
     public function change(int $id, array $fields, ?array $teacherIds, ?CarbonImmutable $from, bool $confirmed, bool $notify, User $by): ClassEdited
     {
-        return Timetable::change(function () use ($id, $fields, $teacherIds, $from, $confirmed, $notify, $by) {
+        return TimetableLock::change(function () use ($id, $fields, $teacherIds, $from, $confirmed, $notify, $by) {
             $class = $this->asItIsNow($id);
             $today = $this->clock->today();
             $begun = $class->starts_on === null || $class->starts_on->lessThanOrEqualTo($today);
@@ -98,7 +98,7 @@ class ClassEdit
     /** Takes back a change of day, time or room that has not arrived yet. */
     public function takeBack(int $id, bool $confirmed, bool $notify, User $by): ClassEdited
     {
-        return Timetable::change(function () use ($id, $confirmed, $notify, $by) {
+        return TimetableLock::change(function () use ($id, $confirmed, $notify, $by) {
             $class = $this->asItIsNow($id);
             $change = $class->scheduleChange;
             abort_if($change === null, 404);

@@ -32,4 +32,12 @@ class DatabaseDatesTest extends TestCase
         }
         $this->assertSame('+00:00', DB::selectOne('select @@session.time_zone as zone')->zone);
     }
+
+    /** What waited must see what the other one saved, not the data from before its first query. */
+    public function test_mysql_and_mariadb_are_set_to_read_committed(): void
+    {
+        foreach (['mysql', 'mariadb'] as $name) {
+            $this->assertSame('READ COMMITTED', config("database.connections.{$name}.isolation_level"), $name);
+        }
+    }
 }

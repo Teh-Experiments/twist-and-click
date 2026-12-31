@@ -8,12 +8,13 @@ use App\Models\OutboxMessage;
 use App\Support\Mail\Outbox;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Mail;
+use Tests\Support\SmallSchoolTestCase;
 
 /**
  * "Your partner can come after all" leaves ten minutes later. What can happen
  * meanwhile: Ben must not hear that Ana is coming when she is not any more.
  */
-class PartnerBackTest extends CouplesTestCase
+class PartnerBackTest extends SmallSchoolTestCase
 {
     protected function setUp(): void
     {

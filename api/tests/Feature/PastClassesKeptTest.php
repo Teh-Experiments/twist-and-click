@@ -11,6 +11,7 @@ use App\Support\Enrolment\RoleChanges;
 use App\Support\Progress\StudentHistory;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
+use Tests\Support\SmallSchoolTestCase;
 use Tests\Support\SomeoneElseFirst;
 
 /**
@@ -18,7 +19,7 @@ use Tests\Support\SomeoneElseFirst;
  * two managers at once change nothing that already happened, and nobody is
  * counted twice in a class.
  */
-class PastClassesKeptTest extends CouplesTestCase
+class PastClassesKeptTest extends SmallSchoolTestCase
 {
     use SomeoneElseFirst;
 

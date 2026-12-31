@@ -7,7 +7,6 @@ use App\Models\Absence;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Discipline;
-use App\Models\Enrolment;
 use App\Models\Room;
 use App\Models\SessionRecap;
 use App\Models\Setting;
@@ -28,6 +27,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\MakesSchool;
 use Tests\Support\SomeoneElseFirst;
@@ -52,7 +52,7 @@ class RecapsTest extends TestCase
 
     private User $lola;
 
-    private Term $winter;
+    private Term $term;
 
     private DanceClass $lindy;
 
@@ -72,12 +72,12 @@ class RecapsTest extends TestCase
         $this->ana = User::factory()->teacher()->create(['name' => 'Ana']);
         $this->lola = User::factory()->create(['name' => 'Lola']);
 
-        $this->winter = $this->makeTerm('Winter', '2027-01-04', '2027-03-31', 'quarterly');
+        $this->term = $this->makeTerm('Winter', '2027-01-04', '2027-03-31', 'quarterly');
         $this->lindy = $this->makeClass();
         $this->balboa = $this->makeClass(weekday: 3, at: '20:00');
         $this->lindy->teachers()->attach($this->ana);
         app(SessionScheduler::class)->syncAll();
-        $this->enrol($this->lola, $this->lindy);
+        $this->enrol($this->lola, 'follower');
         CarbonImmutable::setTestNow('2027-01-12 20:00:00');
     }
 
@@ -86,17 +86,6 @@ class RecapsTest extends TestCase
         File::deleteDirectory(config('dance.recap_path'));
         CarbonImmutable::setTestNow();
         parent::tearDown();
-    }
-
-    /** @param array<string, string> $dates */
-    private function enrol(User $student, DanceClass $class, array $dates = []): Enrolment
-    {
-        return Enrolment::query()->create(['user_id' => $student->id, 'dance_class_id' => $class->id, 'term_id' => $this->winter->id, 'role' => 'follower'] + $dates);
-    }
-
-    private function sessionOf(DanceClass $class, string $date): ClassSession
-    {
-        return ClassSession::query()->where('dance_class_id', $class->id)->where('date', $date)->firstOrFail();
     }
 
     private function piece(int $recap, int $at, string $bytes): TestResponse
@@ -118,9 +107,20 @@ class RecapsTest extends TestCase
         return $this->postJson("/api/recaps/{$id}/finish", ['poster' => self::PNG]);
     }
 
+    /** One already there, without its video.
+     *
+     * @param  array<string, mixed>  $with */
+    private function recap(array $with = []): SessionRecap
+    {
+        return SessionRecap::query()->create($with + [
+            'class_session_id' => $this->sessionOn('2027-01-05')->id, 'user_id' => $this->manager->id,
+            'file' => Str::random(20).'.mp4', 'size' => 100, 'state' => 'ready', 'published_at' => now(),
+        ]);
+    }
+
     public function test_a_teacher_adds_a_recap_and_the_class_watches_it(): void
     {
-        $session = $this->sessionOf($this->lindy, '2027-01-12');
+        $session = $this->sessionOn('2027-01-12');
         Absence::query()->create(['user_id' => $this->lola->id, 'class_session_id' => $session->id, 'noticed_at' => now(), 'late' => false, 'recorded_by' => $this->lola->id]);
         $this->actingAs($this->ana)->getJson("/api/teacher/sessions/{$session->id}")
             ->assertJsonPath('data.recap', null)->assertJsonPath('data.can_add_recap', true);
@@ -161,7 +161,7 @@ class RecapsTest extends TestCase
 
     public function test_the_video_is_sent_in_the_parts_the_browser_asks_for(): void
     {
-        $url = '/'.$this->upload($this->ana, $this->sessionOf($this->lindy, '2027-01-12'))->json('data.video_url');
+        $url = '/'.$this->upload($this->ana, $this->sessionOn('2027-01-12'))->json('data.video_url');
         $size = strlen($this->video);
         $this->actingAs($this->lola);
 
@@ -183,15 +183,15 @@ class RecapsTest extends TestCase
 
     public function test_only_people_on_the_class_list_that_day_watch(): void
     {
-        $recap = $this->upload($this->ana, $this->sessionOf($this->lindy, '2027-01-12'))->json('data');
+        $recap = $this->upload($this->ana, $this->sessionOn('2027-01-12'))->json('data');
         $left = User::factory()->create();
-        $this->enrol($left, $this->lindy, ['ends_on' => '2027-01-11']);
+        $this->enrol($left, 'follower', more: ['ends_on' => '2027-01-11']);
         $late = User::factory()->create();
-        $this->enrol($late, $this->lindy, ['starts_on' => '2027-01-13']);
+        $this->enrol($late, 'follower', more: ['starts_on' => '2027-01-13']);
         $lastDay = User::factory()->create();
-        $this->enrol($lastDay, $this->lindy, ['starts_on' => '2027-01-12', 'ends_on' => '2027-01-12']);
+        $this->enrol($lastDay, 'follower', more: ['starts_on' => '2027-01-12', 'ends_on' => '2027-01-12']);
         $other = User::factory()->create();
-        $this->enrol($other, $this->balboa);
+        $this->enrol($other, 'follower', $this->balboa);
         $cover = User::factory()->create();
         $gaveBack = User::factory()->create();
         foreach ([[$cover, null], [$gaveBack, now()]] as [$student, $released]) {
@@ -212,20 +212,20 @@ class RecapsTest extends TestCase
 
     public function test_who_adds_a_recap_and_when(): void
     {
-        $today = $this->sessionOf($this->lindy, '2027-01-12');
+        $today = $this->sessionOn('2027-01-12');
         $post = fn (ClassSession $s) => $this->postJson("/api/sessions/{$s->id}/recap", ['size' => 1000]);
 
         $this->actingAs($this->lola);
         $post($today)->assertForbidden();
         // Ana only sees her own classes; the manager all of them.
         $this->ana->update(['teacher_scope' => 'assigned']);
-        $balboa = $this->sessionOf($this->balboa, '2027-01-06');
+        $balboa = $this->sessionOn('2027-01-06', $this->balboa);
         $this->actingAs($this->ana);
         $post($balboa)->assertNotFound();
         $this->actingAs($this->manager);
         $post($balboa)->assertCreated();
 
-        $post($this->sessionOf($this->lindy, '2027-01-19'))->assertJsonValidationErrors('size');
+        $post($this->sessionOn('2027-01-19'))->assertJsonValidationErrors('size');
         CarbonImmutable::setTestNow('2027-01-12 18:59:00');
         $post($today)->assertJsonValidationErrors('size');
         CarbonImmutable::setTestNow('2027-01-12 19:00:01');
@@ -243,7 +243,7 @@ class RecapsTest extends TestCase
 
     public function test_a_cut_off_upload_goes_on_where_it_stopped(): void
     {
-        $session = $this->sessionOf($this->lindy, '2027-01-12');
+        $session = $this->sessionOn('2027-01-12');
         $id = $this->actingAs($this->ana)->postJson("/api/sessions/{$session->id}/recap", ['size' => strlen($this->video)])->json('id');
         $this->piece($id, 0, substr($this->video, 0, 1000))->assertJsonPath('received', 1000);
         // The answer got lost and the same piece comes again: nothing is written twice.
@@ -263,7 +263,7 @@ class RecapsTest extends TestCase
 
     public function test_a_file_that_is_not_an_h264_video_is_thrown_away(): void
     {
-        $session = $this->sessionOf($this->lindy, '2027-01-12');
+        $session = $this->sessionOn('2027-01-12');
         $iphone = str_replace('avc1', 'hvc1', $this->video);
         // The length, in the video's index: 8 seconds made 8,000.
         $at = strpos($this->video, 'mvhd') + 20;
@@ -304,7 +304,7 @@ class RecapsTest extends TestCase
 
     public function test_two_recaps_of_a_class_finished_at_once_leave_the_later_one(): void
     {
-        $session = $this->sessionOf($this->lindy, '2027-01-12');
+        $session = $this->sessionOn('2027-01-12');
         $sent = function (User $by) use ($session): int {
             $id = $this->actingAs($by)->postJson("/api/sessions/{$session->id}/recap", ['size' => strlen($this->video)])->assertCreated()->json('id');
             $this->piece($id, 0, $this->video)->assertOk();
@@ -322,7 +322,7 @@ class RecapsTest extends TestCase
 
     public function test_the_last_step_asked_again_answers_the_same_and_keeps_the_recap(): void
     {
-        $session = $this->sessionOf($this->lindy, '2027-01-12');
+        $session = $this->sessionOn('2027-01-12');
         $id = $this->upload($this->ana, $session)->json('data.id');
 
         $this->postJson("/api/recaps/{$id}/finish", ['poster' => null])->assertOk()->assertJsonPath('data.id', $id);
@@ -333,7 +333,7 @@ class RecapsTest extends TestCase
 
     public function test_a_new_recap_replaces_the_old_one_only_when_it_is_ready(): void
     {
-        $session = $this->sessionOf($this->lindy, '2027-01-12');
+        $session = $this->sessionOn('2027-01-12');
         $old = $this->upload($this->ana, $session)->json('data.id');
         $file = app(RecapFiles::class)->path(SessionRecap::query()->findOrFail($old)->file);
         // Only room for one: the replaced one gives its space back.
@@ -347,15 +347,15 @@ class RecapsTest extends TestCase
         $this->assertFileDoesNotExist($file);
 
         // Another date does not fit.
-        $this->postJson('/api/sessions/'.$this->sessionOf($this->lindy, '2027-01-05')->id.'/recap', ['size' => 900_000])
+        $this->postJson('/api/sessions/'.$this->sessionOn('2027-01-05')->id.'/recap', ['size' => 900_000])
             ->assertJsonValidationErrors(['size' => 'no space']);
     }
 
     public function test_a_recap_is_deleted_by_whoever_sees_the_class(): void
     {
         $this->ana->update(['teacher_scope' => 'assigned']);
-        $mine = $this->upload($this->manager, $this->sessionOf($this->lindy, '2027-01-12'))->json('data.id');
-        $balboa = $this->upload($this->manager, $this->sessionOf($this->balboa, '2027-01-06'))->json('data.id');
+        $mine = $this->upload($this->manager, $this->sessionOn('2027-01-12'))->json('data.id');
+        $balboa = $this->upload($this->manager, $this->sessionOn('2027-01-06', $this->balboa))->json('data.id');
 
         $this->actingAs($this->ana);
         $this->deleteJson("/api/recaps/{$balboa}")->assertNotFound();
@@ -373,8 +373,8 @@ class RecapsTest extends TestCase
 
     public function test_recaps_go_away_after_the_schools_number_of_days(): void
     {
-        $recap = $this->upload($this->ana, $this->sessionOf($this->lindy, '2027-01-12'))->json('data');
-        $unfinished = $this->postJson('/api/sessions/'.$this->sessionOf($this->lindy, '2027-01-05')->id.'/recap', ['size' => 10])->json('id');
+        $recap = $this->upload($this->ana, $this->sessionOn('2027-01-12'))->json('data');
+        $unfinished = $this->postJson('/api/sessions/'.$this->sessionOn('2027-01-05')->id.'/recap', ['size' => 10])->json('id');
         $this->piece($unfinished, 0, 'x');
         $orphan = config('dance.recap_path').'/left-by-a-deleted-class.mp4';
         touch($orphan, time() - 7200);
@@ -403,7 +403,7 @@ class RecapsTest extends TestCase
 
     public function test_the_scheduled_task_cleans_once_a_day_whatever_minute_it_runs_at(): void
     {
-        $this->upload($this->ana, $this->sessionOf($this->lindy, '2027-01-12'));
+        $this->upload($this->ana, $this->sessionOn('2027-01-12'));
         $clean = collect(app(Schedule::class)->events())->firstOrFail(fn (Event $e) => $e->description === 'recaps:clean');
 
         // The hosting starts it at two, seven, twelve... minutes past: never at 00:00.
@@ -428,7 +428,7 @@ class RecapsTest extends TestCase
         $base = ['school_name' => 'Swing', 'timezone' => 'Europe/Madrid', 'locale' => 'en'];
         $this->actingAs($this->manager)->putJson('/api/manager/settings', $base + ['recap_days' => null])
             ->assertOk()->assertJsonPath('recap_days', null);
-        $session = $this->sessionOf($this->lindy, '2027-01-12');
+        $session = $this->sessionOn('2027-01-12');
         $recap = $this->upload($this->ana, $session)->assertJsonPath('data.last_day', null)->json('data');
 
         CarbonImmutable::setTestNow('2029-01-12 10:00:00');
@@ -449,7 +449,7 @@ class RecapsTest extends TestCase
 
     public function test_a_recap_whose_file_is_gone_is_hidden_from_students(): void
     {
-        $recap = $this->upload($this->ana, $this->sessionOf($this->lindy, '2027-01-12'))->json('data');
+        $recap = $this->upload($this->ana, $this->sessionOn('2027-01-12'))->json('data');
         File::cleanDirectory(config('dance.recap_path'));
 
         $this->actingAs($this->lola)->getJson('/api/recaps')->assertJsonCount(0, 'data');
@@ -459,7 +459,7 @@ class RecapsTest extends TestCase
 
     public function test_moving_a_class_keeps_todays_date_when_it_has_a_recap(): void
     {
-        $session = $this->sessionOf($this->lindy, '2027-01-12');
+        $session = $this->sessionOn('2027-01-12');
         $this->upload($this->ana, $session);
         $this->lindy->update(['weekday' => 4]);
         app(SessionScheduler::class)->syncClass($this->lindy);
@@ -477,7 +477,7 @@ class RecapsTest extends TestCase
 
         $state = fn () => collect($this->getJson('/api/manager/system/health')->json('checks'))->firstWhere('key', 'recaps')['state'] ?? null;
         $this->assertSame('ok', $state());
-        SessionRecap::query()->create(['class_session_id' => $this->sessionOf($this->lindy, '2027-01-12')->id, 'file' => 'x.mp4', 'size' => 480_000_000]);
+        SessionRecap::query()->create(['class_session_id' => $this->sessionOn('2027-01-12')->id, 'file' => 'x.mp4', 'size' => 480_000_000]);
         $this->assertSame('warn', $state());
         config(['dance.recap_path' => '/proc/nowhere']);
         $this->assertSame('fail', $state());
@@ -523,7 +523,7 @@ class RecapsTest extends TestCase
 
     public function test_a_whole_video_is_not_kept_by_shared_caches(): void
     {
-        $id = $this->upload($this->ana, $this->sessionOf($this->lindy, '2027-01-12'))->assertOk()->json('data.id');
+        $id = $this->upload($this->ana, $this->sessionOn('2027-01-12'))->assertOk()->json('data.id');
         $headers = $this->actingAs($this->lola)->get("/api/recaps/{$id}/video")->assertOk()->headers;
         $this->assertTrue($headers->hasCacheControlDirective('private'));
         $this->assertFalse($headers->hasCacheControlDirective('public'));
@@ -535,14 +535,14 @@ class RecapsTest extends TestCase
         CarbonImmutable::setTestNow('2027-01-20 22:00:00');
         $ids = [];
         foreach ([[$this->lindy, '2027-01-12'], [$this->balboa, '2027-01-13'], [$this->lindy, '2027-01-19'], [$this->balboa, '2027-01-20']] as [$class, $date]) {
-            $ids[] = $this->postJson('/api/sessions/'.$this->sessionOf($class, $date)->id.'/recap', ['size' => 1000])->assertCreated()->json('id');
+            $ids[] = $this->postJson('/api/sessions/'.$this->sessionOn($date, $class)->id.'/recap', ['size' => 1000])->assertCreated()->json('id');
         }
         $this->assertSame(array_slice($ids, 1), SessionRecap::query()->orderBy('id')->pluck('id')->all());
     }
 
     public function test_a_teacher_taken_off_the_class_cannot_finish_a_recap(): void
     {
-        $id = $this->actingAs($this->ana)->postJson("/api/sessions/{$this->sessionOf($this->lindy, '2027-01-12')->id}/recap", ['size' => strlen($this->video)])->assertCreated()->json('id');
+        $id = $this->actingAs($this->ana)->postJson("/api/sessions/{$this->sessionOn('2027-01-12')->id}/recap", ['size' => strlen($this->video)])->assertCreated()->json('id');
         $this->lindy->teachers()->detach($this->ana);
         $this->ana->update(['teacher_scope' => 'assigned']);
         $this->piece($id, 0, substr($this->video, 0, 50_000))->assertNotFound();
@@ -553,7 +553,7 @@ class RecapsTest extends TestCase
     {
         config(['dance.backup_path' => storage_path('framework/testing/copies-'.uniqid())]);
         $older = app(DatabaseBackup::class)->create('manual');
-        $recap = $this->upload($this->ana, $this->sessionOf($this->lindy, '2027-01-12'))->json('data');
+        $recap = $this->upload($this->ana, $this->sessionOn('2027-01-12'))->json('data');
         $file = config('dance.recap_path').'/'.SessionRecap::query()->sole()->file;
         touch($file, time() - 7200);
         $newer = app(DatabaseBackup::class)->create('manual');
@@ -577,10 +577,24 @@ class RecapsTest extends TestCase
 
     public function test_without_a_scheduled_task_old_recaps_go_while_people_use_the_app(): void
     {
-        $this->upload($this->ana, $this->sessionOf($this->lindy, '2027-01-12'));
+        $this->upload($this->ana, $this->sessionOn('2027-01-12'));
         CarbonImmutable::setTestNow('2027-03-14 09:07:00');
         $this->withoutDefer();
         $this->actingAs($this->lola)->getJson('/api/events')->assertOk();
         $this->assertSame(0, SessionRecap::query()->count());
+    }
+
+    public function test_a_recap_without_a_picture_has_none_to_send(): void
+    {
+        $recap = $this->recap();
+        $this->actingAs($this->manager)->get("/api/recaps/$recap->id/poster")->assertNotFound();
+    }
+
+    public function test_a_piece_of_a_video_has_a_largest_size(): void
+    {
+        $recap = $this->recap(['state' => 'uploading', 'published_at' => null, 'size' => RecapUploads::MAX_PIECE * 3]);
+        $this->actingAs($this->manager)->call('PUT', "/api/recaps/$recap->id/pieces?at=0",
+            server: ['CONTENT_TYPE' => 'application/octet-stream'], content: str_repeat('x', RecapUploads::MAX_PIECE + 1))
+            ->assertStatus(413);
     }
 }

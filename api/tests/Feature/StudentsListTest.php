@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\DanceClass;
-use App\Models\Enrolment;
 use App\Models\Term;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -40,18 +39,6 @@ class StudentsListTest extends TestCase
         $this->solo = $this->makeClass('Solo jazz', 'Open', 3);
     }
 
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
-    /** @param  array<string, mixed>  $extra */
-    private function enrol(User $student, DanceClass $class, Term $term, array $extra = []): void
-    {
-        Enrolment::query()->create(['user_id' => $student->id, 'dance_class_id' => $class->id, 'term_id' => $term->id] + $extra);
-    }
-
     /** @return array<string, array<string, mixed>> The students in the answer, by name. */
     private function list(string $query = ''): array
     {
@@ -61,9 +48,9 @@ class StudentsListTest extends TestCase
     public function test_each_student_has_the_disciplines_of_their_classes_this_term(): void
     {
         $lola = User::factory()->create(['name' => 'Lola']);
-        $this->enrol($lola, $this->lindy, $this->winter, ['role' => 'follower']);
-        $this->enrol($lola, $this->solo, $this->winter);
-        $this->enrol(User::factory()->create(['name' => 'Pepe']), $this->lindy, $this->spring, ['role' => 'leader']);
+        $this->enrol($lola, 'follower', term: $this->winter);
+        $this->enrol($lola, null, $this->solo, $this->winter);
+        $this->enrol(User::factory()->create(['name' => 'Pepe']), 'leader', term: $this->spring);
 
         $this->getJson('/api/manager/students')
             ->assertJsonPath('current_term.name', 'Winter')
@@ -77,8 +64,8 @@ class StudentsListTest extends TestCase
 
     public function test_another_term_shows_who_is_enrolled_in_it(): void
     {
-        $this->enrol(User::factory()->create(['name' => 'Lola']), $this->lindy, $this->winter, ['role' => 'follower']);
-        $this->enrol(User::factory()->create(['name' => 'Pepe']), $this->solo, $this->spring);
+        $this->enrol(User::factory()->create(['name' => 'Lola']), 'follower', term: $this->winter);
+        $this->enrol(User::factory()->create(['name' => 'Pepe']), null, $this->solo, $this->spring);
 
         $this->getJson("/api/manager/students?term_id={$this->spring->id}")
             ->assertJsonPath('current_term.name', 'Winter')
@@ -93,8 +80,8 @@ class StudentsListTest extends TestCase
     public function test_a_past_term_counts_every_enrolment_it_had_and_the_current_one_only_those_still_running(): void
     {
         $lola = User::factory()->create(['name' => 'Lola']);
-        $this->enrol($lola, $this->lindy, $this->autumn, ['role' => 'follower', 'ends_on' => '2026-11-15']);
-        $this->enrol($lola, $this->solo, $this->winter, ['ends_on' => '2027-01-02']);
+        $this->enrol($lola, 'follower', term: $this->autumn, more: ['ends_on' => '2026-11-15']);
+        $this->enrol($lola, null, $this->solo, $this->winter, ['ends_on' => '2027-01-02']);
 
         $autumn = $this->list("?term_id={$this->autumn->id}");
         $this->assertSame(1, $autumn['Lola']['enrolments_count']);
@@ -109,9 +96,9 @@ class StudentsListTest extends TestCase
     {
         $lola = User::factory()->create(['name' => 'Lola']);
         $advanced = $this->makeClass(level: 'Advanced', weekday: 4, at: '20:00', position: 3);
-        $this->enrol($lola, $advanced, $this->winter, ['role' => 'follower']);
-        $this->enrol($lola, $this->lindy, $this->winter, ['role' => 'follower']);
-        $this->enrol($lola, $this->solo, $this->winter);
+        $this->enrol($lola, 'follower', $advanced, $this->winter);
+        $this->enrol($lola, 'follower', term: $this->winter);
+        $this->enrol($lola, null, $this->solo, $this->winter);
 
         $this->assertSame([
             ['discipline_id' => $this->lindy->discipline_id, 'name' => 'Open'],
@@ -123,8 +110,8 @@ class StudentsListTest extends TestCase
     public function test_each_student_has_the_disciplines_they_took_until_the_end_of_the_term_before(): void
     {
         $lola = User::factory()->create(['name' => 'Lola']);
-        $this->enrol($lola, $this->lindy, $this->autumn, ['role' => 'follower']);
-        $this->enrol($lola, $this->solo, $this->autumn, ['ends_on' => '2026-11-15']);
+        $this->enrol($lola, 'follower', term: $this->autumn);
+        $this->enrol($lola, null, $this->solo, $this->autumn, ['ends_on' => '2026-11-15']);
         User::factory()->create(['name' => 'Pepe']);
 
         $this->getJson('/api/manager/students')->assertJsonPath('previous_term.name', 'Autumn');

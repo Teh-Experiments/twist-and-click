@@ -55,20 +55,9 @@ class HandCoverTest extends TestCase
             'solo' => $this->makeClass('Solo jazz', 'Open', at: '19:30', partnered: false, room: 'Small'),
         ];
         app(SessionScheduler::class)->syncAll();
-        $this->tuesday = $this->on('target', '2027-01-05');
+        $this->tuesday = $this->sessionOn('2027-01-05', $this->classes['target']);
         $this->student('Fay', 'target', 'follower');
         $this->student('Flo', 'target', 'follower');
-    }
-
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
-    private function on(string $class, string $date): ClassSession
-    {
-        return ClassSession::query()->where('dance_class_id', $this->classes[$class]->id)->where('date', $date)->firstOrFail();
     }
 
     private function student(string $name, ?string $class = null, ?string $role = null): User
@@ -165,7 +154,7 @@ class HandCoverTest extends TestCase
     {
         $dan = $this->student('Dan', 'solo');
         $this->add($dan)->assertStatus(422)->assertJsonPath('message', 'Dan has another class at that time.');
-        Absence::query()->create(['user_id' => $dan->id, 'class_session_id' => $this->on('solo', '2027-01-05')->id, 'noticed_at' => now(), 'late' => false]);
+        Absence::query()->create(['user_id' => $dan->id, 'class_session_id' => $this->sessionOn('2027-01-05', $this->classes['solo'])->id, 'noticed_at' => now(), 'late' => false]);
         $this->add($dan)->assertCreated();
         $this->add($dan)->assertStatus(422)->assertJsonPath('message', 'Dan is already on the list of this class.');
 
@@ -203,26 +192,20 @@ class HandCoverTest extends TestCase
         $this->assertSame(['offered' => 1, 'taken' => 1], app(TermStats::class)->of($this->winter)['spots']);
     }
 
-    public function test_only_managers_can(): void
-    {
-        $cai = $this->student('Cai');
-        $this->actingAs($cai)->postJson("/api/manager/sessions/{$this->tuesday->id}/cover", ['user_id' => $cai->id])->assertForbidden();
-    }
-
     public function test_nobody_is_expected_in_two_classes_at_the_same_time(): void
     {
         // Dan is in Solo jazz at 19:30, says he can't come, and covers Lindy hop at 19:00.
         $dan = $this->student('Dan', 'solo');
-        $this->actingAs($dan)->postJson("/api/student/sessions/{$this->on('solo', '2027-01-05')->id}/absence")->assertCreated();
+        $this->actingAs($dan)->postJson("/api/student/sessions/{$this->sessionOn('2027-01-05', $this->classes['solo'])->id}/absence")->assertCreated();
         $this->add($dan)->assertCreated();
-        $this->actingAs($dan)->deleteJson("/api/student/sessions/{$this->on('solo', '2027-01-05')->id}/absence")
+        $this->actingAs($dan)->deleteJson("/api/student/sessions/{$this->sessionOn('2027-01-05', $this->classes['solo'])->id}/absence")
             ->assertUnprocessable()->assertJsonPath('message', __('absences.has_spot', ['class' => 'Lindy hop Intermediate']));
         // Dates of an enrolment they gave notice for can still be corrected.
         $solo = Enrolment::query()->where('user_id', $dan->id)->sole();
         $this->actingAs($this->manager)->putJson("/api/manager/enrolments/{$solo->id}", ['ends_on' => '2027-01-20'])->assertOk();
 
         // Someone who covers is not enrolled in another class at that hour.
-        $this->on('target', '2027-01-05');
+        $this->sessionOn('2027-01-05', $this->classes['target']);
         $eve = $this->student('Eve');
         $this->add($eve)->assertCreated();
         $enrol = ['user_id' => $eve->id, 'dance_class_id' => $this->classes['solo']->id, 'term_id' => $this->winter->id];

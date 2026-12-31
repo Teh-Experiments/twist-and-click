@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Setting;
 use App\Models\User;
 use App\Support\Mail\MailDates;
 use App\Support\Skins\SkinManifest;
@@ -10,12 +9,13 @@ use App\Support\System\Languages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\MakesSchool;
 use Tests\Support\ValidationInUse;
 use Tests\TestCase;
 
 class LanguagesTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     /** @return array<string, array{string}> */
     public static function translated(): array
@@ -86,7 +86,7 @@ class LanguagesTest extends TestCase
 
     public function test_the_api_answers_and_saves_profiles_in_french_and_german(): void
     {
-        Setting::query()->create(['school_name' => 'Swing', 'timezone' => 'Europe/Paris', 'locale' => 'fr']);
+        $this->makeSchool(['timezone' => 'Europe/Paris', 'locale' => 'fr']);
         $wrong = ['email' => 'nobody@example.com', 'password' => 'wrong'];
 
         $this->withHeader('Accept-Language', 'fr')->postJson('/api/auth/login', $wrong)

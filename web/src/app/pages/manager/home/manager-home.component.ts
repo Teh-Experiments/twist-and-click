@@ -13,7 +13,7 @@ import { comingText } from '../../../shared/sessions/session-status.utils';
 import { AttentionItem, ManagerHomeService, UpcomingDay } from './manager-home.service';
 import { AttentionListComponent } from './attention-list/attention-list.component';
 import { GettingStartedComponent } from './getting-started/getting-started.component';
-import { PushOfferComponent } from '../../../shared/notifications/push-offer/push-offer.component';
+import { HomeOfferComponent } from '../../../shared/home-offer/home-offer.component';
 import { setupState } from './getting-started/setup-steps.utils';
 import { DriftingCardComponent } from './drifting-card/drifting-card.component';
 import { PartnerRequestsComponent } from '../partner-requests/partner-requests.component';
@@ -44,7 +44,7 @@ import { loader } from '../../../shared/loader.utils';
     GettingStartedComponent,
     DriftingCardComponent,
     NextEventsComponent,
-    PushOfferComponent,
+    HomeOfferComponent,
   ],
   templateUrl: './manager-home.component.html',
   styleUrl: './manager-home.component.scss',

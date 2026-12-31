@@ -46,17 +46,12 @@ class StatsByClassTest extends TestCase
         CarbonImmutable::setTestNow('2027-01-18 10:00:00');
     }
 
-    private function enrol(string $name, string $role, array $span = []): User
+    private function studentIn(string $name, string $role, array $span = []): User
     {
         $user = User::factory()->create(['name' => $name]);
-        Enrolment::query()->create(['user_id' => $user->id, 'dance_class_id' => $this->lindy->id, 'term_id' => $this->january->id, 'role' => $role] + $span);
+        $this->enrol($user, $role, term: $this->january, more: $span);
 
         return $user;
-    }
-
-    private function on(string $date): ClassSession
-    {
-        return ClassSession::query()->where('dance_class_id', $this->lindy->id)->where('date', $date)->firstOrFail();
     }
 
     private function claim(User $user, ClassSession $session, array $extra = []): void
@@ -66,15 +61,15 @@ class StatsByClassTest extends TestCase
 
     public function test_one_class_session_by_session_and_student_by_student(): void
     {
-        $this->enrol('Leo', 'leader');
-        $this->enrol('Luis', 'leader', ['ends_on' => '2027-01-06']);
-        $fran = $this->enrol('Fran', 'follower');
-        $this->enrol('Flor', 'follower', ['starts_on' => '2027-01-10']);
+        $this->studentIn('Leo', 'leader');
+        $this->studentIn('Luis', 'leader', ['ends_on' => '2027-01-06']);
+        $fran = $this->studentIn('Fran', 'follower');
+        $this->studentIn('Flor', 'follower', ['starts_on' => '2027-01-10']);
         $sol = User::factory()->create(['name' => 'Sol']);
-        Absence::query()->create(['user_id' => $fran->id, 'class_session_id' => $this->on('2027-01-05')->id, 'noticed_at' => now(), 'late' => false]);
-        Absence::query()->create(['user_id' => $fran->id, 'class_session_id' => $this->on('2027-01-12')->id, 'noticed_at' => now(), 'late' => true]);
-        $this->claim($sol, $this->on('2027-01-05'));
-        $this->on('2027-01-26')->update(['status' => SessionStatus::Cancelled, 'cancel_reason' => 'manual']);
+        Absence::query()->create(['user_id' => $fran->id, 'class_session_id' => $this->sessionOn('2027-01-05')->id, 'noticed_at' => now(), 'late' => false]);
+        Absence::query()->create(['user_id' => $fran->id, 'class_session_id' => $this->sessionOn('2027-01-12')->id, 'noticed_at' => now(), 'late' => true]);
+        $this->claim($sol, $this->sessionOn('2027-01-05'));
+        $this->sessionOn('2027-01-26')->update(['status' => SessionStatus::Cancelled, 'cancel_reason' => 'manual']);
 
         $res = $this->actingAs($this->manager)
             ->getJson("/api/manager/stats/classes/{$this->lindy->id}?term_id={$this->january->id}")
@@ -121,8 +116,6 @@ class StatsByClassTest extends TestCase
 
         // Without a term it shows the current one.
         $this->getJson("/api/manager/stats/classes/{$this->lindy->id}")->assertJsonPath('term.name', 'January');
-        $student = User::factory()->create();
-        $this->actingAs($student)->getJson("/api/manager/stats/classes/{$this->lindy->id}")->assertForbidden();
     }
 
     public function test_student_attendance_counts_the_open_spots_taken_in_the_term(): void
@@ -138,11 +131,11 @@ class StatsByClassTest extends TestCase
             'dance_class_id' => $this->lindy->id, 'term_id' => $this->december->id, 'date' => '2026-12-22',
             'starts_at' => '2026-12-22 18:00:00', 'ends_at' => '2026-12-22 19:00:00',
         ]));
-        $this->claim($ana, $this->on('2027-01-05'));
-        $this->claim($ana, $this->on('2027-01-12'));
-        $this->claim($bea, $this->on('2027-01-12'), ['role' => 'leader']);
-        $this->claim($ana, $this->on('2027-01-19')); // not held yet
-        $this->claim($bea, $this->on('2027-01-05'), ['released_at' => now()]); // given back
+        $this->claim($ana, $this->sessionOn('2027-01-05'));
+        $this->claim($ana, $this->sessionOn('2027-01-12'));
+        $this->claim($bea, $this->sessionOn('2027-01-12'), ['role' => 'leader']);
+        $this->claim($ana, $this->sessionOn('2027-01-19')); // not held yet
+        $this->claim($bea, $this->sessionOn('2027-01-05'), ['released_at' => now()]); // given back
 
         $res = $this->actingAs($this->manager)->getJson("/api/manager/stats?term_id={$this->january->id}")->assertOk();
         $students = collect($res->json('students'))->keyBy('name');
@@ -158,7 +151,7 @@ class StatsByClassTest extends TestCase
     public function test_lists_every_student_who_took_a_spot_not_only_the_first_ten(): void
     {
         foreach (range(1, 12) as $i) {
-            $this->claim(User::factory()->create(), $this->on('2027-01-05'));
+            $this->claim(User::factory()->create(), $this->sessionOn('2027-01-05'));
         }
 
         $res = $this->actingAs($this->manager)->getJson("/api/manager/stats?term_id={$this->january->id}")->assertOk();
@@ -168,11 +161,11 @@ class StatsByClassTest extends TestCase
     public function test_one_student_in_a_term_and_in_every_term(): void
     {
         Setting::current()->update(['max_absences_per_term' => 5]);
-        $fran = $this->enrol('Fran', 'follower');
-        $flor = $this->enrol('Flor', 'follower', ['starts_on' => '2027-01-10']);
-        Absence::query()->create(['user_id' => $fran->id, 'class_session_id' => $this->on('2027-01-05')->id, 'noticed_at' => now(), 'late' => false]);
-        Absence::query()->create(['user_id' => $fran->id, 'class_session_id' => $this->on('2027-01-12')->id, 'noticed_at' => now(), 'late' => true]);
-        Absence::query()->create(['user_id' => $fran->id, 'class_session_id' => $this->on('2027-01-19')->id, 'noticed_at' => now(), 'late' => false]); // not held yet
+        $fran = $this->studentIn('Fran', 'follower');
+        $flor = $this->studentIn('Flor', 'follower', ['starts_on' => '2027-01-10']);
+        Absence::query()->create(['user_id' => $fran->id, 'class_session_id' => $this->sessionOn('2027-01-05')->id, 'noticed_at' => now(), 'late' => false]);
+        Absence::query()->create(['user_id' => $fran->id, 'class_session_id' => $this->sessionOn('2027-01-12')->id, 'noticed_at' => now(), 'late' => true]);
+        Absence::query()->create(['user_id' => $fran->id, 'class_session_id' => $this->sessionOn('2027-01-19')->id, 'noticed_at' => now(), 'late' => false]); // not held yet
         // In December Fran came to the one class held, and covered a spot.
         Enrolment::query()->create(['user_id' => $fran->id, 'dance_class_id' => $this->lindy->id, 'term_id' => $this->december->id, 'role' => 'leader']);
         $held = fn (DanceClass $class, string $from, string $to) => ClassSession::query()->create([
@@ -228,15 +221,14 @@ class StatsByClassTest extends TestCase
             ->assertJsonPath('classes', []);
         $this->getJson("/api/manager/stats/students/{$this->manager->id}")->assertNotFound();
         $this->getJson("/api/manager/stats/students/{$fran->id}?term=999")->assertNotFound();
-        $this->actingAs($fran)->getJson("/api/manager/stats/students/{$fran->id}")->assertForbidden();
     }
 
     public function test_a_class_date_knows_the_dates_before_and_after_it(): void
     {
-        $data = $this->actingAs($this->manager)->getJson("/api/manager/sessions/{$this->on('2027-01-12')->id}")->assertOk()->json('data');
-        $this->assertSame($this->on('2027-01-05')->id, $data['previous_id']);
-        $this->assertSame($this->on('2027-01-19')->id, $data['next_id']);
-        $first = $this->getJson("/api/manager/sessions/{$this->on('2027-01-05')->id}")->json('data');
+        $data = $this->actingAs($this->manager)->getJson("/api/manager/sessions/{$this->sessionOn('2027-01-12')->id}")->assertOk()->json('data');
+        $this->assertSame($this->sessionOn('2027-01-05')->id, $data['previous_id']);
+        $this->assertSame($this->sessionOn('2027-01-19')->id, $data['next_id']);
+        $first = $this->getJson("/api/manager/sessions/{$this->sessionOn('2027-01-05')->id}")->json('data');
         $this->assertNull($first['previous_id']);
     }
 }

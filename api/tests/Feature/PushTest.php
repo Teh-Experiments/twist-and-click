@@ -4,8 +4,6 @@ namespace Tests\Feature;
 
 use App\Mail\SpotOpened;
 use App\Models\ClassSession;
-use App\Models\DanceClass;
-use App\Models\Enrolment;
 use App\Models\Notice;
 use App\Models\OutboxMessage;
 use App\Models\PushDevice;
@@ -67,26 +65,15 @@ class PushTest extends TestCase
         $class = $this->makeClass(level: 'Intermediate', position: 2);
         $theirs = $this->makeClass(level: 'Advanced', weekday: 3, at: '20:00', position: 3);
         app(SessionScheduler::class)->syncAll();
-        $this->session = ClassSession::query()->where('dance_class_id', $class->id)->where('date', '2027-01-05')->sole();
+        $this->session = $this->sessionOn('2027-01-05', $class);
         $this->leader = User::factory()->create();
-        $this->enrol($this->leader, $class, 'leader');
-        $this->enrol(User::factory()->create(), $class, 'follower');
+        $this->enrol($this->leader, 'leader', $class, $this->session->term);
+        $this->enrol(User::factory()->create(), 'follower', $class, $this->session->term);
         $this->ana = User::factory()->create(['name' => 'Ana', 'locale' => 'en']);
         $this->bea = User::factory()->create(['name' => 'Bea']);
-        $this->enrol($this->ana, $theirs, 'leader');
-        $this->enrol($this->bea, $theirs, 'leader');
+        $this->enrol($this->ana, 'leader', $theirs, $this->session->term);
+        $this->enrol($this->bea, 'leader', $theirs, $this->session->term);
         $this->service = FakePushService::start();
-    }
-
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
-    private function enrol(User $student, DanceClass $class, string $role): void
-    {
-        Enrolment::query()->create(['user_id' => $student->id, 'dance_class_id' => $class->id, 'term_id' => $this->session->term_id, 'role' => $role]);
     }
 
     private function tell(User $user): void

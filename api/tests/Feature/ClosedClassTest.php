@@ -6,12 +6,18 @@ use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Models\OutboxMessage;
 use App\Models\SpotAlert;
+use App\Support\Enrolment\Enrolments;
+use App\Support\Enrolment\RoleChanges;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
+use Tests\Support\SmallSchoolTestCase;
+use Tests\Support\SomeoneElseFirst;
 
 /** Leaving a class: when it is deactivated, by mistake before any class, or for a day; and a class that stops having partners. */
-class ClosedClassTest extends CouplesTestCase
+class ClosedClassTest extends SmallSchoolTestCase
 {
+    use SomeoneElseFirst;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -136,5 +142,16 @@ class ClosedClassTest extends CouplesTestCase
         $this->deleteJson($spot)->assertNoContent();
         $this->app->terminate();
         $this->assertSame(['Eva'], OutboxMessage::query()->with('user')->where('kind', 'open_spot')->get()->pluck('user.name')->all());
+    }
+
+    public function test_a_class_closed_as_a_role_changes_keeps_nobody(): void
+    {
+        $read = $this->enrol($this->ana, 'leader');
+        $this->someoneElseFirst('users', fn () => app(RoleChanges::class)->change($read->fresh(), 'follower'));
+
+        $this->putJson("/api/manager/classes/{$this->lindy->id}", ['active' => false, 'confirm' => true])->assertOk();
+
+        // The enrolment the change of role started on the 12th goes too, not only the one read before.
+        $this->assertCount(0, app(Enrolments::class)->running($this->lindy->refresh()));
     }
 }

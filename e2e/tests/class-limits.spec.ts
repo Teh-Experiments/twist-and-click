@@ -1,16 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { login } from './helpers';
+import { currentTerm, login } from './helpers';
 
 test('a manager limits a class in the form of its term, and goes over the limit', async ({
   page,
 }) => {
   await login(page, 'manager');
-  const get = async (path: string) => (await page.request.get(`/api/manager/${path}`)).json();
-  const today = new Date().toISOString().slice(0, 10);
-  const terms: { id: number; name: string; starts_on: string; ends_on: string }[] =
-    await get('terms');
-  const term = terms.find((t) => t.starts_on <= today && today <= t.ends_on)!;
-  const { classes } = await get(`terms/${term.id}/enrolments`);
+  const term = await currentTerm(page);
+  const enrolments = await page.request.get(`/api/manager/terms/${term.id}/enrolments`);
+  const { classes } = await enrolments.json();
   // A class without roles, so adding someone asks for nothing else.
   const solo = classes.find(
     (c: { discipline: { partnered: boolean }; counts: { total: number } }) =>

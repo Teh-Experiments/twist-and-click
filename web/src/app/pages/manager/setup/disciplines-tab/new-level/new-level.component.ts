@@ -9,7 +9,7 @@ import { sendFormOrNotify } from '../../../../../shared/forms/form-errors.utils'
 
 /**
  * The box under a discipline's levels that adds a new one. Keeps the name
- * when adding fails, and says when a level was added.
+ * when adding fails, and tells the page when a level was added.
  */
 @Component({
   selector: 'app-new-level',

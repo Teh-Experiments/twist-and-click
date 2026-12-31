@@ -9,6 +9,12 @@ export interface LowContrast {
   background: string;
 }
 
+export interface Contrast {
+  /** How many pieces of text were measured: none, or few, means the page wasn't there to measure. */
+  measured: number;
+  faint: LowContrast[];
+}
+
 /**
  * Text on the page under WCAG AA contrast: 4.5:1, or 3:1 for large text
  * (24 px, or 18.66 px bold). Checks every visible element with text of its
@@ -17,7 +23,7 @@ export interface LowContrast {
  * on pictures or gradients (no single colour to measure against) and text
  * inside anything faded on purpose.
  */
-export async function lowContrast(page: Page): Promise<LowContrast[]> {
+export async function lowContrast(page: Page): Promise<Contrast> {
   return page.evaluate(() => {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 1;
@@ -75,7 +81,8 @@ export async function lowContrast(page: Page): Promise<LowContrast[]> {
       return false;
     };
 
-    const found: LowContrast[] = [];
+    const faint: LowContrast[] = [];
+    let measured = 0;
     for (const el of Array.from(document.body.querySelectorAll('*'))) {
       const own = Array.from(el.childNodes)
         .filter((n) => n.nodeType === Node.TEXT_NODE)
@@ -95,8 +102,9 @@ export async function lowContrast(page: Page): Promise<LowContrast[]> {
       const large = size >= 24 || (size >= 18.66 && +style.fontWeight >= 700);
       const needed = large ? 3 : 4.5;
       const r = ratio(fg, bg);
+      measured++;
       if (r < needed - 0.05) {
-        found.push({
+        faint.push({
           text: own.slice(0, 60),
           ratio: Math.round(r * 100) / 100,
           needed,
@@ -105,6 +113,6 @@ export async function lowContrast(page: Page): Promise<LowContrast[]> {
         });
       }
     }
-    return found;
+    return { measured, faint };
   });
 }

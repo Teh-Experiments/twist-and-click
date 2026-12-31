@@ -20,10 +20,11 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\FakePushService;
+use Tests\Support\SmallSchoolTestCase;
 use Tests\Support\SomeoneElseFirst;
 
 /** Students look for someone to enrol or practise with, and only give their address to those they say yes to. */
-class BulletinBoardTest extends CouplesTestCase
+class BulletinBoardTest extends SmallSchoolTestCase
 {
     use SomeoneElseFirst;
 
@@ -283,12 +284,6 @@ class BulletinBoardTest extends CouplesTestCase
             ->assertExactJson(['message' => 'This school does not use the bulletin board.', 'switched_off' => true]);
         $this->forClass($this->ana)->assertForbidden();
         $this->assertFalse(Setting::current()->bulletin_board_enabled);
-    }
-
-    public function test_managers_and_teachers_have_no_board(): void
-    {
-        $this->actingAs($this->manager)->getJson('/api/student/board')->assertForbidden();
-        $this->actingAs(User::factory()->teacher()->create())->getJson('/api/student/board')->assertForbidden();
     }
 
     public function test_deleting_a_persons_data_takes_them_off_the_board(): void

@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\OutboxMessage;
-use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\PasswordReset;
 use App\Support\System\AnswerFirst;
@@ -14,11 +13,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Sleep;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 class PasswordResetTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -58,7 +58,7 @@ class PasswordResetTest extends TestCase
 
     public function test_the_email_is_written_in_the_persons_language(): void
     {
-        Setting::query()->create(['school_name' => 'Swingeando', 'timezone' => 'Europe/Madrid', 'locale' => 'es']);
+        $this->makeSchool(['school_name' => 'Swingeando', 'locale' => 'es']);
         $user = User::factory()->create(['name' => 'Ana', 'locale' => 'es']);
         $mail = function (string $locale) use ($user): string {
             App::setLocale($locale);

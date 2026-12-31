@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\OutboxMessage;
-use App\Models\Setting;
 use App\Models\User;
 use App\Support\System\DailyUpkeep;
 use App\Support\System\DatabaseBackup;
@@ -18,6 +17,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /**
@@ -27,7 +27,7 @@ use Tests\TestCase;
  */
 class DailyUpkeepTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     private User $manager;
 
@@ -39,7 +39,7 @@ class DailyUpkeepTest extends TestCase
         $this->tmp = sys_get_temp_dir().'/dm-'.uniqid();
         File::ensureDirectoryExists($this->tmp);
         config(['dance.backup_path' => $this->tmp.'/backups', 'dance.daily_upkeep' => true]);
-        Setting::query()->create(['school_name' => 'Swing BCN', 'timezone' => 'Europe/Madrid', 'locale' => 'es']);
+        $this->makeSchool(['school_name' => 'Swing BCN', 'locale' => 'es']);
         $this->manager = User::factory()->manager()->create(['name' => 'Marta']);
         $this->travelTo('2027-01-05 10:00:00');
     }

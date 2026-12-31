@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route as Routes;
 use Tests\TestCase;
@@ -44,6 +46,23 @@ class WhoMayOpenRoutesTest extends TestCase
         }
         foreach (self::FOR_TEACHERS_TOO as $name) {
             $this->assertContains('role:manager,teacher', $this->routes()[$name]->gatherMiddleware(), $name);
+        }
+    }
+
+    /** Refused before anything is looked for, so no record is needed. */
+    public function test_each_route_refuses_the_other_roles(): void
+    {
+        $this->withoutMiddleware([ThrottleRequests::class]);
+        $people = ['manager' => User::factory()->manager()->create(), 'teacher' => User::factory()->teacher()->create(), 'student' => User::factory()->create()];
+        foreach ($this->routes() as $name => $route) {
+            $for = in_array($name, self::FOR_TEACHERS_TOO, true) ? ['manager', 'teacher'] : [explode('/', $route->uri())[1]];
+            if (! isset($people[$for[0]])) {
+                continue;
+            }
+            foreach (Arr::except($people, $for) as $role => $person) {
+                $answer = $this->actingAs($person)->json($route->methods()[0], preg_replace('/\{\w+\}/', '1', $route->uri()));
+                $this->assertSame(403, $answer->status(), "$name for a $role");
+            }
         }
     }
 

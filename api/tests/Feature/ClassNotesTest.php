@@ -67,7 +67,7 @@ class ClassNotesTest extends TestCase
         app(SessionScheduler::class)->syncAll();
         Enrolment::query()->create(['user_id' => $this->lola->id, 'dance_class_id' => $this->lindy->id, 'term_id' => $this->winter->id, 'role' => 'follower']);
         CarbonImmutable::setTestNow('2027-01-12 18:30:00');
-        $this->today = $this->sessionOf($this->lindy, '2027-01-12');
+        $this->today = $this->sessionOn('2027-01-12');
     }
 
     protected function tearDown(): void
@@ -75,11 +75,6 @@ class ClassNotesTest extends TestCase
         File::deleteDirectory(config('dance.recap_path'));
         CarbonImmutable::setTestNow();
         parent::tearDown();
-    }
-
-    private function sessionOf(DanceClass $class, string $date): ClassSession
-    {
-        return ClassSession::query()->where('dance_class_id', $class->id)->where('date', $date)->firstOrFail();
     }
 
     private function write(User $by, ClassSession $session, ?string $note, ?string $was = null): TestResponse
@@ -127,11 +122,11 @@ class ClassNotesTest extends TestCase
     public function test_who_writes_notes_and_when(): void
     {
         $this->write($this->lola, $this->today, 'x')->assertForbidden();
-        $balboa = $this->sessionOf($this->balboa, '2027-01-06');
+        $balboa = $this->sessionOn('2027-01-06', $this->balboa);
         $this->write($this->ana, $balboa, 'x')->assertNotFound();
         $this->write($this->manager, $balboa, 'x')->assertOk();
 
-        $this->write($this->ana, $this->sessionOf($this->lindy, '2027-01-19'), 'x')->assertJsonValidationErrors(['note' => 'has started']);
+        $this->write($this->ana, $this->sessionOn('2027-01-19'), 'x')->assertJsonValidationErrors(['note' => 'has started']);
         CarbonImmutable::setTestNow('2027-01-12 17:59:00');
         $this->write($this->ana, $this->today, 'x')->assertJsonValidationErrors(['note' => 'has started']);
         CarbonImmutable::setTestNow('2027-01-12 18:00:01');
@@ -168,7 +163,7 @@ class ClassNotesTest extends TestCase
     {
         Setting::current()->update(['recaps_enabled' => true]);
         $recap = $this->video($this->today, 'Swingout');
-        $bare = $this->video($this->sessionOf($this->lindy, '2027-01-05'));
+        $bare = $this->video($this->sessionOn('2027-01-05'));
         $this->actingAs($this->lola)->getJson('/api/recaps')->assertJsonCount(2, 'data')
             ->assertJsonPath('data.0.video_url', "api/recaps/{$recap->id}/video")->assertJsonPath('data.0.last_day', '2027-03-13');
 

@@ -33,13 +33,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Tests\Support\FakePushService;
+use Tests\Support\SmallSchoolTestCase;
 use Tests\Support\SomeoneElseFirst;
 
 /**
  * Deleting a person's data for good. Ana left the school and asks for it:
  * the classes she took still count, and nothing says they were hers.
  */
-class PersonalDataTest extends CouplesTestCase
+class PersonalDataTest extends SmallSchoolTestCase
 {
     use SomeoneElseFirst;
 
@@ -274,8 +275,6 @@ class PersonalDataTest extends CouplesTestCase
         // Eva still comes to class, and nobody deletes the account they are using.
         $this->deleteData($this->eva)->assertStatus(422)->assertJsonPath('message', __('privacy.still_active'));
         $this->deleteData($this->manager)->assertStatus(422);
-
-        $this->actingAs($this->eva)->deleteJson("/api/manager/users/{$this->ana->id}/personal-data", ['current_password' => 'password'])->assertForbidden();
     }
 
     public function test_a_teacher_who_left_is_on_no_class_any_more(): void

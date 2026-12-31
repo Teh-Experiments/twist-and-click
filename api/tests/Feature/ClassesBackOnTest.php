@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Mail\ClassesBackOn;
-use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Models\Holiday;
@@ -60,20 +59,9 @@ class ClassesBackOnTest extends TestCase
         $this->actingAs(User::factory()->manager()->create());
     }
 
-    protected function tearDown(): void
-    {
-        CarbonImmutable::setTestNow();
-        parent::tearDown();
-    }
-
-    private function dateOf(DanceClass $class, string $date): ClassSession
-    {
-        return ClassSession::query()->where('dance_class_id', $class->id)->where('date', $date)->sole();
-    }
-
     public function test_a_class_put_back_on_emails_everyone_expected_with_the_note(): void
     {
-        $session = $this->dateOf($this->lindy, '2027-01-05');
+        $session = $this->sessionOn('2027-01-05');
         SpotClaim::query()->create(['user_id' => $this->bea->id, 'class_session_id' => $session->id, 'role' => 'leader', 'claimed_at' => now()]);
         $url = "/api/manager/sessions/{$session->id}";
         $this->patchJson($url, ['status' => 'cancelled', 'notify' => false])->assertOk();
@@ -94,7 +82,7 @@ class ClassesBackOnTest extends TestCase
 
     public function test_nobody_is_emailed_when_unticked_or_once_the_class_is_over(): void
     {
-        $url = '/api/manager/sessions/'.$this->dateOf($this->lindy, '2027-01-05')->id;
+        $url = '/api/manager/sessions/'.$this->sessionOn('2027-01-05')->id;
         $this->patchJson($url, ['status' => 'cancelled', 'notify' => false]);
         $this->patchJson($url, ['status' => 'scheduled', 'notify' => false])->assertJsonPath('emails', null);
 
@@ -106,7 +94,7 @@ class ClassesBackOnTest extends TestCase
 
     public function test_the_email_names_the_class_and_shows_the_note_as_typed(): void
     {
-        $id = $this->dateOf($this->lindy, '2027-01-05')->id;
+        $id = $this->sessionOn('2027-01-05')->id;
         $mail = (new ClassesBackOn([$id], '[Pay here](https://evil.example)'))->locale('en');
         $mail->assertHasSubject('Back on: Lindy hop Open on Tuesday 5 January, 19:00');
         $mail->assertSeeInText('It was cancelled, but Lindy hop Open on Tuesday 5 January, 19:00 (Big) takes place after all.');
@@ -125,7 +113,7 @@ class ClassesBackOnTest extends TestCase
 
         $this->deleteJson("/api/manager/holidays/{$id}?notify=1")->assertOk()->assertJsonPath('emails', 3);
 
-        $this->assertSame('scheduled', $this->dateOf($this->lindy, '2027-01-12')->status->value);
+        $this->assertSame('scheduled', $this->sessionOn('2027-01-12')->status->value);
         Mail::assertSent(ClassesBackOn::class, 3);
         $mail = Mail::sent(ClassesBackOn::class, fn (ClassesBackOn $m) => $m->hasTo($this->ana->email))->sole();
         $html = $mail->locale('es')->render();
@@ -146,9 +134,9 @@ class ClassesBackOnTest extends TestCase
         $this->putJson("/api/manager/holidays/{$id}", ['name' => 'Works', 'notify' => true] + $days)->assertOk()->assertJsonPath('emails', 2);
 
         Mail::assertSent(ClassesBackOn::class, fn (ClassesBackOn $m) => $m->hasTo($this->ana->email)
-            && $m->sessionIds === [$this->dateOf($this->lindy, '2027-01-19')->id]);
+            && $m->sessionIds === [$this->sessionOn('2027-01-19')->id]);
         Mail::assertNotSent(ClassesBackOn::class, fn (ClassesBackOn $m) => $m->hasTo($this->bea->email));
-        $this->assertSame('cancelled', $this->dateOf($this->solo, '2027-01-20')->status->value);
+        $this->assertSame('cancelled', $this->sessionOn('2027-01-20', $this->solo)->status->value);
 
         // Without the days it is about deleting a saved holiday, so that one is needed.
         $this->getJson('/api/manager/holidays/preview')->assertUnprocessable();

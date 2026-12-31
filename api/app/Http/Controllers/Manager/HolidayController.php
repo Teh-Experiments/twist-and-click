@@ -12,7 +12,7 @@ use App\Support\Mail\SchoolMail;
 use App\Support\Schedule\HolidayNotices;
 use App\Support\Schedule\SchoolClock;
 use App\Support\Schedule\SessionScheduler;
-use App\Support\Schedule\Timetable;
+use App\Support\Schedule\TimetableLock;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -131,7 +131,7 @@ class HolidayController extends Controller
      */
     private function save(Holiday $holiday, array $data): array
     {
-        return Timetable::change(fn () => $this->saveNow($holiday->exists ? Holiday::query()->findOrFail($holiday->id) : new Holiday, $data));
+        return TimetableLock::change(fn () => $this->saveNow($holiday->exists ? Holiday::query()->findOrFail($holiday->id) : new Holiday, $data));
     }
 
     /**
@@ -170,7 +170,7 @@ class HolidayController extends Controller
     public function destroy(Request $request, Holiday $holiday): JsonResponse
     {
         $notify = (bool) ($request->validate(self::NOTIFY)['notify'] ?? false);
-        $sent = Timetable::change(function () use ($holiday, $notify) {
+        $sent = TimetableLock::change(function () use ($holiday, $notify) {
             $holiday = Holiday::query()->findOrFail($holiday->id);
             $restored = $this->notices->restoredBy($holiday);
             $holiday->delete();

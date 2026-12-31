@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use Tests\Support\SmallSchoolTestCase;
+
 /** How to reach the school: set by a manager, shown to everyone who is logged in. */
-class SchoolContactTest extends CouplesTestCase
+class SchoolContactTest extends SmallSchoolTestCase
 {
     /** @param  array<string, mixed>  $data */
     private function save(array $data)

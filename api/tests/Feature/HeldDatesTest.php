@@ -10,12 +10,13 @@ use App\Models\Level;
 use App\Models\User;
 use App\Support\Privacy\ErasePerson;
 use Carbon\CarbonImmutable;
+use Tests\Support\SmallSchoolTestCase;
 
 /**
  * A weekly class that changes level, style or teachers changes from its next
  * date on: what was held stays as it was, everywhere it is shown or counted.
  */
-class HeldDatesTest extends CouplesTestCase
+class HeldDatesTest extends SmallSchoolTestCase
 {
     private function change(DanceClass $class, array $data): void
     {

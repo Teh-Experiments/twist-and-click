@@ -14,7 +14,7 @@ import { UI } from '../../../shared/ui.imports';
 import { UsualTimesComponent } from '../../../shared/usual-times/usual-times.component';
 import { comingText, hasEnded, hasStarted } from '../../../shared/sessions/session-status.utils';
 import { teacherDays } from './teacher-home.utils';
-import { PushOfferComponent } from '../../../shared/notifications/push-offer/push-offer.component';
+import { HomeOfferComponent } from '../../../shared/home-offer/home-offer.component';
 import { loader } from '../../../shared/loader.utils';
 
 /**
@@ -29,7 +29,7 @@ import { loader } from '../../../shared/loader.utils';
     RouterLink,
     NgTemplateOutlet,
     NextEventsComponent,
-    PushOfferComponent,
+    HomeOfferComponent,
     UsualTimesComponent,
   ],
   templateUrl: './teacher-home.component.html',

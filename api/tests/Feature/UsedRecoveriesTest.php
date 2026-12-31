@@ -2,19 +2,26 @@
 
 namespace Tests\Feature;
 
+use App\Models\Notice;
 use App\Models\RecoveryUse;
 use App\Models\SpotClaim;
 use App\Models\Term;
 use App\Models\User;
+use App\Support\Attendance\Absences;
+use App\Support\Attendance\Recoveries;
 use Carbon\CarbonImmutable;
+use Tests\Support\SmallSchoolTestCase;
+use Tests\Support\SomeoneElseFirst;
 
 /**
  * A recovery that has been used: the notice that gave it stays, and the day is
  * one of the school's. Today is Monday 11 January 2027; Ana dances Lindy hop
  * on Tuesdays, until 28 February.
  */
-class UsedRecoveriesTest extends CouplesTestCase
+class UsedRecoveriesTest extends SmallSchoolTestCase
 {
+    use SomeoneElseFirst;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -151,5 +158,15 @@ class UsedRecoveriesTest extends CouplesTestCase
         // Out of the class by then: it would have given nothing anyway.
         $this->ana->enrolments()->update(['ends_on' => '2027-01-20']);
         $this->assertSame([], $left());
+    }
+
+    public function test_the_last_recovery_is_used_once(): void
+    {
+        app(Absences::class)->report($this->ana, $this->sessionOn('2027-01-12'));
+        CarbonImmutable::setTestNow('2027-01-14 10:00:00');
+        $this->someoneElseFirst('users', fn () => app(Recoveries::class)->use($this->ana, '2027-01-14', null, $this->manager));
+
+        $this->actingAs($this->manager)->postJson("/api/manager/students/{$this->ana->id}/recoveries", ['used_on' => '2027-01-14'])
+            ->assertUnprocessable()->assertJsonPath('message', 'There are no recoveries left to use.');
     }
 }

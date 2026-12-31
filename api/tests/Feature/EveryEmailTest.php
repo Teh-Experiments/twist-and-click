@@ -6,7 +6,6 @@ use App\Mail\HolidayClosed;
 use App\Mail\SessionCancelled;
 use App\Models\ClassSession;
 use App\Models\OutboxMessage;
-use App\Models\Setting;
 use App\Models\User;
 use App\Support\Mail\Outbox;
 use App\Support\Push\GoesToPhones;
@@ -21,6 +20,7 @@ use Illuminate\Support\Traits\Localizable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Mime\Email;
 use Tests\Support\EveryEmail;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /**
@@ -33,7 +33,7 @@ use Tests\TestCase;
  */
 class EveryEmailTest extends TestCase
 {
-    use Localizable, RefreshDatabase;
+    use Localizable, MakesSchool, RefreshDatabase;
 
     /** Texts for a number that never comes up: a link that lasts one minute. */
     private const NEVER_ONE = ['mail.reset_expiry'];
@@ -44,7 +44,7 @@ class EveryEmailTest extends TestCase
         // 11:00 in Madrid.
         CarbonImmutable::setTestNow('2027-01-04 10:00:00');
         config(['app.url' => 'https://school.example']);
-        Setting::query()->create(['school_name' => 'Swing BCN', 'timezone' => 'Europe/Madrid', 'locale' => 'es', 'mail_hourly_limit' => 1000]);
+        $this->makeSchool(['school_name' => 'Swing BCN', 'locale' => 'es', 'mail_hourly_limit' => 1000]);
     }
 
     /** @return array<string, array{string}> */

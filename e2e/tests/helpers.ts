@@ -75,7 +75,18 @@ export async function addStudent(page: Page, name: string, email: string): Promi
   await expect(page.getByRole('heading', { name })).toBeVisible();
 }
 
-/** The day that many days from today, as 2026-12-31. */
+/** The day that many days from today at the example school, in Madrid, as 2026-12-31. */
 export function day(n: number): string {
-  return new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid' }).format(new Date());
+  return new Date(Date.parse(today) + n * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** Logged in as a manager: the term that holds today at the school. */
+export async function currentTerm(page: Page): Promise<{ id: number; name: string }> {
+  const terms: { id: number; name: string; starts_on: string; ends_on: string }[] = await (
+    await page.request.get('/api/manager/terms')
+  ).json();
+  const term = terms.find((t) => t.starts_on <= day(0) && day(0) <= t.ends_on);
+  expect(term, 'a term holds today').toBeDefined();
+  return term!;
 }

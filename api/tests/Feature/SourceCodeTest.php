@@ -5,19 +5,20 @@ namespace Tests\Feature;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 /** The "Source code" link of the login page and Settings > System. */
 class SourceCodeTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     private const OURS = 'https://example.com/twist-and-click';
 
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::query()->create(['school_name' => 'Swing BCN', 'timezone' => 'Europe/Madrid', 'locale' => 'es']);
+        $this->makeSchool(['school_name' => 'Swing BCN', 'locale' => 'es']);
     }
 
     public function test_no_link_until_there_is_an_address(): void

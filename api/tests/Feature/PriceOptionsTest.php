@@ -45,17 +45,16 @@ class PriceOptionsTest extends TestCase
         ]);
     }
 
-    private function enrol(DanceClass $class, string $name, ?string $unit = null): Enrolment
+    private function newEnrolment(DanceClass $class, string $name, ?string $unit = null): Enrolment
     {
-        return Enrolment::query()->create([
-            'user_id' => User::factory()->create(['name' => $name])->id, 'dance_class_id' => $class->id, 'term_id' => $this->q1->id,
-            'role' => $class->discipline->partnered ? 'leader' : null, 'price_unit' => $unit,
-        ]);
+        $role = $class->discipline->partnered ? 'leader' : null;
+
+        return $this->enrol(User::factory()->create(['name' => $name]), $role, $class, $this->q1, ['price_unit' => $unit]);
     }
 
     public function test_a_refused_date_leaves_the_price_as_it_was(): void
     {
-        $ana = $this->enrol($this->lindy, 'Ana', 'month');
+        $ana = $this->newEnrolment($this->lindy, 'Ana', 'month');
 
         $this->actingAs($this->manager)->putJson("/api/manager/enrolments/{$ana->id}", ['price_unit' => 'quarter', 'starts_on' => '2028-01-01'])
             ->assertJsonValidationErrors('starts_on');
@@ -65,7 +64,7 @@ class PriceOptionsTest extends TestCase
     public function test_an_enrolment_says_the_price_the_student_pays(): void
     {
         foreach (['quarter', null, 'week'] as $unit) {
-            $this->enrol($this->lindy, 'Student '.($unit ?? 'z'), $unit);
+            $this->newEnrolment($this->lindy, 'Student '.($unit ?? 'z'), $unit);
         }
         $said = fn () => collect($this->actingAs($this->manager)
             ->getJson("/api/manager/classes/{$this->lindy->id}/enrolments?term_id={$this->q1->id}")->assertOk()->json('data'))
@@ -79,7 +78,7 @@ class PriceOptionsTest extends TestCase
 
     public function test_a_price_the_term_has_dropped_does_not_stop_a_change_of_class(): void
     {
-        $ana = $this->enrol($this->lindy, 'Ana', 'quarter');
+        $ana = $this->newEnrolment($this->lindy, 'Ana', 'quarter');
         $this->q1->classPrices()->delete();
         $this->q1->prices()->where('price_unit', 'quarter')->delete();
 
@@ -100,10 +99,10 @@ class PriceOptionsTest extends TestCase
     public function test_taking_away_a_price_asks_first_for_whoever_pays_it(): void
     {
         // Ana pays by the month as most do, Ben because he chose it, and in two classes; Eva by the quarter.
-        $this->enrol($this->lindy, 'Ana');
-        $ben = $this->enrol($this->lindy, 'Ben', 'month');
+        $this->newEnrolment($this->lindy, 'Ana');
+        $ben = $this->newEnrolment($this->lindy, 'Ben', 'month');
         $ben->replicate()->fill(['dance_class_id' => $this->solo->id, 'role' => null])->save();
-        $this->enrol($this->lindy, 'Eva', 'quarter');
+        $this->newEnrolment($this->lindy, 'Eva', 'quarter');
 
         $this->offer(['quarter'], 'quarter')->assertConflict()->assertJsonPath('confirm_required', true)->assertJsonPath('impact.students', 2)
             ->assertJsonPath('message', trans_choice('school.prices_moved', 2));
@@ -117,7 +116,7 @@ class PriceOptionsTest extends TestCase
 
     public function test_another_price_for_new_enrolments_leaves_the_others_paying_theirs(): void
     {
-        $ana = $this->enrol($this->lindy, 'Ana');
+        $ana = $this->newEnrolment($this->lindy, 'Ana');
 
         $this->offer(['month', 'quarter'], 'quarter')->assertOk()->assertJsonPath('term.price_unit', 'quarter');
 
@@ -136,10 +135,10 @@ class PriceOptionsTest extends TestCase
     public function test_each_enrolment_pays_its_option_at_its_class_price(): void
     {
         // The default (a month): 50 in each month.
-        $ana = $this->enrol($this->lindy, 'Ana');
+        $ana = $this->newEnrolment($this->lindy, 'Ana');
         // The quarter at once: 110 and 140, spread over its 90 days.
-        $this->enrol($this->solo, 'Ben', 'quarter');
-        $this->enrol($this->lindy, 'Eva', 'quarter');
+        $this->newEnrolment($this->solo, 'Ben', 'quarter');
+        $this->newEnrolment($this->lindy, 'Eva', 'quarter');
 
         $res = $this->actingAs($this->manager)->getJson('/api/manager/stats/income?year=2027')->assertOk()
             ->assertJsonPath('terms.0.term.price_unit', 'month')
@@ -167,7 +166,7 @@ class PriceOptionsTest extends TestCase
         $this->postJson('/api/manager/enrolments', [
             'user_id' => $student->id, 'dance_class_id' => $this->solo->id, 'term_id' => $this->q1->id, 'price_unit' => 'quarter',
         ])->assertCreated()->assertJsonPath('data.price_unit', 'quarter');
-        $this->enrol($this->lindy, 'Ana');
+        $this->newEnrolment($this->lindy, 'Ana');
 
         // Q2 copies Q1's prices, so the quarter is still on offer; Q3 offers only a month.
         $q2 = $this->postJson('/api/manager/terms', ['name' => 'Q2', 'starts_on' => '2027-04-01', 'ends_on' => '2027-06-30', 'period' => 'quarterly'])->json();
@@ -182,7 +181,7 @@ class PriceOptionsTest extends TestCase
 
     public function test_a_change_of_class_in_later_terms_also_copes_with_a_dropped_price(): void
     {
-        $ana = $this->enrol($this->lindy, 'Ana', 'month');
+        $ana = $this->newEnrolment($this->lindy, 'Ana', 'month');
         $q2 = $this->makeTerm('Q2', '2027-04-01', '2027-06-30', 'quarterly', ['price_unit' => 'month']);
         $q2->prices()->create(['price_unit' => 'month', 'price' => 40]);
         // Q2 had a price by the quarter when they renewed.

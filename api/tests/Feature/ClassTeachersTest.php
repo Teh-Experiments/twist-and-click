@@ -9,12 +9,13 @@ use App\Support\Mail\Outbox;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
+use Tests\Support\SmallSchoolTestCase;
 
 /**
  * Who teaches a weekly class changes for good. Lucy teaches Lindy hop, on
  * Tuesdays at 19:00; Marc teaches nothing. Today is Monday 11 January.
  */
-class ClassTeachersTest extends CouplesTestCase
+class ClassTeachersTest extends SmallSchoolTestCase
 {
     private User $lucy;
 

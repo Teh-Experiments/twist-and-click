@@ -2,21 +2,23 @@
 
 namespace Tests\Feature;
 
+use App\Models\Holiday;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 class SecurityTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::query()->create(['school_name' => 'Test School', 'timezone' => 'Europe/Madrid', 'locale' => 'en']);
+        $this->makeSchool(['school_name' => 'Test School']);
     }
 
     public function test_weak_passwords_are_refused_on_profile_change(): void
@@ -168,5 +170,31 @@ class SecurityTest extends TestCase
             $this->putJson('/api/manager/settings', $settings + ['contact_email' => $email])->assertJsonValidationErrors('contact_email');
         }
         $this->putJson('/api/manager/settings', $settings + ['contact_email' => 'hello+dance@example.com'])->assertOk();
+    }
+
+    public function test_nul_bytes_are_taken_out(): void
+    {
+        $this->actingAs(User::factory()->manager()->create());
+        $days = ['starts_on' => '2027-05-01', 'ends_on' => "2027-05-02\0"];
+        $this->postJson('/api/manager/holidays', ['name' => "Lab\0our Day"] + $days)->assertCreated();
+        $this->assertSame('Labour Day', Holiday::query()->sole()->name);
+
+        $this->postJson('/api/manager/holidays', ['name' => 'x', 'ends_on' => "2027-05-02\0x"] + $days)
+            ->assertJsonValidationErrors('ends_on');
+        $this->getJson('/api/manager/holidays/preview?starts_on=2027-05-01&ends_on=2027-05-02%00')->assertOk();
+    }
+
+    public function test_a_list_where_a_text_goes_is_refused(): void
+    {
+        $this->actingAs(User::factory()->manager()->create());
+        $this->putJson('/api/manager/settings', ['skin' => ['escenario']])->assertJsonValidationErrors('skin');
+        $list = ['current_password' => ['password']];
+        $this->putJson('/api/profile', $list + ['name' => 'Marta', 'email' => 'new@example.com'])
+            ->assertJsonValidationErrors('current_password');
+        $this->putJson('/api/profile/password', $list + ['password' => 'x', 'password_confirmation' => 'x'])
+            ->assertJsonValidationErrors('current_password');
+        $this->postJson('/api/profile/two-factor', $list)->assertJsonValidationErrors('current_password');
+        $this->postJson('/api/manager/managers', $list + ['name' => 'Eva', 'email' => 'eva@example.com'])
+            ->assertJsonValidationErrors('current_password');
     }
 }

@@ -2,23 +2,23 @@
 
 namespace Tests\Feature;
 
-use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\Invitation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Tests\Support\MakesSchool;
 use Tests\TestCase;
 
 class StudentsTest extends TestCase
 {
-    use RefreshDatabase;
+    use MakesSchool, RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
-        Setting::query()->create(['school_name' => 'Swing', 'timezone' => 'Europe/Madrid', 'locale' => 'es']);
+        $this->makeSchool(['locale' => 'es']);
         config(['app.url' => 'https://school.example']);
         $this->actingAs(User::factory()->manager()->create());
     }
@@ -119,5 +119,13 @@ class StudentsTest extends TestCase
 
         $this->getJson("/api/manager/students/{$manager->id}")->assertNotFound();
         $this->getJson('/api/manager/students')->assertJsonCount(0, 'data');
+    }
+
+    public function test_pages_about_a_student_are_not_found_for_anyone_else(): void
+    {
+        $id = User::factory()->manager()->create()->id;
+        $this->getJson("/api/manager/students/$id/absences")->assertNotFound();
+        $this->postJson("/api/manager/students/$id/recoveries", ['used_on' => '2027-01-11'])->assertNotFound();
+        $this->putJson("/api/manager/students/$id/reached-out", ['done' => true])->assertNotFound();
     }
 }

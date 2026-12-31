@@ -11,7 +11,7 @@
     </a>
   </app-page-header>
 
-  <app-push-offer class="mb-6 empty:hidden" />
+  <app-home-offer class="mb-6 empty:hidden" />
 
   @if (sessions.failed()) {
     <app-load-failed (retry)="sessions.reload()" />

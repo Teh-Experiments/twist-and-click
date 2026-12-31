@@ -1,6 +1,7 @@
 // Who is at the school and what there is to do something with: what the
 // actions of the random run pick from.
 import { enrolmentActions } from './actions-enrolments.mjs';
+import { managerActions } from './actions-managers.mjs';
 import { studentActions } from './actions-students.mjs';
 import { timetableActions } from './actions-timetable.mjs';
 import { Person } from './person.mjs';
@@ -18,6 +19,7 @@ export class World {
     this.chance = chance;
     this.actions = {
       ...studentActions(this),
+      ...managerActions(this),
       ...enrolmentActions(this),
       ...timetableActions(this),
     };
