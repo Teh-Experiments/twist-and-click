@@ -119,10 +119,13 @@ export class AppearanceTabComponent implements OnDestroy {
 
   protected reset(): void {
     this.tried.set({});
-    const saved = this.savedLook();
-    this.theme.setSkin(saved.skin);
-    this.theme.setAccent(saved.accent_color);
-    this.theme.lock.set(saved.theme_lock);
+    this.wear(this.savedLook());
+  }
+
+  private wear(look: Look): void {
+    this.theme.setSkin(look.skin);
+    this.theme.setAccent(look.accent_color);
+    this.theme.lock.set(look.theme_lock);
   }
 
   protected removeLogo(): void {
@@ -143,11 +146,14 @@ export class AppearanceTabComponent implements OnDestroy {
 
   async save(): Promise<void> {
     await this.action.run(async () => {
+      const sent = this.tried();
       const saved = await this.api.save(this.changes());
-      this.tried.set({});
+      // What was picked while it was being saved is still to be saved.
+      this.tried.update((now) => changesOf(now, sent));
       this.saved.emit(saved);
       await this.session.load();
       this.theme.applySchool(this.session.school());
+      this.wear(this.look());
     }, 'common.saved');
   }
 }

@@ -87,24 +87,23 @@ class EnrolmentController extends Controller
         $waiting = $waitlist->counts($term);
 
         $classes = DanceClass::query()
-            ->with(['discipline', 'level', 'room'])
+            ->with(['discipline', 'level', 'room', 'teachers', 'scheduleChange.room'])
             ->where(fn ($q) => $q->where('active', true)->orWhereIn('id', $counts->keys()))
-            ->orderBy('weekday')
-            ->orderBy('starts_at')
             ->get();
         $max = $limits->of($term, $classes->toBase());
         $expected = $places->expected($term, $classes->toBase());
-        $classes = $classes->map(function (DanceClass $class) use ($counts, $couples, $waiting, $max, $expected) {
+        // In the order of the week of that term, which may be another one than now.
+        $classes = $classes->toBase()->map(function (DanceClass $class) use ($term, $counts, $couples, $waiting, $max, $expected) {
             $rows = $counts->get($class->id, collect());
             $by = fn (?DanceRole $role) => $rows->filter(fn (Enrolment $e) => $e->role === $role)->count();
 
-            return ClassSummary::of($class)->resolve() + ['capacity' => $max[$class->id], 'counts' => [
+            return ClassSummary::in($class, $term)->resolve() + ['capacity' => $max[$class->id], 'counts' => [
                 'leader' => $by(DanceRole::Leader),
                 'follower' => $by(DanceRole::Follower),
                 'both' => $by(DanceRole::Both),
                 'total' => $rows->count(),
             ], 'couples' => $couples[$class->id] ?? 0, 'waiting' => $waiting[$class->id] ?? 0, 'expected' => $expected[$class->id] ?? 0];
-        });
+        })->sortBy([['weekday', 'asc'], ['starts_at', 'asc'], ['id', 'asc']])->values();
 
         return response()->json(['term' => $term, 'classes' => $classes]);
     }

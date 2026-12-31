@@ -196,6 +196,14 @@ class AuthTest extends TestCase
         $this->assertGuest('web');
     }
 
+    public function test_logging_out_leaves_the_other_devices_logged_in(): void
+    {
+        $user = User::factory()->create(['remember_token' => 'kept-by-every-device']);
+        $this->actingAs($user)->postJson('/api/auth/logout')->assertNoContent();
+        // Each device that asked to stay logged in has this token: with a new one they would all be out.
+        $this->assertSame('kept-by-every-device', $user->fresh()->remember_token);
+    }
+
     public function test_guests_get_401_on_protected_endpoints(): void
     {
         $this->putJson('/api/profile', ['name' => 'X'])->assertUnauthorized();

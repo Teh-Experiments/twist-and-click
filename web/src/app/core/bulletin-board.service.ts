@@ -24,6 +24,8 @@ export class BulletinBoardService {
   readonly mine = ownSignal<BoardPost[]>([]);
   readonly contacts = ownSignal<BoardContact[]>([]);
   readonly loaded = ownSignal(false);
+  /** What is here is from before a change of theirs, since the board could not be loaded after it. */
+  readonly outdated = ownSignal(false);
 
   /** People interested in their posts who have no answer yet. */
   readonly waiting = computed(() =>
@@ -41,6 +43,7 @@ export class BulletinBoardService {
     this.mine.set(board.mine);
     this.contacts.set(board.contacts);
     this.loaded.set(true);
+    this.outdated.set(false);
   }
 
   /** For the menu and Home: never fails, and asks nothing where there is no board, which only students have. */
@@ -66,7 +69,12 @@ export class BulletinBoardService {
       await action();
     } finally {
       this.since = this.asked + 1;
-      await this.refreshQuietly();
+      const mine = this.asking();
+      try {
+        await this.refresh();
+      } catch {
+        if (mine()) this.outdated.set(true);
+      }
     }
   }
 }

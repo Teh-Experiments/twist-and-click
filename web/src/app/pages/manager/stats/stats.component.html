@@ -28,7 +28,7 @@
       @if (noTerms()) {
         <app-empty icon="iconoirStatsReport" [title]="'stats.none' | translate" />
       } @else if (failed()) {
-        <app-load-failed (retry)="retry()" />
+        <app-load-failed [error]="error()" (retry)="retry()" />
       } @else if (!stats()) {
         <app-list-skeleton [count]="4" />
       } @else if (stats(); as st) {

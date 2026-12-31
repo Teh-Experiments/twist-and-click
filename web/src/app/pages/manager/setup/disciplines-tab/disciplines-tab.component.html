@@ -9,7 +9,7 @@
 </div>
 
 @if (disciplines.failed()) {
-  <app-load-failed (retry)="disciplines.reload()" />
+  <app-load-failed [error]="disciplines.error()" (retry)="disciplines.reload()" />
 } @else if (!disciplines.value()) {
   <app-list-skeleton [count]="2" />
 } @else if (!disciplines.value()!.length) {

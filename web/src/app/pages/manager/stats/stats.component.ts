@@ -73,6 +73,7 @@ export class StatsComponent {
   protected readonly failed = computed(
     () => this.loadedStats.failed() || this.loadedTerms.failed(),
   );
+  protected readonly error = computed(() => this.loadedStats.error() ?? this.loadedTerms.error());
   protected readonly termOptions = computed(() =>
     optionsFrom(
       this.terms(),

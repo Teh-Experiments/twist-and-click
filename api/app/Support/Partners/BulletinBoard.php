@@ -16,6 +16,7 @@ use App\Models\Setting;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Schedule\SchoolClock;
+use App\Support\Schedule\TermTimes;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -47,7 +48,7 @@ class BulletinBoard
     private const SHOWN = 200;
 
     /** What a post is shown with. */
-    public const WITH = ['user', 'term', 'discipline', 'level', 'danceClass.discipline', 'danceClass.level', 'danceClass.room', 'danceClass.teachers'];
+    public const WITH = ['user', 'term', 'discipline', 'level', 'danceClass.discipline', 'danceClass.level', 'danceClass.room', 'danceClass.scheduleChange.room', 'danceClass.teachers'];
 
     /** What the news about someone interested says. */
     public const INTEREST_WITH = ['user', 'post.user', 'post.term', 'post.discipline', 'post.level', 'post.danceClass.discipline', 'post.danceClass.level'];
@@ -83,22 +84,24 @@ class BulletinBoard
     }
 
     /**
-     * The classes with partners that still have dates, term by term.
+     * The classes with partners that still have dates, term by term, by the weekday and time they have there.
      *
      * @return Collection<int, array{term: Term, class: DanceClass}>
      */
     public function classes(): Collection
     {
         $pairs = $this->datesLeft()->select('dance_class_id', 'term_id')->distinct()->toBase()->get();
-        $classes = DanceClass::query()->with(['discipline', 'level', 'room', 'teachers'])->where('active', true)
+        $classes = DanceClass::query()->with(['discipline', 'level', 'room', 'scheduleChange.room', 'teachers'])->where('active', true)
             ->whereHas('discipline', fn ($q) => $q->where('partnered', true))
-            ->whereIn('id', $pairs->pluck('dance_class_id'))->orderBy('weekday')->orderBy('starts_at')->orderBy('id')->get();
+            ->whereIn('id', $pairs->pluck('dance_class_id'))->orderBy('id')->get()->toBase();
+        $times = app(TermTimes::class);
 
         return Term::query()->whereIn('id', $pairs->pluck('term_id'))->orderBy('starts_on')->get()->toBase()
-            ->flatMap(function (Term $term) use ($classes, $pairs) {
+            ->flatMap(function (Term $term) use ($classes, $pairs, $times) {
                 $ids = $pairs->where('term_id', $term->id)->pluck('dance_class_id');
 
-                return $classes->whereIn('id', $ids)->map(fn (DanceClass $class) => ['term' => $term, 'class' => $class])->values();
+                return $classes->whereIn('id', $ids)->sortBy(fn (DanceClass $class) => $times->slot($class, $term))
+                    ->map(fn (DanceClass $class) => ['term' => $term, 'class' => $class])->values();
             });
     }
 

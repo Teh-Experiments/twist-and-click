@@ -6,7 +6,7 @@
 <form [formRoot]="form" class="flex flex-col gap-6">
   <div class="flex flex-col gap-5">
     @if (allTerms.failed()) {
-      <app-load-failed (retry)="allTerms.reload()" />
+      <app-load-failed [error]="allTerms.error()" (retry)="allTerms.reload()" />
     }
     <div hlmField>
       <label hlmFieldLabel for="en-term">{{ 'enrolments.term' | translate }}</label>
@@ -29,7 +29,7 @@
       <app-full-class [danceClass]="selected()" />
     </div>
     @if (overview.failed()) {
-      <app-load-failed (retry)="overview.reload()" />
+      <app-load-failed [error]="overview.error()" (retry)="overview.reload()" />
     }
     @if (selected()?.discipline?.partnered) {
       <div hlmField>

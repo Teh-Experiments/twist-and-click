@@ -32,7 +32,7 @@
       </div>
       <p class="text-muted-foreground text-sm">{{ 'calendarLink.private' | translate }}</p>
     } @else if (link.failed()) {
-      <app-load-failed inline (retry)="link.reload()" />
+      <app-load-failed inline [error]="link.error()" (retry)="link.reload()" />
     } @else {
       <hlm-skeleton class="h-9" />
     }
@@ -56,6 +56,7 @@
         <app-load-failed
           inline
           [title]="'calendarLink.eventsFailed' | translate"
+          [error]="eventsAsked.error()"
           (retry)="eventsAsked.reload()"
         />
       } @else {

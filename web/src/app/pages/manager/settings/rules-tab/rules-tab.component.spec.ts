@@ -6,6 +6,7 @@ import { SessionService } from '../../../../core/session.service';
 import {
   choose,
   fill,
+  later,
   mockDialogs,
   mockNotify,
   mockService,
@@ -75,6 +76,21 @@ describe('RulesTabComponent', () => {
     expect(load).toHaveBeenCalled();
     expect(notify.success).toHaveBeenCalledWith('common.saved');
     expect(save().disabled).toBe(true);
+  });
+
+  it('keeps what is typed while it is saving', async () => {
+    const { fixture, el, api, save } = await render();
+    const saving = later<SchoolSettings>();
+    api.save.mockReturnValueOnce(saving.promise);
+    fill(el, '#st-name', 'Swing Lab Norte');
+    submit(el);
+    await settle(fixture);
+    expect(api.save).toHaveBeenCalledWith({ school_name: 'Swing Lab Norte' });
+    fill(el, '#st-name', 'Swing Lab Norte y Sur');
+    saving.resolve({ ...SETTINGS, school_name: 'Swing Lab Norte' });
+    await settle(fixture);
+    expect(el.querySelector<HTMLInputElement>('#st-name')!.value).toBe('Swing Lab Norte y Sur');
+    expect(save().disabled).toBe(false);
   });
 
   it('offers open spots from the number of missing the school chooses, while they are on', async () => {

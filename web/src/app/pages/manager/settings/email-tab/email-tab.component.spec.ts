@@ -7,6 +7,7 @@ import {
   clickButton,
   fill,
   findButton,
+  later,
   mockNotify,
   mockService,
   provideTestApp,
@@ -54,6 +55,22 @@ describe('EmailTabComponent', () => {
     fixture.componentRef.setInput('open', true);
     await settle(fixture);
     expect(api.outbox).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps what is typed while it is saving', async () => {
+    const { fixture, el, api } = await render();
+    const saving = later<SystemInfo>();
+    api.saveMail.mockReturnValueOnce(saving.promise);
+    fill(el, '#ml-limit', '300');
+    fixture.detectChanges();
+    fill(el, '#ml-current', 'My-pass-1');
+    submit(el);
+    fixture.detectChanges();
+    fill(el, '#ml-limit', '400');
+    saving.resolve(systemInfo());
+    await settle(fixture);
+    expect(api.saveMail).toHaveBeenCalledTimes(1);
+    expect(el.querySelector<HTMLInputElement>('#ml-limit')!.value).toBe('400');
   });
 
   it('keeps the hourly limit between 10 and 5000', async () => {
@@ -187,6 +204,8 @@ describe('EmailTabComponent', () => {
     await settle(fixture);
     expect(api.sendTestEmail).toHaveBeenCalled();
     expect(notify.success).toHaveBeenCalledWith('settings.system.testSent');
+    // It is in the list under it too.
+    expect(api.outbox).toHaveBeenCalledTimes(2);
     api.sendTestEmail.mockRejectedValue(new Error('smtp'));
     await fixture.componentInstance.testEmail();
     expect(notify.error).toHaveBeenCalled();

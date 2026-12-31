@@ -6,6 +6,7 @@ import { NotifyService } from '../../../../../core/notify.service';
 import { SetupApiService } from '../../../../../core/setup-api.service';
 import { FORM } from '../../../../../shared/form.imports';
 import { sendFormOrNotify } from '../../../../../shared/forms/form-errors.utils';
+import { resetToSaved } from '../../../../../shared/forms/keep-typed.utils';
 
 /**
  * The box under a discipline's levels that adds a new one. Keeps the name
@@ -30,10 +31,11 @@ export class NewLevelComponent {
     submission: {
       action: (f) =>
         sendFormOrNotify(f, this.notify, async () => {
-          const name = this.model().name.trim();
+          const sent = this.model();
+          const name = sent.name.trim();
           if (!name) return;
           await this.api.createLevel(this.disciplineId(), name);
-          f().reset({ name: '' });
+          resetToSaved(f, sent, { name: '' });
           this.added.emit();
         }),
     },

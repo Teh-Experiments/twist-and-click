@@ -1604,6 +1604,8 @@
     "none": "Du hast dich noch nie abgemeldet.",
     "byManager": "von der Schule eingetragen",
     "byYou": "von dir eingetragen",
+    "pausedShort": "Pausiert",
+    "pausedHelp": "An diesem Tag pausiert: Die Abmeldung zählt nicht und gibt keinen Nachholtermin.",
     "inTimeShort": "Rechtzeitig gemeldet",
     "lateShort": "Zu spät gemeldet",
     "noneHelp": "Wenn du nicht zu einem Kurs kommen kannst, sag der Schule über „Start“ oder „Meine Kurse“ mit „Ich kann nicht“ Bescheid. Für mehrere Tage nutze „Ich bin nicht da“.",

@@ -141,7 +141,7 @@
   } @else if (!page.failed()) {
     <app-list-skeleton [count]="4" />
   } @else if (!notFound()) {
-    <app-load-failed (retry)="page.reload()" />
+    <app-load-failed [error]="page.error()" (retry)="page.reload()" />
   } @else {
     <app-page-header
       [title]="'myClasses.notFound' | translate"

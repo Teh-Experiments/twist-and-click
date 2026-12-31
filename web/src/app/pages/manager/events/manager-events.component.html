@@ -12,7 +12,7 @@
   </app-page-header>
 
   @if (opening.failed()) {
-    <app-load-failed (retry)="opening.reload()" />
+    <app-load-failed [error]="opening.error()" (retry)="opening.reload()" />
   } @else if (!loaded()) {
     <app-list-skeleton [count]="3" />
   } @else if (!events().length) {

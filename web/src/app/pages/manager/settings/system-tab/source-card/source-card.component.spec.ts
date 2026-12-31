@@ -5,6 +5,7 @@ import { SystemInfo } from '../../../../../core/school.model';
 import { SessionService } from '../../../../../core/session.service';
 import {
   fill,
+  later,
   mockNotify,
   mockService,
   provideTestApp,
@@ -55,6 +56,18 @@ describe('SourceCardComponent', () => {
     expect(changed).toHaveBeenCalledWith(saved);
     expect(load).toHaveBeenCalled();
     expect(notify.success).toHaveBeenCalledWith('common.saved');
+  });
+
+  it('keeps what is typed while it is saving', async () => {
+    const saving = later<SystemInfo['source']>();
+    const { fixture, el, box } = await render({ url: OURS, own: null }, () => saving.promise);
+    fill(el, '#st-source', OWN);
+    submit(el);
+    fixture.detectChanges();
+    fill(el, '#st-source', `${OWN}/app`);
+    saving.resolve({ url: OWN, own: OWN });
+    await settle(fixture);
+    expect(box.value).toBe(`${OWN}/app`);
   });
 
   it('goes back to the address of the version when emptied', async () => {

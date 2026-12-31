@@ -47,7 +47,7 @@ class BoardPostResource extends JsonResource
             'role' => $post->role,
             // Of those to enrol together.
             /** @var ClassSummary|null */
-            'class' => $post->danceClass ? ClassSummary::of($post->danceClass) : null,
+            'class' => $post->danceClass && $post->term ? ClassSummary::in($post->danceClass, $post->term) : null,
             /** @var array{id: int, name: string}|null */
             'term' => $post->term ? ['id' => $post->term->id, 'name' => $post->term->name] : null,
             // Of those to practise; without days or times, any.

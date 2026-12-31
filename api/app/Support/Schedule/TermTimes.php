@@ -10,20 +10,24 @@ use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
 
 /**
- * What a weekly class was in a term that is over: one that moves to Thursdays
- * was still on Wednesdays last year, and one that is Intermediate now was
- * Beginners then. Read from the last date it had there.
+ * What a weekly class is in each term. In one that is over, as it was: one that
+ * moves to Thursdays was still on Wednesdays last year, and one that is
+ * Intermediate now was Beginners then. Read from the last date it had there.
+ * In one to come, with the change of day, time or room it will have by then.
  */
-class PastTimes
+class TermTimes
 {
     /** @var array<int, Collection<int, ClassSession>> the last date of each class, by term and class: read once in each request (it is scoped), for lists */
     private array $last = [];
 
     public function __construct(private readonly SchoolClock $clock) {}
 
-    /** The class as it was in a term that is over; in any other, as it is. */
+    /** The class as it was, or will be, in that term; in the one that runs, as it is. */
     public function of(DanceClass $class, Term $term): DanceClass
     {
+        if ($term->starts_on->greaterThan($this->clock->today())) {
+            return $this->byThen($class, $term);
+        }
         if (! $term->ends_on->lessThan($this->clock->today())) {
             return $class;
         }
@@ -42,6 +46,34 @@ class PastTimes
         }
 
         return $was;
+    }
+
+    /**
+     * Where the class goes in that term's week, to sort by.
+     *
+     * @return array{int, string}
+     */
+    public function slot(DanceClass $class, Term $term): array
+    {
+        $then = $this->of($class, $term);
+
+        return [$then->weekday, $then->starts_at];
+    }
+
+    /** The class with the change it will have had when the term starts. */
+    private function byThen(DanceClass $class, Term $term): DanceClass
+    {
+        $times = $class->timesOn($term->starts_on);
+        if ($times === $class) {
+            return $class;
+        }
+
+        return (clone $class)->forceFill([
+            'weekday' => $times->weekday,
+            'starts_at' => $times->starts_at,
+            'duration_minutes' => $times->duration_minutes,
+            'room_id' => $times->room_id,
+        ])->setRelation('room', $times->room);
     }
 
     /**

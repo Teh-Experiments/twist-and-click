@@ -26,6 +26,7 @@ import {
   settle,
   UNUSED,
   textOf,
+  later,
 } from '../../../../testing/providers';
 import { SessionRecapComponent } from '../../../shared/recaps/session-recap/session-recap.component';
 import { SessionDatesApiService } from '../../../core/session-dates-api.service';
@@ -112,8 +113,9 @@ describe('SessionDetailComponent', () => {
     expect(api.addVisitor).toHaveBeenCalledWith(100, visiting);
     expect(notify.success).toHaveBeenCalledWith('visitors.added');
     expect(api.get).toHaveBeenCalledTimes(2);
+    // Closed without an answer: it may have been saved all the same.
     await click('visitors.add');
-    expect(api.get).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(3);
     await click('visitors.remove');
     expect(api.removeVisitor).toHaveBeenCalledWith(80);
     await click('visitors.remove');
@@ -219,6 +221,20 @@ describe('SessionDetailComponent', () => {
     expect(navigate).toHaveBeenCalledWith('/manager/calendar');
   });
 
+  it('leaves the date they have stepped to on screen when the last one is edited', async () => {
+    const { fixture, page, api } = await render(sessionDetail(), [true]);
+    const old = later<{ data: ReturnType<typeof sessionDetail> }>();
+    api.get.mockReturnValueOnce(old.promise);
+    const editing = page.editClass();
+    await settle(fixture);
+    api.get.mockResolvedValue({ data: sessionDetail({ id: 101 }) });
+    fixture.componentRef.setInput('id', '101');
+    await settle(fixture);
+    old.resolve({ data: sessionDetail() });
+    await editing;
+    expect(page['detail']()!.id).toBe(101);
+  });
+
   it('opens the weekly class once for a double click', async () => {
     const { page, dialogs } = await render();
     await Promise.all([page.editClass(), page.editClass()]);
@@ -288,6 +304,30 @@ describe('SessionDetailComponent', () => {
     fixture.componentRef.setInput('id', '99');
     await settle(fixture);
     expect(api.get).toHaveBeenLastCalledWith(99);
+  });
+
+  it('lets nothing be done to the last date while the next one is on its way', async () => {
+    const { fixture, el, api } = await render();
+    const still = () => {
+      const roster = el.querySelector<HTMLElement>('app-session-roster')!;
+      const inert = [
+        !!roster.inert || !!roster.closest<HTMLElement>('.page-main')?.parentElement!.inert,
+        el.querySelector<HTMLElement>('app-date-notices')!.inert,
+        el.querySelector<HTMLElement>('[actions]')!.inert,
+      ];
+      // All of them, or none.
+      expect(new Set(inert).size).toBe(1);
+      return inert[0];
+    };
+    expect(still()).toBe(false);
+    const next = later<{ data: ReturnType<typeof sessionDetail> }>();
+    api.get.mockReturnValueOnce(next.promise);
+    fixture.componentRef.setInput('id', '101');
+    await settle(fixture);
+    expect(still()).toBe(true);
+    next.resolve({ data: sessionDetail({ id: 101 }) });
+    await settle(fixture);
+    expect(still()).toBe(false);
   });
 
   it('shows who is coming by role, who covers a spot and who is not coming', async () => {
@@ -392,6 +432,16 @@ describe('SessionDetailComponent', () => {
     const over = await render(sessionDetail({ ...off, ...past }));
     await over.page.restore();
     expect(over.api.update).toHaveBeenCalledWith(100, { status: 'scheduled' });
+  });
+
+  it('has no menu beside its buttons on a date that a holiday calls off, which it would leave empty', async () => {
+    const off = { status: 'cancelled' as const, cancel_reason: 'holiday' as const };
+    const { el } = await render(sessionDetail(off));
+    expect(el.querySelector('button[aria-label="nav.more"]')!.className).toContain('xl:hidden');
+    TestBed.resetTestingModule();
+    const usual = await render();
+    const more = usual.el.querySelector('button[aria-label="nav.more"]')!;
+    expect(more.className).not.toContain('xl:hidden');
   });
 
   it('offers to cancel for good a date with its own time that a holiday calls off', async () => {

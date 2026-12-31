@@ -21,7 +21,7 @@
   </div>
 
   @if (list.failed()) {
-    <app-load-failed inline (retry)="list.reload()" />
+    <app-load-failed inline [error]="list.error()" (retry)="list.reload()" />
   } @else if (entries().length) {
     <p class="text-muted-foreground mb-2 text-sm" data-testid="places">{{ placesText() }}</p>
     <ol class="bg-card divide-y rounded-xl border">

@@ -146,6 +146,24 @@ describe('HlmDialog', () => {
     expect(find('[role="dialog"]').getAttribute('aria-labelledby')).toBe(el.id);
   });
 
+  it('ignoreOnceClosing takes no more clicks or sends once the dialog has closed', () => {
+    const ref = openBody();
+    TestBed.tick();
+    const body = document.querySelector<HTMLElement>('test-dialog-body .body')!;
+    const heard = vi.fn((event: Event) => event.preventDefault());
+    const send = () => {
+      body.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      body.click();
+    };
+    body.addEventListener('click', heard);
+    body.addEventListener('submit', heard);
+    send();
+    expect(heard).toHaveBeenCalledTimes(2);
+    ref.close();
+    send();
+    expect(heard).toHaveBeenCalledTimes(2);
+  });
+
   it('holdDialog keeps one dialog open until it is let go', () => {
     const [one, other] = [openBody(), openBody()];
     holdDialog(one, true);

@@ -1604,6 +1604,8 @@
     "none": "You haven't reported any absences.",
     "byManager": "noted by the school",
     "byYou": "noted by you",
+    "pausedShort": "On a pause",
+    "pausedHelp": "Paused on that day: the notice doesn't count and gives no recovery.",
     "inTimeShort": "Reported in time",
     "lateShort": "Reported late",
     "noneHelp": "When you can't come to a class, tell the school from Home or My classes with \"I can't attend\". For several days, use \"I'll be away\".",

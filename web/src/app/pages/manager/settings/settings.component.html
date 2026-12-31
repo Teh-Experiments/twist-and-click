@@ -28,7 +28,7 @@
       </div>
     } @else if (settings.failed()) {
       @if (current() === 'rules' || current() === 'recaps' || current() === 'appearance') {
-        <app-load-failed (retry)="settings.reload()" />
+        <app-load-failed [error]="settings.error()" (retry)="settings.reload()" />
       }
     } @else {
       <div hlmTabsContent="rules"><app-list-skeleton [count]="3" /></div>
@@ -43,7 +43,7 @@
           (saved)="system.value.set($event)"
         />
       } @else if (system.failed()) {
-        <app-load-failed (retry)="system.reload()" />
+        <app-load-failed [error]="system.error()" (retry)="system.reload()" />
       } @else {
         <app-list-skeleton [count]="3" />
       }
@@ -64,7 +64,7 @@
             (changed)="system.value.set($event)"
           />
         } @else if (system.failed()) {
-          <app-load-failed (retry)="system.reload()" />
+          <app-load-failed [error]="system.error()" (retry)="system.reload()" />
         } @else {
           <app-list-skeleton [count]="2" />
         }

@@ -1,7 +1,7 @@
 @if (list.failed()) {
   <section class="mb-8" aria-labelledby="drifting-title">
     <h2 id="drifting-title" class="section-title mb-1">{{ 'drifting.title' | translate }}</h2>
-    <app-load-failed inline (retry)="list.reload()" />
+    <app-load-failed inline [error]="list.error()" (retry)="list.reload()" />
   </section>
 }
 @if (list.value(); as l) {

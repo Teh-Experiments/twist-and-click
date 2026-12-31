@@ -3,6 +3,7 @@
 namespace App\Support\Attendance;
 
 use App\Enums\SessionStatus;
+use App\Http\Resources\SessionResource;
 use App\Models\Absence;
 use App\Models\ClassSession;
 use App\Models\Enrolment;
@@ -11,6 +12,7 @@ use App\Models\Term;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -43,6 +45,29 @@ class Absences
     public function hasStarted(ClassSession $session): bool
     {
         return CarbonImmutable::now()->greaterThanOrEqualTo($session->starts_at);
+    }
+
+    /**
+     * A student's notices, newest class first, each with whether they were on
+     * a pause that day (then it counts for nothing). Not those for dates to
+     * come of a class they have left: they are not expected there.
+     *
+     * @return Collection<int, Absence>
+     */
+    public function listed(User $student, ?int $limit = null): Collection
+    {
+        $pauses = app(Pauses::class)->of([$student->id]);
+
+        return $student->absences()
+            ->with(SessionResource::withSession())
+            ->join('class_sessions', 'class_sessions.id', '=', 'absences.class_session_id')
+            ->orderByDesc('class_sessions.starts_at')
+            ->select('absences.*')
+            ->limit($limit)
+            ->get()->toBase()
+            ->filter(fn (Absence $a) => $this->hasStarted($a->session) || $this->enrolmentFor($student, $a->session) !== null)
+            ->each(fn (Absence $a) => $a->setAttribute('paused', Pauses::covers($pauses, $student->id, $a->session->date->toDateString())))
+            ->values();
     }
 
     /** The student's enrolment that makes them expected at this session, if any. */

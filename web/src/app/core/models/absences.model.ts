@@ -53,6 +53,8 @@ export interface Absence extends AbsenceNotice {
   /** ISO time after which a notice is late, and stays. */
   deadline: string;
   can_withdraw: boolean;
+  /** They were on a pause that day: the notice counts for nothing. */
+  paused?: boolean;
 }
 
 /** A recovery used (the student came to another class), recorded by a manager. */

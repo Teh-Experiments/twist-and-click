@@ -1,5 +1,5 @@
 @if (roster.failed()) {
-  <app-load-failed (retry)="roster.reload()" />
+  <app-load-failed [error]="roster.error()" (retry)="roster.reload()" />
 } @else if (!roster.value()) {
   <ul class="bg-card divide-y rounded-xl border" aria-busy="true">
     @for (p of placeholders(); track $index) {

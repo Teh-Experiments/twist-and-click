@@ -45,7 +45,7 @@ class PartnerRequestList
                 'partner_role' => ($theirs ? $theirs->role : $mine?->role?->partner())?->value,
                 'partner_in_class' => $theirs !== null,
                 'term' => ['id' => $r->term->id, 'name' => $r->term->name],
-                'class' => ClassSummary::of($r->danceClass),
+                'class' => ClassSummary::in($r->danceClass, $r->term),
             ];
         })->values()->all();
     }

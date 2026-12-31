@@ -1,4 +1,4 @@
-import { ApplicationInitStatus, Component } from '@angular/core';
+import { ApplicationInitStatus, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -8,6 +8,7 @@ import { NotifyService } from './core/notify.service';
 import { PageTitleService } from './core/page-title.service';
 import { PreviousPageService } from './core/previous-page.service';
 import { SessionService } from './core/session.service';
+import { SteadyPressService } from './core/steady-press.service';
 import { ThemeService } from './core/theme.service';
 import { appConfig, initApp } from './app.config';
 
@@ -19,6 +20,7 @@ class Blank {}
 describe('app start-up', () => {
   const session = {
     load: vi.fn(),
+    unknown: signal<unknown>(null),
     user: () => ({ locale: 'en' }),
     school: () => ({ locale: 'es', accent_color: '#123456', skin: 'bosque' }),
   };
@@ -27,6 +29,7 @@ describe('app start-up', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    session.unknown.set(null);
     TestBed.configureTestingModule({
       providers: [
         { provide: SessionService, useValue: session },
@@ -41,6 +44,7 @@ describe('app start-up', () => {
       // The likely language is already on its way.
       expect(language.preload).toHaveBeenCalled();
     });
+    const steady = vi.spyOn(TestBed.inject(SteadyPressService), 'start').mockReturnValue();
     await TestBed.runInInjectionContext(() => initApp());
     expect(session.load).toHaveBeenCalled();
     expect(theme.applySchool).toHaveBeenCalledWith({
@@ -49,12 +53,16 @@ describe('app start-up', () => {
       skin: 'bosque',
     });
     expect(language.init).toHaveBeenCalledWith('en', 'es');
+    expect(steady).toHaveBeenCalled();
   });
 
   it('still starts when the API is unreachable', async () => {
-    session.load.mockRejectedValue(new Error('offline'));
+    const offline = new Error('offline');
+    session.load.mockRejectedValue(offline);
     await TestBed.runInInjectionContext(() => initApp());
     expect(language.init).toHaveBeenCalled();
+    // Nobody knows who is logged in: the page says so, not the login page.
+    expect(session.unknown()).toBe(offline);
   });
 
   describe('once it has started', () => {

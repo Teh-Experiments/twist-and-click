@@ -15,7 +15,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class EnrolmentResource extends JsonResource
 {
     /** What it reads to say all of it. */
-    public const WITH = ['user', 'term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room'];
+    public const WITH = ['user', 'term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room', 'danceClass.scheduleChange.room'];
 
     /** @return array<string, mixed> */
     public function toArray(Request $request): array

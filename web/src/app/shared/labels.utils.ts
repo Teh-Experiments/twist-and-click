@@ -30,6 +30,12 @@ export function classTitle(c: NamedClass): string {
   return `${c.discipline.name} · ${c.level.name}`;
 }
 
+/** One date of a class, for the dialogs about it: "Lindy Hop · Beginners · Tuesday 3 March". */
+export function dateTitle(s: { date: string; class: NamedClass }, lang: string): string {
+  const day = formatDate(s.date, lang, { weekday: 'long', day: 'numeric', month: 'long' });
+  return `${classTitle(s.class)} · ${day}`;
+}
+
 /** A class inside a sentence or a longer label: "Lindy Hop Beginners". */
 export function className(c: NamedClass): string {
   return `${c.discipline.name} ${c.level.name}`;

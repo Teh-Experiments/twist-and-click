@@ -17,6 +17,8 @@ export class SessionService {
 
   readonly installed = signal(true);
   readonly updateRequired = signal(false);
+  /** Why the app could not ask who is logged in when it opened: nobody knows, which is not the same as nobody. */
+  readonly unknown = signal<unknown>(null);
   readonly demo = signal(false);
   readonly user = signal<User | null>(null);
   readonly school = signal<School | null>(null);

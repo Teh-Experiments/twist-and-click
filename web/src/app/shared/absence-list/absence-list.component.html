@@ -17,6 +17,11 @@
             · {{ 'absences.byManager' | translate }}
           }
         </p>
+        @if (a.paused && !a.off) {
+          <p class="text-muted-foreground mt-1 text-xs" data-testid="on-pause">
+            {{ 'absences.pausedHelp' | translate }}
+          </p>
+        }
         @if (a.why; as why) {
           <p class="text-muted-foreground mt-1 text-xs" data-testid="kept">
             {{ 'absences.kept.' + why | translate }}
@@ -27,6 +32,10 @@
         <!-- The class was not held, so the notice gives and costs nothing. -->
         <app-status tone="danger" icon="iconoirProhibition">{{
           'common.cancelled' | translate
+        }}</app-status>
+      } @else if (a.paused) {
+        <app-status tone="muted" icon="iconoirPause">{{
+          'absences.pausedShort' | translate
         }}</app-status>
       } @else {
         <app-status [tone]="a.late ? 'warning' : 'success'">

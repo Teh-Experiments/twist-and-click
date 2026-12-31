@@ -64,7 +64,7 @@ class TermStats
         $stats = $this->cache->remember('term-stats:'.$term->id, fn () => $this->count($term));
 
         $ids = array_unique([...array_column($stats['classes'], 'class_id'), ...array_column($stats['enrolments']['rows'], 'class_id')]);
-        $classes = DanceClass::query()->with(['discipline', 'level', 'room', 'teachers'])->whereIn('id', $ids)->get()->keyBy('id');
+        $classes = DanceClass::query()->with(['discipline', 'level', 'room', 'teachers', 'scheduleChange.room'])->whereIn('id', $ids)->get()->keyBy('id');
 
         // Most absences first (the page shows ten until "Show all").
         $people = User::query()->whereIn('id', array_column($stats['students'], 'user_id'))->get(['id', 'name', 'erased_at'])->keyBy('id');

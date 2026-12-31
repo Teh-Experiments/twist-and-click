@@ -64,7 +64,7 @@
 </div>
 
 @if (month() && monthDates.failed()) {
-  <app-load-failed (retry)="monthDates.reload()" />
+  <app-load-failed [error]="monthDates.error()" (retry)="monthDates.reload()" />
 } @else if (!days()) {
   <app-list-skeleton [count]="3" />
 } @else if (month() || !folded()) {

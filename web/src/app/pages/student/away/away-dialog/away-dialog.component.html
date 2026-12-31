@@ -17,7 +17,7 @@
   </div>
 
   @if (asked.failed()) {
-    <app-load-failed inline (retry)="asked.reload()" />
+    <app-load-failed inline [error]="asked.error()" (retry)="asked.reload()" />
   } @else if (loading()) {
     <app-list-skeleton [count]="2" />
   } @else if (dates(); as list) {

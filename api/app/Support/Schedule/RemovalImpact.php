@@ -9,6 +9,7 @@ use App\Models\DanceClass;
 use App\Models\Discipline;
 use App\Models\SessionVisitor;
 use App\Models\SpotClaim;
+use App\Models\TeacherAbsence;
 use App\Models\Term;
 use App\Models\WaitlistEntry;
 use App\Support\Attendance\UntoldVisitors;
@@ -49,7 +50,7 @@ class RemovalImpact
             'students' => $students,
             // Who would have two classes at the same hour (PeopleClashes).
             'busy' => 0,
-            // Dates with a time, room or teacher of their own that go with their old weekday.
+            // Dates with a time, room or teacher of their own that go.
             'changed' => 0,
         ];
     }
@@ -90,7 +91,7 @@ class RemovalImpact
     public function ofSaving(DanceClass $class, ?array $teacherIds = null): ?array
     {
         $removed = $this->scheduler->removedBy($class);
-        $own = $removed->filter(fn (ClassSession $s) => $s->status === SessionStatus::Scheduled && ($s->hasOwnTimes() || $s->hasOwnTeachers()));
+        $own = $this->ownDates($removed);
         $busy = $this->people->of($class, $teacherIds);
         // Everybody leaves a class that is deactivated.
         $closing = $class->isDirty('active') && ! $class->active;
@@ -102,12 +103,64 @@ class RemovalImpact
             $leaving ? trans_choice('school.class_closed_quietly', $leaving) : null,
             $closing ? $this->waiting($class) : null,
             $own->isEmpty() ? null : trans_choice('school.class_change_own_dates', $own->count(), ['dates' => $this->days($own)]),
+            $closing ? null : $this->teachersAway($class, $removed, $teacherIds),
             UntoldVisitors::text($removed->concat($this->moved($class, $removed))),
             $busy['people'] ? $busy['message'] : null,
             $this->withoutRole($class),
         ]);
 
         return $texts === [] ? null : ['message' => implode("\n\n", $texts), 'confirm_required' => true, 'impact' => $impact];
+    }
+
+    /**
+     * What a term's new dates take from people: the notices, spots and visitors
+     * of the dates left outside, the students with no day in it any more, and
+     * the dates changed on their own, which would come back with the usual time.
+     *
+     * @param  Collection<int, ClassSession>  $removed
+     * @return Question|null
+     */
+    public function ofTermDates(Collection $removed, int $students): ?array
+    {
+        $own = $this->ownDates($removed);
+        $impact = [...$this->of($removed, $students), 'changed' => $own->count()];
+        $texts = array_filter([
+            $this->question($impact, 'school.term_change_removes', $removed)['message'] ?? null,
+            $own->isEmpty() ? null : trans_choice('school.term_change_own_dates', $own->count(), ['dates' => $this->byClass($own)]),
+        ]);
+
+        return $texts === [] ? null : ['message' => implode("\n\n", $texts), 'confirm_required' => true, 'impact' => $impact];
+    }
+
+    /**
+     * The dates that go ahead with a time, a room or teachers of their own: people were told.
+     *
+     * @param  Collection<int, ClassSession>  $sessions
+     * @return Collection<int, ClassSession>
+     */
+    private function ownDates(Collection $sessions): Collection
+    {
+        return $sessions->filter(fn (ClassSession $s) => $s->status === SessionStatus::Scheduled && ($s->hasOwnTimes() || $s->hasOwnTeachers()));
+    }
+
+    /**
+     * The teachers who had said they can't teach a date that another day takes
+     * the place of: about the new day they have said nothing.
+     *
+     * @param  Collection<int, ClassSession>  $removed
+     * @param  list<int>|null  $teacherIds  who goes on teaching it; null for everyone
+     */
+    private function teachersAway(DanceClass $class, Collection $removed, ?array $teacherIds): ?string
+    {
+        $byId = $removed->filter(fn (ClassSession $s) => $s->status === SessionStatus::Scheduled
+            && $class->timesOn($s->date)->weekday !== $s->date->isoWeekday())->keyBy('id');
+        $away = TeacherAbsence::query()->with('teacher:id,name')->whereIn('class_session_id', $byId->keys())
+            ->when($teacherIds !== null, fn ($q) => $q->whereIn('user_id', $teacherIds))->get()->toBase()
+            ->groupBy('user_id')
+            ->map(fn (Collection $mine) => $mine->first()->teacher->name.' ('.$this->days($mine->map(fn (TeacherAbsence $a) => $byId[$a->class_session_id])).')')
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $away->isEmpty() ? null : trans_choice('school.class_change_teachers_away', $away->count(), ['who' => $away->join('; ')]);
     }
 
     /** Danced alone until now and with a partner from now on: nobody has said who leads. */
@@ -175,6 +228,16 @@ class RemovalImpact
         $n = WaitlistEntry::query()->waiting()->where('dance_class_id', $class->id)->count();
 
         return $n ? trans_choice('school.class_waitlist_goes', $n) : null;
+    }
+
+    /**
+     * The days of each class: "Lindy Hop Beginners (Tuesday 9 February)".
+     *
+     * @param  Collection<int, ClassSession>  $sessions
+     */
+    private function byClass(Collection $sessions): string
+    {
+        return $sessions->groupBy('dance_class_id')->map(fn (Collection $its) => $its->first()->danceClass->title().' ('.$this->days($its).')')->join('; ');
     }
 
     /** @param  Collection<int, ClassSession>  $sessions */

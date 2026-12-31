@@ -99,8 +99,7 @@ export interface paths {
     };
     /**
      * All of the student's notices, newest session first, and the recoveries
-     *     earned. Not those for dates to come of a class they have left: they are
-     *     not expected there
+     *     earned
      */
     get: operations['absence.index'];
     put?: never;
@@ -172,7 +171,10 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** Whether they want to see achievements at all, and the badges they show first */
+    /**
+     * Whether they want to see achievements at all, and one badge to show
+     *     first or to stop showing first: another device may have just chosen its own
+     */
     put: operations['achievement.preferences'];
     post?: never;
     delete?: never;
@@ -3350,6 +3352,8 @@ export interface components {
       late: boolean;
       /** @description They gave no notice: the teacher marked afterwards that they didn't come. */
       no_show?: boolean;
+      /** @description In a list: they were on a pause that day, so the notice counts for nothing. */
+      paused?: boolean;
       by_manager: boolean;
       session?: components['schemas']['SessionResource'];
       /** @description After this a notice is late, and stays. */
@@ -4017,6 +4021,7 @@ export interface operations {
               session: components['schemas']['SessionResource'];
               deadline: string;
               can_withdraw: boolean;
+              paused: boolean;
             })[];
             recoveries: number;
             recoveries_earned: number;
@@ -4219,6 +4224,7 @@ export interface operations {
               session: components['schemas']['SessionResource'];
               deadline: string;
               can_withdraw: boolean;
+              paused: boolean;
             })[];
             notice_hours: number;
             absence_limit: {
@@ -4521,7 +4527,8 @@ export interface operations {
       content: {
         'application/json': {
           hidden?: boolean;
-          pinned?: string[];
+          pin?: string;
+          unpin?: string;
         };
       };
     };

@@ -148,6 +148,7 @@ return [
     'spot_busy_body' => 'The school has changed its classes, and you now have another one at the hour of :class on :when. The spot you were going to fill there is no longer yours, so we are not expecting you in it.',
     'schedule_off' => 'This date no longer takes place: :dates.|These dates no longer take place: :dates.',
     'schedule_notices' => 'If you had told us you couldn\'t come on one of the dates that change, that notice no longer counts, and neither does the recovery it gave you. If you can\'t come on the new day either, please tell us again in the app.',
+    'schedule_notices_teacher' => 'If you had told us you can\'t teach on one of the dates that change, that no longer counts. If you can\'t teach on the new day either, please tell us again in the app.',
     'moved_subject' => 'Change to :class: :date',
     'moved_title' => 'Your class changes on that day only',
     'moved_body' => ':class on :date changes. Every other week stays the same.',

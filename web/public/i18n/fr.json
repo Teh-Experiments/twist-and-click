@@ -1604,6 +1604,8 @@
     "none": "Vous n'avez signalé aucune absence.",
     "byManager": "notée par l'école",
     "byYou": "notée par vous",
+    "pausedShort": "En pause",
+    "pausedHelp": "En pause ce jour-là : l'absence ne compte pas et ne donne pas de rattrapage.",
     "inTimeShort": "Signalée à temps",
     "lateShort": "Signalée trop tard",
     "noneHelp": "Quand vous ne pouvez pas venir à un cours, prévenez l'école depuis Accueil ou Mes cours avec « Je ne peux pas venir ». Pour plusieurs jours, utilisez « Je serai absent ».",

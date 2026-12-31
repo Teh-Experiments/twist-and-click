@@ -6,7 +6,7 @@ use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Room;
 use App\Models\Term;
-use App\Support\Schedule\PastTimes;
+use App\Support\Schedule\TermTimes;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -34,10 +34,10 @@ class ClassSummary extends JsonResource
         return new self($date->danceClass, $date);
     }
 
-    /** With the day, time and room it had in that term, if the term is over. */
+    /** With the day, time and room it had in that term, or will have. */
     public static function in(DanceClass $class, Term $term): self
     {
-        return new self(app(PastTimes::class)->of($class, $term));
+        return new self(app(TermTimes::class)->of($class, $term));
     }
 
     /** @return array<string, mixed> */
@@ -68,14 +68,15 @@ class ClassSummary extends JsonResource
 
     /**
      * Its day, time and room from a date to come, when they are going to change.
+     * Beside a term, only a change that comes within it: `in` shows an earlier one already.
      *
      * @return array{from_date: string, weekday: int, starts_at: string, duration_minutes: int, room: array{id: int, name: string}}|null
      */
-    public static function change(DanceClass $class): ?array
+    public static function change(DanceClass $class, ?Term $term = null): ?array
     {
         $change = $class->scheduleChange;
 
-        return $change ? [
+        return $change && ! ($term && $change->from_date->lessThanOrEqualTo($term->starts_on)) ? [
             'from_date' => $change->from_date->toDateString(),
             'weekday' => $change->weekday,
             'starts_at' => $change->starts_at,

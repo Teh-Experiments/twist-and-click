@@ -52,7 +52,7 @@
 
     <div class="page-main">
       @if (loaded.failed()) {
-        <app-load-failed (retry)="loaded.reload()" />
+        <app-load-failed [error]="loaded.error()" (retry)="loaded.reload()" />
       } @else if (!loaded.value()) {
         <app-list-skeleton [count]="3" />
       } @else if (!absences().length) {

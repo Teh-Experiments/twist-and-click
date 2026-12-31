@@ -14,7 +14,7 @@
   <app-home-offer class="mb-6 empty:hidden" />
 
   @if (sessions.failed()) {
-    <app-load-failed (retry)="sessions.reload()" />
+    <app-load-failed [error]="sessions.error()" (retry)="sessions.reload()" />
   } @else if (!sessions.value()) {
     <app-list-skeleton [count]="3" />
   } @else {

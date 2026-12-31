@@ -34,9 +34,7 @@ class TermDates
      */
     public function question(Term $term): ?array
     {
-        $removed = $this->scheduler->removedByTerm($term);
-
-        return $this->impact->question($this->impact->of($removed, $this->leftOutside($term)->unique('user_id')->count()), 'school.term_change_removes', $removed);
+        return $this->impact->ofTermDates($this->scheduler->removedByTerm($term), $this->leftOutside($term)->unique('user_id')->count());
     }
 
     public function save(Term $term): void

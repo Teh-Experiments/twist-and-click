@@ -39,7 +39,7 @@
         <p class="text-muted-foreground text-sm">{{ 'settings.activity.none' | translate }}</p>
       }
     } @else if (events.failed()) {
-      <app-load-failed inline (retry)="events.reload()" />
+      <app-load-failed inline [error]="events.error()" (retry)="events.reload()" />
     } @else {
       <app-list-skeleton [count]="3" />
     }

@@ -66,6 +66,19 @@ describe('AwayDialogComponent', () => {
     expect(ref.close).toHaveBeenCalledWith(true);
   });
 
+  it('keeps what they unticked when the days change', async () => {
+    const { fixture, el, days } = await render();
+    await days(today, addDays(today, 7));
+    boxes(el)[0].click();
+    await settle(fixture);
+    await days(today, addDays(today, 14));
+    expect(boxes(el).map((b) => b.getAttribute('aria-checked'))).toEqual(['false', 'true']);
+    boxes(el)[0].click();
+    await settle(fixture);
+    await days(today, addDays(today, 7));
+    expect(boxes(el).map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'true']);
+  });
+
   it('says when one turned out to be late, its deadline having passed meanwhile', async () => {
     const { fixture, el, days, api, notify } = await render([first]);
     await days(today, addDays(today, 7));

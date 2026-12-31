@@ -73,7 +73,7 @@
           }
         </div>
       } @else if (asked.failed()) {
-        <app-load-failed inline (retry)="asked.reload()" />
+        <app-load-failed inline [error]="asked.error()" (retry)="asked.reload()" />
       } @else {
         <hlm-skeleton class="h-9" />
       }

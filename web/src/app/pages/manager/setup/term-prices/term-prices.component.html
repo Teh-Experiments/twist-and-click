@@ -5,7 +5,7 @@
   <p hlmDialogDescription>{{ 'setup.term.pricesHelp' | translate }}</p>
 </div>
 @if (prices.failed()) {
-  <app-load-failed (retry)="prices.reload()" />
+  <app-load-failed [error]="prices.error()" (retry)="prices.reload()" />
 } @else if (!prices.value()) {
   <app-list-skeleton [count]="3" />
 } @else {

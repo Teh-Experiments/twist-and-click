@@ -68,26 +68,6 @@ describe('holdDialogWhile', () => {
 });
 
 describe('DialogService', () => {
-  it('stays open for the second click of a double click, and closes with a later one', async () => {
-    TestBed.configureTestingModule({
-      providers: [provideTranslateService({ fallbackLang: 'es' })],
-    });
-    const closed = vi.fn();
-    busy.set(false);
-    void TestBed.inject(DialogService).open(Saving, {}).then(closed);
-    TestBed.tick();
-    const click = async () => {
-      document.querySelector<HTMLElement>('.cdk-overlay-backdrop')!.click();
-      TestBed.tick();
-      await new Promise((r) => setTimeout(r, 20));
-    };
-    await click();
-    expect(closed).not.toHaveBeenCalled();
-    await new Promise((r) => setTimeout(r, 420));
-    await click();
-    expect(closed).toHaveBeenCalled();
-  });
-
   it('opens a component with its data and waits for the result', async () => {
     const closed = new Subject<string | undefined>();
     const open = vi.fn(() => ({ closed$: closed }));
@@ -105,6 +85,27 @@ describe('DialogService', () => {
     });
     closed.next('done');
     expect(await result).toBe('done');
+  });
+
+  it('does not open twice what is open already, and does once it has closed', async () => {
+    const closed: Subject<string>[] = [];
+    const open = vi.fn(() => ({ closed$: closed[closed.push(new Subject<string>()) - 1] }));
+    TestBed.configureTestingModule({
+      providers: [
+        provideTranslateService({ fallbackLang: 'es' }),
+        { provide: HlmDialogService, useValue: { open } },
+      ],
+    });
+    const dialogs = TestBed.inject(DialogService);
+    const first = dialogs.open(Probe, { title: 'Move' });
+    expect(await dialogs.open(Probe, { title: 'Move' })).toBeUndefined();
+    // Another question, over the first.
+    void dialogs.open(Probe, { title: 'Sure?' });
+    expect(open).toHaveBeenCalledTimes(2);
+    closed[0].next('done');
+    expect(await first).toBe('done');
+    void dialogs.open(Probe, { title: 'Move' });
+    expect(open).toHaveBeenCalledTimes(3);
   });
 
   it('uses the medium size by default', () => {

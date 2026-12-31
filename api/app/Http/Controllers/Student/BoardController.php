@@ -49,7 +49,7 @@ class BoardController extends Controller
         return response()->json([
             'classes' => $this->board->classes()->map(fn (array $row) => [
                 'term' => ['id' => $row['term']->id, 'name' => $row['term']->name],
-                'class' => ClassSummary::of($row['class']),
+                'class' => ClassSummary::in($row['class'], $row['term']),
             ])->values()->all(),
             'styles' => $this->board->styles()->map(fn (Discipline $d) => [
                 'id' => $d->id,

@@ -50,6 +50,17 @@ class TermDatesTest extends SmallSchoolTestCase
         $this->assertFalse(ClassSession::query()->where('date', '>', '2027-01-31')->exists());
     }
 
+    public function test_shortening_a_term_asks_about_the_dates_with_a_time_of_their_own(): void
+    {
+        $this->actingAs($this->manager)->putJson('/api/manager/sessions/'.$this->sessionOn('2027-02-09')->id.'/times', [
+            'starts_at' => '21:00', 'duration_minutes' => 60, 'room_id' => $this->lindy->room_id,
+        ])->assertOk();
+        $this->setDates('2027-01-04', '2027-01-31')->assertStatus(409)->assertJsonPath('impact.changed', 1)->assertJsonPath('message',
+            'A date with its own time, room or teacher is removed: Lindy hop Beginners (Tuesday 9 February). If it comes back later, it will be as every week.');
+        $this->assertSame('21:00', $this->sessionOn('2027-02-09')->own_starts_at);
+        $this->setDates('2027-01-04', '2027-01-31', ['confirm' => true])->assertOk();
+    }
+
     public function test_new_dates_that_take_nothing_from_anyone_are_saved_at_once(): void
     {
         $this->enrol($this->ana, 'follower');

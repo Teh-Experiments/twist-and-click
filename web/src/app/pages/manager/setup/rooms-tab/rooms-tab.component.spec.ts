@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { SchoolClockService } from '../../../../core/school-clock.service';
+import { ManagerEventsService } from '../../../../core/manager-events.service';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { classSummary, room } from '../../../../../testing/fixtures';
 import { FORM_REMOVE } from '../../../../shared/form-dialog/form-dialog.component';
@@ -101,9 +102,12 @@ describe('RoomsTabComponent', () => {
 
   it('changes a room from its card', async () => {
     const { el, fixture, api, notify } = await render(formDialogs({ name: 'Hall' }));
+    // The events say the name of their room.
+    const old = vi.spyOn(TestBed.inject(ManagerEventsService), 'invalidate');
     clickButton(el, 'common.edit');
     await settle(fixture);
     expect(api.updateRoom).toHaveBeenCalledWith(4, { name: 'Hall' });
+    expect(old).toHaveBeenCalled();
     expect(notify.success).toHaveBeenCalledWith('common.saved');
   });
 

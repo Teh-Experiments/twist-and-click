@@ -192,6 +192,21 @@ On a phone, opens /
 Your class is changing
 Lindy hop Intermediate changes from Thursday 4 February. Now: Thursday, 19:00–20:00 (Big room). If you had told us you couldn't come on one of the dates that change, that notice no longer counts, and neither does the recovery it gave you. If you can't come on the new day either, please tell us again in the app.
 
+=== timetable, new day, to a teacher
+Change to Lindy hop Intermediate from 4 February
+
+# Your class is changing
+Lindy hop Intermediate changes from Thursday 4 February.
+Before: Tuesday, 19:00–20:00 (Big room)
+**Now:** Thursday, 19:00–20:00 (Big room)
+If you had told us you can't teach on one of the dates that change, that no longer counts. If you can't teach on the new day either, please tell us again in the app.
+Open the app: https://school.example/
+Swing BCN
+
+On a phone, opens /
+Your class is changing
+Lindy hop Intermediate changes from Thursday 4 February. Now: Thursday, 19:00–20:00 (Big room). If you had told us you can't teach on one of the dates that change, that no longer counts. If you can't teach on the new day either, please tell us again in the app.
+
 === timetable, new day, a date less
 Change to Lindy hop Intermediate from 4 February
 

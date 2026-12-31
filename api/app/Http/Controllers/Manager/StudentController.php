@@ -77,7 +77,7 @@ class StudentController extends Controller
     public function show(User $student, Couples $couples, StudentBundles $bundles): StudentResource
     {
         $student->load([
-            'enrolments' => fn ($q) => $q->with(['term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room'])
+            'enrolments' => fn ($q) => $q->with(['term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room', 'danceClass.scheduleChange.room'])
                 ->join('terms', 'terms.id', '=', 'enrolments.term_id')
                 ->orderByDesc('terms.starts_on')
                 ->select('enrolments.*'),

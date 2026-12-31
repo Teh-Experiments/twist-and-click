@@ -10,7 +10,7 @@
     <app-select id="rn-from" [formField]="form.from" [options]="options" />
   </div>
   @if (preview.failed()) {
-    <app-load-failed (retry)="preview.reload()" />
+    <app-load-failed [error]="preview.error()" (retry)="preview.reload()" />
   } @else if (preview.loading()) {
     <app-list-skeleton [count]="3" />
   } @else if (preview.value()) {

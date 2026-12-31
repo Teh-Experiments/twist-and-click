@@ -15,6 +15,7 @@ import {
   provideTestApp,
   settle,
   textOf,
+  later,
 } from '../../../../testing/providers';
 import { recap } from '../../../../testing/recaps.fixtures';
 import { SessionRecapComponent } from '../../../shared/recaps/session-recap/session-recap.component';
@@ -183,6 +184,23 @@ describe('TeacherSessionComponent', () => {
     api.session.mockRejectedValue(new Error('x'));
     await fixture.componentInstance['loaded'].reload();
     expect(notify.error).toHaveBeenCalled();
+  });
+
+  it('lets nothing be done to the last date while the next one is on its way', async () => {
+    const { fixture, el, api } = await render();
+    const still = () => {
+      const roster = el.querySelector<HTMLElement>('app-session-roster')!;
+      return !!roster.inert || !!roster.closest<HTMLElement>('.page-main')?.parentElement!.inert;
+    };
+    expect(still()).toBe(false);
+    const next = later<{ data: ReturnType<typeof teacherSessionDetail> }>();
+    api.session.mockReturnValueOnce(next.promise);
+    fixture.componentRef.setInput('id', '101');
+    await settle(fixture);
+    expect(still()).toBe(true);
+    next.resolve({ data: teacherSessionDetail({ id: 101 }) });
+    await settle(fixture);
+    expect(still()).toBe(false);
   });
 
   it('says that a deleted date is no longer here', async () => {

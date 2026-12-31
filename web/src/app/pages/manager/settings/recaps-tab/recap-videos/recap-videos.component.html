@@ -58,7 +58,7 @@
         }
       </ul>
     } @else if (list.failed()) {
-      <app-load-failed inline (retry)="list.reload()" />
+      <app-load-failed inline [error]="list.error()" (retry)="list.reload()" />
     } @else {
       <app-list-skeleton [count]="2" />
     }

@@ -13,10 +13,12 @@ use App\Models\SpotClaim;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Achievements\Achievements;
+use App\Support\Achievements\Catalogue;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\MakesSchool;
+use Tests\Support\SomeoneElseFirst;
 use Tests\TestCase;
 
 /**
@@ -29,7 +31,7 @@ use Tests\TestCase;
  */
 class AchievementsTest extends TestCase
 {
-    use MakesSchool, RefreshDatabase;
+    use MakesSchool, RefreshDatabase, SomeoneElseFirst;
 
     private User $fran;
 
@@ -223,14 +225,36 @@ class AchievementsTest extends TestCase
         $this->putJson('/api/student/achievements/preferences', ['hidden' => false])->assertOk()->assertJsonPath('total', 16);
     }
 
-    public function test_a_student_pins_up_to_five_badges_they_have(): void
+    public function test_a_student_pins_the_badges_they_have_one_at_a_time(): void
     {
-        $this->actingAs($this->fran)->putJson('/api/student/achievements/preferences', ['pinned' => ['weeks', 'classes', 'guest', 'school:9']])
-            ->assertOk()->assertJsonPath('pinned', ['weeks', 'classes'])->assertJsonPath('hidden', false);
+        $url = '/api/student/achievements/preferences';
+        $this->actingAs($this->fran)->putJson($url, ['pin' => 'weeks'])->assertOk()->assertJsonPath('pinned', ['weeks'])->assertJsonPath('hidden', false);
+        // From another device, which had not seen the first.
+        $this->putJson($url, ['pin' => 'classes'])->assertJsonPath('pinned', ['weeks', 'classes']);
+        $this->putJson($url, ['pin' => 'classes'])->assertJsonPath('pinned', ['weeks', 'classes']);
+        // One they don't have is not shown.
+        $this->putJson($url, ['pin' => 'guest'])->assertOk()->assertJsonPath('pinned', ['weeks', 'classes']);
+        $this->putJson($url, ['unpin' => 'weeks'])->assertJsonPath('pinned', ['classes']);
+        $this->putJson($url, ['pin' => 'DROP TABLE'])->assertStatus(422);
+        $this->getJson('/api/student/achievements')->assertJsonPath('pinned', ['classes']);
+    }
 
-        $this->putJson('/api/student/achievements/preferences', ['pinned' => ['a_a', 'b_b', 'c_c', 'd_d', 'e_e', 'f_f']])->assertStatus(422);
-        $this->putJson('/api/student/achievements/preferences', ['pinned' => ['DROP TABLE']])->assertStatus(422);
-        $this->getJson('/api/student/achievements')->assertJsonPath('pinned', ['weeks', 'classes']);
+    public function test_a_badge_pinned_from_two_devices_at_once_keeps_both(): void
+    {
+        $this->actingAs($this->fran)->getJson('/api/student/achievements')->assertOk();
+        $this->someoneElseFirst('users', fn () => User::query()->whereKey($this->fran->id)->update(['pinned_badges' => ['classes']]));
+        $this->putJson('/api/student/achievements/preferences', ['pin' => 'weeks'])->assertOk()->assertJsonPath('pinned', ['classes', 'weeks']);
+    }
+
+    public function test_five_badges_can_be_pinned_at_most(): void
+    {
+        $keys = array_column(Catalogue::all(), 'key');
+        foreach ($keys as $key) {
+            Achievement::query()->firstOrCreate(['user_id' => $this->fran->id, 'badge' => $key, 'step' => 1], ['earned_at' => now()]);
+        }
+        $this->fran->forceFill(['pinned_badges' => array_slice($keys, 0, 5)])->save();
+        $this->actingAs($this->fran)->putJson('/api/student/achievements/preferences', ['pin' => $keys[5]])->assertStatus(422)->assertJsonValidationErrorFor('pinned');
+        $this->assertSame(array_slice($keys, 0, 5), $this->fran->fresh()->pinned_badges);
     }
 
     public function test_all_set_with_the_calendar_link_and_an_alert(): void

@@ -15,14 +15,20 @@
     </button>
   }
   @if (invite().length) {
-    <button hlmBtn size="sm" (click)="sendInvitations(false)">
+    <button hlmBtn size="sm" [disabled]="inviting.busy()" (click)="sendInvitations(false)">
       <ng-icon name="iconoirMail" aria-hidden="true" />
       {{ 'students.inviteAll.button' | translate }}
       <span class="tabular opacity-60">{{ invite().length }}</span>
     </button>
   }
   @if (reinvite().length) {
-    <button hlmBtn variant="outline" size="sm" (click)="sendInvitations(true)">
+    <button
+      hlmBtn
+      variant="outline"
+      size="sm"
+      [disabled]="inviting.busy()"
+      (click)="sendInvitations(true)"
+    >
       <ng-icon name="iconoirMail" aria-hidden="true" />
       {{ 'students.resendInvite' | translate }}
       <span class="tabular opacity-60">{{ reinvite().length }}</span>

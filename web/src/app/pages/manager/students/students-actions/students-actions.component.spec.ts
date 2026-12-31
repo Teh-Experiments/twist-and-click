@@ -14,6 +14,8 @@ import {
   provideTestApp,
   settle,
   textOf,
+  later,
+  findButton,
 } from '../../../../../testing/providers';
 import { StudentsActionsComponent } from './students-actions.component';
 
@@ -149,6 +151,20 @@ describe('StudentsActionsComponent', () => {
     expect(api.inviteMany.mock.calls.map((c) => c[0].length)).toEqual([20, 5]);
     expect(notify.success).toHaveBeenCalledWith('students.resend.sent.other', { n: 2 });
     expect(host.events).toEqual(['cleared', 'changed']);
+  });
+
+  it('cannot send them twice while they are going out', async () => {
+    const { fixture, el, api } = await render(mockDialogs(true, true));
+    const sending = later<{ sent: number }>();
+    api.inviteMany.mockReturnValueOnce(sending.promise);
+    clickButton(el, 'students.resendInvite');
+    await settle(fixture);
+    const button = findButton(el, 'students.resendInvite') as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    sending.resolve({ sent: 1 });
+    await settle(fixture);
+    expect(button.disabled).toBe(false);
+    expect(api.inviteMany).toHaveBeenCalledTimes(1);
   });
 
   it('invites everyone nobody has invited yet', async () => {

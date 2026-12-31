@@ -78,7 +78,7 @@
   }
 
   @if (failed()) {
-    <app-load-failed (retry)="reload()" />
+    <app-load-failed [error]="error()" (retry)="reload()" />
   } @else {
     <app-week-view
       [days]="days()"

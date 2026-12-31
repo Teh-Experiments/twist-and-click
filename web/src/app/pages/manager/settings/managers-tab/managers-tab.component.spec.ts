@@ -12,6 +12,8 @@ import {
   settle,
   textOf,
   UNUSED,
+  later,
+  findButton,
 } from '../../../../../testing/providers';
 import { ErasePersonService } from '../../../../shared/erase-person/erase-person.service';
 import { ManagersTabComponent } from './managers-tab.component';
@@ -123,6 +125,19 @@ describe('ManagersTabComponent', () => {
     clickButton(el, 'students.resendInvite');
     await settle(fixture);
     expect(notify.error).toHaveBeenCalled();
+  });
+
+  it('waits while an invitation goes out', async () => {
+    const { fixture, el, api } = await render();
+    const sending = later<never>();
+    api.inviteManager.mockReturnValueOnce(sending.promise);
+    clickButton(el, 'students.resendInvite');
+    fixture.detectChanges();
+    const waits = (text: string) => (findButton(el, text) as HTMLButtonElement).disabled;
+    expect([waits('students.resendInvite'), waits('managers.deactivate')]).toEqual([true, true]);
+    sending.resolve({} as never);
+    await settle(fixture);
+    expect(waits('managers.deactivate')).toBe(false);
   });
 
   it('deletes the data of a deactivated manager, never of an active one', async () => {

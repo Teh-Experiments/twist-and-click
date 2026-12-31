@@ -6,6 +6,7 @@ import {
   classTitle,
   classesWithRole,
   countKey,
+  dateTitle,
   weeklyStart,
   weeklyTime,
   withoutRole,
@@ -14,6 +15,11 @@ import {
 it('counts who has no role as what the total has over the rest', () => {
   expect(withoutRole({ leader: 3, follower: 2, both: 1, total: 8 })).toBe(2);
   expect(withoutRole({ leader: 3, follower: 2, both: 1, total: 6 })).toBe(0);
+});
+
+it('says which date of which class it is', () => {
+  const s = { date: '2027-03-02', class: classSummary() };
+  expect(dateTitle(s, 'en')).toBe(`${classTitle(s.class)} · Tuesday, March 2`);
 });
 
 describe('countKey', () => {

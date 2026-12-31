@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  * A weekly class that changes level, style or teachers changes from its next
  * date on: the dates already held keep what they were (ClassSession::asHeld),
  * and with them the levels, badges and statistics counted from them. Their
- * day, hour and room are theirs already (SessionScheduler, PastTimes).
+ * day, hour and room are theirs already (SessionScheduler, TermTimes).
  */
 class HeldDates
 {

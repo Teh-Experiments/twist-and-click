@@ -1,7 +1,7 @@
 @if (choices.failed()) {
   <section class="mb-8">
     <h2 class="section-title mb-2">{{ 'spots.alertsTitle' | translate }}</h2>
-    <app-load-failed inline (retry)="choices.reload()" />
+    <app-load-failed inline [error]="choices.error()" (retry)="choices.reload()" />
   </section>
 } @else if (choices.value()?.length) {
   <section class="mb-8">

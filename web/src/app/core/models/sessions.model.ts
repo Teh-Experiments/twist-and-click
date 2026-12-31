@@ -224,7 +224,16 @@ export interface VisitorInput {
 /** What the roster of a date needs, for a manager's page or a teacher's. */
 export type RosterSession = Pick<
   SessionDetail,
-  'status' | 'class' | 'term' | 'counts' | 'students' | 'covering' | 'visitors' | 'limit' | 'paused'
+  | 'date'
+  | 'status'
+  | 'class'
+  | 'term'
+  | 'counts'
+  | 'students'
+  | 'covering'
+  | 'visitors'
+  | 'limit'
+  | 'paused'
 > &
   // Only managers see prices.
   Partial<Pick<SessionDetail, 'visit_price'>>;

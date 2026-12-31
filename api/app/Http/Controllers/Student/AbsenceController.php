@@ -27,11 +27,10 @@ class AbsenceController extends Controller
 
     /**
      * All of the student's notices, newest session first, and the recoveries
-     * earned. Not those for dates to come of a class they have left: they are
-     * not expected there.
+     * earned.
      *
      * @response array{
-     *   data: list<AbsenceResource&array{session: SessionResource, deadline: string, can_withdraw: bool}>,
+     *   data: list<AbsenceResource&array{session: SessionResource, deadline: string, can_withdraw: bool, paused: bool}>,
      *   notice_hours: int,
      *   absence_limit: array{max: int, used: int, term_id: int, term: string}|null,
      *   recoveries: int,
@@ -53,17 +52,9 @@ class AbsenceController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        $absences = $user->absences()
-            ->with(SessionResource::withSession())
-            ->join('class_sessions', 'class_sessions.id', '=', 'absences.class_session_id')
-            ->orderByDesc('class_sessions.starts_at')
-            ->select('absences.*')
-            ->get()
-            ->filter(fn (Absence $a) => $this->absences->hasStarted($a->session) || $this->absences->enrolmentFor($user, $a->session) !== null)
-            ->values();
 
         return response()->json([
-            'data' => AbsenceResource::collection($absences),
+            'data' => AbsenceResource::collection($this->absences->listed($user)),
             'notice_hours' => $this->absences->noticeHours(),
             'absence_limit' => $this->absences->limitFor($user, $this->clock->currentTerm()),
             ...$this->recoveries->summary($user),

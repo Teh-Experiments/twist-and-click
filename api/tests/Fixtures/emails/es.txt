@@ -188,6 +188,21 @@ On a phone, opens /
 Tu clase cambia
 Lindy hop Intermediate cambia a partir del jueves 4 de febrero. Ahora: jueves, 19:00–20:00 (Big room). Si habías avisado de que no ibas a alguna de las fechas que cambian, ese aviso ya no cuenta, ni la recuperación que te diera. Si tampoco puedes ir el nuevo día, vuelve a avisar en la aplicación.
 
+=== timetable, new day, to a teacher
+Cambio en Lindy hop Intermediate desde el 4 de febrero
+
+# Tu clase cambia
+Lindy hop Intermediate cambia a partir del jueves 4 de febrero.
+Antes: martes, 19:00–20:00 (Big room)
+**Ahora:** jueves, 19:00–20:00 (Big room)
+Si habías avisado de que no puedes dar alguna de las fechas que cambian, ese aviso ya no cuenta. Si tampoco puedes darla el nuevo día, vuelve a avisar en la aplicación.
+Abrir la aplicación: https://school.example/
+Swing BCN
+
+On a phone, opens /
+Tu clase cambia
+Lindy hop Intermediate cambia a partir del jueves 4 de febrero. Ahora: jueves, 19:00–20:00 (Big room). Si habías avisado de que no puedes dar alguna de las fechas que cambian, ese aviso ya no cuenta. Si tampoco puedes darla el nuevo día, vuelve a avisar en la aplicación.
+
 === timetable, new day, a date less
 Cambio en Lindy hop Intermediate desde el 4 de febrero
 

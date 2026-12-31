@@ -138,9 +138,11 @@ Um einen Raum, einen Kursblock oder freie Tage zu ändern, klick auf die Karte;
 die eines Kursblocks hat auch einen Knopf **Bearbeiten**. **Löschen** ist in
 diesem Formular. Wenn kürzere Daten oder das Löschen eines Kursblocks
 Teilnehmende, Abmeldungen oder belegte freie Plätze mitnehmen, sagt dir die App,
-wie viele, und fragt vorher. War es ein Versehen, trag die alten Daten wieder
-ein: Abgesagte Termine kommen abgesagt zurück, und auch die Abmeldungen sind
-wieder da.
+wie viele, und fragt vorher; bei kürzeren Daten fragt sie auch nach Terminen mit
+eigener Uhrzeit, eigenem Raum oder eigener Lehrkraft. War es ein Versehen, trag
+die alten Daten wieder ein: Abgesagte Termine kommen abgesagt zurück, und auch
+die Abmeldungen sind wieder da. Ein Termin mit eigener Uhrzeit, eigenem Raum oder
+eigener Lehrkraft kommt wie jede Woche zurück.
 
 ## Kalender
 

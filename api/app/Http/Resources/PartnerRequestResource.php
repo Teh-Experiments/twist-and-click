@@ -26,7 +26,7 @@ class PartnerRequestResource extends JsonResource
             'dance_class_id' => $this->dance_class_id,
             'term_id' => $this->term_id,
             'term' => ['id' => $this->term->id, 'name' => $this->term->name],
-            'class' => ClassSummary::of($this->danceClass),
+            'class' => ClassSummary::in($this->danceClass, $this->term),
             // Who asked, for the person asked.
             'from' => $mine ? null : $this->user->name,
             'partner_email' => $this->partner_email,

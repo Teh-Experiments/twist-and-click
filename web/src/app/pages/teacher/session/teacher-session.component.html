@@ -8,7 +8,12 @@
   @if (detail(); as s) {
     @if (s.status === 'scheduled') {
       @if ((s.mine || s.my_absence?.replaced) && !held()) {
-        <app-cannot-teach class="mb-4" [session]="s" (changed)="loaded.reload()" />
+        <app-cannot-teach
+          class="mb-4"
+          [inert]="stepping()"
+          [session]="s"
+          (changed)="loaded.reload()"
+        />
       }
       <p
         class="mb-6 flex items-start gap-2 rounded-xl border px-4 py-3 text-sm"
@@ -30,6 +35,7 @@
     @if (s.recap || s.can_add_recap || s.can_add_note) {
       <app-session-recap
         class="mb-8 block"
+        [inert]="stepping()"
         [session]="s"
         [recap]="s.recap ?? null"
         [canAdd]="!!s.can_add_recap"
@@ -38,6 +44,7 @@
       />
     }
     <app-session-roster
+      [inert]="stepping()"
       [session]="s"
       [held]="held()"
       [busy]="busy()"

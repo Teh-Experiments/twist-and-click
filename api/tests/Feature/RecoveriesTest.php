@@ -188,4 +188,27 @@ class RecoveriesTest extends TestCase
         $this->actingAs($this->manager)->getJson('/api/manager/students')->assertJsonPath('data.0.absences_count', 1);
         $this->assertSame(1, app(Absences::class)->countInTerm($this->lola, $this->winter->id));
     }
+
+    public function test_the_list_of_notices_says_which_ones_a_pause_makes_not_count(): void
+    {
+        $this->report('2027-01-12')->assertCreated()->assertJsonMissingPath('data.paused');
+        $this->report('2027-01-26')->assertCreated();
+        StudentPause::query()->create(['user_id' => $this->lola->id, 'starts_on' => '2027-01-11', 'ends_on' => '2027-01-17']);
+
+        foreach (['/api/student/absences' => $this->lola, "/api/manager/students/{$this->lola->id}/absences" => $this->manager] as $url => $who) {
+            $rows = collect($this->actingAs($who)->getJson($url)->assertOk()->json('data'))->pluck('paused', 'session.date')->sortKeys()->all();
+            $this->assertSame(['2027-01-12' => true, '2027-01-26' => false], $rows, $url);
+        }
+    }
+
+    public function test_a_notice_for_a_class_the_student_has_left_is_in_neither_list(): void
+    {
+        $this->report('2027-01-05')->assertCreated();
+        $this->report('2027-01-26')->assertCreated();
+        CarbonImmutable::setTestNow('2027-01-07 10:00:00');
+        Enrolment::query()->where('user_id', $this->lola->id)->delete();
+        foreach (['/api/student/absences' => $this->lola, "/api/manager/students/{$this->lola->id}/absences" => $this->manager] as $url => $who) {
+            $this->assertSame(['2027-01-05'], array_column(array_column($this->actingAs($who)->getJson($url)->json('data'), 'session'), 'date'), $url);
+        }
+    }
 }

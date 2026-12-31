@@ -34,6 +34,12 @@ describe('install guards', () => {
     expect(run(notInstalledGuard)).toBe(true);
   });
 
+  it('goes nowhere while nobody knows who is logged in', async () => {
+    session.unknown.set(new Error('offline'));
+    const waited = new Promise((done) => setTimeout(done, 20, 'waiting'));
+    expect(await Promise.race([run(installedGuard), waited])).toBe('waiting');
+  });
+
   it('closes the wizard after installation', () => {
     session.installed.set(true);
     expect(run(installedGuard)).toBe(true);

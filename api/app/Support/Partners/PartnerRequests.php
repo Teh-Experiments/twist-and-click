@@ -39,7 +39,7 @@ class PartnerRequests
     private const EXPIRED_DAYS = 14;
 
     /** What a request is shown with. */
-    private const WITH = ['user', 'partner', 'term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room'];
+    private const WITH = ['user', 'partner', 'term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room', 'danceClass.scheduleChange.room'];
 
     public function __construct(
         private readonly Couples $couples,

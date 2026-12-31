@@ -10,6 +10,7 @@ import { SessionService } from '../../../../core/session.service';
 import { FAMILIES } from '../../../../shared/achievements/badge.utils';
 import { FORM } from '../../../../shared/form.imports';
 import { sendFormOrNotify } from '../../../../shared/forms/form-errors.utils';
+import { resetToSaved } from '../../../../shared/forms/keep-typed.utils';
 import { sameMomentIn } from '../../../../shared/time-zones.utils';
 import { UI } from '../../../../shared/ui.imports';
 import { changesOf } from '../../../../shared/changes.utils';
@@ -166,10 +167,11 @@ export class RulesTabComponent {
         action: (f) =>
           sendFormOrNotify(f, this.notify, async () => {
             if (!(await this.sureOfTimezone())) return;
+            const sent = this.model();
             const saved = await this.api.save(
-              changesOf(settingsOf(this.model()), rulesOf(this.settings())),
+              changesOf(settingsOf(sent), rulesOf(this.settings())),
             );
-            f().reset(formOf(saved));
+            resetToSaved(f, sent, formOf(saved));
             this.saved.emit(saved);
             await this.session.load();
             this.notify.success('common.saved');

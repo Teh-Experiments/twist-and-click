@@ -23,6 +23,7 @@ import { PreviousPageService } from './core/previous-page.service';
 import { PushService } from './core/push.service';
 import { SessionService } from './core/session.service';
 import { provideTexts } from './core/text-loader.config';
+import { SteadyPressService } from './core/steady-press.service';
 import { ThemeService } from './core/theme.service';
 import { loadAppIcons, provideAppIcons } from './core/icon-loader.config';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
@@ -39,13 +40,15 @@ export async function initApp(): Promise<void> {
   language.preload();
   inject(PageScrollService).start();
   inject(PreviousPageService).start();
+  inject(SteadyPressService).start();
   inject(PushService).start();
   inject(HomeScreenService).start();
   void loadAppIcons();
   try {
     await session.load();
-  } catch {
-    // The API is unreachable. The pages will show errors when they call it.
+  } catch (err) {
+    // The API is unreachable: AppComponent offers to try again.
+    session.unknown.set(err);
   }
   theme.applySchool(session.school());
   await language.init(session.user()?.locale, session.school()?.locale);

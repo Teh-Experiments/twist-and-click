@@ -1,6 +1,8 @@
 @if (inline()) {
   <p class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-    <span class="text-muted-foreground">{{ title() ?? ('common.loadFailed' | translate) }}</span>
+    <span class="text-muted-foreground">{{
+      wait() ?? title() ?? ('common.loadFailed' | translate)
+    }}</span>
     <button hlmBtn variant="outline" size="sm" type="button" (click)="retry.emit()">
       {{ 'common.tryAgain' | translate }}
     </button>
@@ -17,7 +19,7 @@
     icon="iconoirWarningCircle"
     tone="peach"
     [title]="title() ?? ('common.loadFailed' | translate)"
-    [text]="'common.loadFailedHelp' | translate"
+    [text]="wait() ?? ('common.loadFailedHelp' | translate)"
   >
     <button hlmBtn variant="outline" type="button" (click)="retry.emit()">
       {{ 'common.tryAgain' | translate }}

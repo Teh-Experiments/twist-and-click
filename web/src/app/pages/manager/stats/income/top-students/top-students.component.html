@@ -1,6 +1,6 @@
 @if (loaded.failed()) {
   <h2 class="section-title mb-1">{{ 'income.top.title' | translate }}</h2>
-  <app-load-failed inline (retry)="loaded.reload()" />
+  <app-load-failed inline [error]="loaded.error()" (retry)="loaded.reload()" />
 }
 @if (loaded.value(); as list) {
   <app-stats-table

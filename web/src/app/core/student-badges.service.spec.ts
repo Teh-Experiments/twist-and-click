@@ -86,10 +86,10 @@ describe('StudentBadgesService', () => {
 
     await badges.load();
     await badges.togglePin('weeks');
-    expect(api.achievementPreferences).toHaveBeenCalledWith({ pinned: ['classes', 'weeks'] });
+    expect(api.achievementPreferences).toHaveBeenCalledWith({ pin: 'weeks' });
     expect(badges.board()?.pinned).toEqual(['weeks']);
     await badges.togglePin('weeks');
-    expect(api.achievementPreferences).toHaveBeenLastCalledWith({ pinned: [] });
+    expect(api.achievementPreferences).toHaveBeenLastCalledWith({ unpin: 'weeks' });
     api.achievementPreferences.mockRejectedValue(new Error('down'));
     await badges.togglePin('weeks');
     expect(notify.error).toHaveBeenCalled();
@@ -107,7 +107,7 @@ describe('StudentBadgesService', () => {
       .mockReturnValueOnce(second.promise);
 
     const both = [badges.togglePin('weeks'), badges.togglePin('classes')];
-    expect(api.achievementPreferences).toHaveBeenLastCalledWith({ pinned: ['weeks', 'classes'] });
+    expect(api.achievementPreferences).toHaveBeenLastCalledWith({ pin: 'classes' });
     first.resolve(board({ pinned: ['weeks'] }));
     await both[0];
     expect(badges.board()?.pinned).toEqual(['weeks', 'classes']);

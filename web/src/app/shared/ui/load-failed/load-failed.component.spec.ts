@@ -39,6 +39,19 @@ describe('LoadFailedComponent', () => {
     expect(el.querySelector('button')).toBeNull();
   });
 
+  it('says how long to wait when they asked for too much, not to check the connection', () => {
+    const { el, host, fixture } = renderHost(FailedHost);
+    const message = 'Too many requests. Try again in 20 seconds.';
+    host.error.set(new HttpErrorResponse({ status: 429, error: { message } }));
+    fixture.detectChanges();
+    expect(textOf(el)).toContain(message);
+    expect(textOf(el)).not.toContain('common.loadFailedHelp');
+    host.inline.set(true);
+    fixture.detectChanges();
+    expect(textOf(el)).toContain(message);
+    expect(textOf(el)).not.toContain('common.loadFailed');
+  });
+
   it('is a single line inside a card', () => {
     const { el, host, fixture } = renderHost(FailedHost);
     host.inline.set(true);

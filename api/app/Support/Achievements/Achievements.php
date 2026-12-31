@@ -166,6 +166,14 @@ class Achievements
             ->values()->all();
     }
 
+    /** @return list<string> the badges they show first now, without working out the rest */
+    public function pinnedBy(User $student): array
+    {
+        $keys = $student->achievements()->distinct()->pluck('badge')->toBase()->intersect(array_column(Catalogue::on(Setting::loaded()), 'key'));
+
+        return $this->pinned($student, $keys, $student->schoolBadgeAwards()->get()->toBase());
+    }
+
     /**
      * The badges they chose to show first, leaving out any they no longer have in view.
      *

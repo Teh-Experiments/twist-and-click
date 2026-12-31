@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-6">
   @if (loaded.failed()) {
     <!-- The picker then has only the default look. -->
-    <app-load-failed (retry)="loaded.reload()" />
+    <app-load-failed [error]="loaded.error()" (retry)="loaded.reload()" />
   }
   <app-skin-picker
     [skin]="look().skin"

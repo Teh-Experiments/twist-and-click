@@ -65,6 +65,7 @@ export class StudentStatsComponent {
   protected readonly failed = computed(
     () => this.loadedStats.failed() || this.loadedTerms.failed(),
   );
+  protected readonly error = computed(() => this.loadedStats.error() ?? this.loadedTerms.error());
   protected readonly choice = computed<Choice | null>(() => {
     const st = this.stats();
     return this.asked() ?? (st && (st.term?.id ?? 'all'));

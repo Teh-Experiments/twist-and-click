@@ -7,53 +7,49 @@ import { firstValueFrom } from 'rxjs';
 
 export type DialogSize = 'sm' | 'md' | 'lg';
 
-/** The second click of a double click comes within this time of the first. */
-const DOUBLE_CLICK_MS = 400;
-
 const SIZES: Record<DialogSize, string> = {
   sm: 'sm:max-w-sm',
   md: 'sm:max-w-lg',
   lg: 'sm:max-w-2xl',
 };
 
+/** What tells one dialog from another: a question is the same one when it asks the same. */
+interface Shown {
+  component: ComponentType<unknown>;
+  title: unknown;
+}
+
 /** Opens components as modal dialogs and waits for their result. */
 @Injectable({ providedIn: 'root' })
 export class DialogService {
   private readonly hlm = inject(HlmDialogService);
   private readonly translate = inject(TranslateService);
+  /** Those open now. */
+  private readonly shown = new Set<Shown>();
 
   /**
    * Resolves with what the dialog closed with, or undefined when it was dismissed.
    * A `sticky` one only closes with its own buttons, for work a stray tap must not stop.
+   * One already open is not opened again: a second press came while it loaded what it shows.
    */
-  open<R = unknown, D extends object = object>(
+  async open<R = unknown, D extends object = object>(
     component: ComponentType<unknown>,
     data: D,
     size: DialogSize = 'md',
     sticky = false,
   ): Promise<R | undefined> {
+    const title = (data as { title?: unknown }).title;
+    if ([...this.shown].some((s) => s.component === component && s.title === title)) return;
     const ref = this.hlm.open<R, D>(component, {
       context: data,
       contentClass: `${SIZES[size]} max-h-[calc(100dvh-2rem)] overflow-y-auto`,
       closeLabel: this.translate.instant('common.close'),
       ...(sticky ? { disableClose: true, showCloseButton: false } : {}),
     });
-    ignoreSecondClick();
-    return firstValueFrom(ref.closed$);
+    const one: Shown = { component, title };
+    this.shown.add(one);
+    return firstValueFrom(ref.closed$).finally(() => this.shown.delete(one));
   }
-}
-
-/**
- * The second click of a double click on the button that opened the dialog
- * lands outside it, on what covers the page, and would close it again.
- */
-function ignoreSecondClick(): void {
-  const stop = (event: Event) => {
-    if ((event.target as Element).classList.contains('cdk-overlay-backdrop'))
-      event.stopImmediatePropagation();
-  };
-  document.addEventListener('click', stop, { capture: true });
-  setTimeout(() => document.removeEventListener('click', stop, { capture: true }), DOUBLE_CLICK_MS);
 }
 
 /** The data a dialog was opened with. Call in the dialog component's field initialisers. */

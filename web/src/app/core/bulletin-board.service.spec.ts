@@ -87,6 +87,16 @@ describe('BulletinBoardService', () => {
     expect(api.board).toHaveBeenCalledTimes(2);
   });
 
+  it('knows that what it has is old when it cannot look again after a change', async () => {
+    const { store, api } = setUp(bulletinBoard());
+    await store.refresh();
+    api.board.mockRejectedValueOnce(new Error('down'));
+    await store.interested(boardPost());
+    expect(store.outdated()).toBe(true);
+    await store.refresh();
+    expect(store.outdated()).toBe(false);
+  });
+
   it('drops an answer from before the last question', async () => {
     let late = (_: unknown) => {};
     const board = vi

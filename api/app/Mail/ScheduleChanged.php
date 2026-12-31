@@ -23,6 +23,7 @@ class ScheduleChanged extends Mailable implements GoesToPhones
      * @param  array{weekday: int, starts_at: string, duration_minutes: int, room: string}|null  $before  null for a class that had not started
      * @param  array{weekday: int, starts_at: string, duration_minutes: int, room: string}  $after
      * @param  list<string>  $off  dates that are not held any more
+     * @param  bool  $teaching  told to someone who teaches it
      */
     public function __construct(
         public readonly DanceClass $class,
@@ -30,6 +31,7 @@ class ScheduleChanged extends Mailable implements GoesToPhones
         public readonly array $after,
         public readonly string $firstDate,
         public readonly array $off = [],
+        public readonly bool $teaching = false,
     ) {}
 
     public function envelope(): Envelope
@@ -53,7 +55,7 @@ class ScheduleChanged extends Mailable implements GoesToPhones
             __($this->before ? 'mail.schedule_body' : 'mail.schedule_body_start', ['class' => $this->class->title(), 'date' => $this->day('dddd D MMMM')]),
             __($this->before ? 'mail.schedule_now' : 'mail.schedule_when').' '.MailDates::times($this->after, null, plain: true).'.',
             $this->gone(),
-            $this->newDay() ? __('mail.schedule_notices') : null,
+            $this->notices(),
         ];
 
         return new PushText(__($this->before ? 'mail.schedule_title' : 'mail.schedule_title_start'), implode(' ', array_filter($body)), $this->page);
@@ -69,7 +71,7 @@ class ScheduleChanged extends Mailable implements GoesToPhones
             'new' => MailDates::times($this->after, $this->locale),
             // Not 'off': the public property of that name would win over it.
             'gone' => $this->gone(),
-            'moved' => $this->newDay(),
+            'notices' => $this->notices(),
             'url' => MailText::appUrl($this->page),
         ]);
     }
@@ -79,10 +81,14 @@ class ScheduleChanged extends Mailable implements GoesToPhones
         return $this->off ? trans_choice('mail.schedule_off', count($this->off), ['dates' => MailDates::days($this->off, $this->locale)]) : null;
     }
 
-    /** Notices for the old dates go with them. */
-    private function newDay(): bool
+    /** On a new day of the week, the notices for the old dates go with them. */
+    private function notices(): ?string
     {
-        return $this->before !== null && $this->before['weekday'] !== $this->after['weekday'];
+        if ($this->before === null || $this->before['weekday'] === $this->after['weekday']) {
+            return null;
+        }
+
+        return __($this->teaching ? 'mail.schedule_notices_teacher' : 'mail.schedule_notices');
     }
 
     /** The first date with the new times. */

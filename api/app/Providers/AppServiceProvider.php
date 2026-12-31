@@ -12,7 +12,7 @@ use App\Support\Mail\Outbox;
 use App\Support\Mail\SchoolMail;
 use App\Support\Push\PushClient;
 use App\Support\Push\PushQueue;
-use App\Support\Schedule\PastTimes;
+use App\Support\Schedule\TermTimes;
 use App\Support\Security\ReadLimit;
 use App\Support\System\DatabaseStatus;
 use App\Support\System\Installation;
@@ -48,7 +48,7 @@ class AppServiceProvider extends ServiceProvider
         // The browsers' own services: a slow one must not hold the rest, and none sends us anywhere else.
         $this->app->bind(PushClient::HTTP, fn () => new Client(['timeout' => 10, 'connect_timeout' => 5, 'allow_redirects' => false, 'http_errors' => false]));
         // Read once per request, for the lists of classes of a past term.
-        $this->app->scoped(PastTimes::class);
+        $this->app->scoped(TermTimes::class);
         // A hosting that blocks outgoing calls must not keep a password form waiting 30 seconds.
         $this->app->singleton(UncompromisedVerifier::class, fn ($app) => new NotPwnedVerifier($app[HttpFactory::class], 5));
 

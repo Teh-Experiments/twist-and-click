@@ -62,6 +62,7 @@ export class TeachersTabComponent {
     () => this.teachers.value() ?? { data: [], old_names: [] },
   );
 
+  protected readonly busy = this.action.busy;
   protected readonly countKey = countKey;
 
   protected classLabel(c: Teacher['classes'][number]): string {

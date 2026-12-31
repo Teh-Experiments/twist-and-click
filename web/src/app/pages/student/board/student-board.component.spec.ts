@@ -16,8 +16,8 @@ import {
   textOf,
 } from '../../../../testing/providers';
 import { BoardApiService } from '../../../core/board-api.service';
-import { BulletinBoard } from '../../../core/models/board.model';
 import { BulletinBoardService } from '../../../core/bulletin-board.service';
+import { BulletinBoard } from '../../../core/models/board.model';
 import { SessionService } from '../../../core/session.service';
 import { PostDialogComponent } from './post-dialog/post-dialog.component';
 import { StudentBoardComponent } from './student-board.component';
@@ -100,6 +100,19 @@ describe('StudentBoardComponent', () => {
     clickButton(el, 'common.tryAgain');
     await settle(fixture);
     expect(textOf(el)).toContain('board.noneHelp');
+  });
+
+  it('offers to load it again when it could not be after a change of theirs', async () => {
+    const { fixture, el } = await render();
+    TestBed.inject(BulletinBoardService).outdated.set(true);
+    await settle(fixture);
+    clickButton(el, 'common.tryAgain');
+    // Not still there to be pressed again while it loads.
+    fixture.detectChanges();
+    expect(textOf(el)).not.toContain('common.tryAgain');
+    await settle(fixture);
+    expect(textOf(el)).toContain('board.noneHelp');
+    expect(textOf(el)).not.toContain('common.tryAgain');
   });
 
   it('says so where the school has it off', async () => {

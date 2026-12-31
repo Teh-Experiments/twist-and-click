@@ -8,7 +8,7 @@
   >
     @if (detail(); as s) {
       <!-- From 1280 px the two everyday actions sit beside the menu; below, they are in it -->
-      <div actions class="flex shrink-0 items-center gap-2">
+      <div actions class="flex shrink-0 items-center gap-2" [inert]="stepping()">
         <button
           hlmBtn
           variant="ghost"
@@ -41,6 +41,7 @@
           hlmBtn
           variant="ghost"
           size="icon"
+          [class.xl:hidden]="!hasMore()"
           class="text-stage-foreground border-stage-line hover:text-stage-foreground! shrink-0 border hover:bg-white/10!"
           [hlmDropdownMenuTrigger]="more"
           align="end"
@@ -112,6 +113,7 @@
   @if (detail(); as s) {
     <app-date-notices
       class="mb-6 empty:hidden"
+      [inert]="stepping()"
       [session]="s"
       [open]="split()"
       [busy]="busy()"
@@ -120,7 +122,7 @@
       (teachersBack)="teachersBack()"
       (settle)="settle($event)"
     />
-    <div [class.page-split]="split()">
+    <div [class.page-split]="split()" [inert]="stepping()">
       @if (split()) {
         <!-- Figures and the notice deadline, beside the roster from 1024 px -->
         <app-session-figures
@@ -138,7 +140,7 @@
         @if (outcome(); as o) {
           <app-how-it-went [session]="s" [outcome]="o" (pick)="head.go($event)" />
         } @else if (wentLike.failed()) {
-          <app-load-failed inline (retry)="wentLike.reload()" />
+          <app-load-failed inline [error]="wentLike.error()" (retry)="wentLike.reload()" />
         }
         @if (s.recap || s.can_add_recap || s.can_add_note) {
           <app-session-recap

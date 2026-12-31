@@ -1,7 +1,7 @@
 <div class="page">
   @if (found.failed()) {
     <app-page-header [title]="'events.title' | translate" [back]="back()" backLabel="events.back" />
-    <app-load-failed (retry)="found.reload()" />
+    <app-load-failed [error]="found.error()" (retry)="found.reload()" />
   } @else if (found.value() === undefined) {
     <app-list-skeleton [count]="3" />
   } @else if (event(); as e) {

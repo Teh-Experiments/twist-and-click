@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../../../core/language.service';
 import { NotifyService } from '../../../core/notify.service';
 import { SchoolClockService } from '../../../core/school-clock.service';
 import { SetupApiService } from '../../../core/setup-api.service';
@@ -13,7 +14,7 @@ import {
 import { DateTimes, SessionDatesApiService } from '../../../core/session-dates-api.service';
 import { ConfirmData, confirm } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../../../shared/dialog.service';
-import { countKey } from '../../../shared/labels.utils';
+import { countKey, dateTitle } from '../../../shared/labels.utils';
 import { sayTold } from '../../../shared/told.utils';
 import { CoverDialogComponent } from './cover-dialog/cover-dialog.component';
 import { TeachersDialogComponent } from './teachers-dialog/teachers-dialog.component';
@@ -41,6 +42,7 @@ export class SessionChangesService {
   private readonly notify = inject(NotifyService);
   private readonly translate = inject(TranslateService);
   private readonly clock = inject(SchoolClockService);
+  private readonly language = inject(LanguageService);
 
   /** Another time, length or room, only for this date. */
   async move(s: SessionDetail): Promise<boolean> {
@@ -53,6 +55,7 @@ export class SessionChangesService {
     }
     const result = await openForm(this.dialogs, {
       title: 'session.moveTitle',
+      intro: this.date(s),
       fields: [
         { key: 'starts_at', label: 'session.moveTime', type: 'time', required: true },
         { key: 'duration_minutes', label: 'session.moveLength', type: 'number', required: true },
@@ -87,6 +90,7 @@ export class SessionChangesService {
   async moveBack(s: SessionDetail, usual: UsualTimes): Promise<boolean> {
     const result = await openForm(this.dialogs, {
       title: 'session.moveBackTitle',
+      intro: this.date(s),
       fields: this.telling('session.moveNoteHint', 'session.moveNotifyHint', s),
       value: { notify: true },
       submitLabel: 'session.moveBack',
@@ -113,6 +117,7 @@ export class SessionChangesService {
   async teachersBack(s: SessionDetail): Promise<boolean> {
     const result = await openForm(this.dialogs, {
       title: 'session.teachers.backTitle',
+      intro: this.date(s),
       fields: [
         { key: 'note', label: 'session.teachers.note', type: 'text' },
         {
@@ -165,6 +170,7 @@ export class SessionChangesService {
     if (hasEnded(s, this.clock.now())) return this.cancelPast(s);
     const result = await openForm(this.dialogs, {
       title: 'calendar.cancelConfirm',
+      intro: this.date(s),
       fields: this.telling('calendar.cancelNoteHint', 'calendar.cancelConfirmHelp', s),
       value: { notify: true },
       submitLabel: 'calendar.cancelYes',
@@ -220,6 +226,7 @@ export class SessionChangesService {
   async restore(s: SessionDetail): Promise<boolean> {
     const result = await openForm(this.dialogs, {
       title: 'calendar.restoreConfirm',
+      intro: this.date(s),
       fields: this.telling('calendar.restoreNoteHint', 'calendar.restoreConfirmHelp', s),
       value: { notify: true },
       submitLabel: 'calendar.restoreYes',
@@ -231,6 +238,11 @@ export class SessionChangesService {
         }),
     });
     return this.done(result, 'calendar.restored');
+  }
+
+  /** What each dialog is about. */
+  private date(s: SessionDetail): string {
+    return dateTitle(s, this.language.current());
   }
 
   private telling(noteHint: string, notifyHint: string, s: SessionDetail): FormDialogField[] {

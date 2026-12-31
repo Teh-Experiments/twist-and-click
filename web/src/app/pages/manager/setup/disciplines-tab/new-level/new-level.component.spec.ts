@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { SetupApiService } from '../../../../../core/setup-api.service';
 import {
+  later,
   mockNotify,
   mockService,
   provideTestApp,
@@ -52,6 +53,18 @@ describe('NewLevelComponent', () => {
     expect(api.createLevel).toHaveBeenCalledWith(1, 'Advanced');
     expect(added).toHaveBeenCalled();
     expect(input.value).toBe('');
+  });
+
+  it('keeps the next name, typed while the first is being added', async () => {
+    const { fixture, el, api, input, type } = await render();
+    const saving = later();
+    api.createLevel.mockReturnValueOnce(saving.promise);
+    type('Advanced');
+    submit(el);
+    type('Masters');
+    saving.resolve(UNUSED);
+    await settle(fixture);
+    expect(input.value).toBe('Masters');
   });
 
   it('keeps the new level name when adding it fails', async () => {

@@ -3,7 +3,7 @@
     <h2 id="partner-requests-title" class="font-bold">
       {{ 'partners.requestsTitle' | translate }}
     </h2>
-    <app-load-failed inline (retry)="requests.reload()" />
+    <app-load-failed inline [error]="requests.error()" (retry)="requests.reload()" />
   </section>
 } @else if (rows().length) {
   <section hlmCard class="gap-0 overflow-hidden py-0" aria-labelledby="partner-requests-title">
