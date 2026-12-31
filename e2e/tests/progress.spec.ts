@@ -93,7 +93,7 @@ test('a manager makes a badge of the school and gives it to a student', async ({
   // It shows on the student's page, with the ones they earned.
   await page.goto('/manager/students');
   await page.getByRole('searchbox').fill('Demo Student');
-  // The list redraws when the search answers: a click before that is lost.
+  // The list redraws once typing pauses: a click before that is lost.
   await expect(page.getByText('1–1 de 1')).toBeVisible();
   await page.getByRole('link', { name: 'Demo Student' }).first().click();
   // First thing on the page: their levels, role by role.

@@ -1,5 +1,6 @@
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Component, inject } from '@angular/core';
+import { NotifyService } from '../../../../core/notify.service';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { Discipline, Level } from '../../../../core/school.model';
 import { askFirst } from '../../../../shared/confirm-dialog/ask-first.utils';
@@ -59,12 +60,10 @@ export class DisciplinesTabComponent {
 
   private readonly api = inject(SetupApiService);
   private readonly dialogs = inject(DialogService);
+  private readonly notify = inject(NotifyService);
   private readonly action = actionRunner(() => this.disciplines.reload());
 
-  protected readonly disciplines = loader(
-    () => true,
-    () => this.api.disciplineUsage(),
-  );
+  protected readonly disciplines = loader(() => this.api.disciplineUsage());
 
   async addDiscipline(): Promise<void> {
     const saved = await openForm(this.dialogs, {
@@ -73,7 +72,7 @@ export class DisciplinesTabComponent {
       value: { partnered: true, active: true, colour: null },
       save: (v: Partial<Discipline>) => this.api.createDiscipline(v),
     });
-    if (saved) await this.disciplines.reload();
+    if (saved) await this.saved();
   }
 
   async editDiscipline(d: Discipline): Promise<void> {
@@ -91,7 +90,7 @@ export class DisciplinesTabComponent {
       removeLabel: 'common.delete',
     });
     if (saved === FORM_REMOVE) await this.deleteDiscipline(d);
-    else if (saved) await this.disciplines.reload();
+    else if (saved) await this.saved();
   }
 
   async deleteDiscipline(d: Discipline): Promise<void> {
@@ -109,13 +108,18 @@ export class DisciplinesTabComponent {
       removeLabel: 'common.delete',
     });
     if (saved === FORM_REMOVE) await this.deleteLevel(l);
-    else if (saved) await this.disciplines.reload();
+    else if (saved) await this.saved();
   }
 
   async deleteLevel(l: Level): Promise<void> {
     if (!(await confirm(this.dialogs, { title: 'setup.level.deleteConfirm', tone: 'danger' })))
       return;
     await this.action.run(() => this.api.deleteLevel(l.id), 'common.deleted');
+  }
+
+  private async saved(): Promise<void> {
+    this.notify.success('common.saved');
+    await this.disciplines.reload();
   }
 
   async reorder(d: Discipline, event: CdkDragDrop<Level[]>): Promise<void> {

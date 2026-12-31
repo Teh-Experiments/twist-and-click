@@ -3,19 +3,32 @@ import { NotifyService } from '../../../../core/notify.service';
 import { SettingsApiService } from '../../../../core/settings-api.service';
 import { SchoolSettings, ThemeMode } from '../../../../core/school.model';
 import { SessionService } from '../../../../core/session.service';
-import { DEFAULT_SKIN } from '../../../../core/skins.config';
 import { ThemeService } from '../../../../core/theme.service';
 import { UI } from '../../../../shared/ui.imports';
+import { actionRunner } from '../../../../shared/action-runner.utils';
 import { changesOf } from '../../../../shared/changes.utils';
 import { SchoolLogoComponent } from '../../../../shared/ui/school-logo/school-logo.component';
-import { LogoImageService } from '../logo-image.service';
+import { shrinkImage } from '../../../../shared/shrink-image.utils';
+import { LOGO_IMAGE } from './logo.config';
 import { SkinPickerComponent } from './skin-picker/skin-picker.component';
 import { SkinsService } from './skin-picker/skins.service';
 import { ThemeLockComponent } from './theme-lock/theme-lock.component';
 import { loader } from '../../../../shared/loader.utils';
 
+/** What this tab changes about how the app looks for everyone. */
+interface Look {
+  skin: string;
+  /** On top of the skin; null for the skin's own colours. */
+  accent_color: string | null;
+  /** Light, dark or as the device for everyone; null while each person picks theirs. */
+  theme_lock: ThemeMode | null;
+  /** An image; null for the app's own logo. */
+  logo: string | null;
+}
+
 /** Accent colours offered as one-tap choices, after "the skin's own". */
 const SWATCHES = ['#4338ca', '#1d4ed8', '#0f766e', '#15803d', '#be123c', '#c2410c', '#334155'];
+
 /**
  * Settings > Appearance: the school's skin (its colours, fonts and corners),
  * logo, accent colour on top of the skin, and light or dark for everyone.
@@ -34,62 +47,43 @@ export class AppearanceTabComponent implements OnDestroy {
   private readonly notify = inject(NotifyService);
   protected readonly session = inject(SessionService);
   private readonly theme = inject(ThemeService);
-  private readonly logoImage = inject(LogoImageService);
   private readonly skins = inject(SkinsService);
 
   readonly settings = input.required<SchoolSettings>();
   readonly saved = output<SchoolSettings>();
 
   protected readonly swatches = SWATCHES;
-  protected readonly busy = signal(false);
-  protected readonly loaded = loader(
-    () => true,
-    () => this.skins.load(),
-  );
+  private readonly action = actionRunner();
+  protected readonly busy = this.action.busy;
+  protected readonly loaded = loader(() => this.skins.load());
 
-  private readonly savedSkin = computed(() => this.settings().skin ?? DEFAULT_SKIN.id);
-  /** The skin being tried out; null while it is the saved one. */
-  private readonly triedSkin = signal<string | null>(null);
-  protected readonly skin = computed(() => this.triedSkin() ?? this.savedSkin());
-  protected readonly skinInfo = computed(() => this.skins.find(this.skin()));
-
-  private readonly savedAccent = computed(() => this.settings().accent_color ?? null);
-  /** The colour being tried out: undefined while it is the saved one, null for the skin's own. */
-  private readonly tried = signal<string | null | undefined>(undefined);
-  /** The accent colour, or null for the skin's own colours. */
-  protected readonly accent = computed(() => {
-    const t = this.tried();
-    return t === undefined ? this.savedAccent() : t;
+  private readonly savedLook = computed<Look>(() => {
+    const s = this.settings();
+    return {
+      skin: s.skin,
+      accent_color: s.accent_color ?? null,
+      theme_lock: s.theme_lock ?? null,
+      logo: s.logo_url ?? null,
+    };
   });
-  private readonly savedLock = computed(() => this.settings().theme_lock ?? null);
-  /** The mode for everyone being tried out: undefined while it is the saved one. */
-  private readonly triedLock = signal<ThemeMode | null | undefined>(undefined);
-  /** Light, dark or as the device for everyone, or null while each person picks theirs. */
-  protected readonly lock = computed(() => {
-    const t = this.triedLock();
-    return t === undefined ? this.savedLock() : t;
-  });
-  /** undefined: keep the saved logo; null: remove it; a string: the new logo. */
-  private readonly newLogo = signal<string | null | undefined>(undefined);
-  protected readonly logoPreview = computed(() => {
-    const n = this.newLogo();
-    return n === undefined ? (this.settings().logo_url ?? null) : n;
-  });
-  protected readonly dirty = computed(
-    () =>
-      this.newLogo() !== undefined ||
-      this.accent() !== this.savedAccent() ||
-      this.skin() !== this.savedSkin() ||
-      this.lock() !== this.savedLock(),
-  );
+  /** What is being tried out and not saved yet: a key is here only once something was picked. */
+  private readonly tried = signal<Partial<Look>>({});
+  protected readonly look = computed<Look>(() => ({ ...this.savedLook(), ...this.tried() }));
+  private readonly changes = computed(() => changesOf(this.look(), this.savedLook()));
+  protected readonly dirty = computed(() => Object.keys(this.changes()).length > 0);
+  protected readonly skinInfo = computed(() => this.skins.find(this.look().skin));
 
   ngOnDestroy(): void {
     // Leaving without saving puts the saved look back.
     this.theme.applySchool(this.session.school());
   }
 
+  private pick(part: Partial<Look>): void {
+    this.tried.update((tried) => ({ ...tried, ...part }));
+  }
+
   protected setSkin(id: string): void {
-    this.triedSkin.set(id);
+    this.pick({ skin: id });
     this.theme.setSkin(id);
   }
 
@@ -99,40 +93,40 @@ export class AppearanceTabComponent implements OnDestroy {
    */
   protected async skinChanged(id: string): Promise<void> {
     try {
-      if (id === this.savedSkin()) this.saved.emit(await this.api.settings());
+      if (id === this.savedLook().skin) this.saved.emit(await this.api.get());
       await this.session.load();
     } catch (err) {
       this.notify.error(err);
     }
     // A removed one gives way to the saved skin or, when that is the one gone, the default.
-    if (this.skins.find(this.skin()).id !== this.skin()) this.triedSkin.set(null);
-    this.theme.setSkin(this.skins.find(this.skin()).id);
+    if (this.skinInfo().id !== this.look().skin) {
+      this.tried.update(({ skin: _gone, ...others }) => others);
+    }
+    this.theme.setSkin(this.skinInfo().id);
   }
 
   /** A colour on top of the skin, or null for the skin's own colours. */
   protected setAccent(hex: string | null): void {
-    this.tried.set(hex ? hex.toLowerCase() : null);
+    this.pick({ accent_color: hex ? hex.toLowerCase() : null });
     this.theme.setAccent(hex);
   }
 
   /** One mode for everyone, or null to let each person pick theirs. */
   protected setLock(mode: ThemeMode | null): void {
-    this.triedLock.set(mode);
+    this.pick({ theme_lock: mode });
     this.theme.lock.set(mode);
   }
 
   protected reset(): void {
-    this.tried.set(undefined);
-    this.triedLock.set(undefined);
-    this.triedSkin.set(null);
-    this.newLogo.set(undefined);
-    this.theme.setSkin(this.savedSkin());
-    this.theme.setAccent(this.savedAccent());
-    this.theme.lock.set(this.savedLock());
+    this.tried.set({});
+    const saved = this.savedLook();
+    this.theme.setSkin(saved.skin);
+    this.theme.setAccent(saved.accent_color);
+    this.theme.lock.set(saved.theme_lock);
   }
 
   protected removeLogo(): void {
-    this.newLogo.set(this.settings().logo_url ? null : undefined);
+    this.pick({ logo: null });
   }
 
   protected async pickLogo(event: Event): Promise<void> {
@@ -141,35 +135,19 @@ export class AppearanceTabComponent implements OnDestroy {
     input.value = '';
     if (!file) return;
     try {
-      this.newLogo.set(await this.logoImage.shrink(file));
+      this.pick({ logo: await shrinkImage(file, LOGO_IMAGE) });
     } catch {
-      this.notify.error(null, 'settings.appearance.badImage');
+      this.notify.failed('settings.appearance.badImage');
     }
   }
 
   async save(): Promise<void> {
-    this.busy.set(true);
-    try {
-      const look = { accent_color: this.accent(), skin: this.skin(), theme_lock: this.lock() };
-      const payload: Partial<SchoolSettings> = changesOf(look, {
-        accent_color: this.savedAccent(),
-        skin: this.savedSkin(),
-        theme_lock: this.savedLock(),
-      });
-      if (this.newLogo() !== undefined) payload.logo = this.newLogo();
-      const saved = await this.api.saveSettings(payload);
-      this.tried.set(undefined);
-      this.triedLock.set(undefined);
-      this.triedSkin.set(null);
-      this.newLogo.set(undefined);
+    await this.action.run(async () => {
+      const saved = await this.api.save(this.changes());
+      this.tried.set({});
       this.saved.emit(saved);
       await this.session.load();
       this.theme.applySchool(this.session.school());
-      this.notify.success('common.saved');
-    } catch (err) {
-      this.notify.error(err);
-    } finally {
-      this.busy.set(false);
-    }
+    }, 'common.saved');
   }
 }

@@ -1,0 +1,87 @@
+<form [formRoot]="form" class="flex flex-col gap-5">
+  <div hlmField>
+    <label hlmFieldLabel for="in-school">{{ 'install.schoolName' | translate }}</label>
+    <input hlmInput id="in-school" [formField]="form.school_name" />
+    <app-field-error [field]="form.school_name" />
+  </div>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div hlmField>
+      <label hlmFieldLabel for="in-tz">{{ 'install.timezone' | translate }}</label>
+      <app-time-zone-select id="in-tz" [formField]="form.timezone" />
+      <app-field-error [field]="form.timezone" />
+    </div>
+    <div hlmField>
+      <label hlmFieldLabel for="in-locale">{{ 'install.schoolLanguage' | translate }}</label>
+      <app-select
+        id="in-locale"
+        [options]="languages()"
+        [value]="locale()"
+        (valueChange)="form.locale().value.set($event)"
+      />
+      <app-field-error [field]="form.locale" />
+    </div>
+  </div>
+  <h3 class="section-label border-t pt-5">{{ 'install.firstManager' | translate }}</h3>
+  <div hlmField>
+    <label hlmFieldLabel for="in-mname">{{ 'profile.name' | translate }}</label>
+    <input hlmInput id="in-mname" [formField]="form.manager_name" autocomplete="name" />
+    <app-field-error [field]="form.manager_name" />
+  </div>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div hlmField>
+      <label hlmFieldLabel for="in-memail">{{ 'auth.email' | translate }}</label>
+      <input
+        hlmInput
+        id="in-memail"
+        type="email"
+        [formField]="form.manager_email"
+        autocomplete="email"
+      />
+      <app-field-error [field]="form.manager_email" />
+    </div>
+    <div hlmField>
+      <label hlmFieldLabel for="in-mpass">{{ 'auth.password' | translate }}</label>
+      <input
+        hlmInput
+        id="in-mpass"
+        type="password"
+        [formField]="form.manager_password"
+        autocomplete="new-password"
+        aria-describedby="in-mpass-rules"
+      />
+      <app-field-error [field]="form.manager_password" />
+      <app-password-rules
+        id="in-mpass-rules"
+        [value]="form.manager_password().value()"
+        [showErrors]="form.manager_password().touched()"
+      />
+    </div>
+  </div>
+  <label class="flex items-start gap-3 rounded-lg border p-4" for="in-demo">
+    <hlm-checkbox inputId="in-demo" [formField]="form.demo_data" class="mt-0.5" />
+    <span class="flex flex-col gap-1">
+      <span class="text-sm font-medium">{{ 'install.demoData' | translate }}</span>
+      <span class="text-muted-foreground text-sm">{{ 'install.demoDataHint' | translate }}</span>
+    </span>
+  </label>
+  @if (form.demo_data().value()) {
+    <div hlmField>
+      <label hlmFieldLabel for="in-demo-school">{{ 'install.demoSchool' | translate }}</label>
+      <app-select id="in-demo-school" [formField]="form.demo_school" [options]="demoSchools" />
+      <p class="text-muted-foreground text-sm">
+        {{ 'install.demoSchoolHint' | translate }}
+      </p>
+    </div>
+  }
+  <app-form-error [text]="error()" />
+  <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+    <button hlmBtn variant="ghost" type="button" (click)="back.emit()">
+      <ng-icon name="iconoirArrowLeft" aria-hidden="true" />
+      {{ 'common.back' | translate }}
+    </button>
+    <button hlmBtn type="submit" [disabled]="form().submitting()">
+      <ng-icon name="iconoirRocket" aria-hidden="true" />
+      {{ (form().submitting() ? 'install.installing' : 'install.install') | translate }}
+    </button>
+  </div>
+</form>

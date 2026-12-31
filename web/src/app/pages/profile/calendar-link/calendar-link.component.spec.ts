@@ -104,7 +104,7 @@ describe('CalendarLinkComponent', () => {
     writeText.mockRejectedValue(new Error('denied'));
     clickButton(el, 'calendarLink.copy');
     await settle(fixture);
-    expect(notify.error).toHaveBeenCalledWith(null, 'calendarLink.copyFailed');
+    expect(notify.failed).toHaveBeenCalledWith('calendarLink.copyFailed');
   });
 
   it('replaces the link after asking', async () => {

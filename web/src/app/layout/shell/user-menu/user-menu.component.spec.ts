@@ -8,7 +8,7 @@ import { LanguageService } from '../../../core/language.service';
 import { NotifyService } from '../../../core/notify.service';
 import { SessionService } from '../../../core/session.service';
 import { ThemeService } from '../../../core/theme.service';
-import { manager, studentUser } from '../../../../testing/fixtures';
+import { school, manager, studentUser } from '../../../../testing/fixtures';
 import { provideTestApp, settle } from '../../../../testing/providers';
 import { InstallAppService } from '../../../shared/install-app/install-app.service';
 import { UserMenuComponent } from './user-menu.component';
@@ -28,12 +28,12 @@ describe('UserMenuComponent', () => {
     vi.spyOn(TestBed.inject(HomeScreenService), 'way').mockReturnValue(phone ? 'menu' : null);
     const session = TestBed.inject(SessionService);
     session.user.set(user);
-    session.school.set({
-      name: 'Swing',
-      timezone: 'Europe/Madrid',
-      locale: 'es',
-      contact: { phone: '600', email: null },
-    });
+    session.school.set(
+      school({
+        name: 'Swing',
+        contact: { phone: '600', email: null },
+      }),
+    );
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
     fixture.nativeElement.querySelector('button').click();

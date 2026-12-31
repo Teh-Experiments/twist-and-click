@@ -12,6 +12,7 @@ import { UI } from '../../../shared/ui.imports';
 import { sessionActions } from '../session-actions/session-actions.utils';
 import { loader } from '../../../shared/loader.utils';
 import { countKey } from '../../../shared/labels.utils';
+import { hasEnded } from '../../../shared/sessions/session-status.utils';
 
 /** Recoveries (with those used), the school's limit if any, then upcoming notices (which can be withdrawn), then past ones by month. */
 @Component({
@@ -27,10 +28,7 @@ export class StudentAbsencesComponent {
   /** Past dates with a recap video link to it. */
   protected readonly recaps = inject(RecapsService).bySession;
 
-  protected readonly loaded = loader(
-    () => true,
-    () => this.api.absences(),
-  );
+  protected readonly loaded = loader(() => this.api.absences());
   protected readonly absences = computed<Absence[]>(() => this.loaded.value()?.data ?? []);
   protected readonly limit = computed(() => this.loaded.value()?.absence_limit ?? null);
   protected readonly hours = computed(() => this.loaded.value()?.notice_hours ?? 4);
@@ -43,7 +41,7 @@ export class StudentAbsencesComponent {
   );
   protected readonly pastByMonth = computed(() => {
     const groups: { month: string; label: string; items: Absence[] }[] = [];
-    for (const a of this.absences().filter((a) => Date.parse(a.session.ends_at) <= this.now())) {
+    for (const a of this.absences().filter((a) => hasEnded(a.session, this.now()))) {
       const month = a.session.date.slice(0, 7);
       let group = groups.find((g) => g.month === month);
       if (!group) {

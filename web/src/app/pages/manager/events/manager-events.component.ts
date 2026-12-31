@@ -26,10 +26,7 @@ export class ManagerEventsComponent {
   protected readonly events = this.store.events;
   /** Shown at once when the list is already there from another page. */
   protected readonly loaded = this.store.loaded;
-  protected readonly opening = loader(
-    () => true,
-    () => this.store.load(),
-  );
+  protected readonly opening = loader(() => this.store.load());
   /** The past events unfolded (?past=1), kept in the address for the way back. */
   readonly past = input<string>();
   protected readonly showPast = linkedSignal(() => this.past() === '1');

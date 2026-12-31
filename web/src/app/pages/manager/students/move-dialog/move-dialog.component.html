@@ -12,13 +12,16 @@
       <label hlmFieldLabel for="mv-class">{{ 'enrolments.moveTo' | translate }}</label>
       <app-select
         id="mv-class"
+        [formField]="form.class_id"
         [options]="classOptions()"
-        [value]="selected()?.id ?? null"
-        (valueChange)="pick($event)"
         [placeholder]="'enrolments.pickClass' | translate"
       />
+      <app-field-error [field]="form.class_id" />
       <app-full-class [danceClass]="selected()" />
     </div>
+    @if (classes.failed()) {
+      <app-load-failed (retry)="classes.reload()" />
+    }
     @if (selected()?.discipline?.partnered) {
       <div hlmField>
         <label hlmFieldLabel for="mv-role">{{ 'enrolments.role' | translate }}</label>
@@ -50,25 +53,13 @@
         }}</span>
       </span>
     </label>
-    @if (error()) {
-      <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
-        {{ error() }}
-      </p>
-    }
+    <app-form-error [text]="error()" />
   </div>
   <div hlmDialogFooter>
     <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
       {{ 'common.cancel' | translate }}
     </button>
-    <button
-      hlmBtn
-      type="submit"
-      [disabled]="
-        form().submitting() ||
-        !selected() ||
-        (selected()!.discipline.partnered && !form.role().value())
-      "
-    >
+    <button hlmBtn type="submit" [disabled]="form().submitting() || form().invalid()">
       {{ 'enrolments.move' | translate }}
     </button>
   </div>

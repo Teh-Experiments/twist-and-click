@@ -2,7 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../core/language.service';
 import { SchoolEvent } from '../../../core/models/event.model';
-import { formatDate, fromIsoDate } from '../../dates.utils';
+import { formatDate } from '../../dates.utils';
 import { UI } from '../../ui.imports';
 import { nextDates } from '../event-dates.utils';
 import { kindInfo } from '../event-kinds.config';
@@ -31,8 +31,6 @@ export class NextEventsComponent {
     return nextDates(this.events(), this.today()).map((o) => ({
       ...o,
       icon: kindInfo(o.event.kind).icon,
-      weekday: formatDate(o.date.starts_on, lang, { weekday: 'short' }).replace('.', ''),
-      day: String(fromIsoDate(o.date.starts_on).getDate()),
       // The time and place, or the month when it has neither.
       detail:
         [o.date.starts_at, o.event.room?.name ?? o.event.venue].filter(Boolean).join(' · ') ||

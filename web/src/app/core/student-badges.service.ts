@@ -1,9 +1,9 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
 import { boardOf } from '../shared/achievements/badge.utils';
 import { Achievements } from './models/achievements.model';
 import { NotifyService } from './notify.service';
 import { SessionService } from './session.service';
-import { ownAnswers } from './own.utils';
+import { ownAnswers, ownSignal } from './own.utils';
 import { StudentApiService } from './student-api.service';
 
 /**
@@ -19,20 +19,17 @@ export class StudentBadgesService {
 
   private readonly asking = ownAnswers();
 
-  /** What the API answered, and for whom: another student logging in here starts empty. */
-  private readonly answer = signal<{ user: number | undefined; data: Achievements } | null>(null);
+  private readonly answer = ownSignal<Achievements | null>(null);
   /** The badges shown first as just chosen, until the API has answered. */
-  private readonly pins = signal<{ user: number | undefined; pinned: string[] } | null>(null);
+  private readonly pins = ownSignal<string[] | null>(null);
   private readonly state = computed(() => {
-    const a = this.answer();
-    const pins = this.pins();
-    const me = this.session.user()?.id;
-    if (!a || a.user !== me) return null;
-    return pins && pins.user === me ? { ...a.data, pinned: pins.pinned } : a.data;
+    const answer = this.answer();
+    const pinned = this.pins();
+    return answer && pinned ? { ...answer, pinned } : answer;
   });
 
   /** The school has achievements on. */
-  readonly on = computed(() => this.session.school()?.achievements === true);
+  readonly on = computed(() => this.session.school()?.achievements ?? false);
   /** The student chose not to see them. */
   readonly hidden = computed(() => {
     const s = this.state();
@@ -47,7 +44,7 @@ export class StudentBadgesService {
     const mine = this.asking();
     try {
       const data = await this.api.achievements();
-      if (mine()) this.keep(data);
+      if (mine()) this.answer.set(data);
     } catch {
       if (mine()) this.answer.set(null);
     }
@@ -57,7 +54,7 @@ export class StudentBadgesService {
   async seen(): Promise<void> {
     const board = this.board();
     if (!board) return;
-    this.keep({ ...board, unseen: [] });
+    this.answer.set({ ...board, unseen: [] });
     try {
       await this.api.achievementsSeen();
     } catch {
@@ -73,14 +70,13 @@ export class StudentBadgesService {
       ? board.pinned.filter((p) => p !== ref)
       : [...board.pinned, ref];
     // On screen at once, so a second pin before the answer adds to this one.
-    const pins = { user: this.session.user()?.id, pinned };
-    this.pins.set(pins);
+    this.pins.set(pinned);
     try {
       await this.prefer({ pinned });
     } catch (err) {
       this.notify.error(err);
     }
-    if (this.pins() === pins) this.pins.set(null);
+    if (this.pins() === pinned) this.pins.set(null);
   }
 
   /** Fails when it could not be saved. */
@@ -91,10 +87,6 @@ export class StudentBadgesService {
   private async prefer(prefs: { pinned?: string[]; hidden?: boolean }): Promise<void> {
     const mine = this.asking();
     const data = await this.api.achievementPreferences(prefs);
-    if (mine()) this.keep(data);
-  }
-
-  private keep(data: Achievements): void {
-    this.answer.set({ user: this.session.user()?.id, data });
+    if (mine()) this.answer.set(data);
   }
 }

@@ -27,5 +27,5 @@ export class DateNoticesComponent {
   readonly teachersBack = output<void>();
   readonly settle = output<TeacherAbsence>();
 
-  protected readonly away = computed(() => this.session().teachers_away ?? []);
+  protected readonly away = computed(() => this.session().teachers_away);
 }

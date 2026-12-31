@@ -15,7 +15,7 @@
     </div>
     <div class="flex gap-2">
       @if (outbox.value()?.counts?.failed) {
-        <button hlmBtn variant="outline" size="sm" (click)="retry()" [disabled]="retrying()">
+        <button hlmBtn variant="outline" size="sm" (click)="retry()" [disabled]="action.busy()">
           <ng-icon name="iconoirRefreshDouble" aria-hidden="true" />
           {{ 'settings.outbox.retry' | translate }}
         </button>
@@ -45,7 +45,7 @@
             <ng-icon name="iconoirPause" class="mt-0.5 shrink-0" aria-hidden="true" />
             <span>{{ 'settings.outbox.paused' | translate: { when: ago(until) } }}</span>
           </p>
-          <button hlmBtn variant="outline" size="sm" (click)="retry()" [disabled]="retrying()">
+          <button hlmBtn variant="outline" size="sm" (click)="retry()" [disabled]="action.busy()">
             {{ 'settings.outbox.tryNow' | translate }}
           </button>
         </div>

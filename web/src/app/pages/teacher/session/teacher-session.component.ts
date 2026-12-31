@@ -90,10 +90,10 @@ export class TeacherSessionComponent {
   }
 
   async undo(st: RosterStudent): Promise<void> {
-    await this.action.run(() =>
-      removeNotice(this.dialogs, this.notify, (confirmed) =>
-        this.api.removeNoShow(st.absence!.id, confirmed),
-      ),
+    await this.action.run(
+      () =>
+        removeNotice(this.dialogs, (confirmed) => this.api.removeNoShow(st.absence!.id, confirmed)),
+      'common.saved',
     );
   }
 }

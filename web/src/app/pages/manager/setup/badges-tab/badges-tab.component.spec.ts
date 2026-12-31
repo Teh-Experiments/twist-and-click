@@ -11,7 +11,6 @@ import {
   mockDialogs,
   mockNotify,
   mockService,
-  mockServices,
   provideTestApp,
   settle,
   textOf,
@@ -63,9 +62,11 @@ describe('BadgesTabComponent', () => {
       removeAward: UNUSED,
       awards: { data: crewAwards },
     });
-    const school = mockServices([ClassesApiService, StudentsApiService], {
-      classes: [danceClass(), danceClass({ id: 11, active: false })],
-      students: studentList([student(), student({ id: 2, name: 'Gone', active: false })]),
+    const classes = mockService(ClassesApiService, {
+      list: [danceClass(), danceClass({ id: 11, active: false })],
+    });
+    const students = mockService(StudentsApiService, {
+      list: studentList([student(), student({ id: 2, name: 'Gone', active: false })]),
     });
     const notify = mockNotify();
     TestBed.configureTestingModule({
@@ -73,7 +74,8 @@ describe('BadgesTabComponent', () => {
       providers: [
         provideTestApp(),
         api.provider,
-        school.provider,
+        classes.provider,
+        students.provider,
         notify.provider,
         dialogs.provider,
       ],
@@ -88,7 +90,8 @@ describe('BadgesTabComponent', () => {
       el,
       rows,
       api: api.mock,
-      school: school.mock,
+      classes: classes.mock,
+      students: students.mock,
       notify: notify.mock,
       dialogs: dialogs.mock,
     };
@@ -204,7 +207,7 @@ describe('BadgesTabComponent', () => {
     await settle(fixture);
     expect(dialogs.open.mock.calls[1][1].fields[0].options.length).toBe(1);
     expect(api.award).toHaveBeenLastCalledWith(1, { student_ids: [1], note: null });
-    expect(notify.error).toHaveBeenCalledWith(null, 'badges.manage.nobody');
+    expect(notify.failed).toHaveBeenCalledWith('badges.manage.nobody');
 
     // Closing the form gives nothing.
     clickButton(el, 'badges.manage.toStudent');
@@ -221,16 +224,16 @@ describe('BadgesTabComponent', () => {
   });
 
   it('says when there is nobody to give it to, or the lists cannot be loaded', async () => {
-    const { fixture, el, school, notify, dialogs } = await render();
-    school.classes.mockResolvedValue([]);
+    const { fixture, el, classes, students, notify, dialogs } = await render();
+    classes.list.mockResolvedValue([]);
     clickButton(el, 'badges.manage.toClass');
     await settle(fixture);
-    expect(notify.error).toHaveBeenCalledWith(null, 'badges.manage.none.class');
+    expect(notify.failed).toHaveBeenCalledWith('badges.manage.none.class');
 
-    school.students.mockRejectedValue(new Error('down'));
+    students.list.mockRejectedValue(new Error('down'));
     clickButton(el, 'badges.manage.toStudent');
     await settle(fixture);
-    expect(notify.error).toHaveBeenCalledTimes(2);
+    expect(notify.error).toHaveBeenCalledTimes(1);
     expect(dialogs.open).not.toHaveBeenCalled();
   });
 

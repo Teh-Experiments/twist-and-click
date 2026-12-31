@@ -10,6 +10,7 @@ use App\Models\Term;
 use App\Models\VisitPrice;
 use App\Support\Enrolment\ClassLimits;
 use App\Support\Schedule\RemovalImpact;
+use App\Support\Schedule\SchoolClock;
 use App\Support\Schedule\TermDates;
 use App\Support\Schedule\Timetable;
 use App\Support\System\AskFirst;
@@ -54,11 +55,13 @@ class TermController extends Controller
      *   visit_price: float|null,
      *   sessions_count: int,
      *   holiday_sessions_count: int,
-     *   students_count: int
+     *   students_count: int,
+     *   current: bool
      * }>
      */
-    public function index(): JsonResponse
+    public function index(SchoolClock $clock): JsonResponse
     {
+        $current = $clock->currentTerm()?->id;
         // With its class dates, the dates a holiday cancels and the students enrolled in it.
         $terms = Term::query()
             // The prices of the classes that cost something else, shown when enrolling.
@@ -75,7 +78,9 @@ class TermController extends Controller
                 'enrolments as students_count' => fn ($q) => $q->select(DB::raw('count(distinct user_id)')),
             ])
             ->orderByDesc('starts_on')
-            ->get();
+            ->get()
+            // The one running today, or else the next one, or else the last one.
+            ->each(fn (Term $t) => $t->setAttribute('current', $t->id === $current));
 
         return response()->json($terms);
     }

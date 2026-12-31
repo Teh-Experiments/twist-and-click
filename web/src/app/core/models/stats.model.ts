@@ -58,7 +58,7 @@ export interface StudentAttendance {
   user_id: number;
   name: string;
   /** Their data was deleted: they have no page. */
-  deleted?: boolean;
+  deleted: boolean;
   sessions: number;
   absences: number;
   in_time: number;
@@ -95,7 +95,7 @@ export interface ClassStudentStats {
   user_id: number;
   name: string;
   /** Their data was deleted: they have no page. */
-  deleted?: boolean;
+  deleted: boolean;
   active: boolean;
   role: DanceRole | null;
   /** Set when they joined after the term began. */
@@ -128,7 +128,7 @@ export interface ClassStatsDetail {
   coverers: {
     user_id: number;
     name: string;
-    deleted?: boolean;
+    deleted: boolean;
     taken: number;
     leader: number;
     follower: number;
@@ -193,7 +193,7 @@ export interface IncomeStats {
       /** The default option, and all it offers. */
       price_unit: PriceUnit;
       prices: PriceOption[];
-      bundles?: BundleOffer[];
+      bundles: BundleOffer[];
     };
     /** Students enrolled in it, each once however many classes they go to. */
     students: number;
@@ -206,14 +206,14 @@ export interface IncomeStats {
     /** Students paying each option. */
     plans: { price_unit: PriceUnit; students: number }[];
     /** Students paying each bundle at some point of the term. */
-    bundles?: { name: string; students: number }[];
+    bundles: { name: string; students: number }[];
     /** Couples who pay the price for two at some point of the term. */
-    couples?: number;
+    couples: number;
     /**
      * Who comes to a single class this year and what that brings (within its
      * confirmed income). Those without a price are left out: how many, and the first date with one.
      */
-    visitors?: {
+    visitors: {
       count: number;
       income: number;
       unpriced: number;
@@ -224,9 +224,9 @@ export interface IncomeStats {
     projected: number;
   }[];
   /** Most income first. */
-  classes: (IncomeFigures & { class: ClassSummary; visitors?: number })[];
+  classes: (IncomeFigures & { class: ClassSummary; visitors: number })[];
   /** Every discipline, by id (so each keeps its colour), with its year. */
-  disciplines: (IncomeFigures & { id: number; name: string; colour?: string | null })[];
+  disciplines: (IncomeFigures & { id: number; name: string; colour: string | null })[];
 }
 
 /** A student among those who bring in the most: what they should pay in a year or a term. */

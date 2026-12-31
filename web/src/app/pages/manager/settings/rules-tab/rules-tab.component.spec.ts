@@ -23,7 +23,7 @@ const SETTINGS = schoolSettings();
 describe('RulesTabComponent', () => {
   async function render(settings: SchoolSettings = SETTINGS, answers: boolean[] = []) {
     const api = mockService(SettingsApiService, {
-      saveSettings: vi.fn(async (s: Partial<SchoolSettings>) => ({ ...settings, ...s })),
+      save: vi.fn(async (s: Partial<SchoolSettings>) => ({ ...settings, ...s })),
     });
     const notify = mockNotify();
     const dialogs = mockDialogs(...answers);
@@ -60,13 +60,13 @@ describe('RulesTabComponent', () => {
     expect(save().disabled).toBe(true);
     fill(el, '#st-name', 'Swing Lab Norte');
     choose(el, '#st-max', '3');
-    choose(el, '#st-recovery', 'settings.oneWeek');
+    choose(el, '#st-recovery', 'count.weeks.one');
     fixture.detectChanges();
     expect(save().disabled).toBe(false);
     submit(el);
     await settle(fixture);
     // Only what changed: another manager may have saved the rest since the page opened.
-    expect(api.saveSettings).toHaveBeenCalledWith({
+    expect(api.save).toHaveBeenCalledWith({
       school_name: 'Swing Lab Norte',
       max_absences_per_term: 3,
       recovery_days: 7,
@@ -85,7 +85,7 @@ describe('RulesTabComponent', () => {
     choose(el, '#st-spots-from', 'settings.openSpotsFromCount.other');
     submit(el);
     await settle(fixture);
-    expect(api.saveSettings).toHaveBeenCalledWith({ open_spots_from: 2 });
+    expect(api.save).toHaveBeenCalledWith({ open_spots_from: 2 });
   });
 
   it('does not ask from how many with open spots off', async () => {
@@ -109,15 +109,15 @@ describe('RulesTabComponent', () => {
     expect(save().disabled).toBe(false);
     submit(el);
     await settle(fixture);
-    expect(api.saveSettings).toHaveBeenCalledWith({ achievement_families_off: ['steady'] });
-    expect(api.saveSettings.mock.calls[0][0]).not.toHaveProperty('families');
+    expect(api.save).toHaveBeenCalledWith({ achievement_families_off: ['steady'] });
+    expect(api.save.mock.calls[0][0]).not.toHaveProperty('families');
 
     press('st-badges');
     fixture.detectChanges();
     expect(el.querySelector('[data-testid=families]')).toBeNull();
     submit(el);
     await settle(fixture);
-    expect(api.saveSettings).toHaveBeenLastCalledWith(
+    expect(api.save).toHaveBeenLastCalledWith(
       expect.objectContaining({ achievements_enabled: false }),
     );
   });
@@ -130,7 +130,7 @@ describe('RulesTabComponent', () => {
     fixture.detectChanges();
     submit(el);
     await settle(fixture);
-    expect(api.saveSettings).toHaveBeenCalledWith(
+    expect(api.save).toHaveBeenCalledWith(
       expect.objectContaining({ partner_requests_enabled: false }),
     );
   });
@@ -146,7 +146,7 @@ describe('RulesTabComponent', () => {
     fixture.detectChanges();
     submit(el);
     await settle(fixture);
-    expect(api.saveSettings).toHaveBeenCalledWith(expect.objectContaining({ [rule]: false }));
+    expect(api.save).toHaveBeenCalledWith(expect.objectContaining({ [rule]: false }));
   });
 
   it('lets students and teachers use two-step login, each with a switch, off at first', async () => {
@@ -158,12 +158,12 @@ describe('RulesTabComponent', () => {
     fixture.detectChanges();
     submit(el);
     await settle(fixture);
-    expect(api.saveSettings).toHaveBeenCalledWith({ two_factor_teachers: true });
+    expect(api.save).toHaveBeenCalledWith({ two_factor_teachers: true });
     flip('st-2fa-students');
     fixture.detectChanges();
     submit(el);
     await settle(fixture);
-    expect(api.saveSettings).toHaveBeenLastCalledWith(
+    expect(api.save).toHaveBeenLastCalledWith(
       expect.objectContaining({ two_factor_students: true }),
     );
   });
@@ -175,7 +175,7 @@ describe('RulesTabComponent', () => {
     flip();
     fixture.detectChanges();
     // The manager has not turned it on in their own profile yet.
-    api.saveSettings.mockRejectedValueOnce(
+    api.save.mockRejectedValueOnce(
       new HttpErrorResponse({
         status: 422,
         error: { errors: { two_factor_managers: ['Turn it on in your profile first.'] } },
@@ -183,7 +183,7 @@ describe('RulesTabComponent', () => {
     );
     submit(el);
     await settle(fixture);
-    expect(api.saveSettings).toHaveBeenCalledWith({ two_factor_managers: true });
+    expect(api.save).toHaveBeenCalledWith({ two_factor_managers: true });
     const card = el.querySelector<HTMLElement>('[data-testid=two-factor-rules]')!;
     expect(textOf(card)).toContain('Turn it on in your profile first.');
   });
@@ -199,7 +199,7 @@ describe('RulesTabComponent', () => {
     fixture.detectChanges();
     submit(el);
     await settle(fixture);
-    expect(api.saveSettings).toHaveBeenCalledWith({ erase_former_after_years: 1 });
+    expect(api.save).toHaveBeenCalledWith({ erase_former_after_years: 1 });
     expect(rulesOf(schoolSettings({ erase_former_after_years: 5 })).erase_former_after_years).toBe(
       5,
     );
@@ -220,14 +220,14 @@ describe('RulesTabComponent', () => {
     fill(el, '#st-name', '');
     submit(el);
     await settle(fixture);
-    expect(api.saveSettings).not.toHaveBeenCalled();
+    expect(api.save).not.toHaveBeenCalled();
     expect(textOf(el)).toContain('validation.required');
   });
 
   it('shows the server answer under the field, and other errors as a toast', async () => {
     const { fixture, el, api, notify } = await render();
     fill(el, '#st-name', 'X');
-    api.saveSettings.mockRejectedValueOnce(
+    api.save.mockRejectedValueOnce(
       new HttpErrorResponse({ status: 422, error: { errors: { school_name: ['Too short'] } } }),
     );
     submit(el);
@@ -235,7 +235,7 @@ describe('RulesTabComponent', () => {
     expect(textOf(el)).toContain('Too short');
     // Changing the field clears the server's answer.
     fill(el, '#st-name', 'Swing Lab Two');
-    api.saveSettings.mockRejectedValueOnce(new Error('x'));
+    api.save.mockRejectedValueOnce(new Error('x'));
     submit(el);
     await settle(fixture);
     expect(notify.error).toHaveBeenCalled();
@@ -254,12 +254,12 @@ describe('RulesTabComponent', () => {
     };
     await pick('new york');
     expect(open.mock.lastCall![1]).toMatchObject({ title: 'settings.timezoneChange.title' });
-    expect(api.saveSettings).not.toHaveBeenCalled();
+    expect(api.save).not.toHaveBeenCalled();
     // Still there, to save it after all.
     expect(save().disabled).toBe(false);
     submit(el);
     await settle(fixture);
-    expect(api.saveSettings).toHaveBeenCalledWith({ timezone: 'America/New_York' });
+    expect(api.save).toHaveBeenCalledWith({ timezone: 'America/New_York' });
   });
 
   it('does not ask when the clocks of the new time zone say the same', async () => {
@@ -273,7 +273,7 @@ describe('RulesTabComponent', () => {
     submit(el);
     await settle(fixture);
     expect(open).not.toHaveBeenCalled();
-    expect(api.saveSettings).toHaveBeenCalledWith({ timezone: 'Europe/Paris' });
+    expect(api.save).toHaveBeenCalledWith({ timezone: 'Europe/Paris' });
   });
 
   it('keeps the time zone the school has, even one the browser does not list', async () => {

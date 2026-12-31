@@ -171,7 +171,7 @@ describe('TeacherSessionComponent', () => {
       teacherSessionDetail({ status: 'cancelled', cancel_reason: 'manual' }),
     );
     expect(el.querySelector('[data-testid="no-show-help"]')).toBeNull();
-    expect(textOf(el)).toContain('calendar.cancelled');
+    expect(textOf(el)).toContain('common.cancelled');
   });
 
   it('steps to the next date of the class and reports a failed load', async () => {

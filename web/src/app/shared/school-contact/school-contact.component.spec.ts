@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { SchoolContact } from '../../core/session.model';
 import { SessionService } from '../../core/session.service';
-import { studentUser } from '../../../testing/fixtures';
+import { school, studentUser } from '../../../testing/fixtures';
 import { provideTestApp, settle, textOf } from '../../../testing/providers';
 import { SchoolContactComponent } from './school-contact.component';
 
@@ -35,7 +35,7 @@ describe('SchoolContactComponent', () => {
     });
     const session = TestBed.inject(SessionService);
     session.user.set(studentUser);
-    session.school.set({ name: 'Swing', timezone: 'Europe/Madrid', locale: 'es', contact });
+    session.school.set(school({ name: 'Swing', contact }));
     const fixture = TestBed.createComponent(SchoolContactComponent);
     fixture.componentRef.setInput('card', card);
     fixture.detectChanges();

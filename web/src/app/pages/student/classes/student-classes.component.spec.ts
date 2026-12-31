@@ -1,3 +1,4 @@
+import { DialogService } from '../../../shared/dialog.service';
 import { TestBed } from '@angular/core/testing';
 import { StudentApiService } from '../../../core/student-api.service';
 import { absence, enrolment, studentSession } from '../../../../testing/fixtures';
@@ -16,7 +17,6 @@ import { myClass, myClasses, pastClass } from '../../../../testing/student-class
 import { myWaitlistEntry } from '../../../../testing/waitlist.fixtures';
 import { StudentClassesComponent } from './student-classes.component';
 import { SchoolClockService } from '../../../core/school-clock.service';
-import { AwayService } from '../away/away.service';
 
 describe('StudentClassesComponent', () => {
   async function render(list: StandIns<StudentApiService>['myClasses'], answers: unknown[] = []) {
@@ -116,7 +116,7 @@ describe('StudentClassesComponent', () => {
 
   it('welcomes a student without classes', async () => {
     const { el } = await render(myClasses({ current: [], past: [] }));
-    expect(textOf(el)).toContain('student.noClassesHelp');
+    expect(textOf(el)).toContain('home.noClassesHelp');
     expect(el.querySelector('[data-testid="past-classes"]')).toBeNull();
   });
 
@@ -129,8 +129,8 @@ describe('StudentClassesComponent', () => {
   it("loads again after saying they'll be away", async () => {
     const { fixture, el, api } = await render(myClasses());
     const open = vi
-      .spyOn(TestBed.inject(AwayService), 'open')
-      .mockResolvedValueOnce(false)
+      .spyOn(TestBed.inject(DialogService), 'open')
+      .mockResolvedValueOnce(undefined)
       .mockResolvedValue(true);
     const button = el.querySelector<HTMLElement>('[data-testid="away"]')!;
     api.myClasses.mockClear();

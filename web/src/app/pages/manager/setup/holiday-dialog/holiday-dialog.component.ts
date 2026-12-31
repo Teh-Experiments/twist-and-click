@@ -4,11 +4,7 @@ import { form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-import {
-  HolidayInput,
-  HolidaysApiService,
-  SavedHoliday,
-} from '../../../../core/holidays-api.service';
+import { HolidaysApiService, SavedHoliday } from '../../../../core/holidays-api.service';
 import { LanguageService } from '../../../../core/language.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
 import { NotifyService, errorMessage } from '../../../../core/notify.service';
@@ -28,11 +24,9 @@ import { loader } from '../../../../shared/loader.utils';
 import { LoadFailedComponent } from '../../../../shared/ui/load-failed/load-failed.component';
 import { untoldVisitors } from './untold-visitors.utils';
 
-export interface HolidayDialogData {
+interface HolidayDialogData {
   /** The one to edit; none for a new one. */
   holiday?: Holiday;
-  /** Saves it, answering with what the API returns. */
-  save: (value: HolidayInput) => Promise<unknown>;
 }
 
 /** Class dates listed by name before "and n more". */
@@ -55,7 +49,7 @@ const LISTED = 5;
 })
 export class HolidayDialogComponent {
   protected readonly data = injectDialogData<HolidayDialogData>();
-  protected readonly ref = injectDialogRef<unknown>();
+  protected readonly ref = injectDialogRef<SavedHoliday | typeof FORM_REMOVE>();
   protected readonly held = holdDialogWhile(() => this.form().submitting());
   private readonly api = inject(HolidaysApiService);
   private readonly notify = inject(NotifyService);
@@ -158,16 +152,24 @@ export class HolidayDialogComponent {
     const { notify, ...holiday } = this.model();
     const p = this.preview();
     const tell = notify && !!p?.mail_configured && this.changes().length > 0;
-    const saved = (await this.data.save({ ...holiday, notify: tell })) as SavedHoliday;
+    const input = { ...holiday, notify: tell };
+    const { id } = this.data.holiday ?? {};
+    const saved = await (id ? this.api.update(id, input) : this.api.create(input));
     if (tell) {
       const n = saved.emails ?? 0;
       this.notify.success(countKey('setup.holiday.savedTold', n), { n });
+    } else {
+      this.notify.success('common.saved');
     }
     this.ref.close(saved);
   }
 }
 
-/** Opens the dialog; resolves with the saved holiday, FORM_REMOVE, or undefined if cancelled. */
-export function openHoliday(dialogs: DialogService, data: HolidayDialogData): Promise<unknown> {
+/** Opens a holiday, or a new one; resolves with it saved, FORM_REMOVE, or undefined if cancelled. */
+export function openHoliday(
+  dialogs: DialogService,
+  holiday?: Holiday,
+): Promise<SavedHoliday | typeof FORM_REMOVE | undefined> {
+  const data: HolidayDialogData = { holiday };
   return dialogs.open(HolidayDialogComponent, data);
 }

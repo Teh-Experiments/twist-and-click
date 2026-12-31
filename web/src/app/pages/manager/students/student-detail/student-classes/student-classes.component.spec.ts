@@ -73,7 +73,9 @@ describe('StudentClassesComponent', () => {
     expect(removed.map((e) => e.id)).toEqual([1, 2]);
   });
 
-  const solo = classSummary({ discipline: { id: 2, name: 'Tango', partnered: false } });
+  const solo = classSummary({
+    discipline: { id: 2, name: 'Tango', partnered: false, colour: null },
+  });
 
   const prices = [
     { price_unit: 'month' as const, price: 40 },
@@ -121,10 +123,16 @@ describe('StudentClassesComponent', () => {
       { price_unit: 'month' as const, price: 40, couple_price: 70 },
       { price_unit: 'quarter' as const, price: 110, couple_price: 200 },
     ];
-    const { rows } = render([enrolment({ partner }), enrolment({ id: 41, partner: null })], {
-      editable: true,
-      terms: [term({ price_unit: 'month', prices: couple })],
-    });
+    const { rows } = render(
+      [
+        enrolment({ price_unit: 'month', partner }),
+        enrolment({ id: 41, price_unit: 'month', partner: null }),
+      ],
+      {
+        editable: true,
+        terms: [term({ price_unit: 'month', prices: couple })],
+      },
+    );
     const plans = rows.map((r) => textOf(r.querySelector<HTMLElement>('[data-testid=plan]')!));
     expect(plans[0]).toContain('35');
     expect(plans[1]).toContain('40');
@@ -187,34 +195,20 @@ describe('StudentClassesComponent', () => {
     expect(seen).toEqual(['follower']);
   });
 
-  it('says which prices a bundle takes the place of', () => {
-    const month = { price_unit: 'month' as const };
-    const inClass = (id: number, over: Partial<Enrolment> = {}) =>
-      enrolment({ id, dance_class_id: id, ...over });
-    const bundled = (items: Enrolment[], over: Parameters<typeof term>[0] = {}) => {
+  it('says which prices a bundle takes the place of, of the classes not over yet', () => {
+    const said = (editable: boolean) => {
       TestBed.resetTestingModule();
-      const { rows } = render(items, {
-        editable: true,
-        terms: [
-          term({
-            ...month,
-            prices: [{ ...month, price: 40 }],
-            bundles: [{ name: 'Two', classes: 2, ...month, price: 60 }],
-            ...over,
-          }),
+      const { rows } = render(
+        [
+          enrolment({ id: 1, bundled: true }),
+          enrolment({ id: 2, bundled: false }),
+          enrolment({ id: 3, bundled: true, ends_on: '2026-10-01' }),
         ],
-      });
+        { editable, terms: [term()] },
+      );
       return rows.map((r) => !!r.querySelector('[data-testid=bundled]'));
     };
-    expect(bundled([inClass(1), inClass(2)])).toEqual([true, true]);
-    expect(bundled([inClass(1)])).toEqual([false]);
-    // Two rows of one class, as after a change of role, are one class.
-    expect(bundled([inClass(1), enrolment({ id: 9, dance_class_id: 1 })])).toEqual([false, false]);
-    expect(bundled([inClass(1), inClass(2, { ends_on: '2026-10-01' })])).toEqual([false, false]);
-    expect(
-      bundled([inClass(1), inClass(2), inClass(3)], {
-        class_prices: [{ dance_class_id: 3, ...month, price: 55 }],
-      }),
-    ).toEqual([true, true, false]);
+    expect(said(true)).toEqual([true, false, false]);
+    expect(said(false)).toEqual([false, false, false]);
   });
 });

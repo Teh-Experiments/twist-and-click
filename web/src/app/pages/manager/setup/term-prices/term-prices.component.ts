@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import {
   applyEach,
   disabled,
@@ -14,8 +14,8 @@ import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { LanguageService } from '../../../../core/language.service';
+import { NotifyService } from '../../../../core/notify.service';
 import { SetupApiService } from '../../../../core/setup-api.service';
-import { SessionService } from '../../../../core/session.service';
 import {
   ClassSummary,
   PRICE_UNITS,
@@ -32,34 +32,15 @@ import {
 } from '../../../../shared/dialog.service';
 import { FORM } from '../../../../shared/form.imports';
 import { sendForm } from '../../../../shared/forms/form-errors.utils';
-import { formatMoney } from '../../../../shared/money.utils';
+import { schoolMoney } from '../../../../shared/money.utils';
 import { keyedOptions } from '../../../../shared/forms/select/select.utils';
-import { UnitPrices, byUnit, byUnitErrors, isSet } from './term-prices.utils';
+import { byUnit, byUnitErrors, isSet, pricesInput, pricesModel } from './term-prices.utils';
+import { loader } from '../../../../shared/loader.utils';
+import { ListSkeletonComponent } from '../../../../shared/ui/list-skeleton/list-skeleton.component';
+import { LoadFailedComponent } from '../../../../shared/ui/load-failed/load-failed.component';
 import { className, weeklyStart } from '../../../../shared/labels.utils';
 
-interface BundleRow {
-  name: string;
-  classes: number;
-  prices: UnitPrices;
-}
-
-interface PricesModel {
-  /** The term's price for each unit; empty = not offered. */
-  options: UnitPrices;
-  /** What two partners pay together; empty = the price each. */
-  couples: UnitPrices;
-  price_unit: PriceUnit;
-  /** Prices for several weekly classes together, per unit (empty = none for it). */
-  bundles: BundleRow[];
-  /** What coming to a single class costs without being enrolled; empty = no price for it. */
-  visit: number | null;
-  classes: {
-    dance_class_id: number;
-    prices: UnitPrices;
-    couples: UnitPrices;
-    visit: number | null;
-  }[];
-}
+type PricedTerm = Pick<Term, 'id' | 'name'>;
 
 /**
  * A term's prices in a dialog: what one weekly class costs for each way of
@@ -73,40 +54,38 @@ interface PricesModel {
 @Component({
   selector: 'app-term-prices',
   host: { class: 'flex flex-col gap-6' },
-  imports: [FORM, HlmButton, HlmDialogImports, NgIcon, TranslatePipe],
+  imports: [
+    FORM,
+    HlmButton,
+    HlmDialogImports,
+    ListSkeletonComponent,
+    LoadFailedComponent,
+    NgIcon,
+    TranslatePipe,
+  ],
   templateUrl: './term-prices.component.html',
   styleUrl: './term-prices.component.scss',
 })
 export class TermPricesComponent {
-  protected readonly data = injectDialogData<{ prices: TermPrices }>();
+  private readonly data = injectDialogData<{ term: PricedTerm }>();
+  protected readonly term = this.data.term;
   protected readonly ref = injectDialogRef<TermPrices>();
   protected readonly held = holdDialogWhile(() => this.form().submitting());
   private readonly api = inject(SetupApiService);
+  private readonly notify = inject(NotifyService);
   private readonly dialogs = inject(DialogService);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
-  private readonly session = inject(SessionService);
+  protected readonly money = schoolMoney();
   protected readonly error = signal('');
   protected readonly units = PRICE_UNITS;
 
-  protected readonly classes: ClassSummary[] = this.data.prices.classes.map((c) => c.class);
-  private readonly model = signal<PricesModel>({
-    options: byUnit(this.data.prices.options),
-    couples: byUnit(this.data.prices.options, 'couple_price'),
-    price_unit: this.data.prices.term.price_unit,
-    bundles: (this.data.prices.bundles ?? []).map((b) => ({
-      name: b.name,
-      classes: b.classes,
-      prices: byUnit(b.prices),
-    })),
-    visit: this.data.prices.visit_price,
-    classes: this.data.prices.classes.map((c) => ({
-      dance_class_id: c.class.id,
-      prices: byUnit(c.prices),
-      couples: byUnit(c.prices, 'couple_price'),
-      visit: c.visit_price,
-    })),
-  });
+  protected readonly prices = loader(() => this.api.termPrices(this.term.id));
+  protected readonly classes = computed(
+    () => this.prices.value()?.classes.map((c) => c.class) ?? [],
+  );
+  /** Starts as saved, once loaded. */
+  private readonly model = linkedSignal(() => pricesModel(this.prices.value()));
   protected readonly form = form(
     this.model,
     (p) => {
@@ -139,42 +118,20 @@ export class TermPricesComponent {
       submission: {
         action: (f) =>
           sendForm(f, this.error, this.translate, async () => {
-            const { options, couples, visit, classes, bundles } = this.model();
             const offered = this.offered();
-            const body = {
-              options: offered.map((u) => ({
-                price_unit: u,
-                price: options[u] as number,
-                couple_price: couples[u] ?? null,
-              })),
-              price_unit: this.default(),
-              visit_price: visit,
-              // Plain rows: the form tags each row for tracking.
-              classes: classes.map((c) => ({
-                dance_class_id: c.dance_class_id,
-                visit_price: c.visit,
-                prices: offered.map((u) => ({
-                  price_unit: u,
-                  price: c.prices[u] ?? null,
-                  couple_price: isSet(c.prices[u]) ? (c.couples[u] ?? null) : null,
-                })),
-              })),
-              bundles: (this.bundled().length ? bundles : []).map((b) => ({
-                name: b.name.trim(),
-                classes: Number(b.classes),
-                prices: this.bundled().map((u) => ({ price_unit: u, price: b.prices[u] ?? null })),
-              })),
-            };
+            const body = pricesInput(this.model(), offered, this.bundled(), this.default());
             // Asks before students are moved from a price that is no longer offered.
             const saved = await askFirst(
               this.dialogs,
               { title: 'setup.term.pricesMovedTitle', confirm: 'common.save' },
               (yes) =>
                 this.api
-                  .saveTermPrices(this.data.prices.term.id, yes ? { ...body, confirm: true } : body)
+                  .saveTermPrices(this.term.id, yes ? { ...body, confirm: true } : body)
                   .catch((err: unknown) => Promise.reject(byUnitErrors(err, offered))),
             );
-            if (saved) this.ref.close(saved);
+            if (!saved) return;
+            this.notify.success('common.saved');
+            this.ref.close(saved);
           }),
       },
     },
@@ -188,7 +145,7 @@ export class TermPricesComponent {
   /** The ones a bundle can have a price for: not each class date, since it is for so many a week. */
   protected readonly bundled = computed(() => this.offered().filter((u) => u !== 'class'));
 
-  protected readonly partnered = this.classes.some((c) => c.discipline.partnered);
+  protected readonly partnered = computed(() => this.classes().some((c) => c.discipline.partnered));
   /** A class with its own price can have its own price for two; the rest use the term's. */
   protected hasCouplePrice(c: ClassSummary, i: number, u: PriceUnit): boolean {
     return c.discipline.partnered && isSet(this.model().classes[i].prices[u]);
@@ -241,18 +198,12 @@ export class TermPricesComponent {
   protected when(c: ClassSummary): string {
     return `${weeklyStart(c, this.language.current())} · ${c.room.name}`;
   }
-
-  protected money(v: number): string {
-    return formatMoney(v, this.session.school()?.currency ?? 'EUR', this.language.current());
-  }
 }
 
-/** Loads a term's prices and opens them; resolves with the saved prices, or undefined. */
-export async function openTermPrices(
+/** Opens a term's prices; resolves with the saved ones, or undefined. */
+export function openTermPrices(
   dialogs: DialogService,
-  api: SetupApiService,
-  term: Pick<Term, 'id'>,
+  term: PricedTerm,
 ): Promise<TermPrices | undefined> {
-  const prices = await api.termPrices(term.id);
-  return dialogs.open<TermPrices>(TermPricesComponent, { prices }, 'lg');
+  return dialogs.open(TermPricesComponent, { term }, 'lg');
 }

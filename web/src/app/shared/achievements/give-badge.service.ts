@@ -24,7 +24,7 @@ export class GiveBadgeService {
       return false;
     }
     if (!badges.length) {
-      this.notify.error(null, 'badges.manage.noneYet');
+      this.notify.failed('badges.manage.noneYet');
       return false;
     }
     const done = await openForm(this.dialogs, {

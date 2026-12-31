@@ -1,0 +1,44 @@
+<div class="min-w-0 flex-1">
+  <span class="block truncate">{{ visitor().name }}</span>
+  <div class="mt-1 flex flex-wrap items-center gap-1.5">
+    <app-status tone="muted" icon="iconoirMapPin">{{ 'visitors.badge' | translate }}</app-status>
+    @if (!teacher()) {
+      @let price = pays();
+      <button
+        type="button"
+        class="stats-link inline-flex min-h-6 items-center text-xs"
+        data-testid="visitor-price"
+        (click)="changePrice.emit()"
+        [disabled]="busy()"
+        [attr.aria-label]="
+          ('visitors.changePrice' | translate: { name: visitor().name }) +
+          ': ' +
+          (price === null ? ('visitors.noPrice' | translate) : money(price))
+        "
+      >
+        @if (price !== null) {
+          {{ money(price) }}
+        } @else {
+          <app-status tone="warning" icon="iconoirWarningTriangle">{{
+            'visitors.noPrice' | translate
+          }}</app-status>
+        }
+      </button>
+    }
+    @if (visitor().note) {
+      <span class="text-muted-foreground min-w-0 text-xs break-words">{{ visitor().note }}</span>
+    }
+  </div>
+</div>
+@if (!teacher() || visitor().mine) {
+  <button
+    hlmBtn
+    variant="ghost"
+    size="sm"
+    (click)="remove.emit()"
+    [disabled]="busy()"
+    [attr.aria-label]="('visitors.remove' | translate) + ': ' + visitor().name"
+  >
+    {{ 'visitors.remove' | translate }}
+  </button>
+}

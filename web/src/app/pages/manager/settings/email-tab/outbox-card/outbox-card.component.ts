@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { actionRunner } from '../../../../../shared/action-runner.utils';
 import { LanguageService } from '../../../../../core/language.service';
 import { NotifyService } from '../../../../../core/notify.service';
 import { SystemApiService } from '../../../../../core/system-api.service';
@@ -43,23 +44,17 @@ export class OutboxCardComponent {
     (status) => this.api.outbox(status ?? undefined),
     { keep: true },
   );
-  protected readonly retrying = signal(false);
+  protected readonly action = actionRunner(() => this.outbox.reload());
 
   async retry(): Promise<void> {
-    this.retrying.set(true);
-    try {
+    await this.action.run(async () => {
       const { retried } = await this.api.retryOutbox();
       if (retried) {
         this.notify.success(countKey('settings.outbox.retried', retried), { n: retried });
       } else {
         this.notify.success('settings.outbox.trying');
       }
-      await this.outbox.reload();
-    } catch (err) {
-      this.notify.error(err);
-    } finally {
-      this.retrying.set(false);
-    }
+    });
   }
 
   /** How many of a status, for its filter button; null for "all". */

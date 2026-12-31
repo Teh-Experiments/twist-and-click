@@ -152,13 +152,13 @@ describe('RecoveriesComponent', () => {
       );
       return textOf(el.querySelector('[data-testid="recoveries-soon"]')!);
     };
-    expect(await warning([soon(today)])).toContain('recoveries.soonOne');
+    expect(await warning([soon(today)])).toContain('recoveries.soon.one');
     expect(await warning([soon(today)])).toContain('recoveries.soonManager');
     expect(await warning([soon(addDays(today, 1)), soon(addDays(today, 1))], true)).toMatch(
-      /recoveries.soonMany.*recoveries.soonStudent/,
+      /recoveries.soon.other.*recoveries.soonStudent/,
     );
     // The school's day may already be the next one: the date is written out.
-    expect(await warning([soon(addDays(today, 2))])).toContain('recoveries.soonOne');
+    expect(await warning([soon(addDays(today, 2))])).toContain('recoveries.soon.one');
   });
 
   it('explains the recoveries that a cancelled class took away', async () => {

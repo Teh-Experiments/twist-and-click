@@ -27,8 +27,6 @@ describe('StudentSpotsService', () => {
     });
     await service.refresh();
     expect(service.available()).toEqual([spot]);
-    expect(service.timezone()).toBe('Europe/Madrid');
-    expect(service.enabled()).toBe(true);
   });
 
   it('shows none when the school turned open spots off', async () => {
@@ -39,15 +37,14 @@ describe('StudentSpotsService', () => {
       timezone: 'UTC',
     });
     await service.refresh();
-    expect(service.enabled()).toBe(false);
     expect(service.available()).toEqual([]);
   });
 
   it('keeps what it had when the call fails', async () => {
     spots.mockRejectedValue(new Error('offline'));
-    await service.refresh();
+    await service.refreshQuietly();
     expect(service.available()).toEqual([]);
-    expect(service.enabled()).toBe(true);
+    await expect(service.refresh()).rejects.toThrow('offline');
   });
 
   it('starts empty for the next person who logs in', async () => {

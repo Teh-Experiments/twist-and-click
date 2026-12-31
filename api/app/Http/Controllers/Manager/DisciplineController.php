@@ -39,6 +39,7 @@ class DisciplineController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $request->validate(['usage' => ['sometimes', 'boolean']]);
         $disciplines = Discipline::query()->with('levels')->orderBy('name')->get();
         if (! $request->boolean('usage')) {
             return response()->json($disciplines);

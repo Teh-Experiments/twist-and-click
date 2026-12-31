@@ -9,17 +9,8 @@ import {
   provideRouter,
 } from '@angular/router';
 import { authGuard, guestGuard, homeRedirectGuard, roleGuard } from './auth.guard';
-import { User } from './session.model';
+import { manager, studentUser } from '../../testing/fixtures';
 import { SessionService } from './session.service';
-
-const manager: User = {
-  id: 1,
-  name: 'Ana',
-  email: 'ana@example.com',
-  role: 'manager',
-  locale: 'es',
-};
-const student: User = { ...manager, id: 2, role: 'student' };
 
 describe('auth guards', () => {
   let session: SessionService;
@@ -41,7 +32,7 @@ describe('auth guards', () => {
 
   it('sends guests to login and remembers where they were going', () => {
     expect(urlOf(run(authGuard))).toBe('/login?returnUrl=%2Fmanager');
-    session.user.set(student);
+    session.user.set(studentUser);
     expect(run(authGuard)).toBe(true);
   });
 
@@ -52,7 +43,7 @@ describe('auth guards', () => {
   });
 
   it('only lets the matching role through', () => {
-    session.user.set(student);
+    session.user.set(studentUser);
     expect(urlOf(run(roleGuard('manager')))).toBe('/student');
     expect(run(roleGuard('student'))).toBe(true);
   });
@@ -81,7 +72,7 @@ describe('auth guards', () => {
     expect(urlOf(run(homeRedirectGuard))).toBe('/login');
     session.user.set(manager);
     expect(urlOf(run(homeRedirectGuard))).toBe('/manager');
-    session.user.set(student);
+    session.user.set(studentUser);
     expect(urlOf(run(homeRedirectGuard))).toBe('/student');
   });
 });

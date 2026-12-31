@@ -36,6 +36,6 @@ describe('sayTold', () => {
     expect(say(null).success).toHaveBeenCalledWith('common.saved');
     expect(say(told(0, 0)).success).toHaveBeenCalledWith('told.nobody');
     const off = say({ sent: 0, teachers: 0, mail_configured: false });
-    expect(off.error).toHaveBeenCalledWith(null, 'session.movedMailOff');
+    expect(off.failed).toHaveBeenCalledWith('session.movedMailOff');
   });
 });

@@ -15,6 +15,10 @@ export const teacherUser: User = {
   email: 'lucia@example.com',
   role: 'teacher',
   locale: null,
+  is_new: false,
+  two_factor: false,
+  two_factor_allowed: false,
+  two_factor_required: false,
 };
 
 export function teacher(over: Partial<Teacher> = {}): Teacher {
@@ -32,6 +36,7 @@ export function teacher(over: Partial<Teacher> = {}): Teacher {
       { id: 10, weekday: 2, starts_at: '19:00', name: 'Lindy Hop · Beginners', active: true },
     ],
     covers: [],
+    two_factor: false,
     ...over,
   };
 }
@@ -67,5 +72,5 @@ export function teacherSessionDetail(
     covering: [covering()],
   });
   delete base.open_spots;
-  return { ...base, mine: true, previous_id: 99, next_id: null, ...over };
+  return { ...base, mine: true, previous_id: 99, next_id: null, my_absence: null, ...over };
 }

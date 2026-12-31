@@ -98,6 +98,17 @@ describe('StatsComponent', () => {
     );
   });
 
+  it('asks for the attendance only on its tab', async () => {
+    const { fixture, api } = await render({ income: incomeStats() });
+    fixture.componentRef.setInput('view', 'income');
+    fixture.componentRef.setInput('term', '6');
+    await settle(fixture);
+    expect(api.stats).toHaveBeenCalledTimes(1);
+    fixture.componentRef.setInput('view', undefined);
+    await settle(fixture);
+    expect(api.stats).toHaveBeenLastCalledWith(6);
+  });
+
   it('switches term through the address, which says what to load', async () => {
     const { fixture, el, api } = await render();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);

@@ -26,7 +26,7 @@
       @if (a.off) {
         <!-- The class was not held, so the notice gives and costs nothing. -->
         <app-status tone="danger" icon="iconoirProhibition">{{
-          'calendar.cancelled' | translate
+          'common.cancelled' | translate
         }}</app-status>
       } @else {
         <app-status [tone]="a.late ? 'warning' : 'success'">

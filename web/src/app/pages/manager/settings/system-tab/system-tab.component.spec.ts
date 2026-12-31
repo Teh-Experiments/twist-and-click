@@ -59,19 +59,6 @@ describe('SystemTabComponent', () => {
 
   beforeEach(() => vi.clearAllMocks());
 
-  it('asks for the health and the activity each time the tab opens', async () => {
-    const { fixture, api } = await render();
-    const open = async (on: boolean) => {
-      fixture.componentRef.setInput('open', on);
-      await settle(fixture);
-    };
-    await open(false);
-    expect(api.health).toHaveBeenCalledTimes(1);
-    await open(true);
-    expect(api.health).toHaveBeenCalledTimes(2);
-    expect(api.activity).toHaveBeenCalledTimes(2);
-  });
-
   it('shows the version and guides, and removes the example data once the password is typed', async () => {
     const { fixture, el, tab, api, notify, changed } = await render(systemInfo(), [
       undefined,

@@ -59,7 +59,7 @@ export class IncomeStatsComponent {
     () => this.stats()?.months.find((m) => m.month === this.thisMonth()) ?? null,
   );
   protected readonly points = computed(() => {
-    this.language.current();
+    this.language.follow();
     const st = this.stats();
     return st ? this.income.points(st, this.thisMonth()) : [];
   });
@@ -79,7 +79,7 @@ export class IncomeStatsComponent {
   protected readonly unpriced = computed(() => this.stats()?.terms.filter((t) => t.unpriced) ?? []);
   /** The terms with visitors nobody has set a price for. */
   protected readonly unpricedVisitors = computed(
-    () => this.stats()?.terms.filter((t) => t.visitors?.unpriced) ?? [],
+    () => this.stats()?.terms.filter((t) => t.visitors.unpriced) ?? [],
   );
   /** The terms to come with students who have not renewed yet, by name. */
   protected readonly toRenew = computed(() =>
@@ -90,11 +90,11 @@ export class IncomeStatsComponent {
   );
 
   protected readonly termColumns = computed(() => {
-    this.language.current();
+    this.language.follow();
     return this.income.termColumns(this.currency(), this.projected());
   });
   protected readonly classColumns = computed(() => {
-    this.language.current();
+    this.language.follow();
     return this.income.classColumns(this.currency(), this.projected());
   });
   protected readonly mostFirst: StatsSort = { key: 'total', dir: 'desc' };

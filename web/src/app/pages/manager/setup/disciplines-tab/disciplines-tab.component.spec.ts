@@ -69,12 +69,12 @@ describe('DisciplinesTabComponent', () => {
     lindy.levels = [{ ...lindy.levels[0], students_count: 1 }, lindy.levels[1]];
     const { el } = await render(mockDialogs(), vi.fn().mockResolvedValue([lindy]));
     const text = textOf(el);
-    expect(text).toContain('setup.discipline.classes.other');
+    expect(text).toContain('count.weeklyClasses.other');
     expect(text).toContain('setup.discipline.students.one');
     const levels = [...el.querySelectorAll('[data-testid=level-students]')].map((e) =>
       e.textContent?.trim(),
     );
-    expect(levels).toEqual(['setup.level.students.one', 'setup.level.students.other']);
+    expect(levels).toEqual(['count.students.one', 'count.students.other']);
   });
 
   it('adds and edits disciplines', async () => {

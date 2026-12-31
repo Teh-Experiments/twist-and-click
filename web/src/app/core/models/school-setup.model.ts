@@ -24,7 +24,7 @@ export interface Discipline {
   partnered: boolean;
   active: boolean;
   /** The colour the school chose (#rrggbb); null: the app picks one (autoColour). */
-  colour?: string | null;
+  colour: string | null;
   levels: Level[];
   /** With usage: active weekly classes. */
   classes_count?: number;
@@ -56,11 +56,11 @@ export interface Term {
   ends_on: string;
   period: TermPeriod;
   /** The prices it offers for one weekly class, one per unit (e.g. 50 a month or 140 a quarter). */
-  prices?: PriceOption[];
+  prices: PriceOption[];
   /** The option new enrolments get. */
-  price_unit?: PriceUnit;
+  price_unit: PriceUnit;
   /** Its bundles, one row per bundle and option (see TermPrices for them grouped). */
-  bundles?: (PriceOption & { name: string; classes: number })[];
+  bundles: (PriceOption & { name: string; classes: number })[];
   /** What coming to a single class costs (from the list only). */
   visit_price?: number | null;
   /** Classes with their own price in this term (from the list only). */
@@ -71,6 +71,8 @@ export interface Term {
   /** Class dates a holiday cancels, and students enrolled (from the list only). */
   holiday_sessions_count?: number;
   students_count?: number;
+  /** The one running today, or else the next one, or else the last one (from the list only). */
+  current?: boolean;
 }
 
 /** A class in the form of a term: its room's capacity, and its own number of students there if it has one. */
@@ -141,13 +143,13 @@ export interface DanceClass {
   /** A name without an account, from before teacher accounts or for a teacher who has none. */
   teacher_name: string | null;
   /** Its teacher accounts. */
-  teachers?: TeacherRef[];
+  teachers: TeacherRef[];
   open_spots_blocked: boolean;
   active: boolean;
   /** Its first day, when it was set to start on a later date. */
-  starts_on?: string | null;
+  starts_on: string | null;
   /** Its day, time or room is going to change. */
-  schedule_change?: ScheduleChange | null;
+  schedule_change: ScheduleChange | null;
   discipline: Omit<Discipline, 'levels'>;
   level: Level;
   room: Room;
@@ -180,7 +182,7 @@ export interface ClassSession {
   holiday: { id: number; name: string } | null;
   open_spots_blocked: boolean;
   /** What it is every other week, when only this date has another time or room. */
-  usual?: UsualTimes | null;
+  usual: UsualTimes | null;
   /** When someone else teaches this date alone; `class` then has those teachers. */
   own_teachers?: OwnTeachers | null;
   class: ClassSummary;
@@ -232,4 +234,23 @@ export interface TermPrices {
   /** What someone not enrolled pays to come to a single class; null = no price for it. */
   visit_price: number | null;
   classes: { class: ClassSummary; prices: PriceOption[]; visit_price: number | null }[];
+}
+
+/** A term's prices to save. */
+export interface TermPricesInput {
+  options: PriceOption[];
+  price_unit: PriceUnit | null;
+  visit_price: number | null;
+  classes: {
+    dance_class_id: number;
+    visit_price: number | null;
+    prices: { price_unit: PriceUnit; price: number | null; couple_price: number | null }[];
+  }[];
+  bundles: {
+    name: string;
+    classes: number;
+    prices: { price_unit: PriceUnit; price: number | null }[];
+  }[];
+  /** Yes to moving the students who paid in a way no longer offered (else a 409). */
+  confirm?: boolean;
 }

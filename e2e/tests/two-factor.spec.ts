@@ -69,8 +69,8 @@ test('a school allows two-step login, and lets a student who changed phone back 
 
   // Without the phone, the school turns it off for them.
   await login(page, 'manager');
-  const found = await page.request.get(`/api/manager/students?search=${DEMO.student.email}`);
-  await page.goto(`/manager/students/${(await found.json()).data[0].id}`);
+  await page.goto(`/manager/students?q=${DEMO.student.email}`);
+  await page.getByRole('link', { name: 'Demo Student' }).first().click();
   await page.getByRole('button', { name: 'Quitar acceso en dos pasos' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Quitar' }).click();
   await expect(page.getByText('Ya puede entrar solo con su contraseña.')).toBeVisible();

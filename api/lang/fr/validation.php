@@ -170,7 +170,6 @@ return [
         'size' => 'taille',
         'at' => 'position',
         'holiday_id' => 'congé',
-        'search' => 'recherche',
         'rows' => 'élèves',
         'rows.*' => 'élève',
         'title' => 'titre',
@@ -268,5 +267,6 @@ return [
         'group' => 'type de notification',
         'push' => 'notifications sur les appareils',
         'push_enabled' => 'notifications',
+        'usage' => 'utilisation',
     ],
 ];

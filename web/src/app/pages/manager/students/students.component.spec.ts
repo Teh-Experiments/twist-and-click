@@ -38,7 +38,7 @@ describe('StudentsComponent', () => {
     students = vi.fn().mockResolvedValue(answer()),
   ) {
     const api = mockServices([SetupApiService, StudentsApiService], {
-      students,
+      list: students,
       terms: [term({ id: 8, name: 'Winter' }), term({ id: 7, name: 'Autumn' })],
       disciplines: [
         discipline({ id: 1, name: 'Balboa' }),
@@ -46,7 +46,7 @@ describe('StudentsComponent', () => {
         discipline({ id: 3, name: 'Shag', active: false }),
         discipline({ id: 4, name: 'Old style', active: false }),
       ],
-      createStudent: { data: student({ id: 30 }), invitation_sent: true },
+      create: { data: student({ id: 30 }), invitation_sent: true },
     });
     const notify = mockNotify();
     TestBed.configureTestingModule({
@@ -74,9 +74,9 @@ describe('StudentsComponent', () => {
     expect(text).toContain('Old Student');
     expect(text).toContain('ER');
     expect(text).toContain('students.classesIn');
-    expect(text).toContain('students.classCount.other');
+    expect(text).toContain('count.classes.other');
     expect(el.querySelector('ul [data-slot="discipline-badge"]')!.textContent).toContain('BA');
-    expect(api.students).toHaveBeenCalledWith('', undefined);
+    expect(api.list).toHaveBeenCalledWith(undefined);
   });
 
   it('shows a page at a time, starting over on the first page when the view changes', async () => {
@@ -153,16 +153,16 @@ describe('StudentsComponent', () => {
   it('shows another term, marking the current one, and goes back to it', async () => {
     const { fixture, el, api, lastParams } = await render();
     expect(optionsOf(el, '#students-term')).toEqual(['Winter', 'students.currentTerm']);
-    api.students.mockResolvedValue(answer(list, { term: { id: 8, name: 'Winter' } }));
+    api.list.mockResolvedValue(answer(list, { term: { id: 8, name: 'Winter' } }));
     choose(el, '#students-term', 'Winter');
     await settle(fixture);
-    expect(api.students).toHaveBeenLastCalledWith('', 8);
+    expect(api.list).toHaveBeenLastCalledWith(8);
     expect(lastParams()['term']).toBe(8);
     expect(textOf(el)).toContain('students.clearFilters');
 
     choose(el, '#students-term', 'students.currentTerm');
     await settle(fixture);
-    expect(api.students).toHaveBeenLastCalledWith('', undefined);
+    expect(api.list).toHaveBeenLastCalledWith(undefined);
     expect(lastParams()['term']).toBeNull();
   });
 
@@ -187,14 +187,14 @@ describe('StudentsComponent', () => {
       sort: 'name-desc',
       q: 'a',
     });
-    expect(api.students).toHaveBeenCalledWith('a', 8);
+    expect(api.list).toHaveBeenCalledWith(8);
     expect(el.querySelector<HTMLInputElement>('input[type="search"]')!.value).toBe('a');
     expect(names()).toEqual(['Bea Gil']);
     expect(optionsOf(el, '#students-disciplines')).toContain('Old style');
 
     clickButton(el, 'students.clearFilters');
     await settle(fixture);
-    expect(api.students).toHaveBeenLastCalledWith('', undefined);
+    expect(api.list).toHaveBeenLastCalledWith(undefined);
     expect(lastParams()).toEqual({
       filter: null,
       term: null,
@@ -256,7 +256,7 @@ describe('StudentsComponent', () => {
     const actions = fixture.debugElement.query(By.directive(StudentsActionsComponent));
     (actions.componentInstance as StudentsActionsComponent).changed.emit();
     await settle(fixture);
-    expect(api.students).toHaveBeenCalledTimes(2);
+    expect(api.list).toHaveBeenCalledTimes(2);
   });
 
   it('sorts the whole list from the table headings', async () => {
@@ -282,8 +282,8 @@ describe('StudentsComponent', () => {
       .mockReturnValueOnce(new Promise((r) => (late = r)))
       .mockResolvedValueOnce(answer([student({ id: 40, name: 'Newest' })]));
     const { fixture, el } = await render({}, formDialogs(), students);
-    for (const q of ['x', 'y']) {
-      fixture.componentRef.setInput('q', q);
+    for (const id of ['8', '9']) {
+      fixture.componentRef.setInput('term', id);
       await settle(fixture);
     }
     late(answer([student({ id: 41, name: 'Stale' })]));
@@ -298,10 +298,10 @@ describe('StudentsComponent', () => {
     clickButton(el, 'import.button');
     await settle(fixture);
     expect(dialogs.mock.open).toHaveBeenCalledWith(ImportDialogComponent, {}, 'lg');
-    expect(api.students).toHaveBeenCalledTimes(2);
+    expect(api.list).toHaveBeenCalledTimes(2);
     clickButton(el, 'import.button');
     await settle(fixture);
-    expect(api.students).toHaveBeenCalledTimes(3);
+    expect(api.list).toHaveBeenCalledTimes(3);
   });
 
   it('adds and imports nobody in the public demo, and says so', async () => {
@@ -315,23 +315,23 @@ describe('StudentsComponent', () => {
   });
 
   it('searches as the manager types, after a short pause', async () => {
-    const { fixture, el, api, lastParams } = await render();
+    const { fixture, el, api, names, lastParams } = await render();
     vi.useFakeTimers();
     const box = el.querySelector<HTMLInputElement>('input[type="search"]')!;
-    box.value = 'iv';
+    box.value = 'e';
     box.dispatchEvent(new Event('input'));
-    box.value = ' iván ';
+    box.value = ' IVAN ';
     box.dispatchEvent(new Event('input'));
     vi.advanceTimersByTime(300);
     vi.useRealTimers();
     await settle(fixture);
-    expect(api.students).toHaveBeenCalledTimes(2);
-    expect(api.students).toHaveBeenLastCalledWith('iván', undefined);
-    expect(lastParams()['q']).toBe('iván');
+    expect(names()).toEqual(['Iván Sanz']);
+    expect(api.list).toHaveBeenCalledTimes(1);
+    expect(lastParams()['q']).toBe('IVAN');
   });
 
   it('drops a search that goes out while a student clicked is opening', async () => {
-    const { fixture, el, api, navigate } = await render();
+    const { fixture, el, names, navigate } = await render();
     const router = TestBed.inject(Router);
     const going = vi.spyOn(router, 'currentNavigation');
     const searchWhileGoingTo = async (url: string, text: string) => {
@@ -346,11 +346,11 @@ describe('StudentsComponent', () => {
     };
     await searchWhileGoingTo('/manager/students/21', 'iv');
     expect(navigate).not.toHaveBeenCalled();
-    expect(api.students).toHaveBeenCalledTimes(1);
+    expect(names().length).toBe(5);
 
     // The page's own address on its way does not stop the next search.
     await searchWhileGoingTo(router.url + '?q=iv', 'iván');
-    expect(api.students).toHaveBeenLastCalledWith('iván', undefined);
+    expect(names()).toEqual(['Iván Sanz']);
   });
 
   it('says when nothing matches, or when there are no students yet', async () => {
@@ -369,16 +369,16 @@ describe('StudentsComponent', () => {
     );
     clickButton(el, 'students.add');
     await settle(fixture);
-    expect(api.createStudent).toHaveBeenCalledWith({ name: 'Ana', invite: true });
+    expect(api.create).toHaveBeenCalledWith({ name: 'Ana', invite: true });
     expect(notify.success).toHaveBeenCalledWith('students.inviteSent');
     expect(navigate).toHaveBeenCalledWith(['/manager/students', 30]);
   });
 
   it('says when the invitation could not be sent', async () => {
     const { fixture, api, notify } = await render({}, formDialogs({ name: 'Ana' }));
-    api.createStudent.mockResolvedValue({ data: student({ id: 31 }), invitation_sent: false });
+    api.create.mockResolvedValue({ data: student({ id: 31 }), invitation_sent: false });
     await fixture.componentInstance.add();
-    expect(notify.error).toHaveBeenCalledWith(null, 'students.inviteFailed');
+    expect(notify.failed).toHaveBeenCalledWith('students.inviteFailed');
   });
 
   it('shows everyone in a term with none before it, whatever tab was open', async () => {
@@ -389,7 +389,7 @@ describe('StudentsComponent', () => {
     const { fixture, el, names } = await render(
       { filter: 'notRenewed' },
       formDialogs(),
-      vi.fn((_: string, termId?: number) => Promise.resolve(termId === 8 ? first : before)),
+      vi.fn((termId?: number) => Promise.resolve(termId === 8 ? first : before)),
     );
     expect(el.querySelector('[role=tab][aria-selected=true]')!.textContent).toContain(
       'students.filters.notRenewed',
@@ -417,7 +417,7 @@ describe('StudentsComponent', () => {
   it('reports filters that could not be loaded', async () => {
     const notify = mockNotify();
     const api = mockServices([SetupApiService, StudentsApiService], {
-      students: answer(),
+      list: answer(),
       terms: vi.fn().mockRejectedValue(new Error('x')),
       disciplines: [],
     });

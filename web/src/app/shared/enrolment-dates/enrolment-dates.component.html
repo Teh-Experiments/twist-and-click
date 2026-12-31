@@ -1,0 +1,14 @@
+@let d = dates();
+@if (d.ended) {
+  {{ leftKey() | translate: { date: d.until } }}
+} @else {
+  @if (d.from) {
+    {{ 'enrolments.fromDate' | translate: { date: d.from } }}
+  }
+  @if (d.from && d.until) {
+    ·
+  }
+  @if (d.until) {
+    {{ 'enrolments.untilDate' | translate: { date: d.until } }}
+  }
+}

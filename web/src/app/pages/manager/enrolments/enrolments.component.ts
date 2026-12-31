@@ -26,9 +26,9 @@ import { ClassWithCounts, RenewalResult, Student, Term } from '../../../core/sch
 import { loader } from '../../../shared/loader.utils';
 import { scrollToWhileLoading } from '../../../shared/scroll-to.utils';
 import { addMinutes, weekdayNames } from '../../../shared/dates.utils';
-import { countKey, currentTerm } from '../../../shared/labels.utils';
+import { countKey } from '../../../shared/labels.utils';
 import { ClassWaitlistComponent } from './class-waitlist/class-waitlist.component';
-import { EnrolmentsService, RoleGap } from './enrolments.service';
+import { byFit, byWeekday, roleGap, studentsWithoutRole } from './enrolments.utils';
 import { isFull, placesText } from './full-class/full-class.utils';
 import { PartnerRequestsComponent } from '../partner-requests/partner-requests.component';
 import { RenewDialogComponent, RenewDialogData } from './renew-dialog/renew-dialog.component';
@@ -68,7 +68,6 @@ export class EnrolmentsComponent {
   private readonly notify = inject(NotifyService);
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
-  private readonly enrolments = inject(EnrolmentsService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
@@ -76,21 +75,16 @@ export class EnrolmentsComponent {
   readonly inTerm = input<string>();
   readonly openClass = input<string>();
 
-  protected readonly setup = loader(
-    () => true,
-    async () => {
-      const [terms, students] = await Promise.all([
-        this.setupApi.terms(),
-        this.studentsApi.students(),
-      ]);
-      return { terms, students: students.data };
-    },
-  );
+  protected readonly setup = loader(async () => {
+    const [terms, students] = await Promise.all([this.setupApi.terms(), this.studentsApi.list()]);
+    return { terms, students: students.data };
+  });
   protected readonly terms = computed<Term[]>(() => this.setup.value()?.terms ?? []);
+  private readonly currentTerm = computed(() => this.terms().find((t) => t.current));
   /** The one a link names, or the current one, until another is chosen. */
   protected readonly termId = linkedSignal<number | null>(() => {
     const asked = this.terms().find((t) => t.id === Number(this.inTerm()));
-    return (asked ?? currentTerm(this.terms(), this.clock.today()))?.id ?? null;
+    return (asked ?? this.currentTerm())?.id ?? null;
   });
   /** The classes of that term with who is in them; null while there is no term. */
   protected readonly overview = loader(
@@ -111,8 +105,8 @@ export class EnrolmentsComponent {
   protected readonly failed = computed(() => this.setup.failed() || this.overview.failed());
   /** Panels opened at least once; their roster stays loaded. */
   protected opened = new Set<number>();
-  /** Tells open rosters to reload after a bulk change. */
-  protected readonly version = signal(0);
+  /** How often each class opened has changed: its roster and waiting list load again with the number. */
+  private readonly versions = signal<Record<number, number>>({});
 
   protected readonly countKey = countKey;
   protected readonly places = placesText;
@@ -126,7 +120,7 @@ export class EnrolmentsComponent {
   private readonly expanded = signal<Set<number>>(new Set());
 
   protected readonly unbalancedCount = computed(
-    () => this.classes().filter((c) => this.gap(c) || this.withoutRole(c)).length,
+    () => this.classes().filter((c) => roleGap(c) || studentsWithoutRole(c)).length,
   );
 
   /** The level and role of a student someone asks about. */
@@ -136,22 +130,16 @@ export class EnrolmentsComponent {
 
   protected readonly groups = computed(() =>
     this.searching()
-      ? this.enrolments.byFit(this.classes(), this.search())
-      : this.enrolments.byWeekday(
+      ? byFit(this.classes(), this.search())
+      : byWeekday(
           this.classes(),
           { unbalanced: this.onlyUnbalanced(), waited: this.onlyWaited() },
           this.language.current(),
         ),
   );
 
-  /** Which role is short, and by how many, counting students who dance both roles as flexible. */
-  protected gap(c: ClassWithCounts): RoleGap | null {
-    return this.enrolments.gap(c);
-  }
-
-  protected withoutRole(c: ClassWithCounts): number {
-    return this.enrolments.withoutRole(c);
-  }
+  protected readonly gap = roleGap;
+  protected readonly withoutRole = studentsWithoutRole;
 
   protected isOpen(id: number): boolean {
     return this.expanded().has(id);
@@ -160,8 +148,7 @@ export class EnrolmentsComponent {
   protected pickTerm(id: number | null): void {
     if (!id || id === this.termId()) return;
     this.termId.set(id);
-    const current = currentTerm(this.terms(), this.clock.today())?.id;
-    this.writeAddress({ inTerm: id === current ? null : id, openClass: null });
+    this.writeAddress({ inTerm: id === this.currentTerm()?.id ? null : id, openClass: null });
   }
 
   /** The term and the last class opened, so coming back from a student finds them. */
@@ -208,10 +195,18 @@ export class EnrolmentsComponent {
     );
   }
 
-  /** After a change to several classes, or to one from outside its roster. */
-  protected async refreshAll(): Promise<void> {
+  protected version(id: number): number {
+    return this.versions()[id] ?? 0;
+  }
+
+  /** After any change to these classes, by default all: loads their lists again, and the numbers. */
+  protected async refresh(ids: Iterable<number> = this.opened): Promise<void> {
+    this.versions.update((v) => {
+      const next = { ...v };
+      for (const id of ids) next[id] = (next[id] ?? 0) + 1;
+      return next;
+    });
     await this.overview.reload();
-    this.version.update((v) => v + 1);
   }
 
   protected end(c: ClassWithCounts): string {
@@ -227,7 +222,7 @@ export class EnrolmentsComponent {
     const { created, skipped } = result;
     if (created || !skipped.length)
       this.notify.success(countKey('enrolments.renewed', created), { n: created });
-    await this.refreshAll();
+    await this.refresh();
     await showSkipped(this.dialogs, skipped);
   }
 }

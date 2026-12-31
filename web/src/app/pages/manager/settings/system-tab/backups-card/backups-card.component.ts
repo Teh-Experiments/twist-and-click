@@ -33,10 +33,7 @@ export class BackupsCardComponent {
   private readonly language = inject(LanguageService);
   private readonly clock = inject(SchoolClockService);
 
-  protected readonly backups = loader(
-    () => true,
-    () => this.api.backups(),
-  );
+  protected readonly backups = loader(() => this.api.backups());
   private readonly action = actionRunner();
   protected readonly busy = this.action.busy;
 

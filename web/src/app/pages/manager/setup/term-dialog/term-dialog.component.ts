@@ -6,8 +6,10 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { LanguageService } from '../../../../core/language.service';
 import { ClassLimitInput, ClassSummary, Term, TermInput } from '../../../../core/school.model';
+import { NotifyService } from '../../../../core/notify.service';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { changesOf } from '../../../../shared/changes.utils';
+import { askFirst } from '../../../../shared/confirm-dialog/ask-first.utils';
 import {
   DialogService,
   holdDialogWhile,
@@ -22,13 +24,11 @@ import { className, countKey, weeklyStart } from '../../../../shared/labels.util
 import { loader } from '../../../../shared/loader.utils';
 import { LoadFailedComponent } from '../../../../shared/ui/load-failed/load-failed.component';
 
-export interface TermDialogData {
+interface TermDialogData {
   /** The one to edit; none for a new one. */
   term?: Term;
   /** What a new one starts with. */
   value?: Partial<Term>;
-  /** Saves it. Resolves with false when the manager stops at a question. */
-  save: (value: TermInput) => Promise<unknown>;
 }
 
 const PERIODS = ['monthly', 'bimonthly', 'quarterly'] as const;
@@ -49,9 +49,11 @@ const PERIODS = ['monthly', 'bimonthly', 'quarterly'] as const;
 })
 export class TermDialogComponent {
   protected readonly data = injectDialogData<TermDialogData>();
-  protected readonly ref = injectDialogRef<unknown>();
+  protected readonly ref = injectDialogRef<Term | typeof FORM_REMOVE>();
   protected readonly held = holdDialogWhile(() => this.form().submitting());
   private readonly api = inject(SetupApiService);
+  private readonly dialogs = inject(DialogService);
+  private readonly notify = inject(NotifyService);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
   protected readonly remove = FORM_REMOVE;
@@ -64,18 +66,15 @@ export class TermDialogComponent {
   private readonly before = this.start();
   private readonly model = signal({ ...this.before, limits: [] as ClassLimitInput[] });
   /** The classes with their numbers as saved. The form can be sent without them: they stay as they are. */
-  protected readonly limits = loader(
-    () => true,
-    async () => {
-      const { data } = await this.api.classLimits(this.data.term?.id);
-      const limits = data.map((l) => ({
-        dance_class_id: l.class.id,
-        max_students: l.max_students,
-      }));
-      this.model.update((m) => ({ ...m, limits }));
-      return data;
-    },
-  );
+  protected readonly limits = loader(async () => {
+    const { data } = await this.api.classLimits(this.data.term?.id);
+    const limits = data.map((l) => ({
+      dance_class_id: l.class.id,
+      max_students: l.max_students,
+    }));
+    this.model.update((m) => ({ ...m, limits }));
+    return data;
+  });
   protected readonly form = form(
     this.model,
     (p) => {
@@ -142,12 +141,26 @@ export class TermDialogComponent {
   }
 
   private async save(): Promise<void> {
-    const saved = await this.data.save(this.toSave());
-    if (saved !== false) this.ref.close(saved ?? true);
+    const term = this.toSave();
+    const { id } = this.data.term ?? {};
+    // Changing one asks first when students would lose something.
+    const saved = await (id
+      ? askFirst(
+          this.dialogs,
+          { title: 'timetable.removesTitle', confirm: 'timetable.removesConfirm' },
+          (yes) => this.api.updateTerm(id, yes ? { ...term, confirm: true } : term),
+        )
+      : this.api.createTerm(term));
+    if (!saved) return;
+    this.notify.success('common.saved');
+    this.ref.close(saved);
   }
 }
 
 /** Opens the dialog; resolves with the saved term, FORM_REMOVE, or undefined if cancelled. */
-export function openTerm(dialogs: DialogService, data: TermDialogData): Promise<unknown> {
+export function openTerm(
+  dialogs: DialogService,
+  data: TermDialogData,
+): Promise<Term | typeof FORM_REMOVE | undefined> {
   return dialogs.open(TermDialogComponent, data);
 }

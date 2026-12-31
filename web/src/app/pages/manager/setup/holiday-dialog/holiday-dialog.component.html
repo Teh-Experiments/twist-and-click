@@ -51,11 +51,9 @@
                 | translate
                   : {
                       students:
-                        (countKey('setup.holiday.students', p.students)
-                        | translate: { n: p.students }),
+                        (countKey('told.students', p.students) | translate: { n: p.students }),
                       teachers:
-                        (countKey('setup.holiday.teachers', p.teachers)
-                        | translate: { n: p.teachers }),
+                        (countKey('told.teachers', p.teachers) | translate: { n: p.teachers }),
                     }
             }}
           </p>
@@ -90,11 +88,7 @@
         }
       </div>
     }
-    @if (error()) {
-      <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
-        {{ error() }}
-      </p>
-    }
+    <app-form-error [text]="error()" />
   </div>
   <div hlmDialogFooter class="sm:justify-between">
     @if (data.holiday) {

@@ -2,7 +2,7 @@
 @if (s.status === 'cancelled') {
   @if (s.cancel_reason !== 'holiday') {
     <app-status tone="danger" icon="iconoirProhibition">{{
-      'calendar.cancelled' | translate
+      'common.cancelled' | translate
     }}</app-status>
   }
 } @else if (s.paused) {

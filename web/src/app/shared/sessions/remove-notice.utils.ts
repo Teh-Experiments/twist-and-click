@@ -1,4 +1,3 @@
-import { NotifyService } from '../../core/notify.service';
 import { askFirst } from '../confirm-dialog/ask-first.utils';
 import { DialogService } from '../dialog.service';
 
@@ -9,13 +8,11 @@ import { DialogService } from '../dialog.service';
  */
 export async function removeNotice(
   dialogs: DialogService,
-  notify: NotifyService,
   send: (confirmed: boolean) => Promise<unknown>,
-): Promise<void> {
-  const removed = await askFirst(
+): Promise<unknown> {
+  return askFirst(
     dialogs,
     { title: 'session.removeAbsence', confirm: 'session.removeAbsence' },
     send,
   );
-  if (removed !== false) notify.success('common.saved');
 }

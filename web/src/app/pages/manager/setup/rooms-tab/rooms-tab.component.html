@@ -1,0 +1,67 @@
+<app-record-list
+  layout="grid"
+  help="setup.room.help"
+  addLabel="setup.room.add"
+  empty="setup.room.empty"
+  [records]="rooms"
+  [rows]="rooms.value() ?? []"
+  (add)="add()"
+  (open)="edit($event)"
+>
+  <ng-template #card let-r>
+    <div class="flex items-start justify-between gap-2">
+      <p class="font-display text-lg leading-tight font-bold">{{ r.name }}</p>
+      @if (!r.active) {
+        <app-status tone="muted">{{ 'setup.inactive' | translate }}</app-status>
+      }
+    </div>
+    <div class="flex items-baseline gap-1.5">
+      @if (r.capacity) {
+        <span class="display-num text-[1.9rem]">{{ r.capacity }}</span>
+        <span class="text-muted-foreground text-sm">{{ 'setup.room.places' | translate }}</span>
+      } @else {
+        <span class="text-muted-foreground text-sm">{{ 'setup.room.noCapacity' | translate }}</span>
+      }
+    </div>
+    <p class="text-sm">
+      {{ count('count.weeklyClasses', r.classes_count) | translate: { n: r.classes_count } }}
+      @if (r.weekly_minutes) {
+        · {{ 'setup.room.hours' | translate: { hours: hours(r.weekly_minutes) } }}
+      }
+    </p>
+    @if (r.busiest; as b) {
+      <div
+        class="tint flex flex-col gap-1.5 rounded-xl bg-(--tint-bg) p-3"
+        [style.--tint]="tint(b.class.discipline)"
+      >
+        <p class="text-muted-foreground text-xs font-semibold">
+          {{ 'setup.room.busiest' | translate }}
+        </p>
+        <p class="text-sm font-semibold">
+          {{ classLabel(b.class) }} · {{ b.class.discipline.name }}
+          {{ b.class.level.name }}
+        </p>
+        @if (r.capacity) {
+          <app-meter [value]="b.enrolled" [max]="r.capacity" [tint]="tint(b.class.discipline)" />
+          <p class="text-xs tabular" data-testid="room-fill">
+            {{
+              count('setup.room.fill', b.enrolled) | translate: { n: b.enrolled, max: r.capacity }
+            }}
+          </p>
+        } @else {
+          <p class="text-xs tabular">
+            {{ count('setup.room.enrolled', b.enrolled) | translate: { n: b.enrolled } }}
+          </p>
+        }
+      </div>
+    }
+    <a
+      class="stats-link pointer-events-auto relative z-10 inline-flex w-fit items-center gap-1 text-sm"
+      routerLink="/manager/calendar"
+      [queryParams]="{ room: r.id }"
+    >
+      {{ 'setup.room.calendar' | translate }}
+      <ng-icon name="iconoirNavArrowRight" aria-hidden="true" />
+    </a>
+  </ng-template>
+</app-record-list>

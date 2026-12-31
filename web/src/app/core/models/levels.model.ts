@@ -28,7 +28,7 @@ export interface RoleLevel {
 }
 
 export interface StyleLevels {
-  discipline: { id: number; name: string; colour?: string | null };
+  discipline: { id: number; name: string; colour: string | null };
   /** Every level of the style, the easiest first. */
   ladder: { id: number; name: string }[];
   active: boolean;

@@ -1,7 +1,6 @@
 import {
   Component,
   computed,
-  effect,
   inject,
   input,
   linkedSignal,
@@ -24,18 +23,18 @@ import {
   Student,
   Term,
 } from '../../../../core/school.model';
-import { formatMoney, priceUnitOf } from '../../../../shared/money.utils';
+import { schoolMoney } from '../../../../shared/money.utils';
 import { classPriceOptions, planChoices } from '../../../../shared/plan-options.utils';
 import { usualRole } from '../../../../shared/usual-role.utils';
 import { DialogService } from '../../../../shared/dialog.service';
-import { EnrolmentSpan, changedRole, enrolmentSpan } from '../../../../shared/enrolment.utils';
+import { EnrolmentSpan, enrolmentSpan, showAtOnce } from '../../../../shared/enrolment.utils';
 import { editEnrolmentDates } from '../../../../shared/enrolment-dates.utils';
 import { CouplesService } from '../../../../shared/partners/couples.service';
 import { currentByStudent } from '../../../../shared/partners/partners.utils';
 import { StudentSearchComponent } from '../../../../shared/student-search/student-search.component';
+import { EnrolmentDatesComponent } from '../../../../shared/enrolment-dates/enrolment-dates.component';
 import { loader } from '../../../../shared/loader.utils';
 import { ROLES } from '../../../../shared/labels.utils';
-import { SessionService } from '../../../../core/session.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
 import { keyedOptions } from '../../../../shared/forms/select/select.utils';
 import { avatarClass, initials } from '../../../../shared/student-avatar.utils';
@@ -60,7 +59,7 @@ const ROLE_STRIPE: Record<DanceRole, string> = {
  */
 @Component({
   selector: 'app-roster',
-  imports: [UI, FORM, RouterLink, StudentSearchComponent],
+  imports: [UI, FORM, RouterLink, EnrolmentDatesComponent, StudentSearchComponent],
   templateUrl: './roster.component.html',
   styleUrl: './roster.component.scss',
 })
@@ -70,24 +69,22 @@ export class RosterComponent {
   readonly students = input.required<Student[]>();
   /** For its price options: with more than one, each student's is shown and can be changed. */
   readonly term = input<Term>();
-  /** Bumped by the page when enrolments changed elsewhere (e.g. copied from another term). */
+  /** Raised by the page after any change to the class: the list loads again. */
   readonly version = input(0);
-  /** Emitted after any change, so the class counts can be refreshed. */
+  /** Something changed here, or was refused because it had already: the page raises `version`. */
   readonly changed = output<void>();
 
   private readonly api = inject(EnrolmentsApiService);
   private readonly notify = inject(NotifyService);
-  private readonly action = actionRunner(() => this.roster.reload());
+  private readonly action = actionRunner(() => this.changed.emit());
   /** A change is on its way: the next one waits, or it would be lost. */
-  protected readonly busy = this.action.busy;
+  protected readonly busy = computed(() => this.action.busy() || this.roster.loading());
   private readonly dialogs = inject(DialogService);
   private readonly couples = inject(CouplesService);
   private readonly language = inject(LanguageService);
   private readonly today = inject(SchoolClockService).today;
-  private readonly session = inject(SessionService);
 
-  private readonly money = (amount: number) =>
-    formatMoney(amount, this.session.school()?.currency ?? 'EUR', this.language.current());
+  private readonly money = schoolMoney();
   protected readonly roleOptions = keyedOptions(ROLES, 'roles.');
   protected readonly avatar = avatarClass;
   protected readonly initials = initials;
@@ -96,6 +93,7 @@ export class RosterComponent {
   protected readonly roster = loader(
     () => `${this.danceClass().id}:${this.termId()}`,
     async () => (await this.api.roster(this.danceClass().id, this.termId())).data,
+    { again: this.version },
   );
   protected readonly enrolments = computed<Enrolment[]>(() => this.roster.value() ?? []);
   /** Placeholder rows while loading: as many as the class has, at most six. */
@@ -144,27 +142,12 @@ export class RosterComponent {
     return enrolmentSpan(e, this.language.current(), this.today());
   }
 
-  /** Out of the class, or still in it with another role. */
-  protected leftKey(e: Enrolment): string {
-    const same = changedRole(e, this.enrolments(), this.today());
-    return same ? 'enrolments.changedRole' : 'enrolments.leftOn';
-  }
-
-  constructor() {
-    let shown: number | undefined;
-    effect(() => {
-      const version = this.version();
-      if (shown !== undefined && shown !== version) void this.roster.reload();
-      shown = version;
-    });
-  }
-
   async add(): Promise<void> {
     const student = this.chosen();
     const partner = this.withPartner() ? this.partner() : null;
     const role = this.partnered() ? this.addModel().role : null;
     if (!student || (this.withPartner() && !partner) || (this.partnered() && !role)) return;
-    const added = await this.change(() =>
+    const added = await this.action.run(() =>
       this.api.enrol({
         user_id: student.id,
         dance_class_id: this.danceClass().id,
@@ -185,14 +168,8 @@ export class RosterComponent {
 
   protected async editPartner(e: Enrolment): Promise<void> {
     if (await this.couples.edit(e, this.danceClass(), e.student!.name)) {
-      this.changed.emit();
-      await this.roster.reload();
+      this.saved();
     }
-  }
-
-  /** The option a student pays: theirs if the term still offers it, else the default. */
-  protected planOf(e: Enrolment): PriceUnit | undefined {
-    return priceUnitOf(e, this.term());
   }
 
   async changePlan(e: Enrolment, unit: PriceUnit): Promise<void> {
@@ -207,38 +184,31 @@ export class RosterComponent {
   ): Promise<void> {
     const show = (shown: Partial<Enrolment>) =>
       this.roster.value.update((all) => all?.map((x) => (x.id === e.id ? { ...x, ...shown } : x)));
-    const putBack = () => show({ role: e.role, price_unit: e.price_unit });
-    show(values);
-    await this.change(async () => {
-      try {
-        if ((await save()) === false) putBack();
-      } catch (err) {
-        putBack();
-        throw err;
-      }
-    });
+    await this.action.run(
+      () =>
+        showAtOnce(
+          () => show(values),
+          () => show({ role: e.role, price_unit: e.price_unit }),
+          save,
+        ),
+      'common.saved',
+    );
   }
 
   /** Asks first; see CouplesService.remove. */
   async remove(e: Enrolment): Promise<void> {
-    await this.change(async () => {
-      const left = await this.couples.remove(e, e.student?.name ?? '');
-      if (left?.ended) this.notify.success('enrolments.endedToast');
-    });
+    await this.action.run(() => this.couples.remove(e, e.student?.name ?? ''));
   }
 
   /** Correct the first and last day, e.g. someone who joined a week before being added. */
   async editDates(e: Enrolment): Promise<void> {
     if (await editEnrolmentDates(this.dialogs, this.api, e)) {
-      this.changed.emit();
-      await this.roster.reload();
+      this.saved();
     }
   }
 
-  /** Changes something in the class; the lists around it count again when it worked. */
-  private async change(what: () => Promise<unknown>): Promise<boolean> {
-    const done = await this.action.run(what);
-    if (done) this.changed.emit();
-    return done;
+  private saved(): void {
+    this.notify.success('common.saved');
+    this.changed.emit();
   }
 }

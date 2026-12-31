@@ -29,7 +29,9 @@ test('a manager imports students from a spreadsheet and invites them', async ({ 
   await expect(
     dialog.getByText('1 fila con el nombre o el correo vacío o no válido'),
   ).toBeVisible();
-  await dialog.getByLabel(/Enviar a cada alumno nuevo una invitación/).check();
+  const invite = dialog.getByLabel(/Enviar a cada alumno nuevo una invitación/);
+  await invite.click();
+  await expect(invite).toBeChecked();
   await dialog.getByRole('button', { name: 'Importar 2' }).click();
   await expect(dialog.getByText('2 alumnos creados.')).toBeVisible();
   await expect(dialog.getByText('1 ya estaba en la aplicación')).toBeVisible();

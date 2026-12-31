@@ -21,7 +21,42 @@
     "closeMessage": "Fermer le message",
     "messages": "Messages",
     "timezoneSearch": "Cherchez une ville",
-    "timezoneNone": "Aucun fuseau horaire ne porte ce nom."
+    "timezoneNone": "Aucun fuseau horaire ne porte ce nom.",
+    "cancelled": "Annulé"
+  },
+  "count": {
+    "openSpots": {
+      "one": "{{n}} place libre",
+      "other": "{{n}} places libres"
+    },
+    "students": {
+      "one": "{{n}} élève",
+      "other": "{{n}} élèves"
+    },
+    "classes": {
+      "one": "{{n}} cours",
+      "other": "{{n}} cours"
+    },
+    "weeklyClasses": {
+      "one": "{{n}} cours hebdomadaire",
+      "other": "{{n}} cours hebdomadaires"
+    },
+    "dates": {
+      "one": "{{n}} cours",
+      "other": "{{n}} cours"
+    },
+    "absences": {
+      "one": "{{n}} absence",
+      "other": "{{n}} absences"
+    },
+    "couples": {
+      "one": "{{n}} couple",
+      "other": "{{n}} couples"
+    },
+    "weeks": {
+      "one": "{{n}} semaine",
+      "other": "{{n}} semaines"
+    }
   },
   "errors": {
     "network": "Impossible de joindre le serveur.",
@@ -58,11 +93,7 @@
     "recaps": "Récaps",
     "board": "Tableau d'annonces",
     "myClasses": "Mes cours",
-    "classesShort": "Cours",
-    "spotCount": {
-      "one": "{{n}} place libre",
-      "other": "{{n}} places libres"
-    }
+    "classesShort": "Cours"
   },
   "auth": {
     "loginTitle": "Connexion",
@@ -201,9 +232,8 @@
       "contactHint": "Pour que les élèves et les professeurs sachent à qui s'adresser"
     }
   },
-  "student": {
+  "home": {
     "welcome": "Bonjour {{name}}",
-    "myClasses": "Mes cours",
     "noClasses": "Vous n'êtes encore inscrit à aucun cours.",
     "prevMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
@@ -337,10 +367,6 @@
       "colour": "Couleur",
       "colourHint": "Colore ses cours dans le calendrier, les statistiques et les pages des élèves. Si votre école utilise déjà une couleur pour ce style, choisissez-la ou saisissez son code. Les fonds et les textes utilisent une teinte douce pour rester lisibles.",
       "deleteConfirm": "Supprimer cette discipline et ses niveaux ?",
-      "classes": {
-        "one": "{{n}} cours hebdomadaire",
-        "other": "{{n}} cours hebdomadaires"
-      },
       "students": {
         "one": "{{n}} élève cette période",
         "other": "{{n}} élèves cette période"
@@ -353,10 +379,6 @@
       "deleteConfirm": "Supprimer ce niveau ?",
       "reordered": "Ordre des niveaux enregistré",
       "drag": "Glisser pour réordonner",
-      "students": {
-        "one": "{{n}} élève",
-        "other": "{{n}} élèves"
-      },
       "none": "Pas encore de niveau. Ajoutez-en un pour pouvoir créer des cours."
     },
     "room": {
@@ -368,10 +390,6 @@
       "deleteConfirm": "Supprimer cette salle ?",
       "places": "places",
       "noCapacity": "Capacité non indiquée",
-      "classes": {
-        "one": "{{n}} cours hebdomadaire",
-        "other": "{{n}} cours hebdomadaires"
-      },
       "hours": "{{hours}} par semaine",
       "busiest": "Cours le plus rempli de la période",
       "fill": {
@@ -519,14 +537,6 @@
       "savedTold": {
         "one": "Congé enregistré. Nous prévenons {{n}} personne.",
         "other": "Congé enregistré. Nous prévenons {{n}} personnes."
-      },
-      "students": {
-        "one": "{{n}} élève",
-        "other": "{{n}} élèves"
-      },
-      "teachers": {
-        "one": "{{n}} professeur",
-        "other": "{{n}} professeurs"
       }
     },
     "accountInactive": "Compte inactif"
@@ -587,7 +597,6 @@
     "today": "Aujourd'hui",
     "empty": "Pas de cours cette semaine. Vérifiez qu'une période la couvre.",
     "emptyTeacher": "Pas de cours cette semaine.",
-    "cancelled": "Annulé",
     "cancelledHoliday": "Congé",
     "spotsBlocked": "Places bloquées",
     "cancel": "Annuler ce cours",
@@ -747,8 +756,6 @@
     "maxAbsencesHint": "Combien d'absences un élève peut signaler dans une période, tous cours confondus. Les responsables peuvent en ajouter davantage.",
     "recoveryDays": "Délai pour utiliser un rattrapage",
     "noExpiry": "Sans limite",
-    "oneWeek": "1 semaine",
-    "weeks": "{{n}} semaines",
     "recoveryDaysHint": "Compté à partir du cours manqué. Un rattrapage non utilisé dans ce délai est perdu. Les élèves voient la date limite et un rappel deux jours avant.",
     "cards": {
       "school": "L'école",
@@ -1146,10 +1153,6 @@
       "levels": "Niveaux par lesquels l'élève est passé",
       "terms": "Périodes précédentes",
       "stats": "Statistiques de la période",
-      "absences": {
-        "one": "{{n}} absence",
-        "other": "{{n}} absences"
-      },
       "late": "{{n}} hors délai",
       "noAbsences": "Aucune absence",
       "empty": "Aucune période précédente pour l'instant",
@@ -1160,10 +1163,6 @@
     "disciplines": "Disciplines",
     "allDisciplines": "Toutes les disciplines",
     "clearFilters": "Effacer les filtres",
-    "classCount": {
-      "one": "{{n}} cours",
-      "other": "{{n}} cours"
-    },
     "badgeBefore": "{{name}} : {{term}}",
     "selectedCount": {
       "one": "{{n}} sélectionné",
@@ -1221,10 +1220,6 @@
     "renew": "Copier d'une autre période",
     "help": "Ouvrez un cours pour voir qui est inscrit et avec quel rôle. Les cours qui n'ont pas autant de leaders que de followers sont signalés.",
     "noTerms": "Créez d'abord une période dans",
-    "total": {
-      "one": "{{n}} élève",
-      "other": "{{n}} élèves"
-    },
     "renewTitle": "Copier les inscriptions vers {{term}}",
     "renewFrom": "Copier depuis",
     "addFor": "Inscrire {{name}}",
@@ -1363,10 +1358,6 @@
     "optionalHint": "Si cette personne n'est pas encore dans le cours, elle y est aussi inscrite, dans le rôle qui va avec celui-ci.",
     "removeBoth": "Retirer aussi {{name}}, son partenaire",
     "removeHint": "Si vous ne cochez pas la case, le partenaire reste seul dans le cours.",
-    "couples": {
-      "one": "{{n}} couple",
-      "other": "{{n}} couples"
-    },
     "requestsTitle": "Demandes de partenaire",
     "requestsHelp": "Des élèves qui veulent être partenaires dans un cours. Approuver les associe et inscrit ceux qui ne sont pas encore dans le cours.",
     "pair": "{{one}} avec {{other}}",
@@ -1642,7 +1633,6 @@
       "one": "Attendus : {{total}} sur {{enrolled}}",
       "other": "Attendus : {{total}} sur {{enrolled}}"
     },
-    "absences": "{{n}} absences",
     "lateCount": "{{n}} hors délai",
     "balanced": "Équilibré",
     "missingLeader": "Leaders manquants : {{n}}",
@@ -1653,7 +1643,6 @@
     },
     "deadlineOpen": "Absences à temps jusqu'à {{time}}",
     "deadlineClosed": "Délai de signalement passé",
-    "absenceOne": "1 absence",
     "attention": "À surveiller",
     "allGood": "Tout va bien : rien ne vous attend dans les 7 prochains jours.",
     "noneToday": "Pas de cours aujourd'hui.",
@@ -1684,8 +1673,6 @@
       "one": "cours",
       "other": "cours"
     },
-    "openSpotsCount": "{{n}} places libres",
-    "openSpotOne": "1 place libre",
     "comingWithSpots": {
       "one": "Attendus : {{total}} sur {{enrolled}} (dont {{spots}} sur une place libre)",
       "other": "Attendus : {{total}} sur {{enrolled}} (dont {{spots}} sur une place libre)"
@@ -1842,7 +1829,10 @@
     "help": "Quand, une fois le délai passé, un cours de votre discipline, de votre niveau ou d'un niveau inférieur, a moins de leaders que de followers (ou l'inverse), vous pouvez prendre ici la place qui manque. Premier arrivé, premier servi.",
     "disabled": "L'école n'utilise pas les places libres.",
     "none": "Aucune place libre pour vous en ce moment.",
-    "open": "{{n}} places de {{role}}",
+    "open": {
+      "one": "{{n}} place de {{role}}",
+      "other": "{{n}} places de {{role}}"
+    },
     "take": "Prendre la place de {{role}}",
     "taken": "Place prise. À bientôt !",
     "mine": "Mes places",
@@ -1858,7 +1848,6 @@
     "managerRelease": "Libérer la place",
     "managerReleaseConfirm": "Libérer la place de {{name}} ?",
     "managerReleaseTell": "Libérer la place de {{name}} ? Nous préviendrons cette personne qu'elle ne l'a plus.",
-    "openOne": "1 place de {{role}}",
     "coverBadge": "Place libre",
     "levelOf": "Niveau {{level}}",
     "higherLevel": "niveau supérieur",
@@ -2003,14 +1992,6 @@
     "byWeekHelp": "Part des élèves inscrits qui sont venus, semaine par semaine.",
     "balanceShort": "L / F",
     "balanceAvg": "L/F moy.",
-    "weekClasses": {
-      "one": "{{n}} cours",
-      "other": "{{n}} cours"
-    },
-    "weekAbsences": {
-      "one": "{{n}} absence",
-      "other": "{{n}} absences"
-    },
     "allTerms": "Toutes les périodes",
     "spotsTaken": "Places prises",
     "spotsOffered": "Places proposées",
@@ -2171,10 +2152,6 @@
     "deactivateCovers": "Ces jours-là, cette personne devait donner le cours de quelqu'un d'autre, et il revient à ses professeurs habituels : {{days}}. Nous les prévenons, sauf ceux qui ont dit qu'il leur est impossible de venir.",
     "oldNames": "Noms de professeurs sans compte",
     "oldNamesHelp": "Des noms saisis dans les cours avant l'arrivée des comptes de professeur. Transformez-en un en compte et il reprend ces cours.",
-    "classCount": {
-      "one": "{{n}} cours",
-      "other": "{{n}} cours"
-    },
     "makeAccount": "Créer un compte",
     "fromName": "Compte de professeur à partir d'un nom"
   },
@@ -2240,8 +2217,10 @@
     "cancelledHoliday": "Le cours a été annulé ({{holiday}}) : il n'y a rien à rattraper.",
     "cancelledClass": "Le cours a été annulé : il n'y a rien à rattraper.",
     "until": "À utiliser jusqu'au {{date}}",
-    "soonOne": "Un rattrapage expire {{when}}.",
-    "soonMany": "{{n}} rattrapages expirent {{when}}.",
+    "soon": {
+      "one": "Un rattrapage expire {{when}}.",
+      "other": "{{n}} rattrapages expirent {{when}}."
+    },
     "soonStudent": "Voyez avec l'école pour rattraper le cours avant.",
     "soonManager": "Ensuite, les rattrapages non utilisés sont perdus.",
     "when": {
@@ -2304,10 +2283,6 @@
     "perMonth": "Moyenne mensuelle",
     "perMonthHelp": "Sur les mois avec des cours",
     "thisMonth": "Ce mois-ci",
-    "studentsCount": {
-      "one": "{{n}} élève",
-      "other": "{{n}} élèves"
-    },
     "byMonth": "Revenus par mois",
     "byMonthHelp": "Chaque prix compte dans le mois qu'il couvre : un prix par période ou par trimestre est réparti sur ses jours, un prix par cours compte dans le mois de chaque date.",
     "projectedHelp": "Pas encore confirmé (hachuré) : les élèves de la période précédente qui ne se sont pas encore réinscrits en {{terms}}, comptés comme s'ils le faisaient, aux prix de la nouvelle période (ou aux précédents si elle n'en a pas). Les élèves marqués « Arrête » ne comptent pas.",
@@ -2343,10 +2318,6 @@
     "discipline": "Discipline",
     "otherDisciplines": "Autres disciplines",
     "bundleStudents": "{{name}} : {{n}}",
-    "couples": {
-      "one": "{{n}} couple",
-      "other": "{{n}} couples"
-    },
     "studentsConfirmed": "Élèves inscrits",
     "studentsExpected": "Avec ceux qui ne se sont pas encore réinscrits",
     "toRenew": {
@@ -2398,10 +2369,6 @@
     "lastWeeks": "Les 12 dernières semaines",
     "perWeek": "Cours par semaine",
     "weekOf": "Semaine du {{date}}",
-    "classes": {
-      "one": "{{n}} cours",
-      "other": "{{n}} cours"
-    },
     "mix": "Ce que vous avez dansé",
     "roles": "Vos rôles",
     "compare": "Par rapport à la période précédente",
@@ -2445,10 +2412,6 @@
     "total": {
       "one": "{{n}} badge",
       "other": "{{n}} badges"
-    },
-    "weeks": {
-      "one": "{{n}} semaine",
-      "other": "{{n}} semaines"
     },
     "run": {
       "one": "{{n}} semaine d'affilée",
@@ -2699,10 +2662,6 @@
     "topStyle": "style le plus dansé",
     "spots": "places libres prises",
     "run": "plus longue série",
-    "weeks": {
-      "one": "{{n}} semaine",
-      "other": "{{n}} semaines"
-    },
     "badges": {
       "one": "badge gagné",
       "other": "badges gagnés"

@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { renderHost } from '../../../../testing/providers';
-import { CalendarDay } from '../calendar.service';
+import { CalendarDay } from '../calendar.utils';
 import { DayStripComponent } from './day-strip.component';
 
 function day(date: string, sessions: number): CalendarDay {

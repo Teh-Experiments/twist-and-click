@@ -4,7 +4,7 @@ import { TicketComponent } from './ticket.component';
 
 @Component({
   imports: [TicketComponent],
-  template: `<app-ticket weekday="Fri" day="18" [time]="time()"><p>Lindy hop</p></app-ticket>`,
+  template: `<app-ticket date="2026-12-18" [time]="time()"><p>Lindy hop</p></app-ticket>`,
 })
 class TicketHost {
   time = signal<string | null>('20:00');
@@ -13,7 +13,7 @@ class TicketHost {
 describe('TicketComponent', () => {
   it('shows the day and time on the stub and the details beside it', () => {
     const { el, host, fixture } = renderHost(TicketHost);
-    expect(textOf(el)).toContain('Fri');
+    expect(textOf(el)).toContain('vie');
     expect(textOf(el)).toContain('18');
     expect(textOf(el)).toContain('20:00');
     expect(textOf(el)).toContain('Lindy hop');

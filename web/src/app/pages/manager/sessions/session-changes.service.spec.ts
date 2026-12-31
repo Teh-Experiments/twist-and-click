@@ -16,7 +16,7 @@ describe('SessionChangesService', () => {
   function setup(...values: unknown[]) {
     const api = mockServices([SetupApiService, SessionDatesApiService], {
       rooms: vi.fn().mockResolvedValue([room(), room({ id: 5, name: 'Small room' })]),
-      updateSession: vi.fn().mockResolvedValue({ data: {}, emails: null, spots_freed: 0 }),
+      update: vi.fn().mockResolvedValue({ data: {}, emails: null, spots_freed: 0 }),
       changeTimes: vi.fn().mockResolvedValue({ data: {}, emails: null }),
       changeTeachers: vi.fn().mockResolvedValue({ data: {}, emails: null }),
     });
@@ -98,7 +98,7 @@ describe('SessionChangesService', () => {
       note: 'All fixed',
       notify: true,
     });
-    expect(notify.error).toHaveBeenCalledWith(null, 'session.movedMailOff');
+    expect(notify.failed).toHaveBeenCalledWith('session.movedMailOff');
   });
 
   it('fills the missing role, and says when the email could not go', async () => {
@@ -112,7 +112,7 @@ describe('SessionChangesService', () => {
     const mailOff = setup();
     mailOff.dialogs.open.mockResolvedValue({ emails });
     expect(await mailOff.changes.cover(detail)).toBe(true);
-    expect(mailOff.notify.error).toHaveBeenCalledWith(null, 'spots.hand.addedMailOff');
+    expect(mailOff.notify.failed).toHaveBeenCalledWith('spots.hand.addedMailOff');
     TestBed.resetTestingModule();
     const told = setup();
     told.dialogs.open.mockResolvedValue({
@@ -127,31 +127,37 @@ describe('SessionChangesService', () => {
   });
 
   it('cancels a date', async () => {
-    const { changes, api, notify } = setup({ note: '', notify: false });
-    expect(await changes.cancel(sessionDetail({ ends_at: inHours(3) }))).toBe(true);
-    expect(api.updateSession).toHaveBeenCalledWith(100, {
+    const { changes, api, notify } = setup({ note: '', notify: false }, { note: '', notify: true });
+    const soon = sessionDetail({ ends_at: inHours(3) });
+    expect(await changes.cancel(soon)).toBe(true);
+    expect(api.update).toHaveBeenCalledWith(100, {
       status: 'cancelled',
       note: null,
       notify: false,
     });
     expect(notify.success).toHaveBeenCalledWith('common.saved');
+
+    api.update.mockResolvedValueOnce({ data: {}, emails: { sent: 9, mail_configured: true } });
+    expect(await changes.cancel(soon)).toBe(true);
+    const who = 'told.students.other';
+    expect(notify.success).toHaveBeenLastCalledWith('calendar.cancelledTold', { who });
   });
 
   it('cancels a date already over without offering an email nobody needs', async () => {
     const past = sessionDetail({ starts_at: inHours(-3), ends_at: inHours(-2) });
     const { changes, api, notify, dialogs } = setup(false, true, true);
     expect(await changes.cancel(past)).toBe(false);
-    expect(api.updateSession).not.toHaveBeenCalled();
+    expect(api.update).not.toHaveBeenCalled();
     expect(await changes.cancel(past)).toBe(true);
     const asked = dialogs.open.mock.lastCall![1];
     expect(asked).toMatchObject({ message: 'calendar.cancelPastHelp' });
     expect(asked).not.toHaveProperty('fields');
-    expect(api.updateSession).toHaveBeenCalledWith(100, {
+    expect(api.update).toHaveBeenCalledWith(100, {
       status: 'cancelled',
       note: null,
       notify: false,
     });
-    api.updateSession.mockRejectedValueOnce(new Error('x'));
+    api.update.mockRejectedValueOnce(new Error('x'));
     expect(await changes.cancel(past)).toBe(false);
     expect(notify.error).toHaveBeenCalledTimes(1);
   });
@@ -159,14 +165,14 @@ describe('SessionChangesService', () => {
   it('cancels for good a date that a holiday had already called off, telling nobody', async () => {
     const { changes, api, dialogs } = setup(false, true);
     expect(await changes.cancelForGood(detail)).toBe(false);
-    expect(api.updateSession).not.toHaveBeenCalled();
+    expect(api.update).not.toHaveBeenCalled();
     expect(await changes.cancelForGood(detail)).toBe(true);
     expect(dialogs.open.mock.lastCall![1]).toMatchObject({
       message: 'calendar.cancelForGoodHelp',
       confirm: 'calendar.cancelForGoodYes',
       dismiss: 'calendar.cancelNo',
     });
-    expect(api.updateSession).toHaveBeenCalledWith(100, {
+    expect(api.update).toHaveBeenCalledWith(100, {
       status: 'cancelled',
       note: null,
       notify: false,
@@ -175,13 +181,13 @@ describe('SessionChangesService', () => {
 
   it('puts a cancelled date back on, and says who is told', async () => {
     const { changes, api, notify, dialogs } = setup({ note: 'She is well again', notify: true });
-    api.updateSession.mockResolvedValueOnce({
+    api.update.mockResolvedValueOnce({
       data: {},
       emails: { sent: 9, teachers: 0, mail_configured: true },
     });
     expect(await changes.restore(detail)).toBe(true);
     expect(dialogs.open.mock.calls[0][1].value).toEqual({ notify: true });
-    expect(api.updateSession).toHaveBeenCalledWith(100, {
+    expect(api.update).toHaveBeenCalledWith(100, {
       status: 'scheduled',
       note: 'She is well again',
       notify: true,
@@ -214,7 +220,7 @@ describe('SessionChangesService', () => {
     expect(await changes.teachers(detail)).toBe(true);
     expect(notify.success).toHaveBeenLastCalledWith('common.saved');
     expect(await changes.teachers(detail)).toBe(true);
-    expect(notify.error).toHaveBeenCalledWith(null, 'session.movedMailOff');
+    expect(notify.failed).toHaveBeenCalledWith('session.movedMailOff');
     expect(await changes.teachers(detail)).toBe(false);
   });
 
@@ -232,7 +238,7 @@ describe('SessionChangesService', () => {
 
   it('says how many gave back a spot in another class at that hour', async () => {
     const { changes, api, notify } = setup({ note: '', notify: false });
-    api.updateSession.mockResolvedValueOnce({ data: {}, emails: null, spots_freed: 2 });
+    api.update.mockResolvedValueOnce({ data: {}, emails: null, spots_freed: 2 });
     expect(await changes.restore(detail)).toBe(true);
     expect(notify.success).toHaveBeenCalledWith('calendar.spotsFreed.other', { n: 2 });
   });

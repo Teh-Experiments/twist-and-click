@@ -36,19 +36,6 @@
   @apply flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1;
 }
 
-/*
- * page-split for a screen a phone reads in one order of its own: below
- * 1280 px the two columns dissolve and their items line up by the order each
- * one sets (max-xl:order-1, max-xl:order-2...), so the phone keeps its order
- * while wider screens get the main and side columns.
- */
-@utility page-weave {
-  @apply flex flex-col xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start xl:gap-x-6;
-}
-@utility page-weave-col {
-  @apply contents xl:block xl:min-w-0;
-}
-
 /* Centred column for the login, password and install pages. */
 @utility centered {
   @apply mx-auto w-full max-w-md px-4 py-10 sm:py-16;

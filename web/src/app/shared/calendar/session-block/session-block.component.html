@@ -58,7 +58,7 @@
     <span class="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs">
       @if (s.status === 'cancelled') {
         <span>{{
-          (s.cancel_reason === 'holiday' ? 'calendar.cancelledHoliday' : 'calendar.cancelled')
+          (s.cancel_reason === 'holiday' ? 'calendar.cancelledHoliday' : 'common.cancelled')
             | translate
         }}</span>
       } @else {

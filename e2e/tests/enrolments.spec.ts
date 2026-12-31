@@ -55,8 +55,11 @@ test('copying enrolments shows who is copied, with a tick each', async ({ page }
   const students = dialog.getByRole('listitem').getByRole('checkbox');
   await expect(students.first()).toBeVisible();
   // Nothing ticked, nothing to copy.
-  for (const box of await dialog.getByRole('checkbox', { checked: true }).all())
-    if (await box.isChecked()) await box.click();
+  const ticked = dialog.getByRole('checkbox', { checked: true });
+  for (let left = await ticked.count(); left; left = await ticked.count()) {
+    await ticked.first().click();
+    await expect(ticked).not.toHaveCount(left);
+  }
   await expect(copy).toBeDisabled();
   await students.first().click();
   await expect(copy).toBeEnabled();

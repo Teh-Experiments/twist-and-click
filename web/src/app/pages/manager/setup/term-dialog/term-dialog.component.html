@@ -75,11 +75,7 @@
       </ul>
     </details>
   }
-  @if (error()) {
-    <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
-      {{ error() }}
-    </p>
-  }
+  <app-form-error [text]="error()" />
   <div hlmDialogFooter>
     @if (data.term) {
       <button

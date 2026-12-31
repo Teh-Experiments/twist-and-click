@@ -16,7 +16,10 @@ import { RecapsApiService } from '../../../core/recaps-api.service';
 import { StudentRecapsComponent } from './student-recaps.component';
 
 describe('StudentRecapsComponent', () => {
-  const balboa = classSummary({ id: 11, discipline: { id: 2, name: 'Balboa', partnered: true } });
+  const balboa = classSummary({
+    id: 11,
+    discipline: { id: 2, name: 'Balboa', partnered: true, colour: null },
+  });
   const list = recapsList({
     data: [
       recap({ id: 1, missed: true, published_at: '2026-12-20T10:00:00Z' }),

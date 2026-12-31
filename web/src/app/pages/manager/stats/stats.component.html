@@ -43,7 +43,7 @@
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <app-number-tile
                 class="col-span-2 sm:col-span-1"
-                [value]="pct(st.totals.attendance)"
+                [value]="statsService.pct(st.totals.attendance)"
                 [label]="'stats.attendance' | translate"
                 icon="iconoirGroup"
                 tone="sky"
@@ -96,7 +96,7 @@
               [rowKey]="classKey"
               [ranked]="true"
               [sort]="weakestFirst"
-              (download)="exportClasses(st)"
+              (download)="statsExport.exportClasses(st)"
             />
 
             @if (st.students.length) {
@@ -111,7 +111,7 @@
                 [ranked]="true"
                 [sort]="mostAbsences"
                 [limit]="10"
-                (download)="exportStudents(st)"
+                (download)="statsExport.exportStudents(st)"
               />
             }
           }
@@ -123,7 +123,7 @@
             [columns]="enrolmentColumns()"
             [rows]="st.enrolments.rows"
             [rowKey]="enrolmentKey"
-            (download)="exportEnrolments(st)"
+            (download)="statsExport.exportEnrolments(st)"
           />
         </div>
       }

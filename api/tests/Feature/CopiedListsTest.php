@@ -96,9 +96,9 @@ class CopiedListsTest extends TestCase
     public function test_the_pictures_the_browser_shrinks_fit(): void
     {
         $this->assertLessThanOrEqual($this->rule('Support/Events/EventWriter.php#poster'),
-            $this->number('MAX_POSTER_CHARS', 'pages/manager/events/event-edit/poster-image.service.ts'));
+            $this->maxChars('pages/manager/events/event-edit/event-poster-input/poster.config.ts'));
         $this->assertLessThanOrEqual($this->rule('Http/Controllers/Manager/SettingsController.php#logo'),
-            $this->number('MAX_LOGO_CHARS', 'pages/manager/settings/logo-image.service.ts'));
+            $this->maxChars('pages/manager/settings/appearance-tab/logo.config.ts'));
         $this->assertLessThanOrEqual($this->rule('Support/Events/EventWriter.php#dates'),
             $this->number('MAX_REPEATS', 'pages/manager/events/event-edit/repeat.utils.ts'));
     }
@@ -139,6 +139,14 @@ class CopiedListsTest extends TestCase
     private function number(string $constant, string $file): int
     {
         $this->assertSame(1, preg_match("/const $constant = ([\\d_]+);/", $this->web($file), $found), $constant);
+
+        return (int) str_replace('_', '', $found[1]);
+    }
+
+    /** The longest picture the browser sends, from its shrinking options. */
+    private function maxChars(string $file): int
+    {
+        $this->assertSame(1, preg_match('/maxChars: ([\d_]+),/', $this->web($file), $found), $file);
 
         return (int) str_replace('_', '', $found[1]);
     }

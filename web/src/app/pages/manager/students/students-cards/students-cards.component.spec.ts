@@ -38,10 +38,10 @@ describe('StudentsCardsComponent', () => {
   it('shows the disciplines and how many classes, or the disciplines of the term before', () => {
     const { rows } = render();
     expect(textOf(rows[0])).toContain('BA');
-    expect(textOf(rows[0])).toContain('students.classCount.other');
+    expect(textOf(rows[0])).toContain('count.classes.other');
     expect(rows[1].querySelector('[data-slot="discipline-badge"]')).toBeNull();
     const before = rows[3].querySelector('[data-slot="discipline-badge"]')!;
     expect(before.classList).toContain('opacity-50');
-    expect(textOf(rows[3])).not.toContain('students.classCount');
+    expect(textOf(rows[3])).not.toContain('count.classes');
   });
 });

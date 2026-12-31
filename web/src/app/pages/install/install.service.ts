@@ -1,6 +1,7 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { ApiHttpService } from '../../core/api-http.service';
 
 export interface Requirement {
   key: string;
@@ -39,11 +40,13 @@ export interface InstallRequest {
 /** The install endpoints, only answered before the school is installed. */
 @Injectable({ providedIn: 'root' })
 export class InstallService {
-  private readonly http = inject(HttpClient);
+  private readonly http = inject(ApiHttpService);
+  /** For the two files that aren't the API's. */
+  private readonly files = inject(HttpClient);
 
   /** What the server has and lacks to run the app. Also creates the setup code file. */
   status(): Promise<InstallStatus> {
-    return firstValueFrom(this.http.get<InstallStatus>('api/install/status'));
+    return this.http.get<InstallStatus>('install/status');
   }
 
   /**
@@ -54,22 +57,22 @@ export class InstallService {
    */
   async privateFilesOpen(): Promise<boolean> {
     const read = (path: string) =>
-      firstValueFrom(this.http.get(path, { responseType: 'text' })).catch(() => '');
+      firstValueFrom(this.files.get(path, { responseType: 'text' })).catch(() => '');
     const [env, composer] = await Promise.all([read('api/.env'), read('api/composer.json')]);
     return env.includes('APP_KEY=') || composer.includes('"twist-and-click/api"');
   }
 
   /** Fails with a validation error when the setup code is wrong. */
   checkCode(setupCode: string): Promise<unknown> {
-    return firstValueFrom(this.http.post('api/install/code', { setup_code: setupCode }));
+    return this.http.post('install/code', { setup_code: setupCode });
   }
 
   /** Tries the MySQL connection; fails with a validation error that says what is wrong. */
   checkDatabase(setupCode: string, db: InstallRequest['db']): Promise<unknown> {
-    return firstValueFrom(this.http.post('api/install/database', { setup_code: setupCode, db }));
+    return this.http.post('install/database', { setup_code: setupCode, db });
   }
 
   install(request: InstallRequest): Promise<unknown> {
-    return firstValueFrom(this.http.post('api/install', request));
+    return this.http.post('install', request);
   }
 }

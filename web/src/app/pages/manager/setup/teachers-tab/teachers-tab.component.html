@@ -110,7 +110,7 @@
           <div class="min-w-0 flex-1">
             <p class="font-semibold">{{ n.name }}</p>
             <p class="text-muted-foreground text-sm">
-              {{ countKey('teachers.classCount', n.classes) | translate: { n: n.classes } }}
+              {{ countKey('count.classes', n.classes) | translate: { n: n.classes } }}
             </p>
           </div>
           <button hlmBtn variant="outline" size="sm" (click)="add(n.name)">

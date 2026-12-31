@@ -24,10 +24,17 @@ export interface Loader<T> {
   reload(): Promise<void>;
 }
 
+interface LoaderOptions {
+  keep?: boolean;
+  whenBack?: boolean;
+  again?: () => unknown;
+}
+
 /**
- * Loads something for a page, and again whenever what it depends on (`params`)
- * changes. Only the answer to the last request counts: one that comes late,
- * after moving on to another week or term, or leaving the page, is dropped.
+ * Loads something for a page: `loader(load)` once, `loader(params, load)`
+ * again whenever what it depends on (`params`) changes. Only the answer to the
+ * last request counts: one that comes late, after moving on to another week or
+ * term, or leaving the page, is dropped.
  *
  * What was on screen goes when `params` changes, since it is about something
  * else; with `keep` it stays until the new answer comes. `params` should give a
@@ -35,13 +42,25 @@ export interface Loader<T> {
  *
  * With `whenBack` it also loads again when they come back to the app or open a
  * notification: for the pages notifications open, never for one with a form
- * that would lose what was typed.
+ * that would lose what was typed. With `again`, when that value changes: for a
+ * list that its page tells about changes made elsewhere.
  */
 export function loader<P, T>(
   params: () => P,
   load: (params: P) => Promise<T>,
-  options: { keep?: boolean; whenBack?: boolean } = {},
+  options?: LoaderOptions,
+): Loader<T>;
+export function loader<T>(load: () => Promise<T>, options?: LoaderOptions): Loader<T>;
+export function loader<P, T>(
+  first: (() => P) | (() => Promise<T>),
+  second?: ((params: P) => Promise<T>) | LoaderOptions,
+  third?: LoaderOptions,
 ): Loader<T> {
+  // Without params, what is given first is the loading itself.
+  const alone = typeof second !== 'function';
+  const params = alone ? () => null as P : (first as () => P);
+  const load = alone ? (first as () => Promise<T>) : second;
+  const options = (alone ? second : third) ?? {};
   const notify = inject(NotifyService);
   const wanted = computed(params);
   const value = signal<T | undefined>(undefined);
@@ -75,15 +94,21 @@ export function loader<P, T>(
     wanted();
     untracked(() => void run(false));
   });
-  if (options.whenBack) {
-    const { visits } = inject(SchoolClockService);
-    let seen = visits();
+  /** Loads the same again when `signal` changes, not for the value it starts with. */
+  const againWhen = (signal: () => unknown, load: () => unknown) => {
+    let seen: unknown;
+    let started = false;
     effect(() => {
-      if (visits() === seen) return;
-      seen = visits();
-      // A phone just woken may have no connection yet: what is on screen stays, and nothing is said.
-      untracked(() => void (loading() || run(true, true)));
+      const now = signal();
+      if (started && now !== seen) untracked(load);
+      seen = now;
+      started = true;
     });
+  };
+  if (options.again) againWhen(options.again, () => run(true));
+  if (options.whenBack) {
+    // A phone just woken may have no connection yet: what is on screen stays, and nothing is said.
+    againWhen(inject(SchoolClockService).visits, () => loading() || run(true, true));
   }
   inject(DestroyRef).onDestroy(() => last++);
 

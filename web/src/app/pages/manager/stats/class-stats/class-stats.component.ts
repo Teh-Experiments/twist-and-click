@@ -3,15 +3,15 @@ import { Router } from '@angular/router';
 import { LanguageService } from '../../../../core/language.service';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { StatsApiService } from '../../../../core/stats-api.service';
-import { ClassSessionStats, ClassStatsDetail } from '../../../../core/school.model';
+import { ClassSessionStats } from '../../../../core/school.model';
 import { FORM } from '../../../../shared/form.imports';
 import { loader } from '../../../../shared/loader.utils';
 import { UI } from '../../../../shared/ui.imports';
 import { StatsTableComponent } from '../../../../shared/stats-table/stats-table.component';
 import { StatsSort } from '../../../../shared/stats-table/stats-table.model';
 import { StatsExportService } from '../stats-export.service';
-import { StatsDetailService } from '../stats-detail.service';
 import { StatsService } from '../stats.service';
+import { ClassStatsService } from './class-stats.service';
 import { optionsFrom } from '../../../../shared/forms/select/select.utils';
 import { countKey } from '../../../../shared/labels.utils';
 
@@ -32,9 +32,9 @@ export class ClassStatsComponent {
   private readonly setupApi = inject(SetupApiService);
   private readonly statsApi = inject(StatsApiService);
   private readonly router = inject(Router);
-  private readonly statsService = inject(StatsService);
-  private readonly statsExport = inject(StatsExportService);
-  private readonly statsDetail = inject(StatsDetailService);
+  protected readonly statsService = inject(StatsService);
+  protected readonly statsExport = inject(StatsExportService);
+  private readonly columns = inject(ClassStatsService);
   private readonly language = inject(LanguageService);
 
   /** From the route. */
@@ -42,10 +42,7 @@ export class ClassStatsComponent {
   /** The term from the address (?term=). */
   readonly term = input<string>();
 
-  private readonly loadedTerms = loader(
-    () => true,
-    () => this.setupApi.terms(),
-  );
+  private readonly loadedTerms = loader(() => this.setupApi.terms());
   protected readonly terms = computed(() => this.loadedTerms.value() ?? []);
   /** The class in the address, in the term it says or the current one. */
   private readonly loadedDetail = loader(
@@ -75,17 +72,17 @@ export class ClassStatsComponent {
   // The columns follow the language, for dates and role names.
   protected readonly sessionColumns = computed(() => {
     const d = this.detail();
-    this.language.current();
-    return d ? this.statsDetail.sessionColumns(d) : [];
+    this.language.follow();
+    return d ? this.columns.sessionColumns(d) : [];
   });
   protected readonly studentColumns = computed(() => {
     const d = this.detail();
-    this.language.current();
-    return d ? this.statsDetail.classStudentColumns(d) : [];
+    this.language.follow();
+    return d ? this.columns.studentColumns(d) : [];
   });
   protected readonly covererColumns = computed(() => {
     const d = this.detail();
-    return d ? this.statsDetail.covererColumns(d) : [];
+    return d ? this.columns.covererColumns(d) : [];
   });
   protected readonly sessionKey = (s: ClassSessionStats) => s.id;
   protected readonly studentKey = (s: { user_id: number }) => s.user_id;
@@ -103,21 +100,5 @@ export class ClassStatsComponent {
   /** The address says which term to load. */
   protected pick(term: number | null): void {
     this.router.navigate([], { queryParams: { term }, replaceUrl: true });
-  }
-
-  protected pct(v: number | null): string {
-    return this.statsService.pct(v);
-  }
-
-  exportSessions(d: ClassStatsDetail): void {
-    this.statsExport.exportClassSessions(d);
-  }
-
-  exportStudents(d: ClassStatsDetail): void {
-    this.statsExport.exportClassStudents(d);
-  }
-
-  exportCoverers(d: ClassStatsDetail): void {
-    this.statsExport.exportClassCoverers(d);
   }
 }

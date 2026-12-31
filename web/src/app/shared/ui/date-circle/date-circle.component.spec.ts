@@ -5,7 +5,7 @@ import { DateCircleComponent } from './date-circle.component';
 @Component({
   imports: [DateCircleComponent],
   template:
-    '<app-date-circle weekday="Mon" day="21" [tint]="tint()" [today]="today()" [holiday]="holiday()" />',
+    '<app-date-circle date="2026-12-21" [tint]="tint()" [today]="today()" [holiday]="holiday()" />',
 })
 class DateCircleHost {
   tint = signal<string | null>(null);
@@ -17,7 +17,7 @@ describe('DateCircleComponent', () => {
   it('colours the day: plain, by discipline, a holiday, or today', () => {
     const { el, host, fixture } = renderHost(DateCircleHost);
     const circle = el.querySelector<HTMLElement>('app-date-circle')!;
-    expect(textOf(el)).toContain('Mon');
+    expect(textOf(el)).toContain('lun');
     expect(textOf(el)).toContain('21');
     expect(circle.className).toContain('bg-muted');
     expect(circle.classList).not.toContain('tint');

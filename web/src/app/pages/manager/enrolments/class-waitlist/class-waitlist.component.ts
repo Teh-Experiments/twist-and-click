@@ -40,9 +40,9 @@ import { placeLabel, termsFor } from './waitlist-places.utils';
 export class ClassWaitlistComponent {
   readonly danceClass = input.required<ClassWithCounts>();
   readonly students = input.required<Student[]>();
-  /** Bumped by the page when enrolments changed elsewhere. */
+  /** Raised by the page after any change to the class: the list loads again. */
   readonly version = input(0);
-  /** Emitted after any change: a place given is a student more in the class. */
+  /** Something changed here, or was refused because it had already: the page raises `version`. */
   readonly changed = output<void>();
 
   private readonly api = inject(WaitlistApiService);
@@ -51,17 +51,13 @@ export class ClassWaitlistComponent {
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
   private readonly clock = inject(SchoolClockService);
-  protected readonly action = actionRunner(() => this.list.reload());
+  private readonly action = actionRunner();
+  protected readonly busy = computed(() => this.action.busy() || this.list.loading());
 
-  /** Again when someone joins or leaves the class, or changes role: they may have been on the list, or leave a place. */
   protected readonly list = loader(
-    () => {
-      const c = this.danceClass();
-      const { leader, follower, both, total } = c.counts;
-      return [c.id, c.waiting, c.expected, leader, follower, both, total, this.version()].join(':');
-    },
-    () => this.api.list(this.danceClass().id),
-    { keep: true },
+    () => this.danceClass().id,
+    (id) => this.api.list(id),
+    { again: this.version },
   );
   protected readonly entries = computed<WaitlistEntry[]>(() => this.list.value()?.data ?? []);
   /** Where each one can get a place. */
@@ -70,7 +66,7 @@ export class ClassWaitlistComponent {
   );
   protected readonly titleId = computed(() => `waitlist-${this.danceClass().id}`);
   protected readonly placesText = computed(() => {
-    this.language.current();
+    this.language.follow();
     return (this.list.value()?.terms ?? []).map((t) => placeLabel(t, this.translate)).join(' · ');
   });
 
@@ -127,7 +123,7 @@ export class ClassWaitlistComponent {
     }
     const { emails } = placed;
     if (emails && !emails.mail_configured && !emails.sent)
-      this.notify.error(null, 'waitlist.givenMailOff');
+      this.notify.failed('waitlist.givenMailOff');
     else this.notify.success(emails?.sent ? 'waitlist.givenTold' : 'waitlist.given');
     this.changed.emit();
   }
@@ -144,7 +140,7 @@ export class ClassWaitlistComponent {
 
   private async change(what: () => Promise<unknown>, done: string): Promise<boolean> {
     const worked = await this.action.run(what, done);
-    if (worked) this.changed.emit();
+    this.changed.emit();
     return worked;
   }
 }

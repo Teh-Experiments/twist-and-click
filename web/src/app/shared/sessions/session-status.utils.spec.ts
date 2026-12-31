@@ -1,15 +1,21 @@
-import { SessionCounts } from '../../core/school.model';
+import { RoleTally, SessionCounts } from '../../core/school.model';
 import { classSummary, counts, session } from '../../../testing/fixtures';
-import { comingText, hasStarted, isFinished, sessionStatus } from './session-status.utils';
+import {
+  comingText,
+  hasEnded,
+  hasStarted,
+  isFinished,
+  sessionStatus,
+} from './session-status.utils';
 
 describe('sessionStatus', () => {
   it('shows cancelled sessions, with holidays apart', () => {
-    expect(sessionStatus(session({ status: 'cancelled', cancel_reason: 'holiday' }))?.key).toBe(
-      'calendar.cancelledHoliday',
-    );
-    expect(sessionStatus(session({ status: 'cancelled', cancel_reason: 'manual' }))?.tone).toBe(
-      'danger',
-    );
+    expect(
+      sessionStatus(session({ status: 'cancelled', cancel_reason: 'holiday' }), counts())?.key,
+    ).toBe('calendar.cancelledHoliday');
+    expect(
+      sessionStatus(session({ status: 'cancelled', cancel_reason: 'manual' }), counts())?.tone,
+    ).toBe('danger');
   });
 
   it('says one missing student in the singular', () => {
@@ -33,37 +39,33 @@ describe('sessionStatus', () => {
       sessionStatus(session(), { ...missing, missing: { role: 'follower', count: 1 } }, true)?.key,
     ).toBe('dashboard.missingFollowerToday');
     expect(sessionStatus(session(), counts())?.key).toBe('dashboard.balanced');
-    expect(sessionStatus(session(), { enrolled: 4, missing: null })?.key).toBe(
-      'dashboard.balanced',
-    );
   });
 
   it('says how many have no role instead of calling it balanced', () => {
+    const all = (enrolled: RoleTally, missing: SessionCounts['missing']) =>
+      sessionStatus(session(), counts({ enrolled, coming: enrolled, missing }));
     const of = (total: number, missing: SessionCounts['missing'] = null) =>
-      sessionStatus(session(), {
-        enrolled: { leader: 4, follower: 4, both: 0, total },
-        missing,
-      });
+      all({ leader: 4, follower: 4, both: 0, total }, missing);
     expect(of(9)).toMatchObject({ key: 'dashboard.withoutRole.one', params: { n: 1 } });
     expect(of(10)).toMatchObject({ key: 'dashboard.withoutRole.other', tone: 'warning' });
     // Those without one who are not coming can't make up for anybody.
     const enrolled = { leader: 0, follower: 2, both: 0, total: 4 };
     const missing = { role: 'leader' as const, count: 2 };
     const short = (coming: typeof enrolled) =>
-      sessionStatus(session(), { enrolled, missing, coming })?.key;
+      sessionStatus(session(), counts({ enrolled, missing, coming }))?.key;
     expect(short({ ...enrolled, total: 2 })).toBe('dashboard.missingLeader');
     expect(short(enrolled)).toBe('dashboard.withoutRole.other');
     // One more can't make up for three missing leaders.
     expect(of(9, { role: 'leader', count: 3 })?.key).toBe('dashboard.missingLeader');
   });
 
-  it('shows nothing without counts, partner roles or students', () => {
-    expect(sessionStatus(session())).toBeNull();
+  it('shows nothing without partner roles or students', () => {
+    const none = { leader: 0, follower: 0, both: 0, total: 0 };
     const solo = session({
-      class: classSummary({ discipline: { id: 2, name: 'Tango', partnered: false } }),
+      class: classSummary({ discipline: { id: 2, name: 'Tango', partnered: false, colour: null } }),
     });
     expect(sessionStatus(solo, counts())).toBeNull();
-    expect(sessionStatus(session(), { enrolled: 0, missing: null })).toBeNull();
+    expect(sessionStatus(session(), counts({ enrolled: none, coming: none }))).toBeNull();
   });
 });
 
@@ -147,5 +149,13 @@ describe('isFinished', () => {
     expect(at('2026-12-18T19:59:00Z')).toBe(false);
     expect(at('2026-12-18T20:00:00Z')).toBe(true);
     expect(at('2026-12-19T20:00:00Z', 'cancelled')).toBe(false);
+  });
+});
+
+describe('hasEnded', () => {
+  it('counts a cancelled class too', () => {
+    const at = (iso: string) => hasEnded({ ends_at: '2027-01-10T20:00:00Z' }, Date.parse(iso));
+    expect(at('2027-01-10T19:59:00Z')).toBe(false);
+    expect(at('2027-01-10T20:00:00Z')).toBe(true);
   });
 });

@@ -2,7 +2,7 @@
   <app-page-header
     icon="iconoirMusicDoubleNote"
     tone="sky"
-    [title]="'student.myClasses' | translate"
+    [title]="'nav.myClasses' | translate"
     [subtitle]="'myClasses.subtitle' | translate"
   />
 
@@ -53,7 +53,7 @@
                 [item]="c"
                 [busy]="actions.busy()"
                 [absenceMax]="d.absence_limit?.max ?? null"
-                (report)="actions.report(c.next!, d.timezone)"
+                (report)="actions.report(c.next!)"
                 (withdraw)="actions.withdraw(c.next!)"
               />
             </li>
@@ -68,8 +68,8 @@
         class="mb-8"
         icon="iconoirMusicDoubleNote"
         tone="sky"
-        [title]="'student.noClasses' | translate"
-        [text]="'student.noClassesHelp' | translate"
+        [title]="'home.noClasses' | translate"
+        [text]="'home.noClassesHelp' | translate"
       />
     }
 

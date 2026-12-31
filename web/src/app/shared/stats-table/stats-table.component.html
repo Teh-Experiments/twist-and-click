@@ -28,7 +28,7 @@
         <table class="w-full table-fixed text-sm" [style.min-width.rem]="minWidth()">
           <colgroup>
             @if (ranked()) {
-              <col [style.width.rem]="3" />
+              <col [style.width.rem]="rankWidth" />
             }
             @for (c of columns(); track c.key) {
               <col [style.width.rem]="width(c)" />
@@ -124,7 +124,7 @@
               </div>
               @if (mainColumn(); as m) {
                 <span class="shrink-0 text-sm font-semibold tabular">
-                  {{ m.translate ? (show(m, r.row) | translate) : show(m, r.row) }}
+                  {{ show(m, r.row) }}
                   @if (m.muted?.(r.row); as muted) {
                     <span class="text-muted-foreground font-normal">{{ muted }}</span>
                   }
@@ -139,9 +139,7 @@
                 @for (c of otherColumns(); track c.key) {
                   <span>
                     {{ c.label | translate }}
-                    <span class="text-foreground tabular">{{
-                      c.translate ? (show(c, r.row) | translate) : show(c, r.row)
-                    }}</span>
+                    <span class="text-foreground tabular">{{ show(c, r.row) }}</span>
                     @if (c.muted?.(r.row); as muted) {
                       {{ muted }}
                     }
@@ -263,9 +261,7 @@
           show(c, row)
         }}</a>
       } @else {
-        <span [class.font-semibold]="c.main">{{
-          c.translate ? (show(c, row) | translate) : show(c, row)
-        }}</span>
+        <span [class.font-semibold]="c.main">{{ show(c, row) }}</span>
       }
       @if (c.muted?.(row); as muted) {
         <span class="text-muted-foreground"> {{ muted }}</span>

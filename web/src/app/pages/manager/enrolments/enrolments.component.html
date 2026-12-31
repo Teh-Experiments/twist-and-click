@@ -35,7 +35,7 @@
   } @else if (!overview.value()) {
     <app-list-skeleton [count]="4" />
   } @else {
-    <app-partner-requests class="mb-6 empty:hidden" (answered)="refreshAll()" />
+    <app-partner-requests class="mb-6 empty:hidden" (answered)="refresh()" />
     @if (classes().length) {
       <app-room-finder class="mb-5" [classes]="classes()" [(search)]="search" />
     }
@@ -91,16 +91,13 @@
                     >
                   } @else {
                     {{
-                      countKey('enrolments.total', c.counts.total)
-                        | translate: { n: c.counts.total }
+                      countKey('count.students', c.counts.total) | translate: { n: c.counts.total }
                     }}
                   }
                   @if (c.couples) {
                     <span data-testid="couples"
                       >·
-                      {{
-                        countKey('partners.couples', c.couples) | translate: { n: c.couples }
-                      }}</span
+                      {{ countKey('count.couples', c.couples) | translate: { n: c.couples } }}</span
                     >
                   }
                   @if (c.waiting) {
@@ -160,15 +157,15 @@
                   [termId]="termId()!"
                   [term]="term()"
                   [students]="students()"
-                  [version]="version()"
-                  (changed)="overview.reload()"
+                  [version]="version(c.id)"
+                  (changed)="refresh([c.id])"
                 />
                 @if (!termOver() && c.active) {
                   <app-class-waitlist
                     [danceClass]="c"
                     [students]="students()"
-                    [version]="version()"
-                    (changed)="refreshAll()"
+                    [version]="version(c.id)"
+                    (changed)="refresh([c.id])"
                   />
                 }
               </div>

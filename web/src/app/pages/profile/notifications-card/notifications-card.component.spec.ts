@@ -59,7 +59,7 @@ describe('NotificationsCardComponent', () => {
     push.test.mockResolvedValue(0);
     clickButton(el, 'push.test');
     await settle(fixture);
-    expect(notify.error).toHaveBeenCalledWith(null, 'push.testFailed');
+    expect(notify.failed).toHaveBeenCalledWith('push.testFailed');
   });
 
   it('has no list or test before any device, and nothing when there is nothing to choose', async () => {

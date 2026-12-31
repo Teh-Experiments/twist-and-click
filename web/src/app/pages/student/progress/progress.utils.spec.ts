@@ -83,7 +83,7 @@ describe('progress utils', () => {
           {
             ...day,
             kind: 'class',
-            discipline: { id: 2, name: 'Balboa' },
+            discipline: { id: 2, name: 'Balboa', colour: null },
             level: 'Beginners',
             start: '19:00',
           },
@@ -113,7 +113,7 @@ describe('progress utils', () => {
         .find((d) => d.date === '2027-01-05')!;
     const busy = drawn([
       at('21:00', { outcome: 'no_show' }),
-      at('18:00', { discipline: { id: 2, name: 'Balboa' } }),
+      at('18:00', { discipline: { id: 2, name: 'Balboa', colour: null } }),
       at('19:00'),
     ]);
     expect(busy).toMatchObject({ state: 'danced', danced: 2 });
@@ -134,7 +134,7 @@ describe('progress utils', () => {
       { id: 0, name: null, tint: null },
     ]);
     // A style of long ago that the last weeks do not show stays out.
-    const old = progress({ styles: [...progress().styles, { id: 9, name: 'Shag' }] });
+    const old = progress({ styles: [...progress().styles, { id: 9, name: 'Shag', colour: null }] });
     expect(legendStyles(old).map((s) => s.id)).toEqual([1, 2, 0]);
     const none = progress({ weeks: [], activity: { ...progress().activity, days: [] } });
     expect(legendStyles(none)).toEqual([]);

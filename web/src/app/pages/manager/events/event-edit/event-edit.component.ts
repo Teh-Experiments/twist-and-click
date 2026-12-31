@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { actionRunner } from '../../../../shared/action-runner.utils';
 import { applyEach, form, maxLength, required, validate } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { EventsApiService } from '../../../../core/events-api.service';
@@ -70,7 +71,8 @@ export class EventEditComponent {
   );
   protected readonly saved = signal<SchoolEvent | null>(null);
   protected readonly rooms = signal<Room[]>([]);
-  protected readonly busy = signal(false);
+  private readonly action = actionRunner();
+  protected readonly busy = computed(() => this.action.busy() || this.form().submitting());
   /** The state the next save gives the event, set by the button pressed. */
   protected readonly target = signal<EventState>('draft');
   /** undefined keeps the saved poster; null takes it away. */
@@ -200,7 +202,7 @@ export class EventEditComponent {
     const added = await repeatDates(this.dialogs, this.today(), this.model().dates);
     if (!added) return;
     if (added.length) this.model.update((m) => ({ ...m, dates: [...m.dates, ...added] }));
-    else this.notify.error(null, 'events.repeat.none');
+    else this.notify.failed('events.repeat.none');
   }
 
   /** Asks first: students see it cancelled at once, and may be emailed. */
@@ -214,59 +216,44 @@ export class EventEditComponent {
       tone: 'danger',
     });
     if (!sure) return;
-    this.busy.set(true);
-    try {
+    await this.action.run(async () => {
       // Only that: what was changed on the form stays there, not saved.
       const res = await this.api.update(this.saved()!.id, { state: 'cancelled', notify });
       this.list.invalidate();
       this.saved.set(res.data);
       this.model.update((m) => ({ ...m, notify: false }));
       this.notify.success(savedKey(false, res.emailed), { n: res.emailed });
-    } catch (err) {
-      this.notify.error(err);
-    } finally {
-      this.busy.set(false);
-    }
+    });
   }
 
   private async send(): Promise<void> {
-    this.busy.set(true);
-    try {
-      const poster = this.newPoster();
-      const picture = poster === undefined ? {} : { poster };
-      const old = this.saved();
-      const res = old
-        ? await this.api.update(old.id, {
-            ...changesIn(this.model(), this.target(), old),
-            ...picture,
-          })
-        : await this.api.create({ ...inputOf(this.model(), this.target()), ...picture });
-      this.list.invalidate();
-      this.saved.set(res.data);
-      this.newPoster.set(undefined);
-      this.model.set(formOf(res.data, null));
-      this.form().reset();
-      const published = old?.state !== 'published' && res.data.state === 'published';
-      this.notify.success(savedKey(published, res.emailed), { n: res.emailed });
-      if (!old) await this.router.navigate(['/manager/events', res.data.id], { replaceUrl: true });
-    } finally {
-      this.busy.set(false);
-    }
+    const poster = this.newPoster();
+    const picture = poster === undefined ? {} : { poster };
+    const old = this.saved();
+    const res = old
+      ? await this.api.update(old.id, {
+          ...changesIn(this.model(), this.target(), old),
+          ...picture,
+        })
+      : await this.api.create({ ...inputOf(this.model(), this.target()), ...picture });
+    this.list.invalidate();
+    this.saved.set(res.data);
+    this.newPoster.set(undefined);
+    this.model.set(formOf(res.data, null));
+    this.form().reset();
+    const published = old?.state !== 'published' && res.data.state === 'published';
+    this.notify.success(savedKey(published, res.emailed), { n: res.emailed });
+    if (!old) await this.router.navigate(['/manager/events', res.data.id], { replaceUrl: true });
   }
 
   protected async duplicate(): Promise<void> {
-    this.busy.set(true);
-    try {
+    await this.action.run(async () => {
       const copy = await this.api.duplicate(this.saved()!.id);
       this.list.invalidate();
       this.notify.success('events.form.duplicated');
       // The copy opens as any other event.
       await this.router.navigate(['/manager/events', copy.data.id]);
-    } catch (err) {
-      this.notify.error(err);
-    } finally {
-      this.busy.set(false);
-    }
+    });
   }
 
   protected async remove(): Promise<void> {
@@ -277,16 +264,11 @@ export class EventEditComponent {
       tone: 'danger',
     });
     if (!sure) return;
-    this.busy.set(true);
-    try {
+    await this.action.run(async () => {
       await this.api.remove(this.saved()!.id);
       this.list.invalidate();
       this.notify.success('common.deleted');
       await this.router.navigateByUrl('/manager/events');
-    } catch (err) {
-      this.notify.error(err);
-    } finally {
-      this.busy.set(false);
-    }
+    });
   }
 }

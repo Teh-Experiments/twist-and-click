@@ -12,7 +12,7 @@ import { RoomFinderComponent } from './room-finder.component';
 describe('RoomFinderComponent', () => {
   const solo = classWithCounts({
     id: 12,
-    discipline: { id: 3, name: 'Solo jazz', partnered: false },
+    discipline: { id: 3, name: 'Solo jazz', partnered: false, colour: null },
     level: { id: 30, name: 'Open', position: 1 },
   });
 

@@ -16,10 +16,6 @@ describe('pageWindow', () => {
     expect(pageWindow(3, 10)).toEqual([1, 2, 3, 4, null, 10]);
     expect(pageWindow(8, 10)).toEqual([1, null, 7, 8, 9, 10]);
   });
-
-  it('can show more neighbours', () => {
-    expect(pageWindow(6, 12, 2)).toEqual([1, null, 4, 5, 6, 7, 8, null, 12]);
-  });
 });
 
 describe('pageCount', () => {

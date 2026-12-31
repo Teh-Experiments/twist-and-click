@@ -1,21 +1,20 @@
 import { Component, booleanAttribute, computed, inject, input, output } from '@angular/core';
 import { LanguageService } from '../../../../../core/language.service';
 import { SchoolClockService } from '../../../../../core/school-clock.service';
-import { SessionService } from '../../../../../core/session.service';
 import { DanceRole, Enrolment, PriceUnit, Term } from '../../../../../core/school.model';
 import { weekdayNames } from '../../../../../shared/dates.utils';
 import { disciplineTint } from '../../../../../shared/discipline-colour.utils';
-import { changedRole, enrolmentSpan } from '../../../../../shared/enrolment.utils';
+import { enrolmentSpan } from '../../../../../shared/enrolment.utils';
 import { SelectComponent } from '../../../../../shared/forms/select/select.component';
 import { keyedOptions } from '../../../../../shared/forms/select/select.utils';
 import { ROLES } from '../../../../../shared/labels.utils';
-import { formatMoney, priceUnitOf } from '../../../../../shared/money.utils';
+import { schoolMoney } from '../../../../../shared/money.utils';
 import {
-  bundledClasses,
   classPriceOptions,
   planChoices,
   priceEach,
 } from '../../../../../shared/plan-options.utils';
+import { EnrolmentDatesComponent } from '../../../../../shared/enrolment-dates/enrolment-dates.component';
 import { UI } from '../../../../../shared/ui.imports';
 
 /**
@@ -28,7 +27,7 @@ import { UI } from '../../../../../shared/ui.imports';
  */
 @Component({
   selector: 'app-student-classes',
-  imports: [UI, SelectComponent],
+  imports: [UI, EnrolmentDatesComponent, SelectComponent],
   host: { class: 'block' },
   templateUrl: './student-classes.component.html',
   styleUrl: './student-classes.component.scss',
@@ -36,10 +35,11 @@ import { UI } from '../../../../../shared/ui.imports';
 export class StudentClassesComponent {
   private readonly language = inject(LanguageService);
   private readonly today = inject(SchoolClockService).today;
-  private readonly session = inject(SessionService);
 
   readonly items = input.required<Enrolment[]>();
   readonly editable = input(false, { transform: booleanAttribute });
+  /** Something is being saved: what changes a class waits. */
+  readonly busy = input(false);
   /** For their price options, when editable. */
   readonly terms = input<Term[]>([]);
   readonly remove = output<Enrolment>();
@@ -51,18 +51,14 @@ export class StudentClassesComponent {
   /** Choose, change or unlink their partner in the class. */
   readonly editPartner = output<Enrolment>();
 
-  protected readonly money = (amount: number) =>
-    formatMoney(amount, this.session.school()?.currency ?? 'EUR', this.language.current());
+  protected readonly money = schoolMoney();
   protected readonly roleOptions = keyedOptions(ROLES, 'roles.');
 
   private readonly weekdays = computed(() => weekdayNames(this.language.current(), 'short'));
-  private readonly bundled = computed(() =>
-    bundledClasses(this.items(), (e) => this.termOf(e), this.today()),
-  );
   protected readonly rows = computed(() =>
     this.items().map((e) => {
       const dates = enrolmentSpan(e, this.language.current(), this.today());
-      const term = this.termOf(e);
+      const term = this.terms().find((t) => t.id === e.term_id);
       const prices = classPriceOptions(term, e.dance_class_id);
       const open = this.editable() && !dates.ended;
       const partner = !dates.ended ? (e.partner ?? null) : null;
@@ -71,10 +67,6 @@ export class StudentClassesComponent {
         tint: disciplineTint(e.class!.discipline),
         weekday: this.weekdays()[e.class!.weekday - 1],
         dates,
-        /** Out of the class, or still in it with another role. */
-        leftKey: changedRole(e, this.items(), this.today())
-          ? 'enrolments.changedRole'
-          : 'enrolments.leftOn',
         pickRole: open && e.class!.discipline.partnered,
         /** Partnered and still running: its partner shows, and can be chosen when editable. */
         partner,
@@ -85,13 +77,8 @@ export class StudentClassesComponent {
             ? { unit: prices[0].price_unit, amount: priceEach(prices[0], !!partner) }
             : null,
         /** A bundle of the term is charged instead of what this class costs alone. */
-        bundled: open && this.bundled().has(e.id),
-        plan: priceUnitOf(e, term),
+        bundled: open && !!e.bundled,
       };
     }),
   );
-
-  private termOf(e: Enrolment): Term | undefined {
-    return this.terms().find((t) => t.id === e.term_id);
-  }
 }

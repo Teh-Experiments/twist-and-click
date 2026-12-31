@@ -35,7 +35,7 @@ class Host {
   readonly rooms = ROOMS;
   readonly terms: SelectOption<string>[] = [
     { value: 'a', key: 'terms.spring' },
-    { value: 'b', key: 'settings.weeks', params: { n: 3 } },
+    { value: 'b', key: 'count.weeks', params: { n: 3 } },
   ];
   readonly term = signal<string | null>('zzz');
   readonly off = signal(false);
@@ -144,8 +144,8 @@ describe('SelectComponent', () => {
 
   it('works as a picker, with translated labels', async () => {
     const { el, host } = await render();
-    expect(optionsOf(el, '#term')).toEqual(['terms.spring', 'settings.weeks']);
-    choose(el, '#term', 'settings.weeks');
+    expect(optionsOf(el, '#term')).toEqual(['terms.spring', 'count.weeks']);
+    choose(el, '#term', 'count.weeks');
     expect(host.term()).toBe('b');
   });
 

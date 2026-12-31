@@ -36,7 +36,7 @@ const leads = [{ discipline_id: classSummary().discipline.id, role: 'leader' as 
     [students]="students"
     [version]="version()"
     [term]="term()"
-    (changed)="changes = changes + 1"
+    (changed)="changed()"
   />`,
 })
 class Host {
@@ -52,6 +52,12 @@ class Host {
     student({ id: 24, name: 'Inés', email: 'ines2@example.com', roles: leads }),
   ];
   changes = 0;
+
+  /** As the page does: the list loads again. */
+  changed() {
+    this.changes++;
+    this.version.update((v) => v + 1);
+  }
 }
 
 describe('RosterComponent', () => {
@@ -63,12 +69,12 @@ describe('RosterComponent', () => {
       roster,
       enrol: UNUSED,
       changePlan: UNUSED,
-      updateEnrolmentDates: UNUSED,
+      changeDates: UNUSED,
     });
     const couples = mockService(CouplesService, {
       edit: true,
       changeRole: true,
-      remove: { ended: true },
+      remove: true,
     });
     const notify = mockNotify();
     TestBed.configureTestingModule({
@@ -104,8 +110,7 @@ describe('RosterComponent', () => {
     const roster = vi.fn().mockResolvedValue({
       data: [
         enrolment({ id: 30, price_unit: 'quarter' }),
-        // An option the term no longer offers: its default.
-        enrolment({ id: 31, user_id: 21, price_unit: 'week' }),
+        enrolment({ id: 31, user_id: 21, price_unit: 'month' }),
       ],
     });
     const { fixture, el, host, api } = await render(roster);
@@ -136,7 +141,10 @@ describe('RosterComponent', () => {
   it('gives whoever has a partner their half of the price for a couple', async () => {
     const partner = { couple_id: 1, user_id: 21, name: 'Iván' };
     const roster = vi.fn().mockResolvedValue({
-      data: [enrolment({ id: 30, partner }), enrolment({ id: 31, user_id: 22, partner: null })],
+      data: [
+        enrolment({ id: 30, price_unit: 'month', partner }),
+        enrolment({ id: 31, user_id: 22, price_unit: 'month', partner: null }),
+      ],
     });
     const { fixture, el, host } = await render(roster);
     host.term.set(
@@ -223,7 +231,7 @@ describe('RosterComponent', () => {
 
     host.danceClass.set(
       classWithCounts({
-        ...classSummary({ discipline: { id: 2, name: 'Tango', partnered: false } }),
+        ...classSummary({ discipline: { id: 2, name: 'Tango', partnered: false, colour: null } }),
       }),
     );
     await settle(fixture);
@@ -234,7 +242,7 @@ describe('RosterComponent', () => {
     const { fixture, el, host, api } = await render();
     host.danceClass.set(
       classWithCounts({
-        ...classSummary({ discipline: { id: 2, name: 'Tango', partnered: false } }),
+        ...classSummary({ discipline: { id: 2, name: 'Tango', partnered: false, colour: null } }),
       }),
     );
     await settle(fixture);
@@ -350,17 +358,6 @@ describe('RosterComponent', () => {
     expect(textOf(el)).not.toContain('enrolments.leftOn');
   });
 
-  it('says when a removed student keeps the classes already held', async () => {
-    const { fixture, el, notify, couples } = await render();
-    couples.remove.mockResolvedValueOnce(null);
-    clickButton(el, 'enrolments.remove');
-    await settle(fixture);
-    expect(notify.success).not.toHaveBeenCalled();
-    clickButton(el, 'enrolments.remove');
-    await settle(fixture);
-    expect(notify.success).toHaveBeenCalledWith('enrolments.endedToast');
-  });
-
   it('corrects the dates', async () => {
     const { fixture, el, api, host } = await render(
       undefined,
@@ -368,7 +365,7 @@ describe('RosterComponent', () => {
     );
     clickButton(el, 'enrolments.datesTitle');
     await settle(fixture);
-    expect(api.updateEnrolmentDates).toHaveBeenCalledWith(40, {
+    expect(api.changeDates).toHaveBeenCalledWith(40, {
       starts_on: '2026-09-08',
       ends_on: null,
     });
@@ -386,7 +383,7 @@ describe('RosterComponent', () => {
   });
 
   it('reports failures and says when the class is empty', async () => {
-    const { fixture, el, notify, couples } = await render(vi.fn().mockResolvedValue({ data: [] }));
+    const { fixture, el, couples, notify } = await render(vi.fn().mockResolvedValue({ data: [] }));
     expect(textOf(el)).toContain('enrolments.emptyClass');
     couples.remove.mockRejectedValue(new Error('x'));
     await fixture.debugElement.children[0].componentInstance.remove(enrolment());
@@ -440,7 +437,7 @@ describe('RosterComponent', () => {
     expect(api.enrol).toHaveBeenLastCalledWith(
       expect.objectContaining({ user_id: 21, partner: { user_id: 23 } }),
     );
-    expect(host.changes).toBe(1);
+    expect(host.changes).toBe(2);
     expect(el.querySelectorAll('form input')).toHaveLength(1);
     expect(el.querySelector<HTMLInputElement>('form input')!.value).toBe('');
   });
@@ -473,7 +470,7 @@ describe('RosterComponent', () => {
     const roster = vi.fn().mockResolvedValue({
       data: [enrolment({ partner }), enrolment({ id: 41, user_id: 23 })],
     });
-    const { fixture, el, host, couples, notify } = await render(roster);
+    const { fixture, el, host, couples } = await render(roster);
     const rows = el.querySelectorAll<HTMLElement>('ul li');
     expect(textOf(rows[0])).toContain('partners.with');
     clickButton(rows[0], 'partners.with');
@@ -491,7 +488,6 @@ describe('RosterComponent', () => {
     clickButton(el, 'enrolments.remove');
     await settle(fixture);
     expect(couples.remove).toHaveBeenCalledWith(enrolment({ partner }), 'Eva Ruiz');
-    expect(notify.success).toHaveBeenCalledWith('enrolments.endedToast');
   });
 
   it('puts a dropdown back when its choice is refused or taken back', async () => {

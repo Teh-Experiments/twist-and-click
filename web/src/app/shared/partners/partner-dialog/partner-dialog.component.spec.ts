@@ -33,7 +33,7 @@ describe('PartnerDialogComponent', () => {
   async function render(own: Partial<Enrolment> = {}, over: Record<string, unknown> = {}) {
     const mine = enrolment(own);
     const api = mockServices([StudentsApiService, EnrolmentsApiService], {
-      students: studentList(people),
+      list: studentList(people),
       roster: {
         data: [
           mine,
@@ -127,7 +127,7 @@ describe('PartnerDialogComponent', () => {
     const { el, fixture, couples, api, ref } = await render({
       partner: { couple_id: 5, user_id: 21, name: 'Iván Sanz' },
     });
-    expect(api.students).not.toHaveBeenCalled();
+    expect(api.list).not.toHaveBeenCalled();
     expect(textOf(el)).toContain('partners.together');
     clickButton(el, 'partners.swap');
     await settle(fixture);
@@ -142,7 +142,7 @@ describe('PartnerDialogComponent', () => {
   });
 
   it('says when the students cannot be loaded', async () => {
-    const { el } = await render({}, { students: vi.fn().mockRejectedValue(new Error('down')) });
+    const { el } = await render({}, { list: vi.fn().mockRejectedValue(new Error('down')) });
     expect(el.querySelector('[role=alert]')).not.toBeNull();
   });
 });

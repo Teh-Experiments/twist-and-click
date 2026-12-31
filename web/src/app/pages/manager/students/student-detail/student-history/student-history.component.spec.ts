@@ -69,7 +69,7 @@ describe('StudentHistoryComponent', () => {
     const { terms } = render();
     const folded = terms[0].querySelector<HTMLElement>('[data-testid=past-absences]')!;
     expect(textOf(folded.querySelector<HTMLElement>('summary')!)).toMatch(
-      /students\.history\.absences\.other\s*· students\.history\.late/,
+      /count\.absences\.other\s*· students\.history\.late/,
     );
     expect(folded.querySelectorAll('app-absence-list li').length).toBe(2);
     expect(textOf(terms[1])).toContain('students.history.noAbsences');

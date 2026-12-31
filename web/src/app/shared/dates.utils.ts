@@ -60,6 +60,14 @@ export function formatDate(
   return new Intl.DateTimeFormat(lang, opts).format(fromIsoDate(iso));
 }
 
+/** Short weekday and day number of a date, without the dot some languages put: "mar" and "22". */
+export function dayParts(iso: string, lang: string): { weekday: string; day: string } {
+  return {
+    weekday: formatDate(iso, lang, { weekday: 'short' }).replace('.', ''),
+    day: String(fromIsoDate(iso).getDate()),
+  };
+}
+
 /** "HH:MM" plus minutes, as "HH:MM". */
 export function addMinutes(time: string, minutes: number): string {
   const [h, m] = time.split(':').map(Number);
@@ -142,4 +150,9 @@ export function namesMonths(name: string, from: string, to: string, langs: reado
       [from, to].every((day) => words.includes(plain(formatDate(day, lang, { month: 'short' })))),
     )
   );
+}
+
+/** Whether one moment comes after another, however the API writes each ("...Z" or "...+00:00"). */
+export function isLater(a: string, b: string): boolean {
+  return Date.parse(a) > Date.parse(b);
 }

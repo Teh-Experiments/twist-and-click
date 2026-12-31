@@ -16,7 +16,7 @@
   } @else if (stats(); as st) {
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" [class.opacity-60]="loading()">
       <app-number-tile
-        [value]="pct(st.totals.attendance)"
+        [value]="statsService.pct(st.totals.attendance)"
         [label]="'stats.attendance' | translate"
         icon="iconoirGroup"
         tone="sky"
@@ -78,7 +78,7 @@
       [columns]="classColumns()"
       [rows]="st.classes"
       [rowKey]="classKey"
-      (download)="exportClasses(st)"
+      (download)="statsExport.exportStudentClasses(st)"
     />
 
     @if (weekPoints().length > 1) {
@@ -107,7 +107,7 @@
       [sort]="latestFirst"
       [limit]="10"
       [csv]="st.spots.length > 0"
-      (download)="exportSpots(st)"
+      (download)="statsExport.exportStudentSpots(st)"
     />
   } @else {
     <app-list-skeleton [count]="3" />

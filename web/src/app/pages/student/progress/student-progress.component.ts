@@ -135,10 +135,10 @@ export class StudentProgressComponent {
   /** Their run of weeks now and their longest, among the personal bests, when achievements are on. */
   protected readonly runBest = computed(() => {
     const run = this.badges.board()?.run;
-    this.language.current();
+    this.language.follow();
     if (!run || run.longest === 0) return [];
     const weeks = (n: number) =>
-      this.translate.instant(countKey('badges.weeks', n), { n }) as string;
+      this.translate.instant(countKey('count.weeks', n), { n }) as string;
     return [
       {
         icon: 'iconoirFireFlame',

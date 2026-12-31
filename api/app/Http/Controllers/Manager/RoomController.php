@@ -31,6 +31,7 @@ class RoomController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $request->validate(['usage' => ['sometimes', 'boolean']]);
         $rooms = Room::query()->orderBy('name')->get();
         if (! $request->boolean('usage')) {
             return response()->json($rooms);

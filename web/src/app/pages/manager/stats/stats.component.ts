@@ -42,8 +42,8 @@ export class StatsComponent {
   protected readonly countKey = countKey;
   private readonly setupApi = inject(SetupApiService);
   private readonly statsApi = inject(StatsApiService);
-  private readonly statsService = inject(StatsService);
-  private readonly statsExport = inject(StatsExportService);
+  protected readonly statsService = inject(StatsService);
+  protected readonly statsExport = inject(StatsExportService);
   private readonly router = inject(Router);
 
   /** The term from the address (?term=), so coming back from a class keeps it. */
@@ -55,15 +55,12 @@ export class StatsComponent {
   protected readonly tab = computed(() => (this.view() === 'income' ? 'income' : 'attendance'));
   protected readonly language = inject(LanguageService);
 
-  private readonly loadedTerms = loader(
-    () => true,
-    () => this.setupApi.terms(),
-  );
+  private readonly loadedTerms = loader(() => this.setupApi.terms());
   protected readonly terms = computed(() => this.loadedTerms.value() ?? []);
-  /** The statistics of the term in the address, or of the current one. */
+  /** The statistics of the term in the address, or of the current one: only for their tab. */
   private readonly loadedStats = loader(
-    () => Number(this.term()) || undefined,
-    (id) => this.statsApi.stats(id),
+    () => (this.tab() === 'attendance' ? { term: Number(this.term()) || undefined } : null),
+    async (asked) => (asked ? this.statsApi.stats(asked.term) : null),
     { keep: true },
   );
   protected readonly stats = computed(() => this.loadedStats.value() ?? null);
@@ -90,7 +87,7 @@ export class StatsComponent {
 
   // The columns follow the language, for the day names and decimals.
   protected readonly classColumns = computed(() => {
-    this.language.current();
+    this.language.follow();
     return this.statsService.classColumns(this.stats()?.term.id ?? 0);
   });
   protected readonly studentColumns = computed(() =>
@@ -106,7 +103,7 @@ export class StatsComponent {
   protected readonly enrolmentKey = (r: TermStats['enrolments']['rows'][number]) => r.class.id;
 
   protected readonly weekPoints = computed<LinePoint[]>(() => {
-    this.language.current();
+    this.language.follow();
     return this.statsService.weekPoints(this.stats());
   });
 
@@ -131,21 +128,5 @@ export class StatsComponent {
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
-  }
-
-  protected pct(v: number | null): string {
-    return this.statsService.pct(v);
-  }
-
-  exportClasses(st: TermStats): void {
-    this.statsExport.exportClasses(st);
-  }
-
-  exportStudents(st: TermStats): void {
-    this.statsExport.exportStudents(st);
-  }
-
-  exportEnrolments(st: TermStats): void {
-    this.statsExport.exportEnrolments(st);
   }
 }

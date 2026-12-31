@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
@@ -9,8 +9,7 @@ import { TermWrapUp } from '../../../core/models/engagement.model';
 import { NotifyService } from '../../../core/notify.service';
 import { StudentApiService } from '../../../core/student-api.service';
 import { injectDialogData, injectDialogRef } from '../../../shared/dialog.service';
-import { TermCardService } from './term-card.service';
-import { CARD_HEIGHT, CARD_WIDTH, drawTermCard, readTheme } from './term-card.utils';
+import { CARD_HEIGHT, CARD_WIDTH, cardText, drawTermCard, readTheme } from './term-card.utils';
 
 export interface TermCardData {
   /** The term to draw; without it, the one Home offers (or the current one). */
@@ -35,7 +34,7 @@ export class TermCardDialogComponent implements OnInit, OnDestroy {
   private readonly api = inject(StudentApiService);
   private readonly notify = inject(NotifyService);
   private readonly language = inject(LanguageService);
-  private readonly cards = inject(TermCardService);
+  private readonly translate = inject(TranslateService);
 
   protected readonly wrapUp = signal<TermWrapUp | null>(null);
   /** The picture, as an address the page can show. */
@@ -65,7 +64,7 @@ export class TermCardDialogComponent implements OnInit, OnDestroy {
     canvas.height = CARD_HEIGHT;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('No canvas');
-    drawTermCard(ctx, this.cards.texts(w, this.language.current()), readTheme(document));
+    drawTermCard(ctx, cardText(w, this.language.current(), this.translate), readTheme(document));
     this.blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
     if (!this.blob) throw new Error('No image');
     this.image.set(URL.createObjectURL(this.blob));

@@ -85,18 +85,15 @@ export class PostDialogComponent {
     { submission: { action: (f) => sendForm(f, this.error, this.translate, () => this.send()) } },
   );
 
-  protected readonly options = loader(
-    () => true,
-    async () => {
-      const options = await this.api.options();
-      this.model.update((m) => ({
-        ...m,
-        kind: options.classes.length ? 'class' : 'practice',
-        discipline_id: options.styles.length === 1 ? options.styles[0].id : null,
-      }));
-      return options;
-    },
-  );
+  protected readonly options = loader(async () => {
+    const options = await this.api.options();
+    this.model.update((m) => ({
+      ...m,
+      kind: options.classes.length ? 'class' : 'practice',
+      discipline_id: options.styles.length === 1 ? options.styles[0].id : null,
+    }));
+    return options;
+  });
 
   protected readonly kinds: BoardKind[] = ['class', 'practice'];
   protected readonly classOptions = computed<SelectOption[]>(() =>

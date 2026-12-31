@@ -1,0 +1,127 @@
+<!-- Two columns from 1280 px; below that the side column comes after the main one. -->
+<div class="page grid grid-cols-1 items-start gap-x-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+  <div class="flex min-w-0 flex-col" data-testid="home-main">
+    <app-stage class="mb-5">
+      <header class="relative">
+        <h1 class="font-display text-[1.6rem] leading-tight font-bold tracking-tight sm:text-3xl">
+          {{ 'home.welcome' | translate: { name: firstName() } }}
+        </h1>
+        <p class="text-stage-muted mt-1 capitalize-first">{{ todayLabel() }}</p>
+      </header>
+
+      @if (failed()) {
+        <!-- Said below. -->
+      } @else if (!loaded()) {
+        <div class="mt-6 flex flex-col gap-3" aria-busy="true">
+          <hlm-skeleton class="h-3 w-24 bg-white/15" />
+          <hlm-skeleton class="h-12 w-40 bg-white/15" />
+          <hlm-skeleton class="h-4 w-3/5 bg-white/15" />
+        </div>
+      } @else if (next(); as s) {
+        <!-- The next class -->
+        <app-next-class
+          [session]="s"
+          [busy]="actions.busy()"
+          [absenceMax]="absenceMax()"
+          (report)="actions.report(s)"
+          (withdraw)="actions.withdraw(s)"
+          (release)="actions.release(s)"
+        />
+      }
+    </app-stage>
+
+    <app-welcome-card class="empty:hidden" />
+
+    @if (failed()) {
+      <app-load-failed class="mb-5" (retry)="retry()" />
+    } @else if (!loaded()) {
+      <app-list-skeleton [count]="3" />
+    } @else {
+      <!-- Someone asking to be their partner -->
+      <app-partner-asks />
+      <app-board-asks />
+
+      @if (!next()) {
+        @if (!classes().length) {
+          <app-empty
+            class="mb-5"
+            icon="iconoirMusicDoubleNote"
+            [title]="'home.noClasses' | translate"
+            [text]="'home.noClassesHelp' | translate"
+          />
+        } @else {
+          <app-empty
+            class="mb-5"
+            icon="iconoirCalendar"
+            tone="sky"
+            [title]="'home.nothingSoon' | translate"
+            [text]="'home.nothingSoonHelp' | translate: { days: upcomingDays }"
+          />
+        }
+      }
+
+      <!-- An open spot this student can take -->
+      @if (spot(); as o) {
+        <app-spot-banner
+          class="mb-3 max-xl:mb-5"
+          [spot]="o"
+          [total]="spots.available().length"
+          [busy]="actions.busy()"
+          (take)="actions.take(o)"
+        />
+      }
+
+      <!-- The next two weeks, which can be folded, or the full month -->
+      <app-agenda
+        class="mb-8"
+        data-testid="agenda"
+        [ahead]="ahead.value()!"
+        [nextId]="next()?.id"
+        [absenceMax]="absenceMax()"
+        [actions]="actions"
+      />
+    }
+  </div>
+
+  <div class="flex min-w-0 flex-col" data-testid="home-side">
+    <app-new-recaps [recaps]="recaps.recaps()" />
+    <app-badge-strip />
+    <app-term-offer />
+    <app-challenge-cards />
+    <app-next-events
+      class="max-xl:order-first"
+      [events]="events.events()"
+      [today]="today()"
+      link="/student/events"
+    />
+    @if (loaded()) {
+      <!-- Recoveries and classes at a glance -->
+      <div class="mb-7 grid grid-cols-2 gap-3">
+        <a
+          routerLink="/student/absences"
+          class="rounded-card transition-transform active:scale-[0.98]"
+        >
+          <app-number-tile
+            class="h-full"
+            [value]="recoveries()"
+            [label]="'absences.recoveries' | translate"
+            icon="iconoirUndo"
+            tone="mint"
+          />
+        </a>
+        <a
+          routerLink="/student/classes"
+          class="rounded-card transition-transform active:scale-[0.98]"
+        >
+          <app-number-tile
+            class="h-full"
+            [value]="classCount()"
+            [label]="'nav.myClasses' | translate"
+            icon="iconoirMusicDoubleNote"
+            tone="sky"
+          />
+        </a>
+      </div>
+    }
+  </div>
+</div>

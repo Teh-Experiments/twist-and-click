@@ -258,7 +258,7 @@ describe('EventEditComponent', () => {
     });
     clickButton(el, 'events.form.repeat');
     await settle(fixture);
-    expect(notify.error).toHaveBeenCalledWith(null, 'events.repeat.none');
+    expect(notify.failed).toHaveBeenCalledWith('events.repeat.none');
     expect(el.querySelectorAll('[data-testid="event-date"]')).toHaveLength(1);
   });
 

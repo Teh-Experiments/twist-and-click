@@ -5,7 +5,7 @@
       [title]="title()"
       [subtitle]="line()"
       back="/student/classes"
-      backLabel="student.myClasses"
+      backLabel="nav.myClasses"
     >
       @if (e.role) {
         <app-role-chip
@@ -67,7 +67,7 @@
           [sessions]="d.sessions"
           [busy]="actions.busy()"
           [absenceMax]="d.absence_limit?.max ?? null"
-          (report)="actions.report($event, d.timezone)"
+          (report)="actions.report($event)"
           (withdraw)="actions.withdraw($event)"
         />
       </div>
@@ -146,7 +146,7 @@
     <app-page-header
       [title]="'myClasses.notFound' | translate"
       back="/student/classes"
-      backLabel="student.myClasses"
+      backLabel="nav.myClasses"
     />
   }
 </div>

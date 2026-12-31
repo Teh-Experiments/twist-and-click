@@ -4,6 +4,7 @@ import { classSummary, enrolment } from '../../../testing/fixtures';
 import {
   formDialogs,
   mockDialogs,
+  mockNotify,
   mockService,
   provideTestApp,
   UNUSED,
@@ -27,14 +28,22 @@ describe('CouplesService', () => {
       unenrol: { data: enrolment(), ended: true },
     });
     const couples = mockService(CouplesApiService, { swapRoles: UNUSED });
+    const notify = mockNotify();
     TestBed.configureTestingModule({
-      providers: [provideTestApp(), api.provider, couples.provider, dialogs.provider],
+      providers: [
+        provideTestApp(),
+        api.provider,
+        couples.provider,
+        dialogs.provider,
+        notify.provider,
+      ],
     });
     return {
       service: TestBed.inject(CouplesService),
       api: api.mock,
       couples: couples.mock,
       dialogs: dialogs.mock,
+      notify: notify.mock,
     };
   }
 
@@ -70,28 +79,30 @@ describe('CouplesService', () => {
     await expect(service.changeRole(mine, 'both')).rejects.toBe(down);
   });
 
-  it('takes out one of a couple, or both', async () => {
-    const { service, api } = setUp(formDialogs({ both: true }, { both: false }));
-    expect(await service.remove(mine, 'Eva')).toEqual({ ended: true });
+  it('takes out one of a couple, or both, and says when past classes keep them', async () => {
+    const { service, api, notify } = setUp(formDialogs({ both: true }, { both: false }));
+    expect(await service.remove(mine, 'Eva')).toBe(true);
     expect(api.unenrol).toHaveBeenCalledWith(40, { withPartner: true });
+    expect(notify.success).toHaveBeenLastCalledWith('enrolments.endedToast');
     api.unenrol.mockResolvedValue(null);
-    expect(await service.remove(mine, 'Eva')).toEqual({ ended: false });
+    expect(await service.remove(mine, 'Eva')).toBe(true);
     expect(api.unenrol).toHaveBeenCalledWith(40, { withPartner: false });
-    expect(await service.remove(mine, 'Eva')).toBeNull();
+    expect(notify.success).toHaveBeenLastCalledWith('common.deleted');
+    expect(await service.remove(mine, 'Eva')).toBe(false);
   });
 
   it('asks before taking out a student without a partner, or deleting a past enrolment', async () => {
     const { service, api, dialogs } = setUp(mockDialogs(false, true, true));
-    expect(await service.remove(enrolment(), 'Eva')).toBeNull();
+    expect(await service.remove(enrolment(), 'Eva')).toBe(false);
     expect(api.unenrol).not.toHaveBeenCalled();
-    expect(await service.remove(enrolment(), 'Eva')).toEqual({ ended: true });
+    expect(await service.remove(enrolment(), 'Eva')).toBe(true);
     expect(api.unenrol).toHaveBeenCalledWith(40, { confirm: false });
     // One that is over is deleted, partner or not.
     await service.remove({ ...mine, ends_on: '2020-01-01' }, 'Eva');
     expect(api.unenrol).toHaveBeenLastCalledWith(40, { confirm: true });
     // So is one of a term that is over.
     const term = { id: 1, name: 'Old', starts_on: '2020-01-01', ends_on: '2020-03-31' };
-    expect(await service.remove({ ...mine, term }, 'Eva')).toBeNull();
+    expect(await service.remove({ ...mine, term }, 'Eva')).toBe(false);
     const titles = dialogs.open.mock.calls.map(([, data]) => (data as { title: string }).title);
     expect(titles).toEqual([
       'enrolments.removeConfirm',
@@ -108,14 +119,14 @@ describe('CouplesService', () => {
     });
     const { service, api, dialogs } = setUp(mockDialogs(true, false, true, true));
     api.unenrol.mockRejectedValueOnce(left);
-    expect(await service.remove(enrolment(), 'Eva')).toBeNull();
+    expect(await service.remove(enrolment(), 'Eva')).toBe(false);
     expect(dialogs.open).toHaveBeenLastCalledWith(
       expect.anything(),
       expect.objectContaining({ message: 'Already left' }),
       'sm',
     );
     api.unenrol.mockRejectedValueOnce(left).mockResolvedValueOnce(null);
-    expect(await service.remove(enrolment(), 'Eva')).toEqual({ ended: false });
+    expect(await service.remove(enrolment(), 'Eva')).toBe(true);
     expect(api.unenrol).toHaveBeenLastCalledWith(40, { confirm: true });
   });
 });

@@ -6,7 +6,7 @@ export const studentRoutes: Routes = [
     path: '',
     title: 'nav.home',
     loadComponent: () =>
-      import('./calendar/student-calendar.component').then((m) => m.StudentCalendarComponent),
+      import('./home/student-home.component').then((m) => m.StudentHomeComponent),
   },
   {
     path: 'classes',

@@ -22,14 +22,12 @@ import {
   Term,
 } from '../../../../core/school.model';
 import { loader } from '../../../../shared/loader.utils';
-import { formatMoney } from '../../../../shared/money.utils';
+import { schoolMoney } from '../../../../shared/money.utils';
 import { classPriceOptions, planChoices, priceEach } from '../../../../shared/plan-options.utils';
 import { usualRole } from '../../../../shared/usual-role.utils';
-import { ROLES, classLabel, currentTerm } from '../../../../shared/labels.utils';
+import { ROLES, classLabel } from '../../../../shared/labels.utils';
 import { LoadFailedComponent } from '../../../../shared/ui/load-failed/load-failed.component';
 import { StudentSearchComponent } from '../../../../shared/student-search/student-search.component';
-import { SessionService } from '../../../../core/session.service';
-import { SchoolClockService } from '../../../../core/school-clock.service';
 import { keyedOptions, optionsFrom } from '../../../../shared/forms/select/select.utils';
 import { FullClassComponent } from '../../enrolments/full-class/full-class.component';
 
@@ -57,16 +55,11 @@ export class EnrolDialogComponent {
   private readonly setupApi = inject(SetupApiService);
   private readonly enrolmentsApi = inject(EnrolmentsApiService);
   private readonly studentsApi = inject(StudentsApiService);
-  private readonly clock = inject(SchoolClockService);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
-  private readonly session = inject(SessionService);
 
   protected readonly roleOptions = keyedOptions(ROLES, 'roles.');
-  protected readonly allTerms = loader(
-    () => true,
-    () => this.setupApi.terms(),
-  );
+  protected readonly allTerms = loader(() => this.setupApi.terms());
   protected readonly terms = computed<Term[]>(() => this.allTerms.value() ?? []);
   protected readonly termId = signal<number | null>(null);
   protected readonly term = computed(() => this.terms().find((t) => t.id === this.termId()));
@@ -102,20 +95,23 @@ export class EnrolDialogComponent {
     /** The term's price option; null for its default. */
     price_unit: null as PriceUnit | null,
   });
-  protected readonly form = form(this.model, (p) => required(p.class_id), {
-    submission: { action: (f) => sendForm(f, this.error, this.translate, () => this.save()) },
-  });
+  protected readonly form = form(
+    this.model,
+    (p) => {
+      required(p.class_id);
+      required(p.role, { when: () => !!this.selected()?.discipline.partnered });
+    },
+    { submission: { action: (f) => sendForm(f, this.error, this.translate, () => this.save()) } },
+  );
   /** The chosen term's price options: with more than one, the student picks how they pay. */
   protected readonly options = computed(() =>
     classPriceOptions(this.term(), this.form.class_id().value()),
   );
-  protected readonly money = (amount: number) =>
-    formatMoney(amount, this.session.school()?.currency ?? 'EUR', this.language.current());
+  protected readonly money = schoolMoney();
   /** Who can come as their partner, in a partnered class. */
   private readonly everyone = loader(
-    () => true,
     // The dialog works without a list of partners.
-    () => this.studentsApi.students().catch(() => null),
+    () => this.studentsApi.list().catch(() => null),
   );
   protected readonly partners = computed(() =>
     (this.everyone.value()?.data ?? []).filter((s) => s.active && s.id !== this.student.id),
@@ -140,11 +136,6 @@ export class EnrolDialogComponent {
       : null;
   });
 
-  /** Partnered and no role chosen yet. */
-  protected readonly needsRole = computed(
-    () => !!this.selected()?.discipline.partnered && !this.model().role,
-  );
-
   constructor() {
     // Each class starts from the student's usual role in its discipline.
     effect(() => {
@@ -153,7 +144,7 @@ export class EnrolDialogComponent {
         this.model.update((m) => ({ ...m, role: usualRole(this.student, cls.discipline.id) }));
     });
     effect(() => {
-      const current = currentTerm(this.terms(), this.clock.today());
+      const current = this.terms().find((t) => t.current);
       if (current) untracked(() => this.selectTerm(current.id));
     });
   }

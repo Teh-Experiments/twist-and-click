@@ -46,10 +46,7 @@ export class ChallengesTabComponent {
   /** One dialog at a time: the second click of a double click comes before the first dialog has opened. */
   private readonly opening = actionRunner();
 
-  protected readonly list = loader(
-    () => true,
-    async () => (await this.api.challenges()).data,
-  );
+  protected readonly list = loader(async () => (await this.api.challenges()).data);
 
   protected readonly rows = computed(() => {
     const lang = this.language.current();
@@ -62,7 +59,7 @@ export class ChallengesTabComponent {
   });
 
   private async fields(): Promise<FormDialogField[]> {
-    const classes = (await this.school.classes())
+    const classes = (await this.school.list())
       .filter((c) => c.active)
       .map((c) => ({
         value: c.id,

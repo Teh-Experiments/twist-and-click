@@ -1,16 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { RecordListComponent, RecordListConfig } from './record-list.component';
-import { FORM_REMOVE } from '../form-dialog/form-dialog.component';
-import {
-  clickButton,
-  formDialogs,
-  mockDialogs,
-  mockNotify,
-  provideTestApp,
-  settle,
-  textOf,
-} from '../../../testing/providers';
+import { clickButton, provideTestApp, settle, textOf } from '../../../testing/providers';
+import { loader } from '../loader.utils';
+import { RecordListComponent } from './record-list.component';
 
 interface Row {
   id: number;
@@ -18,174 +10,85 @@ interface Row {
   size: string;
 }
 
+const hall: Row = { id: 1, name: 'Hall', size: 'L' };
+const load = vi.fn<() => Promise<Row[]>>();
+
 @Component({
   imports: [RecordListComponent],
-  template: `<app-record-list [config]="config()" layout="grid">
+  template: `<app-record-list
+    layout="grid"
+    help="rooms.help"
+    addLabel="rooms.add"
+    empty="rooms.empty"
+    foldedLabel="rooms.old"
+    [records]="records"
+    [rows]="records.value() ?? []"
+    [folded]="folded()"
+    (add)="did('add')"
+    (open)="did($event)"
+  >
     <p data-testid="notice">Notice</p>
     <ng-template #card let-row
       ><b data-testid="card">{{ row.name }} ({{ row.size }})</b></ng-template
     >
   </app-record-list>`,
 })
-class Host {
-  readonly config = signal<RecordListConfig<Row>>(null!);
-}
-
-function config(over: Partial<RecordListConfig<Row>> = {}) {
-  return {
-    help: 'rooms.help',
-    empty: 'rooms.empty',
-    addTitle: 'rooms.add',
-    editTitle: 'rooms.edit',
-    deleteConfirm: 'rooms.delete',
-    name: (r) => r.name,
-    fields: [{ key: 'name', label: 'rooms.name', type: 'text', required: true }],
-    defaults: { size: 'M' },
-    load: vi.fn().mockResolvedValue([{ id: 1, name: 'Hall', size: 'L' }]),
-    create: vi.fn().mockResolvedValue({}),
-    update: vi.fn().mockResolvedValue({}),
-    remove: vi.fn().mockResolvedValue({}),
-    changed: vi.fn(),
-    ...over,
-  } as RecordListConfig<Row> & { remove: () => Promise<unknown> };
-}
-
-async function render(c: RecordListConfig<Row>, dialogs = mockDialogs()) {
-  const notify = mockNotify();
-  TestBed.configureTestingModule({
-    imports: [Host],
-    providers: [provideTestApp(), dialogs.provider, notify.provider],
-  });
-  const fixture = TestBed.createComponent(Host);
-  fixture.componentInstance.config.set(c);
-  await settle(fixture);
-  return {
-    fixture,
-    el: fixture.nativeElement as HTMLElement,
-    notify: notify.mock,
-    dialogs: dialogs.mock,
-  };
+class HostComponent {
+  readonly records = loader(() => load());
+  readonly folded = signal<Row[]>([]);
+  readonly did = vi.fn();
 }
 
 describe('RecordListComponent', () => {
-  it('draws a card for each row, with a button that says what it opens', async () => {
-    const { el } = await render(config());
+  async function render(folded: Row[] = []) {
+    TestBed.configureTestingModule({ imports: [HostComponent], providers: [provideTestApp()] });
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.componentInstance.folded.set(folded);
+    await settle(fixture);
+    return { fixture, el: fixture.nativeElement as HTMLElement, page: fixture.componentInstance };
+  }
+
+  beforeEach(() => load.mockReset().mockResolvedValue([hall]));
+
+  it('draws a card for each row, side by side, with what goes above them', async () => {
+    const { el } = await render();
     expect(textOf(el)).toContain('Hall (L)');
     expect(textOf(el)).toContain('rooms.help');
-    expect(el.querySelector('li button')!.getAttribute('aria-label')).toBe('common.edit: Hall');
+    expect(textOf(el)).toContain('Notice');
+    expect(el.querySelector('ul')!.classList).toContain('sm:grid-cols-2');
+    expect(el.querySelector('[data-testid=folded]')).toBeNull();
+  });
+
+  it('says which record a card opens, and that one is to be added', async () => {
+    const { el, page } = await render();
+    clickButton(el, 'rooms.add');
+    expect(page.did).toHaveBeenLastCalledWith('add');
+    const card = el.querySelector<HTMLButtonElement>('li button')!;
+    expect(card.getAttribute('aria-label')).toBe('common.edit: Hall');
+    card.click();
+    expect(page.did).toHaveBeenLastCalledWith(hall);
+  });
+
+  it('folds some away, also when there are no others', async () => {
+    load.mockResolvedValue([]);
+    const { el } = await render([{ id: 3, name: 'Old', size: 'M' }]);
+    const folded = el.querySelector('[data-testid=folded]')!;
+    expect(folded.textContent).toContain('rooms.old');
+    expect(folded.textContent).toContain('Old (M)');
+    expect(textOf(el)).not.toContain('rooms.empty');
   });
 
   it('says when there are none', async () => {
-    const { el } = await render(config({ load: vi.fn().mockResolvedValue([]) }));
-    expect(textOf(el)).toContain('rooms.empty');
+    load.mockResolvedValue([]);
+    expect(textOf((await render()).el)).toContain('rooms.empty');
   });
 
-  it('reports a failed load', async () => {
-    const { el } = await render(config({ load: vi.fn().mockRejectedValue(new Error('x')) }));
+  it('offers to load again what could not be loaded', async () => {
+    load.mockRejectedValueOnce(new Error('x'));
+    const { el, fixture } = await render();
     expect(textOf(el)).toContain('common.loadFailed');
-  });
-
-  it('adds a row with the defaults and reloads', async () => {
-    const c = config();
-    const dialogs = formDialogs({ name: 'Studio' });
-    const { fixture, el } = await render(c, dialogs);
-    clickButton(el, 'rooms.add');
+    clickButton(el, 'common.tryAgain');
     await settle(fixture);
-    expect(dialogs.mock.open.mock.calls[0][1]).toMatchObject({
-      title: 'rooms.add',
-      value: { size: 'M' },
-    });
-    expect(c.create).toHaveBeenCalledWith({ name: 'Studio' });
-    expect(c.changed).toHaveBeenCalled();
-    expect(c.load).toHaveBeenCalledTimes(2);
-  });
-
-  it('edits a row', async () => {
-    const c = config({ changed: undefined });
-    const { fixture, el } = await render(c, formDialogs({ name: 'Big hall' }));
-    clickButton(el, 'common.edit');
-    await settle(fixture);
-    expect(c.update).toHaveBeenCalledWith(1, { name: 'Big hall' });
-  });
-
-  it('can open a form of its own, for new rows and to edit or delete one', async () => {
-    const form = vi.fn(async (row: Row | undefined, save: (v: Partial<Row>) => Promise<unknown>) =>
-      row?.id === 1 && form.mock.calls.length > 2 ? FORM_REMOVE : save({ name: 'Own' }),
-    );
-    const c = config({ form });
-    const { fixture, el } = await render(c, mockDialogs(true));
-    clickButton(el, 'rooms.add');
-    await settle(fixture);
-    expect(c.create).toHaveBeenCalledWith({ name: 'Own' });
-    clickButton(el, 'common.edit');
-    await settle(fixture);
-    expect(c.update).toHaveBeenCalledWith(1, { name: 'Own' });
-    clickButton(el, 'common.edit');
-    await settle(fixture);
-    expect(c.remove).toHaveBeenCalledWith(1);
-  });
-
-  it('leaves the list alone when the form is cancelled', async () => {
-    const c = config();
-    const { fixture, el } = await render(c, formDialogs(undefined, undefined));
-    clickButton(el, 'rooms.add');
-    await settle(fixture);
-    clickButton(el, 'common.edit');
-    await settle(fixture);
-    expect(c.load).toHaveBeenCalledTimes(1);
-  });
-
-  it('deletes a row from its form, after asking', async () => {
-    const c = config();
-    const { fixture, el, notify, dialogs } = await render(c, mockDialogs(FORM_REMOVE, true));
-    clickButton(el, 'common.edit');
-    await settle(fixture);
-    expect(dialogs.open.mock.calls[0][1]).toMatchObject({ removeLabel: 'common.delete' });
-    expect(c.remove).toHaveBeenCalledWith(1);
-    expect(notify.success).toHaveBeenCalledWith('common.deleted');
-  });
-
-  it('keeps the row when the manager says no, and reports failed deletes', async () => {
-    const c = config({ remove: vi.fn().mockRejectedValue(new Error('in use')) });
-    const { fixture, el, notify } = await render(
-      c,
-      mockDialogs(FORM_REMOVE, false, FORM_REMOVE, true),
-    );
-    clickButton(el, 'common.edit');
-    await settle(fixture);
-    expect(c.remove).not.toHaveBeenCalled();
-    clickButton(el, 'common.edit');
-    await settle(fixture);
-    expect(notify.error).toHaveBeenCalled();
-  });
-
-  it('says nothing was deleted when the manager stops at the second question', async () => {
-    const c = config({ remove: vi.fn().mockResolvedValue(false) });
-    const { fixture, el, notify } = await render(c, mockDialogs(FORM_REMOVE, true));
-    clickButton(el, 'common.edit');
-    await settle(fixture);
-    expect(c.remove).toHaveBeenCalled();
-    expect(notify.success).not.toHaveBeenCalled();
-    expect(c.load).toHaveBeenCalledTimes(1);
-  });
-
-  it('draws the cards sorted, with some folded away', async () => {
-    const c = config({
-      load: vi.fn().mockResolvedValue([
-        { id: 1, name: 'Hall', size: 'L' },
-        { id: 2, name: 'Attic', size: 'S' },
-        { id: 3, name: 'Old', size: 'M' },
-      ]),
-      sort: (rows) => [...rows].sort((a, b) => a.name.localeCompare(b.name)),
-      folded: (r) => r.name === 'Old',
-      foldedLabel: 'rooms.old',
-    });
-    const { el } = await render(c);
-    const cards = [...el.querySelectorAll('[data-testid="card"]')].map((b) => b.textContent);
-    expect(cards).toEqual(['Attic (S)', 'Hall (L)', 'Old (M)']);
-    expect(el.querySelector('[data-testid="folded"]')!.textContent).toContain('rooms.old');
-    expect(el.querySelector('[data-testid="folded"]')!.textContent).toContain('Old (M)');
-    expect(el.querySelector('ul')!.classList).toContain('sm:grid-cols-2');
-    expect(textOf(el)).toContain('Notice');
+    expect(textOf(el)).toContain('Hall (L)');
   });
 });

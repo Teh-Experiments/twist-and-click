@@ -201,9 +201,8 @@ imports.
   menu). Inside it a page is full width, or `page-split` with `page-main` and
   a `page-side` column from 1024 px; forms and running text use `page-form`
   (about 720 px, from the left edge). Student and teacher pages use the same
-  frame. Where a phone reads the two columns in an order of its own, use
-  `page-weave` with two `page-weave-col` and `max-xl:order-N` on the items
-  (the student home).
+  frame. The template goes in the order a phone shows it, one column after the
+  other.
 - Colours, radius and the dark theme are CSS variables in
   `web/src/styles/tokens.css`. Rounded corners come from `--radius` through
   `rounded-card`, `rounded-panel`, `rounded-stage` and `rounded-pill`, and
@@ -253,7 +252,9 @@ imports.
   it columns (`StatsColumn`: name, count, wide, text or percent, each with its
   value, optional text, link and note) and rows, and it draws the ranking,
   fixed column widths, sorting, "Show all", the phone layout and the CSV
-  button. The columns of each list are built in `StatsService`.
+  button. Each page has a service that builds the
+  columns of its lists (`StatsService`, `ClassStatsService`,
+  `StudentStatsService`, `IncomeService`).
 - Dialogs open through `DialogService` in `shared/dialog.service.ts`.
 - Forms are Angular signal forms (`@angular/forms/signals`): a `signal` model,
   `form(model, schema, { submission: { action } })`, and in the template
@@ -277,6 +278,18 @@ imports.
   the API makes two outside checks a school can turn off (see the README), sends
   notifications to the browsers' push services (see "Notifications"), and
   Settings > System > Health looks up the DNS records of the school's own domain.
+
+### Texts
+
+- The texts are in `web/public/i18n/`, one file per language with the same
+  keys. A text goes in the section of the screen that shows it, named after
+  the page's folder (`home`, `myClasses`, `spots`...).
+- A word or a sentence used by three screens or more goes in `common`.
+- A text with a number has two forms, `x.one` and `x.other`, picked with
+  `countKey('x', n)`; the French `.one` writes `{{n}}`, as it is for 0 too.
+  "3 students", "2 weeks" and the like are already in `count`.
+- A `computed` that reads texts with `translate.instant` calls
+  `this.language.follow()`, or it would stay in the old language.
 
 ### Frontend structure
 

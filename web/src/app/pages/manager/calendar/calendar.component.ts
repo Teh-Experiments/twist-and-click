@@ -15,7 +15,7 @@ import { DialogService } from '../../../shared/dialog.service';
 import { disciplineTint } from '../../../shared/discipline-colour.utils';
 import { loader } from '../../../shared/loader.utils';
 import { UI } from '../../../shared/ui.imports';
-import { CalendarDay, CalendarService } from '../../../shared/calendar/calendar.service';
+import { CalendarDay, weekDays } from '../../../shared/calendar/calendar.utils';
 import { ClassDialogComponent, ClassDialogData } from './class-dialog/class-dialog.component';
 import { SessionBlockComponent } from '../../../shared/calendar/session-block/session-block.component';
 import { shownWeek } from '../../../shared/calendar/shown-week.utils';
@@ -54,7 +54,6 @@ export class CalendarComponent implements OnInit {
   private readonly dialogs = inject(DialogService);
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
-  private readonly calendar = inject(CalendarService);
   private readonly managerEvents = inject(ManagerEventsService);
 
   protected readonly shown = shownWeek();
@@ -63,23 +62,20 @@ export class CalendarComponent implements OnInit {
     () => this.shown.start(),
     async (from) => ({
       from,
-      sessions: (await this.datesApi.sessions(from, addDays(from, 6))).data,
+      sessions: (await this.datesApi.list(from, addDays(from, 6))).data,
     }),
     { keep: true },
   );
   /** The weekly classes, and what the class form needs. */
-  protected readonly setup = loader(
-    () => true,
-    async () => {
-      const [classes, disciplines, rooms, terms] = await Promise.all([
-        this.classesApi.classes(),
-        this.setupApi.disciplines(),
-        this.setupApi.rooms(),
-        this.setupApi.terms(),
-      ]);
-      return { classes, disciplines, rooms, terms };
-    },
-  );
+  protected readonly setup = loader(async () => {
+    const [classes, disciplines, rooms, terms] = await Promise.all([
+      this.classesApi.list(),
+      this.setupApi.disciplines(),
+      this.setupApi.rooms(),
+      this.setupApi.terms(),
+    ]);
+    return { classes, disciplines, rooms, terms };
+  });
   protected readonly failed = computed(() => this.week.failed() || this.setup.failed());
   /** Whether the week shown is still on its way, so its days are not taken for empty ones. */
   protected readonly waiting = computed(
@@ -119,7 +115,7 @@ export class CalendarComponent implements OnInit {
   protected readonly tint = disciplineTint;
 
   protected readonly days = computed<CalendarDay[]>(() =>
-    this.calendar.week(this.shown.start(), this.sessions(), this.language.current(), {
+    weekDays(this.shown.start(), this.sessions(), this.language.current(), {
       classes: this.classes(),
       terms: this.terms(),
       room: this.roomFilter(),
@@ -197,7 +193,7 @@ export class CalendarComponent implements OnInit {
 
   /** Its teachers' accounts, or the name typed for one without. */
   protected teacherNames(c: DanceClass): string {
-    return c.teachers?.map((t) => t.name).join(', ') || (c.teacher_name ?? '');
+    return c.teachers.map((t) => t.name).join(', ') || (c.teacher_name ?? '');
   }
 
   protected end(c: DanceClass): string {
@@ -224,12 +220,7 @@ export class CalendarComponent implements OnInit {
     if (danceClass) await this.open({ danceClass });
   }
 
-  private async open(extra: Partial<ClassDialogData>): Promise<void> {
-    const data: ClassDialogData = {
-      disciplines: this.disciplines(),
-      rooms: this.rooms(),
-      ...extra,
-    };
+  private async open(data: ClassDialogData): Promise<void> {
     if (await this.dialogs.open<boolean>(ClassDialogComponent, data, 'lg')) {
       await this.reload();
     }

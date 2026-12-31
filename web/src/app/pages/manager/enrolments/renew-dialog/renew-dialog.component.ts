@@ -1,10 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { form } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { LanguageService } from '../../../../core/language.service';
-import { errorMessage } from '../../../../core/notify.service';
-import { RenewalPreview, RenewalResult, RenewalStudent, Term } from '../../../../core/school.model';
+import { RenewalResult, RenewalStudent, Term } from '../../../../core/school.model';
 import { TermChangeApiService } from '../../../../core/term-change-api.service';
 import {
   holdDialogWhile,
@@ -12,6 +12,10 @@ import {
   injectDialogRef,
 } from '../../../../shared/dialog.service';
 import { FORM } from '../../../../shared/form.imports';
+import { sendForm } from '../../../../shared/forms/form-errors.utils';
+import { loader } from '../../../../shared/loader.utils';
+import { ListSkeletonComponent } from '../../../../shared/ui/list-skeleton/list-skeleton.component';
+import { LoadFailedComponent } from '../../../../shared/ui/load-failed/load-failed.component';
 import { optionsFrom } from '../../../../shared/forms/select/select.utils';
 import { classesWithRole, countKey } from '../../../../shared/labels.utils';
 import { RenewalGroup, renewalGroups, startsTicked, termBefore } from './renew-dialog.utils';
@@ -32,62 +36,60 @@ export interface RenewDialogData {
   selector: 'app-renew-dialog',
   // The dialog frame spaces its direct children; this host is its only child.
   host: { class: 'flex flex-col gap-6' },
-  imports: [FORM, HlmButton, HlmDialogImports, TranslatePipe],
+  imports: [
+    FORM,
+    HlmButton,
+    HlmDialogImports,
+    ListSkeletonComponent,
+    LoadFailedComponent,
+    TranslatePipe,
+  ],
   templateUrl: './renew-dialog.component.html',
   styleUrl: './renew-dialog.component.scss',
 })
 export class RenewDialogComponent {
   protected readonly data = injectDialogData<RenewDialogData>();
   protected readonly ref = injectDialogRef<RenewalResult>();
-  protected readonly held = holdDialogWhile(() => this.busy());
+  protected readonly held = holdDialogWhile(() => this.form().submitting());
   private readonly api = inject(TermChangeApiService);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
 
   protected readonly options = optionsFrom(
     this.data.others,
-    (t) => t.id,
+    (t): number | null => t.id,
     (t) => t.name,
   );
-  protected readonly from = signal<number | null>(null);
-  protected readonly preview = signal<RenewalPreview | null>(null);
-  protected readonly ticked = signal<Set<number>>(new Set());
-  protected readonly busy = signal(false);
+  private readonly model = signal({
+    from: termBefore(this.data.target, this.data.others)?.id ?? null,
+  });
+  protected readonly preview = loader(
+    () => this.model().from,
+    async (from) => (from ? this.api.renewable(this.data.target.id, from) : null),
+  );
+  protected readonly ticked = linkedSignal(() => {
+    const preview = this.preview.value();
+    return preview ? startsTicked(preview) : new Set<number>();
+  });
   protected readonly error = signal('');
+  protected readonly form = form(this.model, {
+    submission: { action: (f) => sendForm(f, this.error, this.translate, () => this.save()) },
+  });
 
-  protected readonly groups = computed(() => renewalGroups(this.preview()?.students ?? []));
+  protected readonly groups = computed(() => renewalGroups(this.preview.value()?.students ?? []));
   /** Someone is signed up already and others are not: copying these is a decision. */
   protected readonly warn = computed(
-    () => !this.preview()?.term_empty && this.groups().some((g) => g.key === 'missing'),
+    () => !this.preview.value()?.term_empty && this.groups().some((g) => g.key === 'missing'),
   );
   /** The enrolments the ticked students would get. */
   protected readonly count = computed(() =>
-    (this.preview()?.students ?? [])
+    (this.preview.value()?.students ?? [])
       .filter((s) => this.ticked().has(s.id))
       .reduce((n, s) => n + s.classes.length, 0),
   );
   protected readonly submitKey = computed(() =>
     this.count() ? countKey('enrolments.renewDo', this.count()) : 'enrolments.renewDo.zero',
   );
-
-  constructor() {
-    const first = termBefore(this.data.target, this.data.others);
-    if (first) void this.choose(first.id);
-  }
-
-  protected async choose(id: number): Promise<void> {
-    this.from.set(id);
-    this.preview.set(null);
-    this.error.set('');
-    try {
-      const preview = await this.api.renewable(this.data.target.id, id);
-      if (this.from() !== id) return;
-      this.ticked.set(startsTicked(preview));
-      this.preview.set(preview);
-    } catch (err) {
-      if (this.from() === id) this.error.set(errorMessage(err, this.translate));
-    }
-  }
 
   protected toggle(students: RenewalStudent[], on: boolean): void {
     this.ticked.update((set) => {
@@ -110,19 +112,11 @@ export class RenewDialogComponent {
     );
   }
 
-  protected async save(): Promise<void> {
-    this.busy.set(true);
-    this.error.set('');
-    try {
-      const result = await this.api.renew(this.data.target.id, {
-        from_term_id: this.from()!,
-        student_ids: [...this.ticked()],
-      });
-      this.ref.close(result);
-    } catch (err) {
-      this.error.set(errorMessage(err, this.translate));
-    } finally {
-      this.busy.set(false);
-    }
+  private async save(): Promise<void> {
+    const result = await this.api.renew(this.data.target.id, {
+      from_term_id: this.model().from!,
+      student_ids: [...this.ticked()],
+    });
+    this.ref.close(result);
   }
 }

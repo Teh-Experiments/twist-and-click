@@ -140,17 +140,4 @@ class StudentsListTest extends TestCase
     {
         $this->getJson('/api/manager/students?term_id=999999')->assertStatus(422)->assertJsonValidationErrors('term_id');
     }
-
-    public function test_the_search_looks_for_the_signs_people_type(): void
-    {
-        foreach (['Ana Uno' => 'ana_uno@example.com', 'Ana Dos' => 'ana.dos@example.com', 'Bea ! 100%' => 'bea@example.com'] as $name => $email) {
-            User::factory()->create(['name' => $name, 'email' => $email]);
-        }
-        $found = fn (string $q) => collect($this->getJson('/api/manager/students?search='.urlencode($q))->assertOk()->json('data'))->pluck('name')->all();
-        $this->assertSame(['Ana Uno'], $found('ana_'));
-        $this->assertSame(['Bea ! 100%'], $found('%'));
-        $this->assertSame(['Bea ! 100%'], $found('! 1'));
-        $this->assertSame(['Ana Dos', 'Ana Uno'], $found('ANA'));
-        $this->assertSame([], $found('\\'));
-    }
 }

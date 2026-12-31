@@ -5,29 +5,30 @@ import { ownAnswers, ownSignal } from './own.utils';
 
 /**
  * The open spots a student can take right now, shared by the tab badge, the
- * banner on Home and the Open spots page. Refreshed when those screens open
- * and after the student takes or gives back a spot.
+ * banner on Home and the Open spots page, and asked again after they take or
+ * give back one.
  */
 @Injectable({ providedIn: 'root' })
 export class StudentSpotsService {
   private readonly api = inject(StudentApiService);
-
   private readonly asking = ownAnswers();
 
-  readonly enabled = ownSignal(true);
   readonly available = ownSignal<AvailableSpot[]>([]);
-  readonly timezone = ownSignal('UTC');
 
-  async refresh(): Promise<void> {
+  /** Asks again, and gives the whole answer to the page that shows it all. */
+  async refresh() {
     const mine = this.asking();
+    const answer = await this.api.spots();
+    if (mine()) this.available.set(answer.enabled ? answer.available : []);
+    return answer;
+  }
+
+  /** For the badge and the banner, which are hints: never fails. */
+  async refreshQuietly(): Promise<void> {
     try {
-      const res = await this.api.spots();
-      if (!mine()) return;
-      this.enabled.set(res.enabled);
-      this.available.set(res.enabled ? res.available : []);
-      this.timezone.set(res.timezone);
+      await this.refresh();
     } catch {
-      // The badge is a hint; the pages show their own errors.
+      // The Open spots page shows its own error.
     }
   }
 }

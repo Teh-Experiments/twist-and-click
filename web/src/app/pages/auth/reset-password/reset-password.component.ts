@@ -9,6 +9,7 @@ import { PasswordRulesComponent } from '../../../shared/ui/password-rules/passwo
 import { sendForm } from '../../../shared/forms/form-errors.utils';
 import { matchingPassword, strongPassword } from '../../../shared/forms/password.validators';
 import { AuthCardComponent } from '../auth-card/auth-card.component';
+import { AuthApiService } from '../../../core/auth-api.service';
 import { LogoutService } from '../../../core/logout.service';
 import { NotifyService } from '../../../core/notify.service';
 import { SessionService } from '../../../core/session.service';
@@ -24,6 +25,7 @@ import { SessionService } from '../../../core/session.service';
   styleUrl: './reset-password.component.scss',
 })
 export class ResetPasswordComponent {
+  private readonly api = inject(AuthApiService);
   protected readonly session = inject(SessionService);
   private readonly router = inject(Router);
   private readonly leaving = inject(LogoutService);
@@ -60,7 +62,7 @@ export class ResetPasswordComponent {
   private async save(): Promise<void> {
     this.oldLink.set(false);
     try {
-      await this.session.resetPassword({
+      await this.api.resetPassword({
         token: this.token(),
         email: this.email(),
         invite: this.welcome(),

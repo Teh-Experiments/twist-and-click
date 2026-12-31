@@ -8,11 +8,11 @@ import { SchoolClockService } from '../../../core/school-clock.service';
 import { TeacherSession } from '../../../core/school.model';
 import { SessionService } from '../../../core/session.service';
 import { TeacherApiService } from '../../../core/teacher-api.service';
-import { addDays, formatDate, fromIsoDate } from '../../../shared/dates.utils';
+import { addDays, formatDate } from '../../../shared/dates.utils';
 import { disciplineTint } from '../../../shared/discipline-colour.utils';
 import { UI } from '../../../shared/ui.imports';
 import { UsualTimesComponent } from '../../../shared/usual-times/usual-times.component';
-import { comingText, hasStarted } from '../../../shared/sessions/session-status.utils';
+import { comingText, hasEnded, hasStarted } from '../../../shared/sessions/session-status.utils';
 import { teacherDays } from './teacher-home.utils';
 import { PushOfferComponent } from '../../../shared/notifications/push-offer/push-offer.component';
 import { loader } from '../../../shared/loader.utils';
@@ -68,16 +68,7 @@ export class TeacherHomeComponent {
   }
 
   protected over(s: TeacherSession): boolean {
-    return Date.parse(s.ends_at) <= this.clock.now();
-  }
-
-  /** "Tue" and "22", for the date circle. */
-  protected weekday(s: TeacherSession): string {
-    return formatDate(s.date, this.language.current(), { weekday: 'short' }).replace('.', '');
-  }
-
-  protected day(s: TeacherSession): string {
-    return String(fromIsoDate(s.date).getDate());
+    return hasEnded(s, this.clock.now());
   }
 
   /** What is missing of a class's recap: a video where it can have one, or else notes. */

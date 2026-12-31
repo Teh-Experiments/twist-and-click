@@ -1,5 +1,5 @@
 /** Absence notices and recoveries. */
-import type { ClassSession } from './school-setup.model';
+import type { ClassSession, Holiday } from './school-setup.model';
 import type { DanceRole } from './enrolments.model';
 
 /** A notice as shown on a session: in time or late. */
@@ -25,16 +25,25 @@ export interface StudentSession extends ClassSession {
   can_report: boolean;
   can_withdraw: boolean;
   /** The student has used every absence the school allows in this session's term. */
-  limit_reached?: boolean;
+  limit_reached: boolean;
   /** They used a recovery before earning it: the next notice in time pays for it and stays. */
-  recovery_owed?: boolean;
+  recovery_owed: boolean;
   /** On a pause the school set (an injury, a trip): not expected, nothing to report. */
-  paused?: boolean;
+  paused: boolean;
   absence: AbsenceNotice | null;
   /** Set when this is another class's session where the student took an open spot. */
   my_spot: { id: number; role: 'leader' | 'follower' } | null;
   /** Their partner in this class; `coming` is null once it has started. */
-  partner?: { name: string; coming: boolean | null } | null;
+  partner: { name: string; coming: boolean | null } | null;
+}
+
+/** A student's dates between two days, with the school's holidays. */
+export interface StudentCalendar {
+  data: StudentSession[];
+  holidays: Holiday[];
+  timezone: string;
+  notice_hours: number;
+  absence_limit: { max: number; used: Record<string, number> } | null;
 }
 
 /** A notice with its session, for absence lists. */

@@ -1,3 +1,5 @@
+import { saveFile } from './save-file.utils';
+
 /**
  * Builds a CSV file that opens correctly in spreadsheet apps: a byte order
  * mark so accents survive, and the list separator the language expects
@@ -19,13 +21,8 @@ export function toCsv(rows: (string | number | null)[][], lang: string): string 
 }
 
 /** Offers a CSV string as a file download. */
-export function downloadCsv(filename: string, csv: string): void {
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+export function downloadCsv(name: string, csv: string): void {
+  saveFile(new Blob([csv], { type: 'text/csv;charset=utf-8' }), name);
 }
 
 /**

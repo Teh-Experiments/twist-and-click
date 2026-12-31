@@ -68,8 +68,8 @@ describe('StudentSpotsComponent', () => {
 
   it('lists the open spots and the ones the student took, and updates the badge', async () => {
     const { el } = await render(open());
-    expect(textOf(el)).toContain('spots.open');
-    expect(textOf(el)).toContain('spots.openOne');
+    expect(textOf(el)).toContain('spots.open.other');
+    expect(textOf(el)).toContain('spots.open.one');
     expect(textOf(el)).toContain('spots.release');
     expect(TestBed.inject(StudentSpotsService).available().length).toBe(2);
   });
@@ -171,7 +171,7 @@ describe('StudentSpotsComponent', () => {
         pause: null,
       }),
     );
-    expect(textOf(el)).toContain('student.inProgress');
+    expect(textOf(el)).toContain('home.inProgress');
     expect(textOf(el)).not.toContain('spots.release');
   });
 

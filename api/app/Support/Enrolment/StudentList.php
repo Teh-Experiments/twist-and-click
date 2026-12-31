@@ -38,18 +38,12 @@ class StudentList
     }
 
     /** @return Collection<int, User> */
-    public function students(?Term $term, string $search, ?Term $previous): Collection
+    public function students(?Term $term, ?Term $previous): Collection
     {
-        // % and _ are what was typed, not "anything"; "!" because MySQL and SQLite read a backslash differently.
-        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search).'%';
         $students = User::query()
             ->where('role', Role::Student)
             // Someone whose data was deleted is nobody to look up any more.
             ->whereNull('erased_at')
-            ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q
-                ->whereRaw("name like ? escape '!'", [$like])
-                ->orWhereRaw("email like ? escape '!'", [$like])
-                ->orWhereRaw("phone like ? escape '!'", [$like])))
             ->withCount([
                 // Their classes: whoever changes role today has two enrolments in one until midnight.
                 'enrolments' => fn ($q) => $this->inTerm($q, $term)->select(DB::raw('count(distinct enrolments.dance_class_id)')),

@@ -1,6 +1,5 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { ApiHttpService } from './api-http.service';
 import {
   NoticeChoice,
   NoticeGroup,
@@ -13,16 +12,14 @@ import {
 /** The logged-in person's notifications: their devices, and what for. */
 @Injectable({ providedIn: 'root' })
 export class PushApiService {
-  private readonly http = inject(HttpClient);
+  private readonly http = inject(ApiHttpService);
 
-  status = () => firstValueFrom(this.http.get<PushStatus>('api/push'));
+  status = () => this.http.get<PushStatus>('push');
   addDevice = (address: PushAddress) =>
-    firstValueFrom(this.http.post<{ data: PushDevice }>('api/push/devices', address));
-  removeDevice = (id: number) => firstValueFrom(this.http.delete(`api/push/devices/${id}`));
+    this.http.post<{ data: PushDevice }>('push/devices', address);
+  removeDevice = (id: number) => this.http.delete(`push/devices/${id}`);
   choose = (group: NoticeGroup, ways: NoticeWays) =>
-    firstValueFrom(
-      this.http.put<{ choices: NoticeChoice[] }>('api/push/choices', { group, ...ways }),
-    );
+    this.http.put<{ choices: NoticeChoice[] }>('push/choices', { group, ...ways });
   /** One to each of their devices now; "sent" is how many took it. */
-  test = () => firstValueFrom(this.http.post<{ sent: number }>('api/push/test', {}));
+  test = () => this.http.post<{ sent: number }>('push/test');
 }

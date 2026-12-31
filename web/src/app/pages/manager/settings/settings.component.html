@@ -11,12 +11,17 @@
       </hlm-tabs-list>
     </div>
 
+    <!-- Always drawn, hidden or not: each form keeps what was typed while another tab is looked at. -->
     @if (settings.value(); as s) {
       <div hlmTabsContent="rules">
         <app-rules-tab [settings]="s" (saved)="settings.value.set($event)" />
       </div>
       <div hlmTabsContent="recaps">
-        <app-recaps-tab [settings]="s" (saved)="settings.value.set($event)" />
+        <app-recaps-tab
+          [settings]="s"
+          [open]="current() === 'recaps'"
+          (saved)="settings.value.set($event)"
+        />
       </div>
       <div hlmTabsContent="appearance">
         <app-appearance-tab [settings]="s" (saved)="settings.value.set($event)" />
@@ -32,27 +37,37 @@
     }
     <div hlmTabsContent="email">
       @if (system.value(); as sys) {
-        <app-email-tab [system]="sys" (saved)="system.value.set($event)" />
+        <app-email-tab
+          [system]="sys"
+          [open]="current() === 'email'"
+          (saved)="system.value.set($event)"
+        />
       } @else if (system.failed()) {
         <app-load-failed (retry)="system.reload()" />
       } @else {
         <app-list-skeleton [count]="3" />
       }
     </div>
+    <!-- Drawn only while open, so what it lists is fresh each time. -->
     <div hlmTabsContent="managers">
-      <app-managers-tab />
+      @if (current() === 'managers') {
+        <app-managers-tab />
+      }
     </div>
     <div hlmTabsContent="system">
-      @if (system.value(); as sys) {
-        <app-system-tab
-          [system]="sys"
-          [open]="current() === 'system'"
-          (changed)="system.value.set($event)"
-        />
-      } @else if (system.failed()) {
-        <app-load-failed (retry)="system.reload()" />
-      } @else {
-        <app-list-skeleton [count]="2" />
+      <!-- Drawn from the first time it opens, then kept: a copy may be running in it, or something typed. -->
+      @if (systemOpened()) {
+        @if (system.value(); as sys) {
+          <app-system-tab
+            [system]="sys"
+            [open]="current() === 'system'"
+            (changed)="system.value.set($event)"
+          />
+        } @else if (system.failed()) {
+          <app-load-failed (retry)="system.reload()" />
+        } @else {
+          <app-list-skeleton [count]="2" />
+        }
       }
     </div>
   </hlm-tabs>

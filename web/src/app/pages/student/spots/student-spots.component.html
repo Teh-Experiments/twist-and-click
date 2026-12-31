@@ -23,12 +23,7 @@
             </p>
           }
           @for (s of available(); track s.id) {
-            <app-ticket
-              class="mb-3"
-              [weekday]="weekday(s.date)"
-              [day]="dayNumber(s.date)"
-              [time]="s.start"
-            >
+            <app-ticket class="mb-3" [date]="s.date" [time]="s.start">
               <div class="min-w-0 flex-1">
                 <p class="font-bold leading-snug">
                   {{ s.class.discipline.name }} · {{ s.class.level.name }}
@@ -77,11 +72,7 @@
           <ul hlmCard class="gap-0 divide-y overflow-hidden py-0">
             @for (m of mine(); track m.id) {
               <li class="flex flex-wrap items-center gap-3 px-4 py-3">
-                <app-date-circle
-                  [weekday]="weekday(m.session.date)"
-                  [day]="dayNumber(m.session.date)"
-                  [tint]="tint(m.session)"
-                />
+                <app-date-circle [date]="m.session.date" [tint]="tint(m.session)" />
                 <div class="min-w-0 flex-1">
                   <p class="font-bold">
                     {{ m.session.class.discipline.name }} · {{ m.session.class.level.name }}
@@ -95,7 +86,7 @@
                   }
                 </div>
                 @if (started(m.session)) {
-                  <app-status tone="accent">{{ 'student.inProgress' | translate }}</app-status>
+                  <app-status tone="accent">{{ 'home.inProgress' | translate }}</app-status>
                 } @else {
                   <button
                     hlmBtn

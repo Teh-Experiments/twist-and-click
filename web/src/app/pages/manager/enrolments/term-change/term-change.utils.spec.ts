@@ -43,17 +43,17 @@ describe('term change utils', () => {
   });
 
   it('finds the classes worth a look', () => {
-    const counts = (total: number) => ({ leader: total, follower: 0, both: 0, total });
+    // Everyone dances both roles, or all lead.
+    const even = (total: number) => ({ leader: 0, follower: 0, both: total, total });
+    const leaders = (total: number) => ({ leader: total, follower: 0, both: 0, total });
     const classes = [
-      classWithCounts({ id: 1, counts: counts(3) }),
-      classWithCounts({ id: 2, counts: counts(9), capacity: 8 }),
-      classWithCounts({ id: 3, counts: counts(9) }),
-      classWithCounts({ id: 4, counts: counts(5) }),
-      classWithCounts({ id: 5, counts: counts(0), active: false }),
+      classWithCounts({ id: 1, counts: even(3) }),
+      classWithCounts({ id: 2, counts: even(9), capacity: 8 }),
+      classWithCounts({ id: 3, counts: leaders(9) }),
+      classWithCounts({ id: 4, counts: even(5) }),
+      classWithCounts({ id: 5, counts: leaders(0), active: false }),
     ];
-    const gap = (c: { id: number }) =>
-      c.id === 3 ? { role: 'follower' as const, count: 9 } : null;
-    expect(classChecks(classes, gap).map((x) => [x.c.id, !!x.gap, x.few, x.over])).toEqual([
+    expect(classChecks(classes).map((x) => [x.c.id, !!x.gap, x.few, x.over])).toEqual([
       [1, false, true, false],
       [2, false, false, true],
       [3, true, false, false],

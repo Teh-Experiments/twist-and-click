@@ -1,4 +1,6 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { LanguageService } from '../../../core/language.service';
+import { dayParts } from '../../dates.utils';
 
 /**
  * An open spot drawn as a ticket: the day and time on a stub, a dashed tear
@@ -11,7 +13,11 @@ import { Component, input } from '@angular/core';
   styleUrl: './ticket.component.scss',
 })
 export class TicketComponent {
-  readonly weekday = input.required<string>();
-  readonly day = input.required<string>();
+  private readonly language = inject(LanguageService);
+
+  /** YYYY-MM-DD */
+  readonly date = input.required<string>();
   readonly time = input<string | null>(null);
+
+  protected readonly parts = computed(() => dayParts(this.date(), this.language.current()));
 }

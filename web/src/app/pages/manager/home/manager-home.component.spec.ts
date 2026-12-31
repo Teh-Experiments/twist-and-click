@@ -2,7 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { StatsApiService } from '../../../core/stats-api.service';
 import { SchoolClockService } from '../../../core/school-clock.service';
 import { SessionService } from '../../../core/session.service';
-import { counts, covering, dashboardSession, manager, school } from '../../../../testing/fixtures';
+import {
+  dashboardAttention,
+  counts,
+  covering,
+  dashboardSession,
+  manager,
+  school,
+} from '../../../../testing/fixtures';
 import {
   clickButton,
   mockNotify,
@@ -20,14 +27,31 @@ import { EventsApiService } from '../../../core/events-api.service';
 import { eventDate, eventsList, schoolEvent } from '../../../../testing/events.fixtures';
 import { ManagerHomeComponent } from './manager-home.component';
 
+type Dashboard = Awaited<ReturnType<StatsApiService['dashboard']>>;
+
+/** A school past "Getting started". */
+const allSet: Dashboard['setup'] = {
+  disciplines: true,
+  rooms: true,
+  term: true,
+  classes: true,
+  email: true,
+  scheduled_task: true,
+  contact: true,
+  students: true,
+  invitations: true,
+  example_removed: null,
+};
+
 describe('ManagerHomeComponent', () => {
   async function render(
-    dashboard: ReturnType<StatsApiService['dashboard']>,
+    answer: Promise<Omit<Dashboard, 'setup'> & Partial<Dashboard>>,
     events: StandIns<EventsApiService>['all'] = eventsList({ data: [] }),
     requests: PartnerRequestToApprove[] = [],
     now?: string,
   ) {
-    const api = mockService(StatsApiService, { dashboard: vi.fn(() => dashboard) });
+    const dashboard = vi.fn(async () => ({ setup: allSet, ...(await answer) }));
+    const api = mockService(StatsApiService, { dashboard });
     const couples = mockService(CouplesApiService, {
       requests: vi.fn().mockResolvedValueOnce({ data: requests }).mockResolvedValue({ data: [] }),
       approve: UNUSED,
@@ -85,9 +109,8 @@ describe('ManagerHomeComponent', () => {
           dashboardSession({ id: 4, date: '2026-12-25', status: 'cancelled', ...holiday }),
         ],
         today: '2026-12-18',
-        timezone: 'Europe/Madrid',
         notice_hours: 4,
-        attention: { pending_invitations: 2, mail_configured: false },
+        attention: dashboardAttention({ pending_invitations: 2, mail_configured: false }),
       }),
     );
     const text = textOf(el);
@@ -95,7 +118,7 @@ describe('ManagerHomeComponent', () => {
     expect(text).toContain('dashboard.pendingInvitations');
     expect(text).toContain('Eva Ruiz');
     expect(text).toContain('Intermediate');
-    expect(text).toContain('calendar.cancelled');
+    expect(text).toContain('common.cancelled');
     expect(text).toContain('dashboard.holidayLine');
     expect(text).toContain('dashboard.noAbsences');
     // The class of today is one row, and its card says "today".
@@ -121,9 +144,8 @@ describe('ManagerHomeComponent', () => {
         Promise.resolve({
           data: [s, { ...s, id: 9, status: 'cancelled' as const }],
           today: '2026-12-18',
-          timezone: 'UTC',
           notice_hours: 4,
-          attention: { pending_invitations: 0, mail_configured: true },
+          attention: dashboardAttention(),
         }),
       );
       return textOf(el.querySelector<HTMLElement>('app-stage section')!);
@@ -146,9 +168,8 @@ describe('ManagerHomeComponent', () => {
       Promise.resolve({
         data: [today],
         today: '2026-12-18',
-        timezone: 'UTC',
         notice_hours: 4,
-        attention: { pending_invitations: 0, mail_configured: true },
+        attention: dashboardAttention(),
       });
     const list = eventsList({
       data: [
@@ -169,9 +190,8 @@ describe('ManagerHomeComponent', () => {
     const dashboard = (partner_requests: number) => ({
       data: [today],
       today: '2026-12-18',
-      timezone: 'UTC',
       notice_hours: 4,
-      attention: { pending_invitations: 0, mail_configured: true, partner_requests },
+      attention: dashboardAttention({ partner_requests }),
     });
     const quiet = { ...dashboard(1), data: [dashboardSession({ date: '2026-12-18' })] };
     const { el, fixture, api, couples } = await render(Promise.resolve(quiet), undefined, [
@@ -194,13 +214,12 @@ describe('ManagerHomeComponent', () => {
       Promise.resolve({
         data: [],
         today: '2026-12-18',
-        timezone: 'UTC',
         notice_hours: 4,
-        attention: { pending_invitations: 0, mail_configured: true },
+        attention: dashboardAttention(),
       }),
     );
     expect(textOf(el)).toContain('dashboard.noSessions');
-    expect(el.querySelector('app-getting-started')).toBeNull();
+    expect(textOf(el)).not.toContain('manager.setup.');
   });
 
   it('between terms, still shows what needs attention', async () => {
@@ -215,9 +234,8 @@ describe('ManagerHomeComponent', () => {
       Promise.resolve({
         data: [],
         today: '2026-12-18',
-        timezone: 'UTC',
         notice_hours: 4,
-        attention: { pending_invitations: 0, mail_configured: true, term_change },
+        attention: dashboardAttention({ term_change }),
       }),
     );
     expect(textOf(el)).toContain('dashboard.noSessions');
@@ -239,9 +257,8 @@ describe('ManagerHomeComponent', () => {
     };
     const base = {
       today: '2026-12-18',
-      timezone: 'UTC',
       notice_hours: 4,
-      attention: { pending_invitations: 0, mail_configured: false },
+      attention: dashboardAttention({ mail_configured: false }),
       setup,
     };
     let { fixture, el } = await render(Promise.resolve({ ...base, data: [] }));
@@ -275,9 +292,8 @@ describe('ManagerHomeComponent', () => {
           later,
         ],
         today: '2026-12-18',
-        timezone: 'UTC',
         notice_hours: 4,
-        attention: { pending_invitations: 0, mail_configured: true },
+        attention: dashboardAttention(),
       }),
     );
     expect(textOf(el)).toContain('dashboard.noneToday');
@@ -297,9 +313,8 @@ describe('ManagerHomeComponent', () => {
       Promise.resolve({
         data: [{ ...today, date }],
         today: date,
-        timezone: 'UTC',
         notice_hours: 4,
-        attention: { pending_invitations: 0, mail_configured: true },
+        attention: dashboardAttention(),
       });
     const { fixture, el, api } = await render(
       day('2026-12-18'),

@@ -6,12 +6,13 @@ import { EnrolmentsApiService } from '../../../../core/enrolments-api.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
 import { ClassWithCounts, TermChange } from '../../../../core/school.model';
 import { TermChangeApiService } from '../../../../core/term-change-api.service';
-import { classWithCounts, term, termPrices } from '../../../../../testing/fixtures';
+import { classWithCounts, term } from '../../../../../testing/fixtures';
 import { partnerRequestToApprove } from '../../../../../testing/partners.fixtures';
 import { renewing, termChange } from '../../../../../testing/term-change.fixtures';
 import {
   clickButton,
   formDialogs,
+  mockDialogs,
   mockNotify,
   mockService,
   mockServices,
@@ -47,8 +48,6 @@ describe('TermChangeComponent', () => {
     });
     const school = mockServices([SetupApiService, EnrolmentsApiService], {
       termOverview: { term: term(), classes },
-      termPrices: vi.fn().mockResolvedValue(termPrices()),
-      createTerm: vi.fn().mockResolvedValue(term()),
     });
     const winter = { id: 8, name: 'Winter' };
     const couples = mockService(CouplesApiService, {
@@ -102,10 +101,10 @@ describe('TermChangeComponent', () => {
 
   it('creates the new term first, starting the day after', async () => {
     const without = termChange({ next: null, students: [ana] });
-    const { fixture, el, step, school, api, dialogs } = await render(
+    const { fixture, el, step, api, dialogs } = await render(
       [without, termChange()],
       [],
-      formDialogs({ name: 'Winter' }),
+      mockDialogs(term()),
     );
     expect(textOf(el)).toContain('termChange.endsOn');
     expect(textOf(step(2))).toContain('termChange.who.remindNoTerm');
@@ -114,7 +113,6 @@ describe('TermChangeComponent', () => {
     clickButton(el, 'termChange.term.create');
     await settle(fixture);
     expect(dialogs.open.mock.calls[0][1]).toMatchObject({ value: { starts_on: '2027-01-01' } });
-    expect(school.createTerm).toHaveBeenCalledWith({ name: 'Winter' });
     expect(api.load).toHaveBeenCalledTimes(2);
   });
 
@@ -125,14 +123,10 @@ describe('TermChangeComponent', () => {
   });
 
   it("opens the new term's prices", async () => {
-    const { fixture, el, school, notify } = await render();
+    const { fixture, el, dialogs } = await render();
     clickButton(el, 'termChange.term.prices');
     await settle(fixture);
-    expect(school.termPrices).toHaveBeenCalledWith(8);
-    school.termPrices.mockRejectedValue(new Error('x'));
-    clickButton(el, 'termChange.term.prices');
-    await settle(fixture);
-    expect(notify.error).toHaveBeenCalledTimes(1);
+    expect(dialogs.open.mock.calls[0][1]).toMatchObject({ term: { id: 8 } });
   });
 
   it('marks who goes on at once, and puts it back when it cannot be saved', async () => {

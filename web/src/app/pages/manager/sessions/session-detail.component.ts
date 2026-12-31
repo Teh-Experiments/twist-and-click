@@ -6,7 +6,6 @@ import { LanguageService } from '../../../core/language.service';
 import { NotifyService } from '../../../core/notify.service';
 import { StatsApiService } from '../../../core/stats-api.service';
 import { ClassesApiService } from '../../../core/classes-api.service';
-import { SetupApiService } from '../../../core/setup-api.service';
 import { SchoolClockService } from '../../../core/school-clock.service';
 import {
   CoveringStudent,
@@ -31,7 +30,7 @@ import { SessionFiguresComponent } from './session-figures/session-figures.compo
 import { SessionRosterComponent } from '../../../shared/sessions/session-roster/session-roster.component';
 import { removeNotice } from '../../../shared/sessions/remove-notice.utils';
 import { SessionVisitorsService } from '../../../shared/sessions/session-visitors.service';
-import { hasStarted } from '../../../shared/sessions/session-status.utils';
+import { hasEnded, hasStarted } from '../../../shared/sessions/session-status.utils';
 import { loader } from '../../../shared/loader.utils';
 import { actionRunner } from '../../../shared/action-runner.utils';
 
@@ -65,7 +64,6 @@ import { actionRunner } from '../../../shared/action-runner.utils';
 export class SessionDetailComponent {
   private readonly statsApi = inject(StatsApiService);
   private readonly classesApi = inject(ClassesApiService);
-  private readonly setupApi = inject(SetupApiService);
   private readonly notify = inject(NotifyService);
   private readonly dialogs = inject(DialogService);
   private readonly language = inject(LanguageService);
@@ -82,7 +80,7 @@ export class SessionDetailComponent {
   /** The date in the address; the last one stays on screen while stepping to the next. */
   protected readonly loaded = loader(
     () => Number(this.id()),
-    async (id) => (await this.dates.session(id)).data,
+    async (id) => (await this.dates.get(id)).data,
     { keep: true, whenBack: true },
   );
   protected readonly detail = computed(() => this.loaded.value() ?? null);
@@ -154,32 +152,20 @@ export class SessionDetailComponent {
     const s = this.detail()!;
     let changed: boolean | undefined;
     await this.opening.run(async () => {
-      const [classes, disciplines, rooms] = await Promise.all([
-        this.classesApi.classes(),
-        this.setupApi.disciplines(),
-        this.setupApi.rooms(),
-      ]);
-      const danceClass = classes.find((c) => c.id === s.class.id);
+      const danceClass = (await this.classesApi.list()).find((c) => c.id === s.class.id);
       if (!danceClass) return;
-      changed = await this.dialogs.open<boolean>(
-        ClassDialogComponent,
-        { disciplines, rooms, danceClass },
-        'lg',
-      );
+      changed = await this.dialogs.open<boolean>(ClassDialogComponent, { danceClass }, 'lg');
     });
     if (!changed) return;
     try {
-      this.loaded.value.set((await this.dates.session(s.id)).data);
+      this.loaded.value.set((await this.dates.get(s.id)).data);
     } catch {
       await this.router.navigateByUrl('/manager/calendar');
     }
   }
 
   async update(changes: { status?: 'scheduled' | 'cancelled'; open_spots_blocked?: boolean }) {
-    await this.action.run(
-      () => this.dates.updateSession(this.detail()!.id, changes),
-      'common.saved',
-    );
+    await this.action.run(() => this.dates.update(this.detail()!.id, changes), 'common.saved');
   }
 
   /** Cancel this date, telling the students expected at it. */
@@ -195,7 +181,7 @@ export class SessionDetailComponent {
   /** Put a cancelled date back on; once it is over there is nobody left to tell. */
   async restore(): Promise<void> {
     const s = this.detail()!;
-    if (Date.parse(s.ends_at) <= this.clock.now()) await this.update({ status: 'scheduled' });
+    if (hasEnded(s, this.clock.now())) await this.update({ status: 'scheduled' });
     else if (await this.changes.restore(s)) await this.loaded.reload();
   }
 
@@ -245,10 +231,12 @@ export class SessionDetailComponent {
       confirm: 'session.removeAbsence',
     });
     if (ok)
-      await this.action.run(() =>
-        removeNotice(this.dialogs, this.notify, (confirmed) =>
-          this.dates.removeAbsence(st.absence!.id, confirmed),
-        ),
+      await this.action.run(
+        () =>
+          removeNotice(this.dialogs, (confirmed) =>
+            this.dates.removeAbsence(st.absence!.id, confirmed),
+          ),
+        'common.saved',
       );
   }
 

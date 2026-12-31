@@ -19,11 +19,11 @@ export interface ClassSummary {
   duration_minutes: number;
   /** Who teaches it, ready to show: the teacher accounts' names, or an old free-text name. */
   teacher_name: string | null;
-  teachers?: TeacherRef[];
+  teachers: TeacherRef[];
   active: boolean;
   open_spots_blocked: boolean;
   /** colour: the one the school chose (#rrggbb), or null for the automatic one. */
-  discipline: { id: number; name: string; partnered: boolean; colour?: string | null };
+  discipline: { id: number; name: string; partnered: boolean; colour: string | null };
   level: { id: number; name: string; position: number };
   room: { id: number; name: string };
 }
@@ -38,10 +38,12 @@ export interface Enrolment {
   starts_on: string | null;
   /** Last day in the class; null: until the end of the term. */
   ends_on: string | null;
-  /** The term's price option the student pays; null for its default. */
-  price_unit?: PriceUnit | null;
+  /** The term's price option the student pays: theirs, or the default one; null when the term has no price. */
+  price_unit: PriceUnit | null;
+  /** A bundle of the term is charged instead of what the class costs alone (on the student's page only). */
+  bundled?: boolean;
   /** Who they dance with in this class; null when enrolled alone. */
-  partner?: EnrolmentPartner | null;
+  partner: EnrolmentPartner | null;
   student?: { id: number; name: string; email: string; active: boolean };
   term?: { id: number; name: string; starts_on: string; ends_on: string };
   class?: ClassSummary;
@@ -90,9 +92,9 @@ export interface Student {
   /** Injuries and long trips (student page only). */
   pauses?: StudentPause[];
   /** Logs in with a code from an app too; a manager can turn it off for them. */
-  two_factor?: boolean;
+  two_factor: boolean;
   /** When a manager last got in touch about drifting away. */
-  reached_out_at?: string | null;
+  reached_out_at: string | null;
 }
 
 /**
@@ -116,13 +118,13 @@ export interface RoleCounts {
 export type ClassWithCounts = ClassSummary & {
   counts: RoleCounts;
   /** The students it takes in the term: its own number, or else its room's capacity; null for any number. */
-  capacity?: number | null;
+  capacity: number | null;
   /** Pairs of students linked as partners. */
-  couples?: number;
+  couples: number;
   /** Students waiting for a place in it. */
-  waiting?: number;
+  waiting: number;
   /** Students of the term before who are expected to go on and are not enrolled yet: their places are not free. */
-  expected?: number;
+  expected: number;
 };
 
 /** An enrolment the rules refuse to copy into another term, such as two classes at the same time. */

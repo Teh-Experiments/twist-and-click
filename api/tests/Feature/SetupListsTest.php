@@ -65,7 +65,8 @@ class SetupListsTest extends TestCase
         $this->getJson('/api/manager/terms')->assertOk()
             ->assertJsonPath('0.sessions_count', 8)
             ->assertJsonPath('0.holiday_sessions_count', 2)
-            ->assertJsonPath('0.students_count', 3);
+            ->assertJsonPath('0.students_count', 3)
+            ->assertJsonPath('0.current', true);
         $this->getJson('/api/manager/holidays')->assertOk()->assertJsonPath('0.sessions_count', 2);
 
         // Disciplines and levels: active weekly classes and students enrolled now.

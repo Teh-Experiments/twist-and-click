@@ -1,4 +1,5 @@
 import {
+  DashboardAttention,
   SchoolSettings,
   Absence,
   AvailableRecovery,
@@ -49,6 +50,9 @@ export const manager: User = {
   role: 'manager',
   locale: 'es',
   two_factor_allowed: true,
+  is_new: false,
+  two_factor: false,
+  two_factor_required: false,
 };
 export const studentUser: User = {
   id: 2,
@@ -56,6 +60,10 @@ export const studentUser: User = {
   email: 'luis@example.com',
   role: 'student',
   locale: null,
+  is_new: false,
+  two_factor: false,
+  two_factor_allowed: false,
+  two_factor_required: false,
 };
 
 /** An ISO time `hours` from now. */
@@ -70,9 +78,10 @@ export function classSummary(over: Partial<ClassSummary> = {}): ClassSummary {
     teacher_name: 'Marta',
     active: true,
     open_spots_blocked: false,
-    discipline: { id: 1, name: 'Lindy Hop', partnered: true },
+    discipline: { id: 1, name: 'Lindy Hop', partnered: true, colour: null },
     level: { id: 3, name: 'Beginners', position: 1 },
     room: { id: 4, name: 'Big room' },
+    teachers: [],
     ...over,
   };
 }
@@ -91,6 +100,7 @@ export function session(over: Partial<ClassSession> = {}): ClassSession {
     holiday: null,
     open_spots_blocked: false,
     class: classSummary(),
+    usual: null,
     ...over,
   };
 }
@@ -122,6 +132,7 @@ export function calendarSession(over: Partial<CalendarSession> = {}): CalendarSe
   return {
     ...session(),
     counts: { enrolled: 10, coming: 9, claimed: 0, visitors: 0, missing: null },
+    can_add_recap: false,
     ...over,
   };
 }
@@ -135,6 +146,10 @@ export function studentSession(over: Partial<StudentSession> = {}): StudentSessi
     can_withdraw: false,
     absence: null,
     my_spot: null,
+    limit_reached: false,
+    recovery_owed: false,
+    paused: false,
+    partner: null,
     ...over,
   };
 }
@@ -148,6 +163,7 @@ export function covering(over: Partial<CoveringStudent> = {}): CoveringStudent {
     claimed_at: inHours(-2),
     level: 'Intermediate',
     higher_level: true,
+    by_school: false,
     ...over,
   };
 }
@@ -171,6 +187,7 @@ export function rosterStudent(over: Partial<RosterStudent> = {}): RosterStudent 
     email: 'pablo@example.com',
     role: 'leader',
     absence: null,
+    partner: null,
     ...over,
   };
 }
@@ -196,6 +213,13 @@ export function sessionDetail(over: Partial<SessionDetail> = {}): SessionDetail 
     visitors: [],
     visit_price: 12,
     limit: null,
+    paused: [],
+    previous_id: null,
+    next_id: null,
+    recap: null,
+    can_add_recap: false,
+    can_add_note: false,
+    teachers_away: [],
     ...over,
   };
 }
@@ -253,6 +277,9 @@ export function term(over: Partial<Term> = {}): Term {
     ends_on: '2026-12-31',
     period: 'quarterly',
     sessions_count: 12,
+    prices: [],
+    price_unit: 'term',
+    bundles: [],
     ...over,
   };
 }
@@ -275,6 +302,7 @@ export function discipline(over: Partial<Discipline> = {}): Discipline {
       { id: 3, discipline_id: 1, name: 'Beginners', position: 1 },
       { id: 5, discipline_id: 1, name: 'Intermediate', position: 2 },
     ],
+    colour: null,
     ...over,
   };
 }
@@ -291,15 +319,26 @@ export function danceClass(over: Partial<DanceClass> = {}): DanceClass {
     teacher_name: 'Marta',
     open_spots_blocked: false,
     active: true,
-    discipline: { id: 1, name: 'Lindy Hop', partnered: true, active: true },
+    discipline: { id: 1, name: 'Lindy Hop', partnered: true, active: true, colour: null },
     level: { id: 3, discipline_id: 1, name: 'Beginners', position: 1 },
     room: room(),
+    teachers: [],
+    starts_on: null,
+    schedule_change: null,
     ...over,
   };
 }
 
 export function classWithCounts(over: Partial<ClassWithCounts> = {}): ClassWithCounts {
-  return { ...classSummary(), counts: { leader: 4, follower: 6, both: 0, total: 10 }, ...over };
+  return {
+    ...classSummary(),
+    counts: { leader: 4, follower: 6, both: 0, total: 10 },
+    capacity: null,
+    couples: 0,
+    waiting: 0,
+    expected: 0,
+    ...over,
+  };
 }
 
 /** The answer of the students list: the people, and the terms it counts them in. */
@@ -319,6 +358,8 @@ export function student(over: Partial<Student> = {}): Student {
     never_invited: false,
     invited_at: null,
     enrolments_count: 1,
+    two_factor: false,
+    reached_out_at: null,
     ...over,
   };
 }
@@ -335,6 +376,8 @@ export function enrolment(over: Partial<Enrolment> = {}): Enrolment {
     student: { id: 20, name: 'Eva Ruiz', email: 'eva@example.com', active: true },
     term: { id: 7, name: 'Autumn', starts_on: '2026-09-01', ends_on: '2026-12-31' },
     class: classSummary(),
+    price_unit: null,
+    partner: null,
     ...over,
   };
 }
@@ -359,6 +402,7 @@ export function systemInfo(over: Partial<SystemInfo> = {}): SystemInfo {
         mail_from_name: 'School',
         mail_hourly_limit: 100,
         has_password: true,
+        mail_daily_limit: null,
       },
     },
     demo_data: true,
@@ -449,7 +493,10 @@ export function termStats(over: Partial<TermStats> = {}): TermStats {
       {
         ...tally,
         attendance: null,
-        class: classSummary({ id: 11, discipline: { id: 2, name: 'Tango', partnered: false } }),
+        class: classSummary({
+          id: 11,
+          discipline: { id: 2, name: 'Tango', partnered: false, colour: null },
+        }),
         enrolled: 8,
         claimed: 0,
         balance: null,
@@ -466,6 +513,7 @@ export function termStats(over: Partial<TermStats> = {}): TermStats {
         late: 1,
         spots_taken: 0,
         attendance: 0.7,
+        deleted: false,
       },
     ],
     weeks: [
@@ -480,7 +528,10 @@ export function termStats(over: Partial<TermStats> = {}): TermStats {
       rows: [
         { class: classSummary(), counts: { '7': 10 }, roles: { leader: 5, follower: 4, both: 1 } },
         {
-          class: classSummary({ id: 11, discipline: { id: 2, name: 'Tango', partnered: false } }),
+          class: classSummary({
+            id: 11,
+            discipline: { id: 2, name: 'Tango', partnered: false, colour: null },
+          }),
           counts: { '6': 3, '7': 6 },
           roles: null,
         },
@@ -558,6 +609,7 @@ export function classStatsDetail(over: Partial<ClassStatsDetail> = {}): ClassSta
         in_time: 1,
         late: 1,
         attendance: 0,
+        deleted: false,
       },
       {
         user_id: 23,
@@ -571,6 +623,7 @@ export function classStatsDetail(over: Partial<ClassStatsDetail> = {}): ClassSta
         in_time: 0,
         late: 0,
         attendance: 1,
+        deleted: false,
       },
       {
         user_id: 24,
@@ -584,9 +637,10 @@ export function classStatsDetail(over: Partial<ClassStatsDetail> = {}): ClassSta
         in_time: 0,
         late: 0,
         attendance: null,
+        deleted: false,
       },
     ],
-    coverers: [{ user_id: 21, name: 'Ana Gil', taken: 1, leader: 0, follower: 1 }],
+    coverers: [{ user_id: 21, name: 'Ana Gil', taken: 1, leader: 0, follower: 1, deleted: false }],
     ...over,
   };
 }
@@ -608,7 +662,10 @@ export function studentStats(over: Partial<StudentStats> = {}): StudentStats {
         attendance: 0.6667,
       },
       {
-        class: classSummary({ id: 11, discipline: { id: 2, name: 'Tango', partnered: false } }),
+        class: classSummary({
+          id: 11,
+          discipline: { id: 2, name: 'Tango', partnered: false, colour: null },
+        }),
         role: null,
         terms: ['Autumn 2026'],
         sessions: 4,
@@ -655,7 +712,24 @@ export function studentStats(over: Partial<StudentStats> = {}): StudentStats {
 
 /** The school as everyone gets it when the app starts. */
 export function school(over: Partial<School> = {}): School {
-  return { name: 'Swing Lab', timezone: 'Europe/Madrid', locale: 'es', ...over };
+  return {
+    name: 'Swing Lab',
+    timezone: 'Europe/Madrid',
+    locale: 'es',
+    accent_color: null,
+    skin: 'escenario',
+    skin_css: null,
+    theme_lock: null,
+    logo_url: null,
+    source_url: null,
+    currency: 'EUR',
+    achievements: false,
+    recaps: false,
+    partner_requests: true,
+    bulletin_board: false,
+    contact: null,
+    ...over,
+  };
 }
 
 export function schoolSettings(over: Partial<SchoolSettings> = {}): SchoolSettings {
@@ -667,6 +741,28 @@ export function schoolSettings(over: Partial<SchoolSettings> = {}): SchoolSettin
     open_spots_enabled: true,
     accent_color: '#0f766e',
     logo_url: '/logo.webp',
+    contact_phone: null,
+    contact_email: null,
+    max_absences_per_term: null,
+    recovery_days: null,
+    open_spots_from: 1,
+    partner_requests_enabled: true,
+    waitlist_join_enabled: true,
+    bulletin_board_enabled: true,
+    push_enabled: true,
+    push_people: { on: 0, of: 0 },
+    currency: 'EUR',
+    skin: 'escenario',
+    theme_lock: null,
+    achievements_enabled: true,
+    achievement_families_off: [],
+    recaps_enabled: false,
+    recap_days: 60,
+    recap_space_mb: 5000,
+    two_factor_students: false,
+    two_factor_teachers: false,
+    two_factor_managers: false,
+    erase_former_after_years: null,
     ...over,
   };
 }
@@ -707,6 +803,7 @@ export function incomeStats(over: Partial<IncomeStats> = {}): IncomeStats {
             { price_unit: 'month', price: 40 },
             { price_unit: 'quarter', price: 110 },
           ],
+          bundles: [],
         },
         students: 7,
         enrolments: 10,
@@ -718,6 +815,9 @@ export function incomeStats(over: Partial<IncomeStats> = {}): IncomeStats {
           { price_unit: 'month', students: 6 },
           { price_unit: 'quarter', students: 4 },
         ],
+        bundles: [],
+        couples: 0,
+        visitors: { count: 0, income: 0, unpriced: 0, unpriced_session_id: null },
       },
       {
         term: {
@@ -727,6 +827,7 @@ export function incomeStats(over: Partial<IncomeStats> = {}): IncomeStats {
           ends_on: '2027-06-30',
           price_unit: 'term',
           prices: [],
+          bundles: [],
         },
         students: 0,
         enrolments: 0,
@@ -735,16 +836,19 @@ export function incomeStats(over: Partial<IncomeStats> = {}): IncomeStats {
         enrolled: 0,
         projected: 900,
         plans: [{ price_unit: 'term', students: 8 }],
+        bundles: [],
+        couples: 0,
+        visitors: { count: 0, income: 0, unpriced: 0, unpriced_session_id: null },
       },
     ],
     classes: [
-      { class: classSummary(), enrolled: 1200, projected: 900, students: 10 },
-      { class: classSummary({ id: 9 }), enrolled: 0, projected: 0.5, students: 1 },
+      { class: classSummary(), enrolled: 1200, projected: 900, students: 10, visitors: 0 },
+      { class: classSummary({ id: 9 }), enrolled: 0, projected: 0.5, students: 1, visitors: 0 },
     ],
     disciplines: [
-      { id: 1, name: 'Lindy Hop', enrolled: 900, projected: 900, students: 8 },
-      { id: 2, name: 'Balboa', enrolled: 300, projected: 0, students: 2 },
-      { id: 3, name: 'Shag', enrolled: 0, projected: 0, students: 0 },
+      { id: 1, name: 'Lindy Hop', enrolled: 900, projected: 900, students: 8, colour: null },
+      { id: 2, name: 'Balboa', enrolled: 300, projected: 0, students: 2, colour: null },
+      { id: 3, name: 'Shag', enrolled: 0, projected: 0, students: 0, colour: null },
     ],
     ...over,
   };
@@ -859,6 +963,19 @@ export function absenceList(over: Partial<AbsenceList> = {}): AbsenceList {
     available_recoveries: [],
     cancelled_recoveries: [],
     recovery_uses: [],
+    ...over,
+  };
+}
+
+/** What needs the manager on their Home: nothing, unless a test says so. */
+export function dashboardAttention(over: Partial<DashboardAttention> = {}): DashboardAttention {
+  return {
+    pending_invitations: 0,
+    partner_requests: 0,
+    mail_configured: true,
+    teachers_away: [],
+    waitlist: [],
+    term_change: null,
     ...over,
   };
 }

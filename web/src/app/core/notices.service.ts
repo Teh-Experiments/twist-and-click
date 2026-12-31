@@ -1,6 +1,7 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { Notice } from './models/notice.model';
 import { NoticesApiService } from './notices-api.service';
+import { isLater } from '../shared/dates.utils';
 import { ownAnswers, ownSignal } from './own.utils';
 
 /** What the person was told in the last month, shared by the bell's dot and the Notices page. */
@@ -16,7 +17,7 @@ export class NoticesService {
   /** The ones that came since they last opened the list. */
   readonly fresh = computed(() => {
     const seen = this.seenAt();
-    return this.notices().filter((n) => !seen || n.at > seen);
+    return this.notices().filter((n) => !seen || isLater(n.at, seen));
   });
 
   async refresh(): Promise<void> {

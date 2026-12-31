@@ -41,7 +41,7 @@ describe('SessionActionsComponent', () => {
 
   it('only says how the date stands when there is nothing to do', () => {
     expect(render({ status: 'cancelled', cancel_reason: 'manual' }).text).toContain(
-      'calendar.cancelled',
+      'common.cancelled',
     );
     expect(render({ status: 'cancelled', cancel_reason: 'holiday' }).text.trim()).toBe('');
     expect(render({ paused: true }).text).toContain('pauses.onPause');

@@ -71,7 +71,6 @@ export class ManagerHomeComponent {
   protected readonly sessions = computed(() => this.board.value()?.data ?? []);
   /** The day the figures are about. */
   protected readonly today = computed(() => this.board.value()?.today ?? this.clock.today());
-  protected readonly timezone = computed(() => this.board.value()?.timezone ?? 'UTC');
   private readonly extra = computed(() => this.board.value()?.attention ?? null);
   /** Not in the public demo, which keeps most of those steps closed. */
   protected readonly setup = computed(() =>
@@ -134,7 +133,7 @@ export class ManagerHomeComponent {
 
   /** The exceptions, most urgent first. Each one links to where it is fixed. */
   protected readonly attention = computed<AttentionItem[]>(() => {
-    this.language.current();
+    this.language.follow();
     return this.home.attention(this.sessions(), this.extra(), this.today());
   });
 

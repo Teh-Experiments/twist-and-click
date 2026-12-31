@@ -7,7 +7,7 @@ import {
 } from '../../../../core/school.model';
 import { addDays, fromIsoDate, toIsoDate } from '../../../../shared/dates.utils';
 import { plainText } from '../../../../shared/lists.utils';
-import { RoleGap } from '../enrolments.service';
+import { RoleGap, roleGap } from '../enrolments.utils';
 import { overLimit } from '../full-class/full-class.utils';
 
 /** Fewer students than these make a class worth a look. */
@@ -66,15 +66,12 @@ export interface ClassCheck {
   over: boolean;
 }
 
-export function classChecks(
-  classes: ClassWithCounts[],
-  gap: (c: ClassWithCounts) => RoleGap | null,
-): ClassCheck[] {
+export function classChecks(classes: ClassWithCounts[]): ClassCheck[] {
   return classes
     .filter((c) => c.active)
     .map((c) => ({
       c,
-      gap: gap(c),
+      gap: roleGap(c),
       few: c.counts.total < FEW_STUDENTS,
       over: overLimit(c) > 0,
     }))

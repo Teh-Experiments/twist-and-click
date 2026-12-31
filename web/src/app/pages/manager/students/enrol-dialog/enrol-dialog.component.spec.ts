@@ -36,6 +36,7 @@ describe('EnrolDialogComponent', () => {
     name: 'Now',
     starts_on: addDays(today, -10),
     ends_on: addDays(today, 60),
+    current: true,
   });
   const next = term({
     id: 8,
@@ -44,7 +45,11 @@ describe('EnrolDialogComponent', () => {
     ends_on: addDays(today, 120),
   });
   const tango = classWithCounts({
-    ...classSummary({ id: 12, weekday: 3, discipline: { id: 2, name: 'Tango', partnered: false } }),
+    ...classSummary({
+      id: 12,
+      weekday: 3,
+      discipline: { id: 2, name: 'Tango', partnered: false, colour: null },
+    }),
     counts: { leader: 0, follower: 0, both: 0, total: 3 },
   });
 
@@ -64,7 +69,7 @@ describe('EnrolDialogComponent', () => {
             ? [classWithCounts(), tango, classWithCounts({ id: 13, active: false })]
             : [classWithCounts({ id: 14, starts_at: '21:00' })],
       })),
-      students: studentList([
+      list: studentList([
         student(),
         student({ id: 21, name: 'Iván Sanz', email: 'ivan@example.com' }),
       ]),

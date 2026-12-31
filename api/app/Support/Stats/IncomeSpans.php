@@ -16,6 +16,18 @@ use Carbon\CarbonImmutable;
 final class IncomeSpans
 {
     /**
+     * Whether some days of a class are counted together with the student's
+     * other classes: not as a couple with its own price, nor where the term
+     * has no bundle for it.
+     *
+     * @param  Stretch  $stretch
+     */
+    public static function countsForBundles(array $stretch): bool
+    {
+        return $stretch['couple'] === null && $stretch['of']->inBundles;
+    }
+
+    /**
      * One student's classes priced by the term's bundles, as spans of days
      * with the same classes: what they cost together, the option it is paid by
      * (the one of the class they joined first, of those they are in then), the

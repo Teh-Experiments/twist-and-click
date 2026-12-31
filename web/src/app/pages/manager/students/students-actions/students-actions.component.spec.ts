@@ -41,7 +41,7 @@ describe('StudentsActionsComponent', () => {
   const eva = student({ id: 3, name: 'Eva', invitation_pending: true, enrolments_count: 0 });
 
   async function render(dialogs = formDialogs(), shown = [lola, nora, eva]) {
-    const api = mockService(StudentsApiService, { inviteStudents: { sent: 1 } });
+    const api = mockService(StudentsApiService, { inviteMany: { sent: 1 } });
     const engagement = mockService(EngagementApiService, {
       remindToRenew: { sent: 2, skipped: 0 },
     });
@@ -146,7 +146,7 @@ describe('StudentsActionsComponent', () => {
     clickButton(el, 'students.resendInvite');
     await settle(fixture);
     expect(dialogs.open.mock.calls[0][1]).toMatchObject({ title: 'students.resend.title.other' });
-    expect(api.inviteStudents.mock.calls.map((c) => c[0].length)).toEqual([20, 5]);
+    expect(api.inviteMany.mock.calls.map((c) => c[0].length)).toEqual([20, 5]);
     expect(notify.success).toHaveBeenCalledWith('students.resend.sent.other', { n: 2 });
     expect(host.events).toEqual(['cleared', 'changed']);
   });
@@ -161,15 +161,15 @@ describe('StudentsActionsComponent', () => {
       title: 'students.inviteAll.title.one',
       confirm: 'students.sendInvitation',
     });
-    expect(api.inviteStudents.mock.calls).toEqual([[[5]]]);
+    expect(api.inviteMany.mock.calls).toEqual([[[5]]]);
   });
 
   it('sends no invitations when not confirmed, and reports a failure', async () => {
     const { fixture, el, api, notify, host } = await render(mockDialogs(false, true));
     clickButton(el, 'students.resendInvite');
     await settle(fixture);
-    expect(api.inviteStudents).not.toHaveBeenCalled();
-    api.inviteStudents.mockRejectedValue(new Error('x'));
+    expect(api.inviteMany).not.toHaveBeenCalled();
+    api.inviteMany.mockRejectedValue(new Error('x'));
     clickButton(el, 'students.resendInvite');
     await settle(fixture);
     expect(notify.error).toHaveBeenCalled();

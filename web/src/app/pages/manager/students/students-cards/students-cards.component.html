@@ -31,8 +31,7 @@
             <app-discipline-badges [badges]="row.badges" />
             @if (s.enrolments_count) {
               <span class="text-muted-foreground text-xs">{{
-                countKey('students.classCount', s.enrolments_count)
-                  | translate: { n: s.enrolments_count }
+                countKey('count.classes', s.enrolments_count) | translate: { n: s.enrolments_count }
               }}</span>
             }
           </span>

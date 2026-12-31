@@ -34,10 +34,7 @@ export class WaitingListsComponent {
   private readonly clock = inject(SchoolClockService);
   protected readonly action = actionRunner(() => this.list.reload());
 
-  protected readonly list = loader(
-    () => true,
-    () => this.api.waitlists(),
-  );
+  protected readonly list = loader(() => this.api.waitlists());
   protected readonly title = classTitle;
   protected readonly tint = disciplineTint;
 

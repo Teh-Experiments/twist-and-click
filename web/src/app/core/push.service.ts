@@ -177,6 +177,11 @@ export class PushService {
     await this.register(key);
   }
 
+  /** What logging out takes off, also before this visit has looked at the school's list. */
+  leaving(): number | null {
+    return this.device() ?? this.kept()?.device ?? null;
+  }
+
   /** They logged out: the next person here must not see their news. */
   async leave(): Promise<void> {
     this.forget();

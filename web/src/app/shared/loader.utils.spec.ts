@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { mockNotify, provideTestApp, settle } from '../../testing/providers';
 import { SchoolClockService } from '../core/school-clock.service';
@@ -35,8 +35,28 @@ class ReturningPage {
   readonly data: Loader<string> = loader(() => this.week(), load, { whenBack: true });
 }
 
+@Component({ template: '' })
+class OncePage {
+  readonly week = input(1);
+  readonly data: Loader<string> = loader(() => load(this.week()));
+}
+
+@Component({ template: '' })
+class ToldPage {
+  readonly week = input(1);
+  readonly version = signal(0);
+  readonly data: Loader<string> = loader(() => this.week(), load, { again: this.version });
+}
+
 describe('loader', () => {
-  function render(page: typeof WeekPage | typeof KeepingPage | typeof ReturningPage = WeekPage) {
+  function render(
+    page:
+      | typeof WeekPage
+      | typeof KeepingPage
+      | typeof ReturningPage
+      | typeof OncePage
+      | typeof ToldPage = WeekPage,
+  ) {
     requests = [];
     const notify = mockNotify();
     TestBed.configureTestingModule({ providers: [provideTestApp(), notify.provider] });
@@ -141,11 +161,29 @@ describe('loader', () => {
     expect(data.value()).toBe('two');
   });
 
+  it('asks again when told, keeping what is on screen', async () => {
+    const { fixture, data } = render(ToldPage);
+    requests[0].answer('one');
+    await settle(fixture);
+    expect(requests.length).toBe(1);
+    (fixture.componentInstance as ToldPage).version.set(1);
+    fixture.detectChanges();
+    expect([requests.length, data.value()]).toEqual([2, 'one']);
+  });
+
   it('forgets a request when the page is left', async () => {
     const { fixture, data } = render();
     fixture.destroy();
     requests[0].answer('one');
     await new Promise((r) => setTimeout(r));
     expect(data.value()).toBeUndefined();
+  });
+
+  it('loads only once when not told what it depends on', async () => {
+    const { fixture, go, data } = render(OncePage);
+    requests[0].answer('one');
+    await settle(fixture);
+    go(2);
+    expect([requests.length, data.value()]).toEqual([1, 'one']);
   });
 });

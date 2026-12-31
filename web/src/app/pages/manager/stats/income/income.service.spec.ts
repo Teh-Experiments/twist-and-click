@@ -25,9 +25,9 @@ describe('IncomeService', () => {
     const s = setup();
     const st = incomeStats();
     expect(s.series(st)).toEqual([
-      { key: 1, label: 'Lindy Hop' },
-      { key: 2, label: 'Balboa' },
-      { key: 3, label: 'Shag' },
+      { key: 1, label: 'Lindy Hop', colour: null },
+      { key: 2, label: 'Balboa', colour: null },
+      { key: 3, label: 'Shag', colour: null },
     ]);
     expect(s.points(st, '2027-02')[0].parts).toEqual([
       { key: 1, value: 300, extra: 0 },
@@ -37,6 +37,7 @@ describe('IncomeService', () => {
       disciplines: Array.from({ length: 10 }, (_, i) => ({
         id: i + 1,
         name: `D${i + 1}`,
+        colour: null,
         enrolled: 0,
         projected: 0,
         students: 0,
@@ -118,9 +119,7 @@ describe('IncomeService', () => {
         ],
       }),
     ).toBe('income.bundleStudents · income.bundleStudents');
-    expect(terms[0].detail!({ ...st.terms[0], plans: [], couples: 2 })).toBe(
-      'income.couples.other',
-    );
+    expect(terms[0].detail!({ ...st.terms[0], plans: [], couples: 2 })).toBe('count.couples.other');
     const visitors = { count: 2, income: 27, unpriced: 0, unpriced_session_id: null };
     expect(terms[0].detail!({ ...st.terms[0], plans: [], visitors })).toMatch(
       /^visitors\.short\.other \(.*27.*\)$/,

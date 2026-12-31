@@ -19,7 +19,7 @@ import { ThemeModesComponent } from '../../shared/theme-modes/theme-modes.compon
 import { UI } from '../../shared/ui.imports';
 import { CalendarLinkComponent } from './calendar-link/calendar-link.component';
 import { NotificationsCardComponent } from './notifications-card/notifications-card.component';
-import { ProfileDetails, ProfileService } from './profile.service';
+import { ProfileDetails, ProfileApiService } from '../../core/profile-api.service';
 import { TwoFactorComponent } from './two-factor/two-factor.component';
 import { languageOptions } from '../../shared/forms/select/select.utils';
 import { initials } from '../../shared/student-avatar.utils';
@@ -53,7 +53,7 @@ function shownOf(user: User | null): Omit<ProfileDetails, 'current_password'> {
   styleUrl: './profile.component.scss',
 })
 export class ProfileComponent {
-  private readonly profile = inject(ProfileService);
+  private readonly profile = inject(ProfileApiService);
   private readonly push = inject(PushService);
   protected readonly session = inject(SessionService);
   private readonly notify = inject(NotifyService);

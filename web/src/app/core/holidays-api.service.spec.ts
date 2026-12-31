@@ -19,7 +19,7 @@ describe('HolidaysApiService', () => {
     await call(api.list(), 'GET', 'api/manager/holidays');
     await call(api.create(holiday), 'POST', 'api/manager/holidays', holiday);
     await call(api.update(8, holiday), 'PUT', 'api/manager/holidays/8', holiday);
-    await call(api.remove(8), 'DELETE', 'api/manager/holidays/8?notify=0');
+    await call(api.remove(8), 'DELETE', 'api/manager/holidays/8');
     await call(api.remove(8, true), 'DELETE', 'api/manager/holidays/8?notify=1');
     await call(api.removal(8), 'GET', 'api/manager/holidays/preview?holiday_id=8');
     await call(

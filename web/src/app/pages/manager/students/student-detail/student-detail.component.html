@@ -97,7 +97,7 @@
                     [variant]="s.invitation_pending || s.never_invited ? 'default' : 'outline'"
                     size="sm"
                     (click)="invite(s)"
-                    [disabled]="inviting()"
+                    [disabled]="busy()"
                   >
                     <ng-icon name="iconoirSendDiagonal" aria-hidden="true" />
                     {{
@@ -155,6 +155,7 @@
                 <app-student-classes
                   class="mb-4"
                   editable
+                  [busy]="busy()"
                   [items]="group.items"
                   [terms]="terms()"
                   (changeRole)="changeRole($event.e, $event.role)"

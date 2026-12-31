@@ -91,7 +91,7 @@ export class PartnerDialogComponent implements OnInit {
     const { dance_class_id, term_id } = this.data.enrolment;
     try {
       const [students, roster] = await Promise.all([
-        this.studentsApi.students(),
+        this.studentsApi.list(),
         this.enrolmentsApi.roster(dance_class_id, term_id),
       ]);
       this.students.set(students.data);

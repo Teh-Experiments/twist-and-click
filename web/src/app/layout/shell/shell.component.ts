@@ -178,7 +178,7 @@ export class ShellComponent {
       void this.notices.refreshQuietly();
       if (role === 'manager') return;
       if (role === 'student') {
-        void this.spots.refresh();
+        void this.spots.refreshQuietly();
         void this.recaps.refreshQuietly();
         void this.board.refreshQuietly();
       }

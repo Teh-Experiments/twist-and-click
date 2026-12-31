@@ -75,7 +75,7 @@ describe('TeachersTabComponent', () => {
     expect(textOf(rows[2] as HTMLElement)).toContain('setup.accountInactive');
     const names = el.querySelector<HTMLElement>('[data-testid="old-names"]')!;
     expect(textOf(names)).toContain('Marta y Pablo');
-    expect(textOf(names)).toContain('teachers.classCount.other');
+    expect(textOf(names)).toContain('count.classes.other');
   });
 
   it('says when there are none', async () => {
@@ -99,7 +99,7 @@ describe('TeachersTabComponent', () => {
     clickButton(el, 'teachers.makeAccount');
     await settle(fixture);
     expect(api.createTeacher).toHaveBeenLastCalledWith({ ...value, from_name: 'Marta y Pablo' });
-    expect(notify.error).toHaveBeenCalledWith(null, 'teachers.inviteFailed');
+    expect(notify.failed).toHaveBeenCalledWith('teachers.inviteFailed');
 
     clickButton(el, 'teachers.add');
     await settle(fixture);

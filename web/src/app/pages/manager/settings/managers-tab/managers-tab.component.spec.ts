@@ -98,7 +98,7 @@ describe('ManagersTabComponent', () => {
     api.createManager.mockResolvedValue({ data: jon, invitation_sent: false });
     clickButton(el, 'managers.add');
     await settle(fixture);
-    expect(notify.error).toHaveBeenCalledWith(null, 'managers.inviteFailed');
+    expect(notify.failed).toHaveBeenCalledWith('managers.inviteFailed');
     clickButton(el, 'managers.add');
     await settle(fixture);
     expect(api.createManager).toHaveBeenCalledTimes(2);

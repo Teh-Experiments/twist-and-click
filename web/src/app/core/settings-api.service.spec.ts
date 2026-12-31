@@ -3,12 +3,12 @@ import { SettingsApiService } from './settings-api.service';
 
 describe('SettingsApiService', () => {
   itCalls(SettingsApiService, [
-    ['settings', (a) => a.settings(), 'GET', 'settings'],
+    ['get', (a) => a.get(), 'GET', 'manager/settings'],
     [
-      'saveSettings',
-      (a) => a.saveSettings({ school_name: 'S' } as never),
+      'save',
+      (a) => a.save({ school_name: 'S' } as never),
       'PUT',
-      'settings',
+      'manager/settings',
       { school_name: 'S' },
     ],
   ]);

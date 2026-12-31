@@ -29,16 +29,10 @@ export class SpotAlertsComponent {
   private readonly notify = inject(NotifyService);
   private readonly language = inject(LanguageService);
 
-  protected readonly choices = loader(
-    () => true,
-    async () => (await this.api.spotAlerts()).data,
-  );
+  protected readonly choices = loader(async () => (await this.api.spotAlerts()).data);
   protected readonly push = inject(PushService);
   /** How they are told shows once it is known; the switches don't wait for it. */
-  protected readonly pushAsked = loader(
-    () => true,
-    () => this.push.refresh(),
-  );
+  protected readonly pushAsked = loader(() => this.push.refresh());
   protected readonly allOn = computed(() => this.choices.value()?.every((c) => c.enabled) ?? false);
   private readonly action = actionRunner();
   protected readonly busy = this.action.busy;

@@ -9,7 +9,7 @@ import { RecapsService } from '../../core/recaps.service';
 import { SchoolEventsService } from '../../core/school-events.service';
 import { StudentSpotsService } from '../../core/student-spots.service';
 import { schoolEvent } from '../../../testing/events.fixtures';
-import { availableSpot, manager, studentUser } from '../../../testing/fixtures';
+import { school, availableSpot, manager, studentUser } from '../../../testing/fixtures';
 import { boardInterested, boardPost } from '../../../testing/board.fixtures';
 import { notes, recap } from '../../../testing/recaps.fixtures';
 import { teacherUser } from '../../../testing/teacher.fixtures';
@@ -37,7 +37,7 @@ describe('ShellComponent', () => {
     });
     const session = TestBed.inject(SessionService);
     session.user.set(user);
-    session.school.set({ name: 'Swing Lab', timezone: 'UTC', locale: 'es' });
+    session.school.set(school({ name: 'Swing Lab' }));
     board = TestBed.inject(BulletinBoardService);
     vi.spyOn(board, 'refreshQuietly').mockResolvedValue();
     recapsStore = TestBed.inject(RecapsService);
@@ -61,7 +61,7 @@ describe('ShellComponent', () => {
   };
 
   const spots = {
-    refresh: vi.fn().mockResolvedValue(undefined),
+    refreshQuietly: vi.fn().mockResolvedValue(undefined),
     available: vi.fn(() => [availableSpot(), availableSpot({ id: 102 })]),
   };
 
@@ -75,7 +75,7 @@ describe('ShellComponent', () => {
     expect(text).toContain('nav.setupGroup');
     expect(text).toContain('nav.settings');
     expect(text).toContain('AG');
-    expect(spots.refresh).not.toHaveBeenCalled();
+    expect(spots.refreshQuietly).not.toHaveBeenCalled();
   });
 
   it('has the bell for everyone', async () => {
@@ -92,7 +92,7 @@ describe('ShellComponent', () => {
     await settle(fixture);
     expect(notices.refreshQuietly).toHaveBeenCalledTimes(2);
     expect(board.refreshQuietly).toHaveBeenCalledTimes(2);
-    expect(spots.refresh).toHaveBeenCalledTimes(2);
+    expect(spots.refreshQuietly).toHaveBeenCalledTimes(2);
     session.updateRequired.set(true);
     clock.cameBack();
     await settle(fixture);
@@ -105,7 +105,7 @@ describe('ShellComponent', () => {
     expect(text).toContain('nav.openSpots');
     expect(text).not.toContain('nav.settings');
     expect(text).toContain('2');
-    expect(spots.refresh).toHaveBeenCalled();
+    expect(spots.refreshQuietly).toHaveBeenCalled();
     expect(events.refreshQuietly).toHaveBeenCalled();
     expect(el.querySelector('[data-testid="events-dot"]')).not.toBeNull();
   });
@@ -191,17 +191,17 @@ describe('ShellComponent', () => {
     expect(text).not.toContain('nav.students');
     expect(text).not.toContain('nav.openSpots');
     expect(el.querySelector('[data-testid="more-tab"]')).toBeNull();
-    expect(spots.refresh).not.toHaveBeenCalled();
+    expect(spots.refreshQuietly).not.toHaveBeenCalled();
     expect(text).toContain('nav.events');
     expect(events.refreshQuietly).toHaveBeenCalled();
   });
 
   it('does not ask for spots while the database needs updating', async () => {
     const { el, session, fixture } = await render(studentUser);
-    spots.refresh.mockClear();
+    spots.refreshQuietly.mockClear();
     session.updateRequired.set(true);
     await settle(fixture);
-    expect(spots.refresh).not.toHaveBeenCalled();
+    expect(spots.refreshQuietly).not.toHaveBeenCalled();
     expect(el.querySelector('app-update-panel')).not.toBeNull();
     expect(el.querySelector('router-outlet')).toBeNull();
   });
@@ -240,12 +240,12 @@ describe('ShellComponent', () => {
     expect(tabs).toHaveLength(4);
     // The names are visible; the only hidden words say what a number or a dot is.
     const hidden = [...el.querySelectorAll<HTMLElement>('[data-testid="tab"] .sr-only')];
-    expect(hidden.map((h) => textOf(h).trim())).toEqual(['nav.spotCount.other']);
-    expect(textOf(el.querySelector('aside')!)).toContain('nav.spotCount.other');
+    expect(hidden.map((h) => textOf(h).trim())).toEqual(['count.openSpots.other']);
+    expect(textOf(el.querySelector('aside')!)).toContain('count.openSpots.other');
     expect(tabs.map((t) => textOf(t))).toContain('nav.classesShort');
     expect(tabs.map((t) => textOf(t))).toContain('nav.progressShort');
     expect(el.querySelector('[data-testid="more-tab"]')).not.toBeNull();
-    expect(tabs.map((t) => textOf(t))).toContain('2nav.spotCount.othernav.spotsShort');
+    expect(tabs.map((t) => textOf(t))).toContain('2count.openSpots.othernav.spotsShort');
     expect(tabs[0].getAttribute('aria-current')).toBe('page');
   });
 

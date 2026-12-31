@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
+import { actionRunner } from '../../../../../shared/action-runner.utils';
 import { TranslateService } from '@ngx-translate/core';
 import { EngagementApiService } from '../../../../../core/engagement-api.service';
 import { LanguageService } from '../../../../../core/language.service';
@@ -48,6 +49,7 @@ export class StudentPausesComponent {
   readonly changed = output<void>();
 
   protected readonly list = linkedSignal(() => this.pauses());
+  private readonly action = actionRunner();
 
   protected readonly rows = computed(() => {
     const lang = this.language.current();
@@ -102,14 +104,9 @@ export class StudentPausesComponent {
       tone: 'danger',
     });
     if (!sure) return;
-    try {
-      await this.api.removePause(p.id);
-      this.list.update((l) => l.filter((x) => x.id !== p.id));
-      this.notify.success('common.deleted');
-      this.changed.emit();
-    } catch (err) {
-      this.notify.error(err);
-    }
+    if (!(await this.action.run(() => this.api.removePause(p.id), 'common.deleted'))) return;
+    this.list.update((l) => l.filter((x) => x.id !== p.id));
+    this.changed.emit();
   }
 
   private done(pause: StudentPause, replaced: number | null): void {

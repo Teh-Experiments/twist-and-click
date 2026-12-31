@@ -37,10 +37,7 @@ export class PartnerRequestsComponent {
   /** Emitted after approving or declining one: the class may have a new couple, or a new student. */
   readonly answered = output<void>();
 
-  protected readonly requests = loader(
-    () => true,
-    async () => (await this.api.requests()).data,
-  );
+  protected readonly requests = loader(async () => (await this.api.requests()).data);
   private readonly action = actionRunner(() => this.requests.reload());
   protected readonly busy = this.action.busy;
   /** The role picked for a partner to enrol, by request; the one that goes with the student's if none. */

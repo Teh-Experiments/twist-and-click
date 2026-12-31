@@ -136,9 +136,6 @@
     data-testid="secrets"
   >
     <app-badge icon="iconoirHelpCircle" state="secret" size="sm" />
-    {{
-      (board().secrets === 1 ? 'badges.secrets.one' : 'badges.secrets.other')
-        | translate: { n: board().secrets }
-    }}
+    {{ countKey('badges.secrets', board().secrets) | translate: { n: board().secrets } }}
   </p>
 }

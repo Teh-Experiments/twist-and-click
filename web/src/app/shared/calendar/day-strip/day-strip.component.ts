@@ -1,5 +1,5 @@
 import { Component, input, model } from '@angular/core';
-import { CalendarDay } from '../calendar.service';
+import { CalendarDay } from '../calendar.utils';
 
 /**
  * The calendars' strip of seven days on phones and tablets: weekday, day

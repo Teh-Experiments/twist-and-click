@@ -1,4 +1,5 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
+import { actionRunner } from '../../../../shared/action-runner.utils';
 import { disabled, email, form, max, min, required } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
 import { NotifyService } from '../../../../core/notify.service';
@@ -23,7 +24,7 @@ function accountForm(system: SystemInfo) {
     mail_password: '',
     mail_from_address: a.mail_from_address ?? '',
     mail_from_name: a.mail_from_name ?? '',
-    mail_hourly_limit: (a.mail_hourly_limit ?? 100) as number | null,
+    mail_hourly_limit: a.mail_hourly_limit as number | null,
     mail_daily_limit: a.mail_daily_limit ?? null,
     current_password: '',
   };
@@ -50,9 +51,11 @@ export class EmailTabComponent {
   protected readonly session = inject(SessionService);
 
   readonly system = input.required<SystemInfo>();
+  /** Whether the tab is on screen: the outbox is asked for each time it opens. */
+  readonly open = input.required<boolean>();
   readonly saved = output<SystemInfo>();
 
-  protected readonly sending = signal(false);
+  protected readonly action = actionRunner();
 
   private readonly model = unsavedForm(this.system, accountForm);
   protected readonly form = form(
@@ -99,14 +102,9 @@ export class EmailTabComponent {
   }
 
   async testEmail(): Promise<void> {
-    this.sending.set(true);
-    try {
-      const res = await this.api.sendTestEmail();
-      this.notify.success(this.translate.instant('settings.system.testSent', { to: res.sent_to }));
-    } catch (err) {
-      this.notify.error(err);
-    } finally {
-      this.sending.set(false);
-    }
+    await this.action.run(
+      () => this.api.sendTestEmail(),
+      (res) => this.translate.instant('settings.system.testSent', { to: res.sent_to }) as string,
+    );
   }
 }

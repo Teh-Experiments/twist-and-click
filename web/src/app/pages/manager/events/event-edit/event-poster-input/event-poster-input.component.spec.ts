@@ -1,25 +1,23 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  mockNotify,
-  mockService,
-  provideTestApp,
-  textOf,
-  StandIns,
-} from '../../../../../../testing/providers';
+import { mockNotify, provideTestApp, textOf } from '../../../../../../testing/providers';
 import { SessionService } from '../../../../../core/session.service';
-import { PosterImageService } from '../poster-image.service';
+import { stubImages } from '../../../../../../testing/images';
 import { EventPosterInputComponent } from './event-poster-input.component';
 
 describe('EventPosterInputComponent', () => {
-  function render(
-    src: string | null,
-    shrink: StandIns<PosterImageService>['shrink'] = vi.fn().mockResolvedValue('data:image/webp;x'),
-  ) {
-    const images = mockService(PosterImageService, { shrink });
+  let sizes: [number, number][];
+
+  beforeEach(() => ({ sizes } = stubImages()));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  function render(src: string | null) {
     const notify = mockNotify();
     TestBed.configureTestingModule({
       imports: [EventPosterInputComponent],
-      providers: [provideTestApp(), images.provider, notify.provider],
+      providers: [provideTestApp(), notify.provider],
     });
     const fixture = TestBed.createComponent(EventPosterInputComponent);
     fixture.componentRef.setInput('src', src);
@@ -48,7 +46,8 @@ describe('EventPosterInputComponent', () => {
     expect(click).toHaveBeenCalled();
     choose(el, png);
     await new Promise((r) => setTimeout(r));
-    expect(picked).toEqual(['data:image/webp;x']);
+    expect(picked).toEqual(['data:image/webp;base64,AA']);
+    expect(sizes).toEqual([[1200, 600]]);
     expect(textOf(el)).not.toContain('events.form.removePoster');
   });
 
@@ -60,11 +59,11 @@ describe('EventPosterInputComponent', () => {
   });
 
   it('says when the image cannot be used', async () => {
-    const { el, notify, picked } = render(null, vi.fn().mockRejectedValue(new Error('type')));
-    choose(el, png);
+    const { el, notify, picked } = render(null);
+    choose(el, new File(['x'], 'poster.gif', { type: 'image/gif' }));
     await new Promise((r) => setTimeout(r));
     expect(picked).toEqual([]);
-    expect(notify.error).toHaveBeenCalledWith(null, 'events.form.badPoster');
+    expect(notify.failed).toHaveBeenCalledWith('events.form.badPoster');
   });
 
   it('takes the poster away', () => {

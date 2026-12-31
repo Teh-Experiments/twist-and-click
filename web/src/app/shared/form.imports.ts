@@ -7,6 +7,7 @@ import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { ClearDateComponent } from './forms/clear-date/clear-date.component';
 import { FieldErrorComponent } from './forms/field-error/field-error.component';
+import { FormErrorComponent } from './forms/form-error/form-error.component';
 import { PriceBoxDirective } from './forms/price-box/price-box.directive';
 import { SelectComponent } from './forms/select/select.component';
 
@@ -28,12 +29,14 @@ import { SelectComponent } from './forms/select/select.component';
  *   <app-select id="x" [formField]="form.x" [options]="xOptions()" />
  * A price is <input hlmInput appPriceBox>, which takes a comma or a point.
  * An optional date or time has <app-clear-date> beside it, to empty it.
+ * What the API says no to as a whole goes in <app-form-error [text]="error()" />.
  */
 export const FORM = [
   FormField,
   FormRoot,
   SelectComponent,
   FieldErrorComponent,
+  FormErrorComponent,
   ClearDateComponent,
   PriceBoxDirective,
   HlmFieldImports,

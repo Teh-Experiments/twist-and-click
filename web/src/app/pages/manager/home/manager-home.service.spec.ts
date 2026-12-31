@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
-import { counts, dashboardSession, inHours } from '../../../../testing/fixtures';
+import {
+  dashboardAttention,
+  counts,
+  dashboardSession,
+  inHours,
+} from '../../../../testing/fixtures';
 import { ManagerHomeService } from './manager-home.service';
 
 describe('ManagerHomeService', () => {
@@ -62,11 +67,10 @@ describe('ManagerHomeService', () => {
       const later = dashboardSession({ id: 6, date: '2026-12-20' });
       const items = service.attention(
         [later],
-        {
+        dashboardAttention({
           pending_invitations: 2,
-          mail_configured: true,
           teachers_away: [away(6, '2026-12-20'), away(90, '2027-01-20')],
-        },
+        }),
         '2026-12-18',
       );
       expect(items.map((i) => [i.icon, i.tone])).toEqual([
@@ -110,7 +114,7 @@ describe('ManagerHomeService', () => {
             open_spots: { role: 'leader', count: 1 },
           }),
         ],
-        { pending_invitations: 1, mail_configured: true },
+        dashboardAttention({ pending_invitations: 1 }),
         '2026-12-18',
       );
       // Today's classes, the whole school's things, then the next days.
@@ -158,7 +162,7 @@ describe('ManagerHomeService', () => {
           dashboardSession({
             class: {
               ...dashboardSession().class,
-              discipline: { id: 2, name: 'Tango', partnered: false },
+              discipline: { id: 2, name: 'Tango', partnered: false, colour: null },
             },
             counts: counts({ missing: { role: 'leader', count: 1 } }),
           }),
@@ -180,7 +184,7 @@ describe('ManagerHomeService', () => {
       const row = (over: object) =>
         service.attention(
           [],
-          { pending_invitations: 0, mail_configured: true, term_change: { ...left, ...over } },
+          dashboardAttention({ term_change: { ...left, ...over } }),
           '2026-12-18',
         )[0];
       expect(row({})).toMatchObject({
@@ -205,11 +209,7 @@ describe('ManagerHomeService', () => {
         free: 1,
         waiting: 2,
       };
-      const [row] = service.attention(
-        [],
-        { pending_invitations: 0, mail_configured: true, waitlist: [place] },
-        '2026-12-18',
-      );
+      const [row] = service.attention([], dashboardAttention({ waitlist: [place] }), '2026-12-18');
       expect(row).toMatchObject({
         text: 'waitlist.place.one',
         link: '/manager/enrolments',
@@ -221,35 +221,13 @@ describe('ManagerHomeService', () => {
     it('adds pending invitations and a missing email account', () => {
       const items = service.attention(
         [],
-        { pending_invitations: 3, mail_configured: false },
+        dashboardAttention({ pending_invitations: 3, mail_configured: false }),
         '2026-12-18',
       );
       expect(items).toEqual([
         expect.objectContaining({ link: '/manager/students', query: { filter: 'pending' } }),
         expect.objectContaining({ link: '/manager/settings', query: { section: 'email' } }),
       ]);
-    });
-  });
-
-  describe('quietLine', () => {
-    it('says there are no absences and until when students can report', () => {
-      expect(service.quietLine(dashboardSession(), 'UTC')).toBe(
-        'dashboard.noAbsences · dashboard.deadlineOpen',
-      );
-    });
-
-    it('counts absences and late ones, and when the deadline has passed', () => {
-      const one = dashboardSession({
-        deadline: inHours(-1),
-        counts: counts({ absent: { leader: 1, follower: 0, both: 0, total: 1, late: 0 } }),
-      });
-      expect(service.quietLine(one, 'UTC')).toBe('dashboard.absenceOne · dashboard.deadlineClosed');
-      const many = dashboardSession({
-        counts: counts({ absent: { leader: 1, follower: 2, both: 0, total: 3, late: 1 } }),
-      });
-      expect(service.quietLine(many, 'UTC')).toBe(
-        'dashboard.absences · dashboard.lateCount · dashboard.deadlineOpen',
-      );
     });
   });
 });

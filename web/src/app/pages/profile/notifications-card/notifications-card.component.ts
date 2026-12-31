@@ -4,7 +4,7 @@ import { NotifyService } from '../../../core/notify.service';
 import { BulletinBoardService } from '../../../core/bulletin-board.service';
 import { PushService } from '../../../core/push.service';
 import { NoticeChoice, NoticeGroup, PushDevice } from '../../../core/models/push.model';
-import { SessionService } from '../../../core/session.service';
+import { SchoolClockService } from '../../../core/school-clock.service';
 import { StudentPartnersService } from '../../../core/student-partners.service';
 import { actionRunner } from '../../../shared/action-runner.utils';
 import { formatInstant } from '../../../shared/dates.utils';
@@ -29,14 +29,11 @@ export class NotificationsCardComponent {
   protected readonly push = inject(PushService);
   private readonly notify = inject(NotifyService);
   private readonly language = inject(LanguageService);
-  private readonly session = inject(SessionService);
+  private readonly clock = inject(SchoolClockService);
   private readonly partners = inject(StudentPartnersService);
   private readonly board = inject(BulletinBoardService);
 
-  protected readonly asked = loader(
-    () => true,
-    () => this.push.refresh(),
-  );
+  protected readonly asked = loader(() => this.push.refresh());
   protected readonly enabled = computed(() => this.push.status()?.enabled !== false);
   /** The kinds of news there is something to choose about. */
   protected readonly choices = computed<NoticeChoice[]>(() =>
@@ -56,14 +53,15 @@ export class NotificationsCardComponent {
   protected since(device: PushDevice): string {
     const { added_at } = device;
     if (!added_at) return '';
-    const zone = this.session.school()?.timezone ?? 'UTC';
-    return formatInstant(added_at, this.language.current(), zone, { dateStyle: 'medium' });
+    return formatInstant(added_at, this.language.current(), this.clock.timezone(), {
+      dateStyle: 'medium',
+    });
   }
 
   protected async test(): Promise<void> {
     await this.action.run(async () => {
       if (await this.push.test()) this.notify.success('push.testSent');
-      else this.notify.error(null, 'push.testFailed');
+      else this.notify.failed('push.testFailed');
     });
   }
 

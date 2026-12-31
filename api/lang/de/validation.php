@@ -170,7 +170,6 @@ return [
         'size' => 'Größe',
         'at' => 'Position',
         'holiday_id' => 'Freier Tag',
-        'search' => 'Suche',
         'rows' => 'Personen',
         'rows.*' => 'Person',
         'title' => 'Titel',
@@ -268,5 +267,6 @@ return [
         'group' => 'Art der Mitteilung',
         'push' => 'Mitteilungen auf Geräten',
         'push_enabled' => 'Mitteilungen',
+        'usage' => 'Nutzung',
     ],
 ];

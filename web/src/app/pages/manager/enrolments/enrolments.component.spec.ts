@@ -36,6 +36,7 @@ describe('EnrolmentsComponent', () => {
     name: 'Now',
     starts_on: addDays(today, -5),
     ends_on: addDays(today, 60),
+    current: true,
   });
   const previous = term({
     id: 6,
@@ -56,7 +57,7 @@ describe('EnrolmentsComponent', () => {
   ) {
     const api = mockServices([SetupApiService, StudentsApiService, EnrolmentsApiService], {
       terms: [current, previous],
-      students: studentList([student()]),
+      list: studentList([student()]),
       termOverview: vi
         .fn()
         .mockResolvedValue({ term: current, classes: [classWithCounts(), balanced] }),
@@ -88,6 +89,7 @@ describe('EnrolmentsComponent', () => {
       fixture,
       el: fixture.nativeElement as HTMLElement,
       api: api.mock,
+      waitlist: waitlist.mock,
       notify: notify.mock,
       dialogs: dialogs.mock,
     };
@@ -120,7 +122,7 @@ describe('EnrolmentsComponent', () => {
       'enrolments.overCapacity',
     ]);
     expect(chips.map((c) => c.classList.contains('bg-peach'))).toEqual([false, true, true]);
-    expect(textOf(el)).toContain('enrolments.total');
+    expect(textOf(el)).toContain('count.students');
   });
 
   it('shows only unbalanced classes when asked', async () => {
@@ -304,9 +306,24 @@ describe('EnrolmentsComponent', () => {
       termOverview: { term: current, classes: [classWithCounts({ couples: 2 }), balanced] },
     });
     expect(el.querySelectorAll('[data-testid=couples]')).toHaveLength(1);
-    expect(textOf(el)).toContain('partners.couples.other');
+    expect(textOf(el)).toContain('count.couples.other');
     clickButton(el, 'partners.approve');
     await settle(fixture);
     expect(api.termOverview).toHaveBeenCalledTimes(2);
+  });
+
+  it('loads again only the class that changed, and the numbers once', async () => {
+    const dialogs = mockDialogs(true);
+    const { fixture, el, api, waitlist } = await render({}, dialogs);
+    for (const row of el.querySelectorAll<HTMLButtonElement>('li > button[aria-expanded]'))
+      row.click();
+    await settle(fixture);
+    const asked = () =>
+      [api.termOverview, api.roster, waitlist.list].map((get) => get.mock.calls.length);
+    expect(asked()).toEqual([1, 2, 2]);
+    clickButton(el, 'waitlist.remove');
+    await settle(fixture);
+    expect(waitlist.remove).toHaveBeenCalledTimes(1);
+    expect(asked()).toEqual([2, 3, 3]);
   });
 });

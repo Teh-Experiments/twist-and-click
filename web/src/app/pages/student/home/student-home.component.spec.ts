@@ -1,0 +1,270 @@
+import { DialogService } from '../../../shared/dialog.service';
+import { TestBed } from '@angular/core/testing';
+import { SchoolClockService } from '../../../core/school-clock.service';
+import { SessionService } from '../../../core/session.service';
+import { StudentApiService } from '../../../core/student-api.service';
+import { StudentSpotsService } from '../../../core/student-spots.service';
+import { addDays, toIsoDate } from '../../../shared/dates.utils';
+import {
+  absence,
+  availableSpot,
+  enrolment,
+  holiday,
+  inHours,
+  studentSession,
+  studentUser,
+  absenceList,
+} from '../../../../testing/fixtures';
+import {
+  clickButton,
+  mockDialogs,
+  mockNotify,
+  mockService,
+  provideTestApp,
+  settle,
+  textOf,
+} from '../../../../testing/providers';
+import { myPartnerRequests, partnerRequest } from '../../../../testing/partners.fixtures';
+import { StudentHomeComponent } from './student-home.component';
+
+describe('StudentHomeComponent', () => {
+  const today = toIsoDate(new Date());
+  const next = studentSession({ id: 1, date: addDays(today, 1), deadline: inHours(20) });
+  const later = studentSession({ id: 2, date: addDays(today, 3), can_report: true });
+  const reported = studentSession({
+    id: 3,
+    date: addDays(today, 5),
+    can_report: false,
+    can_withdraw: true,
+    absence: { id: 9, late: false },
+  });
+  const covering = studentSession({
+    id: 4,
+    date: addDays(today, 6),
+    my_spot: { id: 5, role: 'leader' },
+  });
+  const off = studentSession({
+    id: 5,
+    date: addDays(today, 8),
+    status: 'cancelled',
+    cancel_reason: 'manual',
+  });
+
+  const spots = {
+    refreshQuietly: vi.fn().mockResolvedValue(undefined),
+    available: vi.fn(() => [availableSpot(), availableSpot({ id: 102 })]),
+  };
+
+  async function render(over: Record<string, unknown> = {}, answers: unknown[] = []) {
+    const api = mockService(StudentApiService, {
+      sessions: vi.fn().mockResolvedValue({
+        data: [next, later, reported, covering, off],
+        holidays: [holiday({ starts_on: addDays(today, 10), ends_on: addDays(today, 10) })],
+        timezone: 'Europe/Madrid',
+        notice_hours: 4,
+      }),
+      classes: { data: [enrolment(), enrolment({ id: 41, role: null })] },
+      absences: absenceList({ recoveries: 3 }),
+      reportAbsence: { data: absence() },
+      withdrawAbsence: {},
+      takeSpot: {},
+      releaseMySpot: {},
+      partnerRequests: myPartnerRequests({ received: [partnerRequest({ from: 'Ana' })] }),
+      ...over,
+    });
+    const notify = mockNotify();
+    TestBed.configureTestingModule({
+      imports: [StudentHomeComponent],
+      providers: [
+        provideTestApp(),
+        api.provider,
+        notify.provider,
+        mockDialogs(...answers).provider,
+        { provide: StudentSpotsService, useValue: spots },
+      ],
+    });
+    TestBed.inject(SessionService).user.set(studentUser);
+    const fixture = TestBed.createComponent(StudentHomeComponent);
+    fixture.detectChanges();
+    await settle(fixture);
+    return {
+      fixture,
+      el: fixture.nativeElement as HTMLElement,
+      api: api.mock,
+      notify: notify.mock,
+    };
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+  });
+
+  it('greets the student and shows the next class, open spots and the next weeks', async () => {
+    const { el } = await render();
+    const text = textOf(el);
+    expect(text).toContain('home.welcome');
+    expect(text).toContain('home.spotBanner');
+    expect(text).toContain('absences.deadlineHint');
+    expect(text).toContain('Christmas');
+  });
+
+  it('keeps the next class and the coming days in the main column, the rest beside them', async () => {
+    const { el } = await render();
+    const [main, side] = [...el.querySelectorAll<HTMLElement>('[data-testid^=home-]')];
+
+    expect(main.querySelector('app-stage')).not.toBe(null);
+    expect(main.querySelector('ol')).not.toBe(null);
+    for (const part of ['app-badge-strip', 'app-number-tile']) {
+      expect(side.querySelector(part), part).not.toBe(null);
+      expect(main.querySelector(part), part).toBe(null);
+    }
+  });
+
+  it('opens My classes from its tile, which counts each class once, and a class from its date', async () => {
+    const { el } = await render();
+    const tile = el.querySelector<HTMLElement>('a[href="/student/classes"]')!;
+    expect(textOf(tile)).toContain('1');
+    expect(textOf(tile)).toContain('nav.myClasses');
+    expect(el.querySelector('ol a')!.getAttribute('href')).toBe('/student/classes/10?term=7');
+  });
+
+  it('reports an absence after asking, then refreshes', async () => {
+    const { fixture, el, api, notify } = await render({}, [false, true]);
+    clickButton(el, 'absences.cantAttend');
+    await settle(fixture);
+    expect(api.reportAbsence).not.toHaveBeenCalled();
+    clickButton(el, 'absences.cantAttend');
+    await settle(fixture);
+    expect(api.reportAbsence).toHaveBeenCalledWith(1);
+    expect(notify.success).toHaveBeenCalledWith('absences.reported');
+    expect(spots.refreshQuietly).toHaveBeenCalled();
+  });
+
+  it('withdraws an absence', async () => {
+    const { fixture, el, api } = await render();
+    clickButton(el, 'absences.withdraw');
+    await settle(fixture);
+    expect(api.withdrawAbsence).toHaveBeenCalledWith(3);
+  });
+
+  it('takes the open spot from the banner and gives a spot back', async () => {
+    const { fixture, el, api } = await render({}, [false, true, true]);
+    clickButton(el, 'spots.take');
+    await settle(fixture);
+    expect(api.takeSpot).not.toHaveBeenCalled();
+    clickButton(el, 'spots.take');
+    await settle(fixture);
+    expect(api.takeSpot).toHaveBeenCalledWith(101);
+    clickButton(el, 'spots.release');
+    await settle(fixture);
+    expect(api.releaseMySpot).toHaveBeenCalledWith(4);
+  });
+
+  it('shows the deadline in amber when it is close, and once it has passed', async () => {
+    const soon = studentSession({ id: 7, date: addDays(today, 1), deadline: inHours(-1) });
+    const { el } = await render({
+      sessions: vi
+        .fn()
+        .mockResolvedValue({ data: [soon], holidays: [], timezone: 'UTC', notice_hours: 4 }),
+    });
+    expect(textOf(el)).toContain('absences.deadlinePassed');
+  });
+
+  it('says when the absence limit is reached instead of offering to report', async () => {
+    const full = { can_report: false, limit_reached: true };
+    const { el } = await render({
+      sessions: vi.fn().mockResolvedValue({
+        data: [
+          studentSession({ id: 7, date: addDays(today, 1), ...full }),
+          studentSession({ id: 8, date: addDays(today, 2), ...full }),
+        ],
+        holidays: [],
+        timezone: 'UTC',
+        notice_hours: 4,
+        absence_limit: { max: 3, used: { 7: 3 } },
+      }),
+    });
+    const text = textOf(el);
+    expect(text).toContain('absences.limitReached');
+    expect(text).toContain('absences.limitShort');
+    expect(text).not.toContain('absences.cantAttend');
+  });
+
+  it('welcomes a student without classes', async () => {
+    const { el } = await render({
+      sessions: vi
+        .fn()
+        .mockResolvedValue({ data: [], holidays: [], timezone: 'UTC', notice_hours: 4 }),
+      classes: { data: [] },
+    });
+    expect(textOf(el)).toContain('home.noClasses');
+  });
+
+  it('does not say there are no classes when they could not be loaded', async () => {
+    const { el, api, fixture } = await render({
+      classes: vi.fn().mockRejectedValue(new Error('x')),
+      absences: vi.fn().mockRejectedValue(new Error('x')),
+    });
+    expect(textOf(el)).toContain('common.loadFailed');
+    expect(textOf(el)).not.toContain('home.noClasses');
+    api.classes.mockResolvedValue({ data: [] });
+    clickButton(el, 'common.tryAgain');
+    await settle(fixture);
+    expect(textOf(el)).toContain('home.nextClass');
+  });
+
+  it('says who the student dances with in the coming days, and who asks to', async () => {
+    const { el } = await render({
+      sessions: vi.fn().mockResolvedValue({
+        data: [next, { ...later, partner: { name: 'Ana', coming: false } }],
+        holidays: [],
+        timezone: 'Europe/Madrid',
+        notice_hours: 4,
+      }),
+    });
+    expect(textOf(el.querySelector('app-partner-line')!)).toContain('partners.notComing');
+    expect(textOf(el.querySelector('app-partner-asks')!)).toContain('partners.asksYou');
+  });
+
+  it("loads again after saying they'll be away", async () => {
+    const { fixture, el, api } = await render();
+    const open = vi
+      .spyOn(TestBed.inject(DialogService), 'open')
+      .mockResolvedValueOnce(undefined)
+      .mockResolvedValue(true);
+    const button = el.querySelector<HTMLElement>('[data-testid="away"]')!;
+    api.sessions.mockClear();
+    button.click();
+    await settle(fixture);
+    expect(api.sessions).not.toHaveBeenCalled();
+    button.click();
+    await settle(fixture);
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(api.sessions).toHaveBeenCalled();
+  });
+
+  it('loads again when they come back, perhaps because of a notification', async () => {
+    const { api, el, fixture } = await render();
+    api.sessions.mockResolvedValue({
+      data: [{ ...next, status: 'cancelled', cancel_reason: 'manual' }],
+      holidays: [],
+      timezone: 'Europe/Madrid',
+      notice_hours: 4,
+    });
+    TestBed.inject(SchoolClockService).cameBack();
+    await settle(fixture);
+    expect(el.querySelector('app-next-class')).toBeNull();
+    expect(api.partnerRequests).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the classes to make up on screen when they come back with no connection', async () => {
+    const { api, el, fixture } = await render();
+    expect(textOf(el)).toContain('3 absences.recoveries');
+    api.absences.mockRejectedValue(new Error('offline'));
+    TestBed.inject(SchoolClockService).cameBack();
+    await settle(fixture);
+    expect(api.absences).toHaveBeenCalledTimes(2);
+    expect(textOf(el)).toContain('3 absences.recoveries');
+  });
+});

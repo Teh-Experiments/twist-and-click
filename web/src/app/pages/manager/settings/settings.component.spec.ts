@@ -7,7 +7,7 @@ import { SchoolSettings } from '../../../core/school.model';
 import { SessionService } from '../../../core/session.service';
 import { skinList } from '../../../../testing/skins.fixtures';
 import { SkinsApiService } from '../../../core/skins-api.service';
-import { schoolSettings, systemInfo } from '../../../../testing/fixtures';
+import { health, outboxList, schoolSettings, systemInfo } from '../../../../testing/fixtures';
 import {
   clickButton,
   fill,
@@ -28,11 +28,15 @@ const SETTINGS = schoolSettings();
 describe('SettingsComponent', () => {
   async function render(section?: string, over: Record<string, unknown> = {}) {
     const api = mockServices([SettingsApiService, SystemApiService, StaffApiService], {
-      settings: { ...SETTINGS },
+      get: { ...SETTINGS },
       system: systemInfo(),
-      saveSettings: vi.fn(async (s: Partial<SchoolSettings>) => ({ ...SETTINGS, ...s })),
+      save: vi.fn(async (s: Partial<SchoolSettings>) => ({ ...SETTINGS, ...s })),
       removeDemoData: {},
       managers: { data: [] },
+      outbox: outboxList(),
+      health: health(),
+      activity: [],
+      backups: [],
       ...over,
     });
     const skins = mockService(SkinsApiService, { list: skinList() });
@@ -87,7 +91,7 @@ describe('SettingsComponent', () => {
     await settle(fixture);
     clickButton(appearance, 'common.save');
     await settle(fixture);
-    const sent = api.saveSettings.mock.lastCall![0];
+    const sent = api.save.mock.lastCall![0];
     expect(sent).toMatchObject({ accent_color: '#be123c' });
     expect(sent).not.toHaveProperty('school_name');
     expect(el.querySelector<HTMLInputElement>('#st-name')!.value).toBe('Swing Lab Norte');
@@ -110,9 +114,34 @@ describe('SettingsComponent', () => {
     expect(el.querySelector<HTMLInputElement>('#ml-host')!.value).toBe('smtp.example.com');
   });
 
+  it('asks for what a section lists only when it is opened', async () => {
+    const { fixture, api } = await render();
+    expect(api.managers).not.toHaveBeenCalled();
+    expect(api.health).not.toHaveBeenCalled();
+    expect(api.outbox).not.toHaveBeenCalled();
+    for (const section of ['managers', 'system', 'email', 'managers']) {
+      fixture.componentRef.setInput('section', section);
+      await settle(fixture);
+    }
+    expect(api.managers).toHaveBeenCalledTimes(2);
+    expect(api.health).toHaveBeenCalledTimes(1);
+    expect(api.outbox).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps what is typed in System while another section is open', async () => {
+    const { fixture, el } = await render('system');
+    const source = () => el.querySelector<HTMLInputElement>('app-source-card input')!;
+    fill(el, 'app-source-card input', 'https://example.com/code');
+    fixture.componentRef.setInput('section', 'rules');
+    await settle(fixture);
+    fixture.componentRef.setInput('section', 'system');
+    await settle(fixture);
+    expect(source().value).toBe('https://example.com/code');
+  });
+
   it('reports a failed load', async () => {
     const { el } = await render(undefined, {
-      settings: vi.fn().mockRejectedValue(new Error('x')),
+      get: vi.fn().mockRejectedValue(new Error('x')),
     });
     expect(textOf(el)).toContain('common.loadFailed');
     expect(el.querySelector('#st-name')).toBeNull();
@@ -122,7 +151,7 @@ describe('SettingsComponent', () => {
     'offers to try again in %s when it could not be loaded',
     async (section) => {
       const { fixture, el } = await render(section, {
-        settings: vi
+        get: vi
           .fn()
           .mockRejectedValueOnce(new Error('x'))
           .mockResolvedValue({ ...SETTINGS }),

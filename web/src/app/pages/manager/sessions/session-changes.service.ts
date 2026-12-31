@@ -18,6 +18,7 @@ import { sayTold } from '../../../shared/told.utils';
 import { CoverDialogComponent } from './cover-dialog/cover-dialog.component';
 import { TeachersDialogComponent } from './teachers-dialog/teachers-dialog.component';
 import { FormDialogField, openForm } from '../../../shared/form-dialog/form-dialog.component';
+import { hasEnded } from '../../../shared/sessions/session-status.utils';
 
 interface Telling {
   note: string | null;
@@ -137,7 +138,7 @@ export class SessionChangesService {
   private teachersChanged(result: { emails: TeacherEmails | null } | undefined): boolean {
     if (!result) return false;
     const { emails } = result;
-    if (emails && !emails.mail_configured) this.notify.error(null, 'session.movedMailOff');
+    if (emails && !emails.mail_configured) this.notify.failed('session.movedMailOff');
     else if (!emails?.teachers) this.notify.success('common.saved');
     else
       this.notify.success(countKey('session.teachers.told', emails.teachers), {
@@ -161,7 +162,7 @@ export class SessionChangesService {
 
   /** The date is not held. One already over was not: there is nobody left to tell. */
   async cancel(s: SessionDetail): Promise<boolean> {
-    if (Date.parse(s.ends_at) <= this.clock.now()) return this.cancelPast(s);
+    if (hasEnded(s, this.clock.now())) return this.cancelPast(s);
     const result = await openForm(this.dialogs, {
       title: 'calendar.cancelConfirm',
       fields: this.telling('calendar.cancelNoteHint', 'calendar.cancelConfirmHelp', s),
@@ -170,7 +171,7 @@ export class SessionChangesService {
       cancelLabel: 'calendar.cancelNo',
       danger: true,
       save: (v: Telling) =>
-        this.dates.updateSession(s.id, {
+        this.dates.update(s.id, {
           status: 'cancelled',
           note: v.note || null,
           notify: v.notify,
@@ -206,7 +207,7 @@ export class SessionChangesService {
     if (!sure) return false;
     try {
       return this.done(
-        await this.dates.updateSession(s.id, { status: 'cancelled', note: null, notify: false }),
+        await this.dates.update(s.id, { status: 'cancelled', note: null, notify: false }),
         'calendar.cancelled',
       );
     } catch (err) {
@@ -223,7 +224,7 @@ export class SessionChangesService {
       value: { notify: true },
       submitLabel: 'calendar.restoreYes',
       save: (v: Telling) =>
-        this.dates.updateSession(s.id, {
+        this.dates.update(s.id, {
           status: 'scheduled',
           note: v.note || null,
           notify: v.notify,

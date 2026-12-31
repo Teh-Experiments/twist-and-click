@@ -29,6 +29,7 @@
                 type="button"
                 class="text-primary text-start text-sm hover:underline"
                 data-testid="partner"
+                [disabled]="busy()"
                 (click)="editPartner.emit(e)"
               >
                 {{ 'partners.with' | translate: { name: p.name } }}
@@ -47,6 +48,7 @@
                   data-testid="role"
                   [options]="roleOptions"
                   [value]="e.role"
+                  [disabled]="busy()"
                   [placeholder]="'enrolments.role' | translate"
                   (valueChange)="changeRole.emit({ e, role: $event! })"
                   [aria-label]="'enrolments.role' | translate"
@@ -57,7 +59,8 @@
                   variant="inline"
                   data-testid="plan"
                   [options]="plans"
-                  [value]="row.plan ?? null"
+                  [value]="e.price_unit"
+                  [disabled]="busy()"
                   (valueChange)="changePlan.emit({ e, unit: $event! })"
                   [aria-label]="'enrolments.plan' | translate"
                 />
@@ -74,21 +77,9 @@
               {{ 'enrolments.bundled' | translate }}
             </p>
           }
-          @if (dates.ended) {
+          @if (dates.from || dates.until) {
             <p class="text-muted-foreground text-xs">
-              {{ row.leftKey | translate: { date: dates.until } }}
-            </p>
-          } @else if (dates.from || dates.until) {
-            <p class="text-muted-foreground text-xs">
-              @if (dates.from) {
-                {{ 'enrolments.fromDate' | translate: { date: dates.from } }}
-              }
-              @if (dates.from && dates.until) {
-                ·
-              }
-              @if (dates.until) {
-                {{ 'enrolments.untilDate' | translate: { date: dates.until } }}
-              }
+              <app-enrolment-dates [enrolment]="e" [among]="items()" />
             </p>
           }
         </div>
@@ -99,7 +90,7 @@
               variant="ghost"
               size="icon-sm"
               [class.text-primary]="!!row.partner"
-              [disabled]="!e.role"
+              [disabled]="busy() || !e.role"
               (click)="editPartner.emit(e)"
               [attr.aria-label]="(row.partner ? 'partners.options' : 'partners.add') | translate"
               [hlmTooltip]="(row.partner ? 'partners.options' : 'partners.add') | translate"
@@ -113,7 +104,7 @@
               variant="ghost"
               size="icon-sm"
               (click)="move.emit(e)"
-              [disabled]="dates.ended"
+              [disabled]="busy() || dates.ended"
               [attr.aria-label]="'enrolments.move' | translate"
               [hlmTooltip]="'enrolments.move' | translate"
             >
@@ -123,6 +114,7 @@
               hlmBtn
               variant="ghost"
               size="icon-sm"
+              [disabled]="busy()"
               (click)="editDates.emit(e)"
               [attr.aria-label]="'enrolments.datesTitle' | translate"
               [hlmTooltip]="'enrolments.datesTitle' | translate"
@@ -134,6 +126,7 @@
             hlmBtn
             variant="ghost"
             size="icon-sm"
+            [disabled]="busy()"
             (click)="remove.emit(e)"
             [attr.aria-label]="
               (dates.over ? 'enrolments.deleteEnded' : 'enrolments.remove') | translate

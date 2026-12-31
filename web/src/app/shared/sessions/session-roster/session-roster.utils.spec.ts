@@ -30,13 +30,15 @@ describe('rosterColumns', () => {
       ['both', [81]],
       [null, [82]],
     ]);
-    const solo = classSummary({ discipline: { id: 2, name: 'Tango', partnered: false } });
+    const solo = classSummary({
+      discipline: { id: 2, name: 'Tango', partnered: false, colour: null },
+    });
     expect(rosterColumns({ ...detail, class: solo })[0].visitors).toHaveLength(3);
   });
 
   it('uses one column for classes without partner roles', () => {
     const detail = sessionDetail({
-      class: classSummary({ discipline: { id: 2, name: 'Tango', partnered: false } }),
+      class: classSummary({ discipline: { id: 2, name: 'Tango', partnered: false, colour: null } }),
     });
     const cols = rosterColumns(detail);
     expect(cols.length).toBe(1);

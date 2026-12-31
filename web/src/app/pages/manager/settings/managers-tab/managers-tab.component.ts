@@ -32,10 +32,7 @@ export class ManagersTabComponent {
   private readonly translate = inject(TranslateService);
   private readonly action = actionRunner(() => this.managers.reload());
 
-  protected readonly managers = loader(
-    () => true,
-    async () => (await this.api.managers()).data,
-  );
+  protected readonly managers = loader(async () => (await this.api.managers()).data);
 
   async add(): Promise<void> {
     if (this.session.demo()) return this.notify.info('demo.noNewPeople');
@@ -62,7 +59,7 @@ export class ManagersTabComponent {
         this.api.createManager(v),
     });
     if (!res) return;
-    if (!res.invitation_sent) this.notify.error(null, 'managers.inviteFailed');
+    if (!res.invitation_sent) this.notify.failed('managers.inviteFailed');
     else this.notify.success('managers.invited');
     await this.managers.reload();
   }

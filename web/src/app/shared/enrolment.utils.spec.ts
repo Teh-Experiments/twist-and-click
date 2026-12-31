@@ -1,5 +1,5 @@
 import { enrolment } from '../../testing/fixtures';
-import { changedRole, enrolmentSpan, isEnded, isOver } from './enrolment.utils';
+import { changedRole, enrolmentSpan, isEnded, isOver, showAtOnce } from './enrolment.utils';
 
 describe('enrolment utils', () => {
   it('shows nothing for an enrolment covering the whole term', () => {
@@ -40,5 +40,24 @@ describe('enrolment utils', () => {
     expect(isOver({ ends_on: null, term }, '2026-12-20')).toBe(false);
     expect(isOver({ ends_on: null, term }, '2026-12-21')).toBe(true);
     expect(isOver({ ends_on: '2026-10-09', term }, '2026-10-10')).toBe(true);
+  });
+
+  it('shows a choice at once, and puts it back unless it was saved', async () => {
+    let shown = '';
+    const choose = (save: () => Promise<unknown>) =>
+      showAtOnce(
+        () => (shown = 'new'),
+        () => (shown = 'old'),
+        save,
+      );
+    const saving = choose(async () => ({}));
+    expect(shown).toBe('new');
+    expect(await saving).toBe(true);
+    expect(shown).toBe('new');
+    expect(await choose(async () => false)).toBe(false);
+    expect(shown).toBe('old');
+    shown = '';
+    await expect(choose(() => Promise.reject(new Error('x')))).rejects.toThrow('x');
+    expect(shown).toBe('old');
   });
 });

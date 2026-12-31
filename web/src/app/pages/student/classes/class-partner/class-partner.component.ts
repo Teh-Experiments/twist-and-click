@@ -8,7 +8,7 @@ import { openForm } from '../../../../shared/form-dialog/form-dialog.component';
 import { classTitle } from '../../../../shared/labels.utils';
 import { UI } from '../../../../shared/ui.imports';
 import { actionRunner } from '../../../../shared/action-runner.utils';
-import { PartnerAnswersService } from '../../partner-asks/partner-answers.service';
+import { confirmTakeBack } from '../../partner-asks/partner-asks.utils';
 
 /** What each state of a request tells the student who sent it. */
 const STATES = {
@@ -38,7 +38,6 @@ export class ClassPartnerComponent {
   private readonly notify = inject(NotifyService);
 
   private readonly translate = inject(TranslateService);
-  private readonly answers = inject(PartnerAnswersService);
 
   readonly enrolment = input.required<Enrolment>();
   /** False when no class is left to dance together: nobody can be asked any more. */
@@ -77,7 +76,7 @@ export class ClassPartnerComponent {
 
   /** They said yes, and change it to no before the school confirms it. */
   protected async takeBack(r: PartnerRequest): Promise<void> {
-    if (!(await this.answers.sure(r))) return;
+    if (!(await confirmTakeBack(this.dialogs, this.translate, r))) return;
     const done = await this.action.run(
       () => this.partners.answer(r, false),
       'partners.youDeclined',

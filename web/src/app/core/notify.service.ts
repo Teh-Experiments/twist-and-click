@@ -31,9 +31,14 @@ export class NotifyService {
     toast.error(text, { duration: 6000 });
   }
 
-  /** Shows an HTTP error, or a translated message when `key` is given. */
-  error(err: unknown, key?: string): void {
-    this.errorText(key ? this.translate.instant(key) : errorMessage(err, this.translate));
+  /** Says why a call to the API failed. */
+  error(err: unknown): void {
+    this.errorText(errorMessage(err, this.translate));
+  }
+
+  /** Something didn't work, said in the app's own words. */
+  failed(key: string): void {
+    this.errorText(this.translate.instant(key));
   }
 }
 

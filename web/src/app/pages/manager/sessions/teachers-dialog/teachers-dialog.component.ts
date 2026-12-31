@@ -89,8 +89,8 @@ export class TeachersDialogComponent {
   }
 
   private startingWith(): number[] {
-    const away = (this.session.teachers_away ?? []).map((a) => a.user_id);
-    return (this.session.class.teachers ?? []).map((t) => t.id).filter((id) => !away.includes(id));
+    const away = this.session.teachers_away.map((a) => a.user_id);
+    return this.session.class.teachers.map((t) => t.id).filter((id) => !away.includes(id));
   }
 
   private async save(): Promise<void> {

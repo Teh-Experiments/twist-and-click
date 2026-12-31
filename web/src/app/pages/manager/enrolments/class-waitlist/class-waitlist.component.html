@@ -54,7 +54,7 @@
               variant="outline"
               size="sm"
               type="button"
-              [disabled]="action.busy()"
+              [disabled]="busy()"
               (click)="give(e)"
             >
               {{ 'waitlist.give' | translate }}
@@ -65,7 +65,7 @@
             variant="ghost"
             size="icon-sm"
             type="button"
-            [disabled]="action.busy()"
+            [disabled]="busy()"
             (click)="remove(e)"
             [attr.aria-label]="'waitlist.remove' | translate"
             [hlmTooltip]="'waitlist.remove' | translate"
@@ -101,7 +101,7 @@
         hlmBtn
         variant="outline"
         type="submit"
-        [disabled]="!chosen() || (partnered() && !addModel().role) || action.busy()"
+        [disabled]="!chosen() || (partnered() && !addModel().role) || busy()"
       >
         {{ 'waitlist.addDo' | translate }}
       </button>

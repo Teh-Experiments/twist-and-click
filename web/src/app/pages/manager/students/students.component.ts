@@ -87,7 +87,7 @@ export class StudentsComponent implements OnInit {
   protected readonly disciplineIds = linkedSignal(() => list.parseIds(this.disciplines()));
   protected readonly order = linkedSignal(() => list.parseSort(this.sort()));
   protected readonly pageNumber = linkedSignal(() => list.parseId(this.page()) ?? 1);
-  /** The search sent to the server: the box's text once typing pauses. */
+  /** The search: the box's text once typing pauses. */
   protected readonly query = linkedSignal(() => this.q() ?? '');
   /** The rows ticked for the actions, by id. */
   protected readonly selected = signal<ReadonlySet<number>>(new Set());
@@ -95,13 +95,16 @@ export class StudentsComponent implements OnInit {
   protected readonly pageSize = PAGE_SIZE;
   protected readonly terms = signal<Term[]>([]);
   protected readonly schoolDisciplines = signal<Discipline[]>([]);
-  /** Asked again for a new term or search; the old rows stay meanwhile, dimmed. */
+  /** Asked again for a new term; the old rows stay meanwhile, dimmed. */
   protected readonly list = loader(
-    () => `${this.termId() ?? ''}:${this.query().trim()}`,
-    () => this.studentsApi.students(this.query().trim(), this.termId() ?? undefined),
+    () => this.termId() ?? 'current',
+    () => this.studentsApi.list(this.termId() ?? undefined),
     { keep: true },
   );
-  protected readonly students = computed<Student[]>(() => this.list.value()?.data ?? []);
+  /** Those the search finds; the tabs count only them. */
+  protected readonly students = computed(() =>
+    list.searchStudents(this.list.value()?.data ?? [], this.query()),
+  );
   private readonly answer = computed(() => this.list.value() ?? null);
   private readonly top = viewChild<ElementRef<HTMLElement>>('top');
 
@@ -271,10 +274,10 @@ export class StudentsComponent implements OnInit {
       ],
       value: { invite: true, locale: null },
       save: async (v: Partial<Student> & { invite: boolean }) => {
-        const res = await this.studentsApi.createStudent(v);
+        const res = await this.studentsApi.create(v);
         created = res.data;
         if (res.invitation_sent === true) this.notify.success('students.inviteSent');
-        if (res.invitation_sent === false) this.notify.error(null, 'students.inviteFailed');
+        if (res.invitation_sent === false) this.notify.failed('students.inviteFailed');
       },
     });
     if (ok && created) await this.router.navigate(['/manager/students', created.id]);

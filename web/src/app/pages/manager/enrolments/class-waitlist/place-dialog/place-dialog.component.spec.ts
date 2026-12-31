@@ -75,7 +75,9 @@ describe('PlaceDialogComponent', () => {
   });
 
   it('asks for no role in a class without them, and says why it was refused', async () => {
-    const solo = classSummary({ discipline: { id: 2, name: 'Solo', partnered: false } });
+    const solo = classSummary({
+      discipline: { id: 2, name: 'Solo', partnered: false, colour: null },
+    });
     const { fixture, el, api, ref } = await render({
       danceClass: solo,
       entry: waitlistEntry({ role: null }),

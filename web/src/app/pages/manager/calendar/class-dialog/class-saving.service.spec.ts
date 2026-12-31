@@ -63,7 +63,7 @@ describe('ClassSavingService', () => {
       emails: { sent: 0, teachers: 0, mail_configured: false },
     });
     await service.update(10, value);
-    expect(notify.error).toHaveBeenCalledWith(null, 'timetable.savedMailOff');
+    expect(notify.failed).toHaveBeenCalledWith('timetable.savedMailOff');
   });
 
   it('says when today keeps its hour, and how many spots in other classes are free again', async () => {

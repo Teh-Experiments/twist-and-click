@@ -41,14 +41,11 @@ export class EventsComponent {
   /** Ids that were new when the page opened, so their mark stays while it is open. */
   private readonly freshIds = signal<Set<number>>(new Set());
 
-  protected readonly opening = loader(
-    () => true,
-    async () => {
-      await this.store.refresh();
-      this.freshIds.set(new Set(this.store.fresh().map((e) => e.id)));
-      if (this.store.fresh().length) await this.store.markSeen();
-    },
-  );
+  protected readonly opening = loader(async () => {
+    await this.store.refresh();
+    this.freshIds.set(new Set(this.store.fresh().map((e) => e.id)));
+    if (this.store.fresh().length) await this.store.markSeen();
+  });
 
   protected readonly kinds = computed(() => {
     const present = new Set(this.store.events().map((e) => e.kind));

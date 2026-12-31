@@ -47,9 +47,9 @@
                   }
                 </span>
                 <span class="col-start-2 justify-self-start sm:col-start-auto sm:justify-self-end">
-                  @if (status(s); as st) {
+                  @if (cancelled(s); as st) {
                     <app-status [tone]="st.tone" [icon]="st.icon">{{
-                      st.key | translate: st.params
+                      st.key | translate
                     }}</app-status>
                   }
                 </span>

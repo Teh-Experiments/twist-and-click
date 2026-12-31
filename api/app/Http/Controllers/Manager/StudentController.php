@@ -15,6 +15,7 @@ use App\Support\Enrolment\StudentList;
 use App\Support\Mail\Invitations;
 use App\Support\Partners\Couples;
 use App\Support\Schedule\SchoolClock;
+use App\Support\Stats\StudentBundles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -41,14 +42,11 @@ class StudentController extends Controller
      */
     public function index(Request $request, SchoolClock $clock, StudentList $list): AnonymousResourceCollection
     {
-        $request->validate([
-            'search' => ['nullable', 'string', 'max:120'],
-            'term_id' => ['nullable', 'integer', 'exists:terms,id'],
-        ]);
+        $request->validate(['term_id' => ['nullable', 'integer', 'exists:terms,id']]);
         $current = $clock->currentTerm();
         $term = $request->filled('term_id') ? Term::query()->find($request->integer('term_id')) : $current;
         $previous = $term?->previous();
-        $students = $list->students($term, trim((string) $request->query('search', '')), $previous);
+        $students = $list->students($term, $previous);
 
         return StudentResource::collection($students)->additional([
             'current_term' => $current?->only(['id', 'name']),
@@ -76,7 +74,7 @@ class StudentController extends Controller
             ->setStatusCode(201);
     }
 
-    public function show(User $student, Couples $couples): StudentResource
+    public function show(User $student, Couples $couples, StudentBundles $bundles): StudentResource
     {
         $student->load([
             'enrolments' => fn ($q) => $q->with(['term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room'])
@@ -86,6 +84,7 @@ class StudentController extends Controller
             'pauses' => fn ($q) => $q->orderByDesc('starts_on'),
         ]);
         $couples->attach($student->enrolments);
+        $bundles->mark($student->enrolments);
 
         return new StudentResource($student);
     }

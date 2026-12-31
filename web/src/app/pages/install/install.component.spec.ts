@@ -8,7 +8,6 @@ import {
   choose,
   clickButton,
   fill,
-  optionsOf,
   provideTestApp,
   settle,
   textOf,
@@ -80,18 +79,6 @@ describe('InstallComponent', () => {
     await settle(page.fixture);
     return page;
   }
-
-  it("gives the school the wizard's language until another is picked", async () => {
-    const { fixture, el } = await toSchoolStep();
-    const language = TestBed.inject(LanguageService);
-    language.current.set('de');
-    await settle(fixture);
-    expect(textOf(el.querySelector('#in-locale')!)).toContain('Deutsch');
-    choose(el, '#in-locale', 'English');
-    language.current.set('fr');
-    await settle(fixture);
-    expect(textOf(el.querySelector('#in-locale')!)).toContain('English');
-  });
 
   it('checks the server first', async () => {
     const { el } = await render();
@@ -232,6 +219,8 @@ describe('InstallComponent', () => {
         school_name: 'Swing Lab',
         manager_email: 'ana@example.com',
         demo_data: false,
+        // The wizard's, as no other was picked.
+        locale: TestBed.inject(LanguageService).current(),
       }),
     );
     expect(load).toHaveBeenCalled();
@@ -239,29 +228,6 @@ describe('InstallComponent', () => {
     expect(router.navigateByUrl).toHaveBeenCalledWith('/login', {
       state: { email: 'ana@example.com' },
     });
-  });
-
-  it('can load another example school', async () => {
-    installer.install.mockResolvedValue({});
-    const { el, fixture } = await toSchoolStep();
-    expect(el.querySelector('#in-demo-school')).toBeNull();
-    (el.querySelector('#in-demo') as HTMLElement).click();
-    await settle(fixture);
-    expect(optionsOf(el, '#in-demo-school')).toEqual([
-      'install.demoSchools.swingeando',
-      'install.demoSchools.bosque',
-      'install.demoSchools.cabaret',
-    ]);
-    choose(el, '#in-demo-school', 'install.demoSchools.cabaret');
-    fill(el, '#in-school', 'Swing Lab');
-    fill(el, '#in-mname', 'Ana Gil');
-    fill(el, '#in-memail', 'ana@example.com');
-    fill(el, '#in-mpass', 'Long-enough-1');
-    el.querySelector('form')!.dispatchEvent(new Event('submit'));
-    await settle(fixture);
-    expect(installer.install).toHaveBeenCalledWith(
-      expect.objectContaining({ demo_data: true, demo_school: 'cabaret' }),
-    );
   });
 
   it('does not install with an incomplete school step, and shows install errors', async () => {

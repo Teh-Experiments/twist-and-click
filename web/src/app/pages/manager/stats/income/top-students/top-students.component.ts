@@ -61,7 +61,7 @@ export class TopStudentsComponent {
     { keep: true },
   );
   protected readonly periods = computed(() => {
-    this.language.current();
+    this.language.follow();
     return [
       {
         value: YEAR,
@@ -72,7 +72,7 @@ export class TopStudentsComponent {
   });
 
   protected readonly columns = computed<StatsColumn<TopStudent>[]>(() => {
-    this.language.current();
+    this.language.follow();
     const list = this.loaded.value();
     return [
       {

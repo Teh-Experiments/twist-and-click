@@ -1,237 +1,239 @@
 <div hlmDialogHeader>
   <h2 hlmDialogTitle class="pe-8 text-lg">
-    {{ 'setup.term.pricesTitle' | translate: { term: data.prices.term.name } }}
+    {{ 'setup.term.pricesTitle' | translate: { term: term.name } }}
   </h2>
   <p hlmDialogDescription>{{ 'setup.term.pricesHelp' | translate }}</p>
 </div>
-<form [formRoot]="form" class="flex flex-col gap-5">
-  <fieldset class="flex flex-col gap-3" data-testid="price-options">
-    <legend class="mb-1 text-sm font-semibold">{{ 'setup.term.options' | translate }}</legend>
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      @for (u of units; track u) {
-        <div hlmField>
-          <label hlmFieldLabel [for]="'tp-price-' + u">{{
-            'setup.term.units.' + u | translate
-          }}</label>
-          <input hlmInput appPriceBox [id]="'tp-price-' + u" [formField]="form.options[u]" />
-          <app-field-error [field]="form.options[u]" />
-        </div>
-      }
-    </div>
-    <p class="text-muted-foreground text-sm">{{ 'setup.term.optionsHint' | translate }}</p>
-    @if (offered().length > 1) {
-      <div hlmField class="sm:max-w-xs">
-        <label hlmFieldLabel for="tp-default">{{ 'setup.term.defaultOption' | translate }}</label>
-        <app-select
-          id="tp-default"
-          [options]="defaultOptions()"
-          [value]="default()"
-          (valueChange)="$event && pick($event)"
-        />
-      </div>
-    }
-  </fieldset>
-
-  @if (partnered && offered().length) {
-    <fieldset class="flex flex-col gap-2" data-testid="couple-prices">
-      <legend class="mb-1 text-sm font-semibold">{{ 'setup.term.couples' | translate }}</legend>
-      <p class="text-muted-foreground text-sm">{{ 'setup.term.couplesHint' | translate }}</p>
+@if (prices.failed()) {
+  <app-load-failed (retry)="prices.reload()" />
+} @else if (!prices.value()) {
+  <app-list-skeleton [count]="3" />
+} @else {
+  <form [formRoot]="form" class="flex flex-col gap-5">
+    <fieldset class="flex flex-col gap-3" data-testid="price-options">
+      <legend class="mb-1 text-sm font-semibold">{{ 'setup.term.options' | translate }}</legend>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        @for (u of offered(); track u) {
+        @for (u of units; track u) {
           <div hlmField>
-            <label hlmFieldLabel [for]="'tp-couple-' + u">{{
+            <label hlmFieldLabel [for]="'tp-price-' + u">{{
               'setup.term.units.' + u | translate
             }}</label>
-            <input hlmInput appPriceBox [id]="'tp-couple-' + u" [formField]="form.couples[u]" />
-            <app-field-error [field]="form.couples[u]" />
+            <input hlmInput appPriceBox [id]="'tp-price-' + u" [formField]="form.options[u]" />
+            <app-field-error [field]="form.options[u]" />
           </div>
         }
       </div>
+      <p class="text-muted-foreground text-sm">{{ 'setup.term.optionsHint' | translate }}</p>
+      @if (offered().length > 1) {
+        <div hlmField class="sm:max-w-xs">
+          <label hlmFieldLabel for="tp-default">{{ 'setup.term.defaultOption' | translate }}</label>
+          <app-select
+            id="tp-default"
+            [options]="defaultOptions()"
+            [value]="default()"
+            (valueChange)="$event && pick($event)"
+          />
+        </div>
+      }
     </fieldset>
-  }
 
-  @if (bundled().length) {
-    <fieldset class="flex flex-col gap-2" data-testid="bundles">
-      <legend class="mb-1 text-sm font-semibold">{{ 'setup.term.bundles' | translate }}</legend>
-      <p class="text-muted-foreground text-sm">{{ 'setup.term.bundlesHint' | translate }}</p>
-      @if (form.bundles().value().length) {
-        <ul class="divide-border flex flex-col divide-y">
-          @for (b of form.bundles; track $index; let i = $index) {
-            <li class="flex flex-wrap items-start gap-x-3 gap-y-2 py-2.5" data-testid="bundle">
-              <div hlmField class="min-w-36 flex-1">
-                <label hlmFieldLabel [for]="'tp-bundle-name-' + i">{{
-                  'setup.term.bundleName' | translate
-                }}</label>
-                <input hlmInput [id]="'tp-bundle-name-' + i" [formField]="b.name" />
-                <app-field-error [field]="b.name" />
-              </div>
-              <div hlmField class="w-24">
-                <label hlmFieldLabel [for]="'tp-bundle-classes-' + i">{{
-                  'setup.term.bundleClasses' | translate
-                }}</label>
-                <input
-                  hlmInput
-                  type="number"
-                  [id]="'tp-bundle-classes-' + i"
-                  [formField]="b.classes"
-                />
-                <app-field-error [field]="b.classes" />
-              </div>
-              @for (u of bundled(); track u) {
-                <div hlmField class="w-28">
-                  <label hlmFieldLabel [for]="'tp-bundle-' + i + '-' + u">{{
-                    'setup.term.each.' + u | translate
+    @if (partnered() && offered().length) {
+      <fieldset class="flex flex-col gap-2" data-testid="couple-prices">
+        <legend class="mb-1 text-sm font-semibold">{{ 'setup.term.couples' | translate }}</legend>
+        <p class="text-muted-foreground text-sm">{{ 'setup.term.couplesHint' | translate }}</p>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          @for (u of offered(); track u) {
+            <div hlmField>
+              <label hlmFieldLabel [for]="'tp-couple-' + u">{{
+                'setup.term.units.' + u | translate
+              }}</label>
+              <input hlmInput appPriceBox [id]="'tp-couple-' + u" [formField]="form.couples[u]" />
+              <app-field-error [field]="form.couples[u]" />
+            </div>
+          }
+        </div>
+      </fieldset>
+    }
+
+    @if (bundled().length) {
+      <fieldset class="flex flex-col gap-2" data-testid="bundles">
+        <legend class="mb-1 text-sm font-semibold">{{ 'setup.term.bundles' | translate }}</legend>
+        <p class="text-muted-foreground text-sm">{{ 'setup.term.bundlesHint' | translate }}</p>
+        @if (form.bundles().value().length) {
+          <ul class="divide-border flex flex-col divide-y">
+            @for (b of form.bundles; track $index; let i = $index) {
+              <li class="flex flex-wrap items-start gap-x-3 gap-y-2 py-2.5" data-testid="bundle">
+                <div hlmField class="min-w-36 flex-1">
+                  <label hlmFieldLabel [for]="'tp-bundle-name-' + i">{{
+                    'setup.term.bundleName' | translate
+                  }}</label>
+                  <input hlmInput [id]="'tp-bundle-name-' + i" [formField]="b.name" />
+                  <app-field-error [field]="b.name" />
+                </div>
+                <div hlmField class="w-24">
+                  <label hlmFieldLabel [for]="'tp-bundle-classes-' + i">{{
+                    'setup.term.bundleClasses' | translate
                   }}</label>
                   <input
                     hlmInput
-                    appPriceBox
-                    class="text-end"
-                    [id]="'tp-bundle-' + i + '-' + u"
-                    [formField]="b.prices[u]"
+                    type="number"
+                    [id]="'tp-bundle-classes-' + i"
+                    [formField]="b.classes"
                   />
-                  <app-field-error [field]="b.prices[u]" />
+                  <app-field-error [field]="b.classes" />
                 </div>
-              }
-              <button
-                hlmBtn
-                variant="ghost"
-                size="icon"
-                type="button"
-                class="mt-6"
-                [attr.aria-label]="
-                  ('setup.term.removeBundle' | translate) + ': ' + (b.name().value() || i + 1)
-                "
-                (click)="removeBundle(i)"
-              >
-                <ng-icon name="iconoirTrash" aria-hidden="true" />
-              </button>
-            </li>
-          }
-        </ul>
-      }
-      <button
-        hlmBtn
-        variant="outline"
-        size="sm"
-        type="button"
-        class="self-start"
-        data-testid="add-bundle"
-        (click)="addBundle()"
-      >
-        <ng-icon name="iconoirPlus" aria-hidden="true" />
-        {{ 'setup.term.addBundle' | translate }}
-      </button>
-    </fieldset>
-  }
-
-  <fieldset class="flex flex-col gap-2" data-testid="visit-price">
-    <legend class="mb-1 text-sm font-semibold">{{ 'setup.term.visit' | translate }}</legend>
-    <p class="text-muted-foreground text-sm" id="tp-visit-hint">
-      {{ 'setup.term.visitHint' | translate }}
-    </p>
-    <div hlmField class="w-28">
-      <input
-        hlmInput
-        appPriceBox
-        id="tp-visit"
-        aria-describedby="tp-visit-hint"
-        [attr.aria-label]="'setup.term.visit' | translate"
-        [formField]="form.visit"
-      />
-      <app-field-error [field]="form.visit" />
-    </div>
-  </fieldset>
-
-  @if (classes.length) {
-    <div class="flex flex-col gap-1">
-      <h3 class="text-sm font-semibold">{{ 'setup.term.classPrices' | translate }}</h3>
-      <ul class="divide-border flex flex-col divide-y" data-testid="class-prices">
-        @for (c of classes; track c.id; let i = $index) {
-          <li class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2.5">
-            <div class="min-w-0">
-              <span class="block truncate text-sm font-semibold">{{ label(c) }}</span>
-              <span class="text-muted-foreground block text-xs">{{ when(c) }}</span>
-            </div>
-            <div class="flex flex-wrap gap-2 sm:justify-end">
-              @for (u of offered(); track u) {
-                <div class="flex w-28 flex-col gap-1">
-                  <input
-                    hlmInput
-                    appPriceBox
-                    class="placeholder:text-muted-foreground/60 text-end"
-                    [id]="'tp-class-' + c.id + '-' + u"
-                    [placeholder]="placeholder(u)"
-                    [attr.aria-label]="
-                      ('setup.term.classPrice' | translate) +
-                      ': ' +
-                      label(c) +
-                      ', ' +
-                      ('setup.term.units.' + u | translate)
-                    "
-                    [formField]="form.classes[i].prices[u]"
-                  />
-                  <span class="text-muted-foreground text-end text-xs">{{
-                    'setup.term.each.' + u | translate
-                  }}</span>
-                  <app-field-error [field]="form.classes[i].prices[u]" />
-                  @if (hasCouplePrice(c, i, u)) {
+                @for (u of bundled(); track u) {
+                  <div hlmField class="w-28">
+                    <label hlmFieldLabel [for]="'tp-bundle-' + i + '-' + u">{{
+                      'setup.term.each.' + u | translate
+                    }}</label>
                     <input
                       hlmInput
                       appPriceBox
                       class="text-end"
-                      [id]="'tp-class-couple-' + c.id + '-' + u"
+                      [id]="'tp-bundle-' + i + '-' + u"
+                      [formField]="b.prices[u]"
+                    />
+                    <app-field-error [field]="b.prices[u]" />
+                  </div>
+                }
+                <button
+                  hlmBtn
+                  variant="ghost"
+                  size="icon"
+                  type="button"
+                  class="mt-6"
+                  [attr.aria-label]="
+                    ('setup.term.removeBundle' | translate) + ': ' + (b.name().value() || i + 1)
+                  "
+                  (click)="removeBundle(i)"
+                >
+                  <ng-icon name="iconoirTrash" aria-hidden="true" />
+                </button>
+              </li>
+            }
+          </ul>
+        }
+        <button
+          hlmBtn
+          variant="outline"
+          size="sm"
+          type="button"
+          class="self-start"
+          data-testid="add-bundle"
+          (click)="addBundle()"
+        >
+          <ng-icon name="iconoirPlus" aria-hidden="true" />
+          {{ 'setup.term.addBundle' | translate }}
+        </button>
+      </fieldset>
+    }
+
+    <fieldset class="flex flex-col gap-2" data-testid="visit-price">
+      <legend class="mb-1 text-sm font-semibold">{{ 'setup.term.visit' | translate }}</legend>
+      <p class="text-muted-foreground text-sm" id="tp-visit-hint">
+        {{ 'setup.term.visitHint' | translate }}
+      </p>
+      <div hlmField class="w-28">
+        <input
+          hlmInput
+          appPriceBox
+          id="tp-visit"
+          aria-describedby="tp-visit-hint"
+          [attr.aria-label]="'setup.term.visit' | translate"
+          [formField]="form.visit"
+        />
+        <app-field-error [field]="form.visit" />
+      </div>
+    </fieldset>
+
+    @if (classes().length) {
+      <div class="flex flex-col gap-1">
+        <h3 class="text-sm font-semibold">{{ 'setup.term.classPrices' | translate }}</h3>
+        <ul class="divide-border flex flex-col divide-y" data-testid="class-prices">
+          @for (c of classes(); track c.id; let i = $index) {
+            <li class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2.5">
+              <div class="min-w-0">
+                <span class="block truncate text-sm font-semibold">{{ label(c) }}</span>
+                <span class="text-muted-foreground block text-xs">{{ when(c) }}</span>
+              </div>
+              <div class="flex flex-wrap gap-2 sm:justify-end">
+                @for (u of offered(); track u) {
+                  <div class="flex w-28 flex-col gap-1">
+                    <input
+                      hlmInput
+                      appPriceBox
+                      class="placeholder:text-muted-foreground/60 text-end"
+                      [id]="'tp-class-' + c.id + '-' + u"
+                      [placeholder]="placeholder(u)"
                       [attr.aria-label]="
-                        ('setup.term.couplePrice' | translate) +
+                        ('setup.term.classPrice' | translate) +
                         ': ' +
                         label(c) +
                         ', ' +
                         ('setup.term.units.' + u | translate)
                       "
-                      [formField]="form.classes[i].couples[u]"
+                      [formField]="form.classes[i].prices[u]"
                     />
                     <span class="text-muted-foreground text-end text-xs">{{
-                      'setup.term.perCouple' | translate
+                      'setup.term.each.' + u | translate
                     }}</span>
-                    <app-field-error [field]="form.classes[i].couples[u]" />
-                  }
+                    <app-field-error [field]="form.classes[i].prices[u]" />
+                    @if (hasCouplePrice(c, i, u)) {
+                      <input
+                        hlmInput
+                        appPriceBox
+                        class="text-end"
+                        [id]="'tp-class-couple-' + c.id + '-' + u"
+                        [attr.aria-label]="
+                          ('setup.term.couplePrice' | translate) +
+                          ': ' +
+                          label(c) +
+                          ', ' +
+                          ('setup.term.units.' + u | translate)
+                        "
+                        [formField]="form.classes[i].couples[u]"
+                      />
+                      <span class="text-muted-foreground text-end text-xs">{{
+                        'setup.term.perCouple' | translate
+                      }}</span>
+                      <app-field-error [field]="form.classes[i].couples[u]" />
+                    }
+                  </div>
+                }
+                <div class="flex w-28 flex-col gap-1">
+                  <input
+                    hlmInput
+                    appPriceBox
+                    class="placeholder:text-muted-foreground/60 text-end"
+                    [id]="'tp-class-visit-' + c.id"
+                    [placeholder]="visitPlaceholder(i)"
+                    [attr.aria-label]="('setup.term.visit' | translate) + ': ' + label(c)"
+                    [formField]="form.classes[i].visit"
+                  />
+                  <span class="text-muted-foreground text-end text-xs">{{
+                    'setup.term.eachVisit' | translate
+                  }}</span>
+                  <app-field-error [field]="form.classes[i].visit" />
                 </div>
-              }
-              <div class="flex w-28 flex-col gap-1">
-                <input
-                  hlmInput
-                  appPriceBox
-                  class="placeholder:text-muted-foreground/60 text-end"
-                  [id]="'tp-class-visit-' + c.id"
-                  [placeholder]="visitPlaceholder(i)"
-                  [attr.aria-label]="('setup.term.visit' | translate) + ': ' + label(c)"
-                  [formField]="form.classes[i].visit"
-                />
-                <span class="text-muted-foreground text-end text-xs">{{
-                  'setup.term.eachVisit' | translate
-                }}</span>
-                <app-field-error [field]="form.classes[i].visit" />
               </div>
-            </div>
-          </li>
-        }
-      </ul>
-    </div>
-  } @else {
-    <p class="text-muted-foreground text-sm">{{ 'setup.term.noClasses' | translate }}</p>
-  }
-  <p class="text-muted-foreground text-sm">{{ 'setup.term.unitHint' | translate }}</p>
+            </li>
+          }
+        </ul>
+      </div>
+    } @else {
+      <p class="text-muted-foreground text-sm">{{ 'setup.term.noClasses' | translate }}</p>
+    }
+    <p class="text-muted-foreground text-sm">{{ 'setup.term.unitHint' | translate }}</p>
 
-  @if (error()) {
-    <p class="bg-destructive-soft text-destructive rounded-lg px-3 py-2 text-sm" role="alert">
-      {{ error() }}
-    </p>
-  }
-  <div hlmDialogFooter>
-    <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
-      {{ 'common.cancel' | translate }}
-    </button>
-    <button hlmBtn type="submit" [disabled]="form().submitting()">
-      {{ 'common.save' | translate }}
-    </button>
-  </div>
-</form>
+    <app-form-error [text]="error()" />
+    <div hlmDialogFooter>
+      <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button hlmBtn type="submit" [disabled]="form().submitting()">
+        {{ 'common.save' | translate }}
+      </button>
+    </div>
+  </form>
+}

@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { HlmSpinner } from '@spartan-ng/helm/spinner';
+import { FormErrorComponent } from '../../shared/forms/form-error/form-error.component';
 import { UI } from '../../shared/ui.imports';
 import { errorMessage } from '../../core/notify.service';
 import { SystemApiService } from '../../core/system-api.service';
@@ -13,7 +14,7 @@ import { SessionService } from '../../core/session.service';
  */
 @Component({
   selector: 'app-update-panel',
-  imports: [UI, HlmSpinner],
+  imports: [UI, HlmSpinner, FormErrorComponent],
   templateUrl: './update-panel.component.html',
   styleUrl: './update-panel.component.scss',
 })

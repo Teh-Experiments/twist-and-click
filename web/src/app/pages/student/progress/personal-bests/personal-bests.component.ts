@@ -48,7 +48,7 @@ export class PersonalBestsComponent {
     rows.push({
       icon: 'iconoirMusicDoubleNote',
       label: t('progress.bests.total'),
-      value: t(countKey('progress.classes', b.danced), { n: b.danced }),
+      value: t(countKey('count.dates', b.danced), { n: b.danced }),
       note: duration(b.minutes, lang),
     });
     rows.push(...this.extra());
@@ -56,7 +56,7 @@ export class PersonalBestsComponent {
       rows.push({
         icon: 'iconoirFlash',
         label: t('progress.bests.busiestWeek'),
-        value: t(countKey('progress.classes', b.busiest_week.danced), {
+        value: t(countKey('count.dates', b.busiest_week.danced), {
           n: b.busiest_week.danced,
         }),
         note: t('progress.weekOf', {

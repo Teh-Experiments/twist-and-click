@@ -18,8 +18,8 @@ describe('StyleMixComponent', () => {
     const el = render();
     const rows = [...el.querySelectorAll<HTMLElement>('[data-testid=style-row]')];
     expect(rows.map((r) => textOf(r))).toEqual([
-      expect.stringMatching(/Lindy hop progress.classes.other · 3 h/),
-      expect.stringMatching(/Balboa progress.classes.one · 1 h/),
+      expect.stringMatching(/Lindy hop count.dates.other · 3 h/),
+      expect.stringMatching(/Balboa count.dates.one · 1 h/),
     ]);
     const widths = rows.map(
       (r) => r.querySelector<HTMLElement>('.rounded-full > div')!.style.width,

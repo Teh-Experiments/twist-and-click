@@ -13,7 +13,7 @@ describe('LanguageService', () => {
   let service: LanguageService;
   let translate: TranslateService;
   const texts = vi.fn();
-  const notify = { error: vi.fn() };
+  const notify = { error: vi.fn(), failed: vi.fn() };
 
   beforeEach(() => {
     localStorage.clear();
@@ -117,7 +117,7 @@ describe('LanguageService', () => {
       expect(service.current()).toBe('es');
       expect(document.documentElement.lang).toBe('es');
       expect(localStorage.getItem('tc.lang')).toBe('es');
-      expect(notify.error).toHaveBeenCalledWith(null, 'common.loadFailed');
+      expect(notify.failed).toHaveBeenCalledWith('common.loadFailed');
     });
 
     it('takes them the next time', async () => {

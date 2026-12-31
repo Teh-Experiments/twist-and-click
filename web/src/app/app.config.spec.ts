@@ -101,11 +101,11 @@ describe('app start-up', () => {
 
     it('says so when the code of a page is gone', async () => {
       const router = await start();
-      const error = vi.spyOn(TestBed.inject(NotifyService), 'error').mockReturnValue();
+      const failed = vi.spyOn(TestBed.inject(NotifyService), 'failed').mockReturnValue();
       // Opened anew once already.
       sessionStorage.setItem('twist-and-click.reloaded', '/gone');
       await router.navigateByUrl('/gone').catch(() => undefined);
-      expect(error).toHaveBeenCalledWith(null, 'common.loadFailed');
+      expect(failed).toHaveBeenCalledWith('common.loadFailed');
     });
   });
 });

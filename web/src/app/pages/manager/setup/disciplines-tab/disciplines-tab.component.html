@@ -45,7 +45,7 @@
             }}
             ·
             {{
-              count('setup.discipline.classes', d.classes_count ?? 0)
+              count('count.weeklyClasses', d.classes_count ?? 0)
                 | translate: { n: d.classes_count ?? 0 }
             }}
             ·
@@ -88,7 +88,7 @@
                   class="text-muted-foreground shrink-0 text-xs tabular"
                   data-testid="level-students"
                   >{{
-                    count('setup.level.students', l.students_count ?? 0)
+                    count('count.students', l.students_count ?? 0)
                       | translate: { n: l.students_count ?? 0 }
                   }}</span
                 >

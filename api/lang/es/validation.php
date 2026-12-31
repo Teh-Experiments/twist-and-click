@@ -170,7 +170,6 @@ return [
         'size' => 'tamaño',
         'at' => 'posición',
         'holiday_id' => 'festivo',
-        'search' => 'búsqueda',
         'rows' => 'alumnos',
         'rows.*' => 'alumno',
         'title' => 'título',
@@ -268,5 +267,6 @@ return [
         'group' => 'tipo de aviso',
         'push' => 'notificaciones en dispositivos',
         'push_enabled' => 'notificaciones',
+        'usage' => 'uso',
     ],
 ];

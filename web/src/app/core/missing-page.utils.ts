@@ -22,7 +22,7 @@ export function openMissingPage(error: NavigationError): void {
   if (window.navigator.onLine && noteFirstTry(error.url)) {
     window.location.assign(inject(LocationStrategy).prepareExternalUrl(error.url));
   } else {
-    notify.error(null, 'common.loadFailed');
+    notify.failed('common.loadFailed');
   }
 }
 

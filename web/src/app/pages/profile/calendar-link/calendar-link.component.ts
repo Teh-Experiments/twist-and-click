@@ -44,12 +44,9 @@ export class CalendarLinkComponent {
     async () => (await this.api.calendarLink()).url,
   );
   /** Until they are loaded there is no telling whether the events are in it. */
-  protected readonly eventsAsked = loader(
-    () => true,
-    async () => {
-      if (!this.events.loaded()) await this.events.refresh();
-    },
-  );
+  protected readonly eventsAsked = loader(async () => {
+    if (!this.events.loaded()) await this.events.refresh();
+  });
   protected readonly url = computed(() => this.link.value() ?? '');
   private readonly action = actionRunner();
   protected readonly busy = this.action.busy;
@@ -79,7 +76,7 @@ export class CalendarLinkComponent {
       this.notify.success('calendarLink.copied');
     } catch {
       // Some browsers refuse; the link is on screen to copy by hand.
-      this.notify.error(null, 'calendarLink.copyFailed');
+      this.notify.failed('calendarLink.copyFailed');
     }
   }
 
