@@ -55,7 +55,11 @@ describe('ManagerEventsComponent', () => {
     fixture.detectChanges();
     expect(textOf(el)).toContain('Old party');
     clickButton(el, 'events.pastTitle');
-    expect(navigate).toHaveBeenCalledWith([], { queryParams: { past: null }, replaceUrl: true });
+    expect(navigate).toHaveBeenCalledWith([], {
+      queryParams: { past: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   });
 
   it('invites the manager to add the first event', async () => {

@@ -215,7 +215,9 @@ class AbsenceTest extends TestCase
 
         // The manager can remove a notice at any time.
         $id = Absence::query()->value('id');
-        $this->deleteJson("/api/manager/absences/{$id}")->assertNoContent();
+        $this->deleteJson("/api/manager/absences/{$id}")->assertStatus(409)
+            ->assertJsonPath('message', 'Lola gave this notice. If you remove it, they will be expected in the class again.');
+        $this->deleteJson("/api/manager/absences/{$id}", ['confirm' => true])->assertNoContent();
         $this->getJson("/api/manager/students/{$this->lola->id}/absences")->assertOk()->assertJsonPath('recoveries', 0)->assertJsonCount(0, 'data');
     }
 

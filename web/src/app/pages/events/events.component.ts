@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { AddressService } from '../../core/address.service';
 import { LanguageService } from '../../core/language.service';
 import { EventKind } from '../../core/models/event.model';
 import { SchoolClockService } from '../../core/school-clock.service';
@@ -26,7 +26,7 @@ import { loader } from '../../shared/loader.utils';
 })
 export class EventsComponent {
   private readonly session = inject(SessionService);
-  private readonly router = inject(Router);
+  private readonly address = inject(AddressService);
   protected readonly language = inject(LanguageService);
   protected readonly store = inject(SchoolEventsService);
   protected readonly today = inject(SchoolClockService).today;
@@ -81,9 +81,6 @@ export class EventsComponent {
   }
 
   private writeAddress(): void {
-    void this.router.navigate([], {
-      queryParams: { kind: this.filter(), past: this.showPast() ? 1 : null },
-      replaceUrl: true,
-    });
+    this.address.write({ kind: this.filter(), past: this.showPast() ? 1 : null });
   }
 }

@@ -1,5 +1,6 @@
 import { Signal, WritableSignal, computed, effect, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { AddressService } from '../../core/address.service';
 import { LanguageService } from '../../core/language.service';
 import { SchoolClockService } from '../../core/school-clock.service';
 import { addDays, formatDate, fromIsoDate, startOfWeek, toIsoDate } from '../dates.utils';
@@ -30,7 +31,7 @@ function isDay(text: string): boolean {
 export function shownWeek(): ShownWeek {
   const { today } = inject(SchoolClockService);
   const language = inject(LanguageService);
-  const router = inject(Router);
+  const address = inject(AddressService);
   const route = inject(ActivatedRoute);
   const asked = route.snapshot.queryParamMap.get('day') ?? '';
   const first = isDay(asked) ? asked : today();
@@ -41,12 +42,7 @@ export function shownWeek(): ShownWeek {
     const day = selected();
     if (day === written) return;
     written = day;
-    void router.navigate([], {
-      relativeTo: route,
-      queryParams: { day: day === today() ? null : day },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    address.write({ day: day === today() ? null : day });
   });
   const label = (day: string) =>
     formatDate(day, language.current(), { day: 'numeric', month: 'short', year: 'numeric' });

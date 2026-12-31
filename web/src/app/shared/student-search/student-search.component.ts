@@ -1,15 +1,17 @@
-import { Component, computed, input, model, signal } from '@angular/core';
+import { Component, ElementRef, inject, computed, input, model, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NgIcon } from '@ng-icons/core';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { Student } from '../../core/school.model';
 import { countKey } from '../labels.utils';
 import { plainText } from '../lists.utils';
+import { searchPeople } from '../people-search.utils';
+import { focusInside } from '../forms/focus-inside.utils';
 
 let nextId = 0;
 
 /**
- * Finds one student by part of their name or email, accents or not. Clicking a suggestion
+ * Finds one student by part of their name, email or phone, accents or not. Clicking a suggestion
  * picks it; when only one student matches, or the text is exactly one
  * student's name or email, that student is picked without clicking. Enter
  * picks the highlighted suggestion. Typing again drops the pick.
@@ -22,6 +24,7 @@ let nextId = 0;
   styleUrl: './student-search.component.scss',
 })
 export class StudentSearchComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** Who can be picked. */
   readonly students = input.required<Student[]>();
   /** Translation keys: the box's name for screen readers, its hint, and what to say when nobody matches. */
@@ -31,6 +34,10 @@ export class StudentSearchComponent {
   readonly inputId = input<string>();
   /** The student picked. */
   readonly value = model<Student | null>(null);
+
+  /** Set by the form it is a field of. */
+  readonly invalid = input(false);
+  readonly touched = input(false);
 
   protected readonly listId = `student-search-${nextId++}`;
   protected readonly countKey = countKey;
@@ -42,13 +49,15 @@ export class StudentSearchComponent {
   protected readonly active = signal(0);
 
   protected readonly matches = computed(() => {
-    const q = plainText(this.typed());
-    if (!q) return [];
-    return this.students()
-      .filter((s) => plainText(s.name).includes(q) || plainText(s.email).includes(q))
-      .slice(0, 20);
+    const typed = this.typed();
+    return plainText(typed) ? searchPeople(this.students(), typed).slice(0, 20) : [];
   });
   protected readonly searching = computed(() => !!this.typed().trim() && !this.clicked());
+
+  /** For the form, which goes to the first field with an error. */
+  focus(options?: FocusOptions): void {
+    focusInside(this.host, options);
+  }
 
   protected optionId(i: number): string {
     return `${this.listId}-${i}`;

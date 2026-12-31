@@ -5,6 +5,7 @@ describe('coverGroups', () => {
   const person = (name: string, over: Partial<CoverStudent> = {}): CoverStudent => ({
     id: name.length,
     name,
+    email: `${name.toLowerCase()}@example.com`,
     phone: null,
     level: 'Advanced',
     roles: ['leader'],

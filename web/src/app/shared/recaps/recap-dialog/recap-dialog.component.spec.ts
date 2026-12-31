@@ -143,11 +143,15 @@ describe('RecapDialogComponent', () => {
   });
 
   it('does not publish with a note that is too long', async () => {
-    const { fixture, el, pick } = await render();
+    const { fixture, el, pick, ref } = await render();
+    document.body.append(el);
     await pick(file);
     fill(el, '#recap-note', 'x'.repeat(MAX_NOTE + 1));
     await settle(fixture);
-    expect((findButton(el, 'recaps.publish') as HTMLButtonElement).disabled).toBe(true);
+    clickButton(el, 'recaps.publish');
+    await settle(fixture);
+    expect(ref.close).not.toHaveBeenCalled();
+    expect(document.activeElement?.id).toBe('recap-note');
     expect(textOf(el.querySelector('[data-testid=letters]')!)).toContain('lettersOver.one');
   });
 

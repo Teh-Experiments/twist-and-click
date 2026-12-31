@@ -14,7 +14,7 @@ import {
   TeacherAbsence,
 } from '../../../core/school.model';
 import { SessionDatesApiService } from '../../../core/session-dates-api.service';
-import { confirm } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { formatInstant } from '../../../shared/dates.utils';
 import { DialogService } from '../../../shared/dialog.service';
 import { disciplineTint } from '../../../shared/discipline-colour.utils';
@@ -239,19 +239,13 @@ export class SessionDetailComponent {
   }
 
   async removeAbsence(st: RosterStudent): Promise<void> {
-    const ok = await confirm(this.dialogs, {
-      title: 'session.removeAbsence',
-      message: this.translate.instant('session.removeConfirm', { name: st.name }),
-      confirm: 'session.removeAbsence',
-    });
-    if (ok)
-      await this.action.run(
-        () =>
-          removeNotice(this.dialogs, (confirmed) =>
-            this.dates.removeAbsence(st.absence!.id, confirmed),
-          ),
-        'common.saved',
-      );
+    await this.action.run(
+      () =>
+        removeNotice(this.dialogs, (confirmed) =>
+          this.dates.removeAbsence(st.absence!.id, confirmed),
+        ),
+      'common.saved',
+    );
   }
 
   /** Someone comes to this date only, without an account. */
@@ -276,7 +270,7 @@ export class SessionDetailComponent {
   }
 
   async releaseSpot(c: CoveringStudent): Promise<void> {
-    const ok = await confirm(this.dialogs, {
+    const ok = await confirmRemoval(this.dialogs, {
       title: 'spots.managerRelease',
       message: this.translate.instant(
         this.held() ? 'spots.managerReleaseConfirm' : 'spots.managerReleaseTell',

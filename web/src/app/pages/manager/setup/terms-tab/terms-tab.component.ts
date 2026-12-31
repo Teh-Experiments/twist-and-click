@@ -3,13 +3,13 @@ import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../../core/language.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
 import { Term } from '../../../../core/school.model';
+import { NotifyService } from '../../../../core/notify.service';
 import { SetupApiService } from '../../../../core/setup-api.service';
-import { actionRunner } from '../../../../shared/action-runner.utils';
 import { askFirst } from '../../../../shared/confirm-dialog/ask-first.utils';
-import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { daysBetween } from '../../../../shared/dates.utils';
+import { REMOVED } from '../../../../shared/dialog-action.utils';
 import { DialogService } from '../../../../shared/dialog.service';
-import { FORM_REMOVE } from '../../../../shared/form-dialog/form-dialog.component';
 import { countKey } from '../../../../shared/labels.utils';
 import { loader } from '../../../../shared/loader.utils';
 import { priceOptions, schoolMoney } from '../../../../shared/money.utils';
@@ -43,7 +43,7 @@ export class TermsTabComponent {
   private readonly dialogs = inject(DialogService);
   private readonly language = inject(LanguageService);
   private readonly today = inject(SchoolClockService).today;
-  private readonly action = actionRunner(() => this.terms.reload());
+  private readonly notify = inject(NotifyService);
 
   protected readonly terms = loader(() => this.api.terms());
   private readonly sorted = computed(() => sortByStatus(this.terms.value() ?? [], this.today()));
@@ -79,27 +79,22 @@ export class TermsTabComponent {
   }
 
   async edit(term: Term): Promise<void> {
-    const saved = await openTerm(this.dialogs, { term });
-    if (saved === FORM_REMOVE) await this.remove(term);
-    else if (saved) await this.terms.reload();
+    const saved = await openTerm(this.dialogs, { term, remove: () => this.remove(term) });
+    if (saved === REMOVED) this.notify.success('common.deleted');
+    if (saved) await this.terms.reload();
   }
 
   async prices(term: Term): Promise<void> {
     if (await openTermPrices(this.dialogs, term)) await this.terms.reload();
   }
 
-  private async remove(term: Term): Promise<void> {
-    if (!(await confirm(this.dialogs, { title: 'setup.term.deleteConfirm', tone: 'danger' })))
-      return;
-    await this.action.run(
-      // Asks again when students would lose something with it.
-      () =>
-        askFirst(
-          this.dialogs,
-          { title: 'setup.term.deleteConfirm', confirm: 'common.delete' },
-          (yes) => this.api.deleteTerm(term.id, yes),
-        ),
-      'common.deleted',
+  private async remove(term: Term): Promise<boolean> {
+    const question = { title: 'setup.term.deleteConfirm', confirm: 'common.delete' };
+    if (!(await confirmRemoval(this.dialogs, question))) return false;
+    // Asks again when students would lose something with it, saying what.
+    const removed = await askFirst(this.dialogs, question, (yes) =>
+      this.api.deleteTerm(term.id, yes),
     );
+    return removed !== false;
   }
 }

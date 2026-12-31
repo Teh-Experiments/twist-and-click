@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { HolidaysApiService } from '../../../../core/holidays-api.service';
 import { Holiday, HolidayPreview } from '../../../../core/school.model';
-import { FORM_REMOVE } from '../../../../shared/form-dialog/form-dialog.component';
+import { REMOVED } from '../../../../shared/dialog-action.utils';
 import { DialogService } from '../../../../shared/dialog.service';
 import { holiday } from '../../../../../testing/fixtures';
 import {
@@ -27,7 +27,11 @@ describe('HolidayDialogComponent', () => {
       name: `Class ${i}`,
     }));
 
-  async function render(over: Partial<HolidayPreview> = {}, edited?: Holiday) {
+  async function render(
+    over: Partial<HolidayPreview> = {},
+    edited?: Holiday,
+    remove?: () => Promise<boolean>,
+  ) {
     const preview = {
       sessions: dates(7),
       restored: [],
@@ -40,7 +44,7 @@ describe('HolidayDialogComponent', () => {
     const saved = { ...holiday(), emails: 43 };
     const api = mockService(HolidaysApiService, { preview, create: saved, update: saved });
     const notify = mockNotify();
-    const dialog = provideDialog({ holiday: edited });
+    const dialog = provideDialog({ holiday: edited, remove });
     TestBed.configureTestingModule({
       imports: [HolidayDialogComponent],
       providers: [provideTestApp(), api.provider, notify.provider, dialog.providers],
@@ -86,23 +90,16 @@ describe('HolidayDialogComponent', () => {
     expect(ref.close).toHaveBeenCalledWith(expect.objectContaining({ emails: 43 }));
   });
 
-  it('emails nobody when unticked, or when the school has no email', async () => {
+  it('emails nobody when unticked', async () => {
     const page = await render({ sessions: dates(1) });
     await write(page);
     expect(textOf(box(page.el)!)).toContain('setup.holiday.cancels.one');
+    page.api.create.mockResolvedValue({ ...holiday(), emails: null });
     page.el.querySelector<HTMLElement>('#hd-notify')!.click();
     submit(page.el);
     await settle(page.fixture);
     expect(page.api.create).toHaveBeenCalledWith(expect.objectContaining({ notify: false }));
     expect(page.notify.success).toHaveBeenCalledExactlyOnceWith('common.saved');
-    TestBed.resetTestingModule();
-    const off = await render({ mail_configured: false });
-    await write(off);
-    expect(off.el.querySelector('#hd-notify')).toBeNull();
-    expect(textOf(box(off.el)!)).toContain('timetable.notifyOff');
-    submit(off.el);
-    await settle(off.fixture);
-    expect(off.api.create).toHaveBeenCalledWith(expect.objectContaining({ notify: false }));
   });
 
   it('names the visitors, whom the app can’t write to', async () => {
@@ -117,13 +114,15 @@ describe('HolidayDialogComponent', () => {
   });
 
   it('opens a holiday to change or delete, and says when it cancels nothing more', async () => {
-    const { el, ref } = await render({ sessions: [] }, holiday());
+    const remove = vi.fn().mockResolvedValue(true);
+    const { fixture, el, ref } = await render({ sessions: [] }, holiday(), remove);
     expect(el.querySelector<HTMLInputElement>('#hd-name')!.value).toBe('Christmas');
     expect(textOf(box(el)!)).toContain('setup.holiday.cancelsNoMore');
     clickButton(el, 'common.cancel');
     expect(ref.close).toHaveBeenCalledWith();
     clickButton(el, 'common.delete');
-    expect(ref.close).toHaveBeenLastCalledWith(FORM_REMOVE);
+    await settle(fixture);
+    expect(ref.close).toHaveBeenLastCalledWith(REMOVED);
   });
 
   it('says which classes are back on when a saved one gets shorter, and emails them', async () => {
@@ -189,7 +188,7 @@ describe('HolidayDialogComponent', () => {
 
   it('opens in a dialog', async () => {
     const open = vi.fn().mockResolvedValue(undefined);
-    await openHoliday({ open } as unknown as DialogService, holiday());
+    await openHoliday({ open } as unknown as DialogService, { holiday: holiday() });
     expect(open).toHaveBeenCalledWith(HolidayDialogComponent, { holiday: holiday() });
   });
 

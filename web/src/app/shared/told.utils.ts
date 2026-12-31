@@ -17,15 +17,16 @@ function toldWho({ sent, teachers = 0 }: Told, translate: TranslateService): str
   return sent ? translate.instant('told.both', { students, teachers: staff }) : staff;
 }
 
-/** Says that it was saved and who hears of it; the texts are `key` plus Told or MailOff. */
+/**
+ * Says that it was saved and who hears of it; the text is `key` plus Told.
+ * That the school has no email account was said before (TellBoxComponent).
+ */
 export function sayTold(
   notify: NotifyService,
   translate: TranslateService,
   key: string,
   told: Told | null,
 ): void {
-  if (!told) notify.success('common.saved');
-  else if (!told.mail_configured) notify.failed(key + 'MailOff');
-  else if (!told.sent && !told.teachers) notify.success('told.nobody');
-  else notify.success(key + 'Told', { who: toldWho(told, translate) });
+  if (told?.sent || told?.teachers) notify.success(key + 'Told', { who: toldWho(told, translate) });
+  else notify.success(told?.mail_configured ? 'told.nobody' : 'common.saved');
 }

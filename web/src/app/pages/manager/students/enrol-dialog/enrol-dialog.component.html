@@ -40,6 +40,7 @@
           [options]="roleOptions"
           [placeholder]="'enrolments.pickRole' | translate"
         />
+        <app-field-error [field]="form.role" />
       </div>
       <div hlmField>
         <label hlmFieldLabel for="en-partner">{{ 'partners.optional' | translate }}</label>
@@ -85,7 +86,7 @@
     <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
       {{ 'common.cancel' | translate }}
     </button>
-    <button hlmBtn type="submit" [disabled]="form().submitting() || form().invalid()">
+    <button hlmBtn type="submit" [disabled]="held()">
       {{ 'common.add' | translate }}
     </button>
   </div>

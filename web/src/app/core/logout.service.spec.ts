@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { mockNotify, provideTestApp } from '../../testing/providers';
+import { UnsavedService } from '../shared/unsaved/unsaved.service';
 import { LogoutService } from './logout.service';
 import { PushService } from './push.service';
 import { SessionService } from './session.service';
@@ -32,5 +33,12 @@ describe('LogoutService', () => {
     await service.logout();
     expect(navigate).not.toHaveBeenCalled();
     expect(notify.mock.error).toHaveBeenCalledWith(failure);
+  });
+
+  it('stays when they want to save something first', async () => {
+    const { service, out } = setup(Promise.resolve());
+    vi.spyOn(TestBed.inject(UnsavedService), 'mayLeave').mockResolvedValue(false);
+    await service.logout();
+    expect(out).not.toHaveBeenCalled();
   });
 });

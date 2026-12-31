@@ -24,6 +24,7 @@ class HandCoverController extends Controller
      *     students: list<array{
      *       id: int,
      *       name: string,
+     *       email: string,
      *       phone: string|null,
      *       level: string|null,
      *       roles: list<'leader'|'follower'>,

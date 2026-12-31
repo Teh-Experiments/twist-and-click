@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { EngagementApiService } from '../../../../../core/engagement-api.service';
 import { StudentPause } from '../../../../../core/models/engagement.model';
 import { SchoolClockService } from '../../../../../core/school-clock.service';
-import { FORM_REMOVE } from '../../../../../shared/form-dialog/form-dialog.component';
+import { REMOVED } from '../../../../../shared/dialog-action.utils';
 import {
   clickButton,
   formDialogs,
@@ -105,7 +105,7 @@ describe('StudentPausesComponent', () => {
       reason: null,
     });
     TestBed.resetTestingModule();
-    const del = await render(mockDialogs(FORM_REMOVE, false, FORM_REMOVE, true));
+    const del = await render(mockDialogs(REMOVED, false, REMOVED, true));
     del.rows()[1].querySelector('button')!.click();
     await settle(del.fixture);
     expect(del.api.removePause).not.toHaveBeenCalled();
@@ -115,10 +115,10 @@ describe('StudentPausesComponent', () => {
     expect(del.changed).toHaveBeenCalledOnce();
 
     TestBed.resetTestingModule();
-    const failing = await render(mockDialogs(FORM_REMOVE, true));
+    const failing = await render(mockDialogs(REMOVED, true));
     failing.api.removePause.mockRejectedValueOnce(new Error('x'));
     failing.rows()[0].querySelector('button')!.click();
     await settle(failing.fixture);
-    expect(failing.notify.error).toHaveBeenCalled();
+    expect(failing.changed).not.toHaveBeenCalled();
   });
 });

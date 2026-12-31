@@ -108,6 +108,7 @@ describe('StudentStatsComponent', () => {
     choose(el, 'app-select', 'stats.allTerms');
     expect(navigate).toHaveBeenLastCalledWith([], {
       queryParams: { tab: 'stats', term: 'all' },
+      queryParamsHandling: 'merge',
       replaceUrl: true,
     });
     fixture.componentRef.setInput('term', 'all');

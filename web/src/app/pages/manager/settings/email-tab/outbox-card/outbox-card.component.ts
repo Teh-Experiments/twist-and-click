@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { actionRunner } from '../../../../../shared/action-runner.utils';
 import { LanguageService } from '../../../../../core/language.service';
 import { NotifyService } from '../../../../../core/notify.service';
@@ -9,9 +9,11 @@ import { countKey } from '../../../../../shared/labels.utils';
 import { loader } from '../../../../../shared/loader.utils';
 import { StatusTone } from '../../../../../shared/ui/status-badge/status-badge.component';
 import { UI } from '../../../../../shared/ui.imports';
+import { addressFilter, oneOf } from '../../../../../shared/address-filter.utils';
 
 /** The filters above the list: everything, or one status. */
-const FILTERS: (OutboxStatus | null)[] = [null, 'waiting', 'sent', 'failed', 'expired'];
+const STATUSES: readonly OutboxStatus[] = ['waiting', 'sent', 'failed', 'expired'];
+const FILTERS: readonly (OutboxStatus | null)[] = [null, ...STATUSES];
 
 const TONES: Record<OutboxStatus, StatusTone> = {
   waiting: 'accent',
@@ -38,7 +40,7 @@ export class OutboxCardComponent {
   private readonly language = inject(LanguageService);
 
   protected readonly filters = FILTERS;
-  protected readonly filter = signal<OutboxStatus | null>(null);
+  protected readonly filter = addressFilter('outbox', oneOf(STATUSES, null));
   protected readonly outbox = loader(
     () => this.filter(),
     (status) => this.api.outbox(status ?? undefined),

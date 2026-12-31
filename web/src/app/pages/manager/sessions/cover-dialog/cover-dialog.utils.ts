@@ -1,5 +1,5 @@
 import { CoverStudent } from '../../../../core/school.model';
-import { plainText } from '../../../../shared/lists.utils';
+import { searchPeople } from '../../../../shared/people-search.utils';
 
 export interface CoverGroup {
   key: 'good' | 'other' | 'unavailable';
@@ -19,9 +19,8 @@ export function coverGroups(
   search: string,
   everyone: boolean,
 ): CoverGroup[] {
-  const q = plainText(search);
-  const found = students.filter((s) => plainText(s.name).includes(q));
-  const all = everyone || !!q || !students.some((s) => s.fit === 'good');
+  const found = searchPeople(students, search);
+  const all = everyone || !!search.trim() || !students.some((s) => s.fit === 'good');
   return (['good', 'other', 'unavailable'] as const)
     .filter((key) => all || key === 'good')
     .map((key) => ({ key, students: found.filter((s) => s.fit === key).sort(bestFirst) }))

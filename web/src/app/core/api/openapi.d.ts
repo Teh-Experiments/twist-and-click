@@ -31,8 +31,9 @@ export interface paths {
     put?: never;
     post?: never;
     /**
-     * Takes a notice away, whoever gave it. When its recovery is already used
-     *     or someone has taken the place, only once the manager confirms
+     * Takes a notice away, whoever gave it. When that has consequences, such
+     *     as a recovery already used or a place already taken, only once the
+     *     manager confirms
      */
     delete: operations['manager.absence.destroy'];
     options?: never;
@@ -1732,8 +1733,8 @@ export interface paths {
     /**
      * Takes back a mistaken mark, or a notice this teacher recorded, before
      *     the class. One the student gave stays: that is between them and the
-     *     school. When its recovery is already used or someone has taken the
-     *     place, only once the teacher confirms
+     *     school. When that has consequences, such as a recovery already used or
+     *     a place already taken, only once the teacher confirms
      */
     delete: operations['noShow.destroy'];
     options?: never;
@@ -9100,6 +9101,7 @@ export interface operations {
               students: {
                 id: number;
                 name: string;
+                email: string;
                 phone: string | null;
                 level: string | null;
                 roles: ('leader' | 'follower')[];
@@ -12521,6 +12523,7 @@ export interface operations {
                 phone: string | null;
                 email: string | null;
               } | null;
+              mail_configured: boolean | null;
             } | null;
           };
         };
@@ -15065,6 +15068,8 @@ export interface operations {
             students: {
               id: number;
               name: string;
+              email: string;
+              phone: string | null;
               going_on: boolean | null;
               enrolled: boolean;
               reminded_at: string | null;

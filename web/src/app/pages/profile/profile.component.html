@@ -158,7 +158,7 @@
             {{ 'profile.changePassword' | translate }}
           </h2>
         </div>
-        <form hlmCardContent [formRoot]="password" class="flex flex-col gap-5">
+        <form hlmCardContent [formRoot]="password" [askToLeave]="false" class="flex flex-col gap-5">
           <div hlmField>
             <label hlmFieldLabel for="p-current">{{ 'profile.currentPassword' | translate }}</label>
             <input

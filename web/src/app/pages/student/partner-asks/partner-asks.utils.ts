@@ -1,6 +1,6 @@
 import { TranslateService } from '@ngx-translate/core';
 import { PartnerRequest } from '../../../core/school.model';
-import { confirm } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../../../shared/dialog.service';
 
 /**
@@ -12,10 +12,9 @@ export function confirmTakeBack(
   translate: TranslateService,
   r: PartnerRequest,
 ): Promise<boolean> {
-  return confirm(dialogs, {
+  return confirmRemoval(dialogs, {
     title: 'partners.unacceptTitle',
     message: translate.instant('partners.unacceptConfirm', { name: r.from }),
     confirm: 'partners.unaccept',
-    tone: 'danger',
   });
 }

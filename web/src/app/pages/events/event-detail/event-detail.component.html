@@ -1,8 +1,13 @@
 <div class="page">
-  @if (found.failed()) {
-    <app-page-header [title]="'events.title' | translate" [back]="back()" backLabel="events.back" />
-    <app-load-failed [error]="found.error()" (retry)="found.reload()" />
-  } @else if (found.value() === undefined) {
+  @if (loaded.failed()) {
+    <app-page-failed
+      [back]="back()"
+      list="events.title"
+      goneTitle="events.notFound"
+      [error]="loaded.error()"
+      (retry)="loaded.reload()"
+    />
+  } @else if (!event()) {
     <app-list-skeleton [count]="3" />
   } @else if (event(); as e) {
     <app-page-header
@@ -168,11 +173,5 @@
         }
       </div>
     </div>
-  } @else {
-    <app-page-header
-      [title]="'events.notFound' | translate"
-      [back]="back()"
-      backLabel="events.back"
-    />
   }
 </div>

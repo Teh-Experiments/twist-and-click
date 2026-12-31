@@ -166,15 +166,7 @@
 
       @if (hasMore()) {
         <div class="border-t px-4 py-2">
-          <button hlmBtn variant="ghost" size="sm" (click)="toggle()">
-            <ng-icon
-              [name]="expanded() ? 'iconoirNavArrowUp' : 'iconoirNavArrowDown'"
-              aria-hidden="true"
-            />
-            {{
-              (expanded() ? 'stats.showFewer' : 'stats.showAll') | translate: { n: rows().length }
-            }}
-          </button>
+          <app-show-all [total]="rows().length" [(open)]="expanded" />
         </div>
       }
     </div>

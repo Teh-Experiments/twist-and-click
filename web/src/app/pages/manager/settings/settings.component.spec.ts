@@ -76,7 +76,8 @@ describe('SettingsComponent', () => {
     expect(navigate).not.toHaveBeenCalled();
     page.select('system');
     expect(navigate).toHaveBeenCalledWith([], {
-      queryParams: { section: 'system' },
+      queryParams: { section: 'system', outbox: null },
+      queryParamsHandling: 'merge',
       replaceUrl: true,
     });
   });

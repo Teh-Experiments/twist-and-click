@@ -727,6 +727,7 @@ export function school(over: Partial<School> = {}): School {
     recaps: false,
     partner_requests: true,
     bulletin_board: false,
+    mail_configured: true,
     contact: null,
     ...over,
   };

@@ -4,7 +4,7 @@ import { ClassesApiService, SavedClass } from '../../../../core/classes-api.serv
 import { NotifyService } from '../../../../core/notify.service';
 import { DanceClass, DanceClassInput } from '../../../../core/school.model';
 import { ChangeImpact, askFirst } from '../../../../shared/confirm-dialog/ask-first.utils';
-import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../../../../shared/dialog.service';
 import { openForm } from '../../../../shared/form-dialog/form-dialog.component';
 import { countKey } from '../../../../shared/labels.utils';
@@ -52,7 +52,7 @@ export class ClassSavingService {
         {
           key: 'notify',
           label: 'timetable.changeRemoveNotify',
-          type: 'checkbox',
+          type: 'tell',
           hint: 'timetable.changeRemoveHelp',
         },
       ],
@@ -68,10 +68,9 @@ export class ClassSavingService {
   }
 
   async remove(id: number): Promise<boolean> {
-    const ok = await confirm(this.dialogs, {
+    const ok = await confirmRemoval(this.dialogs, {
       title: 'timetable.deleteConfirm',
       message: 'timetable.deleteHelp',
-      tone: 'danger',
     });
     if (!ok) return false;
     // Asks again when it has students, saying what goes with it.

@@ -97,6 +97,7 @@ class HandCoverTest extends TestCase
             ['Dan', 'unavailable', ['busy']],
             ['Eve', 'unavailable', ['paused']],
         ], array_map(fn ($s) => [$s['name'], $s['fit'], $s['reasons']], $data['students']));
+        $this->assertSame(User::query()->where('name', $data['students'][0]['name'])->value('email'), $data['students'][0]['email']);
         $this->assertSame(['Advanced', ['leader']], [$data['students'][0]['level'], $data['students'][0]['roles']]);
         $this->assertSame(['follower', 'leader'], $data['students'][2]['roles']);
     }

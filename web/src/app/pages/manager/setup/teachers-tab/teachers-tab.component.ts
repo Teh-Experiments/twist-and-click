@@ -5,7 +5,7 @@ import { NotifyService } from '../../../../core/notify.service';
 import { SessionService } from '../../../../core/session.service';
 import { StaffApiService } from '../../../../core/staff-api.service';
 import { Teacher, TeacherInput, TeacherList } from '../../../../core/school.model';
-import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../../../../shared/dialog.service';
 import { FormDialogField, openForm } from '../../../../shared/form-dialog/form-dialog.component';
 import { formatDate } from '../../../../shared/dates.utils';
@@ -100,11 +100,10 @@ export class TeachersTabComponent {
   async setActive(t: Teacher, active: boolean): Promise<void> {
     if (
       !active &&
-      !(await confirm(this.dialogs, {
+      !(await confirmRemoval(this.dialogs, {
         title: this.translate.instant('teachers.deactivateConfirm', { name: t.name }),
         message: this.leaving(t),
         confirm: 'managers.deactivate',
-        tone: 'danger',
       }))
     )
       return;

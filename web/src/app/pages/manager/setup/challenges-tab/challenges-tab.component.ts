@@ -7,14 +7,11 @@ import { NotifyService } from '../../../../core/notify.service';
 import { ClassesApiService } from '../../../../core/classes-api.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
 import { actionRunner } from '../../../../shared/action-runner.utils';
-import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { formatDate } from '../../../../shared/dates.utils';
+import { REMOVED } from '../../../../shared/dialog-action.utils';
 import { DialogService } from '../../../../shared/dialog.service';
-import {
-  FORM_REMOVE,
-  FormDialogField,
-  openForm,
-} from '../../../../shared/form-dialog/form-dialog.component';
+import { FormDialogField, openForm } from '../../../../shared/form-dialog/form-dialog.component';
 import { UI } from '../../../../shared/ui.imports';
 import { MeterComponent } from '../../../../shared/ui/meter/meter.component';
 import { loader } from '../../../../shared/loader.utils';
@@ -123,20 +120,19 @@ export class ChallengesTabComponent {
         fields,
         value: { ...c, dance_class_id: c.class?.id ?? null },
         save: (v: ChallengeForm) => this.api.updateChallenge(c.id, this.body(v)),
-        removeLabel: 'common.delete',
+        remove: () => this.remove(c),
       });
-      if (done === FORM_REMOVE) {
-        const sure = await confirm(this.dialogs, {
-          title: 'challenges.deleteConfirm',
-          message: 'challenges.deleteHelp',
-          confirm: 'common.delete',
-          tone: 'danger',
-        });
-        if (!sure) return;
-        await this.api.removeChallenge(c.id);
-        await this.reload('common.deleted');
-      } else if (done) await this.reload('common.saved');
+      if (done) await this.reload(done === REMOVED ? 'common.deleted' : 'common.saved');
     });
+  }
+
+  private async remove(c: Challenge): Promise<boolean> {
+    const sure = await confirmRemoval(this.dialogs, {
+      title: 'challenges.deleteConfirm',
+      message: 'challenges.deleteHelp',
+    });
+    if (sure) await this.api.removeChallenge(c.id);
+    return sure;
   }
 
   private async reload(done: string): Promise<void> {

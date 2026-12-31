@@ -19,6 +19,8 @@ export interface TermChange {
 export interface RenewingStudent {
   id: number;
   name: string;
+  email: string;
+  phone: string | null;
   /** What a manager marked; null: no answer yet. */
   going_on: boolean | null;
   /** In the next term already: not only with a place from a waiting list, unless no class of theirs is left. */

@@ -99,7 +99,7 @@
         "/manager/absences/{absence}": {
             "delete": {
                 "operationId": "manager.absence.destroy",
-                "summary": "Takes a notice away, whoever gave it. When its recovery is already used\nor someone has taken the place, only once the manager confirms",
+                "summary": "Takes a notice away, whoever gave it. When that has consequences, such\nas a recovery already used or a place already taken, only once the\nmanager confirms",
                 "tags": [
                     "Absence"
                 ],
@@ -13337,6 +13337,9 @@
                                                             "name": {
                                                                 "type": "string"
                                                             },
+                                                            "email": {
+                                                                "type": "string"
+                                                            },
                                                             "phone": {
                                                                 "type": [
                                                                     "string",
@@ -13385,6 +13388,7 @@
                                                         "required": [
                                                             "id",
                                                             "name",
+                                                            "email",
                                                             "phone",
                                                             "level",
                                                             "roles",
@@ -16711,7 +16715,7 @@
         "/teacher/absences/{absence}": {
             "delete": {
                 "operationId": "noShow.destroy",
-                "summary": "Takes back a mistaken mark, or a notice this teacher recorded, before\nthe class. One the student gave stays: that is between them and the\nschool. When its recovery is already used or someone has taken the\nplace, only once the teacher confirms",
+                "summary": "Takes back a mistaken mark, or a notice this teacher recorded, before\nthe class. One the student gave stays: that is between them and the\nschool. When that has consequences, such as a recovery already used or\na place already taken, only once the teacher confirms",
                 "tags": [
                     "NoShow"
                 ],
@@ -20841,6 +20845,12 @@
                                                         "phone",
                                                         "email"
                                                     ]
+                                                },
+                                                "mail_configured": {
+                                                    "type": [
+                                                        "boolean",
+                                                        "null"
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -20858,7 +20868,8 @@
                                                 "recaps",
                                                 "partner_requests",
                                                 "bulletin_board",
-                                                "contact"
+                                                "contact",
+                                                "mail_configured"
                                             ]
                                         }
                                     },
@@ -27102,6 +27113,15 @@
                                                     "name": {
                                                         "type": "string"
                                                     },
+                                                    "email": {
+                                                        "type": "string"
+                                                    },
+                                                    "phone": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "going_on": {
                                                         "type": [
                                                             "boolean",
@@ -27160,6 +27180,8 @@
                                                 "required": [
                                                     "id",
                                                     "name",
+                                                    "email",
+                                                    "phone",
                                                     "going_on",
                                                     "enrolled",
                                                     "reminded_at",

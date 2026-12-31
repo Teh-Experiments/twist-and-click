@@ -1,5 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
+import { AddressService } from '../../../../../core/address.service';
 import { LanguageService } from '../../../../../core/language.service';
 import { SetupApiService } from '../../../../../core/setup-api.service';
 import { StatsApiService } from '../../../../../core/stats-api.service';
@@ -37,7 +37,7 @@ export class StudentStatsComponent {
   protected readonly countKey = countKey;
   private readonly setupApi = inject(SetupApiService);
   private readonly statsApi = inject(StatsApiService);
-  private readonly router = inject(Router);
+  private readonly address = inject(AddressService);
   protected readonly statsService = inject(StatsService);
   protected readonly statsExport = inject(StatsExportService);
   private readonly columns = inject(StudentStatsService);
@@ -105,6 +105,6 @@ export class StudentStatsComponent {
 
   /** The address says which term to load. */
   protected pick(term: Choice | null): void {
-    this.router.navigate([], { queryParams: { tab: 'stats', term }, replaceUrl: true });
+    this.address.write({ tab: 'stats', term });
   }
 }

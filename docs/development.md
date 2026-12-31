@@ -256,6 +256,21 @@ imports.
   columns of its lists (`StatsService`, `ClassStatsService`,
   `StudentStatsService`, `IncomeService`).
 - Dialogs open through `DialogService` in `shared/dialog.service.ts`.
+- What a person does in many places has one piece that does it:
+
+  | What | Piece |
+  | --- | --- |
+  | Leaving with changes not saved | by itself in every `<form [formRoot]>` (`FormCareDirective`); `[alsoChanged]` for ticks and the like outside its fields, `markAsDirty()` for what a button changes in them, `askBeforeLosing(changed)` for what is not a form; `[askToLeave]="false"` where nothing is lost |
+  | Saving with something missing | by itself in the same forms: it goes to the first error. Save is never disabled for it, unless the button itself says what is missing |
+  | "Are you sure?", when something is taken away | `confirmRemoval(dialogs, ...)`, in red; asked by the server's 409 when it knows more (`AskFirst`) |
+  | Deleting from an edit window | `remove` of `openForm`, or `dialogAction`: asks on top, and closes only once it is gone (`REMOVED`) |
+  | Telling people | `<app-tell-box>` (a `tell` field in `openForm`), which knows whether the school's email works |
+  | Choosing a file | `pickedFile(event)`, so the same file can be chosen again |
+  | A filter, tab or term kept in the address | `addressFilter(name, as)`, or `AddressService.write()` |
+  | Finding a person | `<app-student-search>` (a `student` field in `openForm`); lists use `searchPeople` |
+  | A long list | `<app-show-all>` |
+  | A thing that is gone, or did not load | `<app-page-failed>` |
+  | Taking back what was just done | `NotifyService.undoable()` |
 - Forms are Angular signal forms (`@angular/forms/signals`): a `signal` model,
   `form(model, schema, { submission: { action } })`, and in the template
   `<form [formRoot]="form">`, `[formField]="form.name"` and

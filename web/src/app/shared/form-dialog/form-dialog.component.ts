@@ -3,8 +3,9 @@ import { FieldTree, SchemaPath, form, maxLength, required, validate } from '@ang
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { Student } from '../../core/school.model';
 import { changesOf } from '../changes.utils';
-import { confirm } from '../confirm-dialog/confirm-dialog.component';
+import { REMOVED, dialogAction } from '../dialog-action.utils';
 import { sendForm } from '../forms/form-errors.utils';
 import {
   DialogService,
@@ -17,7 +18,9 @@ import { LetterCountComponent } from '../forms/letter-count/letter-count.compone
 import { longText } from '../forms/long-text.validators';
 import { ColourPickerComponent } from '../forms/colour-picker/colour-picker.component';
 import { SelectOption } from '../forms/select/select.component';
+import { StudentSearchComponent } from '../student-search/student-search.component';
 import { Tone } from '../ui/tone.utils';
+import { TellBoxComponent } from '../../shared/forms/tell-box/tell-box.component';
 
 /** One field of the form dialog (named so it does not clash with Angular's FormField). */
 export interface FormDialogField {
@@ -33,6 +36,10 @@ export interface FormDialogField {
     | 'time'
     | 'select'
     | 'checkbox'
+    /** A box for telling the people a change touches (TellBoxComponent). */
+    | 'tell'
+    /** One student, found by typing (StudentSearchComponent): the whole Student. */
+    | 'student'
     | 'email'
     | 'tel'
     | 'colour'
@@ -45,6 +52,8 @@ export interface FormDialogField {
   /** For a select. The label is a translation key or plain text; an icon or tone draws before it. */
   options?: FormDialogOption[];
   hint?: string;
+  /** For a student: who can be picked. */
+  students?: Student[];
   /** For a date: the key of another one it can't be before. */
   notBefore?: string;
   /** For a colour: the automatic colour it stands for when none is chosen. */
@@ -74,16 +83,15 @@ export interface FormDialogData<T, R = unknown> {
   cancelLabel?: string;
   /** Colours the submit button for an action that removes or cancels something. */
   danger?: boolean;
-  /** Shows a delete button (this label) that closes the dialog with FORM_REMOVE. */
+  /**
+   * Shows a delete button that does this: asks, and deletes. It works over the
+   * form, so a "no" or a failure goes back to what was typed; true closes the
+   * dialog with REMOVED.
+   */
+  remove?: () => Promise<boolean>;
+  /** That button's label, "Delete" unless said. */
   removeLabel?: string;
-  /** Asked before that button closes it, over the form, so that a "no" goes back to what was typed. */
-  confirmRemove?: { title: string; message: string };
-  /** Only its own buttons close it: for a long text that a stray tap must not lose. */
-  sticky?: boolean;
 }
-
-/** What the dialog closes with when its delete button is pressed. */
-export const FORM_REMOVE = 'form-remove';
 
 /**
  * What the dialog closes with after saving: what save() returned, or true when
@@ -108,6 +116,8 @@ let nextId = 0;
     HlmButton,
     HlmDialogImports,
     TranslatePipe,
+    TellBoxComponent,
+    StudentSearchComponent,
   ],
   templateUrl: './form-dialog.component.html',
   styleUrl: './form-dialog.component.scss',
@@ -115,10 +125,14 @@ let nextId = 0;
 export class FormDialogComponent<T> {
   protected readonly data = injectDialogData<FormDialogData<T>>();
   protected readonly ref = injectDialogRef<unknown>();
-  protected readonly held = holdDialogWhile(() => this.form().submitting());
+  protected readonly held = holdDialogWhile(() => this.removing.busy() || this.form().submitting());
   private readonly translate = inject(TranslateService);
-  private readonly dialogs = inject(DialogService);
   protected readonly error = signal('');
+  private readonly removing = dialogAction(this.error);
+  /** A question with a tick, or a password, is answered again in a moment: closing it asks nothing. */
+  protected readonly asksToLeave =
+    !this.data.fields.some((f) => f.type === 'password') &&
+    (!this.data.danger || this.data.fields.some((f) => f.type === 'text' || f.type === 'textarea'));
   private readonly prefix = `fd${nextId++}-`;
   /** Each select's options; labels go through translation (plain text comes out as it is). */
   protected readonly options = new Map<string, SelectOption[]>(
@@ -153,10 +167,7 @@ export class FormDialogComponent<T> {
   private initial(): Record<string, unknown> {
     const value = (this.data.value ?? {}) as Record<string, unknown>;
     return Object.fromEntries(
-      this.data.fields.map((f) => [
-        f.key,
-        value[f.key] ?? (f.type === 'checkbox' ? false : defaultEmpty(f)),
-      ]),
+      this.data.fields.map((f) => [f.key, value[f.key] ?? defaultEmpty(f)]),
     );
   }
 
@@ -170,6 +181,10 @@ export class FormDialogComponent<T> {
 
   protected checkbox(key: string): FieldTree<boolean> {
     return this.form[key] as FieldTree<boolean>;
+  }
+
+  protected student(key: string): FieldTree<Student | null> {
+    return this.form[key] as FieldTree<Student | null>;
   }
 
   protected colour(key: string): FieldTree<string | null> {
@@ -193,9 +208,8 @@ export class FormDialogComponent<T> {
     return this.form[key] as FieldTree<string | number | null>;
   }
 
-  protected async remove(): Promise<void> {
-    const { confirmRemove: question } = this.data;
-    if (!question || (await confirm(this.dialogs, question))) this.ref.close(FORM_REMOVE);
+  protected remove(action: () => Promise<boolean>): Promise<void> {
+    return this.removing.run(action, () => this.ref.close(REMOVED));
   }
 
   private save(f: FieldTree<Record<string, unknown>>) {
@@ -210,29 +224,28 @@ export class FormDialogComponent<T> {
   }
 }
 
-/** Text inputs hold '' when empty; numbers, prices, selects and colours (automatic) null. */
+/** Boxes start unticked. Text inputs hold '' when empty; numbers, prices, selects and colours (automatic) null. */
 function defaultEmpty(f: FormDialogField): unknown {
-  return ['number', 'price', 'select', 'colour'].includes(f.type) ? null : '';
+  if (f.type === 'checkbox' || f.type === 'tell') return false;
+  return ['number', 'price', 'select', 'student', 'colour'].includes(f.type) ? null : '';
 }
 
 /**
  * Opens the dialog; resolves with what save() returned, or undefined if
- * cancelled. With a delete button, also with FORM_REMOVE. Say the type of the
+ * cancelled. With a delete button, also with REMOVED. Say the type of the
  * form's value on save()'s parameter.
  */
 export function openForm<T, R>(
   dialogs: DialogService,
-  data: FormDialogData<T, R> & { removeLabel?: undefined },
+  data: FormDialogData<T, R> & { remove?: undefined },
 ): Promise<Saved<R> | undefined>;
 export function openForm<T, R>(
   dialogs: DialogService,
   data: FormDialogData<T, R>,
-): Promise<Saved<R> | typeof FORM_REMOVE | undefined>;
+): Promise<Saved<R> | typeof REMOVED | undefined>;
 export function openForm<T, R>(
   dialogs: DialogService,
   data: FormDialogData<T, R>,
-): Promise<Saved<R> | typeof FORM_REMOVE | undefined> {
-  return data.sticky
-    ? dialogs.open(FormDialogComponent, data, 'md', true)
-    : dialogs.open(FormDialogComponent, data);
+): Promise<Saved<R> | typeof REMOVED | undefined> {
+  return dialogs.open(FormDialogComponent, data);
 }

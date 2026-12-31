@@ -11,7 +11,6 @@ import {
   parseId,
   parseIds,
   parseSort,
-  searchStudents,
   sortParam,
   sortStudents,
   tabCounts,
@@ -27,19 +26,6 @@ describe('students list utils', () => {
   const nora = student({ id: 5, name: 'Nora', enrolments_count: 0, previous_discipline_ids: [2] });
   const all = [lola, ana, pepe, eva, nora];
   const names = (rows: { name: string }[]) => rows.map((s) => s.name);
-
-  it('finds a student by name, email or phone, accents aside', () => {
-    const rows = [
-      student({ id: 6, name: 'Álvaro Ruiz', email: 'al@example.com', phone: '600 123 456' }),
-      student({ id: 7, name: 'Bea Gil', email: 'bea_100%@example.com', phone: null }),
-    ];
-    const found = (typed: string) => names(searchStudents(rows, typed));
-    expect(found(' ALVARO ')).toEqual(['Álvaro Ruiz']);
-    expect(found('123')).toEqual(['Álvaro Ruiz']);
-    expect(found('_100%')).toEqual(['Bea Gil']);
-    expect(found('')).toEqual(['Álvaro Ruiz', 'Bea Gil']);
-    expect(found('nobody')).toEqual([]);
-  });
 
   it('puts each student in the tabs they belong to', () => {
     const tab = (f: Parameters<typeof matchesFilter>[1]) =>

@@ -65,8 +65,6 @@ describe('ClassFromComponent', () => {
     await settle(fixture);
     expect(api.reach).toHaveBeenLastCalledWith(10, '2027-02-01');
     expect(reachText(el)).toContain('timetable.reach.zero');
-    expect(reachText(el)).toContain('timetable.notifyOff');
-    expect(host.notify()).toBe(false);
     host.changed.set(false);
     await settle(fixture);
     expect(reachText(el)).toBeNull();

@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
+import { AddressService } from '../../../core/address.service';
 import { UI } from '../../../shared/ui.imports';
 import { BadgesTabComponent } from './badges-tab/badges-tab.component';
 import { ChallengesTabComponent } from './challenges-tab/challenges-tab.component';
@@ -42,7 +42,7 @@ type SetupTab = (typeof TABS)[number];
   styleUrl: './setup.component.scss',
 })
 export class SetupComponent {
-  private readonly router = inject(Router);
+  private readonly address = inject(AddressService);
 
   /** From the ?tab= query parameter. */
   readonly tab = input<string>();
@@ -53,6 +53,6 @@ export class SetupComponent {
 
   protected select(tab: string): void {
     if (tab === this.current()) return;
-    this.router.navigate([], { queryParams: { tab }, replaceUrl: true });
+    this.address.write({ tab });
   }
 }

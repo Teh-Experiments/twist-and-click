@@ -76,7 +76,10 @@ describe('PartnerDialogComponent', () => {
 
   it('links someone who is already in the class', async () => {
     const { el, fixture, couples, ref } = await render();
-    expect(button(el).disabled).toBe(true);
+    submit(el);
+    await settle(fixture);
+    expect(couples.link).not.toHaveBeenCalled();
+    expect(textOf(el)).toContain('validation.required');
     fill(el, '#partner-search', 'iván');
     await settle(fixture);
     expect(textOf(el)).toContain('partners.alreadyIn');

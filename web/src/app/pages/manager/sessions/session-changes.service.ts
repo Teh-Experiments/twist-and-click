@@ -12,7 +12,10 @@ import {
   UsualTimes,
 } from '../../../core/school.model';
 import { DateTimes, SessionDatesApiService } from '../../../core/session-dates-api.service';
-import { ConfirmData, confirm } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import {
+  ConfirmData,
+  confirmRemoval,
+} from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../../../shared/dialog.service';
 import { countKey, dateTitle } from '../../../shared/labels.utils';
 import { sayTold } from '../../../shared/told.utils';
@@ -123,7 +126,7 @@ export class SessionChangesService {
         {
           key: 'notify',
           label: 'session.teachers.notify',
-          type: 'checkbox',
+          type: 'tell',
           hint: 'session.teachers.notifyHint',
         },
       ],
@@ -142,13 +145,9 @@ export class SessionChangesService {
 
   private teachersChanged(result: { emails: TeacherEmails | null } | undefined): boolean {
     if (!result) return false;
-    const { emails } = result;
-    if (emails && !emails.mail_configured) this.notify.failed('session.movedMailOff');
-    else if (!emails?.teachers) this.notify.success('common.saved');
-    else
-      this.notify.success(countKey('session.teachers.told', emails.teachers), {
-        n: emails.teachers,
-      });
+    const n = result.emails?.teachers;
+    if (n) this.notify.success(countKey('session.teachers.told', n), { n });
+    else this.notify.success('common.saved');
     return true;
   }
 
@@ -159,10 +158,7 @@ export class SessionChangesService {
       s,
       'lg',
     );
-    if (!added?.emails?.mail_configured) return this.done(added, 'spots.hand.added');
-    // One person: nothing to count.
-    this.notify.success('spots.hand.addedTold');
-    return true;
+    return this.done(added, 'spots.hand.added');
   }
 
   /** The date is not held. One already over was not: there is nobody left to tell. */
@@ -205,10 +201,9 @@ export class SessionChangesService {
 
   /** After asking, and telling nobody. */
   private async cancelQuietly(s: SessionDetail, question: ConfirmData): Promise<boolean> {
-    const sure = await confirm(this.dialogs, {
+    const sure = await confirmRemoval(this.dialogs, {
       ...question,
       dismiss: 'calendar.cancelNo',
-      tone: 'danger',
     });
     if (!sure) return false;
     try {
@@ -251,7 +246,7 @@ export class SessionChangesService {
       : notifyHint;
     return [
       { key: 'note', label: 'calendar.cancelNote', type: 'text', hint: noteHint },
-      { key: 'notify', label: 'calendar.cancelNotify', type: 'checkbox', hint },
+      { key: 'notify', label: 'calendar.cancelNotify', type: 'tell', hint },
     ];
   }
 
@@ -261,7 +256,7 @@ export class SessionChangesService {
     return this.translate.instant(countKey('visitors.untold', visitors.length), { names });
   }
 
-  /** Says who is told; the texts are `key` plus Told or MailOff. */
+  /** Says who is told; the text is `key` plus Told. */
   private done(
     result: { emails: CancellationEmails | null; spots_freed?: number } | undefined,
     key: string,

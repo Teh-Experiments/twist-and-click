@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { session } from '../../../../testing/fixtures';
 import {
   clickButton,
+  mockDialogs,
   mockNotify,
   mockService,
   provideTestApp,
@@ -14,7 +15,7 @@ import { Recap } from '../../../core/models/recap.model';
 import { RecapsApiService } from '../../../core/recaps-api.service';
 import { SessionService } from '../../../core/session.service';
 import { DialogService } from '../../dialog.service';
-import { FORM_REMOVE } from '../../form-dialog/form-dialog.component';
+import { REMOVED } from '../../dialog-action.utils';
 import { SessionRecapComponent } from './session-recap.component';
 
 describe('SessionRecapComponent', () => {
@@ -102,7 +103,7 @@ describe('SessionRecapComponent', () => {
     expect(api.setNote).toHaveBeenCalledWith(100, 'The new turn', null);
     expect(notify.success).toHaveBeenCalledWith('common.saved');
     expect(changed).toHaveBeenCalledTimes(1);
-    expect(open.mock.calls[0][1]).toMatchObject({ sticky: true, removeLabel: undefined });
+    expect(open.mock.calls[0][1]).toMatchObject({ remove: undefined });
 
     // Refused, maybe, because the other teacher had just written: next time theirs are there.
     open.mockResolvedValueOnce(undefined);
@@ -139,13 +140,15 @@ describe('SessionRecapComponent', () => {
   });
 
   it('deletes notes from their dialog, which asks first', async () => {
-    const open = vi.fn().mockResolvedValueOnce(FORM_REMOVE);
+    const dialogs = mockDialogs(REMOVED, true).mock;
+    const open = vi.fn((of: never, data: object) => dialogs.open(of, data));
     const { fixture, el, api, notify, changed } = render(recap(), true, open);
     clickButton(el, 'recaps.editNotes');
     await settle(fixture);
-    expect(open.mock.calls[0][1]).toMatchObject({
-      removeLabel: 'recaps.deleteNotes',
-      confirmRemove: { title: 'recaps.deleteNotesTitle', message: 'recaps.deleteNotesHelp' },
+    expect(open.mock.calls[0][1]).toMatchObject({ removeLabel: 'recaps.deleteNotes' });
+    expect(open.mock.calls[1][1]).toMatchObject({
+      title: 'recaps.deleteNotesTitle',
+      message: 'recaps.deleteNotesHelp',
     });
     expect(api.setNote).toHaveBeenCalledWith(100, null, 'Swingout from closed');
     expect(notify.success).toHaveBeenCalledWith('common.deleted');

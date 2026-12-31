@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { SchoolClockService } from '../../../../core/school-clock.service';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { term, termPrices } from '../../../../../testing/fixtures';
-import { FORM_REMOVE } from '../../../../shared/form-dialog/form-dialog.component';
+import { REMOVED } from '../../../../shared/dialog-action.utils';
 import {
   mockDialogs,
   mockNotify,
@@ -136,7 +136,10 @@ describe('TermsTabComponent', () => {
     expect(edit.getAttribute('aria-label')).toMatch(/^common\.edit \(./);
     edit.click();
     await settle(fixture);
-    expect(dialogs.open).toHaveBeenCalledWith(TermDialogComponent, { term: terms[0] });
+    expect(dialogs.open).toHaveBeenCalledWith(TermDialogComponent, {
+      term: terms[0],
+      remove: expect.any(Function),
+    });
     expect(api.terms).toHaveBeenCalledTimes(2);
   });
 
@@ -157,7 +160,7 @@ describe('TermsTabComponent', () => {
   });
 
   it('deletes a term after asking, twice when students would lose something', async () => {
-    const answers = [FORM_REMOVE, false, FORM_REMOVE, true, false, FORM_REMOVE, true, true];
+    const answers = [REMOVED, false, REMOVED, true, false, REMOVED, true, true];
     const { page, api, notify } = await render(undefined, mockDialogs(...answers));
     await page.edit(terms[0]);
     expect(api.deleteTerm).not.toHaveBeenCalled();

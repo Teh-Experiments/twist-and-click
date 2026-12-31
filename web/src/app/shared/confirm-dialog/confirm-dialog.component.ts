@@ -10,7 +10,7 @@ export interface ConfirmData {
   confirm?: string;
   /** The button that leaves things as they are, when "Cancel" would read as doing it. */
   dismiss?: string;
-  /** "danger" for actions that remove or cancel something. Delete confirmations default to it. */
+  /** "danger" colours the button red. `confirmRemoval` says it by itself. */
   tone?: 'default' | 'danger';
 }
 
@@ -26,9 +26,21 @@ export interface ConfirmData {
 export class ConfirmDialogComponent {
   protected readonly data = injectDialogData<ConfirmData>();
   protected readonly ref = injectDialogRef<boolean>();
-  protected readonly danger = this.data.tone ? this.data.tone === 'danger' : !this.data.confirm;
+  protected readonly danger = this.data.tone === 'danger';
 }
 
+/** Asks before something that takes nothing from anyone. */
 export function confirm(dialogs: DialogService, data: ConfirmData): Promise<boolean> {
   return dialogs.open<boolean>(ConfirmDialogComponent, data, 'sm').then((r) => r === true);
+}
+
+/**
+ * Asks, once, before something is deleted, cancelled or taken from someone:
+ * the button is red everywhere, and says "Delete" unless told otherwise.
+ */
+export function confirmRemoval(
+  dialogs: DialogService,
+  data: Omit<ConfirmData, 'tone'>,
+): Promise<boolean> {
+  return confirm(dialogs, { ...data, tone: 'danger' });
 }

@@ -40,20 +40,8 @@
           </li>
         }
       </ul>
-      @if (hidden(); as n) {
-        <button
-          type="button"
-          class="text-muted-foreground hover:bg-muted/60 flex w-full items-center gap-2 px-4 py-3 text-sm font-semibold"
-          [attr.aria-expanded]="all()"
-          data-testid="more-attention"
-          (click)="all.set(!all())"
-        >
-          <ng-icon
-            [name]="all() ? 'iconoirNavArrowUp' : 'iconoirNavArrowDown'"
-            aria-hidden="true"
-          />
-          {{ (all() ? 'dashboard.lessAttention' : 'dashboard.moreAttention') | translate: { n } }}
-        </button>
+      @if (hasMore()) {
+        <app-show-all class="px-2 py-1.5" [total]="items().length" [(open)]="all" />
       }
     </div>
   } @else {

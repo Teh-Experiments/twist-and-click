@@ -1,7 +1,16 @@
-import { booleanAttribute, Component, input, model, output } from '@angular/core';
+import {
+  booleanAttribute,
+  Component,
+  ElementRef,
+  inject,
+  input,
+  model,
+  output,
+} from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { focusInside } from '../focus-inside.utils';
 
 /** One choice in an <app-chips>: its text, or a translation key for it. */
 export interface Chip<T> {
@@ -30,6 +39,7 @@ export interface Chip<T> {
   styleUrl: './chips.component.scss',
 })
 export class ChipsComponent<T = unknown> implements FormValueControl<T[]> {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly options = input.required<readonly Chip<T>[]>();
   readonly value = model<T[]>([]);
   /** Translation key of the button for none of them, such as "No preference". */
@@ -39,6 +49,11 @@ export class ChipsComponent<T = unknown> implements FormValueControl<T[]> {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly touched = input(false);
   readonly touch = output<void>();
+
+  /** For the form, which goes to the first field with an error. */
+  focus(options?: FocusOptions): void {
+    focusInside(this.host, options);
+  }
 
   /** The chosen ones stay in the order of the options. */
   protected toggle(value: T): void {

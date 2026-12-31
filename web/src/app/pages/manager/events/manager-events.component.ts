@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { AddressService } from '../../../core/address.service';
 import { ManagerEventsService } from '../../../core/manager-events.service';
 import { SchoolClockService } from '../../../core/school-clock.service';
 import { EventCardComponent } from '../../../shared/events/event-card/event-card.component';
@@ -20,7 +21,7 @@ import { loader } from '../../../shared/loader.utils';
 })
 export class ManagerEventsComponent {
   private readonly store = inject(ManagerEventsService);
-  private readonly router = inject(Router);
+  private readonly address = inject(AddressService);
   protected readonly today = inject(SchoolClockService).today;
 
   protected readonly events = this.store.events;
@@ -42,9 +43,6 @@ export class ManagerEventsComponent {
 
   protected togglePast(): void {
     this.showPast.update((open) => !open);
-    void this.router.navigate([], {
-      queryParams: { past: this.showPast() ? 1 : null },
-      replaceUrl: true,
-    });
+    this.address.write({ past: this.showPast() ? 1 : null });
   }
 }

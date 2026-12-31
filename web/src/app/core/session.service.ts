@@ -74,12 +74,12 @@ export class SessionService {
   private enter(user: User): User {
     this.user.set(user);
     noteAccount(user.id);
-    // In the demo, the school is now the visitor's own copy.
-    if (user.role !== 'manager' || this.demo()) void this.refreshSchool();
+    void this.refreshSchool();
     return user;
   }
 
-  private async refreshSchool(): Promise<void> {
+  /** The school as it is now, after something in its settings changed. */
+  async refreshSchool(): Promise<void> {
     try {
       this.school.set((await this.api.session()).school);
     } catch {

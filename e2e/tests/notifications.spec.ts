@@ -5,6 +5,9 @@ import { choose, day, login, logout } from './helpers';
  * Notifications in a real browser. The tests write to no outside service, so
  * the browser's address is made up here, and the message is handed to the
  * browser as its own service would: what shows it is the app's own sw.js.
+ * Like a real one, the address stays from one page to the next: a new one on
+ * each would be added to the school's list again, and one whose answer comes
+ * after logging out stays there.
  */
 async function withAddress(context: BrowserContext): Promise<void> {
   await context.grantPermissions(['notifications']);
@@ -14,8 +17,21 @@ async function withAddress(context: BrowserContext): Promise<void> {
         .replaceAll('+', '-')
         .replaceAll('/', '_')
         .replaceAll('=', '');
-    let now: unknown = null;
-    PushManager.prototype.getSubscription = async () => now as PushSubscription | null;
+    const kept = 'e2e-push-address';
+    const current = () => {
+      const { endpoint, keys, key } = JSON.parse(localStorage.getItem(kept) ?? '{}');
+      if (!endpoint) return null;
+      const bytes = atob(key.replaceAll('-', '+').replaceAll('_', '/'));
+      return {
+        toJSON: () => ({ endpoint, keys }),
+        options: { applicationServerKey: Uint8Array.from(bytes, (c) => c.charCodeAt(0)).buffer },
+        unsubscribe: async () => {
+          localStorage.removeItem(kept);
+          return true;
+        },
+      } as unknown as PushSubscription;
+    };
+    PushManager.prototype.getSubscription = async () => current();
     PushManager.prototype.subscribe = async (options) => {
       const pair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, [
         'deriveBits',
@@ -26,15 +42,8 @@ async function withAddress(context: BrowserContext): Promise<void> {
       };
       const endpoint = `https://fcm.googleapis.com/fcm/send/e2e-${crypto.randomUUID()}`;
       const key = String(options?.applicationServerKey);
-      const bytes = atob(key.replaceAll('-', '+').replaceAll('_', '/'));
-      return (now = {
-        toJSON: () => ({ endpoint, keys }),
-        options: { applicationServerKey: Uint8Array.from(bytes, (c) => c.charCodeAt(0)).buffer },
-        unsubscribe: async () => {
-          now = null;
-          return true;
-        },
-      }) as unknown as PushSubscription;
+      localStorage.setItem(kept, JSON.stringify({ endpoint, keys, key }));
+      return current()!;
     };
   });
 }

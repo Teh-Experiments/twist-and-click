@@ -80,29 +80,33 @@
   }
 
   @if (adding()) {
-    <form class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start" [formRoot]="addForm">
-      <app-student-search
-        class="flex-1"
-        label="waitlist.add"
-        noMatch="waitlist.noMatch"
-        [students]="candidates()"
-        [(value)]="chosen"
-      />
-      @if (partnered()) {
-        <app-select
-          class="sm:w-40"
-          [formField]="addForm.role"
-          [options]="roleOptions"
-          [placeholder]="'enrolments.pickRole' | translate"
-          [aria-label]="'enrolments.role' | translate"
+    <form
+      class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start"
+      [formRoot]="addForm"
+      [askToLeave]="false"
+    >
+      <div class="flex-1">
+        <app-student-search
+          label="waitlist.add"
+          noMatch="waitlist.noMatch"
+          [students]="candidates()"
+          [formField]="addForm.student"
+          (valueChange)="suggestRole($event)"
         />
+        <app-field-error [field]="addForm.student" />
+      </div>
+      @if (partnered()) {
+        <div class="sm:w-40">
+          <app-select
+            [formField]="addForm.role"
+            [options]="roleOptions"
+            [placeholder]="'enrolments.pickRole' | translate"
+            [aria-label]="'enrolments.role' | translate"
+          />
+          <app-field-error [field]="addForm.role" />
+        </div>
       }
-      <button
-        hlmBtn
-        variant="outline"
-        type="submit"
-        [disabled]="!chosen() || (partnered() && !addModel().role) || busy()"
-      >
+      <button hlmBtn variant="outline" type="submit" [disabled]="busy()">
         {{ 'waitlist.addDo' | translate }}
       </button>
     </form>

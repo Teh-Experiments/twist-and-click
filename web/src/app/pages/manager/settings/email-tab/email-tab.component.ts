@@ -91,6 +91,8 @@ export class EmailTabComponent {
             });
             resetToSaved(f, v, accountForm(system));
             this.saved.emit(system);
+            // Whether people can be told by email is said in many windows.
+            void this.session.refreshSchool();
             this.notify.success('common.saved');
           }),
       },

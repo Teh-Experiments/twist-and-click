@@ -22,6 +22,7 @@ import { EventsApiService } from '../../../../core/events-api.service';
 import { EventState, SchoolEvent } from '../../../../core/models/event.model';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
+import { UnsavedService } from '../../../../shared/unsaved/unsaved.service';
 import { EventEditComponent } from './event-edit.component';
 
 describe('EventEditComponent', () => {
@@ -440,5 +441,56 @@ describe('EventEditComponent', () => {
     await settle(fixture);
     expect(api.update).not.toHaveBeenCalled();
     expect(textOf(el)).toContain('validation.endsThatNight');
+  });
+
+  it('asks before dates or a poster are lost, not once saved', async () => {
+    const dialogs = mockDialogs(false, false, false);
+    const { el, fixture, api } = await render({ id: '7', dialogs });
+    const unsaved = TestBed.inject(UnsavedService);
+    expect(await unsaved.mayLeave()).toBe(true);
+    clickButton(el, 'events.form.addDate');
+    await settle(fixture);
+    expect(await unsaved.mayLeave()).toBe(false);
+    clickButton(el, 'events.form.duplicate');
+    await settle(fixture);
+    expect(api.duplicate).not.toHaveBeenCalled();
+    clickButton(el, 'common.save');
+    await settle(fixture);
+    expect(await unsaved.mayLeave()).toBe(true);
+    fixture.componentInstance['setPoster']('data:image/png;base64,AA');
+    await settle(fixture);
+    expect(await unsaved.mayLeave()).toBe(false);
+  });
+
+  it('goes to the saved event, or away from a deleted one, without asking about its poster', async () => {
+    const dialogs = mockDialogs();
+    const { el, fixture, navigate, navigateByUrl } = await render({ dialogs });
+    const unsaved = TestBed.inject(UnsavedService);
+    const left: boolean[] = [];
+    // As the router does, which asks at once.
+    const leave = async () => {
+      left.push(await unsaved.mayLeave());
+      return true;
+    };
+    navigate.mockImplementation(leave);
+    navigateByUrl.mockImplementation(leave);
+    fill(el, '#ev-name', 'Balboa workshop');
+    fixture.componentInstance['setPoster']('data:image/png;base64,AA');
+    await settle(fixture);
+    clickButton(el, 'events.form.saveDraft');
+    await settle(fixture);
+    expect(left).toEqual([true]);
+    fixture.componentInstance['setPoster']('data:image/png;base64,BB');
+    await settle(fixture);
+    dialogs.mock.open.mockResolvedValue(true);
+    await fixture.componentInstance['remove']();
+    expect(left).toEqual([true, true]);
+  });
+
+  it('asks before the kind of place chosen is lost', async () => {
+    const { fixture } = await render({ id: '7' });
+    fixture.componentInstance['setPlace']('outside');
+    await settle(fixture);
+    expect(await TestBed.inject(UnsavedService).mayLeave()).toBe(false);
   });
 });

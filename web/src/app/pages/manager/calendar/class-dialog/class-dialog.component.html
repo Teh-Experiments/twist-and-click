@@ -13,7 +13,7 @@
 } @else if (!choices.value()) {
   <app-list-skeleton [count]="3" />
 } @else {
-  <form [formRoot]="form" class="flex flex-col gap-5">
+  <form [formRoot]="form" [alsoChanged]="teachersPicked()" class="flex flex-col gap-5">
     <div class="grid gap-5 sm:grid-cols-2">
       <div hlmField>
         <label hlmFieldLabel for="cd-discipline">{{ 'timetable.discipline' | translate }}</label>
@@ -107,15 +107,11 @@
         </div>
       }
       @if (teachersChanged()) {
-        <label class="flex items-start gap-3 text-sm" for="cd-notify-teachers">
-          <hlm-checkbox
-            inputId="cd-notify-teachers"
-            class="mt-0.5"
-            [checked]="notify()"
-            (checkedChange)="notify.set($event === true)"
-          />
-          {{ 'timetable.notifyTeachers' | translate }}
-        </label>
+        <app-tell-box
+          inputId="cd-notify-teachers"
+          [(checked)]="notify"
+          label="timetable.notifyTeachers"
+        />
       }
     </div>
     <ng-template #teacherMenu>
@@ -162,7 +158,7 @@
         <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
           {{ 'common.cancel' | translate }}
         </button>
-        <button hlmBtn type="submit" [disabled]="busy() || form().submitting()">
+        <button hlmBtn type="submit" [disabled]="held()">
           {{ 'common.save' | translate }}
         </button>
       </div>

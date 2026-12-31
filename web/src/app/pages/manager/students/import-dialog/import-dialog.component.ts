@@ -13,6 +13,7 @@ import { SelectOption } from '../../../../shared/forms/select/select.component';
 import { countKey } from '../../../../shared/labels.utils';
 import { plainText } from '../../../../shared/lists.utils';
 import { loader } from '../../../../shared/loader.utils';
+import { pickedFile } from '../../../../shared/picked-file.utils';
 
 type Field = 'name' | 'surname' | 'email' | 'phone';
 type Columns = Record<Field, number | null>;
@@ -129,7 +130,7 @@ export class ImportDialogComponent {
   protected readonly tooMany = computed(() => this.complete().length > MAX_ROWS);
 
   async pickFile(event: Event): Promise<void> {
-    const file = (event.target as HTMLInputElement).files?.[0];
+    const file = pickedFile(event);
     if (!file) return;
     this.error.set('');
     this.fileName.set(file.name);

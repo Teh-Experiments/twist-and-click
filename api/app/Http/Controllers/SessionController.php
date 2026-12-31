@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\UserResource;
 use App\Models\Setting;
 use App\Support\Demo\DemoMode;
+use App\Support\Mail\SchoolMail;
 use App\Support\Skins\SkinLibrary;
 use App\Support\Skins\SkinManifest;
 use App\Support\System\DatabaseStatus;
@@ -40,7 +41,8 @@ class SessionController extends Controller
      *     recaps: bool,
      *     partner_requests: bool,
      *     bulletin_board: bool,
-     *     contact: array{phone: string|null, email: string|null}|null
+     *     contact: array{phone: string|null, email: string|null}|null,
+     *     mail_configured: bool|null
      *   }|null
      * }
      */
@@ -86,6 +88,8 @@ class SessionController extends Controller
                 // How to reach the school: only for the people of the school, not on the login page.
                 'contact' => $user && ($settings->contact_phone || $settings->contact_email)
                     ? ['phone' => $settings->contact_phone, 'email' => $settings->contact_email] : null,
+                // Whether people can be told by email, which only concerns who offers to tell them.
+                'mail_configured' => $user?->isManager() ? SchoolMail::configured() : null,
             ] : null,
         ]);
     }

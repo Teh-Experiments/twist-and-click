@@ -6,7 +6,7 @@ import { NotifyService } from '../../../../core/notify.service';
 import { BulletinBoardService } from '../../../../core/bulletin-board.service';
 import { SessionService } from '../../../../core/session.service';
 import { actionRunner } from '../../../../shared/action-runner.utils';
-import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { formatDate } from '../../../../shared/dates.utils';
 import { DialogService } from '../../../../shared/dialog.service';
 import { UI } from '../../../../shared/ui.imports';
@@ -44,11 +44,10 @@ export class OwnPostComponent {
   }
 
   protected async takeDown(): Promise<void> {
-    const sure = await confirm(this.dialogs, {
+    const sure = await confirmRemoval(this.dialogs, {
       title: 'board.takeDownTitle',
       message: 'board.takeDownConfirm',
       confirm: 'board.takeDown',
-      tone: 'danger',
     });
     if (sure) await this.action.run(() => this.board.takeDown(this.post()), 'board.takenDown');
   }

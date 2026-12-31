@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\SessionStatus;
 use App\Models\Notice;
 use App\Models\RecoveryUse;
 use App\Models\SpotClaim;
@@ -108,6 +109,30 @@ class UsedRecoveriesTest extends SmallSchoolTestCase
         $this->actingAs($this->manager)->deleteJson("/api/manager/absences/{$id}")->assertStatus(409)->assertJsonPath('message', $message);
         $claim->update(['released_at' => now()]);
         $this->actingAs($teacher)->deleteJson("/api/teacher/absences/{$id}")->assertNoContent();
+    }
+
+    public function test_the_school_is_asked_before_a_notice_that_cant_be_put_back_goes(): void
+    {
+        $session = $this->sessionOn('2027-01-12');
+        $note = fn () => $this->actingAs($this->manager)->postJson("/api/manager/sessions/{$session->id}/absences", ['user_id' => $this->ana->id])->assertCreated()->json('data.id');
+        $remove = fn (int $id, bool $sure = false) => $this->actingAs($this->manager)->deleteJson("/api/manager/absences/{$id}", $sure ? ['confirm' => true] : []);
+
+        // Noted by mistake a moment ago: it can be noted again as it was.
+        $remove($note())->assertNoContent();
+
+        $id = $note();
+        CarbonImmutable::setTestNow('2027-01-12 17:00:00');
+        $remove($id)->assertStatus(409)
+            ->assertJsonPath('message', 'Ana gave this notice in time. If you remove it they lose that recovery, and if you note it again it will count as late.');
+        $remove($id, true)->assertNoContent();
+
+        // Late now, and late if it is noted again.
+        $id = $note();
+        $session->update(['status' => SessionStatus::Cancelled]);
+        $remove($id)->assertStatus(409)
+            ->assertJsonPath('message', "The class is cancelled, so the notice from Ana can't be noted again. If you remove it and the class goes ahead after all, they will be expected in it.");
+        $session->update(['status' => SessionStatus::Scheduled]);
+        $remove($id)->assertNoContent();
     }
 
     public function test_a_notice_can_be_withdrawn_while_another_covers_the_use(): void

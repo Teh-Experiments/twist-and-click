@@ -18,6 +18,7 @@ import {
   provideDialog,
   provideTestApp,
   settle,
+  submit,
   textOf,
 } from '../../../../../testing/providers';
 import { MoveDialogComponent } from './move-dialog.component';
@@ -69,7 +70,7 @@ describe('MoveDialogComponent', () => {
   const move = (el: HTMLElement) => findButton(el, 'enrolments.move') as HTMLButtonElement;
 
   it('offers the other active classes of the term, except the ones they are in', async () => {
-    const { el, api } = await render(mine, [
+    const { fixture, el, api } = await render(mine, [
       mine,
       // In it until a day still to come.
       enrolment({ id: 41, term_id: 7, dance_class_id: 14, term: autumn, ends_on: '2099-12-01' }),
@@ -80,7 +81,10 @@ describe('MoveDialogComponent', () => {
       expect.stringContaining('Tango'),
     ]);
     expect(el.querySelector('#mv-later')).toBeNull();
-    expect(move(el).disabled).toBe(true);
+    submit(el);
+    await settle(fixture);
+    expect(api.move).not.toHaveBeenCalled();
+    expect(textOf(el)).toContain('validation.required');
   });
 
   it('moves them with the same role, in the later terms too unless unticked', async () => {
@@ -120,7 +124,9 @@ describe('MoveDialogComponent', () => {
     choose(el, '#mv-class', '20:30');
     await settle(fixture);
     expect(textOf(el.querySelector('#mv-role')!)).toContain('enrolments.pickRole');
-    expect(move(el).disabled).toBe(true);
+    submit(el);
+    await settle(fixture);
+    expect(api.move).not.toHaveBeenCalled();
     choose(el, '#mv-class', 'Tango');
     await settle(fixture);
     expect(el.querySelector('#mv-role')).toBeNull();

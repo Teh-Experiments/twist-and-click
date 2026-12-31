@@ -76,26 +76,21 @@
                     </button>
                   </li>
                 }
-                @if (row.more > 0) {
-                  <li>
-                    <button
-                      type="button"
-                      class="text-primary rounded-full px-2 py-0.5 text-xs font-semibold hover:underline"
-                      data-testid="more"
-                      (click)="showAll(row.badge)"
-                    >
-                      {{ 'badges.new.more' | translate: { n: row.more } }}
-                    </button>
-                  </li>
-                }
               </ul>
+              @if (row.long) {
+                <app-show-all
+                  [total]="row.badge.awards_count"
+                  [open]="row.open"
+                  (openChange)="showAll(row.badge, $event)"
+                />
+              }
             }
           </div>
           <div class="flex flex-wrap gap-2">
-            <button hlmBtn variant="outline" size="sm" (click)="give(row.badge, 'class')">
+            <button hlmBtn variant="outline" size="sm" (click)="giveClass(row.badge)">
               {{ 'badges.manage.toClass' | translate }}
             </button>
-            <button hlmBtn variant="outline" size="sm" (click)="give(row.badge, 'student')">
+            <button hlmBtn variant="outline" size="sm" (click)="giveStudent(row.badge)">
               {{ 'badges.manage.toStudent' | translate }}
             </button>
             <button hlmBtn variant="ghost" size="sm" (click)="edit(row.badge)">

@@ -15,6 +15,20 @@ export class NotifyService {
     toast.success(this.translate.instant(key, params), { duration: 4000 });
   }
 
+  /** Done, with a button to undo it for as long as the message shows. */
+  undoable(key: string, params: Record<string, unknown>, undo: () => void): void {
+    const id = toast.success(this.translate.instant(key, params), {
+      duration: 10_000,
+      action: {
+        label: this.translate.instant('common.undo'),
+        onClick: () => {
+          toast.dismiss(id);
+          undo();
+        },
+      },
+    });
+  }
+
   /** Shows something worth knowing that is neither good nor bad news. */
   info(key: string): void {
     toast.info(this.translate.instant(key), { duration: 6000 });

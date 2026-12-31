@@ -4,7 +4,7 @@ import { NotifyService } from '../../../../core/notify.service';
 import { SessionService } from '../../../../core/session.service';
 import { StaffApiService } from '../../../../core/staff-api.service';
 import { Manager } from '../../../../core/school.model';
-import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../../../../shared/dialog.service';
 import { openForm } from '../../../../shared/form-dialog/form-dialog.component';
 import { ErasePersonComponent } from '../../../../shared/erase-person/erase-person.component';
@@ -68,11 +68,10 @@ export class ManagersTabComponent {
   async setActive(m: Manager, active: boolean): Promise<void> {
     if (
       !active &&
-      !(await confirm(this.dialogs, {
+      !(await confirmRemoval(this.dialogs, {
         title: this.translate.instant('managers.deactivateConfirm', { name: m.name }),
         message: 'managers.deactivateHelp',
         confirm: 'managers.deactivate',
-        tone: 'danger',
       }))
     )
       return;

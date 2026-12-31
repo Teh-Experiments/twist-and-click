@@ -3,7 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../core/language.service';
 import { RosterSession, SessionVisitor, VisitorInput } from '../../core/school.model';
 import { askFirst } from '../confirm-dialog/ask-first.utils';
-import { confirm } from '../confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../dialog.service';
 import { FormDialogField, openForm } from '../form-dialog/form-dialog.component';
 import { countKey, dateTitle } from '../labels.utils';
@@ -107,7 +107,7 @@ export class SessionVisitorsService {
 
   /** Asks before taking one off the list. */
   confirmRemoval(visitor: SessionVisitor): Promise<boolean> {
-    return confirm(this.dialogs, {
+    return confirmRemoval(this.dialogs, {
       title: 'visitors.remove',
       message: this.translate.instant('visitors.removeConfirm', { name: visitor.name }),
       confirm: 'visitors.remove',

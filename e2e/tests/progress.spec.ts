@@ -84,7 +84,8 @@ test('a manager makes a badge of the school and gives it to a student', async ({
 
   const row = page.getByTestId('school-badge').filter({ hasText: name });
   await row.getByRole('button', { name: 'Dar a un alumno' }).click();
-  await choose(page, dialog.getByLabel('Alumno'), 'Demo Student');
+  await dialog.getByRole('combobox', { name: 'Alumno' }).fill('student@example.com');
+  await expect(dialog.getByText('Demo Student · student@example.com')).toBeVisible();
   await dialog.getByLabel('Nota').fill('Por tu energía');
   await dialog.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Insignia entregada')).toBeVisible();

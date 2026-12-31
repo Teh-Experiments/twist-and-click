@@ -10,23 +10,26 @@ import { SchoolClockService } from '../../../../core/school-clock.service';
 import { NotifyService, errorMessage } from '../../../../core/notify.service';
 import { Holiday, HolidayDate } from '../../../../core/school.model';
 import { formatDate } from '../../../../shared/dates.utils';
+import { REMOVED, dialogAction } from '../../../../shared/dialog-action.utils';
 import {
   DialogService,
   holdDialogWhile,
   injectDialogData,
   injectDialogRef,
 } from '../../../../shared/dialog.service';
-import { FORM_REMOVE } from '../../../../shared/form-dialog/form-dialog.component';
 import { FORM } from '../../../../shared/form.imports';
 import { sendForm } from '../../../../shared/forms/form-errors.utils';
 import { countKey } from '../../../../shared/labels.utils';
 import { loader } from '../../../../shared/loader.utils';
 import { LoadFailedComponent } from '../../../../shared/ui/load-failed/load-failed.component';
 import { untoldVisitors } from './untold-visitors.utils';
+import { TellBoxComponent } from '../../../../shared/forms/tell-box/tell-box.component';
 
 interface HolidayDialogData {
   /** The one to edit; none for a new one. */
   holiday?: Holiday;
+  /** Asks, and deletes it. */
+  remove?: () => Promise<boolean>;
 }
 
 /** Class dates listed by name before "and n more". */
@@ -37,28 +40,35 @@ const LISTED = 5;
  * classes would be cancelled, or take place again when a saved one gets
  * shorter, and how many people that touches, offers to
  * email them, and names the visitors, who have to be told in person. Closes
- * with the saved holiday, or FORM_REMOVE to delete it.
+ * with the saved holiday, or REMOVED once it is deleted.
  */
 @Component({
   selector: 'app-holiday-dialog',
   // The dialog frame spaces its direct children; this host is its only child.
   host: { class: 'flex flex-col gap-6' },
-  imports: [FORM, LoadFailedComponent, HlmButton, HlmDialogImports, TranslatePipe],
+  imports: [
+    FORM,
+    LoadFailedComponent,
+    HlmButton,
+    HlmDialogImports,
+    TranslatePipe,
+    TellBoxComponent,
+  ],
   templateUrl: './holiday-dialog.component.html',
   styleUrl: './holiday-dialog.component.scss',
 })
 export class HolidayDialogComponent {
   protected readonly data = injectDialogData<HolidayDialogData>();
-  protected readonly ref = injectDialogRef<SavedHoliday | typeof FORM_REMOVE>();
-  protected readonly held = holdDialogWhile(() => this.form().submitting());
+  protected readonly ref = injectDialogRef<SavedHoliday | typeof REMOVED>();
+  protected readonly held = holdDialogWhile(() => this.removing.busy() || this.form().submitting());
   private readonly api = inject(HolidaysApiService);
   private readonly notify = inject(NotifyService);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
   private readonly today = inject(SchoolClockService).today;
-  protected readonly remove = FORM_REMOVE;
   protected readonly countKey = countKey;
   protected readonly error = signal('');
+  private readonly removing = dialogAction(this.error);
 
   private readonly model = signal({
     name: this.data.holiday?.name ?? '',
@@ -148,28 +158,27 @@ export class HolidayDialogComponent {
     return { ...d, day };
   }
 
+  protected remove(action: () => Promise<boolean>): Promise<void> {
+    return this.removing.run(action, () => this.ref.close(REMOVED));
+  }
+
   private async save(): Promise<void> {
     const { notify, ...holiday } = this.model();
-    const p = this.preview();
-    const tell = notify && !!p?.mail_configured && this.changes().length > 0;
+    const tell = notify && this.changes().length > 0;
     const input = { ...holiday, notify: tell };
     const { id } = this.data.holiday ?? {};
     const saved = await (id ? this.api.update(id, input) : this.api.create(input));
-    if (tell) {
-      const n = saved.emails ?? 0;
-      this.notify.success(countKey('setup.holiday.savedTold', n), { n });
-    } else {
-      this.notify.success('common.saved');
-    }
+    const n = saved.emails;
+    if (n) this.notify.success(countKey('setup.holiday.savedTold', n), { n });
+    else this.notify.success('common.saved');
     this.ref.close(saved);
   }
 }
 
-/** Opens a holiday, or a new one; resolves with it saved, FORM_REMOVE, or undefined if cancelled. */
+/** Opens a holiday, or a new one; resolves with it saved, REMOVED, or undefined if cancelled. */
 export function openHoliday(
   dialogs: DialogService,
-  holiday?: Holiday,
-): Promise<SavedHoliday | typeof FORM_REMOVE | undefined> {
-  const data: HolidayDialogData = { holiday };
+  data: HolidayDialogData = {},
+): Promise<SavedHoliday | typeof REMOVED | undefined> {
   return dialogs.open(HolidayDialogComponent, data);
 }

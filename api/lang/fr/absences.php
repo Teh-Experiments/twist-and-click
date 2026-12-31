@@ -17,5 +17,8 @@ return [
     'dates_changed' => 'L\'école a modifié l\'un de ces cours entre-temps. Vérifiez la liste et envoyez à nouveau.',
     'some_started' => 'L\'un de ces cours a déjà commencé : vous ne pouvez plus le signaler ici. Vérifiez la liste et envoyez à nouveau.',
     'remove_used' => ':name a déjà utilisé la récupération obtenue avec cette absence. Si vous la supprimez, il reste une récupération utilisée sans absence signalée, et la prochaine absence signalée à temps servira à la compenser.',
+    'remove_late' => ':name a prévenu à temps. Si vous supprimez l\'absence, ce rattrapage est perdu, et si vous la notez de nouveau, elle comptera comme signalée trop tard.',
+    'remove_cancelled' => 'Le cours est annulé : l\'absence de :name ne pourra plus être notée. Si vous la supprimez et que le cours a finalement lieu, cette personne y sera attendue.',
+    'remove_theirs' => ':name a signalé cette absence. Si vous la supprimez, cette personne sera de nouveau attendue au cours.',
     'remove_covered' => 'Une autre personne a déjà pris la place laissée par :name. Si vous supprimez l\'absence, il y aura une personne de trop dans ce rôle.',
 ];

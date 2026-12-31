@@ -1,5 +1,5 @@
-import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
-import { form } from '@angular/forms/signals';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { form, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../../core/language.service';
@@ -8,7 +8,7 @@ import { SchoolClockService } from '../../../../core/school-clock.service';
 import { ClassWithCounts, DanceRole, Student, WaitlistEntry } from '../../../../core/school.model';
 import { WaitlistApiService } from '../../../../core/waitlist-api.service';
 import { actionRunner } from '../../../../shared/action-runner.utils';
-import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { formatInstant } from '../../../../shared/dates.utils';
 import { DialogService } from '../../../../shared/dialog.service';
 import { FORM } from '../../../../shared/form.imports';
@@ -73,14 +73,18 @@ export class ClassWaitlistComponent {
   protected readonly partnered = computed(() => this.danceClass().discipline.partnered);
   protected readonly roleOptions = keyedOptions(ROLES, 'roles.');
   protected readonly adding = signal(false);
-  protected readonly chosen = signal<Student | null>(null);
-  protected readonly addModel = linkedSignal<{ role: DanceRole | null }>(() => {
-    const student = this.chosen();
-    return { role: student && usualRole(student, this.danceClass().discipline.id) };
+  private readonly addModel = signal({
+    student: null as Student | null,
+    role: null as DanceRole | null,
   });
-  protected readonly addForm = form(this.addModel, {
-    submission: { action: async () => void (await this.add()) },
-  });
+  protected readonly addForm = form(
+    this.addModel,
+    (p) => {
+      required(p.student);
+      required(p.role, { when: () => this.partnered() });
+    },
+    { submission: { action: async () => void (await this.add()) } },
+  );
   /** Active students who are not on it; the API says so when one has a place already. */
   protected readonly candidates = computed(() => {
     const waiting = new Set(this.entries().map((e) => e.student.id));
@@ -97,14 +101,18 @@ export class ClassWaitlistComponent {
 
   protected toggleAdding(): void {
     this.adding.update((on) => !on);
-    this.chosen.set(null);
+    this.addForm().reset({ student: null, role: null });
+  }
+
+  /** Whoever is chosen starts from their usual role. */
+  protected suggestRole(student: Student | null): void {
+    const role = student && usualRole(student, this.danceClass().discipline.id);
+    this.addForm.role().value.set(role);
   }
 
   private async add(): Promise<void> {
-    const entry = {
-      user_id: this.chosen()!.id,
-      role: this.partnered() ? this.addModel().role : null,
-    };
+    const { student, role } = this.addModel();
+    const entry = { user_id: student!.id, role: this.partnered() ? role : null };
     if (await this.change(() => this.api.add(this.danceClass().id, entry), 'waitlist.added'))
       this.toggleAdding();
   }
@@ -121,19 +129,15 @@ export class ClassWaitlistComponent {
       await this.list.reload();
       return;
     }
-    const { emails } = placed;
-    if (emails && !emails.mail_configured && !emails.sent)
-      this.notify.failed('waitlist.givenMailOff');
-    else this.notify.success(emails?.sent ? 'waitlist.givenTold' : 'waitlist.given');
+    this.notify.success(placed.emails?.sent ? 'waitlist.givenTold' : 'waitlist.given');
     this.changed.emit();
   }
 
   protected async remove(entry: WaitlistEntry): Promise<void> {
-    const sure = await confirm(this.dialogs, {
+    const sure = await confirmRemoval(this.dialogs, {
       title: this.translate.instant('waitlist.removeTitle', { name: entry.student.name }),
       message: 'waitlist.removeHelp',
       confirm: 'waitlist.remove',
-      tone: 'danger',
     });
     if (sure) await this.change(() => this.api.remove(entry.id), 'waitlist.removed');
   }

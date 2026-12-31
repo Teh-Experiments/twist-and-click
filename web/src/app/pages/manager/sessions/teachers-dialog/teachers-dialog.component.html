@@ -5,7 +5,7 @@
     <span class="tabular">{{ session.start }}</span>. {{ 'session.teachers.help' | translate }}
   </p>
 </div>
-<form [formRoot]="form" class="flex min-w-0 flex-col gap-5">
+<form [formRoot]="form" [alsoChanged]="ticked()" class="flex min-w-0 flex-col gap-5">
   @if (choices.value(); as teachers) {
     @if (teachers.length) {
       <fieldset class="min-w-0">
@@ -52,15 +52,12 @@
     <p hlmFieldDescription>{{ 'session.teachers.noteHint' | translate }}</p>
     <app-field-error [field]="form.note" />
   </div>
-  <label class="flex items-start gap-3 text-sm" for="td-notify">
-    <hlm-checkbox inputId="td-notify" class="mt-0.5" [formField]="form.notify" />
-    <span>
-      <span class="block font-medium">{{ 'session.teachers.notify' | translate }}</span>
-      <span class="text-muted-foreground block">{{
-        'session.teachers.notifyHint' | translate
-      }}</span>
-    </span>
-  </label>
+  <app-tell-box
+    inputId="td-notify"
+    [formField]="form.notify"
+    label="session.teachers.notify"
+    hint="session.teachers.notifyHint"
+  />
   <app-form-error [text]="error()" />
   <div hlmDialogFooter>
     <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">

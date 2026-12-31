@@ -48,7 +48,7 @@ describe('ClassSavingService', () => {
     expect(notify.success).toHaveBeenCalledTimes(2);
   });
 
-  it('says how many emails go out, or that none could', async () => {
+  it('says how many emails go out, or that none did', async () => {
     const { service, api, notify } = setup();
     api.update.mockResolvedValueOnce({
       data: danceClass(),
@@ -63,7 +63,7 @@ describe('ClassSavingService', () => {
       emails: { sent: 0, teachers: 0, mail_configured: false },
     });
     await service.update(10, value);
-    expect(notify.failed).toHaveBeenCalledWith('timetable.savedMailOff');
+    expect(notify.success).toHaveBeenLastCalledWith('common.saved');
   });
 
   it('says when today keeps its hour, and how many spots in other classes are free again', async () => {

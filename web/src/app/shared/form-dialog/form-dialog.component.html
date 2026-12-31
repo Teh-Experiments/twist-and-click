@@ -4,7 +4,7 @@
     <p hlmDialogDescription>{{ intro | translate }}</p>
   }
 </div>
-<form [formRoot]="form" class="flex flex-col gap-5">
+<form [formRoot]="form" [askToLeave]="asksToLeave" class="flex flex-col gap-5">
   @for (field of data.fields; track field.key) {
     @switch (field.type) {
       @case ('checkbox') {
@@ -18,6 +18,14 @@
           <p hlmFieldDescription>{{ field.hint | translate }}</p>
         }
       }
+      @case ('tell') {
+        <app-tell-box
+          [inputId]="id(field)"
+          [formField]="checkbox(field.key)"
+          [label]="field.label"
+          [hint]="field.hint ?? ''"
+        />
+      }
       @case ('select') {
         <div hlmField>
           <label hlmFieldLabel [for]="id(field)">{{ field.label | translate }}</label>
@@ -30,6 +38,19 @@
           @if (field.hint) {
             <p hlmFieldDescription>{{ field.hint | translate }}</p>
           }
+        </div>
+      }
+      @case ('student') {
+        <div hlmField>
+          <label hlmFieldLabel [for]="id(field)">{{ field.label | translate }}</label>
+          <app-student-search
+            noMatch="enrolments.noStudent"
+            [inputId]="id(field)"
+            [label]="field.label"
+            [students]="field.students ?? []"
+            [formField]="student(field.key)"
+          />
+          <app-field-error [field]="control(field.key)" />
         </div>
       }
       @case ('colour') {
@@ -112,7 +133,7 @@
   }
   <app-form-error [text]="error()" />
   <div hlmDialogFooter>
-    @if (data.removeLabel) {
+    @if (data.remove; as action) {
       <button
         hlmBtn
         variant="ghost"
@@ -120,20 +141,15 @@
         data-testid="form-remove"
         class="text-destructive hover:text-destructive hover:bg-destructive-soft! sm:me-auto"
         [disabled]="held()"
-        (click)="remove()"
+        (click)="remove(action)"
       >
-        {{ data.removeLabel | translate }}
+        {{ data.removeLabel ?? 'common.delete' | translate }}
       </button>
     }
     <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
       {{ data.cancelLabel ?? 'common.cancel' | translate }}
     </button>
-    <button
-      hlmBtn
-      type="submit"
-      [variant]="data.danger ? 'danger' : 'default'"
-      [disabled]="form().submitting()"
-    >
+    <button hlmBtn type="submit" [variant]="data.danger ? 'danger' : 'default'" [disabled]="held()">
       {{ data.submitLabel ?? 'common.save' | translate }}
     </button>
   </div>

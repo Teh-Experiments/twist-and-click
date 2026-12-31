@@ -98,10 +98,10 @@ describe('SessionChangesService', () => {
       note: 'All fixed',
       notify: true,
     });
-    expect(notify.failed).toHaveBeenCalledWith('session.movedMailOff');
+    expect(notify.success).toHaveBeenCalledWith('common.saved');
   });
 
-  it('fills the missing role, and says when the email could not go', async () => {
+  it('fills the missing role, and says whether they are told', async () => {
     const added = setup();
     added.dialogs.open.mockResolvedValue({ emails: null });
     expect(await added.changes.cover(detail)).toBe(true);
@@ -112,14 +112,16 @@ describe('SessionChangesService', () => {
     const mailOff = setup();
     mailOff.dialogs.open.mockResolvedValue({ emails });
     expect(await mailOff.changes.cover(detail)).toBe(true);
-    expect(mailOff.notify.failed).toHaveBeenCalledWith('spots.hand.addedMailOff');
+    expect(mailOff.notify.success).toHaveBeenCalledWith('common.saved');
     TestBed.resetTestingModule();
     const told = setup();
     told.dialogs.open.mockResolvedValue({
       emails: { sent: 1, teachers: 0, mail_configured: true },
     });
     expect(await told.changes.cover(detail)).toBe(true);
-    expect(told.notify.success).toHaveBeenCalledWith('spots.hand.addedTold');
+    expect(told.notify.success).toHaveBeenCalledWith('spots.hand.addedTold', {
+      who: 'told.students.one',
+    });
     TestBed.resetTestingModule();
     const closed = setup();
     closed.dialogs.open.mockResolvedValue(undefined);
@@ -208,19 +210,14 @@ describe('SessionChangesService', () => {
   });
 
   it('changes who teaches it, and says how many teachers are told', async () => {
-    const told = (teachers: number, mail_configured = true) => ({
-      emails: { teachers, mail_configured },
-    });
+    const told = (teachers: number) => ({ emails: { teachers, mail_configured: true } });
     const { changes, notify, dialogs } = setup();
-    for (const answer of [told(2), told(0), told(0, false)])
-      dialogs.open.mockResolvedValueOnce(answer);
+    for (const answer of [told(2), told(0)]) dialogs.open.mockResolvedValueOnce(answer);
     expect(await changes.teachers(detail)).toBe(true);
     expect(dialogs.open).toHaveBeenCalledWith(TeachersDialogComponent, detail, 'lg');
     expect(notify.success).toHaveBeenLastCalledWith('session.teachers.told.other', { n: 2 });
     expect(await changes.teachers(detail)).toBe(true);
     expect(notify.success).toHaveBeenLastCalledWith('common.saved');
-    expect(await changes.teachers(detail)).toBe(true);
-    expect(notify.failed).toHaveBeenCalledWith('session.movedMailOff');
     expect(await changes.teachers(detail)).toBe(false);
   });
 

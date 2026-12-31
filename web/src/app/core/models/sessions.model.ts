@@ -171,6 +171,7 @@ export interface MySpot {
 export interface CoverStudent {
   id: number;
   name: string;
+  email: string;
   phone: string | null;
   /** The highest they dance, or danced, in the class's style; null when they never have. */
   level: string | null;

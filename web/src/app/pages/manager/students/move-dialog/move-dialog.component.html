@@ -31,6 +31,7 @@
           [options]="roleOptions"
           [placeholder]="'enrolments.pickRole' | translate"
         />
+        <app-field-error [field]="form.role" />
       </div>
     }
     @if (laterTerms) {
@@ -44,22 +45,19 @@
         {{ 'enrolments.movePartner' | translate: { name: p.name } }}
       </p>
     }
-    <label class="flex items-start gap-3 text-sm" for="mv-notify">
-      <hlm-checkbox inputId="mv-notify" [formField]="form.notify" class="mt-0.5" />
-      <span>
-        <span class="block font-medium">{{ 'enrolments.moveNotify' | translate }}</span>
-        <span class="text-muted-foreground block">{{
-          'enrolments.moveNotifyHint' | translate
-        }}</span>
-      </span>
-    </label>
+    <app-tell-box
+      inputId="mv-notify"
+      [formField]="form.notify"
+      label="enrolments.moveNotify"
+      hint="enrolments.moveNotifyHint"
+    />
     <app-form-error [text]="error()" />
   </div>
   <div hlmDialogFooter>
     <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
       {{ 'common.cancel' | translate }}
     </button>
-    <button hlmBtn type="submit" [disabled]="form().submitting() || form().invalid()">
+    <button hlmBtn type="submit" [disabled]="held()">
       {{ 'enrolments.move' | translate }}
     </button>
   </div>

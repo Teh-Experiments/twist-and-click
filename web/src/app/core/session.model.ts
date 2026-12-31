@@ -46,6 +46,8 @@ export interface School {
   bulletin_board: boolean;
   /** How to reach the school; only once logged in, and null when it gave none. */
   contact: SchoolContact | null;
+  /** Emails can leave: the school has an email account. Only managers are told; null for the others. */
+  mail_configured: boolean | null;
 }
 
 export interface SchoolContact {

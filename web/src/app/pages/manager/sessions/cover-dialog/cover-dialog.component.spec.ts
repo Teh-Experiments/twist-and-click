@@ -16,6 +16,7 @@ describe('CoverDialogComponent', () => {
   const person = (over: Partial<CoverStudent>): CoverStudent => ({
     id: 1,
     name: 'Ana',
+    email: 'ana@example.com',
     phone: '600 111 222',
     level: 'Advanced',
     roles: ['follower', 'leader'],
@@ -75,26 +76,29 @@ describe('CoverDialogComponent', () => {
 
   it('shows the rest when asked, who cannot come switched off, and adds without an email', async () => {
     const { fixture, el, radios, api } = await render();
-    clickButton(el, 'spots.hand.more.other');
+    clickButton(el, 'common.showAll');
     await settle(fixture);
     expect(textOf(el)).toContain('spots.hand.reason.new_style');
     expect(radios().map((r) => r.disabled)).toEqual([false, false, true]);
-    expect(textOf(el)).not.toContain('spots.hand.more');
     radios()[1].click();
     el.querySelector<HTMLButtonElement>('#cover-notify')!.click();
     await settle(fixture);
     clickButton(el, 'spots.hand.save');
     await settle(fixture);
     expect(api.cover).toHaveBeenCalledWith(100, 2, false);
+    clickButton(el, 'common.showFewer');
+    await settle(fixture);
+    expect(radios()).toHaveLength(1);
   });
 
-  it('searches by name', async () => {
+  it('searches among all of them', async () => {
     const { fixture, el } = await render();
     const box = el.querySelector<HTMLInputElement>('input[type=search]')!;
     box.value = 'zzz';
     box.dispatchEvent(new Event('input'));
     await settle(fixture);
     expect(textOf(el)).toContain('spots.hand.noMatch');
+    expect(el.querySelector('[data-testid=show-all]')).toBeNull();
   });
 
   it('says when nobody is missing any more', async () => {

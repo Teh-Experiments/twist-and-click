@@ -10,7 +10,9 @@
     variant="ghost"
     size="icon-sm"
     class="absolute end-4 top-4"
-    hlmDialogClose
+    type="button"
+    data-slot="dialog-close"
+    (click)="dismiss()"
     [disabled]="held()"
   >
     <span class="sr-only">{{ closeLabel() }}</span>

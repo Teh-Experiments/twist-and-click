@@ -4,13 +4,10 @@ import { NotifyService } from '../../../../core/notify.service';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { Discipline, Level } from '../../../../core/school.model';
 import { askFirst } from '../../../../shared/confirm-dialog/ask-first.utils';
-import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../../shared/confirm-dialog/confirm-dialog.component';
+import { REMOVED } from '../../../../shared/dialog-action.utils';
 import { DialogService } from '../../../../shared/dialog.service';
-import {
-  FORM_REMOVE,
-  FormDialogField,
-  openForm,
-} from '../../../../shared/form-dialog/form-dialog.component';
+import { FormDialogField, openForm } from '../../../../shared/form-dialog/form-dialog.component';
 import { countKey } from '../../../../shared/labels.utils';
 import { autoColour, disciplineTint } from '../../../../shared/discipline-colour.utils';
 import { NewLevelComponent } from './new-level/new-level.component';
@@ -87,16 +84,16 @@ export class DisciplinesTabComponent {
           (yes) => this.api.updateDiscipline(d.id, v, yes),
         ),
       onlyChanged: true,
-      removeLabel: 'common.delete',
+      remove: () => this.deleteDiscipline(d),
     });
-    if (saved === FORM_REMOVE) await this.deleteDiscipline(d);
-    else if (saved) await this.saved();
+    if (saved) await this.saved(saved === REMOVED);
   }
 
-  async deleteDiscipline(d: Discipline): Promise<void> {
-    if (!(await confirm(this.dialogs, { title: 'setup.discipline.deleteConfirm', tone: 'danger' })))
-      return;
-    await this.action.run(() => this.api.deleteDiscipline(d.id), 'common.deleted');
+  private async deleteDiscipline(d: Discipline): Promise<boolean> {
+    if (!(await confirmRemoval(this.dialogs, { title: 'setup.discipline.deleteConfirm' })))
+      return false;
+    await this.api.deleteDiscipline(d.id);
+    return true;
   }
 
   async renameLevel(l: Level): Promise<void> {
@@ -105,20 +102,19 @@ export class DisciplinesTabComponent {
       fields: [{ key: 'name', label: 'setup.name', type: 'text', required: true }],
       value: l,
       save: (v: { name: string }) => this.api.updateLevel(l.id, v.name),
-      removeLabel: 'common.delete',
+      remove: () => this.deleteLevel(l),
     });
-    if (saved === FORM_REMOVE) await this.deleteLevel(l);
-    else if (saved) await this.saved();
+    if (saved) await this.saved(saved === REMOVED);
   }
 
-  async deleteLevel(l: Level): Promise<void> {
-    if (!(await confirm(this.dialogs, { title: 'setup.level.deleteConfirm', tone: 'danger' })))
-      return;
-    await this.action.run(() => this.api.deleteLevel(l.id), 'common.deleted');
+  private async deleteLevel(l: Level): Promise<boolean> {
+    if (!(await confirmRemoval(this.dialogs, { title: 'setup.level.deleteConfirm' }))) return false;
+    await this.api.deleteLevel(l.id);
+    return true;
   }
 
-  private async saved(): Promise<void> {
-    this.notify.success('common.saved');
+  private async saved(removed = false): Promise<void> {
+    this.notify.success(removed ? 'common.deleted' : 'common.saved');
     await this.disciplines.reload();
   }
 

@@ -6,6 +6,7 @@ import { EventPosterComponent } from '../../../../../shared/events/event-poster/
 import { UI } from '../../../../../shared/ui.imports';
 import { shrinkImage } from '../../../../../shared/shrink-image.utils';
 import { POSTER_IMAGE } from './poster.config';
+import { pickedFile } from '../../../../../shared/picked-file.utils';
 
 /**
  * The poster on the event form: the current one (or the kind's coloured
@@ -31,9 +32,7 @@ export class EventPosterInputComponent {
   readonly picked = output<string | null>();
 
   protected async pick(event: Event): Promise<void> {
-    const field = event.target as HTMLInputElement;
-    const file = field.files?.[0];
-    field.value = '';
+    const file = pickedFile(event);
     if (!file) return;
     try {
       this.picked.emit(await shrinkImage(file, POSTER_IMAGE));

@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { form } from '@angular/forms/signals';
+import { form, required } from '@angular/forms/signals';
 import { NgIcon } from '@ng-icons/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -61,8 +61,11 @@ export class PartnerDialogComponent implements OnInit {
     ROLES.filter((r) => rolesFit(r, this.data.enrolment.role)),
     'roles.',
   );
-  private readonly model = signal({ role: partnerRole(this.data.enrolment.role) as DanceRole });
-  protected readonly form = form(this.model, {
+  private readonly model = signal({
+    partner: null as Student | null,
+    role: partnerRole(this.data.enrolment.role) as DanceRole,
+  });
+  protected readonly form = form(this.model, (p) => required(p.partner), {
     submission: {
       action: (f) => sendForm(f, this.error, this.translate, () => this.save()),
     },
@@ -74,7 +77,7 @@ export class PartnerDialogComponent implements OnInit {
       (s) => s.active && s.id !== this.data.enrolment.user_id && !this.roster().get(s.id)?.partner,
     ),
   );
-  protected readonly picked = signal<Student | null>(null);
+  protected readonly picked = computed(() => this.model().partner);
   /** The picked student's enrolment, when they are already in the class. */
   protected readonly inClass = computed(() => this.roster().get(this.picked()?.id ?? 0));
   /** Both in the class in the same role: one has to change first. */

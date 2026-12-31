@@ -2,6 +2,8 @@ import {
   afterRenderEffect,
   booleanAttribute,
   Component,
+  ElementRef,
+  inject,
   computed,
   input,
   linkedSignal,
@@ -15,6 +17,7 @@ import { BrnAutocomplete } from '@spartan-ng/brain/autocomplete';
 import { HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete';
 import { plainText } from '../../lists.utils';
 import { timeZones, zoneLabel } from '../../time-zones.utils';
+import { focusInside } from '../focus-inside.utils';
 
 /**
  * Picks a time zone out of the four hundred there are: a box to type part of
@@ -36,6 +39,7 @@ import { timeZones, zoneLabel } from '../../time-zones.utils';
   styleUrl: './time-zone-select.component.scss',
 })
 export class TimeZoneSelectComponent implements FormValueControl<string> {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly value = model('');
   readonly id = input.required<string>();
   readonly disabled = input(false, { transform: booleanAttribute });
@@ -64,6 +68,11 @@ export class TimeZoneSelectComponent implements FormValueControl<string> {
       if (this.box().isExpanded())
         this.box().keyManager.setActiveItem(Math.max(zones.indexOf(this.value()), 0));
     });
+  }
+
+  /** For the form, which goes to the first field with an error. */
+  focus(options?: FocusOptions): void {
+    focusInside(this.host, options);
   }
 
   /** The whole name is marked, so that typing replaces it. */

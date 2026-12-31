@@ -25,6 +25,11 @@ Wenn du die Beispielschule installiert hast, sieh dir an, wie sie eingerichtet
 ist, und entferne sie dann unter **Einstellungen > System > Beispieldaten
 entfernen**.
 
+Auf jedem Bildschirm gilt: Wenn du weggehst oder ein Fenster mit ungespeicherten
+Änderungen schließt, fragt die App vorher; **Weiter bearbeiten** lässt alles, wie
+es war. **Abbrechen** schließt das Fenster ohne Frage. Fehlt beim **Speichern**
+etwas, bringt sie dich dorthin.
+
 ## Schule
 
 **Tanzstile und Level.** Ein Tanzstil ist zum Beispiel Lindy Hop oder Tango. Er
@@ -572,9 +577,11 @@ Nachholen**, 2 bis 24 Stunden vor dem Termin).
 - Eine zu späte Abmeldung wird eingetragen, gibt aber keinen Nachholtermin.
 - Du kannst jederzeit in der Liste der Teilnehmenden eines Termins eine
   Abwesenheit eintragen oder entfernen, mit **Abwesenheit eintragen** und
-  **Abwesenheit entfernen** (zum Beispiel, wenn jemand dich anruft). Wenn die
-  Person den Nachholtermin aus dieser Abmeldung schon genutzt hat oder jemand
-  ihren Platz übernommen hat, sagt dir die App das vorher.
+  **Abwesenheit entfernen** (zum Beispiel, wenn jemand dich anruft). Die App
+  fragt vorher, wenn die Person sich selbst abgemeldet hat, wenn der
+  Nachholtermin daraus schon genutzt ist, wenn jemand ihren Platz übernommen hat
+  oder wenn sie sich nicht genauso wieder eintragen ließe: Sie war rechtzeitig
+  und würde jetzt als zu spät zählen, oder der Termin ist abgesagt.
 - Vor einem Termin können Lehrkräfte die Abwesenheit einer Person eintragen, die
   es ihnen persönlich sagt. Das zählt, als hätte sich die Person in diesem
   Moment abgemeldet.
@@ -658,8 +665,8 @@ Reihenfolge:
   eine Rolle fehlt oder jemand keine hat, zu späte Abmeldungen, freie Plätze,
   die niemand übernommen hat, Kurse mit einem Platz, auf den jemand auf der
   Warteliste wartet, offene Einladungen und ob E-Mail noch nicht eingerichtet
-  ist. Jeder Kurs braucht eine Zeile, die von heute zuerst, und ein Knopf zeigt
-  die übrigen. Klick auf eine Zeile, um dich darum zu kümmern. Wenn nichts
+  ist. Jeder Kurs braucht eine Zeile, die von heute zuerst, und **Alle
+  anzeigen** zeigt die übrigen. Klick auf eine Zeile, um dich darum zu kümmern. Wenn nichts
   ansteht, steht das da.
 - **Partneranfragen**, wenn es welche gibt: Bestätige sie oder lehne sie gleich
   dort ab. Siehe **Partneranfragen** unter Anmeldungen.
@@ -672,7 +679,8 @@ Reihenfolge:
   sind noch nicht im nächsten Kursblock, obwohl er in weniger als 14 Tagen
   beginnt (sobald ein Viertel aller darin ist), oder sie waren im letzten
   Kursblock und in diesem nicht. Schreib ihnen oder ruf sie von dort aus an;
-  **Ich habe mich gemeldet** nimmt sie für einen Monat von der Liste. Wer eine
+  **Ich habe mich gemeldet** nimmt sie für einen Monat von der Liste, und
+  **Rückgängig** in der Meldung danach setzt sie wieder darauf. Wer eine
   Pause macht, steht nicht darauf, und wer beim **Blockwechsel** schon eine
   Antwort hat, nicht wegen des nächsten Kursblocks.
 - **Nächste Tage**: die folgenden sieben Tage, eine Zeile pro Kurs; freie Tage

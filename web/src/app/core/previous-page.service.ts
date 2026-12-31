@@ -42,6 +42,7 @@ export class PreviousPageService {
   }
 }
 
-function pathOf(url: string): string {
+/** An address without its filters. */
+export function pathOf(url: string): string {
   return url.split(/[?#]/)[0]!;
 }

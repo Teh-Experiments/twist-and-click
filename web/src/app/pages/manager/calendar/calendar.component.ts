@@ -1,7 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, input, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
+import { AddressService } from '../../../core/address.service';
 import { LanguageService } from '../../../core/language.service';
 import { SessionDatesApiService } from '../../../core/session-dates-api.service';
 import { ClassesApiService } from '../../../core/classes-api.service';
@@ -52,7 +53,7 @@ export class CalendarComponent implements OnInit {
   private readonly classesApi = inject(ClassesApiService);
   private readonly setupApi = inject(SetupApiService);
   private readonly dialogs = inject(DialogService);
-  private readonly router = inject(Router);
+  private readonly address = inject(AddressService);
   private readonly language = inject(LanguageService);
   private readonly managerEvents = inject(ManagerEventsService);
 
@@ -179,11 +180,7 @@ export class CalendarComponent implements OnInit {
     if (room === this.roomFilter()) return;
     this.roomFilter.set(room);
     // So that coming back to the calendar finds the same room.
-    void this.router.navigate([], {
-      queryParams: { room },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    this.address.write({ room });
   }
 
   private readonly weekdayNames = computed(() => weekdayNames(this.language.current(), 'short'));

@@ -9,7 +9,7 @@ import { SessionService } from '../../core/session.service';
 import { ThemeService } from '../../core/theme.service';
 import { changesOf } from '../../shared/changes.utils';
 import { FORM } from '../../shared/form.imports';
-import { focusFirstError, sendFormOrNotify } from '../../shared/forms/form-errors.utils';
+import { sendFormOrNotify } from '../../shared/forms/form-errors.utils';
 import { matchingPassword, strongPassword } from '../../shared/forms/password.validators';
 import { PasswordRulesComponent } from '../../shared/ui/password-rules/password-rules.component';
 import { BadgeShelfComponent } from '../../shared/achievements/badge-shelf/badge-shelf.component';
@@ -23,6 +23,7 @@ import { ProfileDetails, ProfileApiService } from '../../core/profile-api.servic
 import { TwoFactorComponent } from './two-factor/two-factor.component';
 import { languageOptions } from '../../shared/forms/select/select.utils';
 import { initials } from '../../shared/student-avatar.utils';
+import { resetToSaved } from '../../shared/forms/keep-typed.utils';
 
 const EMPTY_PASSWORD = { current_password: '', password: '', password_confirmation: '' };
 
@@ -95,7 +96,6 @@ export class ProfileComponent {
     },
     {
       submission: {
-        onInvalid: focusFirstError,
         action: (f) =>
           sendFormOrNotify(f, this.notify, async () => {
             const sent = this.detailsModel();
@@ -106,13 +106,12 @@ export class ProfileComponent {
               this.emailChanged() ? { ...changed, current_password } : changed,
             );
             this.shown = shownOf(user);
-            this.detailsModel.update((now) => ({
+            // Typed while it was being saved: still there, to save next.
+            resetToSaved(f, sent, {
               ...this.shown,
               locale: user.locale ?? details.locale,
               current_password: '',
-              // Typed while it was being saved: still there, to save next.
-              ...changesOf(now, sent),
-            }));
+            });
             this.session.user.set(user);
             if (user.locale) await this.language.use(user.locale);
             this.notify.success('common.saved');
@@ -133,7 +132,6 @@ export class ProfileComponent {
     },
     {
       submission: {
-        onInvalid: focusFirstError,
         action: (f) =>
           sendFormOrNotify(f, this.notify, async () => {
             await this.profile.savePassword(this.passwordModel());

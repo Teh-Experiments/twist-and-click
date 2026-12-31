@@ -91,11 +91,13 @@ describe('StudentRecapsComponent', () => {
     clickButton(el, 'recaps.onlyMissed');
     expect(navigate).toHaveBeenLastCalledWith([], {
       queryParams: { of: 11, missed: 1 },
+      queryParamsHandling: 'merge',
       replaceUrl: true,
     });
     choose(el, '#recap-class', 'recaps.allClasses');
     expect(navigate).toHaveBeenLastCalledWith([], {
       queryParams: { of: null, missed: 1 },
+      queryParamsHandling: 'merge',
       replaceUrl: true,
     });
   });

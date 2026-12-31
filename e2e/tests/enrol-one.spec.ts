@@ -10,15 +10,20 @@ test('a manager signs one student up for a class, and takes them out', async ({ 
   await page.getByRole('button', { name: 'Inscribir en una clase' }).click();
   const dialog = page.getByRole('dialog');
   const add = dialog.getByRole('button', { name: 'Añadir', exact: true });
-  await expect(add).toBeDisabled();
-  await dialog.getByRole('combobox', { name: 'Clase', exact: true }).click();
+  // Pressed with something missing, it goes to what is missing.
+  const which = dialog.getByRole('combobox', { name: 'Clase', exact: true });
+  await add.click();
+  await expect(which).toBeFocused();
+  await which.click();
   await page
     .getByRole('option', { name: /Balboa.*Beginners/ })
     .first()
     .click();
   // A partnered class needs a role.
-  await expect(add).toBeDisabled();
-  await choose(page, dialog.getByRole('combobox', { name: 'Rol' }), 'Follower');
+  const role = dialog.getByRole('combobox', { name: 'Rol' });
+  await add.click();
+  await expect(role).toBeFocused();
+  await choose(page, role, 'Follower');
   await add.click();
   await expect(dialog).toBeHidden();
   const mine = page.getByTestId('student-class');

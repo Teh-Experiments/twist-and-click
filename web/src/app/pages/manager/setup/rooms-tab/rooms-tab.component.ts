@@ -5,15 +5,11 @@ import { NotifyService } from '../../../../core/notify.service';
 import { Room } from '../../../../core/school.model';
 import { ManagerEventsService } from '../../../../core/manager-events.service';
 import { SetupApiService } from '../../../../core/setup-api.service';
-import { actionRunner } from '../../../../shared/action-runner.utils';
-import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../../shared/confirm-dialog/confirm-dialog.component';
+import { REMOVED } from '../../../../shared/dialog-action.utils';
 import { DialogService } from '../../../../shared/dialog.service';
 import { disciplineTint } from '../../../../shared/discipline-colour.utils';
-import {
-  FORM_REMOVE,
-  FormDialogField,
-  openForm,
-} from '../../../../shared/form-dialog/form-dialog.component';
+import { FormDialogField, openForm } from '../../../../shared/form-dialog/form-dialog.component';
 import { countKey, weeklyStart } from '../../../../shared/labels.utils';
 import { loader } from '../../../../shared/loader.utils';
 import { RecordListComponent } from '../../../../shared/record-list/record-list.component';
@@ -40,7 +36,6 @@ export class RoomsTabComponent {
   private readonly notify = inject(NotifyService);
   private readonly language = inject(LanguageService);
   private readonly events = inject(ManagerEventsService);
-  private readonly action = actionRunner(() => this.reload());
 
   protected readonly rooms = loader(() => this.api.roomUsage());
 
@@ -69,20 +64,19 @@ export class RoomsTabComponent {
       value: room,
       save: (v: Partial<Room>) => this.api.updateRoom(room.id, v),
       onlyChanged: true,
-      removeLabel: 'common.delete',
+      remove: () => this.remove(room),
     });
-    if (saved === FORM_REMOVE) await this.remove(room);
-    else if (saved) await this.saved();
+    if (saved) await this.saved(saved === REMOVED);
   }
 
-  private async remove(room: Room): Promise<void> {
-    if (!(await confirm(this.dialogs, { title: 'setup.room.deleteConfirm', tone: 'danger' })))
-      return;
-    await this.action.run(() => this.api.deleteRoom(room.id), 'common.deleted');
+  private async remove(room: Room): Promise<boolean> {
+    if (!(await confirmRemoval(this.dialogs, { title: 'setup.room.deleteConfirm' }))) return false;
+    await this.api.deleteRoom(room.id);
+    return true;
   }
 
-  private async saved(): Promise<void> {
-    this.notify.success('common.saved');
+  private async saved(removed = false): Promise<void> {
+    this.notify.success(removed ? 'common.deleted' : 'common.saved');
     await this.reload();
   }
 

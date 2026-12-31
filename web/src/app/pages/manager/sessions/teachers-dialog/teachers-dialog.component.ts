@@ -5,6 +5,7 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { LanguageService } from '../../../../core/language.service';
 import { SessionDetail, TeacherChoice, TeacherEmails } from '../../../../core/school.model';
 import { SessionDatesApiService } from '../../../../core/session-dates-api.service';
+import { same } from '../../../../shared/changes.utils';
 import { formatDate } from '../../../../shared/dates.utils';
 import {
   holdDialogWhile,
@@ -15,6 +16,7 @@ import { FORM } from '../../../../shared/form.imports';
 import { sendForm } from '../../../../shared/forms/form-errors.utils';
 import { loader } from '../../../../shared/loader.utils';
 import { UI } from '../../../../shared/ui.imports';
+import { TellBoxComponent } from '../../../../shared/forms/tell-box/tell-box.component';
 
 /**
  * Who teaches one date, instead of the class's usual teachers: accounts, the
@@ -26,7 +28,7 @@ import { UI } from '../../../../shared/ui.imports';
   selector: 'app-teachers-dialog',
   // The dialog frame spaces its direct children; this host is its only child.
   host: { class: 'flex min-w-0 flex-col gap-6' },
-  imports: [UI, FORM, HlmDialogImports],
+  imports: [UI, FORM, HlmDialogImports, TellBoxComponent],
   templateUrl: './teachers-dialog.component.html',
   styleUrl: './teachers-dialog.component.scss',
 })
@@ -45,6 +47,10 @@ export class TeachersDialogComponent {
     (id) => this.api.teacherChoices(id),
   );
   protected readonly ids = signal<number[]>(this.startingWith());
+  /** Others than it opened with. */
+  protected readonly ticked = computed(
+    () => !same([...this.ids()].sort(), this.startingWith().sort()),
+  );
   private readonly model = signal({
     teacher_name: this.session.own_teachers?.guest ?? '',
     note: '',

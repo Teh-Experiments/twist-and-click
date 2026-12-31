@@ -5,10 +5,11 @@ import { Recap } from '../../../core/models/recap.model';
 import { NotifyService } from '../../../core/notify.service';
 import { RecapsApiService } from '../../../core/recaps-api.service';
 import { SessionService } from '../../../core/session.service';
-import { confirm } from '../../confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../confirm-dialog/confirm-dialog.component';
 import { formatDate } from '../../dates.utils';
+import { REMOVED } from '../../../shared/dialog-action.utils';
 import { DialogService } from '../../dialog.service';
-import { FORM_REMOVE, openForm } from '../../form-dialog/form-dialog.component';
+import { openForm } from '../../form-dialog/form-dialog.component';
 import { letterCount } from '../../forms/letters.utils';
 import { UI } from '../../ui.imports';
 import { MAX_NOTE } from '../recap.utils';
@@ -84,21 +85,25 @@ export class SessionRecapComponent {
       fields: [{ key: 'note', label: 'recaps.notes', type: 'textarea', rows: 8, maxLength }],
       value: { note: was ?? '' },
       save: (v) => save(v.note.trim() || null),
-      sticky: true,
-      removeLabel: was ? 'recaps.deleteNotes' : undefined,
-      confirmRemove: { title: 'recaps.deleteNotesTitle', message: 'recaps.deleteNotesHelp' },
+      removeLabel: 'recaps.deleteNotes',
+      remove: was
+        ? async () => {
+            const sure = await confirmRemoval(this.dialogs, {
+              title: 'recaps.deleteNotesTitle',
+              message: 'recaps.deleteNotesHelp',
+            });
+            if (sure) await save(null);
+            return sure;
+          }
+        : undefined,
     });
-    if (saved === FORM_REMOVE) {
-      await this.action.run(() => save(null), 'common.deleted');
-      return;
-    }
-    if (saved) this.notify.success('common.saved');
+    if (saved) this.notify.success(saved === REMOVED ? 'common.deleted' : 'common.saved');
     // Closed without saving too: refused because someone else had written, maybe, and the next try starts from theirs.
     this.changed.emit();
   }
 
   protected async removeVideo(r: Recap): Promise<void> {
-    const ok = await confirm(this.dialogs, {
+    const ok = await confirmRemoval(this.dialogs, {
       title: 'recaps.deleteTitle',
       message: 'recaps.deleteHelp',
     });

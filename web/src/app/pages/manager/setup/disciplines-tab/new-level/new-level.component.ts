@@ -1,5 +1,5 @@
 import { Component, inject, input, output, signal } from '@angular/core';
-import { form } from '@angular/forms/signals';
+import { form, validate } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { NotifyService } from '../../../../../core/notify.service';
@@ -27,17 +27,19 @@ export class NewLevelComponent {
   readonly added = output<void>();
 
   private readonly model = signal({ name: '' });
-  protected readonly form = form(this.model, {
-    submission: {
-      action: (f) =>
-        sendFormOrNotify(f, this.notify, async () => {
-          const sent = this.model();
-          const name = sent.name.trim();
-          if (!name) return;
-          await this.api.createLevel(this.disciplineId(), name);
-          resetToSaved(f, sent, { name: '' });
-          this.added.emit();
-        }),
+  protected readonly form = form(
+    this.model,
+    (p) => validate(p.name, ({ value }) => (value().trim() ? null : { kind: 'required' })),
+    {
+      submission: {
+        action: (f) =>
+          sendFormOrNotify(f, this.notify, async () => {
+            const sent = this.model();
+            await this.api.createLevel(this.disciplineId(), sent.name.trim());
+            resetToSaved(f, sent, { name: '' });
+            this.added.emit();
+          }),
+      },
     },
-  });
+  );
 }

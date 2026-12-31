@@ -1,0 +1,12 @@
+<button
+  hlmBtn
+  variant="ghost"
+  size="sm"
+  type="button"
+  data-testid="show-all"
+  [attr.aria-expanded]="open()"
+  (click)="open.set(!open())"
+>
+  <ng-icon [name]="open() ? 'iconoirNavArrowUp' : 'iconoirNavArrowDown'" aria-hidden="true" />
+  {{ (open() ? 'common.showFewer' : 'common.showAll') | translate: { n: total() } }}
+</button>

@@ -7,20 +7,18 @@ import {
 } from '../../../../core/badges-api.service';
 import { LanguageService } from '../../../../core/language.service';
 import { SchoolBadge, SchoolBadgeAward } from '../../../../core/models/achievements.model';
+import { Student } from '../../../../core/school.model';
 import { NotifyService } from '../../../../core/notify.service';
 import { ClassesApiService } from '../../../../core/classes-api.service';
 import { StudentsApiService } from '../../../../core/students-api.service';
 import { BadgeComponent } from '../../../../shared/achievements/badge/badge.component';
 import { SCHOOL_ICON } from '../../../../shared/achievements/badge.utils';
 import { actionRunner } from '../../../../shared/action-runner.utils';
-import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { formatDate } from '../../../../shared/dates.utils';
+import { REMOVED } from '../../../../shared/dialog-action.utils';
 import { DialogService } from '../../../../shared/dialog.service';
-import {
-  FORM_REMOVE,
-  FormDialogField,
-  openForm,
-} from '../../../../shared/form-dialog/form-dialog.component';
+import { FormDialogField, openForm } from '../../../../shared/form-dialog/form-dialog.component';
 import { classLabel, countKey } from '../../../../shared/labels.utils';
 import { UI } from '../../../../shared/ui.imports';
 import { loader } from '../../../../shared/loader.utils';
@@ -65,7 +63,7 @@ export class BadgesTabComponent {
 
   protected readonly loaded = loader(() => this.load());
   protected readonly list = computed<SchoolBadgeList>(() => this.loaded.value() ?? EMPTY);
-  /** Every award of the badges opened with "Show more", by badge id. */
+  /** Every award of the badges opened with "Show all", by badge id. */
   private readonly opened = signal<ReadonlyMap<number, SchoolBadgeAward[]>>(new Map());
   protected readonly icons = SCHOOL_ICON;
   protected readonly countKey = countKey;
@@ -81,7 +79,8 @@ export class BadgesTabComponent {
           ...a,
           when: formatDate(a.awarded_on, lang, { day: 'numeric', month: 'short' }),
         })),
-        more: Math.max(0, badge.awards_count - awards.length),
+        long: badge.awards_count > badge.awards.length,
+        open: opened.has(badge.id),
       };
     });
   });
@@ -95,7 +94,12 @@ export class BadgesTabComponent {
     return list;
   }
 
-  protected async showAll(badge: SchoolBadge): Promise<void> {
+  /** The badge comes with its latest awards; all of them load when asked for. */
+  protected async showAll(badge: SchoolBadge, all: boolean): Promise<void> {
+    if (!all) {
+      this.opened.update((m) => new Map([...m].filter(([id]) => id !== badge.id)));
+      return;
+    }
     try {
       const res = await this.api.awards(badge.id);
       this.opened.update((m) => new Map(m).set(badge.id, res.data));
@@ -156,69 +160,79 @@ export class BadgesTabComponent {
       value: badge,
       save: (v: SchoolBadgeInput) =>
         this.api.update(badge.id, { ...v, description: v.description || null }),
-      removeLabel: 'common.delete',
+      remove: () => this.remove(badge),
     });
-    if (done === FORM_REMOVE) {
-      const sure = await confirm(this.dialogs, {
-        title: 'badges.manage.deleteConfirm',
-        message: 'badges.manage.deleteHelp',
-        confirm: 'common.delete',
-        tone: 'danger',
-      });
-      if (sure) await this.action.run(() => this.api.remove(badge.id), 'common.deleted');
-    } else if (done) await this.reload('common.saved');
+    if (done) await this.reload(done === REMOVED ? 'common.deleted' : 'common.saved');
   }
 
-  /** Hand the badge to everyone in a class right now, or to one student. */
-  async give(badge: SchoolBadge, to: 'class' | 'student'): Promise<void> {
+  private async remove(badge: SchoolBadge): Promise<boolean> {
+    const sure = await confirmRemoval(this.dialogs, {
+      title: 'badges.manage.deleteConfirm',
+      message: 'badges.manage.deleteHelp',
+    });
+    if (sure) await this.api.remove(badge.id);
+    return sure;
+  }
+
+  /** Hand the badge to everyone in a class right now. */
+  async giveClass(badge: SchoolBadge): Promise<void> {
     await this.opening.run(async () => {
-      const options = to === 'class' ? await this.classes() : await this.students();
-      if (!options.length) return this.notify.failed(`badges.manage.none.${to}`);
-      const result = await openForm(this.dialogs, {
-        title: `badges.manage.giveTo.${to}`,
-        fields: [
-          { key: 'to', label: `badges.manage.${to}`, type: 'select', required: true, options },
-          NOTE,
-        ],
+      const options = (await this.classesApi.list())
+        .filter((c) => c.active)
+        .map((c) => ({ value: c.id, label: classLabel(c, this.language.current()) }));
+      if (!options.length) return this.notify.failed('badges.manage.none.class');
+      const field: FormDialogField = {
+        key: 'to',
+        label: 'badges.manage.class',
+        type: 'select',
+        required: true,
+        options,
+      };
+      const given = await openForm(this.dialogs, {
+        title: 'badges.manage.giveTo.class',
+        fields: [field, NOTE],
         value: { to: options[0].value },
         save: (v: { to: number; note: string | null }) =>
-          this.api.award(badge.id, {
-            ...(to === 'class' ? { class_id: Number(v.to) } : { student_ids: [Number(v.to)] }),
-            note: v.note || null,
-          }),
+          this.api.award(badge.id, { class_id: v.to, note: v.note || null }),
       });
-      if (!result) return;
-      const n = result.awarded;
-      if (n === 0) this.notify.failed('badges.manage.nobody');
-      await this.reload(n === 0 ? null : 'badges.manage.given');
+      await this.given(given?.awarded);
     });
   }
 
-  private async classes(): Promise<{ value: number; label: string }[]> {
-    return (await this.classesApi.list())
-      .filter((c) => c.active)
-      .map((c) => ({
-        value: c.id,
-        label: classLabel(c, this.language.current()),
-      }));
+  /** Hand the badge to one student. */
+  async giveStudent(badge: SchoolBadge): Promise<void> {
+    await this.opening.run(async () => {
+      const students = (await this.studentsApi.list()).data.filter((s) => s.active);
+      if (!students.length) return this.notify.failed('badges.manage.none.student');
+      const given = await openForm(this.dialogs, {
+        title: 'badges.manage.giveTo.student',
+        fields: [
+          { key: 'to', label: 'badges.manage.student', type: 'student', required: true, students },
+          NOTE,
+        ],
+        save: (v: { to: Student; note: string | null }) =>
+          this.api.award(badge.id, { student_ids: [v.to.id], note: v.note || null }),
+      });
+      await this.given(given?.awarded);
+    });
   }
 
-  private async students(): Promise<{ value: number; label: string }[]> {
-    return (await this.studentsApi.list()).data
-      .filter((s) => s.active)
-      .map((s) => ({ value: s.id, label: s.name }));
+  /** Says how it went; nothing when the dialog was closed. */
+  private async given(awarded: number | undefined): Promise<void> {
+    if (awarded === undefined) return;
+    if (awarded === 0) this.notify.failed('badges.manage.nobody');
+    await this.reload(awarded === 0 ? null : 'badges.manage.given');
   }
 
   /** Take back one award, for example one given by mistake. */
   async takeBack(badge: SchoolBadge, award: SchoolBadge['awards'][number]): Promise<void> {
-    const sure = await confirm(this.dialogs, {
+    const sure = await confirmRemoval(this.dialogs, {
       title: 'badges.manage.takeBackConfirm',
       message: this.translate.instant('badges.manage.takeBackHelp', {
         badge: badge.name,
         name: award.student.name,
       }) as string,
       confirm: 'badges.manage.takeBack',
-      tone: 'danger',
     });
     if (sure) await this.action.run(() => this.api.removeAward(award.id), 'common.saved');
   }

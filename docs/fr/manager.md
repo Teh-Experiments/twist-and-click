@@ -26,6 +26,11 @@ Si vous avez installé l'école d'exemple, regardez comment elle est organisée,
 puis supprimez-la dans **Paramètres > Système > Supprimer les données
 d'exemple**.
 
+Sur tous les écrans, si vous partez ou fermez une fenêtre avec des modifications
+non enregistrées, l'application vous le demande d'abord ; **Continuer** laisse
+tout en l'état. **Annuler** ferme la fenêtre sans rien demander. S'il manque
+quelque chose quand vous appuyez sur **Enregistrer**, l'application vous y mène.
+
 ## École
 
 **Disciplines et niveaux.** Une discipline est un style de danse, par exemple le
@@ -581,9 +586,11 @@ dans **Paramètres > Règles de l'école** (**Délai pour avoir un rattrapage**,
   rattrapage.
 - Vous pouvez enregistrer ou supprimer une absence à tout moment dans la liste
   des participants d'une date de cours, avec **Noter une absence** et
-  **Supprimer l'absence** (par exemple quand un élève vous téléphone). Si
-  l'élève a déjà utilisé le rattrapage de cette absence, ou si quelqu'un a pris
-  sa place, l'application vous le dit avant de la supprimer.
+  **Supprimer l'absence** (par exemple quand un élève vous téléphone). L'application
+  vous demande d'abord confirmation si l'élève a signalé l'absence de son côté,
+  si son rattrapage est déjà utilisé, si quelqu'un a pris sa place, ou si elle ne
+  pourrait plus être notée telle quelle : elle était à temps et compterait
+  maintenant comme tardive, ou le cours est annulé.
 - Avant un cours, les professeurs peuvent noter l'absence d'un élève qui les
   prévient en personne. Elle compte comme si l'élève avait prévenu à ce
   moment-là.
@@ -668,7 +675,7 @@ C'est le premier écran après la connexion. Sur un téléphone, il suit cet ord
   délai, les places libres que personne n'a prises, les cours avec une place que
   quelqu'un attend sur la liste d'attente, les invitations en attente et
   l'e-mail non configuré. Chaque cours prend une ligne, ceux du jour d'abord, et
-  un bouton affiche les autres. Cliquez sur une ligne pour aller régler la
+  **Tout afficher** montre les autres. Cliquez sur une ligne pour aller régler la
   question. Quand il n'y a rien, l'écran le dit.
 - **Demandes de partenaire**, quand il y en a : approuvez-les ou refusez-les sur
   place. Voir **Demandes de partenaire** dans Inscriptions.
@@ -682,7 +689,7 @@ C'est le premier écran après la connexion. Sur un téléphone, il suit cet ord
   commence dans moins de 14 jours (dès qu'un quart des élèves y est), ou ils
   étaient dans la période précédente et pas dans celle-ci. Écrivez-leur ou
   appelez-les depuis cet endroit ; **J'ai pris contact** les retire de la liste
-  pendant un mois. Les élèves en pause n'y figurent pas, ni, pour leur absence
+  pendant un mois, et **Annuler**, dans le message qui suit, les y remet. Les élèves en pause n'y figurent pas, ni, pour leur absence
   de la prochaine période, ceux qui ont une réponse dans **Changement de
   période**.
 - **Prochains jours** : les sept jours suivants, une ligne par cours ; un congé

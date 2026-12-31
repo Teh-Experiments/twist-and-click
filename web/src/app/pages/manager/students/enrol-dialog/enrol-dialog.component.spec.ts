@@ -17,7 +17,6 @@ import {
   choose,
   clickButton,
   fill,
-  findButton,
   mockServices,
   optionsOf,
   provideDialog,
@@ -238,12 +237,12 @@ describe('EnrolDialogComponent', () => {
     expect(optionsOf(el, '#en-class').join()).toContain('21:00');
   });
 
-  it('does nothing until a class is picked', async () => {
+  it('says that a class is missing', async () => {
     const { fixture, el, api } = await render();
-    expect(findButton(el, 'common.add').hasAttribute('disabled')).toBe(true);
     submit(el);
     await settle(fixture);
     expect(api.enrol).not.toHaveBeenCalled();
+    expect(textOf(el)).toContain('validation.required');
   });
 
   it('shows why the enrolment failed', async () => {

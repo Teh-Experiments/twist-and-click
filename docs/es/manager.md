@@ -22,6 +22,11 @@ Prepara la escuela en este orden, porque cada paso usa lo del anterior:
 Si instalaste la escuela de ejemplo, puedes mirar cómo está montada y después
 quitarla en **Ajustes > Sistema > Quitar los datos de ejemplo**.
 
+En todas las pantallas, si te vas o cierras una ventana con cambios sin guardar,
+la aplicación te pregunta antes; **Seguir editando** lo deja todo como estaba.
+**Cancelar** cierra la ventana sin preguntar. Si al **Guardar** falta algo, te
+lleva hasta ello.
+
 ## Escuela
 
 **Disciplinas y niveles.** Una disciplina es un estilo de baile, por ejemplo
@@ -516,9 +521,11 @@ de la escuela** (**Horas de aviso para recuperar**, de 2 a 24 antes de la clase)
 - Un aviso fuera de plazo se guarda, pero no da recuperación.
 - Tú puedes anotar o quitar una ausencia en cualquier momento en la lista de
   asistentes de una fecha de clase, con **Anotar ausencia** y **Quitar
-  ausencia** (por ejemplo si un alumno te avisa por teléfono). Si el alumno ya
-  usó la recuperación de ese aviso, o alguien ha cogido su plaza, la aplicación
-  te lo dice antes de quitarla.
+  ausencia** (por ejemplo si un alumno te avisa por teléfono). La aplicación
+  te pregunta antes si el aviso lo dio el propio alumno, si ya usó su
+  recuperación, si alguien ha cogido su plaza o si no se podría volver a anotar
+  igual: era a tiempo y ahora contaría como fuera de plazo, o la clase está
+  cancelada.
 - El profesorado puede anotar, antes de la clase, la ausencia de un alumno que se
   lo dice en persona. Cuenta como si avisara el alumno en ese momento.
 - Con **Voy a estar fuera**, un alumno elige dos fechas y avisa de una vez de
@@ -597,7 +604,7 @@ Es lo primero que ves al entrar. En el móvil va en este orden:
   plazo, plazas libres que nadie ha cogido, clases con una plaza que espera
   alguien de la lista de espera, invitaciones pendientes y si el correo no está
   configurado. Cada clase ocupa una sola línea, las de hoy primero, y **Ver
-  más** muestra el resto. Pulsa una línea para ir a resolverla. Si no hay nada,
+  todo** muestra el resto. Pulsa una línea para ir a resolverla. Si no hay nada,
   lo dice.
 - **Peticiones de pareja**, cuando hay alguna: apruébalas o recházalas ahí mismo.
   Más en **Peticiones de pareja**, en Inscripciones.
@@ -610,7 +617,8 @@ Es lo primero que ves al entrar. En el móvil va en este orden:
   el próximo periodo cuando empieza en menos de 14 días (una vez que una cuarta
   parte del alumnado está ya en él), o estuvieron en el periodo anterior y no en
   este. Escríbeles o llámales desde ahí; **Ya he contactado** los quita de la
-  lista durante un mes. Los alumnos en pausa no salen, ni por no estar en el
+  lista durante un mes, y **Deshacer**, en el mensaje que sale después, los
+  devuelve a ella. Los alumnos en pausa no salen, ni por no estar en el
   próximo periodo quien ya tiene respuesta en **Cambio de periodo**.
 - **Próximos días**: los siete días siguientes, una línea por clase; un
   festivo ocupa una sola línea.
@@ -638,7 +646,7 @@ del periodo (y quien baila ambos roles). En todas:
   invierte el orden.
 - Cada clase, alumno y fecha es un enlace: una clase abre sus estadísticas,
   un alumno las suyas y una fecha esa clase.
-- La lista de alumnos muestra los diez primeros; con **Ver todos** aparecen todos
+- La lista de alumnos muestra los diez primeros; con **Ver todo** aparecen todos
   con su asistencia.
 - Con **Descargar CSV** obtienes los datos para abrirlos en Excel o similar.
 

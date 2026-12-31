@@ -1,0 +1,19 @@
+<label class="flex items-start gap-3 text-sm" [attr.for]="inputId()">
+  <hlm-checkbox
+    class="mt-0.5"
+    [inputId]="inputId()"
+    [checked]="checked()"
+    (checkedChange)="checked.set($event === true)"
+  />
+  <span>
+    <span class="block font-medium">{{ label() | translate }}</span>
+    @if (hint()) {
+      <span class="text-muted-foreground block">{{ hint() | translate }}</span>
+    }
+    @if (mailOff()) {
+      <span class="text-muted-foreground block" data-testid="mail-off">{{
+        'told.mailOff' | translate
+      }}</span>
+    }
+  </span>
+</label>

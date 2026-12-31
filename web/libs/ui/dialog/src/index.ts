@@ -17,6 +17,7 @@ export * from './lib/hlm-dialog-footer.directive';
 export * from './lib/hlm-dialog-header.directive';
 export * from './lib/hlm-dialog-closing.utils';
 export * from './lib/hlm-dialog-hold.utils';
+export * from './lib/hlm-dialog-leave.utils';
 export * from './lib/hlm-dialog-overlay.directive';
 export * from './lib/hlm-dialog-portal.directive';
 export * from './lib/hlm-dialog-title.directive';

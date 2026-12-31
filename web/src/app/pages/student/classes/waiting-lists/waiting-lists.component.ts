@@ -6,7 +6,7 @@ import { SchoolClockService } from '../../../../core/school-clock.service';
 import { ClassSummary, FullClass, MyWaitlistEntry } from '../../../../core/school.model';
 import { StudentApiService } from '../../../../core/student-api.service';
 import { actionRunner } from '../../../../shared/action-runner.utils';
-import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { formatInstant } from '../../../../shared/dates.utils';
 import { DialogService } from '../../../../shared/dialog.service';
 import { disciplineTint } from '../../../../shared/discipline-colour.utils';
@@ -57,11 +57,10 @@ export class WaitingListsComponent {
   }
 
   protected async leave(entry: MyWaitlistEntry): Promise<void> {
-    const sure = await confirm(this.dialogs, {
+    const sure = await confirmRemoval(this.dialogs, {
       title: this.translate.instant('waitlist.leaveTitle', { class: classTitle(entry.class) }),
       message: this.list.value()!.can_join ? 'waitlist.leaveHelp' : 'waitlist.leaveHelpSchool',
       confirm: 'waitlist.leave',
-      tone: 'danger',
     });
     if (sure) await this.action.run(() => this.api.leaveWaitlist(entry.id), 'waitlist.left');
   }

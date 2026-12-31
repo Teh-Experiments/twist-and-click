@@ -281,6 +281,10 @@ describe('SessionService calls', () => {
     req.flush({ user });
     expect(await login).toEqual(user);
     expect(service.user()).toEqual(user);
+    // Whether the school can send emails is only told to managers, so it is asked for now.
+    http.expectOne('api/session').flush({ school: { name: 'Swing', mail_configured: false } });
+    await new Promise((r) => setTimeout(r));
+    expect(service.school()?.mail_configured).toBe(false);
   });
 
   it('waits for the code when the account uses an authenticator app', async () => {
@@ -303,6 +307,7 @@ describe('SessionService calls', () => {
     req.flush({ user });
     expect(await code).toEqual(user);
     expect(service.user()).toEqual(user);
+    http.expectOne('api/session').flush({ school: null });
   });
 
   it('saves the language chosen in the profile', async () => {

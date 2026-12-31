@@ -1,0 +1,10 @@
+<app-page-header
+  [title]="(gone() ? goneTitle() : list()) | translate"
+  [back]="back()"
+  [backLabel]="list()"
+/>
+@if (gone()) {
+  <p class="text-muted-foreground" data-testid="gone">{{ goneHelp() | translate }}</p>
+} @else {
+  <app-load-failed [error]="error()" (retry)="retry.emit()" />
+}

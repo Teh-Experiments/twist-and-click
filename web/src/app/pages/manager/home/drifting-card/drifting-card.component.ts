@@ -54,9 +54,7 @@ export class DriftingCardComponent {
       last: this.lastDanced(s),
     }));
   });
-  protected readonly more = computed(() =>
-    this.all() ? 0 : Math.max(0, (this.list.value()?.data.length ?? 0) - SHOWN),
-  );
+  protected readonly first = SHOWN;
 
   private reason(r: DriftReason): string {
     const { key, params } = driftText(r);
@@ -72,6 +70,16 @@ export class DriftingCardComponent {
     return this.translate.instant('drifting.lastDanced', { date }) as string;
   }
 
+  /** Pressed by mistake: back on the list. */
+  private async undo(s: DriftingStudent): Promise<void> {
+    try {
+      await this.api.reachedOut(s.id, false);
+      await this.list.reload();
+    } catch (err) {
+      this.notify.error(err);
+    }
+  }
+
   /** A manager got in touch: off the list for a month. */
   protected async reachedOut(s: DriftingStudent): Promise<void> {
     this.busy.set(s.id);
@@ -80,7 +88,7 @@ export class DriftingCardComponent {
       this.list.value.update((l) =>
         l ? { data: l.data.filter((x) => x.id !== s.id), reached_out: l.reached_out + 1 } : l,
       );
-      this.notify.success('drifting.done', { name: s.name });
+      this.notify.undoable('drifting.done', { name: s.name }, () => this.undo(s));
     } catch (err) {
       this.notify.error(err);
     } finally {

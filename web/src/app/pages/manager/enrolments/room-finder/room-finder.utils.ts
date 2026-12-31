@@ -1,4 +1,5 @@
 import { ClassWithCounts } from '../../../../core/school.model';
+import { AsText } from '../../../../shared/address-filter.utils';
 import { isFull } from '../full-class/full-class.utils';
 
 export type FinderRole = 'leader' | 'follower';
@@ -8,6 +9,19 @@ export interface RoomSearch {
   levelId: number | null;
   role: FinderRole | null;
 }
+
+/** The search in the page's address: the level's id and the role, `12.leader`, either left out for any. */
+export const SEARCH: AsText<RoomSearch> = {
+  read: (text) => {
+    const [level, role] = (text ?? '').split('.');
+    return {
+      levelId: Number(level) || null,
+      role: role === 'leader' || role === 'follower' ? role : null,
+    };
+  },
+  write: ({ levelId, role }) =>
+    levelId || role ? [levelId ?? '', role].filter((part) => part !== null).join('.') : null,
+};
 
 /** How one more student would suit a class. */
 export type RoomFit = 'needed' | 'room' | 'uneven' | 'full';

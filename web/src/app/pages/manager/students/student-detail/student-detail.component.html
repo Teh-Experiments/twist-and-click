@@ -220,12 +220,12 @@
       }
     }
   } @else if (loaded.failed()) {
-    <app-page-header
-      [title]="'students.title' | translate"
+    <app-page-failed
       back="/manager/students"
-      backLabel="students.title"
+      list="students.title"
+      [error]="loaded.error()"
+      (retry)="loaded.reload()"
     />
-    <app-load-failed [error]="loaded.error()" (retry)="loaded.reload()" />
   } @else {
     <div class="flex flex-col gap-4">
       <hlm-skeleton class="h-8 w-1/2" />

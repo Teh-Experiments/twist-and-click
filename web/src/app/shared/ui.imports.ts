@@ -14,6 +14,8 @@ import { TicketComponent } from './ui/ticket/ticket.component';
 import { LoadFailedComponent } from './ui/load-failed/load-failed.component';
 import { ListSkeletonComponent } from './ui/list-skeleton/list-skeleton.component';
 import { PageHeaderComponent } from './ui/page-header/page-header.component';
+import { PageFailedComponent } from './ui/page-failed/page-failed.component';
+import { ShowAllComponent } from './ui/show-all/show-all.component';
 import { StatusBadgeComponent } from './ui/status-badge/status-badge.component';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 
@@ -30,6 +32,8 @@ export const UI = [
   EmptyStateComponent,
   ListSkeletonComponent,
   LoadFailedComponent,
+  PageFailedComponent,
+  ShowAllComponent,
   IconCircleComponent,
   NumberTileComponent,
   DateCircleComponent,

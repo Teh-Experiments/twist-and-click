@@ -65,6 +65,7 @@ class TermChangeTest extends SmallSchoolTestCase
             ->assertJsonPath('term.name', 'Winter')->assertJsonPath('next', null)->assertJsonPath('mail_configured', false);
         $rows = collect($res->json('students'));
         $this->assertSame([['Ana', true], ['Ben', false], ['Eva', null]], $rows->map(fn ($s) => [$s['name'], $s['going_on']])->all());
+        $this->assertSame([$this->ana->email, $this->ana->phone], [$rows[0]['email'], $rows[0]['phone']]);
         $this->assertSame([['Lindy hop', 'follower', true], ['Solo jazz', null, false]],
             array_map(fn ($c) => [$c['class']['discipline']['name'], $c['role'], $c['runs']], $rows[2]['classes']));
 

@@ -3,7 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { CouplesApiService } from '../../../core/couples-api.service';
 import { LanguageService } from '../../../core/language.service';
 import { DanceRole, PartnerRequestToApprove } from '../../../core/school.model';
-import { confirm } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirm, confirmRemoval } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../../../shared/dialog.service';
 import { SelectComponent } from '../../../shared/forms/select/select.component';
 import { keyedOptions } from '../../../shared/forms/select/select.utils';
@@ -32,7 +32,7 @@ export class PartnerRequestsComponent {
   private readonly dialogs = inject(DialogService);
   private readonly translate = inject(TranslateService);
 
-  /** Rows shown before "Show more"; all of them if not given. */
+  /** Rows shown before "Show all"; all of them if not given. */
   readonly rowsShown = input<number>();
   /** Emitted after approving or declining one: the class may have a new couple, or a new student. */
   readonly answered = output<void>();
@@ -64,9 +64,7 @@ export class PartnerRequestsComponent {
     this.all() ? this.rows() : this.rows().slice(0, this.rowsShown()),
   );
   /** How many the button shows or hides. */
-  protected readonly hidden = computed(() =>
-    Math.max(0, this.rows().length - (this.rowsShown() ?? Infinity)),
-  );
+  protected readonly hasMore = computed(() => this.rows().length > (this.rowsShown() ?? Infinity));
 
   protected pickRole(id: number, role: DanceRole): void {
     this.picked.update((p) => ({ ...p, [id]: role }));
@@ -89,13 +87,12 @@ export class PartnerRequestsComponent {
   /** Who asked hears of it, and the partner too, so never with a slip of the finger. */
   protected async reject(r: PartnerRequestToApprove): Promise<void> {
     const names = { one: r.student.name, other: r.partner?.name ?? r.partner_email };
-    const sure = await confirm(this.dialogs, {
+    const sure = await confirmRemoval(this.dialogs, {
       title: this.translate.instant('partners.rejectTitle', names),
       message: r.partner
         ? 'partners.rejectHelp'
         : this.translate.instant('partners.rejectHelpOne', { name: r.student.name }),
       confirm: 'partners.decline',
-      tone: 'danger',
     });
     if (!sure) return;
     const done = await this.action.run(() => this.api.reject(r.id), 'partners.rejected');

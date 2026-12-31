@@ -1,6 +1,6 @@
 import { Component, booleanAttribute, inject, input, output } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { confirm } from '../confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../dialog.service';
 import { UI } from '../ui.imports';
 import { TwoFactorOffService } from './two-factor-off.service';
@@ -34,11 +34,10 @@ export class TwoFactorOffComponent {
 
   protected async turnOff(): Promise<void> {
     const { id, name } = this.user();
-    const ok = await confirm(this.dialogs, {
+    const ok = await confirmRemoval(this.dialogs, {
       title: this.translate.instant('twoFactorOff.title', { name }),
       message: 'twoFactorOff.message',
       confirm: 'twoFactorOff.confirm',
-      tone: 'danger',
     });
     if (!ok) return;
     if (await this.action.run(() => this.api.turnOff(id), 'twoFactorOff.done')) this.done.emit();
