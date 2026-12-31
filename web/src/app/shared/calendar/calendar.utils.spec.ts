@@ -2,7 +2,6 @@ import { calendarSession, classSummary, danceClass, term } from '../../../testin
 import { weekDays } from './calendar.utils';
 
 describe('weekDays', () => {
-
   it('lays out the seven days of the week with their sessions', () => {
     const days = weekDays(
       '2026-12-21',
@@ -47,8 +46,7 @@ describe('weekDays', () => {
       ],
     };
     const ids = (monday: string) =>
-      weekDays(monday, [], 'en', plan)
-        .map((d) => d.planned.map((c) => c.id));
+      weekDays(monday, [], 'en', plan).map((d) => d.planned.map((c) => c.id));
     expect(ids('2026-12-28')).toEqual([[], [1], [], [], [], [], []]);
     expect(ids('2027-01-04')).toEqual([[], [2], [], [1], [], [], []]);
     const moved = weekDays('2027-01-04', [], 'en', plan)[3].planned[0];

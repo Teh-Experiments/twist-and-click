@@ -61,7 +61,8 @@ test('a student waits for a full class and gets the place someone leaves', async
   await leave(follower);
   // Near the end of a term they may be in the next one already, which is where the place is then.
   await page.goto(`/manager/enrolments?inTerm=${shag.term}&openClass=${shag.id}`);
-  await expect(roster.getByRole('listitem').first()).toBeVisible();
+  // A name: while the list loads, it has empty rows.
+  await expect(roster.getByRole('link').first()).toBeVisible();
   const again = roster
     .getByRole('listitem')
     .filter({ has: page.getByRole('link', { name, exact: true }) })
