@@ -64,18 +64,20 @@ describe('ActivityCardComponent', () => {
 
   it('lists who did what, when (school time) and from where, with the worrying ones in red', async () => {
     const { el } = await render([
+      event(3, { action: 'too_many_reads' }),
       event(2, { action: 'backup_downloaded', detail: 'backup-1.jsonl.gz' }),
       event(1, { user: null, ip: null }),
     ]);
     const rows = el.querySelectorAll('li');
-    expect(rows).toHaveLength(2);
-    expect(textOf(rows[0])).toContain('Marta · settings.activity.action.backup_downloaded');
-    expect(textOf(rows[0])).toContain('(backup-1.jsonl.gz)');
-    expect(textOf(rows[0])).toContain('203.0.113.7');
-    expect(textOf(rows[0])).toContain('10:30');
+    expect(rows).toHaveLength(3);
     expect(rows[0].querySelector('.text-destructive')).not.toBeNull();
-    expect(textOf(rows[1])).toContain('settings.activity.someone');
-    expect(rows[1].querySelector('.text-destructive')).toBeNull();
+    expect(textOf(rows[1])).toContain('Marta · settings.activity.action.backup_downloaded');
+    expect(textOf(rows[1])).toContain('(backup-1.jsonl.gz)');
+    expect(textOf(rows[1])).toContain('203.0.113.7');
+    expect(textOf(rows[1])).toContain('10:30');
+    expect(rows[1].querySelector('.text-destructive')).not.toBeNull();
+    expect(textOf(rows[2])).toContain('settings.activity.someone');
+    expect(rows[2].querySelector('.text-destructive')).toBeNull();
   });
 
   it('shows the first ten, and the rest on request', async () => {

@@ -68,7 +68,7 @@ Route::middleware('web')->group(function () {
             Route::post('two-factor', [TwoFactorLoginController::class, 'store'])->middleware(['not-demo', 'throttle:10,1,two-factor-login']);
         });
 
-        Route::middleware(['auth', 'throttle:writes'])->group(function () {
+        Route::middleware(['auth', 'throttle:reads', 'throttle:writes'])->group(function () {
             // Open while a database update is pending, so a manager can run it.
             Route::middleware(['role:manager', 'two-step'])->prefix('manager/system')->group(__DIR__.'/manager-system.php');
 

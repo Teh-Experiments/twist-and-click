@@ -988,6 +988,7 @@
         "login": "ha entrado",
         "login_failed": "ha escrito una contraseña incorrecta",
         "two_factor_failed": "ha escrito un código de dos pasos incorrecto",
+        "too_many_reads": "ha pedido muchas más páginas de las que puede ver una persona, quizá con un programa",
         "password_changed": "ha cambiado su contraseña",
         "password_reset": "ha puesto una contraseña nueva desde un enlace por correo",
         "email_changed": "ha cambiado su correo",
