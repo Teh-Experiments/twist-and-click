@@ -167,14 +167,17 @@ export class TermPricesComponent {
       const classes = Math.min(7, Math.max(1, ...m.bundles.map((b) => Number(b.classes) || 0)) + 1);
       return { ...m, bundles: [...m.bundles, { name: '', classes, prices: byUnit([]) }] };
     });
+    this.form.bundles().markAsDirty();
   }
 
   protected removeBundle(index: number): void {
     this.model.update((m) => ({ ...m, bundles: m.bundles.filter((_, i) => i !== index) }));
+    this.form.bundles().markAsDirty();
   }
 
   protected pick(unit: PriceUnit): void {
     this.model.update((m) => ({ ...m, price_unit: unit }));
+    this.form.price_unit().markAsDirty();
   }
 
   /** What a single class costs unless the class says another price. */

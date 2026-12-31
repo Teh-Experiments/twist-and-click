@@ -93,14 +93,14 @@ describe('PartnerRequestsComponent', () => {
     const { el, fixture } = await render(...[1, 2, 3].map((id) => partnerRequestToApprove({ id })));
     const rows = () => el.querySelectorAll('[data-testid=partner-request]').length;
     expect(rows()).toBe(3);
-    expect(el.querySelector('[data-testid=more-requests]')).toBeNull();
+    expect(el.querySelector('[data-testid=show-all]')).toBeNull();
     fixture.componentRef.setInput('rowsShown', 2);
     await settle(fixture);
     expect(rows()).toBe(2);
-    clickButton(el, 'dashboard.moreAttention');
+    clickButton(el, 'common.showAll');
     await settle(fixture);
     expect(rows()).toBe(3);
-    clickButton(el, 'dashboard.lessAttention');
+    clickButton(el, 'common.showFewer');
     await settle(fixture);
     expect(rows()).toBe(2);
   });

@@ -11,6 +11,7 @@
     <div hlmField>
       <label hlmFieldLabel for="place-term">{{ 'enrolments.term' | translate }}</label>
       <app-select id="place-term" [formField]="form.term" [options]="termOptions" />
+      <app-field-error [field]="form.term" />
       @if (over(); as text) {
         <p class="text-muted-foreground text-sm" role="status" data-testid="over">
           {{ text.key | translate: text.params }}
@@ -26,22 +27,22 @@
           [options]="roleOptions"
           [placeholder]="'enrolments.pickRole' | translate"
         />
+        <app-field-error [field]="form.role" />
       </div>
     }
-    <label class="flex items-start gap-3 text-sm" for="place-notify">
-      <hlm-checkbox inputId="place-notify" [formField]="form.notify" class="mt-0.5" />
-      <span>
-        <span class="block font-medium">{{ 'enrolments.moveNotify' | translate }}</span>
-        <span class="text-muted-foreground block">{{ 'waitlist.notifyHint' | translate }}</span>
-      </span>
-    </label>
+    <app-tell-box
+      inputId="place-notify"
+      [formField]="form.notify"
+      label="enrolments.moveNotify"
+      hint="waitlist.notifyHint"
+    />
     <app-form-error [text]="error()" />
   </div>
   <div hlmDialogFooter>
     <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
       {{ 'common.cancel' | translate }}
     </button>
-    <button hlmBtn type="submit" [disabled]="form().submitting() || form().invalid()">
+    <button hlmBtn type="submit" [disabled]="held()">
       {{ 'waitlist.giveDo' | translate }}
     </button>
   </div>

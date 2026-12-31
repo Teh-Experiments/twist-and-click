@@ -29,7 +29,7 @@ class TermChangeController extends Controller
             /** @var array{id: int, name: string, starts_on: string, ends_on: string, period: 'monthly'|'bimonthly'|'quarterly'}|null */
             'next' => $next,
             'mail_configured' => SchoolMail::configured(),
-            /** @var list<array{id: int, name: string, going_on: bool|null, enrolled: bool, reminded_at: string|null, classes: list<array{class: ClassSummary, role: 'leader'|'follower'|'both'|null, runs: bool, enrolled: bool, added_later: bool}>}> */
+            /** @var list<array{id: int, name: string, email: string, phone: string|null, going_on: bool|null, enrolled: bool, reminded_at: string|null, classes: list<array{class: ClassSummary, role: 'leader'|'follower'|'both'|null, runs: bool, enrolled: bool, added_later: bool}>}> */
             'students' => $term ? $this->change->students($term, $next) : [],
         ]);
     }

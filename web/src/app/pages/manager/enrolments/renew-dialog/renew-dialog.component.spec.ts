@@ -12,6 +12,7 @@ import {
   textOf,
   later,
 } from '../../../../../testing/providers';
+import { UnsavedService } from '../../../../shared/unsaved/unsaved.service';
 import { RenewDialogComponent } from './renew-dialog.component';
 
 describe('RenewDialogComponent', () => {
@@ -128,5 +129,17 @@ describe('RenewDialogComponent', () => {
     await settle(fixture);
     expect(textOf(el)).toContain('Ana');
     expect(textOf(el)).not.toContain('errors.unknown');
+  });
+
+  it('asks before ticks are lost, not when they are as they were', async () => {
+    const { fixture, box } = await render();
+    const loses = () => TestBed.inject(UnsavedService)['loses']();
+    expect(loses()).toBe(false);
+    box('student-1').click();
+    await settle(fixture);
+    expect(loses()).toBe(true);
+    box('student-1').click();
+    await settle(fixture);
+    expect(loses()).toBe(false);
   });
 });

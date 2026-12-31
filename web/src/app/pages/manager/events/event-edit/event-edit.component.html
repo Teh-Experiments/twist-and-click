@@ -89,7 +89,7 @@
                   [variant]="model().place === p ? 'default' : 'outline'"
                   [attr.aria-checked]="model().place === p"
                   [disabled]="p === 'room' && !rooms().length"
-                  (click)="form.place().value.set($any(p))"
+                  (click)="setPlace($any(p))"
                 >
                   {{ 'events.form.place.' + p | translate }}
                 </button>
@@ -176,15 +176,12 @@
         <app-event-card [event]="preview()" [today]="today()" />
 
         <div class="bg-card flex flex-col gap-3 rounded-card border-[1.5px] p-4">
-          <div hlmField orientation="horizontal">
-            <hlm-checkbox inputId="ev-notify" [formField]="form.notify" />
-            <label hlmFieldLabel for="ev-notify" class="font-normal">{{
-              'events.form.notify' | translate
-            }}</label>
-          </div>
-          <p class="text-muted-foreground -mt-1 text-xs">
-            {{ 'events.form.notifyHint' | translate }}
-          </p>
+          <app-tell-box
+            inputId="ev-notify"
+            [formField]="form.notify"
+            label="events.form.notify"
+            hint="events.form.notifyHint"
+          />
           @if (state() === 'published') {
             <button hlmBtn type="submit" [disabled]="busy()" (click)="target.set('published')">
               {{ 'common.save' | translate }}

@@ -17,6 +17,7 @@ import { loader } from '../../../../shared/loader.utils';
 import { countKey } from '../../../../shared/labels.utils';
 import { UI } from '../../../../shared/ui.imports';
 import { coverGroups } from './cover-dialog.utils';
+import { TellBoxComponent } from '../../../../shared/forms/tell-box/tell-box.component';
 
 /**
  * Fills the role a date is short of by hand: the students who suit the class
@@ -27,7 +28,7 @@ import { coverGroups } from './cover-dialog.utils';
   selector: 'app-cover-dialog',
   // The dialog frame spaces its direct children; this host is its only child.
   host: { class: 'flex min-w-0 flex-col gap-6' },
-  imports: [UI, FORM, HlmDialogImports, HlmInputGroupImports],
+  imports: [UI, FORM, HlmDialogImports, HlmInputGroupImports, TellBoxComponent],
   templateUrl: './cover-dialog.component.html',
   styleUrl: './cover-dialog.component.scss',
 })
@@ -58,10 +59,10 @@ export class CoverDialogComponent {
   protected readonly groups = computed(() =>
     coverGroups(this.options.value()?.students ?? [], this.search(), this.everyone()),
   );
-  /** Students not shown until they are asked for. */
-  protected readonly hidden = computed(() => {
-    const shown = this.groups().reduce((n, g) => n + g.students.length, 0);
-    return this.search().trim() ? 0 : (this.options.value()?.students.length ?? 0) - shown;
+  /** Only those who suit the class show at first, when there are any. */
+  protected readonly canFold = computed(() => {
+    const good = this.options.value()?.students.filter((s) => s.fit === 'good').length;
+    return !this.search().trim() && !!good && good < this.options.value()!.students.length;
   });
 
   /** "Advanced · Follower · other role". */

@@ -35,18 +35,18 @@ describe('AttentionListComponent', () => {
     const detail = el.querySelector<HTMLElement>('.line-clamp-3')!;
     expect(textOf(detail)).toBe('Leaders short: 1');
     expect(detail.className).not.toContain('truncate');
-    expect(el.querySelector('[data-testid="more-attention"]')).toBeNull();
+    expect(el.querySelector('[data-testid=show-all]')).toBeNull();
   });
 
   it('shows five rows, and the rest when asked', () => {
     const { fixture, el } = render([1, 2, 3, 4, 5, 6, 7].map((n) => item(n)));
     expect(el.querySelectorAll('li')).toHaveLength(5);
-    const more = el.querySelector<HTMLButtonElement>('[data-testid="more-attention"]')!;
-    expect(textOf(more)).toContain('dashboard.moreAttention');
+    const more = el.querySelector<HTMLButtonElement>('[data-testid=show-all]')!;
+    expect(textOf(more)).toContain('common.showAll');
     more.click();
     fixture.detectChanges();
     expect(el.querySelectorAll('li')).toHaveLength(7);
-    expect(textOf(more)).toContain('dashboard.lessAttention');
+    expect(textOf(more)).toContain('common.showFewer');
     expect(more.getAttribute('aria-expanded')).toBe('true');
   });
 });

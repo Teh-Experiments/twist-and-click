@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../../core/language.service';
@@ -59,11 +58,6 @@ export class ClassPageComponent {
     { keep: true, whenBack: true },
   );
   protected readonly data = computed(() => this.page.value() ?? null);
-  /** Not one of theirs, or gone: trying again would not help. */
-  protected readonly notFound = computed(() => {
-    const err = this.page.error();
-    return err instanceof HttpErrorResponse && err.status === 404;
-  });
 
   protected readonly title = computed(() => {
     const c = this.data()?.enrolment.class;

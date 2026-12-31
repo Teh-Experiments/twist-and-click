@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
-import { Router } from '@angular/router';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
+import { AddressService } from '../../../core/address.service';
 import { SettingsApiService } from '../../../core/settings-api.service';
 import { SystemApiService } from '../../../core/system-api.service';
 import { UI } from '../../../shared/ui.imports';
@@ -39,7 +39,7 @@ type Section = (typeof SECTIONS)[number];
 export class SettingsComponent {
   private readonly settingsApi = inject(SettingsApiService);
   private readonly systemApi = inject(SystemApiService);
-  private readonly router = inject(Router);
+  private readonly address = inject(AddressService);
 
   /** From the ?section= query parameter. */
   readonly section = input<string>();
@@ -59,6 +59,7 @@ export class SettingsComponent {
 
   protected select(section: string): void {
     if (section === this.current()) return;
-    this.router.navigate([], { queryParams: { section }, replaceUrl: true });
+    // The emails' filter belongs to the section they leave.
+    this.address.write({ section, outbox: null });
   }
 }

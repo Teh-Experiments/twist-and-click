@@ -40,7 +40,6 @@ test('the school notes an absence, and the student uses the recovery it gives', 
   // The student comes after all: the absence goes, and its recovery with it.
   await page.goto(`/manager/sessions/${date.id}`);
   await row.getByRole('button', { name: 'Quitar ausencia' }).click();
-  await dialog.getByRole('button', { name: 'Quitar ausencia' }).click();
   // By their own link: a partner's row names them too.
   await expect(coming.filter({ has: page.getByRole('link', { name }) })).toHaveCount(1);
 });

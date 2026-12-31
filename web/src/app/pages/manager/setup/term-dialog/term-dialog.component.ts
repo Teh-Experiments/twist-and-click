@@ -10,15 +10,15 @@ import { NotifyService } from '../../../../core/notify.service';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { changesOf } from '../../../../shared/changes.utils';
 import { askFirst } from '../../../../shared/confirm-dialog/ask-first.utils';
+import { REMOVED, dialogAction } from '../../../../shared/dialog-action.utils';
 import {
   DialogService,
   holdDialogWhile,
   injectDialogData,
   injectDialogRef,
 } from '../../../../shared/dialog.service';
-import { FORM_REMOVE } from '../../../../shared/form-dialog/form-dialog.component';
 import { FORM } from '../../../../shared/form.imports';
-import { focusFirstError, sendForm } from '../../../../shared/forms/form-errors.utils';
+import { sendForm } from '../../../../shared/forms/form-errors.utils';
 import { keyedOptions } from '../../../../shared/forms/select/select.utils';
 import { className, countKey, weeklyStart } from '../../../../shared/labels.utils';
 import { loader } from '../../../../shared/loader.utils';
@@ -29,6 +29,8 @@ interface TermDialogData {
   term?: Term;
   /** What a new one starts with. */
   value?: Partial<Term>;
+  /** Asks, and deletes the one being edited. */
+  remove?: () => Promise<boolean>;
 }
 
 const PERIODS = ['monthly', 'bimonthly', 'quarterly'] as const;
@@ -36,8 +38,8 @@ const PERIODS = ['monthly', 'bimonthly', 'quarterly'] as const;
 /**
  * A term's name, dates and length and, folded under them, how many students
  * each class takes in it (empty: what its room holds). A new term starts with
- * the numbers of the latest one. Closes with the saved term, or FORM_REMOVE
- * to delete it.
+ * the numbers of the latest one. Closes with the saved term, or REMOVED
+ * once it is deleted.
  */
 @Component({
   selector: 'app-term-dialog',
@@ -49,17 +51,17 @@ const PERIODS = ['monthly', 'bimonthly', 'quarterly'] as const;
 })
 export class TermDialogComponent {
   protected readonly data = injectDialogData<TermDialogData>();
-  protected readonly ref = injectDialogRef<Term | typeof FORM_REMOVE>();
-  protected readonly held = holdDialogWhile(() => this.form().submitting());
+  protected readonly ref = injectDialogRef<Term | typeof REMOVED>();
+  protected readonly held = holdDialogWhile(() => this.removing.busy() || this.form().submitting());
   private readonly api = inject(SetupApiService);
   private readonly dialogs = inject(DialogService);
   private readonly notify = inject(NotifyService);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
-  protected readonly remove = FORM_REMOVE;
   protected readonly countKey = countKey;
   protected readonly periods = keyedOptions(PERIODS, 'setup.term.periods.');
   protected readonly error = signal('');
+  private readonly removing = dialogAction(this.error);
   /** The list of classes is unfolded. */
   protected readonly unfolded = signal(false);
 
@@ -94,10 +96,9 @@ export class TermDialogComponent {
     {
       submission: {
         action: (f) => sendForm(f, this.error, this.translate, () => this.save()),
-        onInvalid: (f) => {
+        // The form then goes to what is missing, which can be in the folded list.
+        onInvalid: () => {
           if (this.form.limits().errorSummary().length) this.unfolded.set(true);
-          // Once the list is drawn unfolded.
-          setTimeout(() => focusFirstError(f));
         },
       },
     },
@@ -140,6 +141,10 @@ export class TermDialogComponent {
     return { ...changesOf(term, this.before), ...(changed.length ? { limits: changed } : {}) };
   }
 
+  protected remove(action: () => Promise<boolean>): Promise<void> {
+    return this.removing.run(action, () => this.ref.close(REMOVED));
+  }
+
   private async save(): Promise<void> {
     const term = this.toSave();
     const { id } = this.data.term ?? {};
@@ -157,10 +162,10 @@ export class TermDialogComponent {
   }
 }
 
-/** Opens the dialog; resolves with the saved term, FORM_REMOVE, or undefined if cancelled. */
+/** Opens the dialog; resolves with the saved term, REMOVED, or undefined if cancelled. */
 export function openTerm(
   dialogs: DialogService,
   data: TermDialogData,
-): Promise<Term | typeof FORM_REMOVE | undefined> {
+): Promise<Term | typeof REMOVED | undefined> {
   return dialogs.open(TermDialogComponent, data);
 }

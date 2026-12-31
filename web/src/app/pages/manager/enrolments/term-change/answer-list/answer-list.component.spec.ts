@@ -113,7 +113,7 @@ describe('AnswerListComponent', () => {
   it('searches every group', async () => {
     const { fixture, el } = await render();
     const box = el.querySelector<HTMLInputElement>('input')!;
-    box.value = 'eva';
+    box.value = 'eva@';
     box.dispatchEvent(new Event('input'));
     await settle(fixture);
     expect(textOf(el)).toContain('Eva');

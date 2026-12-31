@@ -8,6 +8,7 @@ import {
   HlmDialogImports,
   HlmDialogService,
   HlmDialogTrigger,
+  askBeforeDismiss,
   dialogHeld,
   holdDialog,
 } from './index';
@@ -211,5 +212,46 @@ describe('HlmDialog', () => {
     const contents = document.querySelectorAll('[data-slot="dialog-content"]');
     expect(contents[contents.length - 1].querySelector('button')).toBeNull();
     bare.close();
+  });
+
+  it('askBeforeDismiss closes only on a yes, and asks once at a time', async () => {
+    const ref = openBody();
+    const answers: ((yes: boolean) => void)[] = [];
+    const mayClose = vi.fn(() => new Promise<boolean>((done) => answers.push(done)));
+    askBeforeDismiss(ref, mayClose);
+    ref.dismiss('escape');
+    ref.dismiss('escape');
+    expect(mayClose).toHaveBeenCalledOnce();
+    answers[0](false);
+    await settle();
+    expect(ref.open).toBe(true);
+    ref.dismiss('escape');
+    answers[1](true);
+    await settle();
+    expect(ref.open).toBe(false);
+    ref.dismiss('escape');
+    expect(mayClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('askBeforeDismiss does not ask about a dialog held open', () => {
+    const ref = openBody();
+    const mayClose = vi.fn();
+    askBeforeDismiss(ref, mayClose);
+    holdDialog(ref, true);
+    ref.dismiss('escape');
+    expect(mayClose).not.toHaveBeenCalled();
+    ref.close();
+  });
+
+  it('asks before the X closes it, as before Escape', async () => {
+    const ref = TestBed.inject(HlmDialogService).open(Body);
+    await settle();
+    const mayClose = vi.fn().mockResolvedValue(false);
+    askBeforeDismiss(ref, mayClose);
+    document.querySelector<HTMLElement>('[data-slot="dialog-close"]')!.click();
+    await settle();
+    expect(mayClose).toHaveBeenCalledOnce();
+    expect(ref.open).toBe(true);
+    ref.close();
   });
 });

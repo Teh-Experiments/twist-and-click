@@ -11,8 +11,9 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
+import { AddressService } from '../../../core/address.service';
 import { DialogService } from '../../../shared/dialog.service';
 import { FORM } from '../../../shared/form.imports';
 import { UI } from '../../../shared/ui.imports';
@@ -33,11 +34,12 @@ import { isFull, placesText } from './full-class/full-class.utils';
 import { PartnerRequestsComponent } from '../partner-requests/partner-requests.component';
 import { RenewDialogComponent, RenewDialogData } from './renew-dialog/renew-dialog.component';
 import { RoomFinderComponent } from './room-finder/room-finder.component';
-import { RoomSearch } from './room-finder/room-finder.utils';
+import { SEARCH } from './room-finder/room-finder.utils';
 import { RosterComponent } from './roster/roster.component';
 import { showSkipped } from './skipped-dialog/skipped-dialog.component';
 import { SchoolClockService } from '../../../core/school-clock.service';
 import { optionsFrom } from '../../../shared/forms/select/select.utils';
+import { SWITCH, addressFilter } from '../../../shared/address-filter.utils';
 
 /**
  * Enrolments for one term: every class with its numbers per role, and its
@@ -66,7 +68,7 @@ export class EnrolmentsComponent {
   private readonly clock = inject(SchoolClockService);
   private readonly dialogs = inject(DialogService);
   private readonly notify = inject(NotifyService);
-  private readonly router = inject(Router);
+  private readonly address = inject(AddressService);
   private readonly language = inject(LanguageService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -112,8 +114,8 @@ export class EnrolmentsComponent {
   protected readonly countKey = countKey;
   protected readonly places = placesText;
   protected readonly full = isFull;
-  protected readonly onlyUnbalanced = signal(false);
-  protected readonly onlyWaited = signal(false);
+  protected readonly onlyUnbalanced = addressFilter('unbalanced', SWITCH);
+  protected readonly onlyWaited = addressFilter('waited', SWITCH);
   protected readonly waitedCount = computed(() => this.classes().filter((c) => c.waiting).length);
   /** Nobody waits for a term that is over. */
   protected readonly termOver = computed(() => (this.term()?.ends_on ?? '') < this.clock.today());
@@ -125,7 +127,7 @@ export class EnrolmentsComponent {
   );
 
   /** The level and role of a student someone asks about. */
-  protected readonly search = signal<RoomSearch>({ levelId: null, role: null });
+  protected readonly search = addressFilter('place', SEARCH);
   protected readonly searching = computed(() => !!this.search().levelId || !!this.search().role);
   protected readonly weekdays = computed(() => weekdayNames(this.language.current()));
 
@@ -149,20 +151,12 @@ export class EnrolmentsComponent {
   protected pickTerm(id: number | null): void {
     if (!id || id === this.termId()) return;
     this.termId.set(id);
-    this.writeAddress({ inTerm: id === this.currentTerm()?.id ? null : id, openClass: null });
-  }
-
-  /** The term and the last class opened, so coming back from a student finds them. */
-  private writeAddress(queryParams: { inTerm?: number | null; openClass: number | null }): void {
-    void this.router.navigate([], {
-      queryParams,
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    this.address.write({ inTerm: id === this.currentTerm()?.id ? null : id, openClass: null });
   }
 
   protected toggle(id: number): void {
-    this.writeAddress({ openClass: this.isOpen(id) ? null : id });
+    // So that coming back from a student finds the class open.
+    this.address.write({ openClass: this.isOpen(id) ? null : id });
     this.opened.add(id);
     this.expanded.update((set) => {
       const next = new Set(set);

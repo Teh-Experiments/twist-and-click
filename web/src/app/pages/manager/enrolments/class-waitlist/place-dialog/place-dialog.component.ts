@@ -22,6 +22,7 @@ import { sendForm } from '../../../../../shared/forms/form-errors.utils';
 import { keyedOptions, optionsFrom } from '../../../../../shared/forms/select/select.utils';
 import { ROLES, classLabel } from '../../../../../shared/labels.utils';
 import { firstTerm, fullFor, placeLabel } from '../waitlist-places.utils';
+import { TellBoxComponent } from '../../../../../shared/forms/tell-box/tell-box.component';
 
 export interface PlaceDialogData {
   entry: WaitlistEntry;
@@ -43,7 +44,7 @@ export interface Placed {
 @Component({
   selector: 'app-place-dialog',
   host: { class: 'flex flex-col gap-6' },
-  imports: [FORM, HlmButton, HlmDialogImports, TranslatePipe],
+  imports: [FORM, HlmButton, HlmDialogImports, TranslatePipe, TellBoxComponent],
   templateUrl: './place-dialog.component.html',
   styleUrl: './place-dialog.component.scss',
 })

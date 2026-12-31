@@ -351,8 +351,8 @@ describe('SessionDetailComponent', () => {
     expect(api.get).toHaveBeenCalledTimes(2);
   });
 
-  it('removes an absence and releases a spot after asking', async () => {
-    const { fixture, el, api, dialogs } = await render(sessionDetail(), [true, false, true]);
+  it('removes an absence, which the server asks about when it must, and releases a spot after asking', async () => {
+    const { fixture, el, api, dialogs } = await render(sessionDetail(), [false, true]);
     clickButton(el, 'session.removeAbsence');
     await settle(fixture);
     expect(api.removeAbsence).toHaveBeenCalledWith(70, false);

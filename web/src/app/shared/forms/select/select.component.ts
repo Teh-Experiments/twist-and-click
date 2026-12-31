@@ -1,5 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { booleanAttribute, Component, computed, inject, input, model, output } from '@angular/core';
+import {
+  booleanAttribute,
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+} from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 import { NgIcon } from '@ng-icons/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -12,6 +21,7 @@ import {
 } from '@spartan-ng/helm/select';
 import { classes } from '@spartan-ng/helm/utils';
 import { STRONG, Tone } from '../../ui/tone.utils';
+import { focusInside } from '../focus-inside.utils';
 
 /** One choice in an <app-select>. */
 export interface SelectOption<T = unknown> {
@@ -76,6 +86,7 @@ const SCROLL_FROM = 9;
   styleUrl: './select.component.scss',
 })
 export class SelectComponent<T = unknown> implements FormValueControl<T | null> {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly translator = inject(TranslateService);
   private static nextId = 0;
 
@@ -117,6 +128,11 @@ export class SelectComponent<T = unknown> implements FormValueControl<T | null> 
     classes(() =>
       this.variant() === 'inline' ? 'inline-block max-w-full' : 'block w-full min-w-0',
     );
+  }
+
+  /** For the form, which goes to the first field with an error. */
+  focus(options?: FocusOptions): void {
+    focusInside(this.host, options);
   }
 
   /** The button, which grows for an option of two lines. */

@@ -3,6 +3,7 @@ import { actionRunner } from '../../../../shared/action-runner.utils';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
+import { AddressService } from '../../../../core/address.service';
 import { LanguageService } from '../../../../core/language.service';
 import { NotifyService } from '../../../../core/notify.service';
 import { StudentsApiService } from '../../../../core/students-api.service';
@@ -21,7 +22,7 @@ import {
 import { SessionService } from '../../../../core/session.service';
 import { AbsenceListComponent } from '../../../../shared/absence-list/absence-list.component';
 import { RecoveriesComponent } from '../../../../shared/recoveries/recoveries.component';
-import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { formatDate, isoDateIn } from '../../../../shared/dates.utils';
 import { editEnrolmentDates } from '../../../../shared/enrolment-dates.utils';
 import { countKey } from '../../../../shared/labels.utils';
@@ -85,6 +86,7 @@ export class StudentDetailComponent {
   private readonly couples = inject(CouplesService);
   private readonly notify = inject(NotifyService);
   private readonly language = inject(LanguageService);
+  private readonly address = inject(AddressService);
   private readonly router = inject(Router);
   private readonly session = inject(SessionService);
   private readonly translate = inject(TranslateService);
@@ -114,12 +116,8 @@ export class StudentDetailComponent {
     const view = this.tabOf(tab);
     if (view === this.view()) return;
     this.view.set(view);
-    this.router.navigate([], {
-      // The term in the address belongs to the Statistics tab.
-      queryParams: { tab: view === 'details' ? null : view, term: null },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    // The term in the address belongs to the Statistics tab.
+    this.address.write({ tab: view === 'details' ? null : view, term: null });
   }
 
   private readonly clock = inject(SchoolClockService);
@@ -246,9 +244,7 @@ export class StudentDetailComponent {
     const data: MoveDialogData = { enrolment: e, student: this.student()! };
     const moved = await this.dialogs.open<Moved>(MoveDialogComponent, data);
     if (!moved) return;
-    const { emails } = moved;
-    if (emails && !emails.mail_configured) this.notify.failed('enrolments.movedMailOff');
-    else this.notify.success(emails?.sent ? 'enrolments.movedTold' : 'enrolments.moved');
+    this.notify.success(moved.emails?.sent ? 'enrolments.movedTold' : 'enrolments.moved');
     await this.loaded.reload();
   }
 
@@ -256,11 +252,10 @@ export class StudentDetailComponent {
   async setActive(s: Student, active: boolean): Promise<void> {
     if (
       !active &&
-      !(await confirm(this.dialogs, {
+      !(await confirmRemoval(this.dialogs, {
         title: this.translate.instant('students.deactivateConfirm', { name: s.name }),
         message: 'students.deactivateHelp',
         confirm: 'students.deactivate',
-        tone: 'danger',
       }))
     )
       return;

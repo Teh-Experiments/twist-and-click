@@ -27,6 +27,7 @@ import { loader } from '../../../../shared/loader.utils';
 import { LoadFailedComponent } from '../../../../shared/ui/load-failed/load-failed.component';
 import { usualRole } from '../../../../shared/usual-role.utils';
 import { FullClassComponent } from '../../enrolments/full-class/full-class.component';
+import { TellBoxComponent } from '../../../../shared/forms/tell-box/tell-box.component';
 
 export interface MoveDialogData {
   /** The class they leave. */
@@ -56,6 +57,7 @@ export interface Moved {
     HlmDialogImports,
     LoadFailedComponent,
     TranslatePipe,
+    TellBoxComponent,
   ],
   templateUrl: './move-dialog.component.html',
   styleUrl: './move-dialog.component.scss',

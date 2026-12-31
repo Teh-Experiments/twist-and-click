@@ -25,6 +25,18 @@ describe('NotifyService', () => {
     expect(spy).toHaveBeenCalledWith('Hecho', { duration: 4000 });
   });
 
+  it('offers to undo, which takes the message away', () => {
+    const shown = vi.spyOn(toast, 'success').mockReturnValue(5);
+    const dismissed = vi.spyOn(toast, 'dismiss').mockReturnValue(5);
+    const undo = vi.fn();
+    service.undoable('done', {}, undo);
+    const action = shown.mock.lastCall![1]!.action!;
+    expect(action.label).toBe('common.undo');
+    action.onClick(new MouseEvent('click'));
+    expect(dismissed).toHaveBeenCalledWith(5);
+    expect(undo).toHaveBeenCalledOnce();
+  });
+
   it('shows something worth knowing', () => {
     const spy = vi.spyOn(toast, 'info');
     service.info('done');

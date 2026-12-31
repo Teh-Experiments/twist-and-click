@@ -23,6 +23,11 @@ Set up the school in this order, because each step uses the one before:
 If you installed the example school, look at how it is set up, then remove it
 in **Settings > System > Remove example data**.
 
+On every screen, if you go away or close a window with changes you haven't
+saved, the app asks first; **Keep editing** leaves everything as it was.
+**Cancel** closes the window without asking. If **Save** finds something
+missing, it takes you to it.
+
 ## School
 
 **Disciplines and levels.** A discipline is a dance style, for example Lindy
@@ -505,9 +510,10 @@ School rules** (**Notice hours for a recovery**, 2 to 24 before the class).
 - A late notice is recorded but gives no recovery.
 - You can record or remove an absence at any time in the list of attendees of a
   class date, with **Note absence** and **Remove absence** (for example when a
-  student phones you). If the student has already used the recovery from that
-  notice, or someone has taken their place, the app tells you before removing
-  it.
+  student phones you). The app asks first when the student gave the notice
+  themselves, when they have already used its recovery, when someone has taken
+  their place, or when it couldn't be noted again as it was: it was in time and
+  would now count as late, or the class is cancelled.
 - Before a class, teachers can record the absence of a student who tells them in
   person. It counts as if the student gave notice at that moment.
 - With **I'll be away**, a student picks two dates and gives notice for all their
@@ -581,7 +587,7 @@ This is the first screen after logging in. On a phone it goes in this order:
   or with students who have none, late absence notices, open spots nobody has
   taken, classes with a place that someone on the waiting list wants, pending
   invitations, and email not being set up. Each class takes one line, today's
-  first, and **Show more** opens the rest. Click a line to go and sort it out.
+  first, and **Show all** opens the rest. Click a line to go and sort it out.
   When there is nothing, it says so.
 - **Partner requests**, when there are any: approve or decline them right there.
   See **Partner requests** in Enrolments.
@@ -593,7 +599,8 @@ This is the first screen after logging in. On a phone it goes in this order:
   classes in the last 4 weeks than in the 4 before, they are not in the next
   term yet when it starts within 14 days (once a quarter of the students are in
   it), or they were in the last term and not in this one. Email or call them
-  from there; **I got in touch** takes them off the list for a month. Students
+  from there; **I got in touch** takes them off the list for a month, and
+  **Undo** in the message that follows puts them back. Students
   on a pause are not listed, nor is anyone with an answer in **Change of term**
   for not being in the next one.
 - **Next days**: the following seven days, one line per class; a holiday takes

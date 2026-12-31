@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { HlmAccordionImports } from '@spartan-ng/helm/accordion';
 import { BoardKind } from '../../../core/models/board.model';
 import { BulletinBoardService } from '../../../core/bulletin-board.service';
@@ -13,11 +13,18 @@ import { stylesOf } from './board.utils';
 import { OwnPostComponent } from './own-post/own-post.component';
 import { PostCardComponent } from './post-card/post-card.component';
 import { PostDialogComponent } from './post-dialog/post-dialog.component';
+import { AsText, ID, addressFilter } from '../../../shared/address-filter.utils';
 
 const KINDS: readonly { kind: BoardKind; title: string }[] = [
   { kind: 'class', title: 'board.classPosts' },
   { kind: 'practice', title: 'board.practicePosts' },
 ];
+
+/** The kind in the page's address: the chips give a list of one, or none. */
+const KIND: AsText<BoardKind[]> = {
+  read: (text) => KINDS.filter((k) => k.kind === text).map((k) => k.kind),
+  write: ([kind]) => kind ?? null,
+};
 
 /**
  * The bulletin board: who said yes to the student and how to write to them,
@@ -41,14 +48,14 @@ export class StudentBoardComponent {
   );
 
   /** Only posts of this style; null for all. */
-  protected readonly style = signal<number | null>(null);
+  protected readonly style = addressFilter('style', ID);
   protected readonly styles = computed(() => stylesOf(this.store.posts()));
   protected readonly styleOptions = computed<SelectOption<number | null>[]>(() => [
     { value: null, key: 'board.allStyles' },
     ...this.styles().map((s) => ({ value: s.id, label: s.name, tint: disciplineTint(s) })),
   ]);
   /** Only posts of this kind; empty for both. */
-  protected readonly kind = signal<BoardKind[]>([]);
+  protected readonly kind = addressFilter('kind', KIND);
   protected readonly bothKinds = computed(
     () => new Set(this.store.posts().map((p) => p.kind)).size > 1,
   );

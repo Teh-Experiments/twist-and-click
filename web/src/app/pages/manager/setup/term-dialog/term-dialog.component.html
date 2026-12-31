@@ -77,7 +77,7 @@
   }
   <app-form-error [text]="error()" />
   <div hlmDialogFooter>
-    @if (data.term) {
+    @if (data.remove; as action) {
       <button
         hlmBtn
         variant="ghost"
@@ -85,7 +85,7 @@
         data-testid="form-remove"
         class="text-destructive hover:text-destructive hover:bg-destructive-soft! sm:me-auto"
         [disabled]="held()"
-        (click)="ref.close(remove)"
+        (click)="remove(action)"
       >
         {{ 'common.delete' | translate }}
       </button>
@@ -93,7 +93,7 @@
     <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
       {{ 'common.cancel' | translate }}
     </button>
-    <button hlmBtn type="submit" [disabled]="form().submitting()">
+    <button hlmBtn type="submit" [disabled]="held()">
       {{ 'common.save' | translate }}
     </button>
   </div>

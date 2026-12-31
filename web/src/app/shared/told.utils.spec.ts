@@ -32,10 +32,8 @@ describe('sayTold', () => {
     expect(say(emails).success).toHaveBeenCalledWith('session.movedTold', { who });
   });
 
-  it('says when nobody had to be told, or nobody could be', () => {
+  it('says when nobody had to be told', () => {
     expect(say(null).success).toHaveBeenCalledWith('common.saved');
     expect(say(told(0, 0)).success).toHaveBeenCalledWith('told.nobody');
-    const off = say({ sent: 0, teachers: 0, mail_configured: false });
-    expect(off.failed).toHaveBeenCalledWith('session.movedMailOff');
   });
 });

@@ -22,7 +22,7 @@ use Illuminate\Support\Collection;
  * @phpstan-import-type Skipped from Renewals
  *
  * @phpstan-type RenewalClass array{class: ClassSummary, role: string|null, runs: bool, enrolled: bool, added_later: bool}
- * @phpstan-type Renewing array{id: int, name: string, going_on: bool|null, enrolled: bool, reminded_at: string|null, classes: list<RenewalClass>}
+ * @phpstan-type Renewing array{id: int, name: string, email: string, phone: ?string, going_on: bool|null, enrolled: bool, reminded_at: string|null, classes: list<RenewalClass>}
  */
 class TermChange
 {
@@ -75,6 +75,8 @@ class TermChange
             ->map(fn (Collection $mine, int $id) => [
                 'id' => $id,
                 'name' => $mine->first()->user->name,
+                'email' => $mine->first()->user->email,
+                'phone' => $mine->first()->user->phone,
                 'going_on' => $answers->get($id)?->going_on,
                 'enrolled' => $this->enrolled($mine, $there->get($id, collect())),
                 'reminded_at' => $answers->get($id)?->reminded_at?->toIso8601ZuluString(),

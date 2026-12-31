@@ -5,7 +5,7 @@ import { Recap } from '../../../../../core/models/recap.model';
 import { RecapsApiService } from '../../../../../core/recaps-api.service';
 import { actionRunner } from '../../../../../shared/action-runner.utils';
 import { formatBytes } from '../../../../../shared/bytes.utils';
-import { confirm } from '../../../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../../../shared/confirm-dialog/confirm-dialog.component';
 import { formatDate } from '../../../../../shared/dates.utils';
 import { DialogService } from '../../../../../shared/dialog.service';
 import { classTitle } from '../../../../../shared/labels.utils';
@@ -54,7 +54,7 @@ export class RecapVideosComponent {
   }
 
   protected async remove(r: Recap): Promise<void> {
-    const ok = await confirm(this.dialogs, {
+    const ok = await confirmRemoval(this.dialogs, {
       title: 'recaps.deleteTitle',
       message: 'recaps.deleteHelp',
     });

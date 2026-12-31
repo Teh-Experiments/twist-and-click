@@ -1,4 +1,4 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, effect, signal } from '@angular/core';
 import { form, required } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -43,9 +43,11 @@ export class JoinWaitlistDialogComponent {
     (f) => classLabel(f.class, this.language.current()),
   );
   /** With only one full class there is nothing to choose. */
-  protected readonly picked = signal<number | null>(
-    this.full.length === 1 ? this.full[0].class.id : null,
-  );
+  private readonly model = signal({
+    class_id: this.full.length === 1 ? this.full[0].class.id : null,
+    role: null as DanceRole | null,
+  });
+  private readonly picked = computed(() => this.model().class_id);
   private readonly chosen = computed(() => this.full.find((f) => f.class.id === this.picked()));
   protected readonly partnered = computed(() => !!this.chosen()?.class.discipline.partnered);
 
@@ -63,17 +65,26 @@ export class JoinWaitlistDialogComponent {
   });
 
   protected readonly error = signal('');
-  private readonly model = linkedSignal<{ role: DanceRole | null }>(() => ({
-    role: this.chosen()?.role ?? null,
-  }));
   protected readonly form = form(
     this.model,
-    (p) => required(p.role, { when: () => this.partnered() }),
+    (p) => {
+      required(p.class_id);
+      required(p.role, { when: () => this.partnered() });
+    },
     { submission: { action: (f) => sendForm(f, this.error, this.translate, () => this.save()) } },
   );
 
+  constructor() {
+    // Each class starts from the role they last had in its discipline.
+    effect(() => {
+      const role = this.chosen()?.role ?? null;
+      this.model.update((m) => ({ ...m, role }));
+    });
+  }
+
   private async save(): Promise<void> {
-    await this.api.joinWaitlist({ dance_class_id: this.picked()!, role: this.model().role });
+    const { class_id, role } = this.model();
+    await this.api.joinWaitlist({ dance_class_id: class_id!, role });
     this.ref.close(true);
   }
 }

@@ -123,10 +123,8 @@ describe('ClassWaitlistComponent', () => {
 
   it('gives a place, and says whether the student hears of it', async () => {
     const told = { emails: { sent: 1, mail_configured: true } };
-    const mailOff = { emails: { sent: 0, mail_configured: false } };
     const { fixture, el, dialogs, notify, changed, api } = await render({}, [
       told,
-      mailOff,
       { emails: null },
     ]);
     const give = async () => {
@@ -141,13 +139,11 @@ describe('ClassWaitlistComponent', () => {
     });
     expect(notify.success).toHaveBeenLastCalledWith('waitlist.givenTold');
     await give();
-    expect(notify.failed).toHaveBeenCalledWith('waitlist.givenMailOff');
-    await give();
     expect(notify.success).toHaveBeenLastCalledWith('waitlist.given');
-    expect(changed).toHaveBeenCalledTimes(3);
+    expect(changed).toHaveBeenCalledTimes(2);
     // Closed without giving it: the list may have changed.
     await give();
-    expect(changed).toHaveBeenCalledTimes(3);
+    expect(changed).toHaveBeenCalledTimes(2);
     expect(api.list).toHaveBeenCalledTimes(2);
   });
 

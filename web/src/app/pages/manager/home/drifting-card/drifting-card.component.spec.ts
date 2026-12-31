@@ -75,9 +75,12 @@ describe('DriftingCardComponent', () => {
     expect(textOf(rows()[2])).toContain('drifting.reasons.not_back');
     expect(textOf(el)).toContain('drifting.hidden.one');
 
-    clickButton(el, 'drifting.showAll');
+    clickButton(el, 'common.showAll');
     fixture.detectChanges();
     expect(rows().length).toBe(6);
+    clickButton(el, 'common.showFewer');
+    fixture.detectChanges();
+    expect(rows().length).toBe(5);
   });
 
   it('takes a student off the list once a manager got in touch', async () => {
@@ -85,7 +88,11 @@ describe('DriftingCardComponent', () => {
     clickButton(rows()[0], 'drifting.reachedOut');
     await settle(fixture);
     expect(api.reachedOut).toHaveBeenCalledWith(1, true);
-    expect(notify.success).toHaveBeenCalledWith('drifting.done', { name: 'Ana' });
+    expect(notify.undoable).toHaveBeenCalledWith(
+      'drifting.done',
+      { name: 'Ana' },
+      expect.any(Function),
+    );
     expect(textOf(rows()[0])).not.toContain('Ana');
     expect(textOf(el)).toContain('drifting.hidden.other');
 
@@ -93,6 +100,22 @@ describe('DriftingCardComponent', () => {
     clickButton(rows()[0], 'drifting.reachedOut');
     await settle(fixture);
     expect(notify.error).toHaveBeenCalled();
+  });
+
+  it('puts a student back on the list with Undo', async () => {
+    const { fixture, rows, api, notify } = await render();
+    clickButton(rows()[0], 'drifting.reachedOut');
+    await settle(fixture);
+    const undo = notify.undoable.mock.lastCall![2];
+    undo();
+    await settle(fixture);
+    expect(api.reachedOut).toHaveBeenLastCalledWith(1, false);
+    expect(textOf(rows()[0])).toContain('Ana');
+
+    api.reachedOut.mockRejectedValueOnce(new Error('x'));
+    undo();
+    await settle(fixture);
+    expect(notify.error).toHaveBeenCalledOnce();
   });
 
   it('draws nothing when nobody is drifting, and reports a failed load', async () => {

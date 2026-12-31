@@ -6,6 +6,7 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { LanguageService } from '../../../../core/language.service';
 import { RenewalResult, RenewalStudent, Term } from '../../../../core/school.model';
 import { TermChangeApiService } from '../../../../core/term-change-api.service';
+import { same } from '../../../../shared/changes.utils';
 import {
   holdDialogWhile,
   injectDialogData,
@@ -70,6 +71,11 @@ export class RenewDialogComponent {
   protected readonly ticked = linkedSignal(() => {
     const preview = this.preview.value();
     return preview ? startsTicked(preview) : new Set<number>();
+  });
+  /** Others than it proposes for that term. */
+  protected readonly changed = computed(() => {
+    const preview = this.preview.value();
+    return !!preview && !same([...this.ticked()].sort(), [...startsTicked(preview)].sort());
   });
   protected readonly error = signal('');
   protected readonly form = form(this.model, {

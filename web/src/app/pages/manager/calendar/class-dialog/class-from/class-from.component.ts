@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, model, output } from '@angular/core';
+import { Component, computed, inject, input, model, output } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -8,6 +8,7 @@ import { DanceClass } from '../../../../../core/school.model';
 import { FORM } from '../../../../../shared/form.imports';
 import { loader } from '../../../../../shared/loader.utils';
 import { changeTexts, countKey } from '../../../../../shared/labels.utils';
+import { TellBoxComponent } from '../../../../../shared/forms/tell-box/tell-box.component';
 
 /**
  * From which date a weekly class starts or changes, how many students a new
@@ -16,7 +17,7 @@ import { changeTexts, countKey } from '../../../../../shared/labels.utils';
  */
 @Component({
   selector: 'app-class-from',
-  imports: [FORM, HlmButton, TranslatePipe],
+  imports: [FORM, HlmButton, TranslatePipe, TellBoxComponent],
   templateUrl: './class-from.component.html',
   styleUrl: './class-from.component.scss',
 })
@@ -58,11 +59,4 @@ export class ClassFromComponent {
   protected readonly planned = computed(() =>
     changeTexts(this.danceClass()?.schedule_change, this.language.current()),
   );
-
-  constructor() {
-    // Nothing to ask for, so saving does not complain that no email went out.
-    effect(() => {
-      if (this.reach()?.mail_configured === false) this.notify.set(false);
-    });
-  }
 }

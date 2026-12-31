@@ -31,7 +31,6 @@ test('@phone a double click on a list touches one person, not the next one too',
 
   // As it was, for the other tests.
   await undo.last().click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Quitar ausencia' }).click();
   await expect(note).toHaveCount(coming);
 });
 

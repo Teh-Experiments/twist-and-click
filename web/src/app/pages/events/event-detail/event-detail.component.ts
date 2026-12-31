@@ -10,7 +10,6 @@ import { kindInfo } from '../../../shared/events/event-kinds.config';
 import { EventPosterComponent } from '../../../shared/events/event-poster/event-poster.component';
 import { UI } from '../../../shared/ui.imports';
 import { loader } from '../../../shared/loader.utils';
-import { HttpErrorResponse } from '@angular/common/http';
 
 /**
  * One event, for students and teachers: its poster, every date, the place
@@ -32,20 +31,12 @@ export class EventDetailComponent {
   /** From the route. */
   readonly id = input.required<string>();
 
-  /** Null when there is no such event, or not any more. */
-  protected readonly found = loader(
+  protected readonly loaded = loader(
     () => Number(this.id()),
-    async (id): Promise<SchoolEvent | null> => {
-      try {
-        return (await this.api.get(id)).data;
-      } catch (err) {
-        if (err instanceof HttpErrorResponse && err.status === 404) return null;
-        throw err;
-      }
-    },
+    async (id): Promise<SchoolEvent> => (await this.api.get(id)).data,
     { whenBack: true },
   );
-  protected readonly event = computed(() => this.found.value() ?? null);
+  protected readonly event = computed(() => this.loaded.value() ?? null);
   protected readonly today = this.clock.today;
   protected readonly back = computed(() => `/${this.session.user()?.role ?? 'student'}/events`);
 

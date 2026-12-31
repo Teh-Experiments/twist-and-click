@@ -4,7 +4,7 @@
   </h2>
   <p class="text-muted-foreground text-sm">{{ 'enrolments.renewHelp' | translate }}</p>
 </div>
-<form [formRoot]="form" class="flex flex-col gap-6">
+<form [formRoot]="form" [alsoChanged]="changed()" class="flex flex-col gap-6">
   <div hlmField>
     <label hlmFieldLabel for="rn-from">{{ 'enrolments.renewFrom' | translate }}</label>
     <app-select id="rn-from" [formField]="form.from" [options]="options" />

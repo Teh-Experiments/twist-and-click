@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
+import { AddressService } from '../../../core/address.service';
 import { LanguageService } from '../../../core/language.service';
 import { NotifyService } from '../../../core/notify.service';
 import { SessionService } from '../../../core/session.service';
@@ -31,6 +32,7 @@ import { StudentsCardsComponent } from './students-cards/students-cards.componen
 import * as list from './students-list.utils';
 import { StudentsTableComponent } from './students-table/students-table.component';
 import { StudentsToolbarComponent } from './students-toolbar/students-toolbar.component';
+import { searchPeople } from '../../../shared/people-search.utils';
 
 /** Rows on a page: a school's whole list can run to hundreds. */
 export const PAGE_SIZE = 25;
@@ -69,6 +71,7 @@ export class StudentsComponent implements OnInit {
   private readonly dialogs = inject(DialogService);
   private readonly session = inject(SessionService);
   private readonly notify = inject(NotifyService);
+  private readonly address = inject(AddressService);
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
 
@@ -103,7 +106,7 @@ export class StudentsComponent implements OnInit {
   );
   /** Those the search finds; the tabs count only them. */
   protected readonly students = computed(() =>
-    list.searchStudents(this.list.value()?.data ?? [], this.query()),
+    searchPeople(this.list.value()?.data ?? [], this.query()),
   );
   private readonly answer = computed(() => this.list.value() ?? null);
   private readonly top = viewChild<ElementRef<HTMLElement>>('top');
@@ -228,16 +231,13 @@ export class StudentsComponent implements OnInit {
 
   private writeAddress(): void {
     const ids = this.disciplineIds();
-    void this.router.navigate([], {
-      queryParams: {
-        filter: this.active() === 'all' ? null : this.active(),
-        term: this.termId(),
-        disciplines: ids.length ? ids.join(',') : null,
-        sort: list.sortParam(this.order()),
-        page: this.pageNumber() > 1 ? this.pageNumber() : null,
-        q: this.query().trim() || null,
-      },
-      replaceUrl: true,
+    this.address.write({
+      filter: this.active() === 'all' ? null : this.active(),
+      term: this.termId(),
+      disciplines: ids.length ? ids.join(',') : null,
+      sort: list.sortParam(this.order()),
+      page: this.pageNumber() > 1 ? this.pageNumber() : null,
+      q: this.query().trim() || null,
     });
   }
 

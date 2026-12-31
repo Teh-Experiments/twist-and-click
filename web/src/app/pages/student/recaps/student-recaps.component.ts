@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { AddressService } from '../../../core/address.service';
 import { RecapsService } from '../../../core/recaps.service';
 import { SelectComponent, SelectOption } from '../../../shared/forms/select/select.component';
 import { RecapCardComponent } from '../../../shared/recaps/recap-card/recap-card.component';
@@ -21,7 +21,7 @@ import { classTitle, countKey } from '../../../shared/labels.utils';
 export class StudentRecapsComponent {
   protected readonly countKey = countKey;
   protected readonly store = inject(RecapsService);
-  private readonly router = inject(Router);
+  private readonly address = inject(AddressService);
 
   /** From the address: a class's id, and 1 for the missed ones. */
   readonly of = input<string>();
@@ -68,10 +68,7 @@ export class StudentRecapsComponent {
 
   /** So the way back from a video finds the list as it was. */
   private writeAddress(): void {
-    void this.router.navigate([], {
-      queryParams: { of: this.classId(), missed: this.onlyMissed() ? 1 : null },
-      replaceUrl: true,
-    });
+    this.address.write({ of: this.classId(), missed: this.onlyMissed() ? 1 : null });
   }
 
   protected isFresh(id: number): boolean {

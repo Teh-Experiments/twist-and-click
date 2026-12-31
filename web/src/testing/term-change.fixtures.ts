@@ -6,6 +6,8 @@ export function renewing(over: Partial<RenewingStudent> = {}): RenewingStudent {
   return {
     id: 20,
     name: 'Eva Ruiz',
+    email: `${(over.name ?? 'Eva').split(' ')[0].toLowerCase()}@example.com`,
+    phone: null,
     going_on: null,
     enrolled: false,
     reminded_at: null,

@@ -3,7 +3,7 @@ import { SchoolClockService } from '../../../../core/school-clock.service';
 import { ManagerEventsService } from '../../../../core/manager-events.service';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { classSummary, room } from '../../../../../testing/fixtures';
-import { FORM_REMOVE } from '../../../../shared/form-dialog/form-dialog.component';
+import { REMOVED } from '../../../../shared/dialog-action.utils';
 import {
   clickButton,
   formDialogs,
@@ -119,7 +119,7 @@ describe('RoomsTabComponent', () => {
   });
 
   it('deletes a room from its form, after asking', async () => {
-    const { page, api, notify } = await render(mockDialogs(FORM_REMOVE, false, FORM_REMOVE, true));
+    const { page, api, notify } = await render(mockDialogs(REMOVED, false, REMOVED, true));
     await page.edit(room());
     expect(api.deleteRoom).not.toHaveBeenCalled();
     await page.edit(room());

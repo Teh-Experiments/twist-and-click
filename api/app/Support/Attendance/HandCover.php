@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  * level and role are advice, not a rule. Only who can't be there is refused:
  * on the class's list already, in another class at that time or on a pause.
  *
- * @phpstan-type Person array{id: int, name: string, phone: ?string, level: ?string, roles: list<string>, fit: string, reasons: list<string>}
+ * @phpstan-type Person array{id: int, name: string, email: string, phone: ?string, level: ?string, roles: list<string>, fit: string, reasons: list<string>}
  */
 class HandCover
 {
@@ -48,7 +48,7 @@ class HandCover
             return ['missing' => null, 'students' => []];
         }
         $people = User::query()->where('role', Role::Student)->where('active', true)
-            ->whereNotIn('id', $this->listed($r))->orderBy('name')->get(['id', 'name', 'phone']);
+            ->whereNotIn('id', $this->listed($r))->orderBy('name')->get(['id', 'name', 'email', 'phone']);
         $unavailable = $this->availability->unavailable($session, $people->pluck('id')->all());
         $danced = $this->danced($session);
 
@@ -70,6 +70,7 @@ class HandCover
             return [
                 'id' => $u->id,
                 'name' => $u->name,
+                'email' => $u->email,
                 'phone' => $u->phone,
                 'level' => $level?->name,
                 'roles' => $roles,

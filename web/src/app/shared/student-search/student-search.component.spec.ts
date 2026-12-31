@@ -92,4 +92,11 @@ describe('StudentSearchComponent', () => {
     await settle(fixture);
     expect(host.value()?.id).toBe(9);
   });
+
+  it('takes the keyboard when a form sends the person to it', () => {
+    const { el, host } = renderHost(Host);
+    document.body.append(el);
+    host.search().focus();
+    expect(document.activeElement?.id).toBe('who');
+  });
 });

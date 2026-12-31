@@ -4,7 +4,7 @@ import { NotifyService } from '../../../core/notify.service';
 import { SchoolEventsService } from '../../../core/school-events.service';
 import { StudentApiService } from '../../../core/student-api.service';
 import { TeacherApiService } from '../../../core/teacher-api.service';
-import { confirm } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../../../shared/dialog.service';
 import { scrollToWhileLoading } from '../../../shared/scroll-to.utils';
 import { UI } from '../../../shared/ui.imports';
@@ -86,11 +86,10 @@ export class CalendarLinkComponent {
   }
 
   async reset(): Promise<void> {
-    const ok = await confirm(this.dialogs, {
+    const ok = await confirmRemoval(this.dialogs, {
       title: 'calendarLink.resetTitle',
       message: 'calendarLink.resetConfirm',
       confirm: 'calendarLink.reset',
-      tone: 'danger',
     });
     if (!ok) return;
     await this.action.run(

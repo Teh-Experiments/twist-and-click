@@ -1,6 +1,6 @@
 import { ClassWithCounts } from '../../../../core/school.model';
 import { classSummary, classWithCounts } from '../../../../../testing/fixtures';
-import { roomFit, roomGroups } from './room-finder.utils';
+import { RoomSearch, SEARCH, roomFit, roomGroups } from './room-finder.utils';
 
 describe('room finder', () => {
   const partnered = { ...classSummary().discipline, partnered: true };
@@ -57,5 +57,19 @@ describe('room finder', () => {
       ['full', 1],
     ]);
     expect(ids(9)).toEqual([['needed', 4]]);
+  });
+
+  it('is written in the address, and read back whatever it says', () => {
+    const search = (levelId: number | null, role: RoomSearch['role']) => ({ levelId, role });
+    for (const [text, value] of [
+      ['12.leader', search(12, 'leader')],
+      ['12', search(12, null)],
+      ['.follower', search(null, 'follower')],
+      [null, search(null, null)],
+    ] as const) {
+      expect(SEARCH.write(value)).toBe(text);
+      expect(SEARCH.read(text)).toEqual(value);
+    }
+    expect(SEARCH.read('x.both')).toEqual(search(null, null));
   });
 });

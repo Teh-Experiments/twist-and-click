@@ -10,6 +10,7 @@ import { PreviousPageService } from './core/previous-page.service';
 import { SessionService } from './core/session.service';
 import { SteadyPressService } from './core/steady-press.service';
 import { ThemeService } from './core/theme.service';
+import { UnsavedService } from './shared/unsaved/unsaved.service';
 import { appConfig, initApp } from './app.config';
 
 const GONE = 'Failed to fetch dynamically imported module: /chunk-A.js';
@@ -26,6 +27,7 @@ describe('app start-up', () => {
   };
   const language = { init: vi.fn(), preload: vi.fn() };
   const theme = { applySchool: vi.fn() };
+  const unsaved = { start: vi.fn() };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -35,6 +37,7 @@ describe('app start-up', () => {
         { provide: SessionService, useValue: session },
         { provide: LanguageService, useValue: language },
         { provide: ThemeService, useValue: theme },
+        { provide: UnsavedService, useValue: unsaved },
       ],
     });
   });
@@ -54,6 +57,7 @@ describe('app start-up', () => {
     });
     expect(language.init).toHaveBeenCalledWith('en', 'es');
     expect(steady).toHaveBeenCalled();
+    expect(unsaved.start).toHaveBeenCalled();
   });
 
   it('still starts when the API is unreachable', async () => {

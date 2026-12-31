@@ -17,6 +17,7 @@ import {
   StandIns,
 } from '../../../../../testing/providers';
 import { DialogService } from '../../../../shared/dialog.service';
+import { UnsavedService } from '../../../../shared/unsaved/unsaved.service';
 import { TermPricesComponent, openTermPrices } from './term-prices.component';
 
 describe('TermPricesComponent', () => {
@@ -221,6 +222,7 @@ describe('TermPricesComponent', () => {
     el.querySelector<HTMLButtonElement>('[data-testid=add-bundle]')!.click();
     fixture.detectChanges();
     expect(value('#tp-bundle-classes-1')).toBe('3');
+    expect(TestBed.inject(UnsavedService)['loses']()).toBe(true);
     fill(el, '#tp-bundle-name-1', ' Pass ');
     fill(el, '#tp-bundle-1-month', '80');
     el.querySelector<HTMLButtonElement>('[data-testid=add-bundle]')!.click();

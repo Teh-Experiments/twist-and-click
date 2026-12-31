@@ -7,7 +7,7 @@ import { NotifyService } from '../../core/notify.service';
 import { SchoolClockService } from '../../core/school-clock.service';
 import { ClassSummary, DanceRole, Enrolment } from '../../core/school.model';
 import { askFirst } from '../confirm-dialog/ask-first.utils';
-import { confirm } from '../confirm-dialog/confirm-dialog.component';
+import { confirm, confirmRemoval } from '../confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../dialog.service';
 import { isOver } from '../enrolment.utils';
 import { openForm } from '../form-dialog/form-dialog.component';
@@ -75,11 +75,10 @@ export class CouplesService {
     const over = isOver(e, this.clock.today());
     const title = this.translate.instant('enrolments.removeConfirm', { name });
     if (e.partner && !over) return this.removeCouple(e, title);
-    const sure = await confirm(this.dialogs, {
+    const sure = await confirmRemoval(this.dialogs, {
       title: over ? 'enrolments.deleteEndedConfirm' : title,
       message: over ? 'enrolments.deleteEndedHelp' : 'enrolments.removeHelp',
       confirm: over ? undefined : 'enrolments.remove',
-      tone: 'danger',
     });
     return sure ? this.unenrol(e, { confirm: over }) : null;
   }
@@ -96,6 +95,7 @@ export class CouplesService {
         },
       ],
       submitLabel: 'enrolments.remove',
+      danger: true,
       save: ({ both }: { both: boolean }) => this.unenrol(e, { withPartner: both }),
     });
     return typeof saved === 'object' ? saved : null;

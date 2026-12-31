@@ -56,14 +56,17 @@ describe('JoinWaitlistDialogComponent', () => {
 
   it('asks which class, and for a role only where there are roles', async () => {
     const { fixture, el, api } = await render([fullClass({ role: null }), solo]);
-    expect(submit(el).disabled).toBe(true);
+    submit(el).click();
+    await settle(fixture);
+    expect(el.querySelectorAll('app-field-error p')).toHaveLength(1);
     expect(el.querySelector('#join-role')).toBeNull();
     choose(el, '#join-class', 'Lindy');
     await settle(fixture);
-    expect(submit(el).disabled).toBe(true);
+    submit(el).click();
+    await settle(fixture);
+    expect(api.joinWaitlist).not.toHaveBeenCalled();
     choose(el, '#join-role', 'roles.leader');
     await settle(fixture);
-    expect(submit(el).disabled).toBe(false);
     choose(el, '#join-class', 'Solo');
     await settle(fixture);
     expect(el.querySelector('#join-role')).toBeNull();

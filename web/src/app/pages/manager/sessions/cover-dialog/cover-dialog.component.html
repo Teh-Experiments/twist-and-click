@@ -25,8 +25,8 @@
         type="search"
         [value]="search()"
         (input)="search.set(box.value)"
-        [placeholder]="'spots.hand.search' | translate"
-        [attr.aria-label]="'spots.hand.search' | translate"
+        [placeholder]="'students.search' | translate"
+        [attr.aria-label]="'students.search' | translate"
       />
     </div>
     <div class="flex max-h-[32dvh] sm:max-h-[45dvh] min-w-0 flex-col gap-5 overflow-y-auto">
@@ -74,24 +74,16 @@
       } @empty {
         <p class="text-muted-foreground text-sm">{{ 'spots.hand.noMatch' | translate }}</p>
       }
-      @if (hidden(); as n) {
-        <button hlmBtn variant="outline" size="sm" class="self-start" (click)="everyone.set(true)">
-          {{ countKey('spots.hand.more', n) | translate: { n } }}
-        </button>
+      @if (canFold()) {
+        <app-show-all [total]="o.students.length" [(open)]="everyone" />
       }
     </div>
-    <label class="flex items-start gap-3 text-sm" for="cover-notify">
-      <hlm-checkbox
-        inputId="cover-notify"
-        class="mt-0.5"
-        [checked]="notify()"
-        (checkedChange)="notify.set($event === true)"
-      />
-      <span>
-        <span class="block font-medium">{{ 'spots.hand.notify' | translate }}</span>
-        <span class="text-muted-foreground block">{{ 'spots.hand.notifyHint' | translate }}</span>
-      </span>
-    </label>
+    <app-tell-box
+      inputId="cover-notify"
+      [(checked)]="notify"
+      label="spots.hand.notify"
+      hint="spots.hand.notifyHint"
+    />
   }
 } @else {
   <app-list-skeleton [count]="3" />

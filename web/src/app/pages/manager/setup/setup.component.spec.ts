@@ -62,6 +62,7 @@ describe('SetupComponent', () => {
     clickButton(el, 'setup.tabs.holidays');
     expect(navigate).toHaveBeenCalledWith([], {
       queryParams: { tab: 'holidays' },
+      queryParamsHandling: 'merge',
       replaceUrl: true,
     });
   });

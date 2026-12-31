@@ -83,9 +83,12 @@ describe('ActivityCardComponent', () => {
   it('shows the first ten, and the rest on request', async () => {
     const { fixture, el } = await render(Array.from({ length: 14 }, (_, i) => event(i + 1)));
     expect(el.querySelectorAll('li')).toHaveLength(10);
-    clickButton(el, 'settings.activity.more');
+    clickButton(el, 'common.showAll');
     fixture.detectChanges();
     expect(el.querySelectorAll('li')).toHaveLength(14);
+    clickButton(el, 'common.showFewer');
+    fixture.detectChanges();
+    expect(el.querySelectorAll('li')).toHaveLength(10);
   });
 
   it('says when there is nothing yet, and reports a failure', async () => {

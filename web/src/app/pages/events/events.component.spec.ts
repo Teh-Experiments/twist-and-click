@@ -97,7 +97,11 @@ describe('EventsComponent', () => {
     expect(textOf(el)).toContain('Christmas party');
     expect(textOf(el)).not.toContain('Late social');
     const wrote = (queryParams: object) =>
-      expect(navigate).toHaveBeenLastCalledWith([], { queryParams, replaceUrl: true });
+      expect(navigate).toHaveBeenLastCalledWith([], {
+        queryParams,
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
     clickButton(el, 'events.pastTitle');
     wrote({ kind: 'party', past: null });
     clickButton(el, 'events.kinds.party');

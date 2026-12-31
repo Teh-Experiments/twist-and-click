@@ -36,21 +36,17 @@
         }
       </p>
     </div>
-  } @else if (opening.failed()) {
-    <app-page-header
-      [title]="'recaps.title' | translate"
-      back="/student/recaps"
-      backLabel="recaps.title"
-    />
-    <app-load-failed [error]="opening.error()" (retry)="opening.reload()" />
   } @else if (opening.loading()) {
     <app-list-skeleton [count]="3" />
   } @else {
-    <app-page-header
-      [title]="'recaps.notFound' | translate"
+    <app-page-failed
       back="/student/recaps"
-      backLabel="recaps.title"
+      list="recaps.title"
+      goneTitle="recaps.notFound"
+      goneHelp="recaps.notFoundHelp"
+      [missing]="!opening.failed()"
+      [error]="opening.error()"
+      (retry)="opening.reload()"
     />
-    <p class="text-muted-foreground">{{ 'recaps.notFoundHelp' | translate }}</p>
   }
 </div>

@@ -35,6 +35,17 @@ class SystemTest extends TestCase
         $this->manager = User::factory()->manager()->create();
     }
 
+    public function test_only_managers_hear_whether_the_school_can_send_emails(): void
+    {
+        $told = fn (User $user) => $this->actingAs($user)->getJson('/api/session')->assertOk()->json('school.mail_configured');
+        $manager = User::factory()->manager()->create();
+        config(['mail.default' => 'log']);
+        $this->assertFalse($told($manager));
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'smtp.example.com']);
+        $this->assertTrue($told($manager));
+        $this->assertNull($told(User::factory()->create()));
+    }
+
     public function test_shows_version_database_and_mail_status(): void
     {
         $this->actingAs($this->manager)->getJson('/api/manager/system')

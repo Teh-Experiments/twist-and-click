@@ -89,12 +89,7 @@
     {{ 'common.cancel' | translate }}
   </button>
   @if (file()) {
-    <button
-      hlmBtn
-      type="button"
-      [disabled]="publishing.step() !== 'idle' || !form().valid()"
-      (click)="publish()"
-    >
+    <button hlmBtn type="button" [disabled]="publishing.step() !== 'idle'" (click)="publish()">
       {{ 'recaps.publish' | translate }}
     </button>
   }

@@ -57,17 +57,11 @@
                     }
             }}
           </p>
-          @if (p.mail_configured) {
-            <label class="flex items-start gap-3" for="hd-notify">
-              <hlm-checkbox inputId="hd-notify" [formField]="form.notify" class="mt-0.5" />
-              {{
-                (p.restored.length ? 'setup.holiday.notifyChanges' : 'setup.holiday.notify')
-                  | translate
-              }}
-            </label>
-          } @else {
-            <p class="text-muted-foreground">{{ 'timetable.notifyOff' | translate }}</p>
-          }
+          <app-tell-box
+            inputId="hd-notify"
+            [formField]="form.notify"
+            [label]="p.restored.length ? 'setup.holiday.notifyChanges' : 'setup.holiday.notify'"
+          />
           @if (untold(); as who) {
             <p data-testid="untold">{{ 'visitors.untoldDates' | translate: { who } }}</p>
           }
@@ -91,14 +85,14 @@
     <app-form-error [text]="error()" />
   </div>
   <div hlmDialogFooter class="sm:justify-between">
-    @if (data.holiday) {
+    @if (data.remove; as action) {
       <button
         hlmBtn
         variant="ghost"
         type="button"
         class="text-destructive hover:text-destructive"
         [disabled]="held()"
-        (click)="ref.close(remove)"
+        (click)="remove(action)"
       >
         {{ 'common.delete' | translate }}
       </button>
@@ -109,7 +103,7 @@
       <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
         {{ 'common.cancel' | translate }}
       </button>
-      <button hlmBtn type="submit" [disabled]="form().submitting() || looking()">
+      <button hlmBtn type="submit" [disabled]="held() || looking()">
         {{ 'common.save' | translate }}
       </button>
     </div>

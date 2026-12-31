@@ -31,8 +31,9 @@
           label="partners.partner"
           noMatch="partners.noMatch"
           [students]="choices()"
-          [(value)]="picked"
+          [formField]="form.partner"
         />
+        <app-field-error [field]="form.partner" />
       </div>
       @if (picked(); as p) {
         @if (inClass(); as theirs) {
@@ -68,11 +69,7 @@
       <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close()">
         {{ 'common.cancel' | translate }}
       </button>
-      <button
-        hlmBtn
-        type="submit"
-        [disabled]="!loaded() || !picked() || clash() || form().submitting()"
-      >
+      <button hlmBtn type="submit" [disabled]="!loaded() || clash() || form().submitting()">
         {{ 'partners.link' | translate }}
       </button>
     </div>

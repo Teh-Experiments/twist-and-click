@@ -1,12 +1,4 @@
-import {
-  Component,
-  Injector,
-  afterNextRender,
-  computed,
-  effect,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, Injector, afterNextRender, computed, effect, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../core/language.service';
@@ -18,8 +10,9 @@ import { StudentBadgesService } from '../../../core/student-badges.service';
 import { BadgeWallComponent } from '../../../shared/achievements/badge-wall/badge-wall.component';
 import { BadgePinsComponent } from '../../../shared/achievements/badge-pins/badge-pins.component';
 import { CelebrationComponent } from '../../../shared/achievements/celebration/celebration.component';
+import { REMOVED } from '../../../shared/dialog-action.utils';
 import { DialogService } from '../../../shared/dialog.service';
-import { FORM_REMOVE, openForm } from '../../../shared/form-dialog/form-dialog.component';
+import { openForm } from '../../../shared/form-dialog/form-dialog.component';
 import { loader } from '../../../shared/loader.utils';
 import { countKey } from '../../../shared/labels.utils';
 import { MyLevelsComponent } from '../../../shared/levels/my-levels/my-levels.component';
@@ -33,6 +26,7 @@ import { StyleMixComponent } from './style-mix/style-mix.component';
 import { WeeklyBarsComponent } from './weekly-bars/weekly-bars.component';
 import { ChallengeCardsComponent } from '../challenge-cards/challenge-cards.component';
 import { TermCardData, TermCardDialogComponent } from '../term-card/term-card-dialog.component';
+import { addressFilter, oneOf } from '../../../shared/address-filter.utils';
 
 /**
  * The student's progress, like a gym app's, in two parts. The dark panel is
@@ -77,7 +71,7 @@ export class StudentProgressComponent {
   private readonly dialogs = inject(DialogService);
 
   protected readonly periods: ProgressPeriod[] = ['term', 'year', 'all'];
-  protected readonly period = signal<ProgressPeriod>('term');
+  protected readonly period = addressFilter('period', oneOf(this.periods, 'term'));
   protected readonly progress = loader(
     () => this.period(),
     (period) => this.api.progress(period),
@@ -175,24 +169,23 @@ export class StudentProgressComponent {
     const hint = this.translate.instant(countKey('goal.hint', goal.planned), {
       n: goal.planned,
     }) as string;
-    let removed = false;
     const done = await openForm(this.dialogs, {
       title: this.translate.instant('goal.title', { term: term.name }) as string,
       fields: [{ key: 'classes', label: 'goal.classes', type: 'number', required: true, hint }],
       value: { classes: goal.classes ?? (goal.planned || 10) },
       save: (v: { classes: number }) => this.api.setGoal(term.id, Number(v.classes)),
-      removeLabel: goal.classes ? 'goal.remove' : undefined,
+      removeLabel: 'goal.remove',
+      remove: goal.classes ? () => this.removeGoal(term.id) : undefined,
     });
-    if (done === FORM_REMOVE) {
-      try {
-        await this.api.setGoal(term.id, null);
-        removed = true;
-      } catch (err) {
-        return this.notify.error(err);
-      }
-    } else if (!done) return;
-    this.notify.success(removed ? 'goal.removed' : 'goal.saved');
+    if (!done) return;
+    this.notify.success(done === REMOVED ? 'goal.removed' : 'goal.saved');
     await this.progress.reload();
+  }
+
+  /** Nothing to ask: the goal can be set again. */
+  private async removeGoal(term: number): Promise<boolean> {
+    await this.api.setGoal(term, null);
+    return true;
   }
 
   /** Their term as a picture to share or keep. */

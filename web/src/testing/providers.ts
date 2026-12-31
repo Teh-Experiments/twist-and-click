@@ -8,6 +8,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { BrnDialogRef } from '@spartan-ng/brain/dialog';
 import { provideIcons } from '@ng-icons/core';
 import { APP_ICONS } from '../app/core/icons.config';
+import { REMOVED } from '../app/shared/dialog-action.utils';
 import { DialogService } from '../app/shared/dialog.service';
 import { NotifyService } from '../app/core/notify.service';
 
@@ -94,6 +95,7 @@ export function mockServices<A, B, C = unknown, D = unknown>(
 export function mockNotify() {
   return mockService(NotifyService, {
     success: vi.fn(),
+    undoable: vi.fn(),
     sent: vi.fn(),
     info: vi.fn(),
     error: vi.fn(),
@@ -102,11 +104,22 @@ export function mockNotify() {
   });
 }
 
-/** A DialogService whose dialogs answer with the given results, in order. */
+/** The delete button of a form: what it does, as if it had been pressed. */
+interface WithRemove {
+  remove?: () => Promise<boolean>;
+}
+
+/**
+ * A DialogService whose dialogs answer with the given results, in order.
+ * REMOVED presses the delete button: what it asks takes the next result.
+ */
 export function mockDialogs(...results: unknown[]) {
-  const open = vi.fn();
-  for (const r of results) open.mockResolvedValueOnce(r);
-  open.mockResolvedValue(undefined);
+  const queue = [...results];
+  const open = vi.fn(async (_component: unknown, data?: WithRemove): Promise<unknown> => {
+    const result = queue.shift();
+    if (result !== REMOVED || !data?.remove) return result;
+    return (await data.remove().catch(() => false)) ? REMOVED : undefined;
+  });
   return mockService(DialogService, { open });
 }
 
@@ -131,7 +144,9 @@ export function formDialogs(...values: unknown[]) {
 /** Providers to render a dialog component directly, outside a real dialog. */
 export function provideDialog(data: object) {
   const ref = {
+    open: true,
     close: vi.fn(),
+    dismiss: vi.fn(),
     dialogId: 'test-dialog',
     initialOptions: {} as { disableClose?: boolean },
     state: () => 'open',

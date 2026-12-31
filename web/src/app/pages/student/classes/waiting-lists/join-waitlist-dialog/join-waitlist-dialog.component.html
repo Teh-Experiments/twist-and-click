@@ -9,10 +9,10 @@
       <app-select
         id="join-class"
         [options]="classOptions"
-        [value]="picked()"
-        (valueChange)="picked.set($event)"
+        [formField]="form.class_id"
         [placeholder]="'enrolments.pickClass' | translate"
       />
+      <app-field-error [field]="form.class_id" />
     </div>
     @if (partnered()) {
       <div hlmField>
@@ -23,6 +23,7 @@
           [options]="roleOptions()"
           [placeholder]="'enrolments.pickRole' | translate"
         />
+        <app-field-error [field]="form.role" />
         @if (open(); as role) {
           <p class="text-muted-foreground text-sm" data-testid="open-role">
             {{ 'waitlist.placesFor.' + role | translate }}
@@ -36,7 +37,7 @@
     <button hlmBtn variant="outline" type="button" [disabled]="held()" (click)="ref.close(false)">
       {{ 'common.cancel' | translate }}
     </button>
-    <button hlmBtn type="submit" [disabled]="form().submitting() || !picked() || form().invalid()">
+    <button hlmBtn type="submit" [disabled]="held()">
       {{ 'waitlist.joinDo' | translate }}
     </button>
   </div>

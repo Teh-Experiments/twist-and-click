@@ -53,7 +53,7 @@
           grouped(s.secret)
         }}</code>
       </p>
-      <form [formRoot]="codeForm" class="flex flex-col gap-4">
+      <form [formRoot]="codeForm" [askToLeave]="false" class="flex flex-col gap-4">
         <div hlmField>
           <label hlmFieldLabel for="tf-code">{{ 'profile.twoFactor.firstCode' | translate }}</label>
           <input
@@ -76,7 +76,7 @@
         </div>
       </form>
     } @else {
-      <form [formRoot]="passwordForm" class="flex flex-col gap-4">
+      <form [formRoot]="passwordForm" [askToLeave]="false" class="flex flex-col gap-4">
         <div hlmField>
           <label hlmFieldLabel for="tf-pass">{{ 'profile.currentPassword' | translate }}</label>
           <input

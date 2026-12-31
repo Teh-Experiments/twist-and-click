@@ -5,6 +5,7 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { NotifyService, errorMessage } from '../../../core/notify.service';
 import { DialogService, injectDialogData, injectDialogRef } from '../../dialog.service';
 import { FORM } from '../../form.imports';
+import { focusFirstError } from '../../forms/form-errors.utils';
 import { LetterCountComponent } from '../../forms/letter-count/letter-count.component';
 import { longText } from '../../forms/long-text.validators';
 import { MeterComponent } from '../../ui/meter/meter.component';
@@ -12,6 +13,7 @@ import { UI } from '../../ui.imports';
 import { RecapPublishService } from '../recap-publish.service';
 import { MAX_NOTE } from '../recap.utils';
 import { VideoError } from '../recap-video.service';
+import { pickedFile } from '../../picked-file.utils';
 
 export interface RecapDialogData {
   sessionId: number;
@@ -61,14 +63,12 @@ export class RecapDialogComponent implements OnDestroy {
   }
 
   protected pick(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
+    const file = pickedFile(event);
     if (file) this.show(file);
   }
 
   protected async publish(): Promise<void> {
-    if (!this.form().valid()) return;
+    if (!this.form().valid()) return focusFirstError(this.form);
     this.error.set('');
     try {
       const note = this.model().note.trim() || null;

@@ -40,8 +40,9 @@ class AbsenceController extends Controller
     }
 
     /**
-     * Takes a notice away, whoever gave it. When its recovery is already used
-     * or someone has taken the place, only once the manager confirms.
+     * Takes a notice away, whoever gave it. When that has consequences, such
+     * as a recovery already used or a place already taken, only once the
+     * manager confirms.
      */
     public function destroy(Request $request, Absence $absence, NoticeRemoval $removal): Response|JsonResponse
     {

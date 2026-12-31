@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import { AddressService } from '../../../../../core/address.service';
 import { LanguageService } from '../../../../../core/language.service';
 import { IncomeStats, TopStudent } from '../../../../../core/school.model';
 import { SessionService } from '../../../../../core/session.service';
@@ -41,7 +41,7 @@ export class TopStudentsComponent {
   private readonly income = inject(IncomeService);
   private readonly badge = inject(GiveBadgeService);
   private readonly session = inject(SessionService);
-  private readonly router = inject(Router);
+  private readonly address = inject(AddressService);
   private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
   protected readonly countKey = countKey;
@@ -122,11 +122,7 @@ export class TopStudentsComponent {
   );
 
   protected pick(term: number | null): void {
-    this.router.navigate([], {
-      queryParams: { top: term || null },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    this.address.write({ top: term || null });
   }
 
   protected give(s: TopStudent): void {

@@ -211,12 +211,12 @@ describe('StatsTableComponent', () => {
     const { fixture, el, rows } = await render((h) => h.limit.set(2));
     expect(rows().length).toBe(2);
     const toggle = () =>
-      [...el.querySelectorAll('button')].find((b) => b.textContent!.includes('stats.show'))!;
-    expect(toggle().textContent).toContain('stats.showAll');
+      [...el.querySelectorAll('button')].find((b) => b.textContent!.includes('common.show'))!;
+    expect(toggle().textContent).toContain('common.showAll');
     toggle().click();
     fixture.detectChanges();
     expect(rows().length).toBe(3);
-    expect(toggle().textContent).toContain('stats.showFewer');
+    expect(toggle().textContent).toContain('common.showFewer');
     toggle().click();
     fixture.detectChanges();
     expect(rows().length).toBe(2);
@@ -230,7 +230,7 @@ describe('StatsTableComponent', () => {
     });
     expect(rows().map((r) => name(r[0]))).toEqual(['Ana', 'Bea', 'Carla']);
     expect(el.querySelector('th')!.textContent).not.toContain('#');
-    expect(textOf(el)).not.toContain('stats.showAll');
+    expect(textOf(el)).not.toContain('common.showAll');
   });
 
   it('on phones shows the name, the attendance and the other figures on a second line', async () => {

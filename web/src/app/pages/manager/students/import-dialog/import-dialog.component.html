@@ -38,14 +38,21 @@
     <button hlmBtn (click)="close()" [disabled]="held()">{{ 'common.close' | translate }}</button>
   </div>
 } @else {
-  <form [formRoot]="form" class="flex flex-col gap-6">
+  <form [formRoot]="form" [alsoChanged]="table().length > 0" class="flex flex-col gap-6">
     <div class="flex flex-col gap-5">
       <div hlmField>
         <label hlmFieldLabel for="im-file">{{ 'import.file' | translate }}</label>
+        <div class="flex min-w-0 items-center gap-3">
+          <button hlmBtn variant="outline" type="button" (click)="file.click()">
+            {{ (fileName() ? 'import.otherFile' : 'import.chooseFile') | translate }}
+          </button>
+          <span class="min-w-0 truncate text-sm" data-testid="file-name">{{ fileName() }}</span>
+        </div>
         <input
-          hlmInput
+          #file
           type="file"
           id="im-file"
+          class="hidden"
           accept=".csv,.txt,text/csv"
           (change)="pickFile($event)"
         />

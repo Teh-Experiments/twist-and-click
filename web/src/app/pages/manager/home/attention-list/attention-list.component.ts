@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { UI } from '../../../../shared/ui.imports';
 import { AttentionItem } from '../manager-home.service';
 
-/** Rows shown before "Show more", so today's classes are never far down a phone. */
+/** Rows shown before "Show all", so today's classes are never far down a phone. */
 export const ATTENTION_ROWS = 5;
 
 /**
@@ -24,6 +24,5 @@ export class AttentionListComponent {
   protected readonly shown = computed(() =>
     this.all() ? this.items() : this.items().slice(0, ATTENTION_ROWS),
   );
-  /** How many the button shows or hides. */
-  protected readonly hidden = computed(() => Math.max(0, this.items().length - ATTENTION_ROWS));
+  protected readonly hasMore = computed(() => this.items().length > ATTENTION_ROWS);
 }

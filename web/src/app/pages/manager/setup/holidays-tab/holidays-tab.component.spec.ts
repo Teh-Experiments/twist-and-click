@@ -4,7 +4,7 @@ import { HolidaysApiService } from '../../../../core/holidays-api.service';
 import { HolidayPreview } from '../../../../core/school.model';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { holiday, term } from '../../../../../testing/fixtures';
-import { FORM_REMOVE } from '../../../../shared/form-dialog/form-dialog.component';
+import { REMOVED } from '../../../../shared/dialog-action.utils';
 import {
   clickButton,
   mockDialogs,
@@ -94,7 +94,10 @@ describe('HolidaysTabComponent', () => {
     expect(api.list).toHaveBeenCalledTimes(2);
     clickButton(el, 'common.edit');
     await settle(fixture);
-    expect(dialogs.open).toHaveBeenLastCalledWith(HolidayDialogComponent, { holiday: holidays[0] });
+    expect(dialogs.open).toHaveBeenLastCalledWith(HolidayDialogComponent, {
+      holiday: holidays[0],
+      remove: expect.any(Function),
+    });
     expect(api.list).toHaveBeenCalledTimes(2);
     await page.edit(holidays[0]);
     expect(api.list).toHaveBeenCalledTimes(3);
@@ -107,11 +110,11 @@ describe('HolidaysTabComponent', () => {
       emails: number | null,
       value?: object,
     ) {
-      const dialogs = mockDialogs(FORM_REMOVE);
+      const dialogs = mockDialogs();
       const t = await render(dialogs, removal, emails);
-      dialogs.mock.open.mockImplementationOnce(async (_, data) =>
-        value ? data.save(value) : undefined,
-      );
+      dialogs.mock.open
+        .mockImplementationOnce(async (_, data) => ((await data.remove()) ? REMOVED : undefined))
+        .mockImplementationOnce(async (_, data) => (value ? data.save(value) : undefined));
       await t.page.edit(holidays[0]);
       const question = dialogs.mock.open.mock.calls.at(-1)![1];
       return { ...t, question, fields: question.fields.map((f: { key: string }) => f.key) };
@@ -135,7 +138,6 @@ describe('HolidaysTabComponent', () => {
 
     it.each([
       ['no class comes back', { ...back, restored: [] }],
-      ['the school has no email', { ...back, mail_configured: false }],
       ['what comes back is not known', vi.fn().mockRejectedValue(new Error('x'))],
     ])('only asks when %s', async (_, removal) => {
       const { fields, api, notify } = await remove(removal, null, {});

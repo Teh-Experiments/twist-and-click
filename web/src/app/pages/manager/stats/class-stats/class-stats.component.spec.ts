@@ -102,7 +102,11 @@ describe('ClassStatsComponent', () => {
     const { fixture, el, api, navigate } = await render({}, '7');
     expect(api.classStats).toHaveBeenCalledWith(10, 7);
     choose(el, 'app-select', 'Summer');
-    expect(navigate).toHaveBeenLastCalledWith([], { queryParams: { term: 6 }, replaceUrl: true });
+    expect(navigate).toHaveBeenLastCalledWith([], {
+      queryParams: { term: 6 },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
     fixture.componentRef.setInput('term', '6');
     await settle(fixture);
     expect(api.classStats).toHaveBeenLastCalledWith(10, 6);

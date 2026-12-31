@@ -22,7 +22,10 @@
     "messages": "Messages",
     "timezoneSearch": "Search for a city",
     "timezoneNone": "No time zone has that name.",
-    "cancelled": "Cancelled"
+    "cancelled": "Cancelled",
+    "undo": "Undo",
+    "showAll": "Show all ({{n}})",
+    "showFewer": "Show fewer"
   },
   "count": {
     "openSpots": {
@@ -289,9 +292,7 @@
     },
     "dates": {
       "upcoming": "Coming dates",
-      "held": "Latest dates",
-      "all": "See all ({{n}})",
-      "fewer": "See fewer"
+      "held": "Latest dates"
     },
     "outcome": {
       "danced": "Danced",
@@ -584,11 +585,9 @@
       "other": "The change affects {{n}} students."
     },
     "notify": "Tell the students and teachers of the class about the change",
-    "notifyOff": "They can't be told by email: the school's email is not set up (Settings > Email).",
     "notifyTeachers": "Tell the teachers who join or leave the class",
     "savedTold": "Saved. We tell {{who}} about the change in the next few minutes.",
-    "todayStays": "Today's class stays at {{at}}. To move it, open it in the calendar.",
-    "savedMailOff": "Saved, but no email went out: the school's email is not set up (Settings > Email)."
+    "todayStays": "Today's class stays at {{at}}. To move it, open it in the calendar."
   },
   "calendar": {
     "title": "Calendar",
@@ -606,7 +605,6 @@
     "restoreNoteHint": "For example: the teacher can come after all. They read it with the news.",
     "restoreYes": "Yes, put it back on",
     "restoredTold": "Back on. We tell {{who}} in the next few minutes.",
-    "restoredMailOff": "Back on, but no email went out: the school's email is not set up (Settings > Email).",
     "spotsFreed": {
       "one": "1 student of this class had taken a spot in another one at the same time. That spot is open again.",
       "other": "{{n}} students of this class had taken a spot in another one at the same time. Those spots are open again."
@@ -626,7 +624,6 @@
     "cancelNoteHint": "For example: the teacher is ill. They read it with the news.",
     "cancelNotify": "Tell the students and teachers of this class",
     "cancelledTold": "Cancelled. We tell {{who}} in the next few minutes.",
-    "cancelledMailOff": "Cancelled, but no email went out: the school's email is not set up (Settings > Email).",
     "editWeekly": "Edit the weekly class",
     "noTerm": "No term covers some days of this week, so their classes have no dates yet. The weekly classes are shown with a dashed outline: click one to edit it. Add a term in",
     "inactive": "Inactive classes ({{n}})",
@@ -646,7 +643,8 @@
       "other": "{{n}} teachers"
     },
     "both": "{{students}} and {{teachers}}",
-    "nobody": "Saved. There was nobody to tell."
+    "nobody": "Saved. There was nobody to tell.",
+    "mailOff": "The school's email is not set up (Settings > Email): only people with notifications turned on on their phone will hear of it."
   },
   "settings": {
     "title": "School settings",
@@ -982,7 +980,6 @@
       "help": "Logins, failed logins and changes that could hand the school's data to someone else, with the address they came from. Red lines deserve a look. Kept for a year.",
       "none": "Nothing yet.",
       "someone": "Someone",
-      "more": "Show {{n}} more",
       "withTwoFactor": "with a code",
       "action": {
         "login": "logged in",
@@ -1235,7 +1232,7 @@
     "onlyUnbalanced": "Only unbalanced",
     "allBalanced": "Every class is balanced.",
     "noClasses": "No classes in this term.",
-    "searchStudent": "Type a name or email",
+    "searchStudent": "Type a name, email or phone",
     "pickOne": "Pick a student from the list.",
     "noMatch": "No active student matches, or they are already in this class.",
     "removeHelp": "From the class's next date. The classes already held keep them; if none has been held yet, the enrolment is deleted.",
@@ -1304,7 +1301,6 @@
     "moveNotifyHint": "We tell them the new class, its day, time and room, and when they start.",
     "moved": "Moved to the new class",
     "movedTold": "Moved to the new class. We are telling them.",
-    "movedMailOff": "Moved to the new class, but no email was sent: the school's email is not set up (Settings > Email).",
     "finder": {
       "title": "Find a place in a class",
       "help": "For someone who asks: choose their level and role.",
@@ -1329,7 +1325,8 @@
     "matches": {
       "one": "1 match",
       "other": "{{n}} matches"
-    }
+    },
+    "noStudent": "No active student matches."
   },
   "partners": {
     "title": "{{name}}'s partner",
@@ -1343,7 +1340,7 @@
     "add": "Add a partner",
     "options": "Partner options",
     "partner": "Partner",
-    "search": "Partner's name or email",
+    "search": "Partner's name, email or phone",
     "role": "Partner's role",
     "noMatch": "No active student matches, or they already have a partner in this class.",
     "sameRole": "{{name}} is already in this class with the same role ({{role}}). Change one of the two roles first.",
@@ -1444,7 +1441,6 @@
     "giveDo": "Enrol",
     "given": "Enrolled in the class",
     "givenTold": "Enrolled in the class. We are telling them.",
-    "givenMailOff": "Enrolled in the class, but no email was sent: the school's email is not set up (Settings > Email).",
     "remove": "Take off the list",
     "removeTitle": "Take {{name}} off the waiting list?",
     "removeHelp": "We do not tell them. If they come back, they start at the end of the list.",
@@ -1698,8 +1694,6 @@
     },
     "missingLeaderToday": "Leaders short today: {{n}}",
     "missingFollowerToday": "Followers short today: {{n}}",
-    "moreAttention": "Show {{n}} more",
-    "lessAttention": "Show fewer",
     "teacherAway": "{{name}} can't teach it",
     "termChange": {
       "ends": "Change of term: {{term}} ends on {{date}}",
@@ -1725,7 +1719,6 @@
     "absentLate": "Reported late",
     "markAbsent": "Note absence",
     "removeAbsence": "Remove absence",
-    "removeConfirm": "Remove {{name}}'s absence? If it was in time, they lose that recovery.",
     "noStudents": "Nobody is enrolled in this class for {{term}}.",
     "comingFigure": "Coming",
     "balanceFigure": "Leaders / followers",
@@ -1797,7 +1790,6 @@
     "moveBackTitle": "Go back to the usual time and room?",
     "moveBack": "Back to the usual",
     "movedTold": "Saved. We tell {{who}} in the next few minutes.",
-    "movedMailOff": "Saved, but no email was sent: the school's email is not set up (Settings > Email).",
     "teacherAway": "{{name}} can't teach this class",
     "teacherAwaySettled": "{{name}} can't teach this class · Sorted out",
     "teacherAwayHelp": "Students don't see this. Choose who teaches it that day, or cancel the class.",
@@ -1892,7 +1884,6 @@
       "badge": "Added by the school",
       "help": "They are added to this day only, at once and without waiting for an answer. Talk to them first.",
       "none": "This class is not missing anyone any more.",
-      "search": "Search by name",
       "noMatch": "No active student with that name, or they are on this class's list already.",
       "group": {
         "good": "With the level and role you need",
@@ -1907,17 +1898,12 @@
         "busy": "has another class at that time",
         "paused": "on a pause"
       },
-      "more": {
-        "one": "Show 1 more student too",
-        "other": "Show the other {{n}} students too"
-      },
       "call": "Call {{name}}",
       "notify": "Tell them",
       "notifyHint": "We tell them the class, day, room and role, and to give the spot back in the app if they can't go.",
       "pick": "Choose someone",
       "save": "Add {{name}}",
       "addedTold": "Added. We are telling them.",
-      "addedMailOff": "Added, but no email was sent: the school's email is not set up (Settings > Email).",
       "mine": "The school added you, just for this day."
     }
   },
@@ -2024,8 +2010,6 @@
     "coverers": "Came to cover open spots",
     "coverersHelp": "Students from other classes who filled a gap here.",
     "unbalancedDates": "Unbalanced dates",
-    "showAll": "Show all ({{n}})",
-    "showFewer": "Show fewer",
     "asLeader": "As leader",
     "asFollower": "As follower",
     "studentsHelp": "Most absences first. Spots taken: open spots in other classes already held; spots given back don't count.",
@@ -2115,7 +2099,9 @@
         "one": "1 with a missing or invalid name or email",
         "other": "{{n}} with a missing or invalid name or email"
       }
-    }
+    },
+    "chooseFile": "Choose file",
+    "otherFile": "Choose another file"
   },
   "managers": {
     "title": "Managers",
@@ -2575,7 +2561,6 @@
     "call": "Call {{name}}",
     "reachedOut": "I got in touch",
     "done": "{{name}} is off the list for a month.",
-    "showAll": "Show all {{n}}",
     "hidden": {
       "one": "{{n}} more you got in touch with lately is not shown.",
       "other": "{{n}} more you got in touch with lately are not shown."
@@ -3129,7 +3114,6 @@
       "enrolled": "Already in a class in {{term}}",
       "closed": "Their class is not taught any more: if they go on, enrol them in another from their page.",
       "reminded": "Last reminder: {{date}}",
-      "search": "Search by name",
       "remind": {
         "one": "Send a reminder to 1 student",
         "other": "Send a reminder to {{n}} students"
@@ -3209,5 +3193,11 @@
     },
     "open": "See it",
     "openOne": "See: {{title}}"
+  },
+  "unsaved": {
+    "title": "Leave without saving?",
+    "message": "What you have changed will be lost.",
+    "leave": "Leave without saving",
+    "stay": "Keep editing"
   }
 }

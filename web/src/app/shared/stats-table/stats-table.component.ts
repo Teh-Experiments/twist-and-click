@@ -161,8 +161,4 @@ export class StatsTableComponent<T> {
     const v = c.value(row);
     return typeof v === 'number' ? v : null;
   }
-
-  protected toggle(): void {
-    this.expanded.update((v) => !v);
-  }
 }

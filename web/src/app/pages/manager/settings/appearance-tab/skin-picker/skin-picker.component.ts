@@ -4,11 +4,12 @@ import { NotifyService } from '../../../../../core/notify.service';
 import { Skin } from '../../../../../core/school.model';
 import { SessionService } from '../../../../../core/session.service';
 import { DEFAULT_SKIN } from '../../../../../core/skins.config';
-import { confirm } from '../../../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../../../shared/confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../../../../../shared/dialog.service';
 import { UI } from '../../../../../shared/ui.imports';
 import { SkinsService } from './skins.service';
 import { actionRunner } from '../../../../../shared/action-runner.utils';
+import { pickedFile } from '../../../../../shared/picked-file.utils';
 
 /**
  * The installed skins as cards with a small picture, one of them chosen;
@@ -40,9 +41,7 @@ export class SkinPickerComponent {
   protected readonly guide = computed(() => `guides/${this.language.current()}/skins.html`);
 
   protected async add(event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
+    const file = pickedFile(event);
     if (!file) return;
     await this.action.run(async () => {
       const skin = await this.skins.import(file);
@@ -53,7 +52,7 @@ export class SkinPickerComponent {
   }
 
   protected async remove(skin: Skin): Promise<void> {
-    const yes = await confirm(this.dialogs, {
+    const yes = await confirmRemoval(this.dialogs, {
       title: 'settings.appearance.removeSkin',
       message: 'settings.appearance.removeSkinHelp',
     });

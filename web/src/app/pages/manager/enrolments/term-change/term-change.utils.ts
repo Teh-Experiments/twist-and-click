@@ -6,7 +6,7 @@ import {
   TermDates,
 } from '../../../../core/school.model';
 import { addDays, fromIsoDate, toIsoDate } from '../../../../shared/dates.utils';
-import { plainText } from '../../../../shared/lists.utils';
+import { searchPeople } from '../../../../shared/people-search.utils';
 import { RoleGap, roleGap } from '../enrolments.utils';
 import { overLimit } from '../full-class/full-class.utils';
 
@@ -28,8 +28,7 @@ export interface AnswerGroup {
 
 /** The students by what they answered, those without an answer first. */
 export function answerGroups(students: RenewingStudent[], search = ''): AnswerGroup[] {
-  const q = plainText(search);
-  const found = students.filter((s) => plainText(s.name).includes(q));
+  const found = searchPeople(students, search);
   return (['unanswered', 'stays', 'leaves'] as const).map((key) => ({
     key,
     students: found.filter((s) => answerOf(s) === key),

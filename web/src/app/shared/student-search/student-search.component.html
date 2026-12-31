@@ -7,6 +7,7 @@
   #box
   (input)="type(box.value)"
   autocomplete="off"
+  [aria-invalid]="invalid() && touched()"
   role="combobox"
   aria-autocomplete="list"
   [attr.aria-controls]="listId"

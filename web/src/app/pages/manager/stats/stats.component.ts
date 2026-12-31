@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
+import { AddressService } from '../../../core/address.service';
 import { LanguageService } from '../../../core/language.service';
 import { SetupApiService } from '../../../core/setup-api.service';
 import { StatsApiService } from '../../../core/stats-api.service';
@@ -44,7 +44,7 @@ export class StatsComponent {
   private readonly statsApi = inject(StatsApiService);
   protected readonly statsService = inject(StatsService);
   protected readonly statsExport = inject(StatsExportService);
-  private readonly router = inject(Router);
+  private readonly address = inject(AddressService);
 
   /** The term from the address (?term=), so coming back from a class keeps it. */
   readonly term = input<string>();
@@ -115,19 +115,11 @@ export class StatsComponent {
 
   /** The address says which term to load. */
   protected pick(term: number | null): void {
-    this.router.navigate([], {
-      queryParams: { term },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    this.address.write({ term });
   }
 
   protected select(view: string): void {
     if (view === this.tab()) return;
-    this.router.navigate([], {
-      queryParams: { view: view === 'income' ? 'income' : null },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    this.address.write({ view: view === 'income' ? 'income' : null });
   }
 }

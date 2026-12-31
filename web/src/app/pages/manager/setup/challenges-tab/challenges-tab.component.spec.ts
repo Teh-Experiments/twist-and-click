@@ -3,7 +3,7 @@ import { EngagementApiService } from '../../../../core/engagement-api.service';
 import { Challenge } from '../../../../core/models/engagement.model';
 import { ClassesApiService } from '../../../../core/classes-api.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
-import { FORM_REMOVE } from '../../../../shared/form-dialog/form-dialog.component';
+import { REMOVED } from '../../../../shared/dialog-action.utils';
 import { danceClass } from '../../../../../testing/fixtures';
 import {
   clickButton,
@@ -124,7 +124,7 @@ describe('ChallengesTabComponent', () => {
 
   it('deletes a challenge after asking, and reports failures', async () => {
     const { fixture, rows, api, notify, school } = await render(
-      mockDialogs(FORM_REMOVE, false, FORM_REMOVE, true, FORM_REMOVE, true),
+      mockDialogs(REMOVED, false, REMOVED, true),
     );
     rows()[1].querySelector('button')!.click();
     await settle(fixture);
@@ -134,17 +134,12 @@ describe('ChallengesTabComponent', () => {
     expect(api.removeChallenge).toHaveBeenCalledWith(2);
     expect(notify.success).toHaveBeenCalledWith('common.deleted');
 
-    api.removeChallenge.mockRejectedValueOnce(new Error('x'));
-    rows()[1].querySelector('button')!.click();
-    await settle(fixture);
-    expect(notify.error).toHaveBeenCalledTimes(1);
-
     school.list.mockRejectedValue(new Error('down'));
     rows()[0].querySelector('button')!.click();
     await settle(fixture);
     clickButton(fixture.nativeElement as HTMLElement, 'challenges.add');
     await settle(fixture);
-    expect(notify.error).toHaveBeenCalledTimes(3);
+    expect(notify.error).toHaveBeenCalledTimes(2);
   });
 
   it('says when there are none, and when they could not be loaded', async () => {

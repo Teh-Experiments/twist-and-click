@@ -1,5 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { ConfirmDialogComponent, ConfirmData, confirm } from './confirm-dialog.component';
+import {
+  ConfirmDialogComponent,
+  ConfirmData,
+  confirm,
+  confirmRemoval,
+} from './confirm-dialog.component';
 import { DialogService } from '../dialog.service';
 import { clickButton, provideDialog, provideTestApp, textOf } from '../../../testing/providers';
 
@@ -36,14 +41,14 @@ describe('ConfirmDialogComponent', () => {
     expect(ref.close).toHaveBeenCalledWith(false);
   });
 
-  it('offers Delete, in red, when no confirm text is given', () => {
-    const red = [...render({ title: 'q.title' }).el.querySelectorAll('button')].at(-1)!;
-    TestBed.resetTestingModule();
-    const plain = [
-      ...render({ title: 'q.title', confirm: 'q.yes' }).el.querySelectorAll('button'),
-    ].at(-1)!;
-    expect(red.textContent).toContain('common.delete');
-    expect(red.className).not.toBe(plain.className);
+  it('is red only for what takes something away', () => {
+    const last = (data: ConfirmData) => {
+      TestBed.resetTestingModule();
+      return [...render(data).el.querySelectorAll('button')].at(-1)!;
+    };
+    const plain = last({ title: 'q.title' });
+    expect(plain.textContent).toContain('common.delete');
+    expect(last({ title: 'q.title', tone: 'danger' }).className).not.toBe(plain.className);
   });
 });
 
@@ -54,5 +59,15 @@ describe('confirm', () => {
     expect(await confirm(dialogs, { title: 't' })).toBe(true);
     expect(await confirm(dialogs, { title: 't' })).toBe(false);
     expect(open).toHaveBeenCalledWith(ConfirmDialogComponent, { title: 't' }, 'sm');
+  });
+});
+
+describe('confirmRemoval', () => {
+  it('asks in red, with the words it is given', async () => {
+    const open = vi.fn().mockResolvedValue(true);
+    const dialogs = { open } as unknown as DialogService;
+    expect(await confirmRemoval(dialogs, { title: 't', confirm: 'c' })).toBe(true);
+    const asked = { title: 't', confirm: 'c', tone: 'danger' };
+    expect(open).toHaveBeenCalledWith(ConfirmDialogComponent, asked, 'sm');
   });
 });

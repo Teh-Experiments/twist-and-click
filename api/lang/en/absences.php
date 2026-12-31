@@ -17,5 +17,8 @@ return [
     'dates_changed' => 'The school has changed one of these classes in the meantime. Check the list and send it again.',
     'some_started' => 'One of these classes has already started, so you can\'t give notice for it here. Check the list and send it again.',
     'remove_used' => ':name has already used the recovery this notice gave. If you remove it, one used recovery is left with no notice behind it, and their next notice in time will make up for it.',
+    'remove_late' => ':name gave this notice in time. If you remove it they lose that recovery, and if you note it again it will count as late.',
+    'remove_cancelled' => 'The class is cancelled, so the notice from :name can\'t be noted again. If you remove it and the class goes ahead after all, they will be expected in it.',
+    'remove_theirs' => ':name gave this notice. If you remove it, they will be expected in the class again.',
     'remove_covered' => 'Someone else has already taken the spot :name left. If you remove the notice, there will be one person too many in that role.',
 ];

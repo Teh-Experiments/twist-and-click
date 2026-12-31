@@ -13,6 +13,7 @@ import {
   submit,
   textOf,
 } from '../../../../../testing/providers';
+import { UnsavedService } from '../../../../shared/unsaved/unsaved.service';
 import { TeachersDialogComponent } from './teachers-dialog.component';
 
 describe('TeachersDialogComponent', () => {
@@ -110,5 +111,17 @@ describe('TeachersDialogComponent', () => {
     clickButton(el, 'common.tryAgain');
     await settle(fixture);
     expect(textOf(el)).toContain('Marc');
+  });
+
+  it('asks before ticks are lost, not when they are as they were', async () => {
+    const { fixture, box } = await render({});
+    const loses = () => TestBed.inject(UnsavedService)['loses']();
+    expect(loses()).toBe(false);
+    box(41).click();
+    await settle(fixture);
+    expect(loses()).toBe(true);
+    box(41).click();
+    await settle(fixture);
+    expect(loses()).toBe(false);
   });
 });

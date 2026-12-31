@@ -1,5 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { AddressService } from '../../../../core/address.service';
 import { LanguageService } from '../../../../core/language.service';
 import { StatsApiService } from '../../../../core/stats-api.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
@@ -32,7 +33,7 @@ import { optionsFrom } from '../../../../shared/forms/select/select.utils';
 export class IncomeStatsComponent {
   protected readonly countKey = countKey;
   private readonly api = inject(StatsApiService);
-  private readonly router = inject(Router);
+  private readonly address = inject(AddressService);
   private readonly income = inject(IncomeService);
   protected readonly language = inject(LanguageService);
   private readonly today = inject(SchoolClockService).today;
@@ -112,11 +113,7 @@ export class IncomeStatsComponent {
     this.income.money(v, this.currency(), compact);
 
   protected pick(year: number | null): void {
-    this.router.navigate([], {
-      queryParams: { year, top: null },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    this.address.write({ year, top: null });
   }
 
   protected exportYear(st: IncomeStats): void {

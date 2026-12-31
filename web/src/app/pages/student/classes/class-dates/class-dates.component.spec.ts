@@ -67,10 +67,10 @@ describe('ClassDatesComponent', () => {
     );
     const count = () => list('upcoming')!.querySelectorAll('li').length;
     expect(count()).toBe(4);
-    clickButton(el, 'myClasses.dates.all');
+    clickButton(el, 'common.showAll');
     fixture.detectChanges();
     expect(count()).toBe(6);
-    clickButton(el, 'myClasses.dates.fewer');
+    clickButton(el, 'common.showFewer');
     fixture.detectChanges();
     expect(count()).toBe(4);
   });

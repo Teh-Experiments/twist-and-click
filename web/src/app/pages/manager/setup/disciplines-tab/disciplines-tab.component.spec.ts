@@ -17,7 +17,7 @@ import {
   textOf,
   UNUSED,
 } from '../../../../../testing/providers';
-import { FORM_REMOVE } from '../../../../shared/form-dialog/form-dialog.component';
+import { REMOVED } from '../../../../shared/dialog-action.utils';
 import { DisciplinesTabComponent } from './disciplines-tab.component';
 
 describe('DisciplinesTabComponent', () => {
@@ -129,7 +129,7 @@ describe('DisciplinesTabComponent', () => {
   it('deletes a discipline or a level after asking', async () => {
     // Delete is inside the edit form, then a confirmation.
     const { fixture, el, api, notify } = await render(
-      mockDialogs(FORM_REMOVE, false, FORM_REMOVE, true, FORM_REMOVE, true),
+      mockDialogs(REMOVED, false, REMOVED, true, REMOVED, true),
     );
     clickButton(el, 'common.edit: Lindy Hop');
     await settle(fixture);
@@ -144,8 +144,9 @@ describe('DisciplinesTabComponent', () => {
   });
 
   it('keeps a level when the manager says no', async () => {
-    const { page, api } = await render(mockDialogs(false));
-    await page.deleteLevel(discipline().levels[0]);
+    const { fixture, el, api } = await render(mockDialogs(REMOVED, false));
+    clickButton(el, 'common.edit: Beginners');
+    await settle(fixture);
     expect(api.deleteLevel).not.toHaveBeenCalled();
   });
 

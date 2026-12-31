@@ -1,3 +1,4 @@
+import { DEFAULT_DIALOG_CONFIG, DialogConfig } from '@angular/cdk/dialog';
 import {
   ApplicationConfig,
   inject,
@@ -10,6 +11,7 @@ import {
   provideRouter,
   withComponentInputBinding,
   withNavigationErrorHandler,
+  withRouterConfig,
 } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { routes } from './app.routes';
@@ -26,6 +28,7 @@ import { provideTexts } from './core/text-loader.config';
 import { SteadyPressService } from './core/steady-press.service';
 import { ThemeService } from './core/theme.service';
 import { loadAppIcons, provideAppIcons } from './core/icon-loader.config';
+import { UnsavedService } from './shared/unsaved/unsaved.service';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 
 /**
@@ -41,6 +44,7 @@ export async function initApp(): Promise<void> {
   inject(PageScrollService).start();
   inject(PreviousPageService).start();
   inject(SteadyPressService).start();
+  inject(UnsavedService).start();
   inject(PushService).start();
   inject(HomeScreenService).start();
   void loadAppIcons();
@@ -57,7 +61,13 @@ export async function initApp(): Promise<void> {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes, withComponentInputBinding(), withNavigationErrorHandler(openMissingPage)),
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withNavigationErrorHandler(openMissingPage),
+      // Staying after pressing Back ("Leave without saving?") leaves the browser's history as it was.
+      withRouterConfig({ canceledNavigationResolution: 'computed' }),
+    ),
     { provide: TitleStrategy, useExisting: PageTitleService },
     // Laravel sets the XSRF-TOKEN cookie; Angular sends it back as X-XSRF-TOKEN by default.
     provideHttpClient(withInterceptors([apiInterceptor])),
@@ -65,6 +75,11 @@ export const appConfig: ApplicationConfig = {
     provideTranslateService({ loader: provideTexts() }),
     provideAppInitializer(initApp),
     provideSpartanHlm(),
+    // UnsavedService closes them once the page is really left.
+    {
+      provide: DEFAULT_DIALOG_CONFIG,
+      useFactory: () => Object.assign(new DialogConfig(), { closeOnNavigation: false }),
+    },
     provideAppIcons(),
   ],
 };

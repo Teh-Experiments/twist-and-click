@@ -14,6 +14,8 @@ import { SkinPickerComponent } from './skin-picker/skin-picker.component';
 import { SkinsService } from './skin-picker/skins.service';
 import { ThemeLockComponent } from './theme-lock/theme-lock.component';
 import { loader } from '../../../../shared/loader.utils';
+import { pickedFile } from '../../../../shared/picked-file.utils';
+import { askBeforeLosing } from '../../../../shared/unsaved/ask-before-losing.utils';
 
 /** What this tab changes about how the app looks for everyone. */
 interface Look {
@@ -72,6 +74,10 @@ export class AppearanceTabComponent implements OnDestroy {
   private readonly changes = computed(() => changesOf(this.look(), this.savedLook()));
   protected readonly dirty = computed(() => Object.keys(this.changes()).length > 0);
   protected readonly skinInfo = computed(() => this.skins.find(this.look().skin));
+
+  constructor() {
+    askBeforeLosing(() => this.dirty());
+  }
 
   ngOnDestroy(): void {
     // Leaving without saving puts the saved look back.
@@ -133,9 +139,7 @@ export class AppearanceTabComponent implements OnDestroy {
   }
 
   protected async pickLogo(event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
+    const file = pickedFile(event);
     if (!file) return;
     try {
       this.pick({ logo: await shrinkImage(file, LOGO_IMAGE) });

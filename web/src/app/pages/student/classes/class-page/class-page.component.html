@@ -140,13 +140,13 @@
     </div>
   } @else if (!page.failed()) {
     <app-list-skeleton [count]="4" />
-  } @else if (!notFound()) {
-    <app-load-failed [error]="page.error()" (retry)="page.reload()" />
   } @else {
-    <app-page-header
-      [title]="'myClasses.notFound' | translate"
+    <app-page-failed
       back="/student/classes"
-      backLabel="nav.myClasses"
+      list="nav.myClasses"
+      goneTitle="myClasses.notFound"
+      [error]="page.error()"
+      (retry)="page.reload()"
     />
   }
 </div>

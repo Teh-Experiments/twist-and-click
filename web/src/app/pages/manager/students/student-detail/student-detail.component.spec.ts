@@ -417,7 +417,6 @@ describe('StudentDetailComponent', () => {
       undefined,
       { emails: null },
       { emails: { sent: 1, mail_configured: true } },
-      { emails: { sent: 0, mail_configured: false } },
     );
     const { fixture, el, api, notify } = await render(dialogs);
     clickButton(el, 'enrolments.move');
@@ -434,9 +433,6 @@ describe('StudentDetailComponent', () => {
     clickButton(el, 'enrolments.move');
     await settle(fixture);
     expect(notify.success).toHaveBeenLastCalledWith('enrolments.movedTold');
-    clickButton(el, 'enrolments.move');
-    await settle(fixture);
-    expect(notify.failed).toHaveBeenCalledWith('enrolments.movedMailOff');
   });
 
   it('removes an enrolment after asking', async () => {

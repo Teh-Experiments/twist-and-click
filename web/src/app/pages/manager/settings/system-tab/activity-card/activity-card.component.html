@@ -28,12 +28,8 @@
             </li>
           }
         </ul>
-        @if (!showAll() && list.length > first) {
-          <div>
-            <button hlmBtn variant="ghost" size="sm" type="button" (click)="showAll.set(true)">
-              {{ 'settings.activity.more' | translate: { n: list.length - first } }}
-            </button>
-          </div>
+        @if (list.length > first) {
+          <app-show-all [total]="list.length" [(open)]="showAll" />
         }
       } @else {
         <p class="text-muted-foreground text-sm">{{ 'settings.activity.none' | translate }}</p>

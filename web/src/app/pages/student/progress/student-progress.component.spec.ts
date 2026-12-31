@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
 import { BadgeBoard } from '../../../core/models/achievements.model';
 import { board, mockBadges } from '../../../../testing/achievements.fixtures';
 import { StudentApiService } from '../../../core/student-api.service';
@@ -15,14 +16,20 @@ import {
   mockDialogs,
 } from '../../../../testing/providers';
 import { StudentProgressComponent } from './student-progress.component';
-import { FORM_REMOVE } from '../../../shared/form-dialog/form-dialog.component';
+import { REMOVED } from '../../../shared/dialog-action.utils';
 import { TermCardDialogComponent } from '../term-card/term-card-dialog.component';
+
+function route(fragment: string | null, period: string | null) {
+  const queryParamMap = convertToParamMap({ period });
+  return { snapshot: { fragment, queryParamMap }, queryParamMap: of(queryParamMap) };
+}
 
 describe('StudentProgressComponent', () => {
   async function render(
     load = vi.fn().mockResolvedValue(progress()),
     badgeBoard: BadgeBoard | null = null,
     fragment: string | null = null,
+    period: string | null = null,
   ) {
     const api = mockService(StudentApiService, {
       progress: load,
@@ -37,7 +44,7 @@ describe('StudentProgressComponent', () => {
         api.provider,
         notify.provider,
         badges.provider,
-        { provide: ActivatedRoute, useValue: { snapshot: { fragment } } },
+        { provide: ActivatedRoute, useValue: route(fragment, period) },
       ],
     });
     const fixture = TestBed.createComponent(StudentProgressComponent);
@@ -188,6 +195,11 @@ describe('StudentProgressComponent', () => {
     ]);
   });
 
+  it('opens on the period it was left at', async () => {
+    const { api } = await render(undefined, null, null, 'all');
+    expect(api.progress).toHaveBeenLastCalledWith('all');
+  });
+
   it('switches to this year and to all time', async () => {
     const load = vi
       .fn()
@@ -307,7 +319,6 @@ describe('StudentProgressComponent: goal and term card', () => {
         notify.provider,
         dialogs.provider,
         mockBadges(null).provider,
-        { provide: ActivatedRoute, useValue: { snapshot: { fragment: null } } },
       ],
     });
     const fixture = TestBed.createComponent(StudentProgressComponent);
@@ -325,7 +336,7 @@ describe('StudentProgressComponent: goal and term card', () => {
     await settle(fixture);
     const form = dialogs.open.mock.calls[0][1];
     expect(form.value).toEqual({ classes: 12 });
-    expect(form.removeLabel).toBeUndefined();
+    expect(form.remove).toBeUndefined();
     expect(form.fields[0].hint).toBe('goal.hint.other');
     expect(api.setGoal).toHaveBeenCalledWith(1, 10);
     expect(notify.success).toHaveBeenCalledWith('goal.saved');
@@ -334,7 +345,7 @@ describe('StudentProgressComponent: goal and term card', () => {
 
   it('follows the goal in the ring, and removes it', async () => {
     const { fixture, el, api, notify } = await render(
-      mockDialogs(undefined, FORM_REMOVE, FORM_REMOVE),
+      mockDialogs(undefined, REMOVED, REMOVED),
       progress({ goal: goal(20, 21, true) }),
     );
     const hero = textOf(el.querySelector<HTMLElement>('[data-testid=hero]')!);
@@ -352,10 +363,11 @@ describe('StudentProgressComponent: goal and term card', () => {
     expect(api.setGoal).toHaveBeenCalledWith(1, null);
     expect(notify.success).toHaveBeenCalledWith('goal.removed');
 
+    // The window says what went wrong, and stays open.
     api.setGoal.mockRejectedValueOnce(new Error('x'));
     el.querySelector<HTMLElement>('[data-testid=goal]')!.click();
     await settle(fixture);
-    expect(notify.error).toHaveBeenCalled();
+    expect(notify.success).toHaveBeenCalledTimes(1);
   });
 
   it('says "change" for a goal not reached yet, and opens the term card', async () => {

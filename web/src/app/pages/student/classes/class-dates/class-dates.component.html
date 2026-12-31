@@ -67,9 +67,7 @@
       }
     </ol>
     @if (g.long) {
-      <button hlmBtn variant="ghost" size="sm" class="mt-2" type="button" (click)="all.set(!all())">
-        {{ (all() ? 'myClasses.dates.fewer' : 'myClasses.dates.all') | translate: { n: g.total } }}
-      </button>
+      <app-show-all class="mt-2" [total]="g.total" [(open)]="all" />
     }
   </section>
 }

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard, homeRedirectGuard, roleGuard } from './core/auth.guard';
 import { installedGuard, notInstalledGuard } from './core/install.guard';
+import { askingToLeave } from './shared/unsaved/unsaved.guard';
 import { studentRoutes } from './pages/student/student.routes';
 
 /** The app's pages. A `title` is a translation key, shown with the school's name (PageTitleService). */
@@ -44,7 +45,7 @@ export const routes: Routes = [
         path: '',
         canActivate: [authGuard],
         loadComponent: () => import('./layout/shell/shell.component').then((m) => m.ShellComponent),
-        children: [
+        children: askingToLeave([
           {
             path: 'manager',
             canActivate: [roleGuard('manager')],
@@ -221,7 +222,7 @@ export const routes: Routes = [
               import('./pages/profile/profile.component').then((m) => m.ProfileComponent),
           },
           { path: '', pathMatch: 'full', canActivate: [homeRedirectGuard], children: [] },
-        ],
+        ]),
       },
     ],
   },

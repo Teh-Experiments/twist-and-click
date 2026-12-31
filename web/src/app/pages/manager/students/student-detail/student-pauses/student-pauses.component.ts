@@ -1,19 +1,15 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import { actionRunner } from '../../../../../shared/action-runner.utils';
 import { TranslateService } from '@ngx-translate/core';
 import { EngagementApiService } from '../../../../../core/engagement-api.service';
 import { LanguageService } from '../../../../../core/language.service';
 import { PauseInput, StudentPause } from '../../../../../core/models/engagement.model';
 import { NotifyService } from '../../../../../core/notify.service';
 import { SchoolClockService } from '../../../../../core/school-clock.service';
-import { confirm } from '../../../../../shared/confirm-dialog/confirm-dialog.component';
+import { confirmRemoval } from '../../../../../shared/confirm-dialog/confirm-dialog.component';
 import { formatDate } from '../../../../../shared/dates.utils';
+import { REMOVED } from '../../../../../shared/dialog-action.utils';
 import { DialogService } from '../../../../../shared/dialog.service';
-import {
-  FORM_REMOVE,
-  FormDialogField,
-  openForm,
-} from '../../../../../shared/form-dialog/form-dialog.component';
+import { FormDialogField, openForm } from '../../../../../shared/form-dialog/form-dialog.component';
 import { UI } from '../../../../../shared/ui.imports';
 
 const FIELDS: FormDialogField[] = [
@@ -47,8 +43,6 @@ export class StudentPausesComponent {
   readonly pauses = input<StudentPause[]>([]);
   /** One was added, changed or deleted: the page loads the student again, with its pauses. */
   readonly changed = output<void>();
-
-  private readonly action = actionRunner(() => this.changed.emit());
 
   protected readonly rows = computed(() => {
     const lang = this.language.current();
@@ -89,24 +83,22 @@ export class StudentPausesComponent {
       fields: FIELDS,
       value: { ...p, ends_on: p.ends_on ?? '', reason: p.reason ?? '' },
       save: (v: PauseInput) => this.api.updatePause(p.id, this.clean(v)),
-      removeLabel: 'common.delete',
+      remove: () => this.remove(p),
     });
-    if (saved === FORM_REMOVE) await this.remove(p);
-    else if (saved) this.saved();
+    if (saved) this.saved(saved === REMOVED);
   }
 
-  private async remove(p: StudentPause): Promise<void> {
-    const sure = await confirm(this.dialogs, {
+  private async remove(p: StudentPause): Promise<boolean> {
+    const sure = await confirmRemoval(this.dialogs, {
       title: 'pauses.deleteConfirm',
       message: 'pauses.deleteHelp',
-      confirm: 'common.delete',
-      tone: 'danger',
     });
-    if (sure) await this.action.run(() => this.api.removePause(p.id), 'common.deleted');
+    if (sure) await this.api.removePause(p.id);
+    return sure;
   }
 
-  private saved(): void {
-    this.notify.success('common.saved');
+  private saved(removed = false): void {
+    this.notify.success(removed ? 'common.deleted' : 'common.saved');
     this.changed.emit();
   }
 }

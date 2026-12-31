@@ -6,13 +6,13 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { LanguageService } from '../../../../core/language.service';
-import { errorMessage } from '../../../../core/notify.service';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { StaffApiService } from '../../../../core/staff-api.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
 import { DanceClass, DanceClassInput } from '../../../../core/school.model';
 import { changesOf } from '../../../../shared/changes.utils';
 import { weekdayNames } from '../../../../shared/dates.utils';
+import { dialogAction } from '../../../../shared/dialog-action.utils';
 import {
   holdDialogWhile,
   injectDialogData,
@@ -28,6 +28,7 @@ import { changesSchedule, openingDate, startsLater } from './class-schedule.util
 import { loader } from '../../../../shared/loader.utils';
 import { ListSkeletonComponent } from '../../../../shared/ui/list-skeleton/list-skeleton.component';
 import { LoadFailedComponent } from '../../../../shared/ui/load-failed/load-failed.component';
+import { TellBoxComponent } from '../../../../shared/forms/tell-box/tell-box.component';
 
 export interface ClassDialogData {
   /** The class to edit; missing when creating one. */
@@ -74,6 +75,7 @@ const choose = (
     HlmDropdownMenuImports,
     TranslatePipe,
     NgIcon,
+    TellBoxComponent,
   ],
   templateUrl: './class-dialog.component.html',
   styleUrl: './class-dialog.component.scss',
@@ -81,7 +83,7 @@ const choose = (
 export class ClassDialogComponent {
   protected readonly data = injectDialogData<ClassDialogData>();
   protected readonly ref = injectDialogRef<boolean>();
-  protected readonly held = holdDialogWhile(() => this.busy() || this.form().submitting());
+  protected readonly held = holdDialogWhile(() => this.action.busy() || this.form().submitting());
   private readonly api = inject(StaffApiService);
   private readonly setupApi = inject(SetupApiService);
   private readonly saving = inject(ClassSavingService);
@@ -89,8 +91,8 @@ export class ClassDialogComponent {
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
 
-  protected readonly busy = signal(false);
   protected readonly error = signal('');
+  private readonly action = dialogAction(this.error);
   protected readonly weekdays = computed(() => weekdayNames(this.language.current()));
   /** The school's teacher accounts. Without them the class can still be saved, its teachers as they are. */
   protected readonly teachers = loader(async () => (await this.api.teachers()).data);
@@ -164,14 +166,18 @@ export class ClassDialogComponent {
     const value = this.model();
     return !!c && value.active && changesSchedule(c, value, this.today());
   });
-  /** Only who teaches an active class changes: the ones who join or leave it can be told. */
-  protected readonly teachersChanged = computed(() => {
+  /** The accounts ticked are not the ones it has. */
+  protected readonly teachersPicked = computed(() => {
     const ids = this.teacherIds();
-    const same =
-      ids.length === this.teachersBefore.length &&
-      ids.every((id) => this.teachersBefore.includes(id));
-    return !!this.data.danceClass && this.model().active && !same && !this.changed();
+    return (
+      ids.length !== this.teachersBefore.length ||
+      ids.some((id) => !this.teachersBefore.includes(id))
+    );
   });
+  /** Only who teaches an active class changes: the ones who join or leave it can be told. */
+  protected readonly teachersChanged = computed(
+    () => !!this.data.danceClass && this.model().active && this.teachersPicked() && !this.changed(),
+  );
   protected readonly notify = signal(true);
 
   constructor() {
@@ -240,15 +246,7 @@ export class ClassDialogComponent {
   }
 
   /** Runs what a button other than Save does, and closes once it is done. */
-  private async act(action: () => Promise<boolean>): Promise<void> {
-    this.busy.set(true);
-    this.error.set('');
-    try {
-      if (await action()) this.ref.close(true);
-    } catch (err) {
-      this.error.set(errorMessage(err, this.translate));
-    } finally {
-      this.busy.set(false);
-    }
+  private act(action: () => Promise<boolean>): Promise<void> {
+    return this.action.run(action, () => this.ref.close(true));
   }
 }

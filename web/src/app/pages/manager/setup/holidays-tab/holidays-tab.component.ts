@@ -7,7 +7,7 @@ import { SchoolClockService } from '../../../../core/school-clock.service';
 import { Holiday } from '../../../../core/school.model';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { DialogService } from '../../../../shared/dialog.service';
-import { FORM_REMOVE, openForm } from '../../../../shared/form-dialog/form-dialog.component';
+import { openForm } from '../../../../shared/form-dialog/form-dialog.component';
 import { countKey } from '../../../../shared/labels.utils';
 import { loader } from '../../../../shared/loader.utils';
 import { RecordListComponent } from '../../../../shared/record-list/record-list.component';
@@ -53,9 +53,11 @@ export class HolidaysTabComponent {
   }
 
   async edit(holiday: Holiday): Promise<void> {
-    const saved = await openHoliday(this.dialogs, holiday);
-    if (saved === FORM_REMOVE) await this.remove(holiday);
-    else if (saved) await this.loaded.reload();
+    const saved = await openHoliday(this.dialogs, {
+      holiday,
+      remove: () => this.remove(holiday),
+    });
+    if (saved) await this.loaded.reload();
   }
 
   /**
@@ -63,26 +65,24 @@ export class HolidaysTabComponent {
    * and teachers, who may have been told there was no class, and names the
    * visitors, whom the app can't write to.
    */
-  private async remove(holiday: Holiday): Promise<void> {
+  private async remove(holiday: Holiday): Promise<boolean> {
     // Deleting works without knowing what comes back.
     const back = await this.api.removal(holiday.id).catch(() => null);
-    const tell = !!back?.mail_configured && back.restored.length > 0;
+    const tell = !!back?.restored.length;
     const who = untoldVisitors(back, this.language.current());
     const result = await openForm(this.dialogs, {
       title: 'setup.holiday.deleteConfirm',
       intro: who ? this.translate.instant('visitors.untoldDates', { who }) : undefined,
-      fields: tell
-        ? [{ key: 'notify', label: 'setup.holiday.notifyRestored', type: 'checkbox' }]
-        : [],
+      fields: tell ? [{ key: 'notify', label: 'setup.holiday.notifyRestored', type: 'tell' }] : [],
       value: { notify: true },
       submitLabel: 'common.delete',
       danger: true,
       save: (v: { notify?: boolean }) => this.api.remove(holiday.id, !!v.notify),
     });
-    if (!result) return;
+    if (!result) return false;
     const n = result.emails;
-    if (n === null) this.notify.success('common.deleted');
-    else this.notify.success(countKey('setup.holiday.deletedTold', n), { n });
-    await this.loaded.reload();
+    if (n) this.notify.success(countKey('setup.holiday.deletedTold', n), { n });
+    else this.notify.success('common.deleted');
+    return true;
   }
 }

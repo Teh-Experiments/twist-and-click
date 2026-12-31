@@ -115,7 +115,8 @@ test('a cancelled class and a deleted holiday offer to say the classes are back 
   await expect(dialog).toBeHidden();
   await page.getByRole('button', { name: /Fiesta local/ }).click();
   await dialog.getByRole('button', { name: 'Eliminar' }).click();
-  await expect(dialog).toContainText('volverán al calendario');
-  await dialog.getByRole('button', { name: 'Eliminar' }).click();
+  // The question comes on top of the holiday's window.
+  const question = dialog.filter({ hasText: 'volverán al calendario' });
+  await question.getByRole('button', { name: 'Eliminar' }).click();
   await expect(page.getByText('Fiesta local')).toBeHidden();
 });

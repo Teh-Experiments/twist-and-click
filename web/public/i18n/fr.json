@@ -22,7 +22,10 @@
     "messages": "Messages",
     "timezoneSearch": "Cherchez une ville",
     "timezoneNone": "Aucun fuseau horaire ne porte ce nom.",
-    "cancelled": "Annulé"
+    "cancelled": "Annulé",
+    "undo": "Annuler",
+    "showAll": "Tout afficher ({{n}})",
+    "showFewer": "Afficher moins"
   },
   "count": {
     "openSpots": {
@@ -289,9 +292,7 @@
     },
     "dates": {
       "upcoming": "Prochaines dates",
-      "held": "Dernières dates",
-      "all": "Tout voir ({{n}})",
-      "fewer": "Voir moins"
+      "held": "Dernières dates"
     },
     "outcome": {
       "danced": "Dansé",
@@ -584,11 +585,9 @@
       "other": "Le changement concerne {{n}} élèves."
     },
     "notify": "Prévenir du changement les élèves et les professeurs du cours",
-    "notifyOff": "Impossible de les prévenir par e-mail : l'e-mail de l'école n'est pas configuré (Paramètres > E-mail).",
     "notifyTeachers": "Prévenir les professeurs qui rejoignent ou quittent le cours",
     "savedTold": "Enregistré. Nous prévenons {{who}} du changement dans les prochaines minutes.",
-    "todayStays": "Le cours d'aujourd'hui reste à {{at}}. Pour le déplacer, ouvrez-le dans le calendrier.",
-    "savedMailOff": "Enregistré, mais aucun e-mail n'est parti : l'e-mail de l'école n'est pas configuré (Paramètres > E-mail)."
+    "todayStays": "Le cours d'aujourd'hui reste à {{at}}. Pour le déplacer, ouvrez-le dans le calendrier."
   },
   "calendar": {
     "title": "Calendrier",
@@ -606,7 +605,6 @@
     "restoreNoteHint": "Par exemple : le professeur peut finalement venir. Les personnes prévenues le liront.",
     "restoreYes": "Oui, le rétablir",
     "restoredTold": "Rétabli. Nous prévenons {{who}} dans les prochaines minutes.",
-    "restoredMailOff": "Rétabli, mais aucun e-mail n'est parti : l'e-mail de l'école n'est pas configuré (Paramètres > E-mail).",
     "spotsFreed": {
       "one": "{{n}} élève de ce cours avait pris une place dans un autre à la même heure. Cette place est de nouveau libre.",
       "other": "{{n}} élèves de ce cours avaient pris une place dans un autre à la même heure. Ces places sont de nouveau libres."
@@ -626,7 +624,6 @@
     "cancelNoteHint": "Par exemple : le professeur est malade. Les personnes prévenues le liront.",
     "cancelNotify": "Prévenir les élèves et les professeurs de ce cours",
     "cancelledTold": "Annulé. Nous prévenons {{who}} dans les prochaines minutes.",
-    "cancelledMailOff": "Annulé, mais aucun e-mail n'est parti : l'e-mail de l'école n'est pas configuré (Paramètres > E-mail).",
     "editWeekly": "Modifier le cours hebdomadaire",
     "noTerm": "Aucune période ne couvre certains jours de cette semaine : leurs cours n'ont donc pas encore de date. Les cours hebdomadaires sont affichés avec un contour en pointillé : cliquez sur l'un d'eux pour le modifier. Ajoutez une période dans",
     "inactive": "Cours inactifs ({{n}})",
@@ -646,7 +643,8 @@
       "other": "{{n}} professeurs"
     },
     "both": "{{students}} et {{teachers}}",
-    "nobody": "Enregistré. Il n'y avait personne à prévenir."
+    "nobody": "Enregistré. Il n'y avait personne à prévenir.",
+    "mailOff": "L'e-mail de l'école n'est pas configuré (Paramètres > E-mail) : seules les personnes qui ont activé les notifications sur leur téléphone seront prévenues."
   },
   "settings": {
     "title": "Paramètres de l'école",
@@ -982,7 +980,6 @@
       "help": "Connexions, tentatives échouées et changements qui pourraient donner les données de l'école à quelqu'un d'autre, avec l'adresse d'où ils viennent. Les lignes en rouge méritent un coup d'œil. Conservé pendant un an.",
       "none": "Rien pour l'instant.",
       "someone": "Quelqu'un",
-      "more": "Afficher {{n}} de plus",
       "withTwoFactor": "avec un code",
       "action": {
         "login": "s'est connecté",
@@ -1235,7 +1232,7 @@
     "onlyUnbalanced": "Seulement les déséquilibrés",
     "allBalanced": "Tous les cours sont équilibrés.",
     "noClasses": "Aucun cours dans cette période.",
-    "searchStudent": "Saisissez un nom ou un e-mail",
+    "searchStudent": "Saisissez un nom, un e-mail ou un téléphone",
     "pickOne": "Choisissez un élève dans la liste.",
     "noMatch": "Aucun élève actif ne correspond, ou il est déjà dans ce cours.",
     "removeHelp": "À partir de la prochaine date du cours. Les cours déjà donnés le conservent ; si aucun n'a encore eu lieu, l'inscription est supprimée.",
@@ -1304,7 +1301,6 @@
     "moveNotifyHint": "Nous indiquons le nouveau cours, le jour, l'heure, la salle et la date du premier cours.",
     "moved": "Changement de cours effectué",
     "movedTold": "Changement de cours effectué. Nous prévenons cette personne.",
-    "movedMailOff": "Changement de cours effectué, mais aucun e-mail n'est parti : l'e-mail de l'école n'est pas configuré (Paramètres > E-mail).",
     "finder": {
       "title": "Trouver une place dans un cours",
       "help": "Pour quelqu'un qui demande : choisissez son niveau et son rôle.",
@@ -1329,7 +1325,8 @@
     "matches": {
       "one": "{{n}} résultat",
       "other": "{{n}} résultats"
-    }
+    },
+    "noStudent": "Aucun élève actif ne correspond."
   },
   "partners": {
     "title": "Partenaire de {{name}}",
@@ -1343,7 +1340,7 @@
     "add": "Ajouter un partenaire",
     "options": "Options du partenaire",
     "partner": "Partenaire",
-    "search": "Nom ou e-mail du partenaire",
+    "search": "Nom, e-mail ou téléphone du partenaire",
     "role": "Rôle du partenaire",
     "noMatch": "Aucun élève actif ne correspond, ou il a déjà un partenaire dans ce cours.",
     "sameRole": "{{name}} est déjà dans ce cours avec le même rôle ({{role}}). Changez d'abord l'un des deux rôles.",
@@ -1444,7 +1441,6 @@
     "giveDo": "Inscrire",
     "given": "Inscription faite",
     "givenTold": "Inscription faite. Nous prévenons cette personne.",
-    "givenMailOff": "Inscription faite, mais aucun e-mail n'est parti : l'e-mail de l'école n'est pas configuré (Paramètres > E-mail).",
     "remove": "Retirer de la liste",
     "removeTitle": "Retirer {{name}} de la liste d'attente ?",
     "removeHelp": "Nous ne prévenons pas cette personne. Si elle revient, elle repart à la fin de la liste.",
@@ -1698,8 +1694,6 @@
     },
     "missingLeaderToday": "Leaders manquants aujourd'hui : {{n}}",
     "missingFollowerToday": "Followers manquants aujourd'hui : {{n}}",
-    "moreAttention": "Afficher {{n}} de plus",
-    "lessAttention": "Afficher moins",
     "teacherAway": "{{name}} ne peut pas donner le cours",
     "termChange": {
       "ends": "Changement de période : {{term}} se termine le {{date}}",
@@ -1725,7 +1719,6 @@
     "absentLate": "Signalé trop tard",
     "markAbsent": "Noter une absence",
     "removeAbsence": "Supprimer l'absence",
-    "removeConfirm": "Supprimer l'absence de {{name}} ? Si elle était à temps, le rattrapage est perdu.",
     "noStudents": "Personne n'est inscrit à ce cours pour {{term}}.",
     "comingFigure": "Présents",
     "balanceFigure": "Leaders / followers",
@@ -1797,7 +1790,6 @@
     "moveBackTitle": "Revenir à l'horaire et à la salle habituels ?",
     "moveBack": "Revenir à l'habitude",
     "movedTold": "Enregistré. Nous prévenons {{who}} dans les prochaines minutes.",
-    "movedMailOff": "Enregistré, mais aucun e-mail n'est parti : l'e-mail de l'école n'est pas configuré (Paramètres > E-mail).",
     "teacherAway": "{{name}} ne peut pas donner ce cours",
     "teacherAwaySettled": "{{name}} ne peut pas donner ce cours · Réglé",
     "teacherAwayHelp": "Les élèves ne voient pas ceci. Choisissez qui donne le cours ce jour-là ou annulez-le.",
@@ -1892,7 +1884,6 @@
       "badge": "Ajouté par l'école",
       "help": "La personne est ajoutée à ce jour uniquement, tout de suite et sans attendre sa réponse. Parlez-lui d'abord.",
       "none": "Il ne manque plus personne dans ce cours.",
-      "search": "Rechercher par nom",
       "noMatch": "Aucun élève actif de ce nom, ou il est déjà sur la liste de ce cours.",
       "group": {
         "good": "Avec le niveau et le rôle qu'il vous faut",
@@ -1907,17 +1898,12 @@
         "busy": "a un autre cours à cette heure-là",
         "paused": "en pause"
       },
-      "more": {
-        "one": "Afficher aussi {{n}} élève de plus",
-        "other": "Afficher aussi les {{n}} autres élèves"
-      },
       "call": "Appeler {{name}}",
       "notify": "Prévenir la personne",
       "notifyHint": "Nous indiquons le cours, le jour, la salle et le rôle, et demandons de rendre la place dans l'application en cas d'empêchement.",
       "pick": "Choisissez quelqu'un",
       "save": "Ajouter {{name}}",
       "addedTold": "Ajouté. Nous prévenons cette personne.",
-      "addedMailOff": "Ajouté, mais aucun e-mail n'est parti : l'e-mail de l'école n'est pas configuré (Paramètres > E-mail).",
       "mine": "L'école vous a ajouté, pour ce jour uniquement."
     }
   },
@@ -2024,8 +2010,6 @@
     "coverers": "Venus prendre des places libres",
     "coverersHelp": "Des élèves d'autres cours qui ont comblé un manque ici.",
     "unbalancedDates": "Dates déséquilibrées",
-    "showAll": "Tout afficher ({{n}})",
-    "showFewer": "Afficher moins",
     "asLeader": "Comme leader",
     "asFollower": "Comme follower",
     "studentsHelp": "Ceux qui ont le plus d'absences d'abord. Places prises : places libres dans d'autres cours déjà donnés ; les places rendues ne comptent pas.",
@@ -2115,7 +2099,9 @@
         "one": "{{n}} dont le nom ou l'e-mail manque ou n'est pas valide",
         "other": "{{n}} dont le nom ou l'e-mail manque ou n'est pas valide"
       }
-    }
+    },
+    "chooseFile": "Choisir un fichier",
+    "otherFile": "Choisir un autre fichier"
   },
   "managers": {
     "title": "Responsables",
@@ -2575,7 +2561,6 @@
     "call": "Appeler {{name}}",
     "reachedOut": "J'ai pris contact",
     "done": "{{name}} disparaît de la liste pour un mois.",
-    "showAll": "Afficher les {{n}}",
     "hidden": {
       "one": "{{n}} autre personne contactée récemment n'est pas affichée.",
       "other": "{{n}} autres personnes contactées récemment ne sont pas affichées."
@@ -3129,7 +3114,6 @@
       "enrolled": "A déjà un cours dans {{term}}",
       "closed": "Son cours n'est plus donné : si cette personne continue, inscrivez-la à un autre depuis sa page.",
       "reminded": "Dernier rappel : {{date}}",
-      "search": "Rechercher par nom",
       "remind": {
         "one": "Envoyer un rappel à {{n}} élève",
         "other": "Envoyer un rappel à {{n}} élèves"
@@ -3209,5 +3193,11 @@
     },
     "open": "Voir",
     "openOne": "Voir : {{title}}"
+  },
+  "unsaved": {
+    "title": "Quitter sans enregistrer ?",
+    "message": "Vos modifications seront perdues.",
+    "leave": "Quitter sans enregistrer",
+    "stay": "Continuer"
   }
 }

@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Term } from '../../../../core/school.model';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { DialogService } from '../../../../shared/dialog.service';
-import { FORM_REMOVE } from '../../../../shared/form-dialog/form-dialog.component';
+import { REMOVED } from '../../../../shared/dialog-action.utils';
 import { classLimit, classSummary, term } from '../../../../../testing/fixtures';
 import {
   choose,
@@ -31,6 +31,7 @@ describe('TermDialogComponent', () => {
     edited?: Term,
     classLimits = vi.fn().mockResolvedValue({ data: rows }),
     dialogs = mockDialogs(),
+    remove?: () => Promise<boolean>,
   ) {
     const api = mockService(SetupApiService, {
       classLimits,
@@ -38,7 +39,7 @@ describe('TermDialogComponent', () => {
       updateTerm: term(),
     });
     const notify = mockNotify();
-    const dialog = provideDialog({ term: edited, value: { period: 'monthly' } });
+    const dialog = provideDialog({ term: edited, value: { period: 'monthly' }, remove });
     TestBed.configureTestingModule({
       imports: [TermDialogComponent],
       providers: [
@@ -198,9 +199,11 @@ describe('TermDialogComponent', () => {
   });
 
   it('closes to delete the term, or without saving', async () => {
-    const { el, ref } = await render(term());
+    const remove = vi.fn().mockResolvedValue(true);
+    const { fixture, el, ref } = await render(term(), undefined, undefined, remove);
     el.querySelector<HTMLButtonElement>('[data-testid=form-remove]')!.click();
-    expect(ref.close).toHaveBeenLastCalledWith(FORM_REMOVE);
+    await settle(fixture);
+    expect(ref.close).toHaveBeenLastCalledWith(REMOVED);
     clickButton(el, 'common.cancel');
     expect(ref.close).toHaveBeenLastCalledWith();
   });

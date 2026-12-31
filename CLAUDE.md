@@ -132,6 +132,15 @@ only through `@spartan-ng/helm/<name>`.
   open what is open already, a dialog that is closing takes no more presses, and
   `SteadyPressService` drops the quick presses that fall on another control than
   the first. Don't write guards of your own against double clicks.
+- What works the same everywhere has one piece that does it (the table in
+  `docs/development.md`, "Look and components"): forms ask before typed changes are lost and
+  go to the first error by themselves, `confirmRemoval` for "are you sure?",
+  `remove` of `openForm` or `dialogAction` to delete from an edit window,
+  `<app-tell-box>`, `pickedFile`, `addressFilter`, `<app-student-search>` and
+  `searchPeople`, `<app-show-all>`, `<app-page-failed>`, `NotifyService.undoable`.
+  Never disable Save because something is missing, unless the button itself says
+  what ("Choose someone"), and don't write another of these.
+- A form control of ours has a `focus()` (`focusInside`), or its form can't go to it.
 - Icons: Iconoir regular, registered in `core/icons.config.ts`.
 - "Today" comes from `SchoolClockService.today()` (the school's time zone),
   never `new Date()` in a page.

@@ -50,8 +50,8 @@ class NoShowController extends Controller
     /**
      * Takes back a mistaken mark, or a notice this teacher recorded, before
      * the class. One the student gave stays: that is between them and the
-     * school. When its recovery is already used or someone has taken the
-     * place, only once the teacher confirms.
+     * school. When that has consequences, such as a recovery already used or
+     * a place already taken, only once the teacher confirms.
      */
     public function destroy(Request $request, Absence $absence, NoticeRemoval $removal): Response|JsonResponse
     {

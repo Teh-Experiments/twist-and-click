@@ -39,15 +39,13 @@ describe('NewLevelComponent', () => {
   }
 
   it('adds a level and clears the box, but not an empty one', async () => {
-    const { fixture, el, api, added, input, type, button } = await render();
-    expect(button().disabled).toBe(true);
+    const { fixture, el, api, added, input, type } = await render();
     type('   ');
-    expect(button().disabled).toBe(true);
     submit(el);
     await settle(fixture);
     expect(api.createLevel).not.toHaveBeenCalled();
+    expect(textOf(el)).toContain('validation.required');
     type(' Advanced ');
-    expect(button().disabled).toBe(false);
     submit(el);
     await settle(fixture);
     expect(api.createLevel).toHaveBeenCalledWith(1, 'Advanced');

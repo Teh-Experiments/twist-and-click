@@ -17,6 +17,8 @@ import {
   textOf,
   later,
 } from '../../../testing/providers';
+import { DialogService } from '../../shared/dialog.service';
+import { UnsavedService } from '../../shared/unsaved/unsaved.service';
 import { ProfileComponent } from './profile.component';
 import { ProfileApiService } from '../../core/profile-api.service';
 
@@ -277,5 +279,19 @@ describe('ProfileComponent', () => {
     await settle(fixture);
     expect(logout).toHaveBeenCalled();
     expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
+  });
+
+  it('asks before typed details are lost, until they are saved', async () => {
+    const { fixture, el, forms } = await render();
+    const unsaved = TestBed.inject(UnsavedService);
+    const asked = vi.spyOn(TestBed.inject(DialogService), 'open').mockResolvedValue(false);
+    fill(el, '#p-name', 'Ana María');
+    await settle(fixture);
+    expect(await unsaved.mayLeave()).toBe(false);
+    profile.saveDetails.mockResolvedValue({ ...manager, name: 'Ana María', locale: 'en' });
+    forms[0].dispatchEvent(new Event('submit'));
+    await settle(fixture);
+    expect(await unsaved.mayLeave()).toBe(true);
+    expect(asked).toHaveBeenCalledOnce();
   });
 });

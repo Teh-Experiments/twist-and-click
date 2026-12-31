@@ -139,7 +139,6 @@ test('@phone a manager opens a class from the calendar and notes an absence', as
   await note.first().click();
   await expect(note).toHaveCount(coming - 1);
   await page.getByRole('button', { name: 'Quitar ausencia' }).last().click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Quitar ausencia' }).click();
   await expect(note).toHaveCount(coming);
 });
 

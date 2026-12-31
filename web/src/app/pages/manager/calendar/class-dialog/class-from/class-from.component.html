@@ -21,19 +21,7 @@
   @if (reach(); as r) {
     <div class="flex flex-col gap-3 text-sm" data-testid="reach">
       <p class="font-medium">{{ reachKey() | translate: { n: r.students } }}</p>
-      @if (r.mail_configured) {
-        <label class="flex items-start gap-3" for="cd-notify">
-          <hlm-checkbox
-            inputId="cd-notify"
-            class="mt-0.5"
-            [checked]="notify()"
-            (checkedChange)="notify.set($event === true)"
-          />
-          {{ 'timetable.notify' | translate }}
-        </label>
-      } @else {
-        <p class="text-muted-foreground">{{ 'timetable.notifyOff' | translate }}</p>
-      }
+      <app-tell-box inputId="cd-notify" [(checked)]="notify" label="timetable.notify" />
     </div>
   }
 </div>

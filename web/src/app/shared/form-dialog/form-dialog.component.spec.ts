@@ -1,12 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { REMOVED } from '../dialog-action.utils';
 import { DialogService } from '../dialog.service';
-import {
-  FORM_REMOVE,
-  FormDialogComponent,
-  FormDialogData,
-  openForm,
-} from './form-dialog.component';
+import { student } from '../../../testing/fixtures';
+import { FormDialogComponent, FormDialogData, openForm } from './form-dialog.component';
 import {
   clickButton,
   fill,
@@ -185,6 +182,25 @@ describe('FormDialogComponent', () => {
     expect(optionsOf(el, 'app-select')).toEqual(['Big', 'Small']);
   });
 
+  it('finds a student by typing, and needs one', async () => {
+    const save = vi.fn().mockResolvedValue(null);
+    const students = [student(), student({ id: 2, name: 'Bea', email: 'bea@example.com' })];
+    const { el, fixture } = await render({
+      title: 't',
+      fields: [{ key: 'name', label: 'who', type: 'student', required: true, students }],
+      save,
+    });
+    clickButton(el, 'common.save');
+    await settle(fixture);
+    expect(save).not.toHaveBeenCalled();
+    expect(textOf(el)).toContain('validation.required');
+    fill(el, 'input', 'bea@');
+    await settle(fixture);
+    clickButton(el, 'common.save');
+    await settle(fixture);
+    expect(save).toHaveBeenCalledWith({ name: students[1] });
+  });
+
   it('hides what is typed in a password field', async () => {
     const save = vi.fn().mockResolvedValue(null);
     const { el, fixture } = await render({
@@ -206,7 +222,7 @@ describe('FormDialogComponent', () => {
       title: 't',
       fields,
       value: { name: 'Hall' },
-      removeLabel: 'common.delete',
+      remove: vi.fn(),
       save,
     });
     clickButton(el, 'common.save');
@@ -363,37 +379,39 @@ describe('FormDialogComponent with a colour field', () => {
 });
 
 describe('openForm', () => {
-  it('offers a delete button only when asked, which closes with FORM_REMOVE', async () => {
+  it('offers a delete button only when asked, which closes with REMOVED', async () => {
     const plain = await render({ title: 't', fields, save: vi.fn() });
     expect(plain.el.querySelector('[data-testid="form-remove"]')).toBeNull();
     TestBed.resetTestingModule();
-    const { el, ref } = await render({
+    const remove = vi.fn().mockResolvedValue(true);
+    const { fixture, el, ref } = await render({ title: 't', fields, save: vi.fn(), remove });
+    clickButton(el, 'common.delete');
+    await settle(fixture);
+    expect(remove).toHaveBeenCalledOnce();
+    expect(ref.close).toHaveBeenCalledWith(REMOVED);
+  });
+
+  it('goes back to what was typed when nothing was deleted, and says why it failed', async () => {
+    const remove = vi
+      .fn()
+      .mockResolvedValueOnce(false)
+      .mockRejectedValueOnce(new HttpErrorResponse({ status: 500, error: { message: 'In use' } }));
+    const { fixture, el, ref } = await render({
       title: 't',
       fields,
       save: vi.fn(),
-      removeLabel: 'common.delete',
+      remove,
+      removeLabel: 'recaps.deleteNotes',
     });
-    clickButton(el, 'common.delete');
-    expect(ref.close).toHaveBeenCalledWith(FORM_REMOVE);
-  });
-
-  it('can ask before deleting, and a no goes back to what was typed', async () => {
-    const confirmRemove = { title: 'sure', message: 'gone' };
-    const data = { title: 't', fields, save: vi.fn(), removeLabel: 'common.delete', confirmRemove };
-    const { fixture, el, ref } = await render(data);
-    const open = vi
-      .spyOn(TestBed.inject(DialogService), 'open')
-      .mockResolvedValueOnce(false)
-      .mockResolvedValueOnce(true);
     fill(el, 'input', 'Half typed');
-    clickButton(el, 'common.delete');
+    clickButton(el, 'recaps.deleteNotes');
     await settle(fixture);
-    expect(open.mock.calls[0][1]).toBe(confirmRemove);
+    expect(textOf(el)).not.toContain('In use');
+    clickButton(el, 'recaps.deleteNotes');
+    await settle(fixture);
+    expect(textOf(el)).toContain('In use');
     expect(ref.close).not.toHaveBeenCalled();
     expect(el.querySelector<HTMLInputElement>('input')!.value).toBe('Half typed');
-    clickButton(el, 'common.delete');
-    await settle(fixture);
-    expect(ref.close).toHaveBeenCalledWith(FORM_REMOVE);
   });
 
   it('labels the submit button as asked, Save otherwise', async () => {
@@ -420,12 +438,9 @@ describe('openForm', () => {
     expect(open).toHaveBeenCalledWith(FormDialogComponent, data);
   });
 
-  it('opens one for a long text that a stray tap does not close', async () => {
-    const open = vi.fn().mockResolvedValue(true);
+  it('gives a long text the lines asked for', async () => {
     const fields = [{ key: 'name', label: 'note', type: 'textarea' as const, rows: 8 }];
-    const data = { title: 't', fields, save: vi.fn(), sticky: true };
-    await openForm({ open } as unknown as DialogService, data);
-    expect(open).toHaveBeenCalledWith(FormDialogComponent, data, 'md', true);
+    const data = { title: 't', fields, save: vi.fn() };
     const { el } = await render(data);
     expect(el.querySelector('textarea')!.rows).toBe(8);
   });

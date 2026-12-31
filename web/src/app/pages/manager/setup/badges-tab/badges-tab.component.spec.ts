@@ -3,7 +3,7 @@ import { BadgesApiService, SchoolBadgeList } from '../../../../core/badges-api.s
 import { SchoolBadge } from '../../../../core/models/achievements.model';
 import { ClassesApiService } from '../../../../core/classes-api.service';
 import { StudentsApiService } from '../../../../core/students-api.service';
-import { FORM_REMOVE } from '../../../../shared/form-dialog/form-dialog.component';
+import { REMOVED } from '../../../../shared/dialog-action.utils';
 import { danceClass, student, studentList } from '../../../../../testing/fixtures';
 import {
   clickButton,
@@ -112,15 +112,18 @@ describe('BadgesTabComponent', () => {
     // Ten awards: the list sends eight, the rest are asked for on demand.
     expect(rows()[1].querySelectorAll('[data-testid=award]').length).toBe(8);
     expect(textOf(rows()[1])).toContain('badges.manage.times.other');
-    rows()[1].querySelector<HTMLElement>('[data-testid=more]')!.click();
+    rows()[1].querySelector<HTMLElement>('[data-testid=show-all]')!.click();
     await settle(fixture);
     expect(rows()[1].querySelectorAll('[data-testid=award]').length).toBe(10);
-    expect(rows()[1].querySelector('[data-testid=more]')).toBeNull();
+    clickButton(rows()[1], 'common.showFewer');
+    await settle(fixture);
+    expect(rows()[1].querySelectorAll('[data-testid=award]').length).toBe(8);
+    expect(rows()[0].querySelector('[data-testid=show-all]')).toBeNull();
   });
 
   it('keeps an opened badge open after a change', async () => {
     const { rows, fixture, api, notify } = await render();
-    rows()[1].querySelector<HTMLElement>('[data-testid=more]')!.click();
+    rows()[1].querySelector<HTMLElement>('[data-testid=show-all]')!.click();
     await settle(fixture);
 
     await fixture.componentInstance['loaded'].reload();
@@ -133,7 +136,7 @@ describe('BadgesTabComponent', () => {
   it('reports a failure to open a badge', async () => {
     const { rows, fixture, api, notify } = await render();
     api.awards.mockRejectedValueOnce(new Error('down'));
-    rows()[1].querySelector<HTMLElement>('[data-testid=more]')!.click();
+    rows()[1].querySelector<HTMLElement>('[data-testid=show-all]')!.click();
     await settle(fixture);
     expect(notify.error).toHaveBeenCalled();
     expect(rows()[1].querySelectorAll('[data-testid=award]').length).toBe(8);
@@ -180,7 +183,7 @@ describe('BadgesTabComponent', () => {
   });
 
   it('deletes a badge only after confirming', async () => {
-    const { fixture, el, api } = await render(mockDialogs(FORM_REMOVE, false, FORM_REMOVE, true));
+    const { fixture, el, api } = await render(mockDialogs(REMOVED, false, REMOVED, true));
     clickButton(el, 'common.edit');
     await settle(fixture);
     expect(api.remove).not.toHaveBeenCalled();
@@ -192,7 +195,7 @@ describe('BadgesTabComponent', () => {
 
   it('gives a badge to a whole class or to one student, with a note', async () => {
     const { fixture, el, api, notify, dialogs } = await render(
-      formDialogs({ to: 10, note: 'Well done' }, { to: 1, note: '' }, undefined),
+      formDialogs({ to: 10, note: 'Well done' }, { to: student(), note: '' }, undefined),
     );
     clickButton(el, 'badges.manage.toClass');
     await settle(fixture);
@@ -205,8 +208,11 @@ describe('BadgesTabComponent', () => {
     api.award.mockResolvedValue({ awarded: 0 });
     clickButton(el, 'badges.manage.toStudent');
     await settle(fixture);
-    expect(dialogs.open.mock.calls[1][1].fields[0].options.length).toBe(1);
-    expect(api.award).toHaveBeenLastCalledWith(1, { student_ids: [1], note: null });
+    expect(dialogs.open.mock.calls[1][1].fields[0]).toMatchObject({
+      type: 'student',
+      students: [student()],
+    });
+    expect(api.award).toHaveBeenLastCalledWith(1, { student_ids: [20], note: null });
     expect(notify.failed).toHaveBeenCalledWith('badges.manage.nobody');
 
     // Closing the form gives nothing.
