@@ -2,46 +2,20 @@
 
 namespace App\Support\Stats;
 
-use App\Enums\PriceUnit;
 use App\Http\Resources\ClassSummary;
 use App\Models\DanceClass;
-use App\Models\Enrolment;
 use App\Models\Term;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 
 /**
  * The income a school can expect in a year, from its prices and enrolments
  * (the app takes no payments, so this is what students should pay).
  *
- * - A term offers one or more prices (options, such as 50 a month or 140 a
- *   quarter). Each enrolment owes the option it chose, or the term's default
- *   one, at its class's own price for that option, or else the term's.
- *   Enrolments in a term with no price are counted as not priced and left
- *   out of the sums.
- * - The option says what the price is for (PriceUnit): the whole term (spread
- *   over its days), each calendar quarter or month (part of one owes its
- *   share by days), each week, or each class date held, counted in its month
- *   (not those a student is on a pause for).
- * - A student who joins or leaves mid-term owes only the days (or dates) they
- *   are in, so a role change, which splits an enrolment, still owes one price.
- * - In a term that has not started, whoever is enrolled is confirmed
- *   ("enrolled"). The students of the term before who have not renewed yet are
- *   expected to ("projected", see IncomeForecast), at the new term's prices, or
- *   the old ones if it has none. The two are never added up without saying so.
- * - Bundles: a term can price several weekly classes taken together ("2
- *   classes a week, 95 a month"). Then a student's classes at the term's
- *   price (not those with their own price, nor per class date) are counted
- *   together, day by day: the biggest bundle that fits, again for what is
- *   left, and the term's price for a class no bundle covers. The amount is
- *   shared out evenly among those classes.
- * - Couples: two students linked as partners in a class owe half each of the
- *   price for a couple, when the term (or the class, if it has its own price)
- *   has one, for the days they are linked. Such a class stays outside the
- *   bundles, like one with its own price. When only one of a couple has
- *   renewed and the other is expected to, both still count at that half.
- * - Visitors: someone who comes to a single class date pays for it in its
- *   month (see IncomeVisitors). It is confirmed, but they are not students.
+ * What each student owes, and by which rules, is worked out in TermCharges, and
+ * what visitors pay for a single class date in IncomeVisitors: it is
+ * confirmed, but they are not students. Here it is added up by month, term,
+ * class and discipline.
  */
 class Income
 {
@@ -49,7 +23,7 @@ class Income
     private const NOTHING = ['enrolled' => 0.0, 'projected' => 0.0, 'students' => [], 'months' => [], 'visitors' => 0];
 
     public function __construct(
-        private readonly SessionScheduler $scheduler,
+        private readonly SchoolClock $clock,
         private readonly TermCharges $charges,
     ) {}
 
@@ -142,7 +116,7 @@ class Income
     {
         $first = Term::query()->min('starts_on');
         $last = Term::query()->max('ends_on');
-        $now = $this->scheduler->today()->year;
+        $now = $this->clock->today()->year;
         $low = min($year, $now, $first ? (int) substr($first, 0, 4) : $now);
         $high = max($year, $now, $last ? (int) substr($last, 0, 4) : $now);
 

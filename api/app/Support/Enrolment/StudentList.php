@@ -7,7 +7,7 @@ use App\Models\ClassSession;
 use App\Models\Enrolment;
 use App\Models\Term;
 use App\Models\User;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,13 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 class StudentList
 {
-    public function __construct(private readonly SessionScheduler $scheduler) {}
-
-    /** The term that starts last before another one, if any. */
-    public function previousTerm(Term $term): ?Term
-    {
-        return Term::query()->where('starts_on', '<', $term->starts_on->toDateString())->orderByDesc('starts_on')->first();
-    }
+    public function __construct(private readonly SchoolClock $clock) {}
 
     /**
      * The enrolments of a term that count. In a term that has ended, every
@@ -37,7 +31,7 @@ class StudentList
      */
     public function inTerm(Builder $query, ?Term $term, ?CarbonImmutable $today = null): Builder
     {
-        $today ??= $this->scheduler->today();
+        $today ??= $this->clock->today();
 
         return $query->where('enrolments.term_id', $term?->id)
             ->when($term === null || $term->ends_on->greaterThanOrEqualTo($today), fn ($q) => $q->notEndedBy($today));

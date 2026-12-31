@@ -1,10 +1,9 @@
 <?php
 
-namespace App\Support\Partners;
+namespace App\Support\Push;
 
 use App\Models\Notice;
 use App\Models\User;
-use App\Support\Push\Notices;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -12,6 +11,10 @@ use Illuminate\Support\Facades\Cache;
  * The first goes out at once. A change of mind waits a few minutes, and is
  * never sent if it changes again before that, so someone tapping back and
  * forth cannot fill an inbox or use up the school's emails per hour.
+ *
+ * One thing about one person ($about) is in one state at a time. Classes off
+ * and on again go through OffAndOn instead: one email there names several
+ * dates, and nobody waits to hear of one.
  */
 class RepeatedNews
 {
@@ -23,13 +26,13 @@ class RepeatedNews
     public function __construct(private readonly Notices $notices) {}
 
     /**
-     * Minutes to wait before telling this person that $about is now $state,
-     * or null when there is nothing to say: it is what they last heard. News
-     * saying otherwise that has not left yet is taken back.
+     * $about is now $state: takes back news saying otherwise that has not left
+     * yet. Returns the minutes to wait before telling this person, or null when
+     * there is nothing to say, since it is what they last heard.
      *
      * @param  string  $usual  what they believe when nobody has told them anything
      */
-    public function wait(User $to, string $about, string $state, string $usual): ?int
+    public function settle(User $to, string $about, string $state, string $usual): ?int
     {
         $last = $this->last($to, $about);
         $heard = $last['state'] ?? $usual;

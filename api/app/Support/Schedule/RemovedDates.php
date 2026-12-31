@@ -81,10 +81,7 @@ class RemovedDates
     /** Is the student still in the class that day? */
     private function comes(int $userId, ClassSession $session): bool
     {
-        $day = $session->date->toDateString();
-
         return Enrolment::query()->where('user_id', $userId)->where('dance_class_id', $session->dance_class_id)->where('term_id', $session->term_id)
-            ->where(fn ($q) => $q->whereNull('starts_on')->orWhere('starts_on', '<=', $day))
-            ->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $day))->exists();
+            ->covering($session->date)->exists();
     }
 }

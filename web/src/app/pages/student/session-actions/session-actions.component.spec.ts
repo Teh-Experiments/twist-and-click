@@ -22,7 +22,7 @@ describe('SessionActionsComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     return { el, text: textOf(el), buttons: el.querySelectorAll('button').length, sent };
   }
-  const absence = { id: 1, late: false, noticed_at: '2026-12-21T10:00:00Z' };
+  const absence = { id: 1, late: false };
 
   it('has the one button that fits each date', () => {
     const come = render({});

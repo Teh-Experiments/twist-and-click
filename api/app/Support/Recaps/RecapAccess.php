@@ -7,7 +7,7 @@ use App\Models\ClassSession;
 use App\Models\SessionRecap;
 use App\Models\Setting;
 use App\Models\User;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use App\Support\Schedule\TeacherAccess;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class RecapAccess
 {
-    public function __construct(private readonly SessionScheduler $scheduler, private readonly TeacherAccess $teachers) {}
+    public function __construct(private readonly SchoolClock $clock, private readonly TeacherAccess $teachers) {}
 
     public static function enabled(): bool
     {
@@ -61,7 +61,7 @@ class RecapAccess
     {
         $lastDay = self::lastDay($session);
 
-        return $lastDay === null || $lastDay->toDateString() >= $this->scheduler->today()->toDateString();
+        return $lastDay === null || $lastDay->toDateString() >= $this->clock->today()->toDateString();
     }
 
     /**
@@ -104,7 +104,7 @@ class RecapAccess
      */
     public function withVideo(Builder $recaps): Builder
     {
-        $firstDay = self::firstDay($this->scheduler->today())?->toDateString();
+        $firstDay = self::firstDay($this->clock->today())?->toDateString();
 
         return $recaps->whereNotNull('file')
             ->when($firstDay !== null, fn (Builder $q) => $q->whereHas('session', fn ($s) => $s->where('date', '>=', $firstDay)));

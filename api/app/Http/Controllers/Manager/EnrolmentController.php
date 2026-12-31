@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Manager;
 
 use App\Enums\DanceRole;
-use App\Enums\NoticeGroup;
 use App\Enums\PriceUnit;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ClassSummary;
@@ -13,22 +12,21 @@ use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Models\Term;
 use App\Models\User;
-use App\Support\Attendance\HeldSpots;
+use App\Rules\PersonRules;
 use App\Support\Enrolment\ClassLimits;
-use App\Support\Enrolment\EnrolmentRules;
+use App\Support\Enrolment\EnrolmentChanges;
 use App\Support\Enrolment\Enrolments;
-use App\Support\Enrolment\RoleChanges;
 use App\Support\Mail\SchoolMail;
-use App\Support\Partners\CoupleDates;
 use App\Support\Partners\Couples;
 use App\Support\Push\Notices;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
+use App\Support\System\AskFirst;
 use App\Support\Waitlist\Places;
-use App\Support\Waitlist\Waitlist;
 use App\Support\Waitlist\WaitlistOverview;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -38,10 +36,8 @@ class EnrolmentController extends Controller
 {
     public function __construct(
         private readonly Enrolments $enrolments,
-        private readonly SessionScheduler $scheduler,
-        private readonly EnrolmentRules $rules,
+        private readonly SchoolClock $clock,
         private readonly Couples $couples,
-        private readonly CoupleDates $coupleDates,
     ) {}
 
     /**
@@ -80,7 +76,7 @@ class EnrolmentController extends Controller
     {
         $counts = Enrolment::query()
             ->where('term_id', $term->id)
-            ->notEndedBy($this->scheduler->referenceDay($term))
+            ->notEndedBy($this->clock->referenceDay($term))
             ->orderBy('starts_on')->orderBy('id')
             ->get(['id', 'user_id', 'dance_class_id', 'role'])->toBase()
             // Whoever changes role today has two until midnight: the new one counts.
@@ -121,7 +117,7 @@ class EnrolmentController extends Controller
     public function roster(Request $request, DanceClass $class): AnonymousResourceCollection
     {
         $termId = (int) $request->validate(['term_id' => ['required', 'integer', 'exists:terms,id']])['term_id'];
-        $today = $this->scheduler->referenceDay(Term::query()->findOrFail($termId))->toDateString();
+        $today = $this->clock->referenceDay(Term::query()->findOrFail($termId))->toDateString();
 
         $enrolments = Enrolment::query()
             ->with(['user', 'term'])
@@ -148,7 +144,7 @@ class EnrolmentController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'user_id' => ['required', 'integer', 'exists:users,id'],
+            'user_id' => ['required', ...PersonRules::student()],
             'dance_class_id' => ['required', 'integer', 'exists:dance_classes,id'],
             'term_id' => ['required', 'integer', 'exists:terms,id'],
             'role' => ['nullable', Rule::enum(DanceRole::class)],
@@ -156,7 +152,7 @@ class EnrolmentController extends Controller
             'ends_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             'price_unit' => ['sometimes', 'nullable', Rule::enum(PriceUnit::class)],
             'partner' => ['sometimes', 'nullable', 'array'],
-            'partner.user_id' => ['required_with:partner', 'integer', 'exists:users,id', 'different:user_id'],
+            'partner.user_id' => ['required_with:partner', ...PersonRules::student(), 'different:user_id'],
             // Empty: the role that goes with the student's.
             'partner.role' => ['sometimes', 'nullable', Rule::enum(DanceRole::class)],
             'partner.price_unit' => ['sometimes', 'nullable', Rule::enum(PriceUnit::class)],
@@ -178,9 +174,7 @@ class EnrolmentController extends Controller
             $enrolment = $this->enrolments->enrol($student, $class, $term, $own);
         }
 
-        $this->couples->attach(collect([$enrolment]));
-
-        return (new EnrolmentResource($enrolment->load(['user', 'term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room'])))
+        return (new EnrolmentResource($enrolment->load(EnrolmentResource::WITH)))
             ->response()->setStatusCode(201);
     }
 
@@ -188,7 +182,7 @@ class EnrolmentController extends Controller
      * Change the role, from the next date on (classes already held keep the
      * old one), or correct the dates.
      */
-    public function update(Request $request, Enrolment $enrolment, RoleChanges $roles, HeldSpots $held, Waitlist $waitlist): JsonResponse
+    public function update(Request $request, Enrolment $enrolment, EnrolmentChanges $changes): JsonResponse
     {
         $data = $request->validate([
             'role' => ['sometimes', 'nullable', Rule::enum(DanceRole::class)],
@@ -197,46 +191,9 @@ class EnrolmentController extends Controller
             'price_unit' => ['sometimes', 'nullable', Rule::enum(PriceUnit::class)],
         ]);
 
-        // All of it or nothing: a refused date must not leave a new price behind.
-        $enrolment = DB::transaction(function () use ($data, $enrolment, $roles, $held, $waitlist) {
-            User::lock($enrolment->user_id);
-            // As it is now: another change may have been saved while this one waited.
-            $enrolment->unsetRelation('couple')->refresh()->load(['term', 'user', 'danceClass.discipline']);
-            if (array_key_exists('price_unit', $data)) {
-                $this->rules->assertOffered($enrolment->term, $data['price_unit']);
-                $enrolment->update(['price_unit' => $data['price_unit']]);
-            }
-
-            if (array_key_exists('starts_on', $data) || array_key_exists('ends_on', $data)) {
-                $span = $this->rules->normalisedSpan([
-                    'starts_on' => array_key_exists('starts_on', $data) ? $data['starts_on'] : $enrolment->starts_on?->toDateString(),
-                    'ends_on' => array_key_exists('ends_on', $data) ? $data['ends_on'] : $enrolment->ends_on?->toDateString(),
-                ], $enrolment->term);
-                $this->rules->assertSpan($enrolment->user, $enrolment->danceClass, $enrolment->term, $span['starts_on'], $span['ends_on'], $enrolment);
-                $before = $enrolment->replicate()->setRelation('term', $enrolment->term);
-                $enrolment->fill($span);
-                // Whoever has left the school can have their dates corrected, never be put back in a class.
-                if ($enrolment->lastDay()->greaterThan($before->lastDay())) {
-                    $this->rules->assertEnrollable($enrolment->user);
-                }
-                $enrolment->save();
-                if ($enrolment->lastDay()->greaterThan($before->lastDay()) && ! $enrolment->lastDay()->lessThan($enrolment->term->ends_on)) {
-                    $waitlist->leaveOnceIn($enrolment);
-                }
-                $this->coupleDates->trim($enrolment->user_id, $enrolment->dance_class_id, $enrolment->term_id, $before);
-                $held->releaseEnrolled($enrolment);
-            }
-
-            if (array_key_exists('role', $data)) {
-                $enrolment = $roles->change($enrolment, $this->rules->roleFor($enrolment->danceClass, $data['role']));
-            }
-
-            return $enrolment;
-        }, attempts: 3);
+        $enrolment = $changes->apply($enrolment, $data);
 
         // 200 even when a role change started a new enrolment.
-        $this->couples->attach(collect([$enrolment]));
-
         return (new EnrolmentResource($enrolment->load('user')))->response()->setStatusCode(200);
     }
 
@@ -256,10 +213,9 @@ class EnrolmentController extends Controller
         $old = $enrolment->danceClass;
         $class = DanceClass::query()->with('discipline')->findOrFail((int) $data['dance_class_id']);
         [$new, $later] = $this->enrolments->move($enrolment, $class, $data['role'] ?? null, (bool) ($data['later_terms'] ?? false));
-        $this->couples->attach(collect([$new]));
 
-        $new->load(['user', 'term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room']);
-        $told = $request->boolean('notify') ? $notices->tell($new->user, new MovedToClass($new, $old), NoticeGroup::Classes, 'class_move') : null;
+        $new->load(EnrolmentResource::WITH);
+        $told = $request->boolean('notify') ? $notices->tell($new->user, new MovedToClass($new, $old)) : null;
 
         return (new EnrolmentResource($new))->additional([
             'later_terms' => $later,
@@ -274,7 +230,7 @@ class EnrolmentController extends Controller
      * already over is only deleted, with its past classes, once confirmed.
      * Their partner stays in the class, unless asked to leave too.
      */
-    public function destroy(Request $request, Enrolment $enrolment): JsonResponse
+    public function destroy(Request $request, Enrolment $enrolment): Response|JsonResponse
     {
         $data = $request->validate(['with_partner' => ['sometimes', 'boolean'], 'confirm' => ['sometimes', 'boolean']]);
         $partner = ($data['with_partner'] ?? false) ? $this->couples->partnerEnrolment($enrolment) : null;
@@ -285,7 +241,7 @@ class EnrolmentController extends Controller
             $enrolment = Enrolment::query()->findOrFail($enrolment->id);
             $partner = $partner ? Enrolment::query()->find($partner->id) : null;
             if (! ($data['confirm'] ?? false) && $this->enrolments->isOver($enrolment)) {
-                return response()->json(['message' => __('students.delete_past'), 'confirm_required' => true], 409);
+                return AskFirst::answer(__('students.delete_past'));
             }
             $kept = $this->enrolments->remove($enrolment, tell: $partner === null);
             if ($partner) {
@@ -294,7 +250,7 @@ class EnrolmentController extends Controller
 
             return $kept
                 ? response()->json(['data' => new EnrolmentResource($kept->load(['user', 'term'])), 'ended' => true])
-                : response()->json(null, 204);
+                : response()->noContent();
         }, attempts: 3);
     }
 }

@@ -23,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  */
 class Visitors
 {
-    public function __construct(private readonly EnrolmentRules $rules, private readonly SpotAlerts $alerts, private readonly SessionRoster $roster) {}
+    public function __construct(private readonly EnrolmentRules $rules, private readonly SpotAlerts $alerts, private readonly Rosters $rosters) {}
 
     /**
      * What to ask before adding someone called like a student already on the
@@ -35,7 +35,7 @@ class Visitors
         if ($session->status !== SessionStatus::Scheduled) {
             return null;
         }
-        $roster = $this->roster->of($session);
+        $roster = $this->rosters->of($session);
         /** @var Collection<int, Enrolment|SpotClaim> $students */
         $students = collect([...$roster->enrolments, ...$roster->paused, ...$roster->claims]);
         $same = $students->first(fn (Enrolment|SpotClaim $one) => self::sameName($one->user->name, $name));

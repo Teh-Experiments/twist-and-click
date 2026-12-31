@@ -50,7 +50,7 @@ describe('ClassCardComponent', () => {
     const { el, withdraw } = render(
       myClass({
         next: studentSession({
-          absence: { id: 1, late: false, noticed_at: '2026-12-21T10:00:00Z' },
+          absence: { id: 1, late: false },
           can_withdraw: true,
           partner: { name: 'Ana', coming: false },
         }),

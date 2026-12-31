@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Manager;
 
-use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Engagement\DriftingStudents;
@@ -37,7 +36,6 @@ class DriftingController extends Controller
      */
     public function reachedOut(Request $request, User $student): JsonResponse
     {
-        abort_unless($student->hasRole(Role::Student), 404);
         $data = $request->validate(['done' => ['required', 'boolean']]);
         $student->forceFill(['reached_out_at' => $data['done'] ? CarbonImmutable::now() : null])->save();
 

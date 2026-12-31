@@ -46,7 +46,7 @@ describe('NextClassComponent', () => {
     const notice = render({
       can_report: false,
       can_withdraw: true,
-      absence: { id: 1, late: false, noticed_at: inHours(-1) } as never,
+      absence: { id: 1, late: false } as never,
     });
     clickButton(notice.el, 'absences.withdraw');
     expect(notice.events).toEqual(['withdraw']);
@@ -60,7 +60,7 @@ describe('NextClassComponent', () => {
   it('says why a notice cannot be withdrawn', () => {
     const { el } = render({
       can_report: false,
-      absence: { id: 1, late: true, noticed_at: inHours(-1), kept_because: 'deadline' },
+      absence: { id: 1, late: true, kept_because: 'deadline' },
     });
     expect(textOf(el)).toContain('absences.kept.deadline');
   });

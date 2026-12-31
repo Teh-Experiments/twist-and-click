@@ -5,7 +5,7 @@ namespace App\Support\Attendance;
 use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\SessionVisitor;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -41,7 +41,7 @@ class UntoldVisitors
         $who = self::of($sessions->where('status', SessionStatus::Scheduled));
 
         return $who === [] ? null : (string) __('school.visitors_untold', [
-            'who' => implode(', ', array_map(fn (array $v) => $v['name'].' ('.SchoolMail::day($v['date'], null, 'dddd D MMMM').')', $who)),
+            'who' => implode(', ', array_map(fn (array $v) => $v['name'].' ('.MailDates::day($v['date'], null, 'dddd D MMMM').')', $who)),
         ]);
     }
 }

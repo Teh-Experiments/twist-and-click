@@ -8,9 +8,10 @@ use App\Models\SpotClaim;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Attendance\Absences;
+use App\Support\Progress\Attended;
 use App\Support\Progress\HistoryEntry;
 use App\Support\Progress\StudentHistory;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Support\Collection;
 
 /**
@@ -23,7 +24,7 @@ use Illuminate\Support\Collection;
 class StudentStats
 {
     public function __construct(
-        private readonly SessionScheduler $scheduler,
+        private readonly SchoolClock $clock,
         private readonly Absences $absences,
     ) {}
 
@@ -91,15 +92,13 @@ class StudentStats
      */
     private function spots(StudentHistory $history): array
     {
-        $tz = $this->scheduler->timezone();
-
         return $history->spots()->map(fn (HistoryEntry $e) => $e->claim)->filter()
             ->sortByDesc(fn (SpotClaim $c) => $c->session->starts_at)
             ->map(fn (SpotClaim $c) => [
                 'id' => $c->id,
                 'session_id' => $c->class_session_id,
                 'date' => $c->session->date->toDateString(),
-                'start' => $c->session->starts_at->setTimezone($tz)->format('H:i'),
+                'start' => $this->clock->hour($c->session->starts_at),
                 'class' => ClassSummary::of($c->session->danceClass),
                 'role' => $c->role->value,
             ])->values()->all();
@@ -111,16 +110,14 @@ class StudentStats
      */
     private function tally(Collection $classes): array
     {
-        $absences = $classes->map(fn (HistoryEntry $e) => $e->absence)->filter();
-        $late = $absences->where('late', true)->count();
-        $sessions = $classes->count();
+        $their = Attended::of($classes);
 
         return [
-            'sessions' => $sessions,
-            'absences' => $absences->count(),
-            'in_time' => $absences->count() - $late,
-            'late' => $late,
-            'attendance' => $sessions ? round(($sessions - $absences->count()) / $sessions, 4) : null,
+            'sessions' => $their->held,
+            'absences' => $their->notices + $their->late,
+            'in_time' => $their->notices,
+            'late' => $their->late,
+            'attendance' => $their->rate(),
         ];
     }
 }

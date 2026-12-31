@@ -3,13 +3,12 @@
 namespace App\Support\Schedule;
 
 use App\Enums\CancelReason;
-use App\Enums\NoticeGroup;
 use App\Mail\ClassesBackOn;
 use App\Mail\HolidayClosed;
 use App\Models\ClassSession;
 use App\Models\Holiday;
 use App\Models\User;
-use App\Support\Attendance\SessionRoster;
+use App\Support\Attendance\Rosters;
 use App\Support\Push\Notices;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -24,8 +23,8 @@ use Illuminate\Support\Collection;
 class HolidayNotices
 {
     public function __construct(
-        private readonly SessionScheduler $scheduler,
-        private readonly SessionRoster $roster,
+        private readonly SchoolClock $clock,
+        private readonly Rosters $rosters,
         private readonly Notices $notices,
         private readonly OffAndOn $offAndOn,
         private readonly ClassPage $page,
@@ -67,7 +66,7 @@ class HolidayNotices
     {
         return ClassSession::query()
             ->with(['danceClass.discipline', 'danceClass.level', 'danceClass.room', 'danceClass.teachers', 'room'])
-            ->whereBetween('date', [$from->max($this->scheduler->today())->toDateString(), $to->toDateString()])
+            ->whereBetween('date', [$from->max($this->clock->today())->toDateString(), $to->toDateString()])
             ->where('starts_at', '>', CarbonImmutable::now())
             ->orderBy('starts_at');
     }
@@ -81,7 +80,7 @@ class HolidayNotices
      */
     public function people(Collection $sessions): array
     {
-        $rosters = $this->roster->load($sessions);
+        $rosters = $this->rosters->load($sessions);
         $people = ['students' => [], 'teachers' => []];
         foreach ($sessions as $session) {
             foreach ($rosters[$session->id]->people() as $id) {
@@ -146,8 +145,7 @@ class HolidayNotices
                 }
                 $teaching = $role === 'teachers';
                 // Pointless once their last date has gone by.
-                $notice = $this->notices->tell($users[$id], $mail($dates, $ids, $teaching, $after)->opening($this->page->ofAll($dates, $users[$id], $teaching)),
-                    NoticeGroup::Classes, $news === OffAndOn::OFF ? 'cancellation' : 'back_on', $dates[array_key_last($dates)]->starts_at);
+                $notice = $this->notices->tell($users[$id], $mail($dates, $ids, $teaching, $after)->opening($this->page->ofAll($dates, $users[$id], $teaching)), $dates[array_key_last($dates)]->starts_at);
                 if ($notice !== null) {
                     $this->offAndOn->told($users[$id], $news, $ids, $notice->id);
                 }

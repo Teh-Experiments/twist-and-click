@@ -3,7 +3,7 @@
  * Fails when a hand-written source file is longer than 300 lines, so big
  * files get split (into utils, services or child components) while small.
  * Not counted: tests, translations, lockfiles, docs, JSON and generated or
- * vendored code (the spartan UI copies in web/libs/ui, Laravel's own config).
+ * vendored code (the spartan UI copies in web/libs/ui).
  *
  *   node scripts/check-file-lines.mjs   (or: pnpm lint:lines)
  */
@@ -27,7 +27,6 @@ const SKIPPED = [
   /^api\/lang\//,
   /^web\/public\//,
   /^web\/libs\/ui\//,
-  /^api\/config\//,
   /^api\/bootstrap\//,
   /^api\/public\//,
   /^docs\//,

@@ -3,7 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Setting;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailText;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -24,9 +24,9 @@ class TwoFactorBlocked extends Mailable
     public function content(): Content
     {
         return new Content(markdown: 'mail.two-factor-blocked', with: [
-            'school' => SchoolMail::school(),
-            'from' => SchoolMail::text($this->ip ?? '?'),
-            'url' => SchoolMail::appUrl('login'),
+            'school' => MailText::school(),
+            'from' => MailText::text($this->ip ?? '?'),
+            'url' => MailText::appUrl('login'),
         ]);
     }
 }

@@ -6,7 +6,7 @@ use App\Models\Event;
 use App\Models\EventPoster;
 use App\Support\Events\EventFeed;
 use App\Support\Events\EventPresenter;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,13 +21,13 @@ use Illuminate\Support\Str;
 class EventController extends Controller
 {
     /** Days a past event stays on the students' Events page. */
-    public const PAST_DAYS = 30;
+    private const PAST_DAYS = 30;
 
-    public function __construct(private readonly EventPresenter $presenter, private readonly SessionScheduler $scheduler) {}
+    public function __construct(private readonly EventPresenter $presenter, private readonly SchoolClock $clock) {}
 
     public function index(Request $request): JsonResponse
     {
-        $today = $this->scheduler->today();
+        $today = $this->clock->today();
         $since = $today->subDays(self::PAST_DAYS)->toDateString();
         $events = Event::query()->visible()->with(EventPresenter::WITH)->orderBy('id')->get()
             ->map(fn (Event $e) => $this->presenter->present($e, $today->toDateString()))
@@ -48,7 +48,7 @@ class EventController extends Controller
     {
         abort_unless($event->isVisible() || $request->user()->isManager(), 404);
 
-        return response()->json(['data' => $this->presenter->present($event, $this->scheduler->today()->toDateString())]);
+        return response()->json(['data' => $this->presenter->present($event, $this->clock->today()->toDateString())]);
     }
 
     /** The reader opened the Events page: the dot on the menu goes away. */
@@ -73,7 +73,7 @@ class EventController extends Controller
     public function calendar(Request $request, Event $event, EventFeed $feed): Response
     {
         abort_unless($event->isVisible() || $request->user()->isManager(), 404);
-        $file = $feed->file($event, $this->scheduler->today()->toDateString());
+        $file = $feed->file($event, $this->clock->today()->toDateString());
         abort_if($file === null, 404);
 
         return response($file, 200, [

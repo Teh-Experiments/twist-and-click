@@ -4,7 +4,7 @@ namespace App\Http\Resources;
 
 use App\Models\ClassSession;
 use App\Support\Schedule\DateChanges;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,17 +16,30 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class SessionResource extends JsonResource
 {
+    /** What it reads. */
+    public const WITH = ['danceClass.discipline', 'danceClass.level', 'danceClass.room', 'holiday'];
+
+    /**
+     * The same, for a record that has a session.
+     *
+     * @return list<string>
+     */
+    public static function withSession(): array
+    {
+        return array_map(fn (string $relation) => 'session.'.$relation, self::WITH);
+    }
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        $timezone = app(SessionScheduler::class)->timezone();
+        $clock = app(SchoolClock::class);
 
         return [
             'id' => $this->id,
             'term_id' => $this->term_id,
             'date' => $this->date->toDateString(),
-            'start' => $this->starts_at->setTimezone($timezone)->format('H:i'),
-            'end' => $this->ends_at->setTimezone($timezone)->format('H:i'),
+            'start' => $clock->hour($this->starts_at),
+            'end' => $clock->hour($this->ends_at),
             'starts_at' => $this->starts_at->toIso8601ZuluString(),
             'ends_at' => $this->ends_at->toIso8601ZuluString(),
             'status' => $this->status->value,

@@ -4,6 +4,7 @@ namespace App\Support\Attendance;
 
 use App\Enums\DanceRole;
 use App\Enums\SessionStatus;
+use App\Http\Resources\SessionResource;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
@@ -11,7 +12,9 @@ use App\Models\Setting;
 use App\Models\SpotClaim;
 use App\Models\StudentPause;
 use App\Models\User;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -21,17 +24,19 @@ use Illuminate\Support\Facades\DB;
  * Once a session's absence deadline has passed and until it starts, if fewer
  * leaders than followers are coming (or the other way round), after students
  * with both roles fill the gap, the difference opens as spots in the short
- * role, if it is as many as the school asks for (one, unless it says more). A student can take one when they are enrolled this term in the same
+ * role, if it is as many as the school asks for (one, unless it says more).
+ *
+ * A student can take one when they are enrolled this term in the same
  * discipline at the same level or higher, hold that role there, are not in
  * that class, are not on a pause and have nothing else at that time (unless
- * they reported an absence for it). First come, first served; a claim is never removed when
- * the counts change later.
+ * they reported an absence for it). First come, first served; a claim is never
+ * removed when the counts change later.
  */
 class OpenSpots
 {
     public function __construct(
         private readonly Absences $absences,
-        private readonly SessionRoster $roster,
+        private readonly Rosters $rosters,
         private readonly Availability $availability,
     ) {}
 
@@ -73,6 +78,20 @@ class OpenSpots
     }
 
     /**
+     * The dates so near that their spots could be open, if there are any: see canOpen().
+     *
+     * @return Builder<ClassSession>
+     */
+    public function soon(): Builder
+    {
+        $now = CarbonImmutable::now();
+
+        return ClassSession::query()->where('status', SessionStatus::Scheduled)
+            ->where('starts_at', '>', $now)
+            ->where('starts_at', '<=', $now->addHours($this->absences->noticeHours()));
+    }
+
+    /**
      * Sessions with spots open now that this student could take, soonest first.
      *
      * @return Collection<int, array{session: ClassSession, open: array{role: string, count: int}}>
@@ -82,17 +101,13 @@ class OpenSpots
         if (! $this->enabled()) {
             return collect();
         }
-        $now = CarbonImmutable::now();
-        $sessions = ClassSession::query()
-            ->with(['danceClass.discipline', 'danceClass.level', 'danceClass.room', 'holiday'])
-            ->where('status', SessionStatus::Scheduled->value)
-            ->where('starts_at', '>', $now)
-            ->where('starts_at', '<=', $now->addHours($this->absences->noticeHours()))
+        $sessions = $this->soon()
+            ->with(SessionResource::WITH)
             ->orderBy('starts_at')
             ->get()
             ->filter(fn (ClassSession $s) => $this->canOpen($s));
 
-        $rosters = $this->roster->load($sessions);
+        $rosters = $this->rosters->load($sessions);
 
         return $sessions
             ->map(function (ClassSession $s) use ($rosters, $student) {
@@ -111,7 +126,7 @@ class OpenSpots
     /** The pause that keeps spots from the student now: one on a day whose spots can be open. */
     public function pauseNow(User $student): ?StudentPause
     {
-        $timezone = Setting::loaded()->timezone ?? config('app.timezone');
+        $timezone = app(SchoolClock::class)->timezone();
         $day = fn (CarbonImmutable $at) => $at->setTimezone($timezone)->toDateString();
         $now = CarbonImmutable::now();
 
@@ -191,7 +206,7 @@ class OpenSpots
             $session->load(['danceClass.discipline', 'danceClass.level']);
 
             abort_unless($this->canOpen($session), 422, __('spots.none_open'));
-            $r = $this->roster->of($session);
+            $r = $this->rosters->of($session);
             abort_if($r->claims->contains('user_id', $student->id), 422, __('spots.already'));
             $open = $this->open($session, $r->counts());
             abort_if($open === null, 422, __('spots.none_open'));

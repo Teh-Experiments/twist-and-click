@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\UserResource;
+use App\Rules\PersonRules;
 use App\Support\Security\Audit;
 use App\Support\Security\TwoFactor;
 use Illuminate\Http\JsonResponse;
@@ -21,10 +22,10 @@ class TwoFactorController extends Controller
     public function store(Request $request): JsonResponse
     {
         $this->ensureAllowed($request);
-        $request->validate(['current_password' => ['bail', 'required', 'string', 'current_password']]);
+        $request->validate(['current_password' => PersonRules::ownPassword()]);
         abort_if(TwoFactor::enabled($request->user()), 422, __('auth.two_factor_already'));
 
-        return response()->json($this->twoFactor->start($request->user()));
+        return response()->json(['data' => $this->twoFactor->start($request->user())]);
     }
 
     /**
@@ -56,7 +57,7 @@ class TwoFactorController extends Controller
     /** Always possible, also once the school no longer allows turning it on, except for managers the school asks it of. */
     public function destroy(Request $request): Response
     {
-        $request->validate(['current_password' => ['bail', 'required', 'string', 'current_password']]);
+        $request->validate(['current_password' => PersonRules::ownPassword()]);
         abort_if(TwoFactor::required($request->user()), 422, __('privacy.two_step_kept'));
         $this->twoFactor->disable($request->user());
         Audit::record('two_factor_off');

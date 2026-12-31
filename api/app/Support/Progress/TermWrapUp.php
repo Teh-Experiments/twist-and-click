@@ -8,7 +8,7 @@ use App\Models\Setting;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Achievements\Catalogue;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 
 /**
@@ -26,7 +26,7 @@ class TermWrapUp
     public const AFTER_END = 30;
 
     public function __construct(
-        private readonly SessionScheduler $scheduler,
+        private readonly SchoolClock $clock,
         private readonly StudentProgress $progress,
         private readonly TermGoal $goals,
     ) {}
@@ -37,13 +37,13 @@ class TermWrapUp
      */
     public function offered(User $student): ?Term
     {
-        $today = $this->scheduler->today()->toDateString();
+        $today = $this->clock->today()->toDateString();
         $mine = Term::query()->whereHas('enrolments', fn ($q) => $q->where('user_id', $student->id));
 
         return (clone $mine)->where('starts_on', '<=', $today)->where('ends_on', '>=', $today)
-            ->where('ends_on', '<=', $this->scheduler->today()->addDays(self::BEFORE_END)->toDateString())->first()
+            ->where('ends_on', '<=', $this->clock->today()->addDays(self::BEFORE_END)->toDateString())->first()
             ?? (clone $mine)->where('ends_on', '<', $today)
-                ->where('ends_on', '>=', $this->scheduler->today()->subDays(self::AFTER_END)->toDateString())
+                ->where('ends_on', '>=', $this->clock->today()->subDays(self::AFTER_END)->toDateString())
                 ->orderByDesc('ends_on')->first();
     }
 
@@ -64,14 +64,14 @@ class TermWrapUp
                 'name' => $term->name,
                 'starts_on' => $term->starts_on->toDateString(),
                 'ends_on' => $term->ends_on->toDateString(),
-                'finished' => $term->ends_on->toDateString() < $this->scheduler->today()->toDateString(),
+                'finished' => $term->ends_on->toDateString() < $this->clock->today()->toDateString(),
             ],
             'school' => Setting::schoolName(),
             'name' => $student->name,
             'summary' => $summary,
             'top_style' => $styles->isEmpty() ? null : ['name' => $styles->keys()->first(), 'danced' => $styles->first()],
             'styles' => $styles->count(),
-            'longest_run' => Runs::of($entries, $this->scheduler->today())->longest,
+            'longest_run' => Runs::of($entries, $this->clock->today())->longest,
             'badges' => $this->badges($student, $term),
             'goal' => $goal['classes'] === null ? null : ['classes' => $goal['classes'], 'reached' => $goal['reached']],
         ];
@@ -89,7 +89,7 @@ class TermWrapUp
         if (Catalogue::on(Setting::loaded()) === [] || $student->hide_achievements) {
             return [];
         }
-        $tz = $this->scheduler->timezone();
+        $tz = $this->clock->timezone();
         $from = CarbonImmutable::parse($term->starts_on->toDateString(), $tz)->utc();
         $to = CarbonImmutable::parse($term->ends_on->toDateString(), $tz)->endOfDay()->utc();
         $keys = collect(Catalogue::on(Setting::loaded()))->pluck('key');

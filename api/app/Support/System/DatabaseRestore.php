@@ -8,7 +8,7 @@ use App\Models\User;
 use App\Support\Attendance\AttendanceCache;
 use App\Support\Enrolment\Enrolments;
 use App\Support\Privacy\ErasePerson;
-use App\Support\Recaps\RecapFiles;
+use App\Support\Recaps\RecapCleanup;
 use App\Support\Schedule\Substitutes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -38,7 +38,15 @@ class DatabaseRestore
     /** A batch is sent before it gets longer than this: a server refuses a very long one (posters are kept in the rows). */
     private const BATCH_BYTES = 1_000_000;
 
-    public function __construct(private readonly DatabaseBackup $backup, private readonly SavedCopies $copies, private readonly RecapFiles $recaps, private readonly MissedDataSteps $steps, private readonly ErasePerson $erase, private readonly Enrolments $enrolments, private readonly Substitutes $substitutes) {}
+    public function __construct(
+        private readonly DatabaseBackup $backup,
+        private readonly SavedCopies $copies,
+        private readonly RecapCleanup $recaps,
+        private readonly MissedDataSteps $steps,
+        private readonly ErasePerson $erase,
+        private readonly Enrolments $enrolments,
+        private readonly Substitutes $substitutes,
+    ) {}
 
     /**
      * Replaces the data of every table with the copy's. Columns added since
@@ -53,11 +61,9 @@ class DatabaseRestore
 
         $tables = $this->backup->tables();
         $kept = $this->accessNow();
-        $columns = array_combine($tables, array_map(fn ($t) => array_flip(Schema::getColumnListing($t)), $tables));
-        $count = 0;
         Schema::disableForeignKeyConstraints();
         try {
-            DB::transaction(function () use ($file, $meta, $tables, $columns, $kept, &$count) {
+            $count = DB::transaction(function () use ($file, $meta, $tables, $kept) {
                 foreach (array_reverse($tables) as $table) {
                     DB::table($table)->delete();
                 }
@@ -65,26 +71,12 @@ class DatabaseRestore
                 DB::table('push_messages')->delete();
                 DB::table('notices')->delete();
                 DB::table('push_devices')->delete();
-                [$batch, $rows, $bytes] = [[], 0, 0];
-                while (($line = gzgets($file)) !== false) {
-                    $row = json_decode($line, true);
-                    $table = $row['t'] ?? null;
-                    if (! isset($columns[$table])) {
-                        continue;
-                    }
-                    if ($rows >= 200 || $bytes + strlen($line) > self::BATCH_BYTES) {
-                        $this->insert($batch);
-                        [$batch, $rows, $bytes] = [[], 0, 0];
-                    }
-                    $batch[$table][] = array_intersect_key($row['r'], $columns[$table]);
-                    $rows++;
-                    $bytes += strlen($line);
-                    $count++;
-                }
-                $this->insert($batch);
+                $count = $this->putRows($file, $tables);
                 $this->steps->run($meta['migrations'] ?? null);
                 $this->keepAccess($kept);
                 $this->eraseAgain($kept);
+
+                return $count;
             });
         } finally {
             Schema::enableForeignKeyConstraints();
@@ -96,6 +88,40 @@ class DatabaseRestore
         $this->leaveAgain();
         // The videos added since the copy: whoever undoes this finds them again.
         $this->recaps->spareLeftBehind();
+
+        return $count;
+    }
+
+    /**
+     * The rows left to read in the copy, some at a time, in the tables there are now.
+     *
+     * @param  resource  $file
+     * @param  list<string>  $tables
+     * @return int how many
+     */
+    private function putRows($file, array $tables): int
+    {
+        $columns = [];
+        foreach ($tables as $table) {
+            $columns[$table] = array_flip(Schema::getColumnListing($table));
+        }
+        [$count, $batch, $rows, $bytes] = [0, [], 0, 0];
+        while (($line = gzgets($file)) !== false) {
+            $row = json_decode($line, true);
+            $table = $row['t'] ?? null;
+            if (! isset($columns[$table])) {
+                continue;
+            }
+            if ($rows >= 200 || $bytes + strlen($line) > self::BATCH_BYTES) {
+                $this->insert($batch);
+                [$batch, $rows, $bytes] = [[], 0, 0];
+            }
+            $batch[$table][] = array_intersect_key($row['r'], $columns[$table]);
+            $rows++;
+            $bytes += strlen($line);
+            $count++;
+        }
+        $this->insert($batch);
 
         return $count;
     }

@@ -2,9 +2,10 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Models\Enrolment;
 use App\Support\Enrolment\FirstClass;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailText;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\PushText;
 use Illuminate\Mail\Mailable;
@@ -24,6 +25,16 @@ class PlaceGiven extends Mailable implements GoesToPhones
         return new Envelope(subject: __('mail.place_given_subject', ['class' => $this->enrolment->danceClass->title()]));
     }
 
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'waitlist_place';
+    }
+
     public function toPush(): PushText
     {
         $lines = app(FirstClass::class)->lines($this->enrolment, null, plain: true);
@@ -39,10 +50,10 @@ class PlaceGiven extends Mailable implements GoesToPhones
     public function content(): Content
     {
         return new Content(markdown: 'mail.place-given', with: [
-            'school' => SchoolMail::school(),
-            'class' => SchoolMail::text($this->enrolment->danceClass->title()),
+            'school' => MailText::school(),
+            'class' => MailText::text($this->enrolment->danceClass->title()),
             'lines' => app(FirstClass::class)->lines($this->enrolment, $this->locale),
-            'url' => SchoolMail::appUrl('student/classes'),
+            'url' => MailText::appUrl('student/classes'),
         ]);
     }
 }

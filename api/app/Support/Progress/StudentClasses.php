@@ -13,7 +13,7 @@ use App\Models\User;
 use App\Support\Attendance\Absences;
 use App\Support\Attendance\StudentSessions;
 use App\Support\Partners\Couples;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Support\Collection;
 
 /**
@@ -24,7 +24,7 @@ use Illuminate\Support\Collection;
 class StudentClasses
 {
     public function __construct(
-        private readonly SessionScheduler $scheduler,
+        private readonly SchoolClock $clock,
         private readonly StudentSessions $sessions,
         private readonly Couples $couples,
         private readonly Absences $absences,
@@ -88,7 +88,6 @@ class StudentClasses
         $spans = $mine->where('term_id', $term->id)->values();
         $dates = $this->dates->all($mine);
         $enrolment = $this->pick($spans);
-        $this->couples->attach(collect([$enrolment]));
         $sessions = $dates->get(ClassDates::key($enrolment), collect());
         $outcomes = $this->dates->outcomes($history);
         $all = $this->entries($history, $class->id);
@@ -117,7 +116,7 @@ class StudentClasses
      */
     private function current(Collection $enrolments): Collection
     {
-        $today = $this->scheduler->today()->toDateString();
+        $today = $this->clock->today()->toDateString();
 
         $open = $enrolments->filter(fn (Enrolment $e) => $e->lastDay()->toDateString() >= $today)
             ->groupBy(fn (Enrolment $e) => ClassDates::key($e))
@@ -136,7 +135,7 @@ class StudentClasses
      */
     private function pick(Collection $spans): Enrolment
     {
-        $day = $this->scheduler->referenceDay($spans->first()->term)->toDateString();
+        $day = $this->clock->referenceDay($spans->first()->term)->toDateString();
         $sorted = $spans->sortBy(fn (Enrolment $e) => $e->firstDay()->toDateString());
 
         return $sorted->first(fn (Enrolment $e) => $e->lastDay()->toDateString() >= $day) ?? $sorted->last();
@@ -149,7 +148,7 @@ class StudentClasses
      */
     private function nearest(Collection $terms): ?Term
     {
-        $today = $this->scheduler->today()->toDateString();
+        $today = $this->clock->today()->toDateString();
 
         return $terms->last(fn (Term $t) => $t->ends_on->toDateString() >= $today) ?? $terms->first();
     }
@@ -162,7 +161,7 @@ class StudentClasses
      */
     private function begun(Term $term, Collection $sessions): bool
     {
-        return $term->ends_on->toDateString() < $this->scheduler->today()->toDateString()
+        return $term->ends_on->toDateString() < $this->clock->today()->toDateString()
             || $sessions->contains(fn (ClassSession $s) => $s->status === SessionStatus::Scheduled && $this->absences->hasStarted($s));
     }
 
@@ -181,14 +180,9 @@ class StudentClasses
      */
     private function tally(Collection $entries): array
     {
-        $danced = $entries->filter(fn (HistoryEntry $e) => $e->danced());
+        $their = Attended::of($entries);
 
-        return [
-            'held' => $entries->count(),
-            'danced' => $danced->count(),
-            'attendance' => $entries->count() ? round($danced->count() / $entries->count(), 4) : null,
-            'minutes' => (int) $danced->sum(fn (HistoryEntry $e) => $e->minutes()),
-        ];
+        return ['held' => $their->held, 'danced' => $their->danced, 'attendance' => $their->rate(), 'minutes' => $their->minutes];
     }
 
     /**
@@ -199,10 +193,11 @@ class StudentClasses
      */
     private function stats(Collection $entries, Collection $sessions, Collection $away): array
     {
+        $their = Attended::of($entries);
+
         return $this->tally($entries) + [
-            // Missed with notice in time, and the rest: late or without a word.
-            'notices' => $entries->filter(fn (HistoryEntry $e) => $e->outcome === HistoryEntry::NOTICE)->count(),
-            'late' => $entries->filter(fn (HistoryEntry $e) => in_array($e->outcome, [HistoryEntry::LATE, HistoryEntry::NO_SHOW], true))->count(),
+            'notices' => $their->notices,
+            'late' => $their->late,
             // Those they will be at, as the squares of the dates show them.
             'left' => $sessions->filter(fn (ClassSession $s) => $s->status === SessionStatus::Scheduled
                 && ! $this->absences->hasStarted($s) && ! $away->get($s->id, false))->count(),
@@ -244,7 +239,7 @@ class StudentClasses
     {
         return [
             'absence_limit' => $this->sessions->limit($student, $sessions),
-            'timezone' => $this->scheduler->timezone(),
+            'timezone' => $this->clock->timezone(),
         ];
     }
 }

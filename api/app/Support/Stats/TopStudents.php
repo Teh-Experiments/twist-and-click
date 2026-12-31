@@ -5,6 +5,7 @@ namespace App\Support\Stats;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Engagement\DriftingStudents;
+use App\Support\Progress\Attended;
 use App\Support\Progress\HistoryEntry;
 use App\Support\Progress\StudentHistory;
 use Carbon\CarbonImmutable;
@@ -110,9 +111,7 @@ class TopStudents
     /** Of their own classes held from one day to another, the part they came to; null without any. */
     private function attendance(User $student, CarbonImmutable $from, CarbonImmutable $to): ?float
     {
-        $held = StudentHistory::of($student)->classes()
-            ->filter(fn (HistoryEntry $e) => $e->date >= $from->toDateString() && $e->date <= $to->toDateString());
-
-        return $held->isEmpty() ? null : round($held->filter(fn (HistoryEntry $e) => $e->danced())->count() / $held->count(), 4);
+        return Attended::of(StudentHistory::of($student)->classes()
+            ->filter(fn (HistoryEntry $e) => $e->date >= $from->toDateString() && $e->date <= $to->toDateString()))->rate();
     }
 }

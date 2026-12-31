@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Manager;
 
-use App\Enums\NoticeGroup;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Mail\SpotsOnPause;
@@ -29,7 +28,6 @@ class StudentPauseController extends Controller
 
     public function store(Request $request, User $student, PauseNotices $partners): JsonResponse
     {
-        abort_unless($student->hasRole(Role::Student), 404);
         $data = $this->validated($request);
         // One at a time per student: two saved at once would both find the dates free.
         $pause = DB::transaction(function () use ($request, $student, $data) {
@@ -91,7 +89,7 @@ class StudentPauseController extends Controller
         $sessions = $this->held->releasePaused($pause, $manager->id);
         $sessions->each(fn (ClassSession $s) => $this->alerts->soon($s));
         if ($sessions->isNotEmpty() && $pause->user->active) {
-            $this->notices->tell($pause->user, new SpotsOnPause($sessions->map(fn (ClassSession $s) => $s->id)->values()->all()), NoticeGroup::Classes, 'pause_spots', $sessions->max('starts_at'));
+            $this->notices->tell($pause->user, new SpotsOnPause($sessions->map(fn (ClassSession $s) => $s->id)->values()->all()), $sessions->max('starts_at'));
         }
     }
 

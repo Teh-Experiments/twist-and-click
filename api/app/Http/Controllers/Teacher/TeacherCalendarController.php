@@ -9,7 +9,7 @@ use App\Http\Resources\SessionResource;
 use App\Models\ClassSession;
 use App\Rules\ShortRange;
 use App\Support\Attendance\RosterView;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use App\Support\Schedule\TeacherAccess;
 use App\Support\Schedule\TeacherAway;
 use Illuminate\Http\JsonResponse;
@@ -22,7 +22,7 @@ use Illuminate\Http\Request;
  */
 class TeacherCalendarController extends Controller
 {
-    public function __construct(private readonly SessionScheduler $scheduler, private readonly TeacherAccess $access, private readonly TeacherAway $away) {}
+    public function __construct(private readonly SchoolClock $clock, private readonly TeacherAccess $access, private readonly TeacherAway $away) {}
 
     /**
      * @response array{
@@ -40,14 +40,11 @@ class TeacherCalendarController extends Controller
      */
     public function sessions(Request $request, RosterView $view): JsonResponse
     {
-        $data = $request->validate([
-            'from' => ['required', 'date_format:Y-m-d'],
-            'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from', new ShortRange],
-        ]);
+        $data = $request->validate(ShortRange::rules());
 
         $teacher = $request->user();
         $sessions = $this->access->sessions(ClassSession::query(), $teacher)
-            ->with(['danceClass.discipline', 'danceClass.level', 'danceClass.room', 'holiday'])
+            ->with(SessionResource::WITH)
             ->whereBetween('date', [$data['from'], $data['to']])
             ->orderBy('starts_at')
             ->get();
@@ -60,7 +57,7 @@ class TeacherCalendarController extends Controller
                 // They said they can't teach it.
                 'away' => collect($away[$s->id] ?? [])->contains('user_id', $teacher->id),
             ]),
-            'timezone' => $this->scheduler->timezone(),
+            'timezone' => $this->clock->timezone(),
             'scope' => $teacher->teacher_scope?->value,
         ]);
     }
@@ -84,7 +81,7 @@ class TeacherCalendarController extends Controller
      *       name: string,
      *       role: 'leader'|'follower'|'both'|null,
      *       partner: array{user_id: int, name: string, coming: bool}|null,
-     *       absence: array{id: int, late: bool, noticed_at: string, by_manager: bool, no_show: bool, mine: bool}|null
+     *       absence: array{id: int, late: bool, by_manager: bool, no_show: bool, mine: bool}|null
      *     }>,
      *     covering: list<array{id: int, user_id: int, name: string, role: 'leader'|'follower', claimed_at: string, by_school: bool, level: string|null, higher_level: bool}>,
      *     visitors: list<array{id: int, name: string, role: 'leader'|'follower'|'both'|null, note: string|null, mine: bool}>,

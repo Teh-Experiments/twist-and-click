@@ -204,7 +204,6 @@ export class ImportDialogComponent {
       try {
         const r = await this.api.inviteStudents(ids.slice(i, i + INVITE_BATCH));
         total.sent += r.sent;
-        total.failed += r.failed;
       } catch {
         total.failed += Math.min(INVITE_BATCH, ids.length - i);
       }

@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\DB;
  * New dates for a term, and what they do to the classes and students in it:
  * the dates left outside go, and so do the enrolments and couples that no
  * longer have a day in it. What was already held stays.
+ *
+ * @phpstan-import-type Question from RemovalImpact
  */
 class TermDates
 {
@@ -28,7 +30,7 @@ class TermDates
      * What to ask before saving this term with its unsaved dates, or null
      * when that takes nothing from anyone.
      *
-     * @return array{message: string, confirm_required: bool, impact: array{sessions: int, absences: int, spots: int, visitors: int, students: int, busy: int, changed: int}}|null
+     * @return Question|null
      */
     public function question(Term $term): ?array
     {

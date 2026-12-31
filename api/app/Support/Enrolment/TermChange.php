@@ -7,7 +7,7 @@ use App\Models\Enrolment;
 use App\Models\RenewalAnswer;
 use App\Models\Term;
 use App\Models\User;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -33,26 +33,20 @@ class TermChange
     public const DAYS_AFTER = 7;
 
     public function __construct(
-        private readonly SessionScheduler $scheduler,
-        private readonly StudentList $list,
+        private readonly SchoolClock $clock,
         private readonly Renewals $renewals,
     ) {}
 
     /** The term to close: the running (or last) one, or the one before in the first days of a new one. */
     public function closing(): ?Term
     {
-        $today = $this->scheduler->today();
+        $today = $this->clock->today();
         $running = Term::query()->where('starts_on', '<=', $today->toDateString())->orderByDesc('starts_on')->first();
         if ($running === null || ! $this->justStarted($running, $today)) {
             return $running;
         }
 
-        return $this->list->previousTerm($running) ?? $running;
-    }
-
-    public function next(Term $term): ?Term
-    {
-        return Term::query()->where('starts_on', '>', $term->starts_on->toDateString())->orderBy('starts_on')->first();
+        return $running->previous() ?? $running;
     }
 
     /**
@@ -139,7 +133,7 @@ class TermChange
      */
     public function enrol(Term $term, Term $next): array
     {
-        $ids = array_column(array_filter($this->students($term, $next), $this->waiting(...)), 'id');
+        $ids = array_column(array_filter($this->students($term, $next), fn (array $s) => $this->waiting($s)), 'id');
 
         ['created' => $created, 'students' => $students, 'skipped' => $skipped] = $this->renewals->copy($term->id, $next, null, $ids);
 
@@ -155,18 +149,18 @@ class TermChange
      */
     public function attention(): ?array
     {
-        $today = $this->scheduler->today();
+        $today = $this->clock->today();
         $term = $this->closing();
         if ($term === null || $today->lessThan($term->ends_on->subDays($this->daysBefore($term)))) {
             return null;
         }
-        $next = $this->next($term);
+        $next = $term->next();
         if ($next && $today->greaterThanOrEqualTo($next->starts_on->addDays(self::DAYS_AFTER))) {
             return null;
         }
         $students = collect($this->students($term, $next));
         $unanswered = $students->filter(fn (array $s) => ! $s['enrolled'] && $s['going_on'] === null)->count();
-        $toEnrol = $students->filter($this->waiting(...))->count();
+        $toEnrol = $students->filter(fn (array $s) => $this->waiting($s))->count();
         if ($next && ! $unanswered && ! $toEnrol) {
             return null;
         }

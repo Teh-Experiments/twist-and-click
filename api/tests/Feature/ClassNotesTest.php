@@ -11,6 +11,7 @@ use App\Models\Setting;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Recaps\RecapChanges;
+use App\Support\Recaps\RecapCleanup;
 use App\Support\Recaps\RecapFiles;
 use App\Support\Recaps\RecapUploads;
 use App\Support\Schedule\SessionScheduler;
@@ -179,7 +180,7 @@ class ClassNotesTest extends TestCase
                 ->assertJsonPath('data.0.note', 'Swingout')->assertJsonPath('data.0.video_url', null)
                 ->assertJsonPath('data.0.poster_url', null)->assertJsonPath('data.0.duration_seconds', null);
             $this->get("/api/recaps/{$recap->id}/video")->assertNotFound();
-            $files->clean();
+            app(RecapCleanup::class)->clean();
         }
         $this->assertModelMissing($bare);
         $this->assertSame([], glob(config('dance.recap_path').'/*'));

@@ -85,8 +85,8 @@ class StatsByClassTest extends TestCase
             ->assertJsonPath('sessions_planned', 3)
             ->assertJsonPath('sessions_cancelled', 1)
             ->assertJsonPath('totals', [
-                'sessions' => 2, 'expected' => 6, 'absences' => 2, 'in_time' => 1, 'late' => 1,
-                'spots_offered' => 2, 'spots_taken' => 1, 'unbalanced' => 1, 'attendance' => 0.6667,
+                'sessions' => 2, 'expected' => 6, 'absences' => 2, 'in_time' => 1, 'late' => 1, 'attendance' => 0.6667,
+                'spots_offered' => 2, 'spots_taken' => 1, 'unbalanced' => 1,
             ]);
 
         // The 5th: Leo and Luis lead, Sol covers a follower spot, one follower is still missing.

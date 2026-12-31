@@ -57,17 +57,19 @@ class RareCasesTest extends CouplesTestCase
         $this->patchJson("/api/manager/sessions/{$mine->id}", ['status' => 'scheduled'])->assertOk()->assertJsonPath('spots_freed', 1);
         $this->assertSame([1, 1], [$this->comingTo($mine), $this->comingTo($theirs)]);
 
-        // The same when it is a holiday that goes.
+        // The same when it is a holiday that goes, and she joined the class while it was off.
+        Enrolment::query()->where('user_id', $this->ana->id)->delete();
+        $this->postJson("/api/manager/sessions/{$theirs->id}/cover", ['user_id' => $this->ana->id])->assertCreated();
         $id = $this->postJson('/api/manager/holidays', ['name' => 'Fair', 'starts_on' => '2027-01-12', 'ends_on' => '2027-01-12'])->json('id');
-        $cover = fn () => $this->patchJson("/api/manager/sessions/{$theirs->id}", ['status' => 'scheduled'])->assertOk()
-            && $this->postJson("/api/manager/sessions/{$theirs->id}/cover", ['user_id' => $this->ana->id])->assertCreated();
-        $cover();
+        $this->enrol($this->ana, 'leader');
         $this->deleteJson("/api/manager/holidays/{$id}")->assertOk();
         $this->assertSame([1, 1], [$this->comingTo($mine), $this->comingTo($theirs)]);
 
         // Or that changes its days.
+        Enrolment::query()->where('user_id', $this->ana->id)->delete();
+        $this->postJson("/api/manager/sessions/{$theirs->id}/cover", ['user_id' => $this->ana->id])->assertCreated();
         $id = $this->postJson('/api/manager/holidays', ['name' => 'Fair', 'starts_on' => '2027-01-12', 'ends_on' => '2027-01-12'])->json('id');
-        $cover();
+        $this->enrol($this->ana, 'leader');
         $this->putJson("/api/manager/holidays/{$id}", ['name' => 'Fair', 'starts_on' => '2027-01-14', 'ends_on' => '2027-01-14'])->assertOk();
         $this->assertSame([1, 1], [$this->comingTo($mine), $this->comingTo($theirs)]);
     }
@@ -157,7 +159,7 @@ class RareCasesTest extends CouplesTestCase
         $taken = 'On 20 January the room is already taken at 17:00 by Solo jazz Beginners.';
         $this->postJson('/api/manager/classes', $at)->assertUnprocessable()->assertJsonPath('errors.room_id.0', $taken);
         // Nor a class of that weekday, whose own date the holiday cancels too.
-        $new = $this->postJson('/api/manager/classes', ['starts_at' => '20:30'] + $at)->assertCreated()->json('id');
+        $new = $this->postJson('/api/manager/classes', ['starts_at' => '20:30'] + $at)->assertCreated()->json('data.id');
         $this->putJson("/api/manager/classes/{$new}", $at)->assertUnprocessable()->assertJsonPath('errors.room_id.0', $taken);
 
         $this->deleteJson($holiday)->assertOk();

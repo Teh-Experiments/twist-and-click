@@ -71,7 +71,6 @@ class StudentSessions
                 'id' => $a->id,
                 'late' => $a->late,
                 'kept_because' => $this->absences->keptBecause($a, $s),
-                'noticed_at' => $a->noticed_at->toIso8601ZuluString(),
             ] : null,
         ])->values()->all();
     }

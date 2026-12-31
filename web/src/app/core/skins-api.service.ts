@@ -15,10 +15,10 @@ export class SkinsApiService {
   }
 
   /** Adds the skin in a ZIP, or replaces the one with the same id. */
-  import(zip: File): Promise<Skin> {
+  async import(zip: File): Promise<Skin> {
     const form = new FormData();
     form.append('file', zip);
-    return firstValueFrom(this.http.post<Skin>(URL, form));
+    return (await firstValueFrom(this.http.post<{ data: Skin }>(URL, form))).data;
   }
 
   remove(id: string): Promise<unknown> {

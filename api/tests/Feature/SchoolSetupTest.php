@@ -102,7 +102,7 @@ class SchoolSetupTest extends TestCase
             'weekday' => 1, 'starts_at' => '19:00', 'duration_minutes' => 60,
         ])->assertCreated();
 
-        $this->getJson('/api/manager/classes')->assertJsonPath('0.discipline.colour', '#aa3300');
+        $this->getJson('/api/manager/classes')->assertJsonPath('data.0.discipline.colour', '#aa3300');
     }
 
     public function test_a_level_is_renamed_but_not_to_the_name_of_another_of_its_discipline(): void

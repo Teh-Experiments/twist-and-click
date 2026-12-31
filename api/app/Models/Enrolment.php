@@ -65,4 +65,15 @@ class Enrolment extends Model
     {
         return $this->belongsTo(Term::class);
     }
+
+    /**
+     * Those who could go on to the next term: active students, in active
+     * classes, until the end of this one.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeRenewable(Builder $query): void
+    {
+        $query->toTermEnd()->whereRelation('user', 'active', true)->whereRelation('danceClass', 'active', true);
+    }
 }

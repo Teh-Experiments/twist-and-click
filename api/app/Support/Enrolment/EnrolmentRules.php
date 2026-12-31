@@ -9,7 +9,7 @@ use App\Models\Enrolment;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Attendance\HeldSpots;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
 use App\Support\Schedule\ClassTimes;
 use Carbon\CarbonImmutable;
 use Illuminate\Validation\ValidationException;
@@ -112,7 +112,7 @@ class EnrolmentRules
         if ($held = $this->held->clashing($student->id, $class, $from, $to)) {
             throw ValidationException::withMessages(['dance_class_id' => __('students.spot_clash', [
                 'class' => $held->danceClass->title(),
-                'date' => SchoolMail::day($held->date, null, 'D MMMM'),
+                'date' => MailDates::day($held->date, null, 'D MMMM'),
             ])]);
         }
     }

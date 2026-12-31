@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support\Demo\Schools;
+namespace App\Support\Demo;
 
 use App\Enums\EventState;
 use App\Models\Event;
@@ -19,16 +19,19 @@ use Illuminate\Support\Collection;
  * monthly(); the other fields are the event's own (tagline, venue, price,
  * link => [url, label], extra => [url, label], room => room name...).
  */
-class DemoEvents
+class DemoSchoolEvents
 {
+    /** How many dates to come a monthly event has. */
+    private const MONTHS = 3;
+
     /**
      * One date: a day with optional times, or a run of days until $last.
      *
      * @return array<string, string|null>
      */
-    public static function on(CarbonImmutable $day, ?string $from = null, ?string $to = null, ?string $note = null, ?CarbonImmutable $last = null): array
+    public static function on(CarbonImmutable $day, ?string $from = null, ?string $to = null, ?CarbonImmutable $last = null): array
     {
-        return ['starts_on' => $day->toDateString(), 'ends_on' => $last?->toDateString(), 'starts_at' => $from, 'ends_at' => $to, 'note' => $note];
+        return ['starts_on' => $day->toDateString(), 'ends_on' => $last?->toDateString(), 'starts_at' => $from, 'ends_at' => $to];
     }
 
     /**
@@ -37,11 +40,11 @@ class DemoEvents
      *
      * @return list<CarbonImmutable>
      */
-    public static function monthly(CarbonImmutable $today, int $weekday, int $nth, int $count = 3): array
+    public static function monthly(CarbonImmutable $today, int $weekday, int $nth): array
     {
         $days = [];
         $start = $today->startOfMonth()->subMonth();
-        for ($m = 0; $m < $count + 2; $m++) {
+        for ($m = 0; $m < self::MONTHS + 2; $m++) {
             $month = $start->addMonths($m);
             $day = $nth > 0
                 ? $month->subDay()->next($weekday)->addWeeks($nth - 1)
@@ -51,7 +54,7 @@ class DemoEvents
             }
         }
 
-        return array_slice($days, 0, $count + ($days[0] < $today->startOfDay() ? 1 : 0));
+        return array_slice($days, 0, self::MONTHS + ($days[0] < $today->startOfDay() ? 1 : 0));
     }
 
     /**

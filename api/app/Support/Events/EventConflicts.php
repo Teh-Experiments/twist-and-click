@@ -7,7 +7,7 @@ use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\EventDate;
 use App\Models\Holiday;
-use App\Models\Setting;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 
 /**
@@ -24,7 +24,7 @@ class EventConflicts
      */
     public function find(?int $roomId, array $dates, ?int $except = null): array
     {
-        $tz = Setting::loaded()->timezone ?? config('app.timezone');
+        $tz = app(SchoolClock::class)->timezone();
         $found = [];
         foreach ($dates as $d) {
             $first = $d['starts_on'];

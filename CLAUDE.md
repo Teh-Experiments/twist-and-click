@@ -169,6 +169,11 @@ only through `@spartan-ng/helm/<name>`.
 - Emails wait in the outbox as they were written, also across an update. After
   1.0.0, a property added to a Mailable needs a default outside the constructor,
   or the ones already waiting have none.
+- A method of ours goes to `map`, `filter`, `defer`... in an arrow function,
+  `fn (string $line) => self::text($line)`, never as `self::text(...)` or
+  `$this->text(...)`: with `opcache.jit=1235`, which a hosting may have and our
+  checks on GitHub do, PHP then writes over its own memory and stops. PHP's own
+  functions (`intval(...)`, an enum's `from(...)`) are fine.
 - `api/.env` holds only what is the school's own: a line the wizard writes stays
   there for ever. A choice of the app is a default in `config/`; what a school
   may want to change is in the install guide's list of optional lines.
@@ -185,6 +190,12 @@ only through `@spartan-ng/helm/<name>`.
   a request) is forgotten in `App\Support\Privacy\ErasePerson`, with a line in
   `PersonalDataTest`. Someone whose data was deleted (`users.erased_at`) is in
   no list.
+- "Are you sure?" is a 409 made by `App\Support\System\AskFirst`, and "done, with
+  nothing to say" is `response()->noContent()`. The rules for a person's name,
+  email and phone, and for asking their password again, come from
+  `App\Rules\PersonRules`; a new password follows `Password::defaults()`.
+  `{student}`, `{teacher}` and `{manager}` in a route only find someone of that
+  role whose data was not deleted.
 - What a school can switch off refuses with `App\Support\System\SwitchedOff`, never
   a bare 403: a page left open then says why.
 - Whatever takes the school's data out or can't be undone (a copy of the

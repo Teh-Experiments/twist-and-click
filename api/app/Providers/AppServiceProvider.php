@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\Role;
 use App\Models\User;
 use App\Support\Attendance\AttendanceCache;
 use App\Support\Demo\DemoCopies;
@@ -23,6 +24,7 @@ use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\NotPwnedVerifier;
 use Illuminate\Validation\Rules\Password;
@@ -45,7 +47,7 @@ class AppServiceProvider extends ServiceProvider
         // The browsers' own services: a slow one must not hold the rest, and none sends us anywhere else.
         $this->app->bind(PushClient::HTTP, fn () => new Client(['timeout' => 10, 'connect_timeout' => 5, 'allow_redirects' => false, 'http_errors' => false]));
         // Read once per request, for the lists of classes of a past term.
-        $this->app->singleton(PastTimes::class);
+        $this->app->scoped(PastTimes::class);
         // A hosting that blocks outgoing calls must not keep a password form waiting 30 seconds.
         $this->app->singleton(UncompromisedVerifier::class, fn ($app) => new NotPwnedVerifier($app[HttpFactory::class], 5));
 
@@ -63,6 +65,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         AttendanceCache::watch();
+
+        // {student} in an address is a student: not a teacher's id, nor someone whose data was deleted.
+        foreach (Role::cases() as $role) {
+            Route::bind($role->value, fn (string $id) => User::query()->where('role', $role)->whereNull('erased_at')->findOrFail($id));
+        }
 
         // Every password a person chooses (install wizard, reset, invitation,
         // profile) must pass these rules. The Angular forms show the same list.

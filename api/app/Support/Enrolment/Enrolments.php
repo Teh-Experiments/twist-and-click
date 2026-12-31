@@ -11,6 +11,7 @@ use App\Support\Attendance\HeldSpots;
 use App\Support\Partners\CoupleDates;
 use App\Support\Partners\Couples;
 use App\Support\Partners\Partings;
+use App\Support\Schedule\SchoolClock;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -25,6 +26,7 @@ use Illuminate\Validation\ValidationException;
 class Enrolments
 {
     public function __construct(
+        private readonly SchoolClock $clock,
         private readonly SessionScheduler $scheduler,
         private readonly EnrolmentRules $rules,
         private readonly Couples $couples,
@@ -68,7 +70,7 @@ class Enrolments
         $enrolment = Enrolment::query()->create(['user_id' => $student->id, 'dance_class_id' => $class->id, 'term_id' => $term->id] + $data);
         $this->held->releaseEnrolled($enrolment);
         // They have the place they were waiting for.
-        if (! $enrolment->lastDay()->lessThan($this->scheduler->today())) {
+        if (! $enrolment->lastDay()->lessThan($this->clock->today())) {
             WaitlistEntry::query()->where('user_id', $student->id)->where('dance_class_id', $class->id)->delete();
         }
 
@@ -129,7 +131,7 @@ class Enrolments
             }
 
             $until = $enrolment->ends_on?->toDateString();
-            $from = $enrolment->starts_on?->greaterThan($this->scheduler->today()) ? ['starts_on' => $enrolment->starts_on->toDateString()] : [];
+            $from = $enrolment->starts_on?->greaterThan($this->clock->today()) ? ['starts_on' => $enrolment->starts_on->toDateString()] : [];
             $price = $this->priceStillOffered($enrolment);
             // Out first: the two classes may be at the same time.
             $this->remove($enrolment, tell: false);
@@ -206,7 +208,7 @@ class Enrolments
             $enrolments = Enrolment::query()
                 ->with('term')
                 ->where('user_id', $student->id)
-                ->notEndedBy($this->scheduler->today())
+                ->notEndedBy($this->clock->today())
                 ->get();
             $left = $this->partings->of($enrolments);
             $enrolments->each(function (Enrolment $e) {
@@ -248,7 +250,7 @@ class Enrolments
     public function running(DanceClass $class): Collection
     {
         return Enrolment::query()->with('term')->where('dance_class_id', $class->id)
-            ->notEndedBy($this->scheduler->today())->get()->toBase()
+            ->notEndedBy($this->clock->today())->get()->toBase()
             ->reject(fn (Enrolment $e) => $this->isOver($e))->values();
     }
 

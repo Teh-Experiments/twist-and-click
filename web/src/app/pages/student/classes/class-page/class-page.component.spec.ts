@@ -103,7 +103,7 @@ describe('ClassPageComponent', () => {
   it('reports and withdraws an absence, then loads again', async () => {
     const reported = myClassDate({
       id: 3,
-      absence: { id: 9, late: false, noticed_at: '2026-12-21T10:00:00Z' },
+      absence: { id: 9, late: false },
       can_withdraw: true,
     });
     const detail = myClassDetail({ sessions: [myClassDate({ id: 2 }), reported] });

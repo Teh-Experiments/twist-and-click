@@ -5,17 +5,16 @@ namespace Tests\Feature;
 use App\Models\OutboxMessage;
 use App\Models\Setting;
 use App\Models\User;
-use App\Support\Attendance\SpotAlerts;
 use App\Support\System\DailyUpkeep;
 use App\Support\System\DatabaseBackup;
 use App\Support\System\DatabaseStatus;
 use App\Support\System\GuestSessions;
 use App\Support\System\OwnFiles;
 use App\Support\System\SavedCopies;
+use App\Support\System\ScheduledTask;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -97,7 +96,7 @@ class DailyUpkeepTest extends TestCase
 
         // With a scheduled task, visits leave it alone.
         $this->travel(1)->days();
-        Cache::forever(SpotAlerts::CRON_SEEN, now()->getTimestamp());
+        ScheduledTask::mark();
         $this->getJson('/api/student/spots')->assertOk();
         $this->assertCount(2, $this->copies());
     }
@@ -114,7 +113,7 @@ class DailyUpkeepTest extends TestCase
         $this->artisan('schedule:run')->assertSuccessful();
 
         $this->assertSame([], $this->copies());
-        $this->assertFalse(Cache::has(SpotAlerts::CRON_SEEN));
+        $this->assertFalse(ScheduledTask::runs());
     }
 
     /** With a scheduled task or without one. */

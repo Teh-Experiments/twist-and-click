@@ -4,21 +4,54 @@ namespace App\Support\Stats;
 
 use App\Enums\PriceUnit;
 use App\Enums\SessionStatus;
-use App\Models\ClassPrice;
 use App\Models\ClassSession;
 use App\Models\Enrolment;
 use App\Models\StudentPause;
 use App\Models\Term;
 use App\Support\Attendance\Pauses;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
  * What each student of a term should pay for each class in a year, month by
- * month, by the rules in Income. Income adds it up by month, term and class,
- * and TopStudents by student.
+ * month. Income adds it up by month, term and class, and TopStudents by student.
+ *
+ * - A term offers one or more prices (options, such as 50 a month or 140 a
+ *   quarter). Each enrolment owes the option it chose, or the term's default
+ *   one, at its class's own price for that option, or else the term's.
+ *   Enrolments in a term with no price are counted as not priced and left
+ *   out of the sums.
+ * - The option says what the price is for (PriceUnit): the whole term (spread
+ *   over its days), each calendar quarter or month (part of one owes its
+ *   share by days), each week, or each class date held, counted in its month
+ *   (not those a student is on a pause for).
+ * - A student who joins or leaves mid-term owes only the days (or dates) they
+ *   are in, so a role change, which splits an enrolment, still owes one price.
+ * - In a term that has not started, whoever is enrolled is confirmed
+ *   ("enrolled"). The students of the term before who have not renewed yet are
+ *   expected to ("projected", see IncomeForecast), at the new term's prices, or
+ *   the old ones if it has none. The two are never added up without saying so.
+ * - Bundles: a term can price several weekly classes taken together ("2
+ *   classes a week, 95 a month"). Then a student's classes at the term's
+ *   price (not those with their own price, nor per class date) are counted
+ *   together, day by day: the biggest bundle that fits, again for what is
+ *   left, and the term's price for a class no bundle covers. The amount is
+ *   shared out evenly among those classes.
+ * - Couples: two students linked as partners in a class owe half each of the
+ *   price for a couple, when the term (or the class, if it has its own price)
+ *   has one, for the days they are linked. Such a class stays outside the
+ *   bundles, like one with its own price. When only one of a couple has
+ *   renewed and the other is expected to, both still count at that half.
+ *
+ * The steps: what each enrolment owes (OwedClass), in which stretches of days,
+ * alone, in a couple (IncomeCouples) or in a bundle (IncomeSpans), and that
+ * spread over the months.
+ *
+ * `renews`: only expected, from someone who has not renewed yet.
  *
  * @phpstan-type Charge array{class: int, student: int, renews: bool, months: array<int, float>}
+ *
+ * @phpstan-import-type Stretch from OwedClass
+ * @phpstan-import-type BundleSpan from IncomeSpans
  */
 class TermCharges
 {
@@ -32,107 +65,83 @@ class TermCharges
 
     /**
      * The charges, and the term's row in Income's list, still without its sums.
-     * `renews`: only expected, from someone who has not renewed yet.
      *
      * @return array{charges: list<Charge>, row: array<string, mixed>}
      */
     public function of(Term $term, int $year): array
     {
-        $from = CarbonImmutable::create($year, 1, 1);
-        $to = CarbonImmutable::create($year, 12, 31);
-        $charges = [];
         $enrolments = Enrolment::query()->with('term')->where('term_id', $term->id)->get();
         $expected = $this->forecast->renewals($term);
+        $all = $enrolments->toBase()->concat($expected);
+        $owes = $all->map(fn (Enrolment $e) => OwedClass::of($e, $term));
+        $owed = $owes->filter()->values();
         // A role change splits an enrolment, still one.
         $who = fn (Enrolment $e) => $e->user_id.'-'.$e->dance_class_id;
-        $row = ['term' => $this->termInfo($term), 'students' => $enrolments->unique('user_id')->count(), 'enrolments' => $enrolments->unique($who)->count(), 'to_renew' => $expected->count(), 'unpriced' => [], 'enrolled' => 0.0, 'projected' => 0.0, 'plans' => [], 'bundles' => [], 'couples' => []];
+
         $couples = IncomeCouples::of($term);
-        $couplesToRenew = IncomeCouples::renewing($expected, $enrolments, $couples);
-        $days = (int) $term->starts_on->diffInDays($term->ends_on) + 1;
+        $toRenew = IncomeCouples::renewing($expected, $enrolments, $couples);
+        $stretches = $owed->flatMap(fn (OwedClass $o) => $o->stretches($o->renews || ! $couples->have($o->enrolment) ? $toRenew : $couples));
+        [$together, $alone] = $stretches->partition(fn (array $s) => $s['couple'] === null && $s['of']->inBundles);
+        $bundles = $together->groupBy(fn (array $s) => $s['of']->enrolment->user_id)
+            ->flatMap(fn (Collection $mine) => IncomeSpans::bundleSpans($mine->values()->all()));
 
-        $dates = null;
-        $add = function (int $classId, int $userId, array $amounts, bool $renews) use (&$charges) {
-            $charges[] = ['class' => $classId, 'student' => $userId, 'renews' => $renews, 'months' => $amounts];
-        };
-        // Per student, the classes their term's bundles price together.
-        $bundled = [];
-
-        foreach ($enrolments->concat($expected) as $e) {
-            // Somebody of an earlier term, expected for all of this one.
-            $renews = $e->term_id !== $term->id;
-            // Whose prices apply: this term's, or those they pay now when it has none.
-            $pricing = $renews && $term->prices->isEmpty() ? $e->term : $term;
-            [$price, $unit, $own, $forTwo] = $this->priceOf($pricing, $e) ?? [null, null, false, null];
-            $first = $renews ? $term->starts_on : $e->firstDay();
-            $last = $renews ? $term->ends_on : $e->lastDay();
-            if ($price === null) {
-                $row['unpriced'][$who($e)] = true;
-
-                continue;
-            }
-            // How many pay each option.
-            $row['plans'][$unit->value][$who($e)] = true;
-            $inBundle = ! $own && $unit !== PriceUnit::Lesson && $pricing->bundles->contains(fn ($b) => $b->price_unit === $unit);
-            // With a price for couples, the days with a partner and those alone apart.
-            foreach ($forTwo === null ? [[$first, $last, null]] : ($renews || ! $couples->have($e) ? $couplesToRenew : $couples)->split($e, $first, $last) as [$since, $until, $couple]) {
-                if ($couple === null && $inBundle) {
-                    $bundled[$e->user_id][] = ['pricing' => $pricing, 'renews' => $renews, 'class' => $e->dance_class_id, 'price' => $price, 'unit' => $unit, 'first' => $since, 'last' => $until];
-
-                    continue;
-                }
-                if ($couple !== null) {
-                    $row['couples'][$couple] = true;
-                }
-                $each = $couple === null ? $price : $forTwo / 2;
-                $add($e->dance_class_id, $e->user_id, $unit === PriceUnit::Lesson
-                    ? IncomeSpans::perDate($each, $this->withoutPauses(($dates ??= $this->classDates($term))[$e->dance_class_id] ?? [], $e->user_id), $since->max($from), $until->min($to))
-                    : collect(IncomeSpans::monthDays($since, $until, $from, $to))
-                        ->map(fn (int $n, int $m) => $unit->forDays($each, CarbonImmutable::create($year, $m, 1), $n, $days))->all(), $renews);
-            }
-        }
-
-        foreach ($bundled as $userId => $items) {
-            foreach (IncomeSpans::bundleSpans($items[0]['pricing'], $items) as [$first, $last, $cost, $unit, $classIds, $names]) {
-                // The bundle's price is shared out evenly among the classes it covers.
-                $share = $cost / count($classIds);
-                $amounts = collect(IncomeSpans::monthDays($first, $last, $from, $to))
-                    ->map(fn (int $n, int $m) => $unit->forDays($share, CarbonImmutable::create($year, $m, 1), $n, $days))->all();
-                foreach ($classIds as $classId) {
-                    // One class can be sure (a place already given) and the next only expected.
-                    $add($classId, $userId, $amounts, array_column($items, 'renews', 'class')[$classId]);
-                }
-                foreach ($names as $name) {
-                    $row['bundles'][$name][$userId] = true;
-                }
-            }
-        }
-
-        $row['unpriced'] = count($row['unpriced']);
-        $row['plans'] = collect($row['plans'])->map(fn ($who, $unit) => ['price_unit' => $unit, 'students' => count($who)])->values()->all();
-        // Students who pay each bundle at some point in the term.
-        $row['bundles'] = collect($row['bundles'])->map(fn ($who, $name) => ['name' => $name, 'students' => count($who)])->values()->all();
-        // Couples who pay the price for a couple at some point in the term.
-        $row['couples'] = count($row['couples']);
-
-        return ['charges' => $charges, 'row' => $row];
+        return [
+            'charges' => [...$this->chargesAlone($term, $year, $alone), ...$this->chargesOfBundles($term, $year, $bundles)],
+            'row' => [
+                'term' => $this->termInfo($term),
+                'students' => $enrolments->unique('user_id')->count(),
+                'enrolments' => $enrolments->unique($who)->count(),
+                'to_renew' => $expected->count(),
+                'unpriced' => $all->filter(fn (Enrolment $e, int $i) => $owes[$i] === null)->unique($who)->count(),
+                'enrolled' => 0.0,
+                'projected' => 0.0,
+                // How many pay each option.
+                'plans' => $owed->groupBy(fn (OwedClass $o) => $o->unit->value)
+                    ->map(fn (Collection $mine, string $unit) => ['price_unit' => $unit, 'students' => $mine->unique(fn (OwedClass $o) => $who($o->enrolment))->count()])->values()->all(),
+                // Students who pay each bundle at some point in the term.
+                'bundles' => $bundles->flatMap(fn (array $b) => array_map(fn (string $name) => ['name' => $name, 'student' => $b['student']], $b['names']))
+                    ->groupBy('name')->map(fn (Collection $mine, string $name) => ['name' => $name, 'students' => $mine->unique('student')->count()])->values()->all(),
+                // Couples who pay the price for a couple at some point in the term.
+                'couples' => $stretches->pluck('couple')->filter()->unique()->count(),
+            ],
+        ];
     }
 
     /**
-     * What an enrolment pays in a term: the option it chose (or the default),
-     * at its class's own price for it or else the term's, with what it is for,
-     * whether the class has its own price, and what a couple pays together.
+     * Classes paid each on its own, half each by a couple.
      *
-     * @return array{0: float, 1: PriceUnit, 2: bool, 3: ?float}|null
+     * @param  Collection<int, Stretch>  $stretches
+     * @return list<Charge>
      */
-    private function priceOf(Term $term, Enrolment $e): ?array
+    private function chargesAlone(Term $term, int $year, Collection $stretches): array
     {
-        $option = $term->optionFor($e->price_unit);
-        if ($option === null) {
-            return null;
-        }
-        $own = $term->classPrices->first(fn (ClassPrice $p) => $p->dance_class_id === $e->dance_class_id && $p->price_unit === $option->price_unit);
+        $dates = $stretches->contains(fn (array $s) => $s['of']->unit === PriceUnit::Lesson) ? $this->classDates($term) : [];
 
-        return [($own ?? $option)->price, $option->price_unit, $own !== null, ($own ?? $option)->couple_price];
+        return $stretches->map(function (array $s) use ($term, $year, $dates) {
+            [$classId, $userId] = [$s['of']->enrolment->dance_class_id, $s['of']->enrolment->user_id];
+            $price = $s['couple'] === null ? $s['of']->price : $s['of']->forTwo / 2;
+
+            return ['class' => $classId, 'student' => $userId, 'renews' => $s['of']->renews, 'months' => $s['of']->unit === PriceUnit::Lesson
+                ? IncomeSpans::perDate($price, $this->withoutPauses($dates[$classId] ?? [], $userId), $year, $s['first'], $s['last'])
+                : IncomeSpans::perMonth($term, $s['of']->unit, $price, $year, $s['first'], $s['last'])];
+        })->values()->all();
+    }
+
+    /**
+     * A bundle's price is shared out evenly among the classes it covers.
+     *
+     * @param  Collection<int, BundleSpan>  $bundles
+     * @return list<Charge>
+     */
+    private function chargesOfBundles(Term $term, int $year, Collection $bundles): array
+    {
+        return $bundles->flatMap(function (array $b) use ($term, $year) {
+            $months = IncomeSpans::perMonth($term, $b['unit'], $b['cost'] / count($b['classes']), $year, $b['first'], $b['last']);
+
+            // One class can be sure (a place already given) and the next only expected.
+            return array_map(fn (int $classId, bool $renews) => ['class' => $classId, 'student' => $b['student'], 'renews' => $renews, 'months' => $months],
+                array_keys($b['classes']), $b['classes']);
+        })->values()->all();
     }
 
     /**

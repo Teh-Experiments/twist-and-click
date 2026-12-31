@@ -8,7 +8,7 @@ use App\Models\ClassSession;
 use App\Models\SpotClaim;
 use App\Support\Attendance\NotComing;
 use App\Support\Attendance\OpenSpots;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,7 +17,7 @@ use Illuminate\Http\Response;
 /** Open spots a student can take now, and the spots they have taken. */
 class SpotController extends Controller
 {
-    public function __construct(private readonly OpenSpots $spots, private readonly SessionScheduler $scheduler) {}
+    public function __construct(private readonly OpenSpots $spots, private readonly SchoolClock $clock) {}
 
     /**
      * @response array{
@@ -38,7 +38,7 @@ class SpotController extends Controller
 
         $mine = SpotClaim::query()
             ->active()
-            ->with(['session.danceClass.discipline', 'session.danceClass.level', 'session.danceClass.room', 'session.holiday'])
+            ->with(SessionResource::withSession())
             ->where('user_id', $user->id)
             ->whereHas('session', fn ($q) => $q->where('ends_at', '>', CarbonImmutable::now()))
             ->get()
@@ -59,7 +59,7 @@ class SpotController extends Controller
             'mine' => $mine,
             // Why nothing is offered to them, when it is that.
             'pause' => ($p = $this->spots->pauseNow($user)) ? ['starts_on' => $p->starts_on->toDateString(), 'ends_on' => $p->ends_on?->toDateString()] : null,
-            'timezone' => $this->scheduler->timezone(),
+            'timezone' => $this->clock->timezone(),
         ]);
     }
 

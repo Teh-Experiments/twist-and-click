@@ -2,8 +2,10 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Models\ClassSession;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
+use App\Support\Mail\MailText;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\PushText;
 use Illuminate\Mail\Mailable;
@@ -27,27 +29,37 @@ class SpotFreed extends Mailable implements GoesToPhones
     {
         return new Envelope(subject: __('mail.spot_freed_subject', [
             'class' => $this->session->danceClass->title(),
-            'date' => SchoolMail::when($this->session, $this->locale),
+            'date' => MailDates::when($this->session, $this->locale),
         ]));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'spot_freed';
     }
 
     public function toPush(): PushText
     {
         return new PushText(__($this->key('title')), __($this->key('body'), [
             'class' => $this->session->danceClass->title(),
-            'when' => SchoolMail::when($this->session, null),
+            'when' => MailDates::when($this->session, null),
         ]).' '.__('mail.spot_freed_wrong'), 'student/spots');
     }
 
     public function content(): Content
     {
         return new Content(markdown: 'mail.spot-freed', with: [
-            'school' => SchoolMail::school(),
+            'school' => MailText::school(),
             'title' => __($this->key('title')),
             'body' => $this->key('body'),
-            'class' => SchoolMail::text($this->session->danceClass->title()),
-            'when' => SchoolMail::when($this->session, $this->locale),
-            'url' => SchoolMail::appUrl('student/spots'),
+            'class' => MailText::text($this->session->danceClass->title()),
+            'when' => MailDates::when($this->session, $this->locale),
+            'url' => MailText::appUrl('student/spots'),
         ]);
     }
 

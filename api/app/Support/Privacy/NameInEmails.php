@@ -6,7 +6,7 @@ use App\Enums\NoticeGroup;
 use App\Models\Notice;
 use App\Models\OutboxMessage;
 use App\Models\PushMessage;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailText;
 use Illuminate\Support\Str;
 
 /**
@@ -15,16 +15,16 @@ use Illuminate\Support\Str;
  */
 class NameInEmails
 {
-    /** Emails whose subject says somebody else's name. */
-    private const NAMING = ['partner', 'teacher_away'];
+    /** Emails whose subject says somebody else's name, by their noticeKind(). */
+    public const NAMING = ['partner', 'teacher_away'];
 
-    /** The same, of notices. */
-    private const ABOUT_SOMEONE = [NoticeGroup::Partner, NoticeGroup::Teachers];
+    /** The same, of notices. Every kind that goes by one of these is in the list above. */
+    public const ABOUT_SOMEONE = [NoticeGroup::Partner, NoticeGroup::Teachers];
 
     /** What has not left yet goes whole, since it would still say the name. */
     public function forget(string $name, string $instead): void
     {
-        $name = SchoolMail::line($name);
+        $name = MailText::line($name);
         // The whole name only: "Ana" is not in "Mariana", nor in "Ana Gil".
         $said = '/(?<![\p{L}\p{N}])'.preg_quote($name, '/').'(?![\p{L}\p{N}]| \p{Lu})/u';
         foreach (OutboxMessage::query()->whereIn('kind', self::NAMING)->lazyById() as $row) {

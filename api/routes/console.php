@@ -9,7 +9,7 @@ use App\Support\Demo\DemoMode;
 use App\Support\Demo\Schools\DemoSchools;
 use App\Support\Mail\Outbox;
 use App\Support\Push\PushQueue;
-use App\Support\Recaps\RecapFiles;
+use App\Support\Recaps\RecapCleanup;
 use App\Support\Schedule\ScheduleChanges;
 use App\Support\Security\Audit;
 use App\Support\Security\TwoFactor;
@@ -17,9 +17,8 @@ use App\Support\System\DailyUpkeep;
 use App\Support\System\DatabaseStatus;
 use App\Support\System\GuestSessions;
 use App\Support\System\Installation;
-use Carbon\CarbonImmutable;
+use App\Support\System\ScheduledTask;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -29,7 +28,7 @@ use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('spots:alerts', function (SpotAlerts $alerts) {
     // While this runs from cron, the app does not need to check while people use it.
-    Cache::forever(SpotAlerts::CRON_SEEN, CarbonImmutable::now()->getTimestamp());
+    ScheduledTask::mark();
     $this->info($alerts->run().' people told about open spots.');
 })->purpose('Tell students who asked to hear about open spots');
 
@@ -38,7 +37,7 @@ Artisan::command('push:send', function (PushQueue $phones) {
 })->purpose('Send the notifications that are waiting to phones and computers');
 
 Artisan::command('outbox:send', function (Outbox $outbox) {
-    Cache::forever(SpotAlerts::CRON_SEEN, CarbonImmutable::now()->getTimestamp());
+    ScheduledTask::mark();
     $this->info($outbox->send().' emails sent.');
 })->purpose('Send the waiting emails, within the hourly limit');
 
@@ -108,7 +107,7 @@ if (DemoMode::enabled()) {
     // but looked at in every run, for the same reason: hourly() waits for minute 0.
     $everyRun('achievements:refresh', fn () => app(Achievements::class)->refreshIfDue());
     // Class recap videos past their last day, and uploads nobody finished. Once a day, as the activity log.
-    $everyRun('recaps:clean', fn () => app(RecapFiles::class)->cleanIfDue());
+    $everyRun('recaps:clean', fn () => app(RecapCleanup::class)->cleanIfDue());
     // A copy of the database, the secret files closed to other hosting accounts, and the data of
     // students who left long ago, where the school asked for that. Once a day too.
     $everyRun('upkeep:daily', fn () => app(DailyUpkeep::class)->runIfDue());

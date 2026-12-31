@@ -9,6 +9,7 @@ use App\Models\DanceClass;
 use App\Models\Term;
 use App\Models\User;
 use App\Models\WaitlistEntry;
+use App\Rules\PersonRules;
 use App\Support\Mail\SchoolMail;
 use App\Support\Push\Notices;
 use App\Support\Waitlist\TermPlaces;
@@ -61,7 +62,7 @@ class WaitlistController extends Controller
     public function store(Request $request, DanceClass $class, WaitlistOverview $overview): JsonResponse
     {
         $data = $request->validate([
-            'user_id' => ['required', 'integer', 'exists:users,id'],
+            'user_id' => ['required', ...PersonRules::student()],
             'role' => ['nullable', Rule::enum(DanceRole::class)],
         ]);
         $entry = $this->waitlist->put(User::query()->findOrFail((int) $data['user_id']), $class->load('discipline'), $data['role'] ?? null);

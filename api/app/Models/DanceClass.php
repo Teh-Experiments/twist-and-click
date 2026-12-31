@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Casts\PlainDate;
+use App\Models\Concerns\HasTimes;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -23,6 +24,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Hidden(['created_at', 'updated_at'])]
 class DanceClass extends Model
 {
+    use HasTimes;
+
     /** Defaults matching the database, so new models have them before a reload. */
     protected $attributes = ['active' => true, 'open_spots_blocked' => false];
 
@@ -116,18 +119,5 @@ class DanceClass extends Model
         $change = $this->scheduleChange;
 
         return $change && $change->from_date->toDateString() <= $date->toDateString() ? $change : $this;
-    }
-
-    /** Start time as minutes after midnight. */
-    public function startMinute(): int
-    {
-        [$h, $m] = array_map('intval', explode(':', $this->starts_at));
-
-        return $h * 60 + $m;
-    }
-
-    public function endMinute(): int
-    {
-        return $this->startMinute() + $this->duration_minutes;
     }
 }

@@ -49,7 +49,7 @@ class ClassTeachersTest extends CouplesTestCase
 
     public function test_the_new_teacher_and_the_one_who_leaves_are_told_and_nobody_else(): void
     {
-        $this->teachers([$this->marc])->assertJsonPath('emails', ['teachers' => 2, 'sent' => 0, 'mail_configured' => true]);
+        $this->teachers([$this->marc])->assertJsonPath('emails', ['sent' => 0, 'teachers' => 2, 'mail_configured' => true]);
 
         Mail::assertSentCount(2);
         Mail::assertSent(TeacherForClass::class, fn (TeacherForClass $m) => $m->hasTo($this->marc->email) && $m->teaching
@@ -72,7 +72,7 @@ class ClassTeachersTest extends CouplesTestCase
     public function test_with_a_new_hour_a_new_teacher_gets_one_email_that_says_it_all(): void
     {
         $this->teachers([$this->lucy, $this->marc], ['starts_at' => '20:30', 'from' => '2027-02-01', 'notify' => true])
-            ->assertJsonPath('emails', ['teachers' => 2, 'sent' => 1, 'mail_configured' => true]);
+            ->assertJsonPath('emails', ['sent' => 1, 'teachers' => 2, 'mail_configured' => true]);
 
         Mail::assertSent(ScheduleChanged::class, 2);
         Mail::assertSent(ScheduleChanged::class, fn (ScheduleChanged $m) => $m->hasTo($this->lucy->email));

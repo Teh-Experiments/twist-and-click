@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Manager;
 use App\Http\Controllers\Controller;
 use App\Models\ClassSession;
 use App\Models\User;
+use App\Rules\PersonRules;
 use App\Support\Attendance\HandCover;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -43,7 +44,7 @@ class HandCoverController extends Controller
     public function store(Request $request, ClassSession $session): JsonResponse
     {
         $data = $request->validate([
-            'user_id' => ['required', 'integer', 'exists:users,id'],
+            'user_id' => ['required', ...PersonRules::student()],
             'notify' => ['sometimes', 'boolean'],
         ]);
         $student = User::query()->findOrFail((int) $data['user_id']);

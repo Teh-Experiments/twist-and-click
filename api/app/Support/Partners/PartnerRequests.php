@@ -13,7 +13,7 @@ use App\Models\Setting;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Enrolment\Enrolments;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use App\Support\System\SwitchedOff;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -45,7 +45,7 @@ class PartnerRequests
         private readonly Couples $couples,
         private readonly Enrolments $enrolments,
         private readonly PartnerNotices $notices,
-        private readonly SessionScheduler $scheduler,
+        private readonly SchoolClock $clock,
     ) {}
 
     public function ask(User $student, DanceClass $class, Term $term, string $email): PartnerRequest
@@ -84,7 +84,7 @@ class PartnerRequests
     /** @return Collection<int, PartnerRequest> the student's own, answered ones included, until their term ends; still open ones, a while longer */
     public function sentBy(User $student): Collection
     {
-        $today = $this->scheduler->today();
+        $today = $this->clock->today();
         $expired = PartnerRequest::query()->with(self::WITH)->open()
             ->whereHas('term', fn ($q) => $q->where('ends_on', '<', $today->toDateString())
                 ->where('ends_on', '>=', $today->subDays(self::EXPIRED_DAYS)->toDateString()))
@@ -126,7 +126,7 @@ class PartnerRequests
 
             return $now;
         }, attempts: 3);
-        $over = $request->term->ends_on->lessThan($this->scheduler->today());
+        $over = $request->term->ends_on->lessThan($this->clock->today());
         if (in_array($request->status, Status::open(), true) && ! $over && $partner = $request->askedOf()) {
             $this->notices->withdrawn($request, $partner);
         }
@@ -275,7 +275,7 @@ class PartnerRequests
     private function current(): Builder
     {
         return PartnerRequest::query()->with(self::WITH)
-            ->whereHas('term', fn ($q) => $q->where('ends_on', '>=', $this->scheduler->today()->toDateString()))
+            ->whereHas('term', fn ($q) => $q->where('ends_on', '>=', $this->clock->today()->toDateString()))
             ->whereHas('user', fn ($q) => $q->where('active', true))
             ->orderBy('id');
     }

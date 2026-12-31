@@ -22,7 +22,7 @@ describe('ImportDialogComponent', () => {
         created: [1, 2],
         skipped: [{ row: 2, email: 'pepe@example.com', reason: 'exists' }],
       }),
-      inviteStudents: vi.fn().mockResolvedValue({ sent: 2, failed: 0 }),
+      inviteStudents: vi.fn().mockResolvedValue({ sent: 2 }),
     });
     const dialog = provideDialog({});
     TestBed.configureTestingModule({

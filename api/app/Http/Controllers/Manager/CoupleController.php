@@ -7,6 +7,7 @@ use App\Models\ClassCouple;
 use App\Models\DanceClass;
 use App\Models\Term;
 use App\Models\User;
+use App\Rules\PersonRules;
 use App\Support\Enrolment\RoleChanges;
 use App\Support\Partners\Couples;
 use Illuminate\Http\JsonResponse;
@@ -24,8 +25,8 @@ class CoupleController extends Controller
         $data = $request->validate([
             'dance_class_id' => ['required', 'integer', 'exists:dance_classes,id'],
             'term_id' => ['required', 'integer', 'exists:terms,id'],
-            'user_id' => ['required', 'integer', 'exists:users,id'],
-            'partner_id' => ['required', 'integer', 'exists:users,id', 'different:user_id'],
+            'user_id' => ['required', ...PersonRules::student()],
+            'partner_id' => ['required', ...PersonRules::student(), 'different:user_id'],
         ]);
         $couple = $this->couples->link(
             DanceClass::query()->with('discipline')->findOrFail((int) $data['dance_class_id']),

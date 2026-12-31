@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\NoticeGroup;
 use App\Mail\RenewalReminder;
 use App\Mail\SessionCancelled;
 use App\Models\ClassSession;
@@ -109,7 +108,7 @@ class NoticesTest extends CouplesTestCase
     {
         $this->service->phoneOf($this->ana);
         $this->choose($this->ana, 'classes', true, false)->assertOk();
-        app(Notices::class)->tell($this->ana->refresh(), new SessionCancelled($this->tuesday, null), NoticeGroup::Classes, 'cancellation');
+        app(Notices::class)->tell($this->ana->refresh(), new SessionCancelled($this->tuesday, null));
         $this->assertSame([1, 0], $this->waiting());
 
         // And an email when the phone is gone, which the notice remembers.
@@ -125,7 +124,7 @@ class NoticesTest extends CouplesTestCase
         config(['mail.default' => 'array']);
         $this->service->phoneOf($this->ana);
         $this->actingAs($this->manager)->patchJson("/api/manager/sessions/{$this->tuesday->id}", ['status' => 'cancelled', 'notify' => true])
-            ->assertOk()->assertJsonPath('emails', ['sent' => 1, 'teachers' => 0, 'failed' => 0, 'mail_configured' => false]);
+            ->assertOk()->assertJsonPath('emails', ['sent' => 1, 'teachers' => 0, 'mail_configured' => false]);
         $this->assertCount(1, $this->service->shown());
     }
 
@@ -160,7 +159,7 @@ class NoticesTest extends CouplesTestCase
     {
         $this->service->phoneOf($this->ben);
         $notices = app(Notices::class);
-        $tell = fn () => $notices->tell($this->ben->refresh(), new SessionCancelled($this->tuesday, null), NoticeGroup::Classes, 'cancellation')->id;
+        $tell = fn () => $notices->tell($this->ben->refresh(), new SessionCancelled($this->tuesday, null))->id;
 
         $id = $tell();
         $this->assertTrue($notices->takeBack($id));
@@ -193,7 +192,7 @@ class NoticesTest extends CouplesTestCase
 
     public function test_the_list_goes_back_a_month(): void
     {
-        $tell = fn () => app(Notices::class)->tell($this->ana, new RenewalReminder($this->term, null), NoticeGroup::Reminders, 'renewal');
+        $tell = fn () => app(Notices::class)->tell($this->ana, new RenewalReminder($this->term, null));
         $tell();
         CarbonImmutable::setTestNow(now()->addDays(20));
         $tell();

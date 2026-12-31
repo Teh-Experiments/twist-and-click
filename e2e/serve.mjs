@@ -46,7 +46,12 @@ createServer((req, res) => {
         answer.pipe(res);
       },
     );
-    upstream.on('error', () => res.writeHead(502).end());
+    upstream.on('error', (error) => {
+      // PHP itself stopped in the middle of an answer, which leaves nothing in its log.
+      console.error(`No answer to ${req.method} ${req.url}: ${error.message}`);
+      if (res.headersSent) res.destroy();
+      else res.writeHead(502).end();
+    });
     upstream.on('close', () => busy.set(least, busy.get(least) - 1));
     req.pipe(upstream);
     return;

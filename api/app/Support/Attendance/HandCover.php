@@ -3,7 +3,6 @@
 namespace App\Support\Attendance;
 
 use App\Enums\DanceRole;
-use App\Enums\NoticeGroup;
 use App\Enums\Role;
 use App\Enums\SessionStatus;
 use App\Mail\CoveringForSchool;
@@ -29,7 +28,7 @@ use Illuminate\Support\Facades\DB;
 class HandCover
 {
     public function __construct(
-        private readonly SessionRoster $roster,
+        private readonly Rosters $rosters,
         private readonly Availability $availability,
         private readonly Notices $notices,
     ) {}
@@ -43,7 +42,7 @@ class HandCover
      */
     public function options(ClassSession $session): array
     {
-        $r = $this->roster->of($session);
+        $r = $this->rosters->of($session);
         $missing = $this->missing($r);
         if ($missing === null) {
             return ['missing' => null, 'students' => []];
@@ -96,7 +95,7 @@ class HandCover
             $session = ClassSession::query()->lockForUpdate()->findOrFail($session->id);
             abort_if($session->status === SessionStatus::Cancelled, 422, __('spots.hand_cancelled'));
             $session->load(['danceClass.discipline', 'danceClass.level']);
-            $r = $this->roster->of($session);
+            $r = $this->rosters->of($session);
             abort_if($this->listed($r)->contains($student->id), 422, __('spots.hand_listed', ['name' => $student->name]));
             $missing = $this->missing($r);
             abort_if($missing === null, 422, __('spots.hand_none_missing'));
@@ -118,7 +117,7 @@ class HandCover
     public function notify(ClassSession $session, User $student, SpotClaim $claim): array
     {
         // Pointless once the class has started.
-        $told = $this->notices->tell($student, new CoveringForSchool($session, $claim->role->value), NoticeGroup::Classes, 'covering', $session->starts_at);
+        $told = $this->notices->tell($student, new CoveringForSchool($session, $claim->role->value), $session->starts_at);
 
         return ['sent' => (int) Notices::leaves($told), 'mail_configured' => SchoolMail::configured()];
     }

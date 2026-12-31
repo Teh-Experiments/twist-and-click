@@ -2,7 +2,7 @@
 
 namespace App\Support\Privacy;
 
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailText;
 
 /**
  * The first name of a student or a teacher, for whoever is not to see the
@@ -14,7 +14,7 @@ class FirstName
 {
     public static function of(string $name): string
     {
-        $name = SchoolMail::line($name);
+        $name = MailText::line($name);
         $after = trim(mb_substr((string) mb_strstr($name, ','), 1));
 
         return preg_match('/[^\s\p{Z},]+/u', $after === '' ? $name : $after, $first) ? $first[0] : $name;

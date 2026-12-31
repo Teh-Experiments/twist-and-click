@@ -2,13 +2,14 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Models\Event;
 use App\Models\EventDate;
 use App\Support\Events\EventDates;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailText;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\PushText;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -43,17 +44,27 @@ class EventNews extends Mailable implements GoesToPhones
         $locale = $this->locale ?? app()->getLocale();
 
         // As text: "1. Februar" would start a list and lose its number.
-        return array_map(fn (EventDate $d) => SchoolMail::text(EventDates::describe($d, $locale)), $this->toCome());
+        return array_map(fn (EventDate $d) => MailText::text(EventDates::describe($d, $locale)), $this->toCome());
     }
 
     /** @return list<EventDate> */
     private function toCome(): array
     {
-        $today = app(SessionScheduler::class)->today()->toDateString();
+        $today = app(SchoolClock::class)->today()->toDateString();
 
         return $this->event->dates()->get()
             ->reject(fn (EventDate $d) => $d->cancelled || ($d->ends_on ?? $d->starts_on)->toDateString() < $today)
             ->take(6)->values()->all();
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Events;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'event';
     }
 
     public function toPush(): PushText
@@ -72,15 +83,15 @@ class EventNews extends Mailable implements GoesToPhones
     public function content(): Content
     {
         return new Content(markdown: 'mail.event-news', with: [
-            'school' => SchoolMail::school(),
+            'school' => MailText::school(),
             'title' => __('mail.event_'.$this->news().'_title'),
             'undated' => $this->news() === 'undated',
-            'name' => SchoolMail::text($this->event->name),
-            'tagline' => $this->event->tagline === null ? null : SchoolMail::text($this->event->tagline),
+            'name' => MailText::text($this->event->name),
+            'tagline' => $this->event->tagline === null ? null : MailText::text($this->event->tagline),
             'dates' => $this->what === 'cancelled' ? [] : $this->dates(),
-            'place' => SchoolMail::text($this->event->room_id ? $this->event->room->name : $this->event->venue),
-            'price' => $this->event->price === null ? null : SchoolMail::text($this->event->price),
-            'url' => SchoolMail::appUrl('student/events/'.$this->event->id),
+            'place' => MailText::text($this->event->room_id ? $this->event->room->name : $this->event->venue),
+            'price' => $this->event->price === null ? null : MailText::text($this->event->price),
+            'url' => MailText::appUrl('student/events/'.$this->event->id),
         ]);
     }
 }

@@ -10,7 +10,7 @@ use App\Models\SpotAlert;
 use App\Models\User;
 use App\Support\Progress\Runs;
 use App\Support\Progress\StudentHistory;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -34,7 +34,7 @@ class Achievements
      */
     public const REFRESH_ON_VISIT = 5;
 
-    public function __construct(private readonly SessionScheduler $scheduler) {}
+    public function __construct(private readonly SchoolClock $clock) {}
 
     /** Whether the school has achievements on. */
     public static function enabled(): bool
@@ -46,16 +46,16 @@ class Achievements
      * Works out what the student has earned by now and keeps what is new.
      * Returns what the badges are counted from, to show their progress.
      */
-    public function check(User $student, ?StudentHistory $history = null): ?BadgeCount
+    public function check(User $student): ?BadgeCount
     {
         $badges = Catalogue::on(Setting::loaded());
         if ($badges === []) {
             return null;
         }
-        $history ??= StudentHistory::of($student);
+        $history = StudentHistory::of($student);
         $now = CarbonImmutable::now();
-        $runs = Runs::of($history->entries, $this->scheduler->today());
-        $earned = BadgeRules::of($history, $runs) + PeriodRules::of($history, $this->scheduler->today());
+        $runs = Runs::of($history->entries, $this->clock->today());
+        $earned = BadgeRules::of($history, $runs) + PeriodRules::of($history, $this->clock->today());
         $earned['all_set'] = $this->allSet($student) ? [1 => $now] : [];
 
         $have = $student->achievements()->get(['badge', 'step'])->map(fn (Achievement $a) => $a->badge.':'.$a->step)->flip();
@@ -76,7 +76,7 @@ class Achievements
         Achievement::query()->insertOrIgnore($rows);
         $student->forceFill(['achievements_checked_at' => $now, 'weeks_in_a_row' => $runs->current])->saveQuietly();
 
-        return new BadgeCount($history, $runs, $earned, $this->scheduler->today());
+        return new BadgeCount($history, $runs, $earned, $this->clock->today());
     }
 
     /** The calendar link is in use and at least one open-spot alert is on. */
@@ -104,7 +104,7 @@ class Achievements
         $count = $this->check($student);
         $mine = $student->achievements()->orderBy('step')->get()->toBase()->groupBy('badge');
         $awards = $student->schoolBadgeAwards()->with('badge')->orderByDesc('awarded_at')->orderByDesc('id')->get();
-        $tz = $this->scheduler->timezone();
+        $tz = $this->clock->timezone();
         $day = fn (CarbonImmutable $at) => $at->setTimezone($tz)->toDateString();
 
         $shown = collect($badges)

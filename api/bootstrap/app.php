@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsureDatabaseUpToDate;
 use App\Http\Middleware\EnsureInstalled;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\EnsureTwoStep;
 use App\Http\Middleware\OpenDemoCopy;
 use App\Http\Middleware\RequireHttps;
 use App\Http\Middleware\RunDueTasks;
@@ -22,6 +23,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\TrustProxies as BaseTrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -34,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => EnsureRole::class,
+            'two-step' => EnsureTwoStep::class,
             'installed' => EnsureInstalled::class,
             'up-to-date' => EnsureDatabaseUpToDate::class,
             'not-demo' => BlockInDemo::class,
@@ -44,6 +47,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToPriorityList(after: EncryptCookies::class, append: OpenDemoCopy::class);
         // Logged out before "auth" checks, so a deactivated account gets a 401.
         $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: EnsureActiveUser::class);
+        // Whose page it is comes before looking up {student}: a "not found" says nothing to who may not ask.
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnsureRole::class);
         // A password change or reset logs the account out everywhere else.
         $middleware->authenticateSessions();
         $middleware->append([SecurityHeaders::class, RequireHttps::class]);

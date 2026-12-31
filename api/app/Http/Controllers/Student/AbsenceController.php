@@ -11,7 +11,7 @@ use App\Models\ClassSession;
 use App\Support\Attendance\Absences;
 use App\Support\Attendance\NotComing;
 use App\Support\Attendance\Recoveries;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -21,7 +21,7 @@ class AbsenceController extends Controller
 {
     public function __construct(
         private readonly Absences $absences, private readonly Recoveries $recoveries,
-        private readonly SessionScheduler $scheduler,
+        private readonly SchoolClock $clock,
         private readonly NotComing $notComing,
     ) {}
 
@@ -54,7 +54,7 @@ class AbsenceController extends Controller
     {
         $user = $request->user();
         $absences = $user->absences()
-            ->with(['session.danceClass.discipline', 'session.danceClass.level', 'session.danceClass.room', 'session.holiday'])
+            ->with(SessionResource::withSession())
             ->join('class_sessions', 'class_sessions.id', '=', 'absences.class_session_id')
             ->orderByDesc('class_sessions.starts_at')
             ->select('absences.*')
@@ -65,7 +65,7 @@ class AbsenceController extends Controller
         return response()->json([
             'data' => AbsenceResource::collection($absences),
             'notice_hours' => $this->absences->noticeHours(),
-            'absence_limit' => $this->absences->limitFor($user, $this->scheduler->currentTerm()),
+            'absence_limit' => $this->absences->limitFor($user, $this->clock->currentTerm()),
             ...$this->recoveries->summary($user),
         ]);
     }
@@ -79,7 +79,7 @@ class AbsenceController extends Controller
     {
         $absence = $this->notComing->report($request->user(), $session);
 
-        return (new AbsenceResource($absence->load('session.danceClass.discipline', 'session.danceClass.level', 'session.danceClass.room')))
+        return (new AbsenceResource($absence->load(SessionResource::withSession())))
             ->response()
             ->setStatusCode(201);
     }

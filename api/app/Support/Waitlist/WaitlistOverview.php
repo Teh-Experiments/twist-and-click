@@ -5,13 +5,13 @@ namespace App\Support\Waitlist;
 use App\Models\DanceClass;
 use App\Models\Term;
 use App\Models\WaitlistEntry;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Support\Collection;
 
 /** The waiting lists as managers see them: one class's, how many wait for each, and where a place is free. */
 class WaitlistOverview
 {
-    public function __construct(private readonly Places $places, private readonly SessionScheduler $scheduler) {}
+    public function __construct(private readonly Places $places, private readonly SchoolClock $clock) {}
 
     /**
      * One class's list, whoever came first at the top, and its places in each term still to enrol in.
@@ -29,7 +29,7 @@ class WaitlistOverview
     /** @return array<int, int> how many wait, by class; nobody waits for a term that is over */
     public function counts(Term $term): array
     {
-        if ($term->ends_on->lessThan($this->scheduler->today())) {
+        if ($term->ends_on->lessThan($this->clock->today())) {
             return [];
         }
 

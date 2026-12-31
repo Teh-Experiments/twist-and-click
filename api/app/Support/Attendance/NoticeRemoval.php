@@ -16,7 +16,7 @@ class NoticeRemoval
     public function __construct(
         private readonly Recoveries $recoveries,
         private readonly Absences $absences,
-        private readonly SessionRoster $roster,
+        private readonly Rosters $rosters,
     ) {}
 
     /** What to say, and ask, before going on; null when there is nothing. */
@@ -40,7 +40,7 @@ class NoticeRemoval
         if ($this->absences->hasStarted($absence->session)) {
             return false;
         }
-        $roster = $this->roster->of($absence->session);
+        $roster = $this->rosters->of($absence->session);
         $role = $roster->enrolments->first(fn (Enrolment $e) => $e->user_id === $absence->user_id)?->role;
         if ($role === null || $role === DanceRole::Both) {
             return false;

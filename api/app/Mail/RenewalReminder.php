@@ -2,11 +2,13 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Models\Term;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
+use App\Support\Mail\MailText;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\PushText;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -28,32 +30,42 @@ class RenewalReminder extends Mailable implements GoesToPhones
         return new Envelope(subject: __('mail.renewal_subject', ['term' => $this->term->name]));
     }
 
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Reminders;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'renewal';
+    }
+
     public function toPush(): PushText
     {
         return new PushText(__('mail.renewal_title', ['term' => $this->term->name]), __($this->bodyKey(), [
             'term' => $this->term->name,
-            'date' => SchoolMail::day($this->term->starts_on, null),
+            'date' => MailDates::day($this->term->starts_on, null),
         ]), 'student', note: $this->note);
     }
 
     public function content(): Content
     {
         return new Content(markdown: 'mail.renewal-reminder', with: [
-            'school' => SchoolMail::school(),
-            'title' => __('mail.renewal_title', ['term' => SchoolMail::text($this->term->name)]),
+            'school' => MailText::school(),
+            'title' => __('mail.renewal_title', ['term' => MailText::text($this->term->name)]),
             'body' => __($this->bodyKey(), [
-                'term' => SchoolMail::text($this->term->name),
-                'date' => SchoolMail::day($this->term->starts_on, $this->locale),
+                'term' => MailText::text($this->term->name),
+                'date' => MailDates::day($this->term->starts_on, $this->locale),
             ]),
             // Not 'note': a public property of the same name would win over it.
-            'noteText' => SchoolMail::note($this->note),
-            'url' => SchoolMail::appUrl('student'),
+            'noteText' => MailText::note($this->note),
+            'url' => MailText::appUrl('student'),
         ]);
     }
 
     private function bodyKey(): string
     {
-        $today = app(SessionScheduler::class)->today()->toDateString();
+        $today = app(SchoolClock::class)->today()->toDateString();
 
         return $this->term->starts_on->toDateString() <= $today ? 'mail.renewal_body_started' : 'mail.renewal_body';
     }

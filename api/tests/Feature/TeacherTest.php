@@ -9,7 +9,7 @@ use App\Models\DanceClass;
 use App\Models\Enrolment;
 use App\Models\Term;
 use App\Models\User;
-use App\Notifications\StudentInvitation;
+use App\Notifications\Invitation;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -86,7 +86,7 @@ class TeacherTest extends TestCase
         $jorge = User::query()->where('email', 'jorge@example.com')->firstOrFail();
         $this->assertSame('teacher', $jorge->role->value);
         $this->assertNull($this->balboa->fresh()->teacher_name);
-        Notification::assertSentTo($jorge, StudentInvitation::class);
+        Notification::assertSentTo($jorge, Invitation::class);
         $this->getJson('/api/manager/teachers')->assertJsonPath('old_names', []);
         // The calendar shows the account's name where the old one was.
         $this->getJson('/api/manager/sessions?from=2027-01-06&to=2027-01-06')
@@ -118,7 +118,7 @@ class TeacherTest extends TestCase
             ->assertJsonValidationErrors('teacher_ids.0');
         // Without teacher_ids the assignment stays as it is.
         $this->putJson("/api/manager/classes/{$this->balboa->id}", ['teacher_name' => null] + $payload)->assertOk()->assertJsonCount(1, 'data.teachers');
-        $this->getJson('/api/manager/classes')->assertJsonPath('1.teachers.0.name', 'Ana');
+        $this->getJson('/api/manager/classes')->assertJsonPath('data.1.teachers.0.name', 'Ana');
     }
 
     public function test_teachers_see_only_their_classes_unless_they_see_all(): void
@@ -213,7 +213,7 @@ class TeacherTest extends TestCase
 
     public function test_teacher_invitations_say_what_the_account_is_for(): void
     {
-        $mail = (new StudentInvitation('token'))->toMail($this->ana);
+        $mail = (new Invitation('token'))->toMail($this->ana);
 
         $this->assertSame([__('invitation.intro_teacher', ['school' => 'Swing'])], $mail->introLines);
     }

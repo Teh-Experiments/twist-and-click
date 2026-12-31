@@ -11,8 +11,8 @@ use App\Models\Term;
 use App\Models\User;
 use App\Support\Attendance\AttendanceCache;
 use App\Support\Attendance\OpenSpots;
-use App\Support\Attendance\SessionRoster;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Attendance\Rosters;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -38,8 +38,8 @@ use Illuminate\Support\Collection;
 class TermStats
 {
     public function __construct(
-        private readonly SessionScheduler $scheduler,
-        private readonly SessionRoster $roster,
+        private readonly SchoolClock $clock,
+        private readonly Rosters $rosters,
         private readonly OpenSpots $spots,
         private readonly AttendanceCache $cache,
     ) {}
@@ -106,12 +106,12 @@ class TermStats
             ->where('starts_at', '<=', CarbonImmutable::now())
             ->orderBy('starts_at')
             ->get();
-        $rosters = $this->roster->load($sessions);
+        $rosters = $this->rosters->load($sessions);
 
         // What each date adds up to; the classes, the weeks and the term are sums of these.
         $dates = [];
-        $byStudent = [];
-        // Open spots each student took; one of a class they were in that day already counts as theirs (SessionRoster).
+        $byStudent = AttendanceSums::byStudent($rosters);
+        // Open spots each student took; one of a class they were in that day already counts as theirs (Rosters).
         $taken = [];
         foreach ($sessions as $s) {
             $counts = $rosters[$s->id]->counts();
@@ -128,14 +128,13 @@ class TermStats
                 'followers' => $counts->coming->follower,
                 'unbalanced' => $counts->missing ? 1 : 0,
             ];
-            $this->roster->tallyStudents($byStudent, $rosters[$s->id]);
             foreach ($rosters[$s->id]->claims as $claim) {
                 $taken[$claim->user_id] = ($taken[$claim->user_id] ?? 0) + 1;
             }
         }
 
         $classModels = DanceClass::query()->get()->keyBy('id');
-        $day = $this->scheduler->referenceDay($term);
+        $day = $this->clock->referenceDay($term);
         $enrolledNow = Enrolment::query()->where('term_id', $term->id)->covering($day)->selectRaw('dance_class_id, count(*) as n')
             ->groupBy('dance_class_id')->pluck('n', 'dance_class_id');
 
@@ -143,7 +142,7 @@ class TermStats
             'class_id' => $id,
             'enrolled' => (int) ($enrolledNow[$id] ?? 0),
             'sessions' => $held->count(),
-            ...$this->attendance($held),
+            ...AttendanceSums::of($held),
             'claimed' => (int) $held->sum('claimed'),
             'balance' => $this->balance($held->where('partnered', true)),
             'spots_offered' => (int) $held->sum('offered'),
@@ -156,13 +155,13 @@ class TermStats
         }
         $students = collect($byStudent)->map(fn ($r, $id) => ['user_id' => $id] + $r + [
             'spots_taken' => $taken[$id] ?? 0,
-            'attendance' => $r['sessions'] ? round(($r['sessions'] - $r['absences']) / $r['sessions'], 4) : null,
+            'attendance' => AttendanceSums::rate($r['sessions'], $r['absences']),
         ])->values()->all();
 
         return [
             'term' => ['id' => $term->id, 'name' => $term->name],
             'sessions_held' => $sessions->count(),
-            'totals' => $this->attendance(collect($dates)),
+            'totals' => AttendanceSums::of(collect($dates)),
             'spots' => [
                 'offered' => (int) collect($dates)->sum('offered'),
                 'taken' => (int) collect($dates)->where('partnered', true)->sum('claimed'),
@@ -175,7 +174,7 @@ class TermStats
                 'sessions' => $held->count(),
                 'expected' => (int) $held->sum('expected'),
                 'absences' => (int) $held->sum('absences'),
-                'attendance' => $this->attendance($held)['attendance'],
+                'attendance' => AttendanceSums::of($held)['attendance'],
                 'spots' => (int) $held->sum('claimed'),
             ])->values()->all(),
             'enrolments' => $this->enrolmentTrend($term),
@@ -196,25 +195,6 @@ class TermStats
             'avg_leaders' => round($dates->sum('leaders') / $dates->count(), 1),
             'avg_followers' => round($dates->sum('followers') / $dates->count(), 1),
             'unbalanced_sessions' => (int) $dates->sum('unbalanced'),
-        ];
-    }
-
-    /**
-     * @template T of array{expected: int, absences: int, late: int, ...}
-     *
-     * @param  Collection<int, T>  $dates
-     * @return array{expected: int, absences: int, in_time: int, late: int, attendance: float|null}
-     */
-    private function attendance(Collection $dates): array
-    {
-        [$expected, $absences, $late] = [(int) $dates->sum('expected'), (int) $dates->sum('absences'), (int) $dates->sum('late')];
-
-        return [
-            'expected' => $expected,
-            'absences' => $absences,
-            'in_time' => $absences - $late,
-            'late' => $late,
-            'attendance' => $expected ? round(($expected - $absences) / $expected, 4) : null,
         ];
     }
 

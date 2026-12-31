@@ -6,7 +6,6 @@ use App\Enums\Role;
 use App\Models\AuditEvent;
 use App\Models\Setting;
 use App\Models\User;
-use App\Support\Attendance\SpotAlerts;
 use App\Support\Mail\SchoolMail;
 use App\Support\Mail\SenderDomain;
 use App\Support\Push\PushDevices;
@@ -43,7 +42,6 @@ class HealthCheck
     public const DOWNLOAD_WARN_DAYS = 30;
 
     public function __construct(
-        private readonly SpotAlerts $alerts,
         private readonly PrivateFiles $privateFiles,
         private readonly RecapFiles $recaps,
         private readonly SenderDomain $sender,
@@ -68,7 +66,7 @@ class HealthCheck
             $this->copies(),
             $this->disk(),
             $this->php(),
-            ...array_map($this->extension(...), array_values(config('dance.optional_extensions'))),
+            ...array_map(fn (string $name) => $this->extension($name), array_values(config('dance.optional_extensions'))),
             $this->twoFactor(),
             // Only for schools that use them.
             ...(RecapAccess::enabled() ? [$this->recaps()] : []),
@@ -90,12 +88,10 @@ class HealthCheck
     /** @return array{key: string, state: string, detail: array<string, mixed>|null} */
     private function cron(): array
     {
-        $last = cache(SpotAlerts::CRON_SEEN);
-        $when = $last ? CarbonImmutable::createFromTimestamp($last)->toIso8601ZuluString() : null;
         // Without it the app still sends, from page visits, only less on time.
-        $state = $this->alerts->cronSeen() ? self::OK : self::WARN;
+        $state = ScheduledTask::runs() ? self::OK : self::WARN;
 
-        return $this->check('cron', $state, ['last_run' => $when]);
+        return $this->check('cron', $state, ['last_run' => ScheduledTask::lastSeen()?->toIso8601ZuluString()]);
     }
 
     /** @return array{key: string, state: string, detail: array<string, mixed>|null} */

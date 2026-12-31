@@ -11,6 +11,7 @@ use App\Support\Security\TwoFactor;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -132,7 +133,7 @@ class LoginController extends Controller
         return Cache::rememberForever('login:any-hash', fn () => Hash::make(Str::random(40)));
     }
 
-    public function destroy(Request $request): JsonResponse
+    public function destroy(Request $request): Response
     {
         // Whoever uses this browser next must not see their notifications.
         $device = $request->validate(['device' => ['nullable', 'integer']])['device'] ?? null;
@@ -143,6 +144,6 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 }

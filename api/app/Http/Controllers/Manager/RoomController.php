@@ -8,14 +8,15 @@ use App\Models\ClassScheduleChange;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Room;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
 class RoomController extends Controller
 {
-    public function __construct(private readonly SessionScheduler $scheduler) {}
+    public function __construct(private readonly SchoolClock $clock) {}
 
     /**
      * Every room. With ?usage=1, each also carries how it is used: its active
@@ -36,7 +37,7 @@ class RoomController extends Controller
         }
 
         $classes = DanceClass::query()->with(['discipline', 'level', 'room'])->where('active', true)->get()->groupBy('room_id');
-        $enrolled = $this->scheduler->currentEnrolments()
+        $enrolled = $this->clock->currentEnrolments()
             ?->selectRaw('dance_class_id, count(distinct user_id) as n')->groupBy('dance_class_id')->pluck('n', 'dance_class_id')
             ?? collect();
 
@@ -66,18 +67,18 @@ class RoomController extends Controller
         return response()->json($room);
     }
 
-    public function destroy(Room $room): JsonResponse
+    public function destroy(Room $room): Response
     {
         $used = $room->classes()->exists() || ClassScheduleChange::query()->where('room_id', $room->id)->exists()
             // One date to come is held there, instead of in its class's room.
-            || ClassSession::query()->where('own_room_id', $room->id)->where('date', '>=', $this->scheduler->today()->toDateString())->exists();
+            || ClassSession::query()->where('own_room_id', $room->id)->where('date', '>=', $this->clock->today()->toDateString())->exists();
         abort_if($used, 422, __('school.room_in_use'));
         // Old dates of a class that has since moved to another room: they show that one.
         ClassSession::query()->where('room_id', $room->id)->update(['room_id' => null]);
         ClassSession::query()->where('own_room_id', $room->id)->update(['own_room_id' => null]);
         $room->delete();
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 
     /** @return array<string, mixed> */

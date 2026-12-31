@@ -35,7 +35,7 @@ class WaitlistController extends Controller
         $canJoin = Setting::current()->waitlist_join_enabled;
 
         return response()->json([
-            'data' => $this->waitlist->of($request->user())->map($this->present(...)),
+            'data' => $this->waitlist->of($request->user())->map(fn (WaitlistEntry $entry) => $this->present($entry)),
             'can_join' => $canJoin,
             'full' => array_map(fn (array $c) => [
                 'class' => ClassSummary::of($c['class']),

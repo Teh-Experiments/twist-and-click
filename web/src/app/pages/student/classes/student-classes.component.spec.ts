@@ -93,7 +93,7 @@ describe('StudentClassesComponent', () => {
   it('reports an absence from a card after asking, and withdraws one', async () => {
     const reported = studentSession({
       id: 3,
-      absence: { id: 9, late: false, noticed_at: '2026-12-21T10:00:00Z' },
+      absence: { id: 9, late: false },
       can_withdraw: true,
     });
     const { fixture, el, api } = await render(

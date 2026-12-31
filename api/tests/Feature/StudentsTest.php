@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Setting;
 use App\Models\User;
-use App\Notifications\StudentInvitation;
+use App\Notifications\Invitation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -35,7 +35,7 @@ class StudentsTest extends TestCase
         $student = User::query()->findOrFail($res->json('data.id'));
         $this->assertSame('student', $student->role->value);
 
-        Notification::assertSentTo($student, StudentInvitation::class, function (StudentInvitation $n) use ($student) {
+        Notification::assertSentTo($student, Invitation::class, function (Invitation $n) use ($student) {
             $url = $n->toMail($student)->actionUrl;
 
             return str_starts_with($url, 'https://school.example/reset-password?token=') && str_contains($url, 'welcome=1');

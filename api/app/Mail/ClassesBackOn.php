@@ -2,11 +2,13 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\User;
 use App\Support\Mail\LooksAgain;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
+use App\Support\Mail\MailText;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\Notices;
 use App\Support\Push\OpensPage;
@@ -78,15 +80,25 @@ class ClassesBackOn extends Mailable implements GoesToPhones, LooksAgain
         return new Envelope(subject: $sessions->count() === 1
             ? __('mail.back_on_subject', [
                 'class' => $sessions[0]->danceClass->title(),
-                'date' => SchoolMail::when($sessions[0], $this->locale),
+                'date' => MailDates::when($sessions[0], $this->locale),
             ])
             : __('mail.back_on_subject_many'));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'back_on';
     }
 
     public function toPush(): PushText
     {
         $sessions = $this->sessions();
-        $facts = fn (ClassSession $s) => ['class' => $s->danceClass->title(), 'when' => SchoolMail::when($s, null), 'room' => $this->roomOf($s)];
+        $facts = fn (ClassSession $s) => ['class' => $s->danceClass->title(), 'when' => MailDates::when($s, null), 'room' => $this->roomOf($s)];
 
         return new PushText(
             trans_choice('mail.back_on_title', $sessions->count()),
@@ -102,17 +114,17 @@ class ClassesBackOn extends Mailable implements GoesToPhones, LooksAgain
         $sessions = $this->sessions();
 
         return new Content(markdown: 'mail.classes-back-on', with: [
-            'school' => SchoolMail::school(),
+            'school' => MailText::school(),
             'classes' => $sessions->take(self::LISTED)->map(fn (ClassSession $s) => [
-                'class' => SchoolMail::text($s->danceClass->title()),
-                'when' => SchoolMail::when($s, $this->locale),
-                'room' => SchoolMail::text($this->roomOf($s)),
+                'class' => MailText::text($s->danceClass->title()),
+                'when' => MailDates::when($s, $this->locale),
+                'room' => MailText::text($this->roomOf($s)),
             ])->all(),
             'more' => max(0, $sessions->count() - self::LISTED),
             // Not 'note': a public property of the same name would win over it.
-            'noteText' => SchoolMail::note($this->note),
+            'noteText' => MailText::note($this->note),
             'teaching' => $this->forTeacher,
-            'url' => SchoolMail::appUrl($this->page),
+            'url' => MailText::appUrl($this->page),
         ]);
     }
 

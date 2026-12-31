@@ -53,11 +53,8 @@ class ClassTimes
     /** @return Period */
     private static function period(DanceClass|ClassScheduleChange $times, ?string $from, ?string $until): array
     {
-        [$h, $m] = array_map('intval', explode(':', $times->starts_at));
-        $start = $h * 60 + $m;
-
         return [
-            'weekday' => $times->weekday, 'start' => $start, 'end' => $start + $times->duration_minutes,
+            'weekday' => $times->weekday, 'start' => $times->startMinute(), 'end' => $times->endMinute(),
             'starts_at' => $times->starts_at, 'room_id' => (int) $times->room_id,
             'from' => $from ?? self::ALWAYS[0], 'until' => $until ?? self::ALWAYS[1],
         ];

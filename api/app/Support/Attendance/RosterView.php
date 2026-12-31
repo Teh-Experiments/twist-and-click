@@ -10,7 +10,6 @@ use App\Models\SessionVisitor;
 use App\Support\Enrolment\ClassLimits;
 use App\Support\Partners\Couples;
 use App\Support\Recaps\RecapPresenter;
-use App\Support\Schedule\TeacherAccess;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -21,7 +20,8 @@ class RosterView
     private const ROLE_ORDER = ['leader' => 0, 'follower' => 1, 'both' => 2];
 
     public function __construct(
-        private readonly SessionRoster $roster,
+        private readonly Rosters $rosters,
+        private readonly Coverers $coverers,
         private readonly Absences $absences,
         private readonly Couples $couples,
         private readonly RecapPresenter $recaps,
@@ -37,7 +37,7 @@ class RosterView
      */
     public function calendar(Request $request, Collection $sessions, ?Closure $extra = null): array
     {
-        $rosters = $this->roster->load($sessions);
+        $rosters = $this->rosters->load($sessions);
         $recaps = $this->recaps->among($sessions);
 
         return $sessions->map(function (ClassSession $s) use ($request, $rosters, $recaps, $extra) {
@@ -70,7 +70,7 @@ class RosterView
     public function detail(Request $request, ClassSession $session, bool $manager): array
     {
         $session->loadMissing(['danceClass.discipline', 'danceClass.level', 'danceClass.room', 'holiday', 'term']);
-        $roster = $this->roster->of($session);
+        $roster = $this->rosters->of($session);
         $couples = $this->couples->on(collect([$session]))[$session->id];
         $coming = $roster->coming();
 
@@ -90,10 +90,9 @@ class RosterView
                 'absence' => ($a = $roster->absences->get($e->user_id)) ? [
                     'id' => $a->id,
                     'late' => $a->late,
-                    'noticed_at' => $a->noticed_at->toIso8601ZuluString(),
                     'by_manager' => $a->recorded_by !== null && $a->recorded_by !== $a->user_id,
                     // Marked after the class started (by a manager or a teacher): didn't come, no notice.
-                    'no_show' => TeacherAccess::isNoShow($a, $session),
+                    'no_show' => $a->isNoShow($session),
                     // Recorded by whoever is looking: they can take it back.
                     'mine' => $a->recorded_by !== null && $a->recorded_by === $request->user()?->id,
                 ] : null,
@@ -107,7 +106,7 @@ class RosterView
             'counts' => $roster->counts(),
             'students' => $students,
             // Students from other classes covering an open spot, with the level they dance at.
-            'covering' => $this->roster->covering($roster),
+            'covering' => $this->coverers->of($roster),
             // People without an account who come to this date only.
             'visitors' => $roster->visitors->toBase()->map(fn (SessionVisitor $v) => [
                 'id' => $v->id,

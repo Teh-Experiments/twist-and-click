@@ -11,7 +11,7 @@ use App\Models\SpotClaim;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Attendance\Pauses;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -75,10 +75,10 @@ final readonly class StudentHistory
 
         // A recovery used on a day they also covered a spot is that spot: counted once.
         $spotDays = $claims->map(fn (SpotClaim $c) => $c->session->date->toDateString())->flip();
-        $scheduler = app(SessionScheduler::class);
-        $timezone = $scheduler->timezone();
+        $clock = app(SchoolClock::class);
+        $timezone = $clock->timezone();
         RecoveryUse::query()->where('user_id', $student->id)
-            ->where('used_on', '<=', $scheduler->today()->toDateString())
+            ->where('used_on', '<=', $clock->today()->toDateString())
             ->when($term, fn ($q) => $q->whereBetween('used_on', [$term->starts_on->toDateString(), $term->ends_on->toDateString()]))
             ->get()
             ->reject(fn (RecoveryUse $u) => $spotDays->has($u->used_on->toDateString()))

@@ -3,6 +3,7 @@
 namespace App\Support\Progress;
 
 use App\Enums\SessionStatus;
+use App\Http\Resources\SessionResource;
 use App\Models\Absence;
 use App\Models\ClassSession;
 use App\Models\Enrolment;
@@ -29,7 +30,7 @@ class ClassDates
         }
 
         return ClassSession::query()
-            ->with(['danceClass.discipline', 'danceClass.level', 'danceClass.room', 'holiday'])
+            ->with(SessionResource::WITH)
             ->ofEnrolments($enrolments)
             ->orderBy('starts_at')
             ->get()->toBase()

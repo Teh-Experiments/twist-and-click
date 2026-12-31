@@ -8,6 +8,7 @@ use App\Models\Level;
 use App\Support\Partners\BulletinBoard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -62,7 +63,7 @@ class LevelController extends Controller
         return response()->json($discipline->levels()->get());
     }
 
-    public function destroy(Level $level): JsonResponse
+    public function destroy(Level $level): Response
     {
         abort_if($level->classes()->exists(), 422, __('school.level_in_use'));
         abort_if($level->keptDates()->exists(), 422, __('school.level_has_history'));
@@ -71,6 +72,6 @@ class LevelController extends Controller
             $level->delete();
         }, attempts: 3);
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 }

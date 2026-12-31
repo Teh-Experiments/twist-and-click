@@ -16,27 +16,25 @@ use Illuminate\Support\Collection;
  */
 class PastTimes
 {
-    /** @var array<int, Collection<int, ClassSession>> the last date of each class, by term and class */
+    /** @var array<int, Collection<int, ClassSession>> the last date of each class, by term and class: read once in each request (it is scoped), for lists */
     private array $last = [];
 
-    private ?object $request = null;
-
-    public function __construct(private readonly SessionScheduler $scheduler) {}
+    public function __construct(private readonly SchoolClock $clock) {}
 
     /** The class as it was in a term that is over; in any other, as it is. */
     public function of(DanceClass $class, Term $term): DanceClass
     {
-        if (! $term->ends_on->lessThan($this->scheduler->today())) {
+        if (! $term->ends_on->lessThan($this->clock->today())) {
             return $class;
         }
-        $session = $this->lastDates($term)->get($class->id);
+        $session = ($this->last[$term->id] ??= $this->lastDates($term))->get($class->id);
         if ($session === null) {
             return $class;
         }
         $was = clone $session->asHeld($class);
         $was->forceFill([
             'weekday' => $session->date->isoWeekday(),
-            'starts_at' => $session->starts_at->setTimezone($this->scheduler->timezone())->format('H:i'),
+            'starts_at' => $this->clock->hour($session->starts_at),
             'duration_minutes' => (int) $session->starts_at->diffInMinutes($session->ends_at),
         ]);
         if ($session->room !== null) {
@@ -46,23 +44,13 @@ class PastTimes
         return $was;
     }
 
-    /** @return Collection<int, ClassSession> by class id; read once per request and term, for lists */
-    private function lastDates(Term $term): Collection
-    {
-        if ($this->request !== request()) {
-            [$this->request, $this->last] = [request(), []];
-        }
-
-        return $this->last[$term->id] ??= $this->read($term);
-    }
-
     /**
      * Only the last date of each class comes from the database, not the
      * whole term: a student's history can show many terms.
      *
      * @return Collection<int, ClassSession>
      */
-    private function read(Term $term): Collection
+    private function lastDates(Term $term): Collection
     {
         // One moved on its own says nothing about the other weeks.
         $weekly = fn (Builder $q) => $q->where('term_id', $term->id)

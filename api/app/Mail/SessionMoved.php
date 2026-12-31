@@ -2,8 +2,10 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Models\ClassSession;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
+use App\Support\Mail\MailText;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\OpensPage;
 use App\Support\Push\PushText;
@@ -34,6 +36,16 @@ class SessionMoved extends Mailable implements GoesToPhones
         return new Envelope(subject: __('mail.moved_subject', ['class' => $this->session->danceClass->title(), 'date' => $this->day()]));
     }
 
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'date_change';
+    }
+
     public function toPush(): PushText
     {
         return new PushText(
@@ -48,25 +60,25 @@ class SessionMoved extends Mailable implements GoesToPhones
     public function content(): Content
     {
         return new Content(markdown: 'mail.session-moved', with: [
-            'school' => SchoolMail::school(),
-            'class' => SchoolMail::text($this->session->danceClass->title()),
+            'school' => MailText::school(),
+            'class' => MailText::text($this->session->danceClass->title()),
             'date' => $this->day(),
             'old' => $this->times($this->before),
             'new' => $this->times($this->after),
             // Not 'note': a public property of the same name would win over it.
-            'noteText' => SchoolMail::note($this->note),
-            'url' => SchoolMail::appUrl($this->page),
+            'noteText' => MailText::note($this->note),
+            'url' => MailText::appUrl($this->page),
         ]);
     }
 
     private function day(): string
     {
-        return SchoolMail::day($this->session->date, $this->locale);
+        return MailDates::day($this->session->date, $this->locale);
     }
 
     /** @param  array{start: string, end: string, room: string}  $times */
     private function times(array $times): string
     {
-        return $times['start'].'–'.$times['end'].' ('.SchoolMail::text($times['room']).')';
+        return $times['start'].'–'.$times['end'].' ('.MailText::text($times['room']).')';
     }
 }

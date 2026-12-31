@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Manager;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ClassSummary;
 use App\Models\Term;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use App\Support\Stats\TermStats;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -62,11 +62,10 @@ class StatsController extends Controller
      *   }
      * }
      */
-    public function show(Request $request, SessionScheduler $scheduler, TermStats $stats): JsonResponse
+    public function show(Request $request, SchoolClock $clock, TermStats $stats): JsonResponse
     {
         $data = $request->validate(['term_id' => ['sometimes', 'integer', Rule::exists('terms', 'id')]]);
-        $term = isset($data['term_id']) ? Term::query()->findOrFail((int) $data['term_id']) : $scheduler->currentTerm();
-        abort_if($term === null, 404);
+        $term = $clock->termOrCurrent($data['term_id'] ?? null);
 
         return response()->json($stats->of($term));
     }

@@ -104,9 +104,9 @@ class SkinsTest extends TestCase
             '__MACOSX/skin.json' => 'x', 'my skin/skin.json' => "\xEF\xBB\xBF".$this->manifest(),
             'my skin/fonts/glow.woff2' => self::FONT, 'my skin/fonts/OFL.txt' => 'Licence',
             'my skin/evil.php' => '<?php', 'my skin/fonts/evil.php' => '<?php', 'my skin/OFL.txt' => 'Not with the fonts', '../../evil.php' => '<?php',
-        ])->assertCreated()->assertJsonPath('id', 'neon')->assertJsonPath('removable', true)
-            ->assertJsonPath('description', 'Bright.')
-            ->assertJsonPath('preview.stage', '#101010')->assertJsonPath('preview.corner', '9999px');
+        ])->assertCreated()->assertJsonPath('data.id', 'neon')->assertJsonPath('data.removable', true)
+            ->assertJsonPath('data.description', 'Bright.')
+            ->assertJsonPath('data.preview.stage', '#101010')->assertJsonPath('data.preview.corner', '9999px');
         $this->assertEqualsCanonicalizing(['skin.json', 'fonts/glow.woff2', 'fonts/OFL.txt'], array_map(fn ($f) => $f->getRelativePathname(), File::allFiles("$this->dir/neon")));
         $this->assertCount(1, File::directories($this->dir));
 
@@ -128,7 +128,7 @@ class SkinsTest extends TestCase
 
     public function test_a_skins_colours_become_tokens_and_the_schools_colour_wins(): void
     {
-        $css = $this->import(['skin.json' => $this->manifest(), 'fonts/glow.woff2' => self::FONT])->json('css');
+        $css = $this->import(['skin.json' => $this->manifest(), 'fonts/glow.woff2' => self::FONT])->json('data.css');
         $root = ":root[data-skin='neon']";
         $this->assertStringContainsString("$root:not([data-accent]) {\n  --brand: #ff0066;\n}", $css);
         // Light colours stay out of the dark theme, which keeps the app's own.
@@ -141,7 +141,7 @@ class SkinsTest extends TestCase
     {
         $files = ['skin.json' => $this->manifest(), 'fonts/glow.woff2' => self::FONT];
         $this->import($files)->assertCreated();
-        $this->import(['skin.json' => $this->manifest(['name' => 'Neon 2'])] + $files)->assertCreated()->assertJsonPath('name', 'Neon 2');
+        $this->import(['skin.json' => $this->manifest(['name' => 'Neon 2'])] + $files)->assertCreated()->assertJsonPath('data.name', 'Neon 2');
         $this->import(['skin.json' => $this->manifest(['name' => 'Neon 3'])])->assertUnprocessable();
         $this->assertSame(['Neon 2'], collect($this->getJson('/api/manager/skins')->json('data'))->where('removable', true)->pluck('name')->all());
     }

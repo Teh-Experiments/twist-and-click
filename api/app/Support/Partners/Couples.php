@@ -10,6 +10,7 @@ use App\Models\Enrolment;
 use App\Models\PartnerRequest;
 use App\Models\Term;
 use App\Models\User;
+use App\Support\Schedule\SchoolClock;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -26,7 +27,7 @@ use Illuminate\Validation\ValidationException;
  */
 class Couples
 {
-    public function __construct(private readonly SessionScheduler $scheduler) {}
+    public function __construct(private readonly SchoolClock $clock, private readonly SessionScheduler $scheduler) {}
 
     /** Link two students of a class from its next date on. */
     public function link(DanceClass $class, Term $term, User $one, User $other): ClassCouple
@@ -135,7 +136,7 @@ class Couples
             ->whereIn('dance_class_id', $enrolments->pluck('dance_class_id')->unique())
             ->whereIn('term_id', $enrolments->pluck('term_id')->unique())
             ->get()
-            ->filter(fn (ClassCouple $c) => ! $c->lastDay()->lessThan($this->scheduler->referenceDay($c->term)))
+            ->filter(fn (ClassCouple $c) => ! $c->lastDay()->lessThan($this->clock->referenceDay($c->term)))
             ->sortBy(fn (ClassCouple $c) => $c->firstDay()->toDateString());
         foreach ($enrolments as $e) {
             $e->setRelation('couple', $couples->first(fn (ClassCouple $c) => $c->has($e->user_id)
@@ -166,7 +167,7 @@ class Couples
     /** @return array<int, int> couples in each class now or coming, by class id */
     public function countByClass(Term $term): array
     {
-        return ClassCouple::query()->where('term_id', $term->id)->notEndedBy($this->scheduler->referenceDay($term))
+        return ClassCouple::query()->where('term_id', $term->id)->notEndedBy($this->clock->referenceDay($term))
             ->pluck('dance_class_id')->countBy()->all();
     }
 
@@ -217,7 +218,7 @@ class Couples
     public function anyIn(Collection $classes): bool
     {
         $classIds = $classes->pluck('id');
-        $today = $this->scheduler->today();
+        $today = $this->clock->today();
         $terms = Term::query()->where('ends_on', '>=', $today->toDateString())->pluck('id');
 
         return PartnerRequest::query()->open()->whereIn('dance_class_id', $classIds)->whereIn('term_id', $terms)->exists()

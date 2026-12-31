@@ -6,6 +6,7 @@ use App\Enums\NoticeGroup;
 use App\Models\Notice;
 use App\Models\OutboxMessage;
 use App\Models\User;
+use App\Support\Mail\MailText;
 use App\Support\Mail\Outbox;
 use App\Support\Mail\SchoolMail;
 use Carbon\CarbonImmutable;
@@ -74,9 +75,9 @@ class Notices
     }
 
     /** Null when they chose not to be told about these. */
-    public function tell(User $user, Mailable&GoesToPhones $message, NoticeGroup $group, string $kind, ?CarbonInterface $expiresAt = null, ?CarbonInterface $availableAt = null): ?Notice
+    public function tell(User $user, Mailable&GoesToPhones $message, ?CarbonInterface $expiresAt = null, ?CarbonInterface $availableAt = null): ?Notice
     {
-        $ways = self::ways($user, $group);
+        $ways = self::ways($user, $message::noticeGroup());
         if (! $ways['push'] && ! $ways['email']) {
             return null;
         }
@@ -84,17 +85,17 @@ class Notices
         // The list before the emails: with a slow one, a notification must not open an empty page.
         $notice = Notice::query()->create([
             'user_id' => $user->id,
-            'group' => $group,
-            'title' => Str::limit(SchoolMail::line($says->title), 250),
-            'body' => SchoolMail::line($says->body),
+            'group' => $message::noticeGroup(),
+            'title' => Str::limit(MailText::line($says->title), 250),
+            'body' => MailText::line($says->body),
             'lines' => $says->lines === [] ? null : $says->lines,
             'note' => $says->note,
             'path' => $says->path,
             'available_at' => $availableAt ?? CarbonImmutable::now(),
         ]);
         $notice->update([
-            'push_message_id' => $ways['push'] ? $this->phones->add($user, $message, $kind, $ways['email'], $expiresAt, $availableAt)->id : null,
-            'outbox_message_id' => $ways['email'] ? $this->outbox->add($user, $message, $kind, $expiresAt, $availableAt)->id : null,
+            'push_message_id' => $ways['push'] ? $this->phones->add($user, $message, $ways['email'], $expiresAt, $availableAt)->id : null,
+            'outbox_message_id' => $ways['email'] ? $this->outbox->add($user, $message, $message::noticeKind(), $expiresAt, $availableAt)->id : null,
         ]);
 
         return $notice;

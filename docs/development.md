@@ -136,8 +136,9 @@ and posts it to the address that browser gave.
   itself there on the next visit and gives the new one. Database copies leave
   them all out.
 - News that takes back other news (a class off and on again, a partner request
-  sent and withdrawn) only goes to whoever heard the first: `OffAndOn` and
-  `RepeatedNews` drop what had not left yet.
+  sent and withdrawn) only goes to whoever heard the first: `OffAndOn` (emails
+  that name several dates) and `RepeatedNews` (one thing about one person) drop
+  what had not left yet.
 - In the web app, `PushBrowserService` is what the browser does, `PushService`
   keeps the browser and the school in step on each visit, and `public/sw.js`
   shows the notification and opens its page. It caches nothing.
@@ -528,6 +529,19 @@ time zone, and stored in UTC. Saving a class, term, holiday or the time zone
 rebuilds only the sessions from today on, so past sessions keep their history.
 Holidays cancel the sessions they cover and restore them when removed;
 sessions a manager cancelled by hand stay cancelled.
+
+A date already held also remembers what its class was then. Ask it, not the
+class: `$session->danceClass` answers with the class **as it was on that date**
+(its level, room and teachers), through an override in `ClassSession`, which is
+a copy when the class has changed since. A query on `dance_classes`, or on
+`danceClass` inside a `whereHas`, sees the class as it is now. The top of
+`ClassSession` lists the columns behind this.
+
+`api/routes/api.php` says who may call what: the manager's routes are in the
+`manager-*.php` files beside it, a teacher's in `teacher.php` and a student's in
+`student.php`. `WhoMayOpenRoutesTest` fails when a route is open to someone it
+should not be. The rules for a person's name, email and phone are in
+`App\Rules\PersonRules`.
 
 Until the install wizard has run, the API answers only `GET /api/session` and
 the `/api/install` endpoints. The wizard writes `api/.env`, creates the

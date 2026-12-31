@@ -4,7 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Setting;
 use App\Models\User;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailText;
 use App\Support\Push\PushDevices;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -13,7 +13,7 @@ use Illuminate\Notifications\Notification;
  * Welcome email for a new student (or manager), with a link to create their
  * password. Written in their language, or the school's.
  */
-class StudentInvitation extends Notification
+class Invitation extends Notification
 {
     public function __construct(private readonly string $token) {}
 
@@ -34,15 +34,15 @@ class StudentInvitation extends Notification
 
         $message = (new MailMessage)
             ->subject(__('invitation.subject', ['school' => $school]))
-            ->greeting(__('invitation.greeting', ['name' => SchoolMail::text($notifiable->name)]))
+            ->greeting(__('invitation.greeting', ['name' => MailText::text($notifiable->name)]))
             ->line(__(match (true) {
                 $notifiable->isManager() => 'invitation.intro_manager',
                 $notifiable->isTeacher() => 'invitation.intro_teacher',
                 default => 'invitation.intro',
-            }, ['school' => SchoolMail::text($school)]))
+            }, ['school' => MailText::text($school)]))
             ->action(__('invitation.action'), $url)
             ->line(__('invitation.expiry'))
-            ->salutation(SchoolMail::text($school));
+            ->salutation(MailText::text($school));
 
         // A manager has a school to set up first.
         return PushDevices::enabled() && ! $notifiable->isManager() ? $message->line(__('invitation.phone')) : $message;

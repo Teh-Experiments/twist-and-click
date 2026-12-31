@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\NoticeGroup;
 use App\Mail\SpotOpened;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
@@ -92,7 +91,7 @@ class PushTest extends TestCase
 
     private function tell(User $user): void
     {
-        app(Notices::class)->tell($user, new SpotOpened($this->session, 'leader'), NoticeGroup::Spots, 'open_spot', $this->session->starts_at);
+        app(Notices::class)->tell($user, new SpotOpened($this->session, 'leader'), $this->session->starts_at);
     }
 
     public function test_a_student_turns_them_on_and_off_in_a_browser(): void
@@ -341,7 +340,7 @@ class PushTest extends TestCase
         CarbonImmutable::setTestNow($this->session->starts_at);
         $this->assertSame(0, app(PushQueue::class)->send());
 
-        app(Notices::class)->tell($this->ana, new SpotOpened($this->session, 'leader'), NoticeGroup::Spots, 'open_spot');
+        app(Notices::class)->tell($this->ana, new SpotOpened($this->session, 'leader'));
         $this->session->delete();
         $this->assertSame(0, app(PushQueue::class)->send());
         $this->assertSame([[], 0, 0], [$this->service->requests, PushMessage::query()->count(), OutboxMessage::query()->count()]);

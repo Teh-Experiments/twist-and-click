@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Rules\PlainName;
+use App\Rules\PersonRules;
 use App\Support\Demo\Schools\DemoSchools;
 use App\Support\System\AppFolder;
 use App\Support\System\InstallCode;
@@ -21,7 +21,7 @@ use Illuminate\Validation\ValidationException;
  */
 class InstallController extends Controller
 {
-    /** The connection as the wizard sends it. */
+    /** The connection as the wizard sends it. Public, so the description of the API can read it. */
     public const DATABASE = [
         'db.driver' => ['required', 'in:mysql,sqlite'],
         'db.host' => ['required_if:db.driver,mysql', 'nullable', 'string', 'max:255'],
@@ -73,7 +73,7 @@ class InstallController extends Controller
             'school_name' => ['required', 'string', 'max:120'],
             'timezone' => ['required', 'timezone:all'],
             'locale' => ['required', Rule::in(Languages::ALL)],
-            'manager_name' => ['required', 'string', 'max:120', new PlainName],
+            'manager_name' => PersonRules::name(),
             'manager_email' => ['required', 'email', 'max:255'],
             'manager_password' => ['required', 'string', Password::defaults()],
             'demo_data' => ['sometimes', 'boolean'],

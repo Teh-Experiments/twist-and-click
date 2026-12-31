@@ -11,7 +11,8 @@ use App\Models\Event as SchoolEvent;
 use App\Models\Room;
 use App\Models\Setting;
 use App\Models\User;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
+use App\Support\Mail\MailText;
 use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -66,9 +67,9 @@ class EmailTextTest extends TestCase
 
     public function test_spanish_dates_say_de_and_english_ones_do_not(): void
     {
-        $this->assertSame('martes 12 de enero, 19:00', SchoolMail::when($this->session, 'es'));
-        $this->assertSame('Tuesday 12 January, 19:00', SchoolMail::when($this->session, 'en'));
-        $this->assertSame('12 de enero de 2027', SchoolMail::day('2027-01-12', 'es', 'D MMMM YYYY'));
+        $this->assertSame('martes 12 de enero, 19:00', MailDates::when($this->session, 'es'));
+        $this->assertSame('Tuesday 12 January, 19:00', MailDates::when($this->session, 'en'));
+        $this->assertSame('12 de enero de 2027', MailDates::day('2027-01-12', 'es', 'D MMMM YYYY'));
     }
 
     public function test_the_header_and_footer_carry_the_schools_name_of_today(): void
@@ -141,10 +142,10 @@ class EmailTextTest extends TestCase
 
     public function test_what_someone_typed_stays_on_one_line_and_starts_no_list(): void
     {
-        $this->assertSame('\\- one two', SchoolMail::text("- one\r\n\n\ttwo "));
-        $this->assertSame('1\\. one', SchoolMail::text('1. one'));
-        $this->assertSame("\\- one  \n1\\. two", SchoolMail::note("- one\n1. two"));
-        $this->assertSame('Ana and Ben', SchoolMail::line("Ana\nand\u{2028}Ben"));
+        $this->assertSame('\\- one two', MailText::text("- one\r\n\n\ttwo "));
+        $this->assertSame('1\\. one', MailText::text('1. one'));
+        $this->assertSame("\\- one  \n1\\. two", MailText::note("- one\n1. two"));
+        $this->assertSame('Ana and Ben', MailText::line("Ana\nand\u{2028}Ben"));
     }
 
     public function test_the_schools_name_is_never_a_link(): void

@@ -7,16 +7,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\StudentResource;
 use App\Models\Term;
 use App\Models\User;
-use App\Rules\EmailWithDomain;
-use App\Rules\PlainName;
+use App\Rules\PersonRules;
 use App\Support\Demo\DemoMode;
 use App\Support\Enrolment\Enrolments;
 use App\Support\Enrolment\ImportList;
 use App\Support\Enrolment\StudentList;
 use App\Support\Mail\Invitations;
 use App\Support\Partners\Couples;
-use App\Support\Schedule\SessionScheduler;
-use App\Support\System\Languages;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -41,15 +39,15 @@ class StudentController extends Controller
      * disciplines each one took until the end of the term before, so the
      * list can show who has not renewed.
      */
-    public function index(Request $request, SessionScheduler $scheduler, StudentList $list): AnonymousResourceCollection
+    public function index(Request $request, SchoolClock $clock, StudentList $list): AnonymousResourceCollection
     {
         $request->validate([
             'search' => ['nullable', 'string', 'max:120'],
             'term_id' => ['nullable', 'integer', 'exists:terms,id'],
         ]);
-        $current = $scheduler->currentTerm();
+        $current = $clock->currentTerm();
         $term = $request->filled('term_id') ? Term::query()->find($request->integer('term_id')) : $current;
-        $previous = $term ? $list->previousTerm($term) : null;
+        $previous = $term?->previous();
         $students = $list->students($term, trim((string) $request->query('search', '')), $previous);
 
         return StudentResource::collection($students)->additional([
@@ -80,7 +78,6 @@ class StudentController extends Controller
 
     public function show(User $student, Couples $couples): StudentResource
     {
-        $this->ensureStudent($student);
         $student->load([
             'enrolments' => fn ($q) => $q->with(['term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room'])
                 ->join('terms', 'terms.id', '=', 'enrolments.term_id')
@@ -100,7 +97,6 @@ class StudentController extends Controller
      */
     public function update(Request $request, User $student, Enrolments $enrolments): StudentResource
     {
-        $this->ensureStudent($student);
         $data = DemoMode::keepAddress($student, $this->validated($request, $student));
         DB::transaction(function () use ($student, $data, $enrolments, $request) {
             $student->refresh()->update($data);
@@ -127,7 +123,7 @@ class StudentController extends Controller
     public function import(Request $request): JsonResponse
     {
         $rows = $this->importRows($request);
-        $locale = $request->validate(['locale' => ['nullable', Rule::in(Languages::ALL)]])['locale'] ?? null;
+        $locale = $request->validate(['locale' => PersonRules::locale()])['locale'] ?? null;
         // Nobody can type it: each student sets their own from the invitation. Hashed
         // once for the whole list, as hashing is slow on purpose and 500 would time out.
         $password = Hash::make(Str::random(40));
@@ -179,33 +175,22 @@ class StudentController extends Controller
         $students = User::query()->whereIn('id', $ids)->where('role', Role::Student)->where('active', true)->get();
         $students->each(fn (User $student) => $this->invitations->queue($student));
 
-        return response()->json(['sent' => $students->count(), 'failed' => 0]);
+        return response()->json(['sent' => $students->count()]);
     }
 
     public function invite(User $student): JsonResponse
     {
-        $this->ensureStudent($student);
-        abort_unless($student->active, 422, __('students.inactive'));
-        abort_unless($this->invitations->send($student), 503, __('students.mail_failed'));
-
-        return response()->json(['invitation_sent' => true]);
-    }
-
-    private function ensureStudent(User $user): void
-    {
-        // Someone whose data was deleted has no page, and cannot be changed or invited.
-        abort_unless($user->hasRole(Role::Student), 404);
+        return response()->json($this->invitations->again($student));
     }
 
     /** @return array<string, mixed> */
     private function validated(Request $request, ?User $student = null): array
     {
         return $request->validate([
-            // Not sent, it stays as it is: another manager may have just changed it.
-            'name' => [$student ? 'filled' : 'required', 'string', 'max:120', new PlainName],
-            'email' => ['bail', $student ? 'filled' : 'required', 'email', 'max:255', new EmailWithDomain($student?->email), Rule::unique('users')->ignore($student)],
-            'phone' => ['nullable', 'string', 'max:40'],
-            'locale' => ['nullable', Rule::in(Languages::ALL)],
+            'name' => PersonRules::name(changing: $student !== null),
+            'email' => [...PersonRules::email($student !== null, $student?->email), Rule::unique('users')->ignore($student)],
+            'phone' => PersonRules::phone(),
+            'locale' => PersonRules::locale(),
             'active' => ['sometimes', 'boolean'],
         ]);
     }

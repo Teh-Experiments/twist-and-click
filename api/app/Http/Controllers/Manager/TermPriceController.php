@@ -8,6 +8,7 @@ use App\Http\Resources\ClassSummary;
 use App\Models\Term;
 use App\Support\Enrolment\TermPrices;
 use App\Support\Schedule\RemovalImpact;
+use App\Support\System\AskFirst;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -112,7 +113,7 @@ class TermPriceController extends Controller
         }
 
         if (! $request->boolean('confirm') && $students = $this->prices->moved($term, $offered)) {
-            return $this->impact->ask([
+            return AskFirst::about([
                 'message' => trans_choice($offered === [] ? 'school.prices_none_left' : 'school.prices_moved', $students),
                 'confirm_required' => true,
                 'impact' => $this->impact->of(collect(), $students),

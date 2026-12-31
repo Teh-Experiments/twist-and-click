@@ -219,7 +219,7 @@ describe('SessionRosterComponent', () => {
       rosterStudent({ partner: { user_id: 31, name: 'Ana', coming: true } }),
       rosterStudent({
         user_id: 32,
-        absence: { id: 7, late: false, noticed_at: '2026-12-01T10:00:00Z' },
+        absence: { id: 7, late: false },
       }),
     ];
     const solo = sessionDetail().class;

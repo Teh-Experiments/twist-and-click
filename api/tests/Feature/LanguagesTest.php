@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Setting;
 use App\Models\User;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
 use App\Support\Skins\SkinManifest;
 use App\Support\System\Languages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -103,10 +103,10 @@ class LanguagesTest extends TestCase
 
     public function test_emails_write_dates_as_each_language_does(): void
     {
-        $this->assertSame('mardi 12 janvier', SchoolMail::day('2027-01-12', 'fr'));
-        $this->assertSame('1er février 2027', SchoolMail::day('2027-02-01', 'fr', 'D MMMM YYYY'));
-        $this->assertSame('Dienstag, 12. Januar', SchoolMail::day('2027-01-12', 'de'));
-        $this->assertSame('1. Februar 2027', SchoolMail::day('2027-02-01', 'de', 'D MMMM YYYY'));
+        $this->assertSame('mardi 12 janvier', MailDates::day('2027-01-12', 'fr'));
+        $this->assertSame('1er février 2027', MailDates::day('2027-02-01', 'fr', 'D MMMM YYYY'));
+        $this->assertSame('Dienstag, 12. Januar', MailDates::day('2027-01-12', 'de'));
+        $this->assertSame('1. Februar 2027', MailDates::day('2027-02-01', 'de', 'D MMMM YYYY'));
     }
 
     public function test_a_skin_can_describe_itself_in_every_language(): void

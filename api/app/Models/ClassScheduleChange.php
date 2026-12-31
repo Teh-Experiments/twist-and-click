@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Casts\PlainDate;
+use App\Models\Concerns\HasTimes;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Hidden(['id', 'dance_class_id', 'created_at', 'updated_at'])]
 class ClassScheduleChange extends Model
 {
+    use HasTimes;
+
     protected function casts(): array
     {
         return ['from_date' => PlainDate::class, 'weekday' => 'integer', 'duration_minutes' => 'integer'];

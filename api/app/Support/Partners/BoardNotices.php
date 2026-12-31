@@ -6,6 +6,7 @@ use App\Enums\NoticeGroup;
 use App\Mail\BoardNews;
 use App\Models\BoardInterest;
 use App\Support\Push\Notices;
+use App\Support\Push\RepeatedNews;
 use Carbon\CarbonImmutable;
 
 /**
@@ -23,23 +24,23 @@ class BoardNotices
     {
         $to = $interest->post->user;
         $about = $this->about($interest);
-        $wait = $this->repeated->wait($to, $about, 'interested', 'not');
+        $wait = $this->repeated->settle($to, $about, 'interested', 'not');
         if ($wait === null || ! Notices::wants($to, NoticeGroup::Partner)) {
             return;
         }
-        $told = $this->notices->tell($to, new BoardNews('interested', $interest), NoticeGroup::Partner, 'partner', availableAt: CarbonImmutable::now()->addMinutes($wait));
+        $told = $this->notices->tell($to, new BoardNews('interested', $interest), availableAt: CarbonImmutable::now()->addMinutes($wait));
         $this->repeated->told($to, $about, 'interested', $told);
     }
 
     /** Takes the news back if it has not left; once it has, the board says enough. */
     public function notInterested(BoardInterest $interest): void
     {
-        $this->repeated->wait($interest->post->user, $this->about($interest), 'not', 'interested');
+        $this->repeated->settle($interest->post->user, $this->about($interest), 'not', 'interested');
     }
 
     public function accepted(BoardInterest $interest): void
     {
-        $this->notices->tell($interest->user, new BoardNews('accepted', $interest), NoticeGroup::Partner, 'partner');
+        $this->notices->tell($interest->user, new BoardNews('accepted', $interest));
     }
 
     private function about(BoardInterest $interest): string

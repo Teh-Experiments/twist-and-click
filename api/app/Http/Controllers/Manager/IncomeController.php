@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Manager;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ClassSummary;
 use App\Models\Setting;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use App\Support\Stats\Income;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -67,10 +67,10 @@ class IncomeController extends Controller
      *   }>
      * }
      */
-    public function show(Request $request, Income $income, SessionScheduler $scheduler): JsonResponse
+    public function show(Request $request, Income $income, SchoolClock $clock): JsonResponse
     {
         $data = $request->validate(['year' => ['sometimes', 'integer', 'min:2000', 'max:2100']]);
-        $year = (int) ($data['year'] ?? $scheduler->today()->year);
+        $year = (int) ($data['year'] ?? $clock->today()->year);
 
         return response()->json(['currency' => Setting::current()->currency ?? 'EUR'] + $income->forYear($year));
     }

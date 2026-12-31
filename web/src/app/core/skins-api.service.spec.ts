@@ -29,7 +29,7 @@ describe('SkinsApiService', () => {
     const result = api.import(zip);
     const req = http.expectOne({ method: 'POST', url: 'api/manager/skins' });
     expect((req.request.body as FormData).get('file')).toBeInstanceOf(File);
-    req.flush(skin());
+    req.flush({ data: skin() });
     expect((await result).id).toBe('neon');
   });
 

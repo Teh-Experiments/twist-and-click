@@ -80,7 +80,7 @@ class ClassesBackOnTest extends TestCase
 
         $this->patchJson($url, ['status' => 'scheduled', 'note' => 'Marta is well again'])->assertOk()
             ->assertJsonPath('data.status', 'scheduled')
-            ->assertJsonPath('emails', ['sent' => 2, 'teachers' => 1, 'failed' => 0, 'mail_configured' => true]);
+            ->assertJsonPath('emails', ['sent' => 2, 'teachers' => 1, 'mail_configured' => true]);
 
         Mail::assertSent(ClassesBackOn::class, 3);
         Mail::assertSent(ClassesBackOn::class, fn (ClassesBackOn $m) => $m->hasTo($this->ana->email) && $m->locale === 'es' && $m->note === 'Marta is well again');

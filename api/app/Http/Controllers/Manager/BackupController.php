@@ -3,22 +3,18 @@
 namespace App\Http\Controllers\Manager;
 
 use App\Http\Controllers\Controller;
-use App\Models\Setting;
+use App\Rules\PersonRules;
 use App\Support\Security\Audit;
 use App\Support\System\DatabaseBackup;
 use App\Support\System\DatabaseRestore;
-use App\Support\System\HttpsRule;
 use App\Support\System\SavedCopies;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
 
-/**
- * Settings > System: copies of the database (one is saved before every
- * update) and the "Force HTTPS" switch.
- */
+/** Settings > System: copies of the database (one is saved before every update). */
 class BackupController extends Controller
 {
     public function __construct(private readonly DatabaseBackup $backups, private readonly SavedCopies $copies) {}
@@ -89,14 +85,14 @@ class BackupController extends Controller
         return response()->json(['rows' => $rows, 'saved_before' => $before]);
     }
 
-    public function destroy(Request $request, string $name): JsonResponse
+    public function destroy(Request $request, string $name): Response
     {
         abort_if($this->copies->path($name) === null, 404);
         $this->confirmPassword($request);
         abort_unless($this->copies->delete($name), 404);
         Audit::record('backup_deleted', detail: $name);
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 
     /**
@@ -106,27 +102,6 @@ class BackupController extends Controller
      */
     private function confirmPassword(Request $request): void
     {
-        $request->validate(['current_password' => ['bail', 'required', 'string', 'current_password']]);
-    }
-
-    /**
-     * Turns "Force HTTPS" on or off. Only from a page opened with https, so
-     * the certificate is known to work: otherwise nobody could open the app.
-     *
-     * @response array{enabled: bool, in_file: bool}
-     */
-    public function https(Request $request, HttpsRule $rule): JsonResponse
-    {
-        $on = $request->validate(['enabled' => ['required', 'boolean']])['enabled'];
-        if ($on && ! $request->isSecure()) {
-            throw ValidationException::withMessages(['enabled' => __('system.https_needs_https')]);
-        }
-        if (! $rule->apply($on)) {
-            throw ValidationException::withMessages(['enabled' => __('system.https_not_writable')]);
-        }
-        Setting::current()->update(['force_https' => $on]);
-        Audit::record($on ? 'https_on' : 'https_off');
-
-        return response()->json(['enabled' => $on, 'in_file' => $rule->inFile()]);
+        $request->validate(['current_password' => PersonRules::ownPassword()]);
     }
 }

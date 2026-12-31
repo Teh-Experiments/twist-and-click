@@ -22,7 +22,7 @@ use Illuminate\Validation\ValidationException;
 class PasswordResetController extends Controller
 {
     /** Asking for a link always takes this long (a second), far more than writing one does. */
-    public const LINK_MICROSECONDS = 1_000_000;
+    private const LINK_MICROSECONDS = 1_000_000;
 
     /**
      * Sends the reset link. Always answers the same way and after the same

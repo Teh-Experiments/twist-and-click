@@ -4,7 +4,7 @@ namespace App\Support\Events;
 
 use App\Models\Event;
 use App\Models\EventDate;
-use App\Models\Setting;
+use App\Support\Schedule\SchoolClock;
 
 /**
  * An event as the app shows it: its fields, its dates, the next date still
@@ -20,7 +20,7 @@ class EventPresenter
     {
         $event->loadMissing(self::WITH);
         $dates = $event->dates;
-        $timezone = Setting::loaded()->timezone ?? config('app.timezone');
+        $timezone = app(SchoolClock::class)->timezone();
         $next = $dates->first(fn (EventDate $d) => ! $d->cancelled && ! $d->over($today, $timezone));
         $lastDay = $dates->map(fn (EventDate $d) => $d->lastDay())->max();
 

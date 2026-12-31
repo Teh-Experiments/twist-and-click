@@ -2,8 +2,10 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Models\DanceClass;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
+use App\Support\Mail\MailText;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\OpensPage;
 use App\Support\Push\PushText;
@@ -35,11 +37,21 @@ class ScheduleChanged extends Mailable implements GoesToPhones
         return new Envelope(subject: __('mail.schedule_subject', ['class' => $this->class->title(), 'date' => $this->day('D MMMM')]));
     }
 
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'schedule_change';
+    }
+
     public function toPush(): PushText
     {
         $body = [
             __($this->before ? 'mail.schedule_body' : 'mail.schedule_body_start', ['class' => $this->class->title(), 'date' => $this->day('dddd D MMMM')]),
-            __($this->before ? 'mail.schedule_now' : 'mail.schedule_when').' '.SchoolMail::times($this->after, null, plain: true).'.',
+            __($this->before ? 'mail.schedule_now' : 'mail.schedule_when').' '.MailDates::times($this->after, null, plain: true).'.',
             $this->gone(),
             $this->newDay() ? __('mail.schedule_notices') : null,
         ];
@@ -50,21 +62,21 @@ class ScheduleChanged extends Mailable implements GoesToPhones
     public function content(): Content
     {
         return new Content(markdown: 'mail.schedule-changed', with: [
-            'school' => SchoolMail::school(),
-            'name' => SchoolMail::text($this->class->title()),
+            'school' => MailText::school(),
+            'name' => MailText::text($this->class->title()),
             'date' => $this->day('dddd D MMMM'),
-            'old' => $this->before ? SchoolMail::times($this->before, $this->locale) : null,
-            'new' => SchoolMail::times($this->after, $this->locale),
+            'old' => $this->before ? MailDates::times($this->before, $this->locale) : null,
+            'new' => MailDates::times($this->after, $this->locale),
             // Not 'off': the public property of that name would win over it.
             'gone' => $this->gone(),
             'moved' => $this->newDay(),
-            'url' => SchoolMail::appUrl($this->page),
+            'url' => MailText::appUrl($this->page),
         ]);
     }
 
     private function gone(): ?string
     {
-        return $this->off ? trans_choice('mail.schedule_off', count($this->off), ['dates' => SchoolMail::days($this->off, $this->locale)]) : null;
+        return $this->off ? trans_choice('mail.schedule_off', count($this->off), ['dates' => MailDates::days($this->off, $this->locale)]) : null;
     }
 
     /** Notices for the old dates go with them. */
@@ -76,6 +88,6 @@ class ScheduleChanged extends Mailable implements GoesToPhones
     /** The first date with the new times. */
     private function day(string $format): string
     {
-        return SchoolMail::day($this->firstDate, $this->locale, $format);
+        return MailDates::day($this->firstDate, $this->locale, $format);
     }
 }

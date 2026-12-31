@@ -61,7 +61,7 @@ class TwoFactorForManagersTest extends TestCase
         $this->putJson('/api/manager/settings', ['two_factor_managers' => false])->assertForbidden();
 
         // The way in: their own profile, where it is turned on.
-        $secret = $this->postJson('/api/profile/two-factor', ['current_password' => 'password'])->assertOk()->json('secret');
+        $secret = $this->postJson('/api/profile/two-factor', ['current_password' => 'password'])->assertOk()->json('data.secret');
         $this->postJson('/api/profile/two-factor/confirm', ['code' => (new Totp)->at($secret, intdiv(now()->getTimestamp(), 30))])
             ->assertOk()->assertJsonPath('user.two_factor_required', false);
         $this->getJson('/api/manager/students')->assertOk();

@@ -33,8 +33,8 @@ use App\Models\Event;
 use App\Models\Room;
 use App\Models\Term;
 use App\Models\User;
+use App\Notifications\Invitation;
 use App\Notifications\PasswordReset;
-use App\Notifications\StudentInvitation;
 use App\Support\Schedule\SessionScheduler;
 use Illuminate\Mail\Mailable;
 use Illuminate\Notifications\Notification;
@@ -76,9 +76,9 @@ class EveryEmail
     {
         $to = fn (User $user, array $emails) => array_map(fn (Mailable|Notification $email) => [$user, $email], $emails);
 
-        return $to($this->ana, ['invitation, student' => new StudentInvitation('TOKEN')])
-            + $to($this->tom, ['invitation, teacher' => new StudentInvitation('TOKEN')])
-            + $to($this->mia, ['invitation, manager' => new StudentInvitation('TOKEN')])
+        return $to($this->ana, ['invitation, student' => new Invitation('TOKEN')])
+            + $to($this->tom, ['invitation, teacher' => new Invitation('TOKEN')])
+            + $to($this->mia, ['invitation, manager' => new Invitation('TOKEN')])
             + $to($this->ana, $this->account() + $this->classes() + $this->partners() + $this->board() + $this->events())
             + $to($this->tom, $this->teachers())
             + $to($this->mia, $this->managers());

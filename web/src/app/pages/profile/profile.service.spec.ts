@@ -36,4 +36,13 @@ describe('ProfileService', () => {
     req.flush({});
     await result;
   });
+
+  it('starts two-step login with the password', async () => {
+    const started = { secret: 'ABC', uri: 'otpauth://totp/x' };
+    const result = service.startTwoFactor('My-pass-1');
+    const req = http.expectOne({ method: 'POST', url: 'api/profile/two-factor' });
+    expect(req.request.body).toEqual({ current_password: 'My-pass-1' });
+    req.flush({ data: started });
+    expect(await result).toEqual(started);
+  });
 });

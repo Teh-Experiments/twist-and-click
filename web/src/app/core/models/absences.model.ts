@@ -6,7 +6,6 @@ import type { DanceRole } from './enrolments.model';
 export interface AbsenceNotice {
   id: number;
   late: boolean;
-  noticed_at: string;
   by_manager?: boolean;
   /** Marked by the school after the class started: the student didn't come and gave no notice. */
   no_show?: boolean;

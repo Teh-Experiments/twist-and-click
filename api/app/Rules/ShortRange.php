@@ -26,6 +26,19 @@ class ShortRange implements DataAwareRule, ValidationRule
         private readonly string $message = 'school.range_too_long',
     ) {}
 
+    /**
+     * The rules of the dates a calendar shows.
+     *
+     * @return array<string, list<string|self>>
+     */
+    public static function rules(): array
+    {
+        return [
+            'from' => ['required', 'date_format:Y-m-d'],
+            'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from', new self],
+        ];
+    }
+
     /** @param  array<string, mixed>  $data */
     public function setData(array $data): static
     {

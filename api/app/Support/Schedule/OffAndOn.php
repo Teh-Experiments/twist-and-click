@@ -11,6 +11,10 @@ use Illuminate\Support\Facades\Cache;
  * a cancellation back at once, part of the school may not have been told of it
  * yet: that news is taken back too, and those people hear nothing, instead of
  * only that a class nobody told them about "takes place after all".
+ *
+ * One email here can name several dates (a week of holidays), of which only
+ * some may be on again. News about one thing at a time goes through
+ * RepeatedNews.
  */
 class OffAndOn
 {
@@ -40,7 +44,7 @@ class OffAndOn
             if (array_intersect($last['dates'], $dates) === []) {
                 $kept[] = $last;
             } elseif (array_diff($last['dates'], $dates) !== []) {
-                // About other dates too, which still have to be told: it stays as it is.
+                // It names other dates too, which still have to be told: it leaves as it is, and there is no more to do with it.
                 continue;
             } elseif (! $this->notices->takeBack($last['notice'])) {
                 $after = $last['news'] !== $news && array_diff($dates, $last['dates']) === [] ? $last['notice'] : null;

@@ -15,7 +15,7 @@ use App\Models\Level;
 use App\Models\Setting;
 use App\Models\Term;
 use App\Models\User;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -52,7 +52,7 @@ class BulletinBoard
     /** What the news about someone interested says. */
     public const INTEREST_WITH = ['user', 'post.user', 'post.term', 'post.discipline', 'post.level', 'post.danceClass.discipline', 'post.danceClass.level'];
 
-    public function __construct(private readonly SessionScheduler $scheduler, private readonly BoardNotices $notices) {}
+    public function __construct(private readonly SchoolClock $clock, private readonly BoardNotices $notices) {}
 
     public static function enabled(): bool
     {
@@ -226,7 +226,7 @@ class BulletinBoard
     private function up(): Builder
     {
         return BoardPost::query()->with(self::WITH)->whereNull('closed_at')
-            ->where('until', '>=', $this->scheduler->today()->toDateString())
+            ->where('until', '>=', $this->clock->today()->toDateString())
             ->whereHas('user', fn ($q) => $q->where('active', true))
             ->where(fn ($q) => $q->whereNull('dance_class_id')->orWhereHas('danceClass', fn ($c) => $c->where('active', true)))
             ->where(fn ($q) => $q->whereNull('discipline_id')->orWhereHas('discipline', fn ($d) => $d->where('active', true)))
@@ -284,7 +284,7 @@ class BulletinBoard
             'weekdays' => $days,
             'times' => $data['times'] ?? [],
             'goals' => $data['goals'] ?? [],
-            'until' => $this->scheduler->today()->addDays(self::PRACTICE_DAYS),
+            'until' => $this->clock->today()->addDays(self::PRACTICE_DAYS),
         ];
     }
 }

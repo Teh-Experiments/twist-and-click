@@ -31,12 +31,13 @@ export class ProfileService {
   }
 
   /** Two-step login, step 1: a new secret for the authenticator app. */
-  startTwoFactor(current_password: string): Promise<{ secret: string; uri: string }> {
-    return firstValueFrom(
-      this.http.post<{ secret: string; uri: string }>('api/profile/two-factor', {
+  async startTwoFactor(current_password: string): Promise<{ secret: string; uri: string }> {
+    const res = await firstValueFrom(
+      this.http.post<{ data: { secret: string; uri: string } }>('api/profile/two-factor', {
         current_password,
       }),
     );
+    return res.data;
   }
 
   /** Step 2: the app's first code turns it on and gives the recovery codes, shown once. */

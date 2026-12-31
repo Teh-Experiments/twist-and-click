@@ -7,6 +7,7 @@ use App\Models\EventDate;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Schedule\ICalendar;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Support\Collection;
 
 /**
@@ -96,6 +97,6 @@ class EventFeed
 
     private function timezone(): string
     {
-        return Setting::loaded()->timezone ?? config('app.timezone');
+        return app(SchoolClock::class)->timezone();
     }
 }

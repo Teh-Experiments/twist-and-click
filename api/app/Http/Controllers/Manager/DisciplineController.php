@@ -9,15 +9,17 @@ use App\Models\Discipline;
 use App\Models\Level;
 use App\Support\Partners\Couples;
 use App\Support\Schedule\RemovalImpact;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
+use App\Support\System\AskFirst;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class DisciplineController extends Controller
 {
-    public function __construct(private readonly SessionScheduler $scheduler, private readonly Couples $couples, private readonly RemovalImpact $impact) {}
+    public function __construct(private readonly SchoolClock $clock, private readonly Couples $couples, private readonly RemovalImpact $impact) {}
 
     /**
      * Every discipline with its levels. With ?usage=1, each discipline and level
@@ -43,7 +45,7 @@ class DisciplineController extends Controller
         }
 
         $classes = DanceClass::query()->where('active', true)->get(['id', 'discipline_id', 'level_id']);
-        $students = fn (string $column) => $this->scheduler->currentEnrolments()
+        $students = fn (string $column) => $this->clock->currentEnrolments()
             ?->join('dance_classes', 'dance_classes.id', '=', 'enrolments.dance_class_id')
             ->select("dance_classes.$column as k")->selectRaw('count(distinct enrolments.user_id) as n')
             ->groupBy("dance_classes.$column")->pluck('n', 'k')
@@ -94,20 +96,20 @@ class DisciplineController extends Controller
         }
         $question = ! $discipline->partnered && $request->boolean('partnered') && ! $request->boolean('confirm') ? $this->impact->ofPartnering($discipline) : null;
         if ($question !== null) {
-            return $this->impact->ask($question);
+            return AskFirst::about($question);
         }
         $discipline->update($data);
 
         return response()->json($discipline->load('levels'));
     }
 
-    public function destroy(Discipline $discipline): JsonResponse
+    public function destroy(Discipline $discipline): Response
     {
         abort_if($discipline->classes()->exists(), 422, __('school.discipline_in_use'));
         abort_if(ClassSession::query()->whereIn('kept_level_id', $discipline->levels()->select('id'))->exists(), 422, __('school.discipline_has_history'));
         $discipline->delete();
 
-        return response()->json(null, 204);
+        return response()->noContent();
     }
 
     /** @return array<string, mixed> */

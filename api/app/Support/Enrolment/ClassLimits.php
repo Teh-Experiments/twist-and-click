@@ -8,7 +8,7 @@ use App\Models\DanceClass;
 use App\Models\Room;
 use App\Models\Term;
 use App\Support\Schedule\PastTimes;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection as Models;
 use Illuminate\Support\Collection;
@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
  */
 class ClassLimits
 {
-    public function __construct(private readonly SessionScheduler $scheduler, private readonly PastTimes $past) {}
+    public function __construct(private readonly SchoolClock $clock, private readonly PastTimes $past) {}
 
     /**
      * @param  Collection<int, DanceClass>  $classes
@@ -58,7 +58,7 @@ class ClassLimits
      */
     public function listed(?Term $term): Collection
     {
-        $latest = $term === null ? $this->latest() : null;
+        $latest = $term === null ? Term::lastToStart() : null;
         $own = $this->own($term ?? $latest);
         $classes = TermClasses::of($term, $term ? array_keys($own) : []);
         (new Models($classes->all()))->loadMissing('scheduleChange.room');
@@ -73,21 +73,15 @@ class ClassLimits
     /** The room a class has in a term: one it moves to by then, or the one it had if the term is over. */
     private function room(DanceClass $class, Term $term): Room
     {
-        return $term->ends_on->lessThan($this->scheduler->today()) ? $this->past->of($class, $term)->room : $this->roomFrom($class, $term->starts_on);
+        return $term->ends_on->lessThan($this->clock->today()) ? $this->past->of($class, $term)->room : $this->roomFrom($class, $term->starts_on);
     }
 
     /** The room it has that day, or today if that is later. */
     private function roomFrom(DanceClass $class, ?CarbonImmutable $day): Room
     {
-        $today = $this->scheduler->today();
+        $today = $this->clock->today();
 
         return $class->timesOn($day?->greaterThan($today) ? $day : $today)->room;
-    }
-
-    /** The term a new one takes its numbers from. */
-    private function latest(?Term $new = null): ?Term
-    {
-        return Term::query()->when($new, fn ($q) => $q->whereKeyNot($new->id))->orderByDesc('starts_on')->first();
     }
 
     /**
@@ -112,7 +106,7 @@ class ClassLimits
     /** A new term starts with what its form shows: the active classes, as the latest term has them. */
     public function start(Term $new): void
     {
-        $own = $this->own($this->latest($new));
+        $own = $this->own(Term::query()->whereKeyNot($new->id)->orderByDesc('starts_on')->first());
         foreach (DanceClass::query()->where('active', true)->whereIn('id', array_keys($own))->pluck('id') as $class) {
             ClassLimit::query()->create(['term_id' => $new->id, 'dance_class_id' => $class, 'max_students' => $own[$class]]);
         }

@@ -5,6 +5,7 @@ namespace App\Support\Demo\Schools;
 use App\Enums\PriceUnit;
 use App\Enums\TermPeriod;
 use App\Models\Term;
+use App\Support\Demo\DemoSchoolEvents;
 use Carbon\CarbonImmutable;
 
 /**
@@ -152,20 +153,20 @@ class BosqueSwing extends DemoSchoolProfile
     {
         $day = $today->startOfDay();
         $form = fn (string $name) => ['https://forms.example/bosque-'.$name, 'sign_up'];
-        $theatre = DemoEvents::monthly($day, CarbonImmutable::WEDNESDAY, 1);
+        $theatre = DemoSchoolEvents::monthly($day, CarbonImmutable::WEDNESDAY, 1);
 
         return [
             [
                 'name' => 'Noche de farolillos', 'kind' => 'party', 'tagline' => 'Fiesta con concurso de solo jazz',
                 'venue' => 'Salón Las Acacias', 'address' => 'Calle de ejemplo 12',
                 'price' => '12 €, con clase antes de la fiesta', 'link' => $form('farolillos'),
-                'dates' => [DemoEvents::on($day->addWeeks(2)->next(CarbonImmutable::SATURDAY), '20:00', '02:00')],
+                'dates' => [DemoSchoolEvents::on($day->addWeeks(2)->next(CarbonImmutable::SATURDAY), '20:00', '02:00')],
             ],
             [
                 'name' => 'Swing en el teatro', 'kind' => 'open_class', 'tagline' => 'Clase abierta y baile con DJ',
                 'venue' => 'Teatro de ejemplo', 'address' => 'Plaza de ejemplo 3', 'hosts' => 'DJ invitado',
                 'price' => '5 € anticipada', 'link' => ['https://tickets.example/swing-teatro', 'tickets'],
-                'dates' => array_map(fn ($d) => DemoEvents::on($d, '22:00', '00:00'), $theatre),
+                'dates' => array_map(fn ($d) => DemoSchoolEvents::on($d, '22:00', '00:00'), $theatre),
             ],
             [
                 'name' => 'El Claro', 'kind' => 'practice', 'room' => self::ROOM,
@@ -176,12 +177,17 @@ class BosqueSwing extends DemoSchoolProfile
                 'name' => 'Swing con café', 'kind' => 'social', 'tagline' => 'Baile social matinal',
                 'venue' => 'Café de ejemplo', 'address' => 'Avenida de ejemplo 8', 'price' => '5 € anticipada, 8 € en puerta',
                 'link' => $form('cafe'),
-                'dates' => [DemoEvents::on($day->addWeeks(3)->next(CarbonImmutable::SUNDAY), '11:30', '14:00')],
+                'dates' => [DemoSchoolEvents::on($day->addWeeks(3)->next(CarbonImmutable::SUNDAY), '11:30', '14:00')],
             ],
             [
                 'name' => 'Swing en el parque', 'kind' => 'open_class', 'tagline' => 'Clase abierta y baile al aire libre',
                 'venue' => 'Parque de ejemplo', 'price' => 'Gratis', 'dates' => [],
             ],
         ];
+    }
+
+    public function openLevels(): array
+    {
+        return ['Multinivel'];
     }
 }

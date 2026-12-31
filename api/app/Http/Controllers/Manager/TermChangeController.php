@@ -21,7 +21,7 @@ class TermChangeController extends Controller
     {
         $data = $request->validate(['term_id' => ['sometimes', 'integer', 'exists:terms,id']]);
         $term = isset($data['term_id']) ? Term::query()->findOrFail((int) $data['term_id']) : $this->change->closing();
-        $next = $term ? $this->change->next($term) : null;
+        $next = $term?->next();
 
         return response()->json([
             /** @var array{id: int, name: string, starts_on: string, ends_on: string, period: 'monthly'|'bimonthly'|'quarterly'}|null */
@@ -47,7 +47,7 @@ class TermChangeController extends Controller
     /** Enrols in the next term everyone marked as going on who is not in it yet. */
     public function enrol(Term $term): JsonResponse
     {
-        $next = $this->change->next($term);
+        $next = $term->next();
         abort_if($next === null, 422, __('school.term_no_next'));
 
         return response()->json($this->change->enrol($term, $next));

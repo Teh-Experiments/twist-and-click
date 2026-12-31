@@ -2,13 +2,12 @@
 
 namespace App\Support\Schedule;
 
-use App\Enums\NoticeGroup;
 use App\Enums\SessionStatus;
 use App\Mail\SessionMoved;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
-use App\Models\Room;
 use App\Models\User;
+use App\Support\Attendance\Rosters;
 use App\Support\Mail\SchoolMail;
 use App\Support\Push\Notices;
 use Carbon\CarbonImmutable;
@@ -24,8 +23,9 @@ use Illuminate\Validation\ValidationException;
 class DateChanges
 {
     public function __construct(
+        private readonly SchoolClock $clock,
         private readonly SessionScheduler $scheduler,
-        private readonly Cancellations $cancellations,
+        private readonly Rosters $rosters,
         private readonly Notices $notices,
         private readonly ClassPage $page,
     ) {}
@@ -65,7 +65,7 @@ class DateChanges
      */
     public function usual(ClassSession $session): ?array
     {
-        if (! $session->hasOwnTimes() || $session->date->lessThan($this->scheduler->today())) {
+        if (! $session->hasOwnTimes() || $session->date->lessThan($this->clock->today())) {
             return null;
         }
         $times = $session->danceClass->timesOn($session->date);
@@ -86,11 +86,9 @@ class DateChanges
      */
     public function times(ClassSession $session): array
     {
-        $tz = $this->scheduler->timezone();
-
         return [
-            'start' => $session->starts_at->setTimezone($tz)->format('H:i'),
-            'end' => $session->ends_at->setTimezone($tz)->format('H:i'),
+            'start' => $this->clock->hour($session->starts_at),
+            'end' => $this->clock->hour($session->ends_at),
             'room' => $session->place()->name,
         ];
     }
@@ -104,14 +102,13 @@ class DateChanges
     public function notify(ClassSession $session, array $before, ?string $note): array
     {
         $after = $this->times($session);
-        $students = $this->cancellations->recipients($session);
-        $teachers = $this->cancellations->teachers($session);
+        [$students, $teachers] = $this->rosters->toTell($session);
         Notices::hold($students, $teachers);
         $told = [];
         foreach ([[$students, false], [$teachers, true]] as [$people, $teaching]) {
             // Pointless once the class has started.
             $told[] = $people->filter(fn (User $user) => Notices::leaves(
-                $this->notices->tell($user, (new SessionMoved($session, $before, $after, $note, $teaching))->opening($this->page->of($session, $user, $teaching)), NoticeGroup::Classes, 'date_change', $session->starts_at),
+                $this->notices->tell($user, (new SessionMoved($session, $before, $after, $note, $teaching))->opening($this->page->of($session, $user, $teaching)), $session->starts_at),
             ))->count();
         }
 
@@ -121,7 +118,7 @@ class DateChanges
     /** @param  array{starts_at: string, duration_minutes: int, room_id: int}  $data */
     private function refuse(ClassSession $session, array $data): void
     {
-        if ((new DanceClass($data))->endMinute() > 24 * 60) {
+        if (DanceClass::minutes($data['starts_at']) + $data['duration_minutes'] > 24 * 60) {
             throw ValidationException::withMessages(['duration_minutes' => __('school.class_past_midnight')]);
         }
         if ($session->starts_at->isPast()) {
@@ -136,9 +133,7 @@ class DateChanges
     public function roomBusy(ClassSession $session, int $roomId): ?string
     {
         $other = ClassSession::query()->with(['danceClass.discipline', 'danceClass.level', 'danceClass.room'])
-            ->whereKeyNot($session->id)->where('date', $session->date->toDateString())
-            ->where('status', SessionStatus::Scheduled)
-            ->where('starts_at', '<', $session->ends_at)->where('ends_at', '>', $session->starts_at)
+            ->atTheHourOf($session)->where('date', $session->date->toDateString())
             ->get()->first(fn (ClassSession $s) => $s->place()->id === $roomId);
 
         return $other === null ? null : (string) __('school.room_busy', [

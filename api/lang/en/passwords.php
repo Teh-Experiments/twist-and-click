@@ -17,7 +17,6 @@ return [
     'sent' => 'We have emailed your password reset link.',
     'throttled' => 'Please wait before retrying.',
     'token' => 'This password link is invalid or has expired.',
-    'mail_failed' => 'The email could not be sent. Please contact the school.',
     'user' => "We can't find a user with that email address.",
 
 ];

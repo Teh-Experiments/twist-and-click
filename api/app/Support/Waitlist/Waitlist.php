@@ -3,7 +3,7 @@
 namespace App\Support\Waitlist;
 
 use App\Enums\DanceRole;
-use App\Enums\NoticeGroup;
+use App\Http\Resources\EnrolmentResource;
 use App\Mail\PlaceGiven;
 use App\Models\DanceClass;
 use App\Models\Enrolment;
@@ -15,7 +15,7 @@ use App\Models\WaitlistEntry;
 use App\Support\Enrolment\EnrolmentRules;
 use App\Support\Enrolment\Enrolments;
 use App\Support\Push\Notices;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use App\Support\System\SwitchedOff;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -36,7 +36,7 @@ class Waitlist
         private readonly EnrolmentRules $rules,
         private readonly Enrolments $enrolments,
         private readonly Notices $notices,
-        private readonly SessionScheduler $scheduler,
+        private readonly SchoolClock $clock,
     ) {}
 
     /** @return Collection<int, WaitlistEntry> the lists a student is on */
@@ -146,7 +146,7 @@ class Waitlist
      */
     public function enrol(WaitlistEntry $entry, Term $term, ?string $role, bool $tell): array
     {
-        abort_if($term->ends_on->lessThan($this->scheduler->today()), 422, __('waitlist.term_over', ['term' => $term->name]));
+        abort_if($term->ends_on->lessThan($this->clock->today()), 422, __('waitlist.term_over', ['term' => $term->name]));
         $enrolment = DB::transaction(function () use ($entry, $term, $role) {
             $student = User::lock($entry->user_id)->findOrFail($entry->user_id);
             // They may have left the list, or another manager enrolled them, while this page was open. Held, so they can't leave now.
@@ -155,8 +155,8 @@ class Waitlist
 
             return $this->enrolments->enrol($student, $entry->danceClass, $term, ['role' => $role ?? $entry->role?->value, 'from_waitlist' => true]);
         }, attempts: 3);
-        $enrolment->load(['user', 'term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room']);
-        $told = $tell ? $this->notices->tell($enrolment->user, new PlaceGiven($enrolment), NoticeGroup::Classes, 'waitlist_place') : null;
+        $enrolment->load(EnrolmentResource::WITH);
+        $told = $tell ? $this->notices->tell($enrolment->user, new PlaceGiven($enrolment)) : null;
 
         return [$enrolment, $told];
     }

@@ -33,7 +33,7 @@ class ClassController extends Controller
      *       limit_reached: bool,
      *       recovery_owed: bool,
      *       paused: bool,
-     *       absence: array{id: int, late: bool, kept_because: 'school'|'deadline'|'recovery'|null, noticed_at: string}|null,
+     *       absence: array{id: int, late: bool, kept_because: 'school'|'deadline'|'recovery'|null}|null,
      *       my_spot: array{id: int, role: 'leader'|'follower'}|null,
      *       partner: array{name: string, coming: bool|null}|null
      *     })|null,
@@ -101,7 +101,7 @@ class ClassController extends Controller
      *     limit_reached: bool,
      *     recovery_owed: bool,
      *     paused: bool,
-     *     absence: array{id: int, late: bool, kept_because: 'school'|'deadline'|'recovery'|null, noticed_at: string}|null,
+     *     absence: array{id: int, late: bool, kept_because: 'school'|'deadline'|'recovery'|null}|null,
      *     my_spot: array{id: int, role: 'leader'|'follower'}|null,
      *     partner: array{name: string, coming: bool|null}|null,
      *     id: int,

@@ -4,7 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Setting;
 use App\Models\User;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailText;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
 
@@ -21,11 +21,11 @@ class PasswordReset extends ResetPassword
 
         return (new MailMessage)
             ->subject(__('mail.reset_subject', ['school' => $school]))
-            ->greeting(__('invitation.greeting', ['name' => SchoolMail::text($notifiable->name)]))
-            ->line(__('mail.reset_body', ['school' => SchoolMail::text($school)]))
+            ->greeting(__('invitation.greeting', ['name' => MailText::text($notifiable->name)]))
+            ->line(__('mail.reset_body', ['school' => MailText::text($school)]))
             ->action(__('mail.reset_action'), $this->resetUrl($notifiable))
             ->line(trans_choice('mail.reset_expiry', (int) config('auth.passwords.users.expire', 60)))
             ->line(__('mail.reset_not_you'))
-            ->salutation(SchoolMail::text($school));
+            ->salutation(MailText::text($school));
     }
 }

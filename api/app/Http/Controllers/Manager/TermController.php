@@ -12,9 +12,11 @@ use App\Support\Enrolment\ClassLimits;
 use App\Support\Schedule\RemovalImpact;
 use App\Support\Schedule\TermDates;
 use App\Support\Schedule\Timetable;
+use App\Support\System\AskFirst;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -142,7 +144,7 @@ class TermController extends Controller
             $term->fill($this->validated($request, $term));
             $question = $this->dates->question($term);
             if ($question && ! $request->boolean('confirm')) {
-                return response()->json($question, 409);
+                return AskFirst::about($question);
             }
             $this->limits->save($term, $limits);
             $this->dates->save($term);
@@ -152,13 +154,22 @@ class TermController extends Controller
     }
 
     /** Asks first, like update, when it has students. */
-    public function destroy(Request $request, Term $term): JsonResponse
+    public function destroy(Request $request, Term $term): Response|JsonResponse
     {
         $hasPast = $term->sessions()->where('starts_at', '<=', CarbonImmutable::now())->exists();
         abort_if($hasPast, 422, __('school.term_has_history'));
-        $question = $this->impact->delete($term, 'school.term_delete_removes', $request->boolean('confirm'));
+        $confirmed = $request->boolean('confirm');
+        $question = Timetable::change(function () use ($confirmed, $term) {
+            $term = Term::query()->findOrFail($term->id);
+            $question = $confirmed ? null : $this->impact->ofDeleting($term, 'school.term_delete_removes');
+            if ($question === null) {
+                $term->delete();
+            }
 
-        return $question ? $this->impact->ask($question) : response()->json(null, 204);
+            return $question;
+        });
+
+        return $question ? AskFirst::about($question) : response()->noContent();
     }
 
     /**
@@ -190,10 +201,7 @@ class TermController extends Controller
     private function copyFromBefore(Term $term): void
     {
         $this->limits->start($term);
-        $previous = Term::query()->whereKeyNot($term->id)
-            ->where('starts_on', '<', $term->starts_on)
-            ->orderByDesc('starts_on')
-            ->first();
+        $previous = $term->previous();
         if (! $previous) {
             return;
         }

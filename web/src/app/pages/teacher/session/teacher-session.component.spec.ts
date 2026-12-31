@@ -117,7 +117,7 @@ describe('TeacherSessionComponent', () => {
 
   it('records what a student told them before the class, and takes back only that', async () => {
     const [coming, , gaveNotice] = teacherSessionDetail().students;
-    const notice = { id: 80, late: false, noticed_at: inHours(-1), by_manager: true, mine: true };
+    const notice = { id: 80, late: false, by_manager: true, mine: true };
     const { fixture, el, api } = await render(
       teacherSessionDetail({
         starts_at: inHours(5),

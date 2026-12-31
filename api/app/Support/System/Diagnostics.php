@@ -3,7 +3,6 @@
 namespace App\Support\System;
 
 use App\Models\OutboxMessage;
-use App\Support\Attendance\SpotAlerts;
 use App\Support\Mail\SchoolMail;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +28,6 @@ class Diagnostics
     {
         $missing = array_values(array_filter([...config('dance.required_extensions'), ...config('dance.optional_extensions')], fn (string $e) => ! extension_loaded($e)));
         $outbox = OutboxMessage::query()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
-        $cron = cache(SpotAlerts::CRON_SEEN);
 
         $lines = [
             'Twist and Click '.config('dance.version'),
@@ -40,7 +38,7 @@ class Diagnostics
             'Web server: '.($_SERVER['SERVER_SOFTWARE'] ?? 'unknown'),
             'Database: '.DB::connection()->getDriverName().' '.$this->status->version().', pending updates: '.count($this->status->pendingMigrations()),
             'Email: '.config('mail.default').' ('.SchoolMail::source().'), outbox: '.($outbox->isEmpty() ? 'empty' : $outbox->map(fn ($n, $s) => "$s $n")->implode(', ')),
-            'Scheduled task last run: '.($cron ? CarbonImmutable::createFromTimestamp($cron)->toIso8601ZuluString() : 'never'),
+            'Scheduled task last run: '.(ScheduledTask::lastSeen()?->toIso8601ZuluString() ?? 'never'),
             'Timezone: '.config('app.timezone').', locale: '.config('app.locale').', debug: '.(config('app.debug') ? 'on' : 'off'),
             'Health: '.implode(', ', array_map(fn (array $c) => $c['key'].' '.$c['state'], $health)),
             '',

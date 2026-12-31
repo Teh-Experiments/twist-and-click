@@ -3,7 +3,6 @@
 namespace App\Support\Schedule;
 
 use App\Enums\TeacherScope;
-use App\Models\Absence;
 use App\Models\ClassSession;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -51,13 +50,5 @@ class TeacherAccess
     public function ensureCanSee(User $teacher, ClassSession $session): void
     {
         abort_unless($this->canSee($teacher, $session), 404);
-    }
-
-    /** Recorded by the school after the class started: the student did not come and said nothing. */
-    public static function isNoShow(Absence $absence, ClassSession $session): bool
-    {
-        return $absence->recorded_by !== null
-            && $absence->recorded_by !== $absence->user_id
-            && $absence->noticed_at->greaterThanOrEqualTo($session->starts_at);
     }
 }

@@ -8,12 +8,13 @@ use App\Http\Resources\SessionResource;
 use App\Models\ClassSession;
 use App\Models\User;
 use App\Support\Attendance\Absences;
+use App\Support\Attendance\Coverers;
 use App\Support\Attendance\OpenSpots;
-use App\Support\Attendance\SessionRoster;
+use App\Support\Attendance\Rosters;
 use App\Support\Enrolment\TermChange;
 use App\Support\Mail\SchoolMail;
 use App\Support\Partners\PartnerRequests;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use App\Support\Schedule\TeacherAway;
 use App\Support\System\SetupProgress;
 use App\Support\Waitlist\WaitlistOverview;
@@ -24,8 +25,9 @@ use Illuminate\Http\Request;
 class DashboardController extends Controller
 {
     public function __construct(
-        private readonly SessionScheduler $scheduler,
-        private readonly SessionRoster $roster,
+        private readonly SchoolClock $clock,
+        private readonly Rosters $rosters,
+        private readonly Coverers $coverers,
         private readonly Absences $absences,
         private readonly OpenSpots $spots,
         private readonly SetupProgress $setup,
@@ -80,20 +82,20 @@ class DashboardController extends Controller
         $data = $request->validate([
             'days' => ['sometimes', 'integer', 'min:1', 'max:14'],
         ]);
-        $today = $this->scheduler->today();
+        $today = $this->clock->today();
         $to = $today->addDays(($data['days'] ?? 7) - 1);
 
         $sessions = ClassSession::query()
-            ->with(['danceClass.discipline', 'danceClass.level', 'danceClass.room', 'holiday'])
+            ->with(SessionResource::WITH)
             ->whereBetween('date', [$today->toDateString(), $to->toDateString()])
             ->orderBy('starts_at')
             ->get();
-        $rosters = $this->roster->load($sessions);
-        $covering = $this->roster->coveringAll($rosters);
+        $rosters = $this->rosters->load($sessions);
+        $covering = $this->coverers->ofAll($rosters);
 
         return response()->json([
             'today' => $today->toDateString(),
-            'timezone' => $this->scheduler->timezone(),
+            'timezone' => $this->clock->timezone(),
             'notice_hours' => $this->absences->noticeHours(),
             'data' => $sessions->map(function (ClassSession $s) use ($request, $rosters, $covering) {
                 $counts = $rosters[$s->id]->counts();

@@ -5,11 +5,9 @@ namespace App\Http\Controllers\Manager;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Rules\EmailWithDomain;
-use App\Rules\PlainName;
+use App\Rules\PersonRules;
 use App\Support\Mail\Invitations;
 use App\Support\Security\Audit;
-use App\Support\System\Languages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -38,10 +36,10 @@ class ManagerController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:120', new PlainName],
-            'email' => ['bail', 'required', 'email', 'max:255', new EmailWithDomain],
-            'locale' => ['nullable', Rule::in(Languages::ALL)],
-            'current_password' => ['bail', 'required', 'string', 'current_password'],
+            'name' => PersonRules::name(),
+            'email' => PersonRules::email(),
+            'locale' => PersonRules::locale(),
+            'current_password' => PersonRules::ownPassword(),
         ]);
         // Only now, so a borrowed session does not learn who is registered either.
         $request->validate(['email' => [Rule::unique('users')]]);
@@ -70,11 +68,10 @@ class ManagerController extends Controller
      */
     public function update(Request $request, User $manager): JsonResponse
     {
-        $this->ensureManager($manager);
         // No email: another manager's address is theirs to change, with their password
         // (Profile), so a manager session cannot move a colleague's account elsewhere.
         $data = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'max:120', new PlainName],
+            'name' => PersonRules::name(changing: true),
             'active' => ['sometimes', 'boolean'],
         ]);
         if (array_key_exists('active', $data)) {
@@ -100,18 +97,9 @@ class ManagerController extends Controller
         return response()->json(['data' => $this->present($manager, $request->user())]);
     }
 
-    public function invite(Request $request, User $manager): JsonResponse
+    public function invite(User $manager): JsonResponse
     {
-        $this->ensureManager($manager);
-        abort_unless($manager->active, 422, __('students.inactive'));
-        abort_unless($this->invitations->send($manager), 503, __('passwords.mail_failed'));
-
-        return response()->json(['invitation_sent' => true]);
-    }
-
-    private function ensureManager(User $user): void
-    {
-        abort_unless($user->hasRole(Role::Manager), 404);
+        return response()->json($this->invitations->again($manager));
     }
 
     /** @return array<string, mixed> */

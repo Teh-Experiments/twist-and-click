@@ -2,7 +2,6 @@
 
 namespace App\Support\Attendance;
 
-use App\Enums\NoticeGroup;
 use App\Mail\SpotFreed;
 use App\Models\Absence;
 use App\Models\ClassSession;
@@ -68,7 +67,7 @@ class NotComing
     {
         $this->spots->release($claim, $manager);
         if ($manager !== null && $claim->user->active && ! $this->absences->hasStarted($claim->session)) {
-            $this->notices->tell($claim->user, new SpotFreed($claim->session), NoticeGroup::Classes, 'spot_freed', $claim->session->starts_at);
+            $this->notices->tell($claim->user, new SpotFreed($claim->session), $claim->session->starts_at);
         }
         $this->alerts->soon($claim->session);
     }

@@ -2,11 +2,13 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\User;
 use App\Support\Mail\LooksAgain;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
+use App\Support\Mail\MailText;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\OpensPage;
 use App\Support\Push\PushText;
@@ -32,15 +34,25 @@ class SessionCancelled extends Mailable implements GoesToPhones, LooksAgain
     {
         return new Envelope(subject: __('mail.cancelled_subject', [
             'class' => $this->session->danceClass->title(),
-            'date' => SchoolMail::when($this->session, $this->locale),
+            'date' => MailDates::when($this->session, $this->locale),
         ]));
+    }
+
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'cancellation';
     }
 
     public function toPush(): PushText
     {
         return new PushText(__('mail.cancelled_title'), __($this->forTeacher ? 'mail.cancelled_body_teacher' : 'mail.cancelled_body', [
             'class' => $this->session->danceClass->title(),
-            'when' => SchoolMail::when($this->session, null),
+            'when' => MailDates::when($this->session, null),
             'room' => $this->session->place()->name,
         ]), $this->page, note: $this->note);
     }
@@ -48,14 +60,14 @@ class SessionCancelled extends Mailable implements GoesToPhones, LooksAgain
     public function content(): Content
     {
         return new Content(markdown: 'mail.session-cancelled', with: [
-            'school' => SchoolMail::school(),
-            'class' => SchoolMail::text($this->session->danceClass->title()),
-            'when' => SchoolMail::when($this->session, $this->locale),
-            'room' => SchoolMail::text($this->session->place()->name),
+            'school' => MailText::school(),
+            'class' => MailText::text($this->session->danceClass->title()),
+            'when' => MailDates::when($this->session, $this->locale),
+            'room' => MailText::text($this->session->place()->name),
             // Not 'note': a public property of the same name would win over it.
-            'noteText' => SchoolMail::note($this->note),
+            'noteText' => MailText::note($this->note),
             'teaching' => $this->forTeacher,
-            'url' => SchoolMail::appUrl($this->page),
+            'url' => MailText::appUrl($this->page),
         ]);
     }
 }

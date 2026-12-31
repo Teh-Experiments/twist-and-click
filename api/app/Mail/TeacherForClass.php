@@ -2,15 +2,17 @@
 
 namespace App\Mail;
 
+use App\Enums\NoticeGroup;
 use App\Enums\SessionStatus;
 use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\User;
 use App\Support\Mail\LooksAgain;
-use App\Support\Mail\SchoolMail;
+use App\Support\Mail\MailDates;
+use App\Support\Mail\MailText;
 use App\Support\Push\GoesToPhones;
 use App\Support\Push\PushText;
-use App\Support\Schedule\ScheduleChanges;
+use App\Support\Schedule\ScheduleChangeNotices;
 use Carbon\CarbonImmutable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -35,6 +37,16 @@ class TeacherForClass extends Mailable implements GoesToPhones, LooksAgain
         return new Envelope(subject: __("mail.{$this->kind()}_subject", ['class' => $this->class->title()]));
     }
 
+    public static function noticeGroup(): NoticeGroup
+    {
+        return NoticeGroup::Classes;
+    }
+
+    public static function noticeKind(): string
+    {
+        return 'teacher_change';
+    }
+
     public function toPush(): PushText
     {
         return new PushText(
@@ -48,11 +60,11 @@ class TeacherForClass extends Mailable implements GoesToPhones, LooksAgain
     public function content(): Content
     {
         return new Content(markdown: 'mail.teacher-for-class', with: [
-            'school' => SchoolMail::school(),
+            'school' => MailText::school(),
             'title' => __("mail.{$this->kind()}_title"),
-            'body' => __("mail.{$this->kind()}_body", ['class' => SchoolMail::text($this->class->title())]),
+            'body' => __("mail.{$this->kind()}_body", ['class' => MailText::text($this->class->title())]),
             'lines' => $this->lines(),
-            'url' => SchoolMail::appUrl('teacher'),
+            'url' => MailText::appUrl('teacher'),
         ]);
     }
 
@@ -72,11 +84,11 @@ class TeacherForClass extends Mailable implements GoesToPhones, LooksAgain
         $change = $this->class->scheduleChange;
 
         return array_filter([
-            'mail.schedule_when' => SchoolMail::times(ScheduleChanges::times($this->class), $this->locale, $plain),
-            'mail.first_class' => $first ? SchoolMail::when($first, $this->locale) : null,
+            'mail.schedule_when' => MailDates::times(ScheduleChangeNotices::times($this->class), $this->locale, $plain),
+            'mail.first_class' => $first ? MailDates::when($first, $this->locale) : null,
             'mail.class_yours_change' => $change ? (string) __('mail.class_yours_from', [
-                'date' => SchoolMail::day($change->from_date, $this->locale, 'D MMMM'),
-                'times' => SchoolMail::times(ScheduleChanges::times($change), $this->locale, $plain),
+                'date' => MailDates::day($change->from_date, $this->locale, 'D MMMM'),
+                'times' => MailDates::times(ScheduleChangeNotices::times($change), $this->locale, $plain),
             ]) : null,
         ]);
     }

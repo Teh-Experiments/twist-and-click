@@ -48,11 +48,11 @@ class PushQueue
     public function __construct(private readonly PushClient $client, private readonly Outbox $outbox) {}
 
     /** @param  bool  $emailed  the same news leaves by email too */
-    public function add(User $user, Mailable&GoesToPhones $message, string $kind, bool $emailed, ?CarbonInterface $expiresAt = null, ?CarbonInterface $availableAt = null): PushMessage
+    public function add(User $user, Mailable&GoesToPhones $message, bool $emailed, ?CarbonInterface $expiresAt = null, ?CarbonInterface $availableAt = null): PushMessage
     {
         $row = PushMessage::query()->create([
             'user_id' => $user->id,
-            'kind' => $kind,
+            'kind' => $message::noticeKind(),
             'payload' => SealedMessage::seal($message),
             'emailed' => $emailed,
             'available_at' => $availableAt ?? CarbonImmutable::now(),
@@ -94,7 +94,7 @@ class PushQueue
     public function sendIfDue(): void
     {
         if (Cache::add('push:lottery', true, 60) && PushMessage::query()->exists()) {
-            defer($this->safely(...));
+            defer(fn () => $this->safely());
         }
     }
 
@@ -170,7 +170,7 @@ class PushQueue
         if (! PushDevices::enabled()) {
             return [];
         }
-        $payload = $this->payload($row->user, $message->toPush(...));
+        $payload = $this->payload($row->user, fn () => $message->toPush());
         $ttl = $row->expires_at ? max(1, (int) CarbonImmutable::now()->diffInSeconds($row->expires_at)) : self::KEEP_SECONDS;
 
         return $row->user->pushDevices->mapWithKeys(fn (PushDevice $d) => [

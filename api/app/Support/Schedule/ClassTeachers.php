@@ -2,12 +2,11 @@
 
 namespace App\Support\Schedule;
 
-use App\Enums\NoticeGroup;
 use App\Mail\TeacherForClass;
 use App\Models\DanceClass;
 use App\Models\User;
-use App\Support\Partners\RepeatedNews;
 use App\Support\Push\Notices;
+use App\Support\Push\RepeatedNews;
 use Carbon\CarbonImmutable;
 
 /** Who teaches a weekly class, and telling those it changes for. One date alone is in Substitutes. */
@@ -40,16 +39,6 @@ class ClassTeachers
     }
 
     /**
-     * Before saving a class that may have had only a name (HeldDates).
-     *
-     * @param  list<int>|null  $ids
-     */
-    public function keepName(DanceClass $class, ?array $ids): void
-    {
-        $this->held->keepName($class, $ids);
-    }
-
-    /**
      * Tells the ones that teach it from now on, and those that don't any
      * more. Changed back a moment later, nobody hears of it.
      *
@@ -64,11 +53,11 @@ class ClassTeachers
         return $people->filter(function (User $teacher) use ($class, $changed, $about) {
             $teaching = in_array($teacher->id, $changed['added'], true);
             [$news, $usual] = $teaching ? ['yes', 'no'] : ['no', 'yes'];
-            $wait = $this->repeated->wait($teacher, $about, $news, $usual);
+            $wait = $this->repeated->settle($teacher, $about, $news, $usual);
             if ($wait === null) {
                 return false;
             }
-            $notice = $this->notices->tell($teacher, new TeacherForClass($class, $teaching), NoticeGroup::Classes, 'teacher_change', null, CarbonImmutable::now()->addMinutes($wait));
+            $notice = $this->notices->tell($teacher, new TeacherForClass($class, $teaching), null, CarbonImmutable::now()->addMinutes($wait));
             $this->repeated->told($teacher, $about, $news, $notice);
 
             return Notices::leaves($notice);

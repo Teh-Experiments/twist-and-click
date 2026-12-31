@@ -15,6 +15,7 @@ use App\Models\SpotClaim;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Demo\DemoSchool;
+use App\Support\Recaps\RecapCleanup;
 use App\Support\Recaps\RecapFiles;
 use App\Support\Recaps\RecapUploads;
 use App\Support\Recaps\RecapVideo;
@@ -377,13 +378,13 @@ class RecapsTest extends TestCase
         $this->piece($unfinished, 0, 'x');
         $orphan = config('dance.recap_path').'/left-by-a-deleted-class.mp4';
         touch($orphan, time() - 7200);
-        $files = app(RecapFiles::class);
+        $cleanup = app(RecapCleanup::class);
 
-        $files->clean();
+        $cleanup->clean();
         $this->assertFileDoesNotExist($orphan);
         $this->assertSame(2, SessionRecap::query()->count());
         CarbonImmutable::setTestNow('2027-01-13 20:01:00');
-        $files->clean();
+        $cleanup->clean();
         $this->assertNull(SessionRecap::query()->find($unfinished));
 
         // The last day, still there; the next one, gone at once and then deleted.
@@ -395,7 +396,7 @@ class RecapsTest extends TestCase
         $this->get('/'.$recap['video_url'])->assertNotFound();
         $this->assertSame(1, SessionRecap::query()->count());
         Cache::forget('recaps:cleaned:2027-03-14');
-        $files->cleanIfDue();
+        $cleanup->cleanIfDue();
         $this->assertSame(0, SessionRecap::query()->count());
         $this->assertSame([], glob(config('dance.recap_path').'/*'));
     }
@@ -431,7 +432,7 @@ class RecapsTest extends TestCase
         $recap = $this->upload($this->ana, $session)->assertJsonPath('data.last_day', null)->json('data');
 
         CarbonImmutable::setTestNow('2029-01-12 10:00:00');
-        app(RecapFiles::class)->clean();
+        app(RecapCleanup::class)->clean();
         $this->actingAs($this->lola)->getJson('/api/recaps')
             ->assertJsonPath('days', null)->assertJsonPath('data.0.id', $recap['id']);
         $this->get('/'.$recap['video_url'])->assertSuccessful();
@@ -442,7 +443,7 @@ class RecapsTest extends TestCase
         // Back to a number of days: the old ones go.
         $this->putJson('/api/manager/settings', $base + ['recap_days' => 180])->assertOk();
         $this->actingAs($this->lola)->getJson('/api/recaps')->assertJsonCount(0, 'data');
-        app(RecapFiles::class)->clean();
+        app(RecapCleanup::class)->clean();
         $this->assertSame(0, SessionRecap::query()->count());
     }
 
@@ -559,7 +560,7 @@ class RecapsTest extends TestCase
 
         app(DatabaseRestore::class)->from($older);
         $this->assertSame(0, SessionRecap::query()->count());
-        app(RecapFiles::class)->clean();
+        app(RecapCleanup::class)->clean();
         $this->assertFileExists($file);
 
         app(DatabaseRestore::class)->from($newer);
@@ -569,7 +570,7 @@ class RecapsTest extends TestCase
         app(DatabaseRestore::class)->from($older);
         touch($file, time() - 86400);
         clearstatcache();
-        app(RecapFiles::class)->clean();
+        app(RecapCleanup::class)->clean();
         $this->assertFileDoesNotExist($file);
         File::deleteDirectory(config('dance.backup_path'));
     }

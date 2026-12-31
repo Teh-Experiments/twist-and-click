@@ -5,12 +5,11 @@ namespace Tests\Feature;
 use App\Mail\TestEmail;
 use App\Models\Setting;
 use App\Models\User;
-use App\Support\Attendance\SpotAlerts;
 use App\Support\Mail\DnsRecords;
 use App\Support\System\Diagnostics;
+use App\Support\System\ScheduledTask;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -55,7 +54,7 @@ class HealthTest extends TestCase
             'school.test/classes/api/*' => Http::response('Not found', 404),
             'school.test/classes/' => Http::response('<app-root></app-root>'),
         ]);
-        Cache::forever(SpotAlerts::CRON_SEEN, now()->getTimestamp());
+        ScheduledTask::mark();
         config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'smtp.school.test']);
         config(['mail.from.address' => 'classes@school.test']);
         $this->dns(['school.test' => ['v=spf1 mx -all'], 'default._domainkey.school.test' => ['v=DKIM1; k=rsa; p=MIIB']]);

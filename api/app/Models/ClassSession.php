@@ -14,7 +14,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 
-/** One class on one date. */
+/**
+ * One class on one date. What a date is, it keeps in four ways:
+ *
+ * - starts_at and ends_at are always the truth: SessionScheduler writes them
+ *   for the dates to come and never touches one that has started.
+ * - room_id is empty when it is the class's room of now: read place().
+ * - kept_level_id, teachers_kept: what the class was on a date already held,
+ *   written just before the class changes (HeldDates). Empty: as it is now.
+ * - own_starts_at, own_duration_minutes, own_room_id, own_teacher_name and
+ *   ownTeachers: what a manager changed for that date alone.
+ *
+ * @property-read DanceClass $danceClass the class AS IT WAS ON THIS DATE, a copy when that is not how it is now (getRelationValue). Queries and toArray() see the class of now.
+ */
 #[Fillable([
     'dance_class_id', 'term_id', 'date', 'starts_at', 'ends_at',
     'status', 'cancel_reason', 'holiday_id', 'open_spots_blocked', 'room_id',
@@ -156,6 +168,17 @@ class ClassSession extends Model
     public function scopeKeepsRoom(Builder $query): void
     {
         $query->where(fn ($q) => $q->where('status', SessionStatus::Scheduled)->orWhere('cancel_reason', CancelReason::Holiday));
+    }
+
+    /**
+     * The other classes that take place at the hour of this one, or of part of it.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeAtTheHourOf(Builder $query, self $session): void
+    {
+        $query->whereKeyNot($session->id)->where('status', SessionStatus::Scheduled)
+            ->where('starts_at', '<', $session->ends_at)->where('ends_at', '>', $session->starts_at);
     }
 
     /** Where it is held. */

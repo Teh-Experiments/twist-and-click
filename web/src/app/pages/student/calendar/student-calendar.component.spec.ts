@@ -38,7 +38,7 @@ describe('StudentCalendarComponent', () => {
     date: addDays(today, 5),
     can_report: false,
     can_withdraw: true,
-    absence: { id: 9, late: false, noticed_at: inHours(-1) },
+    absence: { id: 9, late: false },
   });
   const covering = studentSession({
     id: 4,

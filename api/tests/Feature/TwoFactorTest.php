@@ -41,7 +41,7 @@ class TwoFactorTest extends TestCase
     {
         $secret = $this->actingAs($this->manager)
             ->postJson('/api/profile/two-factor', ['current_password' => 'password'])
-            ->assertOk()->json('secret');
+            ->assertOk()->json('data.secret');
         $codes = $this->postJson('/api/profile/two-factor/confirm', ['code' => $this->code($secret)])
             ->assertOk()->assertJsonPath('user.two_factor', true)->json('recovery_codes');
         $this->postJson('/api/auth/logout');
@@ -86,16 +86,16 @@ class TwoFactorTest extends TestCase
             ->assertJsonValidationErrors('current_password');
 
         $start = $this->postJson('/api/profile/two-factor', ['current_password' => 'password'])->assertOk();
-        $this->assertStringStartsWith('otpauth://totp/', $start->json('uri'));
+        $this->assertStringStartsWith('otpauth://totp/', $start->json('data.uri'));
         // Not on until a code from the app proves it was set up.
         $this->getJson('/api/session')->assertJsonPath('user.two_factor', false);
         $this->postJson('/api/profile/two-factor/confirm', ['code' => '000000'])->assertJsonValidationErrors('code');
 
-        $codes = $this->postJson('/api/profile/two-factor/confirm', ['code' => $this->code($start->json('secret'))])
+        $codes = $this->postJson('/api/profile/two-factor/confirm', ['code' => $this->code($start->json('data.secret'))])
             ->assertOk()->json('recovery_codes');
         $this->assertCount(8, $codes);
         // The secret is stored encrypted and never shown again.
-        $this->assertStringNotContainsString($start->json('secret'), (string) $this->manager->fresh()->getRawOriginal('two_factor_secret'));
+        $this->assertStringNotContainsString($start->json('data.secret'), (string) $this->manager->fresh()->getRawOriginal('two_factor_secret'));
         $this->postJson('/api/profile/two-factor', ['current_password' => 'password'])->assertStatus(422);
     }
 
@@ -221,7 +221,7 @@ class TwoFactorTest extends TestCase
         $this->actingAs($this->manager)->putJson('/api/manager/settings', $school + ['two_factor_teachers' => true])
             ->assertOk()->assertJsonPath('two_factor_teachers', true)->assertJsonPath('two_factor_students', false);
         $start($student)->assertForbidden();
-        $secret = $start($teacher)->assertOk()->json('secret');
+        $secret = $start($teacher)->assertOk()->json('data.secret');
         $this->getJson('/api/session')->assertJsonPath('user.two_factor_allowed', true);
         $this->postJson('/api/profile/two-factor/confirm', ['code' => $this->code($secret)])->assertOk();
 
@@ -349,7 +349,7 @@ class TwoFactorTest extends TestCase
         $other = User::factory()->create();
         $row('stolen', $this->manager->id);
         $row('somebody-else', $other->id);
-        $secret = $this->actingAs($this->manager)->postJson('/api/profile/two-factor', ['current_password' => 'password'])->json('secret');
+        $secret = $this->actingAs($this->manager)->postJson('/api/profile/two-factor', ['current_password' => 'password'])->json('data.secret');
         $before = $this->manager->fresh()->remember_token;
         $this->postJson('/api/profile/two-factor/confirm', ['code' => $this->code($secret)])->assertOk();
 

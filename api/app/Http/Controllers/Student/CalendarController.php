@@ -13,7 +13,7 @@ use App\Rules\ShortRange;
 use App\Support\Attendance\Absences;
 use App\Support\Attendance\StudentSessions;
 use App\Support\Partners\Couples;
-use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\SchoolClock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -21,7 +21,7 @@ use Illuminate\Http\Request;
 class CalendarController extends Controller
 {
     public function __construct(
-        private readonly SessionScheduler $scheduler,
+        private readonly SchoolClock $clock,
         private readonly Absences $absences,
         private readonly Couples $couples,
         private readonly StudentSessions $sessions,
@@ -41,7 +41,7 @@ class CalendarController extends Controller
      *     limit_reached: bool,
      *     recovery_owed: bool,
      *     can_withdraw: bool,
-     *     absence: array{id: int, late: bool, kept_because: 'school'|'deadline'|'recovery'|null, noticed_at: string}|null
+     *     absence: array{id: int, late: bool, kept_because: 'school'|'deadline'|'recovery'|null}|null
      *   }>,
      *   absence_limit: array{max: int, used: array<string, int>}|null,
      *   holidays: list<array{id: int, name: string, starts_on: string, ends_on: string}>,
@@ -51,16 +51,13 @@ class CalendarController extends Controller
      */
     public function sessions(Request $request): JsonResponse
     {
-        $data = $request->validate([
-            'from' => ['required', 'date_format:Y-m-d'],
-            'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from', new ShortRange],
-        ]);
+        $data = $request->validate(ShortRange::rules());
 
         $enrolments = Enrolment::query()->where('user_id', $request->user()->id)->get();
         $claims = SpotClaim::query()->active()->where('user_id', $request->user()->id)->get()->keyBy('class_session_id');
 
         $sessions = ClassSession::query()
-            ->with(['danceClass.discipline', 'danceClass.level', 'danceClass.room', 'holiday'])
+            ->with(SessionResource::WITH)
             ->whereBetween('date', [$data['from'], $data['to']])
             // Plus the open spots the student took in other classes.
             ->ofEnrolments($enrolments, also: $claims->keys())
@@ -77,7 +74,7 @@ class CalendarController extends Controller
             'data' => $this->sessions->present($request->user(), $sessions, $enrolments, $claims),
             'absence_limit' => $this->sessions->limit($request->user(), $sessions),
             'holidays' => $holidays,
-            'timezone' => $this->scheduler->timezone(),
+            'timezone' => $this->clock->timezone(),
             'notice_hours' => $this->absences->noticeHours(),
         ]);
     }
@@ -85,7 +82,7 @@ class CalendarController extends Controller
     /** The student's enrolments in the current and future terms that have not ended, with their partner in each. */
     public function classes(Request $request): JsonResponse
     {
-        $today = $this->scheduler->today()->toDateString();
+        $today = $this->clock->today()->toDateString();
 
         $enrolments = Enrolment::query()
             ->with(['term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room'])

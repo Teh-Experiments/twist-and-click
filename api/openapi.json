@@ -133,10 +133,7 @@
                                     "type": "object",
                                     "properties": {
                                         "message": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
+                                            "type": "string"
                                         },
                                         "confirm_required": {
                                             "type": "boolean"
@@ -584,11 +581,11 @@
                             }
                         }
                     },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -2480,82 +2477,6 @@
                 }
             }
         },
-        "/manager/system/https": {
-            "put": {
-                "operationId": "backup.https",
-                "summary": "Turns \"Force HTTPS\" on or off. Only from a page opened with https, so\nthe certificate is known to work: otherwise nobody could open the app",
-                "tags": [
-                    "Backup"
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "enabled": {
-                                        "type": "boolean"
-                                    }
-                                },
-                                "required": [
-                                    "enabled"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "enabled": {
-                                            "type": "boolean"
-                                        },
-                                        "in_file": {
-                                            "type": "boolean"
-                                        }
-                                    },
-                                    "required": [
-                                        "enabled",
-                                        "in_file"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    }
-                }
-            }
-        },
         "/manager/badges": {
             "get": {
                 "operationId": "badges.index",
@@ -3932,16 +3853,12 @@
                                                                             "recovery",
                                                                             null
                                                                         ]
-                                                                    },
-                                                                    "noticed_at": {
-                                                                        "type": "string"
                                                                     }
                                                                 },
                                                                 "required": [
                                                                     "id",
                                                                     "late",
-                                                                    "kept_because",
-                                                                    "noticed_at"
+                                                                    "kept_because"
                                                                 ]
                                                             }
                                                         },
@@ -4936,16 +4853,12 @@
                                                                                             "recovery",
                                                                                             null
                                                                                         ]
-                                                                                    },
-                                                                                    "noticed_at": {
-                                                                                        "type": "string"
                                                                                     }
                                                                                 },
                                                                                 "required": [
                                                                                     "id",
                                                                                     "late",
-                                                                                    "kept_because",
-                                                                                    "noticed_at"
+                                                                                    "kept_because"
                                                                                 ]
                                                                             },
                                                                             "my_spot": {
@@ -5409,16 +5322,12 @@
                                                                     "recovery",
                                                                     null
                                                                 ]
-                                                            },
-                                                            "noticed_at": {
-                                                                "type": "string"
                                                             }
                                                         },
                                                         "required": [
                                                             "id",
                                                             "late",
-                                                            "kept_because",
-                                                            "noticed_at"
+                                                            "kept_because"
                                                         ]
                                                     },
                                                     "my_spot": {
@@ -6225,9 +6134,6 @@
                                                                             "late": {
                                                                                 "type": "boolean"
                                                                             },
-                                                                            "noticed_at": {
-                                                                                "type": "string"
-                                                                            },
                                                                             "by_manager": {
                                                                                 "type": "boolean"
                                                                             },
@@ -6241,7 +6147,6 @@
                                                                         "required": [
                                                                             "id",
                                                                             "late",
-                                                                            "noticed_at",
                                                                             "by_manager",
                                                                             "no_show",
                                                                             "mine"
@@ -6598,9 +6503,6 @@
                                                 "teachers": {
                                                     "type": "integer"
                                                 },
-                                                "failed": {
-                                                    "type": "integer"
-                                                },
                                                 "mail_configured": {
                                                     "type": "boolean"
                                                 }
@@ -6608,7 +6510,6 @@
                                             "required": [
                                                 "sent",
                                                 "teachers",
-                                                "failed",
                                                 "mail_configured"
                                             ]
                                         },
@@ -7275,14 +7176,22 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Array of `DanceClassResource`",
+                        "description": "",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/DanceClassResource"
-                                    }
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/DanceClassResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -7317,6 +7226,21 @@
                 "tags": [
                     "DanceClass"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "confirm": {
+                                        "type": "boolean",
+                                        "default": false
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "409": {
                         "description": "",
@@ -7377,11 +7301,19 @@
                         }
                     },
                     "201": {
-                        "description": "`DanceClassResource`",
+                        "description": "",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/DanceClassResource"
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DanceClassResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -7414,7 +7346,7 @@
         "/manager/classes/{class}": {
             "put": {
                 "operationId": "classes.update",
-                "summary": "The day, time, length and room change from the date asked for (from),\nor from today; everything else changes at once, and the dates already held stay as they were. Changing the weekday\nor deactivating the class removes its future dates; deactivated, its\nstudents leave it. When any of the dates has absence notices, taken spots or an hour of its own, or someone would have two classes at\nonce, it is only saved once the manager confirms, after seeing it. With \"notify\", the students\nand teachers are told when the day, time, length or room\nchanges, and so is each teacher who is new in the class or leaves it. \"spots_freed\": students who gave back a spot in a class at the\nhour this one now has. \"today_at\": the hour today's class keeps, if another",
+                "summary": "The day, time, length and room change from the date asked for (from),\nor from today; everything else changes at once, and the dates already\nheld stay as they were. Changing the weekday or deactivating the class\nremoves its future dates; deactivated, its students leave it. When any of\nthe dates has absence notices, taken spots or an hour of its own, or\nsomeone would have two classes at once, it is only saved once the manager\nconfirms, after seeing it. With \"notify\", the students and teachers are\ntold when the day, time, length or room changes, and so is each teacher\nwho is new in the class or leaves it",
                 "tags": [
                     "DanceClass"
                 ],
@@ -7429,6 +7361,25 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "confirm": {
+                                        "type": "boolean",
+                                        "default": false
+                                    },
+                                    "notify": {
+                                        "type": "boolean",
+                                        "default": false
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "409": {
                         "description": "",
@@ -7803,6 +7754,22 @@
                         "description": "The class ID",
                         "schema": {
                             "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "confirm",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "notify",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
                         }
                     }
                 ],
@@ -8401,6 +8368,54 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/manager/system/demo-data": {
+            "delete": {
+                "operationId": "demoData.destroy",
+                "tags": [
+                    "DemoData"
+                ],
+                "parameters": [
+                    {
+                        "name": "current_password",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
                     },
                     "429": {
                         "description": "Too many requests",
@@ -9085,11 +9100,11 @@
                             }
                         }
                     },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -10335,8 +10350,7 @@
                                     "type": "object",
                                     "properties": {
                                         "message": {
-                                            "type": "string",
-                                            "const": "The student has already left this class. Deleting the enrolment also deletes its past classes from their records."
+                                            "type": "string"
                                         },
                                         "confirm_required": {
                                             "type": "boolean"
@@ -15739,6 +15753,435 @@
                 }
             }
         },
+        "/manager/system/mail": {
+            "put": {
+                "operationId": "mailAccount.update",
+                "summary": "Saves the school's email account. An empty server goes back to api/.env",
+                "tags": [
+                    "MailAccount"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "mail_host": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "mail_port": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 1,
+                                        "maximum": 65535
+                                    },
+                                    "mail_username": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "mail_password": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "mail_from_address": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "email",
+                                        "maxLength": 255
+                                    },
+                                    "mail_from_name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 120
+                                    },
+                                    "mail_hourly_limit": {
+                                        "type": "integer",
+                                        "description": "Most shared hosting allows 100 to 500 emails an hour.",
+                                        "minimum": 10,
+                                        "maximum": 5000
+                                    },
+                                    "mail_daily_limit": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "description": "For providers that count by day; empty for none.",
+                                        "minimum": 20,
+                                        "maximum": 50000
+                                    },
+                                    "current_password": {
+                                        "type": "string",
+                                        "description": "The school's mailbox is worth more than the app: a borrowed session is not enough."
+                                    }
+                                },
+                                "required": [
+                                    "current_password"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "version": {
+                                            "type": "string"
+                                        },
+                                        "updates": {
+                                            "type": "object",
+                                            "properties": {
+                                                "available": {
+                                                    "type": "boolean",
+                                                    "description": "Whether this install can check (a release with an update address) and the school allows it."
+                                                },
+                                                "enabled": {
+                                                    "type": "boolean"
+                                                },
+                                                "newer": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "version": {
+                                                            "type": "string"
+                                                        },
+                                                        "url": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "notes": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "needs_php": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "version",
+                                                        "url",
+                                                        "notes",
+                                                        "needs_php"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "available",
+                                                "enabled",
+                                                "newer"
+                                            ]
+                                        },
+                                        "source": {
+                                            "type": "object",
+                                            "description": "The \"Source code\" link, and the school's own address when it changed the code.",
+                                            "properties": {
+                                                "url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "own": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "url",
+                                                "own"
+                                            ]
+                                        },
+                                        "php": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "description": "Server details are not shown to demo visitors."
+                                        },
+                                        "database": {
+                                            "type": "object",
+                                            "properties": {
+                                                "driver": {
+                                                    "type": "string"
+                                                },
+                                                "version": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "pending_migrations": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "driver",
+                                                "version",
+                                                "pending_migrations"
+                                            ]
+                                        },
+                                        "mail": {
+                                            "type": "object",
+                                            "properties": {
+                                                "mailer": {
+                                                    "type": "string"
+                                                },
+                                                "configured": {
+                                                    "type": "boolean"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "source": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "app",
+                                                        "file"
+                                                    ]
+                                                },
+                                                "account": {
+                                                    "type": "object",
+                                                    "description": "The account saved in Settings; the password is never sent back.",
+                                                    "properties": {
+                                                        "mail_host": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "mail_port": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "mail_username": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "mail_from_address": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "mail_from_name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "mail_hourly_limit": {
+                                                            "type": "integer"
+                                                        },
+                                                        "mail_daily_limit": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "has_password": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "mail_host",
+                                                        "mail_port",
+                                                        "mail_username",
+                                                        "mail_from_address",
+                                                        "mail_from_name",
+                                                        "mail_hourly_limit",
+                                                        "mail_daily_limit",
+                                                        "has_password"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "mailer",
+                                                "configured",
+                                                "from",
+                                                "source",
+                                                "account"
+                                            ]
+                                        },
+                                        "demo_data": {
+                                            "type": "boolean"
+                                        },
+                                        "demo_own_students": {
+                                            "type": "integer",
+                                            "description": "The school's own students who lose their enrolments when the example goes."
+                                        },
+                                        "https": {
+                                            "type": "object",
+                                            "properties": {
+                                                "enabled": {
+                                                    "type": "boolean"
+                                                },
+                                                "available": {
+                                                    "type": "boolean",
+                                                    "description": "Apache install from the release zip: the app can write its .htaccess."
+                                                },
+                                                "secure": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "enabled",
+                                                "available",
+                                                "secure"
+                                            ]
+                                        },
+                                        "cron": {
+                                            "type": "object",
+                                            "description": "When the hosting's scheduled task (cron) last ran; null if never.",
+                                            "properties": {
+                                                "last_run": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "last_run"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "version",
+                                        "updates",
+                                        "source",
+                                        "php",
+                                        "database",
+                                        "mail",
+                                        "demo_data",
+                                        "demo_own_students",
+                                        "https",
+                                        "cron"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/manager/system/test-email": {
+            "post": {
+                "operationId": "mailAccount.test",
+                "summary": "Sends one to the manager who asks, right now, to see that the account works",
+                "tags": [
+                    "MailAccount"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "sent_to": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "sent_to"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/manager/managers": {
             "get": {
                 "operationId": "manager.index",
@@ -16106,50 +16549,6 @@
                             }
                         }
                     },
-                    "422": {
-                        "description": "An error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "This student is deactivated. Activate them first."
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "503": {
-                        "description": "An error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "The email could not be sent. Please contact the school."
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "429": {
                         "description": "Too many requests",
                         "content": {
@@ -16332,10 +16731,7 @@
                                     "type": "object",
                                     "properties": {
                                         "message": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
+                                            "type": "string"
                                         },
                                         "confirm_required": {
                                             "type": "boolean"
@@ -17659,7 +18055,7 @@
                                 "properties": {
                                     "name": {
                                         "type": "string",
-                                        "description": "What is not sent stays as it is: the menu sends only the language.",
+                                        "description": "The menu sends only the language.",
                                         "maxLength": 120
                                     },
                                     "email": {
@@ -21287,92 +21683,100 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "id": {
-                                            "type": "string"
-                                        },
-                                        "name": {
-                                            "type": "string"
-                                        },
-                                        "description": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "css": {
-                                            "type": "string"
-                                        },
-                                        "removable": {
-                                            "type": "boolean"
-                                        },
-                                        "preview": {
+                                        "data": {
                                             "type": "object",
                                             "properties": {
-                                                "stage": {
+                                                "id": {
                                                     "type": "string"
                                                 },
-                                                "brand": {
+                                                "name": {
                                                     "type": "string"
                                                 },
-                                                "page": {
+                                                "description": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "css": {
                                                     "type": "string"
                                                 },
-                                                "pastels": {
-                                                    "type": "array",
-                                                    "prefixItems": [
-                                                        {
-                                                            "type": "string"
-                                                        },
-                                                        {
-                                                            "type": "string"
-                                                        },
-                                                        {
-                                                            "type": "string"
-                                                        }
-                                                    ],
-                                                    "minItems": 3,
-                                                    "maxItems": 3
-                                                },
-                                                "dark_stage": {
-                                                    "type": "string"
-                                                },
-                                                "dark_page": {
-                                                    "type": "string"
-                                                },
-                                                "dark_brand": {
-                                                    "type": "string"
-                                                },
-                                                "font": {
-                                                    "type": "string"
-                                                },
-                                                "upper": {
+                                                "removable": {
                                                     "type": "boolean"
                                                 },
-                                                "corner": {
-                                                    "type": "string"
+                                                "preview": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "stage": {
+                                                            "type": "string"
+                                                        },
+                                                        "brand": {
+                                                            "type": "string"
+                                                        },
+                                                        "page": {
+                                                            "type": "string"
+                                                        },
+                                                        "pastels": {
+                                                            "type": "array",
+                                                            "prefixItems": [
+                                                                {
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "type": "string"
+                                                                }
+                                                            ],
+                                                            "minItems": 3,
+                                                            "maxItems": 3
+                                                        },
+                                                        "dark_stage": {
+                                                            "type": "string"
+                                                        },
+                                                        "dark_page": {
+                                                            "type": "string"
+                                                        },
+                                                        "dark_brand": {
+                                                            "type": "string"
+                                                        },
+                                                        "font": {
+                                                            "type": "string"
+                                                        },
+                                                        "upper": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "corner": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "stage",
+                                                        "brand",
+                                                        "page",
+                                                        "pastels",
+                                                        "dark_stage",
+                                                        "dark_page",
+                                                        "dark_brand",
+                                                        "font",
+                                                        "upper",
+                                                        "corner"
+                                                    ]
                                                 }
                                             },
                                             "required": [
-                                                "stage",
-                                                "brand",
-                                                "page",
-                                                "pastels",
-                                                "dark_stage",
-                                                "dark_page",
-                                                "dark_brand",
-                                                "font",
-                                                "upper",
-                                                "corner"
+                                                "id",
+                                                "name",
+                                                "description",
+                                                "css",
+                                                "removable",
+                                                "preview"
                                             ]
                                         }
                                     },
                                     "required": [
-                                        "id",
-                                        "name",
-                                        "description",
-                                        "css",
-                                        "removable",
-                                        "preview"
+                                        "data"
                                     ]
                                 }
                             }
@@ -22399,9 +22803,6 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
@@ -22633,15 +23034,10 @@
                                         "sent": {
                                             "type": "integer",
                                             "minimum": 0
-                                        },
-                                        "failed": {
-                                            "type": "integer",
-                                            "const": 0
                                         }
                                     },
                                     "required": [
-                                        "sent",
-                                        "failed"
+                                        "sent"
                                     ]
                                 }
                             }
@@ -23038,50 +23434,6 @@
                                     },
                                     "required": [
                                         "invitation_sent"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "An error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "This student is deactivated. Activate them first."
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "503": {
-                        "description": "An error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "The email could not be sent. Check the email account in Settings > Email and try again."
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
@@ -23641,11 +23993,11 @@
                             }
                         }
                     },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -24584,12 +24936,12 @@
                 }
             }
         },
-        "/manager/system/mail": {
+        "/manager/system/https": {
             "put": {
-                "operationId": "system.updateMail",
-                "summary": "Saves the school's email account. An empty server goes back to api/.env",
+                "operationId": "systemSwitches.https",
+                "summary": "Turns \"Force HTTPS\" on or off. Only from a page opened with https, so\nthe certificate is known to work: otherwise nobody could open the app",
                 "tags": [
-                    "System"
+                    "SystemSwitches"
                 ],
                 "requestBody": {
                     "required": true,
@@ -24598,72 +24950,12 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
-                                    "mail_host": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "maxLength": 255
-                                    },
-                                    "mail_port": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ],
-                                        "minimum": 1,
-                                        "maximum": 65535
-                                    },
-                                    "mail_username": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "maxLength": 255
-                                    },
-                                    "mail_password": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "maxLength": 255
-                                    },
-                                    "mail_from_address": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "format": "email",
-                                        "maxLength": 255
-                                    },
-                                    "mail_from_name": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "maxLength": 120
-                                    },
-                                    "mail_hourly_limit": {
-                                        "type": "integer",
-                                        "description": "Most shared hosting allows 100 to 500 emails an hour.",
-                                        "minimum": 10,
-                                        "maximum": 5000
-                                    },
-                                    "mail_daily_limit": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ],
-                                        "description": "For providers that count by day; empty for none.",
-                                        "minimum": 20,
-                                        "maximum": 50000
-                                    },
-                                    "current_password": {
-                                        "type": "string",
-                                        "description": "The school's mailbox is worth more than the app: a borrowed session is not enough."
+                                    "enabled": {
+                                        "type": "boolean"
                                     }
                                 },
                                 "required": [
-                                    "current_password"
+                                    "enabled"
                                 ]
                             }
                         }
@@ -24677,360 +24969,20 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "version": {
-                                            "type": "string"
-                                        },
-                                        "updates": {
-                                            "type": "object",
-                                            "properties": {
-                                                "available": {
-                                                    "type": "boolean",
-                                                    "description": "Whether this install can check (a release with an update address) and the school allows it."
-                                                },
-                                                "enabled": {
-                                                    "type": "boolean"
-                                                },
-                                                "newer": {
-                                                    "type": [
-                                                        "object",
-                                                        "null"
-                                                    ],
-                                                    "properties": {
-                                                        "version": {
-                                                            "type": "string"
-                                                        },
-                                                        "url": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "notes": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "needs_php": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "version",
-                                                        "url",
-                                                        "notes",
-                                                        "needs_php"
-                                                    ]
-                                                }
-                                            },
-                                            "required": [
-                                                "available",
-                                                "enabled",
-                                                "newer"
-                                            ]
-                                        },
-                                        "source": {
-                                            "type": "object",
-                                            "description": "The \"Source code\" link, and the school's own address when it changed the code.",
-                                            "properties": {
-                                                "url": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "own": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                }
-                                            },
-                                            "required": [
-                                                "url",
-                                                "own"
-                                            ]
-                                        },
-                                        "php": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ],
-                                            "description": "Server details are not shown to demo visitors."
-                                        },
-                                        "database": {
-                                            "type": "object",
-                                            "properties": {
-                                                "driver": {
-                                                    "type": "string"
-                                                },
-                                                "version": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "pending_migrations": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
-                                                }
-                                            },
-                                            "required": [
-                                                "driver",
-                                                "version",
-                                                "pending_migrations"
-                                            ]
-                                        },
-                                        "mail": {
-                                            "type": "object",
-                                            "properties": {
-                                                "mailer": {
-                                                    "type": "string"
-                                                },
-                                                "configured": {
-                                                    "type": "boolean"
-                                                },
-                                                "from": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                },
-                                                "source": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "app",
-                                                        "file"
-                                                    ]
-                                                },
-                                                "account": {
-                                                    "type": "object",
-                                                    "description": "The account saved in Settings; the password is never sent back.",
-                                                    "properties": {
-                                                        "mail_host": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "mail_port": {
-                                                            "type": [
-                                                                "integer",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "mail_username": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "mail_from_address": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "mail_from_name": {
-                                                            "type": [
-                                                                "string",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "mail_hourly_limit": {
-                                                            "type": "integer"
-                                                        },
-                                                        "mail_daily_limit": {
-                                                            "type": [
-                                                                "integer",
-                                                                "null"
-                                                            ]
-                                                        },
-                                                        "has_password": {
-                                                            "type": "boolean"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "mail_host",
-                                                        "mail_port",
-                                                        "mail_username",
-                                                        "mail_from_address",
-                                                        "mail_from_name",
-                                                        "mail_hourly_limit",
-                                                        "mail_daily_limit",
-                                                        "has_password"
-                                                    ]
-                                                }
-                                            },
-                                            "required": [
-                                                "mailer",
-                                                "configured",
-                                                "from",
-                                                "source",
-                                                "account"
-                                            ]
-                                        },
-                                        "demo_data": {
+                                        "enabled": {
                                             "type": "boolean"
                                         },
-                                        "demo_own_students": {
-                                            "type": "integer",
-                                            "description": "The school's own students who lose their enrolments when the example goes."
-                                        },
-                                        "https": {
-                                            "type": "object",
-                                            "properties": {
-                                                "enabled": {
-                                                    "type": "boolean"
-                                                },
-                                                "available": {
-                                                    "type": "boolean",
-                                                    "description": "Apache install from the release zip: the app can write its .htaccess."
-                                                },
-                                                "secure": {
-                                                    "type": "boolean"
-                                                }
-                                            },
-                                            "required": [
-                                                "enabled",
-                                                "available",
-                                                "secure"
-                                            ]
-                                        },
-                                        "cron": {
-                                            "type": "object",
-                                            "description": "When the hosting's scheduled task (cron) last ran; null if never.",
-                                            "properties": {
-                                                "last_run": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ]
-                                                }
-                                            },
-                                            "required": [
-                                                "last_run"
-                                            ]
+                                        "in_file": {
+                                            "type": "boolean"
                                         }
                                     },
                                     "required": [
-                                        "version",
-                                        "updates",
-                                        "source",
-                                        "php",
-                                        "database",
-                                        "mail",
-                                        "demo_data",
-                                        "demo_own_students",
-                                        "https",
-                                        "cron"
+                                        "enabled",
+                                        "in_file"
                                     ]
                                 }
                             }
                         }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    }
-                }
-            }
-        },
-        "/manager/system/test-email": {
-            "post": {
-                "operationId": "system.testEmail",
-                "tags": [
-                    "System"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "sent_to": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "sent_to"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    }
-                }
-            }
-        },
-        "/manager/system/demo-data": {
-            "delete": {
-                "operationId": "system.destroyDemoData",
-                "tags": [
-                    "System"
-                ],
-                "parameters": [
-                    {
-                        "name": "current_password",
-                        "in": "query",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No content"
                     },
                     "429": {
                         "description": "Too many requests",
@@ -25062,10 +25014,10 @@
         },
         "/manager/system/update-check": {
             "put": {
-                "operationId": "system.updateCheck",
+                "operationId": "systemSwitches.updateCheck",
                 "summary": "Turns the daily \"new version\" check on or off",
                 "tags": [
-                    "System"
+                    "SystemSwitches"
                 ],
                 "requestBody": {
                     "required": true,
@@ -25134,10 +25086,10 @@
         },
         "/manager/system/source": {
             "put": {
-                "operationId": "system.updateSource",
+                "operationId": "systemSwitches.updateSource",
                 "summary": "Saves where the school publishes its changed code. Empty goes back to this version's address",
                 "tags": [
-                    "System"
+                    "SystemSwitches"
                 ],
                 "requestBody": {
                     "required": true,
@@ -25554,50 +25506,6 @@
                                     },
                                     "required": [
                                         "invitation_sent"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "An error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "This student is deactivated. Activate them first."
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "503": {
-                        "description": "An error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                "The email could not be sent. Please contact the school."
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
@@ -26131,9 +26039,6 @@
                                                                             "late": {
                                                                                 "type": "boolean"
                                                                             },
-                                                                            "noticed_at": {
-                                                                                "type": "string"
-                                                                            },
                                                                             "by_manager": {
                                                                                 "type": "boolean"
                                                                             },
@@ -26147,7 +26052,6 @@
                                                                         "required": [
                                                                             "id",
                                                                             "late",
-                                                                            "noticed_at",
                                                                             "by_manager",
                                                                             "no_show",
                                                                             "mine"
@@ -28365,16 +28269,24 @@
                                 "schema": {
                                     "type": "object",
                                     "properties": {
-                                        "secret": {
-                                            "type": "string"
-                                        },
-                                        "uri": {
-                                            "type": "string"
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "secret": {
+                                                    "type": "string"
+                                                },
+                                                "uri": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "secret",
+                                                "uri"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "secret",
-                                        "uri"
+                                        "data"
                                     ]
                                 }
                             }
@@ -28755,10 +28667,7 @@
                                     "type": "object",
                                     "properties": {
                                         "message": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
+                                            "type": "string"
                                         },
                                         "confirm_required": {
                                             "type": "boolean"
@@ -29019,10 +28928,7 @@
                                     "type": "object",
                                     "properties": {
                                         "message": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
+                                            "type": "string"
                                         },
                                         "confirm_required": {
                                             "type": "boolean"
@@ -29941,9 +29847,6 @@
                         "type": "boolean",
                         "description": "They gave no notice: the teacher marked afterwards that they didn't come."
                     },
-                    "noticed_at": {
-                        "type": "string"
-                    },
                     "by_manager": {
                         "type": "boolean"
                     },
@@ -29975,7 +29878,6 @@
                     "id",
                     "user_id",
                     "late",
-                    "noticed_at",
                     "by_manager"
                 ],
                 "title": "AbsenceResource"
@@ -30637,7 +30539,8 @@
                     "role",
                     "starts_on",
                     "ends_on",
-                    "price_unit"
+                    "price_unit",
+                    "partner"
                 ],
                 "title": "EnrolmentResource"
             },
