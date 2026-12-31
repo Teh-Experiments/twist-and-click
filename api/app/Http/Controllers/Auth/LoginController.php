@@ -140,7 +140,8 @@ class LoginController extends Controller
         if ($device !== null) {
             PushDevice::query()->where('user_id', $request->user()?->id)->whereKey($device)->delete();
         }
-        Auth::guard('web')->logout();
+        // Only this browser: the others where they asked to stay logged in do.
+        Auth::guard('web')->logoutCurrentDevice();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

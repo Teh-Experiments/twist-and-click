@@ -66,13 +66,13 @@ export class StudentBadgesService {
   async togglePin(ref: string): Promise<void> {
     const board = this.board();
     if (!board) return;
-    const pinned = board.pinned.includes(ref)
-      ? board.pinned.filter((p) => p !== ref)
-      : [...board.pinned, ref];
+    const off = board.pinned.includes(ref);
+    const pinned = off ? board.pinned.filter((p) => p !== ref) : [...board.pinned, ref];
     // On screen at once, so a second pin before the answer adds to this one.
     this.pins.set(pinned);
     try {
-      await this.prefer({ pinned });
+      // Only this one: another device may have pinned others since.
+      await this.prefer(off ? { unpin: ref } : { pin: ref });
     } catch (err) {
       this.notify.error(err);
     }
@@ -84,7 +84,7 @@ export class StudentBadgesService {
     await this.prefer({ hidden });
   }
 
-  private async prefer(prefs: { pinned?: string[]; hidden?: boolean }): Promise<void> {
+  private async prefer(prefs: { pin?: string; unpin?: string; hidden?: boolean }): Promise<void> {
     const mine = this.asking();
     const data = await this.api.achievementPreferences(prefs);
     if (mine()) this.answer.set(data);

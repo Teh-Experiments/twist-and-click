@@ -26,6 +26,7 @@ import {
   settle,
   UNUSED,
   textOf,
+  later,
 } from '../../../../testing/providers';
 import { SessionRecapComponent } from '../../../shared/recaps/session-recap/session-recap.component';
 import { SessionDatesApiService } from '../../../core/session-dates-api.service';
@@ -112,8 +113,9 @@ describe('SessionDetailComponent', () => {
     expect(api.addVisitor).toHaveBeenCalledWith(100, visiting);
     expect(notify.success).toHaveBeenCalledWith('visitors.added');
     expect(api.get).toHaveBeenCalledTimes(2);
+    // Closed without an answer: it may have been saved all the same.
     await click('visitors.add');
-    expect(api.get).toHaveBeenCalledTimes(2);
+    expect(api.get).toHaveBeenCalledTimes(3);
     await click('visitors.remove');
     expect(api.removeVisitor).toHaveBeenCalledWith(80);
     await click('visitors.remove');
@@ -290,6 +292,23 @@ describe('SessionDetailComponent', () => {
     expect(api.get).toHaveBeenLastCalledWith(99);
   });
 
+  it('lets nothing be done to the last date while the next one is on its way', async () => {
+    const { fixture, el, api } = await render();
+    const still = () => {
+      const roster = el.querySelector<HTMLElement>('app-session-roster')!;
+      return !!roster.inert || !!roster.closest<HTMLElement>('.page-main')?.parentElement!.inert;
+    };
+    expect(still()).toBe(false);
+    const next = later<{ data: ReturnType<typeof sessionDetail> }>();
+    api.get.mockReturnValueOnce(next.promise);
+    fixture.componentRef.setInput('id', '101');
+    await settle(fixture);
+    expect(still()).toBe(true);
+    next.resolve({ data: sessionDetail({ id: 101 }) });
+    await settle(fixture);
+    expect(still()).toBe(false);
+  });
+
   it('shows who is coming by role, who covers a spot and who is not coming', async () => {
     const { el, api } = await render();
     expect(api.get).toHaveBeenCalledWith(100);
@@ -392,6 +411,16 @@ describe('SessionDetailComponent', () => {
     const over = await render(sessionDetail({ ...off, ...past }));
     await over.page.restore();
     expect(over.api.update).toHaveBeenCalledWith(100, { status: 'scheduled' });
+  });
+
+  it('has no menu beside its buttons on a date that a holiday calls off, which it would leave empty', async () => {
+    const off = { status: 'cancelled' as const, cancel_reason: 'holiday' as const };
+    const { el } = await render(sessionDetail(off));
+    expect(el.querySelector('button[aria-label="nav.more"]')!.className).toContain('xl:hidden');
+    TestBed.resetTestingModule();
+    const usual = await render();
+    const more = usual.el.querySelector('button[aria-label="nav.more"]')!;
+    expect(more.className).not.toContain('xl:hidden');
   });
 
   it('offers to cancel for good a date with its own time that a holiday calls off', async () => {

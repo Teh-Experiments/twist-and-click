@@ -50,6 +50,15 @@ describe('AbsenceListComponent', () => {
     expect(textOf(el)).not.toContain('absences.lateShort');
   });
 
+  it('says that a notice inside a pause counts for nothing, not that it was in time', () => {
+    const { fixture, el, host } = render();
+    host.absences.set([absence({ paused: true })]);
+    fixture.detectChanges();
+    expect(textOf(el)).toContain('absences.pausedShort');
+    expect(textOf(el)).toContain('absences.pausedHelp');
+    expect(textOf(el)).not.toContain('absences.inTimeShort');
+  });
+
   it('links to the recap video of the dates that have one', () => {
     const { el } = render();
     expect(el.querySelector('[data-testid="watch-recap"]')!.getAttribute('href')).toBe(

@@ -103,6 +103,7 @@ export class EnrolmentsComponent {
   protected readonly classes = computed<ClassWithCounts[]>(() => this.overview.value() ?? []);
   protected readonly students = computed<Student[]>(() => this.setup.value()?.students ?? []);
   protected readonly failed = computed(() => this.setup.failed() || this.overview.failed());
+  protected readonly error = computed(() => this.setup.error() ?? this.overview.error());
   /** Panels opened at least once; their roster stays loaded. */
   protected opened = new Set<number>();
   /** How often each class opened has changed: its roster and waiting list load again with the number. */

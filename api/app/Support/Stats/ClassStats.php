@@ -13,8 +13,8 @@ use App\Models\User;
 use App\Support\Attendance\AttendanceCache;
 use App\Support\Attendance\OpenSpots;
 use App\Support\Attendance\Rosters;
-use App\Support\Schedule\PastTimes;
 use App\Support\Schedule\SchoolClock;
+use App\Support\Schedule\TermTimes;
 use Carbon\CarbonImmutable;
 
 /**
@@ -28,7 +28,7 @@ class ClassStats
         private readonly Rosters $rosters,
         private readonly OpenSpots $spots,
         private readonly AttendanceCache $cache,
-        private readonly PastTimes $past,
+        private readonly TermTimes $past,
     ) {}
 
     /**

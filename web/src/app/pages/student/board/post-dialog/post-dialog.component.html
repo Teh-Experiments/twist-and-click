@@ -5,7 +5,7 @@
   </p>
 </div>
 @if (options.failed()) {
-  <app-load-failed inline (retry)="options.reload()" />
+  <app-load-failed inline [error]="options.error()" (retry)="options.reload()" />
 } @else if (!options.value()) {
   <app-list-skeleton [count]="2" />
 } @else {

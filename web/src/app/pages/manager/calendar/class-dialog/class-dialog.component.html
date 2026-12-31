@@ -9,7 +9,7 @@
   </p>
 </div>
 @if (choices.failed()) {
-  <app-load-failed (retry)="choices.reload()" />
+  <app-load-failed [error]="choices.error()" (retry)="choices.reload()" />
 } @else if (!choices.value()) {
   <app-list-skeleton [count]="3" />
 } @else {
@@ -90,7 +90,7 @@
             />
           </button>
         } @else if (teachers.failed()) {
-          <app-load-failed inline (retry)="teachers.reload()" />
+          <app-load-failed inline [error]="teachers.error()" (retry)="teachers.reload()" />
         } @else if (teachers.value()) {
           <p class="text-muted-foreground text-sm">{{ 'timetable.noTeachers' | translate }}</p>
         }

@@ -70,7 +70,7 @@ export class StudentApiService {
   /** Their badges; asking also works out what they have earned by now. */
   achievements = () => this.http.get<Achievements>('student/achievements');
   achievementsSeen = () => this.http.post('student/achievements/seen');
-  achievementPreferences = (body: { hidden?: boolean; pinned?: string[] }) =>
+  achievementPreferences = (body: { hidden?: boolean; pin?: string; unpin?: string }) =>
     this.http.put<Achievements>('student/achievements/preferences', body);
   /** Their own goal of classes for a term, the one running; null takes it away. */
   setGoal = (termId: number, classes: number | null) =>

@@ -110,6 +110,7 @@ class EveryEmail
             'class moved, one day' => (new SessionMoved($first, $times, ['start' => '20:30', 'end' => '21:30', 'room' => 'Attic'], 'Just this once.'))->opening('student'),
             'timetable, new time' => new ScheduleChanged($this->class, $weekly, ['starts_at' => '19:30', 'duration_minutes' => 75] + $weekly, '2027-02-02'),
             'timetable, new day' => new ScheduleChanged($this->class, $weekly, ['weekday' => 4] + $weekly, '2027-02-04'),
+            'timetable, new day, to a teacher' => new ScheduleChanged($this->class, $weekly, ['weekday' => 4] + $weekly, '2027-02-04', teaching: true),
             'timetable, new day, a date less' => new ScheduleChanged($this->class, $weekly, ['weekday' => 4] + $weekly, '2027-02-04', ['2027-02-02']),
             'timetable, new day, dates less' => new ScheduleChanged($this->class, $weekly, ['weekday' => 1] + $weekly, '2027-02-08', ['2027-02-02', '2027-02-09']),
             'timetable, class not started' => new ScheduleChanged($this->class, null, $weekly, '2027-01-12'),

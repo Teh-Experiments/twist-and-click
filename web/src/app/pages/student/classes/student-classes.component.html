@@ -121,7 +121,11 @@
 
     <app-school-contact />
   } @else if (loaded.failed()) {
-    <app-load-failed [title]="'myClasses.failed' | translate" (retry)="loaded.reload()" />
+    <app-load-failed
+      [title]="'myClasses.failed' | translate"
+      [error]="loaded.error()"
+      (retry)="loaded.reload()"
+    />
   } @else {
     <app-list-skeleton [count]="3" />
   }

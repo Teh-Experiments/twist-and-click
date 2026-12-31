@@ -46,6 +46,11 @@ export class OutboxCardComponent {
   );
   protected readonly action = actionRunner(() => this.outbox.reload());
 
+  /** An email has just been sent from elsewhere on the page. */
+  reload(): Promise<void> {
+    return this.outbox.reload();
+  }
+
   async retry(): Promise<void> {
     await this.action.run(async () => {
       const { retried } = await this.api.retryOutbox();

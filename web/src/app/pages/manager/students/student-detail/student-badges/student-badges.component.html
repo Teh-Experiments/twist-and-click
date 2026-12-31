@@ -1,5 +1,5 @@
 @if (badges.failed()) {
-  <app-load-failed (retry)="badges.reload()" />
+  <app-load-failed [error]="badges.error()" (retry)="badges.reload()" />
 } @else if (board(); as b) {
   <section data-testid="student-badges">
     <div class="mb-3 flex flex-wrap items-end justify-between gap-3 ps-1">

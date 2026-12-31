@@ -27,7 +27,7 @@
   </app-page-header>
 
   @if (failed()) {
-    <app-load-failed (retry)="retry()" />
+    <app-load-failed [error]="error()" (retry)="retry()" />
   } @else if (setup.value() && !terms().length) {
     <app-empty icon="iconoirCalendar" [title]="'enrolments.noTerms' | translate">
       <a hlmBtn variant="outline" routerLink="/manager/setup">{{ 'nav.setup' | translate }}</a>

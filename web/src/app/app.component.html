@@ -1,4 +1,10 @@
-<router-outlet />
+@if (session.unknown(); as error) {
+  <main class="mx-auto flex min-h-dvh max-w-md items-center px-4">
+    <app-load-failed class="w-full" [error]="error" (retry)="again()" />
+  </main>
+} @else {
+  <router-outlet />
+}
 <!-- Out of the first download: toasts raised before it shows wait for it. -->
 @defer (on idle) {
   <hlm-toaster

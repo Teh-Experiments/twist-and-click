@@ -31,6 +31,7 @@ export class ManagersTabComponent {
   private readonly session = inject(SessionService);
   private readonly translate = inject(TranslateService);
   private readonly action = actionRunner(() => this.managers.reload());
+  protected readonly busy = this.action.busy;
 
   protected readonly managers = loader(async () => (await this.api.managers()).data);
 

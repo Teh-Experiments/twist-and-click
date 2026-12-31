@@ -77,6 +77,7 @@ export class CalendarComponent implements OnInit {
     return { classes, disciplines, rooms, terms };
   });
   protected readonly failed = computed(() => this.week.failed() || this.setup.failed());
+  protected readonly error = computed(() => this.week.error() ?? this.setup.error());
   /** Whether the week shown is still on its way, so its days are not taken for empty ones. */
   protected readonly waiting = computed(
     () => this.week.value()?.from !== this.shown.start() || !this.setup.value(),

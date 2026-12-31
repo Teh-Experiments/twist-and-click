@@ -12,7 +12,7 @@ import { PartnerLineComponent } from '../../partners/partner-line/partner-line.c
 import { countKey } from '../../labels.utils';
 import { UI } from '../../ui.imports';
 import { RosterVisitorComponent } from './roster-visitor/roster-visitor.component';
-import { rosterColumns } from './session-roster.utils';
+import { rosterColumns, toldAbsence } from './session-roster.utils';
 
 /**
  * Who is coming to a class date, in a column per role with those covering an
@@ -57,7 +57,9 @@ export class SessionRosterComponent {
   protected readonly columns = computed(() => rosterColumns(this.session()));
   /** Not held: nobody is coming, and the notices don't count. */
   protected readonly cancelled = computed(() => this.session().status === 'cancelled');
-  protected readonly absent = computed(() => this.session().students.filter((st) => st.absence));
+  protected readonly absent = computed(() =>
+    this.session().students.filter((st) => toldAbsence(this.session(), st)),
+  );
 
   protected readonly onPause = computed(
     () => new Set(this.session().paused.map((st) => st.user_id)),

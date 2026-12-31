@@ -148,6 +148,7 @@ return [
     'spot_busy_body' => 'L\'école a modifié ses cours et vous en avez maintenant un autre à l\'heure de :class, :when. La place que vous alliez y prendre n\'est plus la vôtre : nous ne vous y attendons pas.',
     'schedule_off' => 'Cette séance n\'a plus lieu : :dates.|Ces séances n\'ont plus lieu : :dates.',
     'schedule_notices' => 'Si vous aviez signalé que vous ne pouviez pas venir à l\'une des dates qui changent, cette absence ne compte plus, ni le rattrapage qu\'elle vous donnait. Si vous ne pouvez pas venir non plus le nouveau jour, signalez-le à nouveau dans l\'application.',
+    'schedule_notices_teacher' => 'Si vous aviez signalé que vous ne pouviez pas donner le cours à l\'une des dates qui changent, cela ne compte plus. Si vous ne pouvez pas non plus le nouveau jour, signalez-le à nouveau dans l\'application.',
     'moved_subject' => 'Changement : :class, :date',
     'moved_title' => 'Votre cours change ce jour-là uniquement',
     'moved_body' => 'Le cours :class du :date change. Les autres semaines restent les mêmes.',

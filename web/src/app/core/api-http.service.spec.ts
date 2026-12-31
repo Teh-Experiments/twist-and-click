@@ -46,6 +46,61 @@ describe('ApiHttpService', () => {
     ],
   ]);
 
+  describe('the same change again', () => {
+    function start() {
+      TestBed.configureTestingModule({ providers: [provideTestApp()] });
+      return {
+        api: TestBed.inject(ApiHttpService),
+        calls: TestBed.inject(HttpTestingController),
+      };
+    }
+
+    it('is sent once while the first is on its way, and both get its answer', async () => {
+      const { api, calls } = start();
+      const both = [
+        api.post('badges/1/awards', { ids: [1] }),
+        api.post('badges/1/awards', { ids: [1] }),
+      ];
+      calls.expectOne('api/badges/1/awards').flush({ id: 7 });
+      expect(await Promise.all(both)).toEqual([{ id: 7 }, { id: 7 }]);
+
+      // Answered: this time it is meant.
+      const again = api.post('badges/1/awards', { ids: [1] });
+      calls.expectOne('api/badges/1/awards').flush({ id: 8 });
+      expect(await again).toEqual({ id: 8 });
+    });
+
+    it('can be tried again once it has failed', async () => {
+      const { api, calls } = start();
+      const both = [api.put('rooms/1'), api.put('rooms/1')];
+      calls.expectOne('api/rooms/1').error(new ProgressEvent('error'));
+      expect((await Promise.allSettled(both)).map((r) => r.status)).toEqual([
+        'rejected',
+        'rejected',
+      ]);
+      void api.put('rooms/1');
+      calls.expectOne('api/rooms/1');
+    });
+
+    it('is another one when something else was asked of it in between, or it says something else', () => {
+      const { api, calls } = start();
+      void api.put('alerts/1', { on: true });
+      void api.put('alerts/1', { on: false });
+      void api.put('alerts/1', { on: true });
+      expect(calls.match('api/alerts/1').map((c) => c.request.body.on)).toEqual([
+        true,
+        false,
+        true,
+      ]);
+      void api.post('visits', { name: 'A' });
+      void api.post('visits', { name: 'B' });
+      expect(calls.match('api/visits')).toHaveLength(2);
+      void api.get('visits');
+      void api.get('visits');
+      expect(calls.match('api/visits')).toHaveLength(2);
+    });
+  });
+
   describe('download', () => {
     function start() {
       TestBed.configureTestingModule({ providers: [provideTestApp()] });

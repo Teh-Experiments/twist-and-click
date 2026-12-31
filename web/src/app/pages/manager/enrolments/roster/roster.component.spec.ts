@@ -21,6 +21,7 @@ import {
   submit,
   textOf,
   UNUSED,
+  later,
 } from '../../../../../testing/providers';
 import { CouplesService } from '../../../../shared/partners/couples.service';
 import { RosterComponent } from './roster.component';
@@ -193,6 +194,23 @@ describe('RosterComponent', () => {
       role: 'leader',
     });
     expect(host.changes).toBe(1);
+  });
+
+  it('keeps whoever is looked for while another is being added', async () => {
+    const { fixture, el, api } = await render();
+    type(el, 'i');
+    await settle(fixture);
+    clickButton(el, 'Iván Sanz');
+    await settle(fixture);
+    choose(el, 'form app-select', 'roles.leader');
+    const saving = later<unknown>();
+    api.enrol.mockReturnValueOnce(saving.promise as never);
+    submit(el);
+    fixture.detectChanges();
+    type(el, 'Inés');
+    saving.resolve({});
+    await settle(fixture);
+    expect(el.querySelector<HTMLInputElement>('form input')!.value).toBe('Inés');
   });
 
   it('starts from the role they usually dance, and asks for one when it is not known', async () => {

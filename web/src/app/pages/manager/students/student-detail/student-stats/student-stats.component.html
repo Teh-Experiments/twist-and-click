@@ -12,7 +12,7 @@
   </div>
 
   @if (failed()) {
-    <app-load-failed (retry)="retry()" />
+    <app-load-failed [error]="error()" (retry)="retry()" />
   } @else if (stats(); as st) {
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" [class.opacity-60]="loading()">
       <app-number-tile

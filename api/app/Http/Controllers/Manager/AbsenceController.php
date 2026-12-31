@@ -10,6 +10,7 @@ use App\Models\ClassSession;
 use App\Models\RecoveryUse;
 use App\Models\User;
 use App\Rules\PersonRules;
+use App\Support\Attendance\Absences;
 use App\Support\Attendance\NotComing;
 use App\Support\Attendance\NoticeRemoval;
 use App\Support\Attendance\Recoveries;
@@ -22,7 +23,7 @@ use Illuminate\Http\Response;
 /** Managers record notices given by phone or in person, remove them, and see a student's history. */
 class AbsenceController extends Controller
 {
-    public function __construct(private readonly NotComing $notComing, private readonly Recoveries $recoveries) {}
+    public function __construct(private readonly NotComing $notComing, private readonly Absences $absences, private readonly Recoveries $recoveries) {}
 
     /**
      * @response JsonResponse<array{data: AbsenceResource}, 201>
@@ -57,7 +58,7 @@ class AbsenceController extends Controller
      * A student's notices, newest session first, with the recoveries earned.
      *
      * @response array{
-     *   data: list<AbsenceResource&array{session: SessionResource, deadline: string, can_withdraw: bool}>,
+     *   data: list<AbsenceResource&array{session: SessionResource, deadline: string, can_withdraw: bool, paused: bool}>,
      *   recoveries: int,
      *   recoveries_earned: int,
      *   recoveries_used: int,
@@ -76,16 +77,8 @@ class AbsenceController extends Controller
      */
     public function forStudent(Request $request, User $student): JsonResponse
     {
-        $absences = $student->absences()
-            ->with(SessionResource::withSession())
-            ->join('class_sessions', 'class_sessions.id', '=', 'absences.class_session_id')
-            ->orderByDesc('class_sessions.starts_at')
-            ->select('absences.*')
-            ->limit(200)
-            ->get();
-
         return response()->json([
-            'data' => AbsenceResource::collection($absences),
+            'data' => AbsenceResource::collection($this->absences->listed($student, 200)),
             ...$this->recoveries->summary($student),
         ]);
     }

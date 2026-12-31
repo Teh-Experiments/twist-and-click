@@ -57,6 +57,11 @@ export class TeacherSessionComponent {
     { keep: true, whenBack: true },
   );
   protected readonly detail = computed(() => this.loaded.value() ?? null);
+  /** On the way to another date: what is on screen is still the last one, so nothing on it can be used. */
+  protected readonly stepping = computed(() => {
+    const s = this.detail();
+    return !!s && s.id !== Number(this.id());
+  });
   private readonly action = actionRunner(() => this.loaded.reload());
   protected readonly busy = this.action.busy;
 
@@ -79,8 +84,9 @@ export class TeacherSessionComponent {
   /** Someone comes to this date only, without an account. */
   async addVisitor(): Promise<void> {
     const s = this.detail()!;
-    if (!(await this.visitors.add(s, (visitor) => this.api.addVisitor(s.id, visitor)))) return;
-    this.notify.success('visitors.added');
+    if (await this.visitors.add(s, (visitor) => this.api.addVisitor(s.id, visitor)))
+      this.notify.success('visitors.added');
+    // Without a yes too: the answer may have been lost, and they are on the list.
     await this.loaded.reload();
   }
 

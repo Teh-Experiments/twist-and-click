@@ -16,11 +16,19 @@ export interface RoleColumn {
 }
 
 /**
+ * Whether a student is among those not coming. Nobody missed a class that was
+ * cancelled after all, so a "Didn't come" doesn't count there.
+ */
+export function toldAbsence(s: RosterSession, st: RosterStudent): boolean {
+  return !!st.absence && !(s.status === 'cancelled' && st.absence.no_show);
+}
+
+/**
  * Coming students in a column per role, with those covering an open spot
  * inside the role they took and the visitors in theirs. Classes without partner roles get one column.
  */
 export function rosterColumns(s: RosterSession): RoleColumn[] {
-  const coming = s.students.filter((st) => !st.absence);
+  const coming = s.students.filter((st) => !toldAbsence(s, st));
   if (!s.class.discipline.partnered) {
     return [
       {

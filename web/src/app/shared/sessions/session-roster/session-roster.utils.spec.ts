@@ -1,5 +1,5 @@
 import { classSummary, sessionDetail, visitor } from '../../../../testing/fixtures';
-import { rosterColumns } from './session-roster.utils';
+import { rosterColumns, toldAbsence } from './session-roster.utils';
 
 describe('rosterColumns', () => {
   it('puts coming students in a column per role, with those covering spots', () => {
@@ -44,5 +44,19 @@ describe('rosterColumns', () => {
     expect(cols.length).toBe(1);
     expect(cols[0].students.length).toBe(4);
     expect(cols[0].covering.length).toBe(1);
+  });
+});
+
+describe('toldAbsence', () => {
+  const [st] = sessionDetail().students;
+  const missed = { ...st, absence: { id: 1, late: true, no_show: true } };
+  const told = { ...st, absence: { id: 1, late: false, no_show: false } };
+
+  it('says who is not coming, but no "Didn\'t come" on a date cancelled after all', () => {
+    const held = sessionDetail();
+    const off = sessionDetail({ status: 'cancelled' });
+    expect(toldAbsence(held, { ...st, absence: null })).toBe(false);
+    expect([toldAbsence(held, missed), toldAbsence(held, told)]).toEqual([true, true]);
+    expect([toldAbsence(off, missed), toldAbsence(off, told)]).toEqual([false, true]);
   });
 });

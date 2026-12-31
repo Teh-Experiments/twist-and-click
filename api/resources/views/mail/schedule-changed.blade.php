@@ -13,8 +13,8 @@
 {{ $gone }}
 
 @endif
-@if ($moved)
-{{ __('mail.schedule_notices') }}
+@if ($notices)
+{{ $notices }}
 @endif
 
 <x-mail::button :url="$url">

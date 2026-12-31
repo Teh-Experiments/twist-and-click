@@ -20,7 +20,7 @@
       <app-full-class [danceClass]="selected()" />
     </div>
     @if (classes.failed()) {
-      <app-load-failed (retry)="classes.reload()" />
+      <app-load-failed [error]="classes.error()" (retry)="classes.reload()" />
     }
     @if (selected()?.discipline?.partnered) {
       <div hlmField>

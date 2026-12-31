@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { NotifyService } from '../core/notify.service';
 import { SchoolClockService } from '../core/school-clock.service';
+import { isGone } from './is-gone.utils';
 
 /** What a page loads, and how it is going. */
 export interface Loader<T> {
@@ -39,6 +40,9 @@ interface LoaderOptions {
  * What was on screen goes when `params` changes, since it is about something
  * else; with `keep` it stays until the new answer comes. `params` should give a
  * plain value (an id, a date), since any new object loads again.
+ *
+ * What the server no longer has (deleted, or not theirs to see any more) goes
+ * from the screen too when it is asked for again.
  *
  * With `whenBack` it also loads again when they come back to the app or open a
  * notification: for the pages notifications open, never for one with a form
@@ -79,7 +83,7 @@ export function loader<P, T>(
     } catch (err) {
       if (turn !== last) return;
       // What is on screen is still about the right thing, only not the latest.
-      if (again && value() !== undefined) {
+      if (again && value() !== undefined && !isGone(err)) {
         if (!quietly) notify.error(err);
       } else {
         value.set(undefined);

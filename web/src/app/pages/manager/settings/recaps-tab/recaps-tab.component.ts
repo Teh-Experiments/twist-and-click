@@ -8,6 +8,7 @@ import { SessionService } from '../../../../core/session.service';
 import { formatBytes } from '../../../../shared/bytes.utils';
 import { FORM } from '../../../../shared/form.imports';
 import { sendFormOrNotify } from '../../../../shared/forms/form-errors.utils';
+import { resetToSaved } from '../../../../shared/forms/keep-typed.utils';
 import { SelectOption } from '../../../../shared/forms/select/select.component';
 import { UI } from '../../../../shared/ui.imports';
 import { changesOf } from '../../../../shared/changes.utils';
@@ -65,8 +66,9 @@ export class RecapsTabComponent {
     submission: {
       action: (f) =>
         sendFormOrNotify(f, this.notify, async () => {
-          const saved = await this.api.save(changesOf(this.model(), formOf(this.settings())));
-          f().reset(formOf(saved));
+          const sent = this.model();
+          const saved = await this.api.save(changesOf(sent, formOf(this.settings())));
+          resetToSaved(f, sent, formOf(saved));
           this.saved.emit(saved);
           await this.session.load();
           this.notify.success('common.saved');

@@ -25,7 +25,7 @@
     <app-field-error [field]="form.period" />
   </div>
   @if (limits.failed()) {
-    <app-load-failed inline (retry)="limits.reload()" />
+    <app-load-failed inline [error]="limits.error()" (retry)="limits.reload()" />
   } @else if (limits.value()?.length) {
     <details
       #list

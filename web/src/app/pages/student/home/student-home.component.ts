@@ -86,6 +86,7 @@ export class StudentHomeComponent {
   );
   private readonly partnersAsked = signal(false);
   protected readonly failed = computed(() => this.enrolled.failed() || this.ahead.failed());
+  protected readonly error = computed(() => this.enrolled.error() ?? this.ahead.error());
   protected readonly loaded = computed(
     () =>
       !!this.enrolled.value() &&

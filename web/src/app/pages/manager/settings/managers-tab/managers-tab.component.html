@@ -10,7 +10,11 @@
     </button>
   </div>
   @if (managers.failed()) {
-    <app-load-failed class="px-5 pb-5 sm:px-6" (retry)="managers.reload()" />
+    <app-load-failed
+      class="px-5 pb-5 sm:px-6"
+      [error]="managers.error()"
+      (retry)="managers.reload()"
+    />
   } @else if (!managers.value()) {
     <div class="px-5 pb-5 sm:px-6"><app-list-skeleton [count]="2" /></div>
   } @else {
@@ -35,7 +39,7 @@
           @if (!m.is_me) {
             <div class="flex flex-wrap gap-2">
               @if (m.active && (m.invitation_pending || m.never_invited)) {
-                <button hlmBtn variant="outline" size="sm" (click)="invite(m)">
+                <button hlmBtn variant="outline" size="sm" [disabled]="busy()" (click)="invite(m)">
                   {{
                     (m.never_invited ? 'students.sendInvitation' : 'students.resendInvite')
                       | translate
@@ -43,11 +47,23 @@
                 </button>
               }
               @if (m.active) {
-                <button hlmBtn variant="ghost" size="sm" (click)="setActive(m, false)">
+                <button
+                  hlmBtn
+                  variant="ghost"
+                  size="sm"
+                  [disabled]="busy()"
+                  (click)="setActive(m, false)"
+                >
                   {{ 'managers.deactivate' | translate }}
                 </button>
               } @else {
-                <button hlmBtn variant="outline" size="sm" (click)="setActive(m, true)">
+                <button
+                  hlmBtn
+                  variant="outline"
+                  size="sm"
+                  [disabled]="busy()"
+                  (click)="setActive(m, true)"
+                >
                   {{ 'managers.reactivate' | translate }}
                 </button>
                 <app-erase-person [user]="m" (done)="managers.reload()" />

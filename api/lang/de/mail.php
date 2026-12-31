@@ -148,6 +148,7 @@ return [
     'spot_busy_body' => 'Die Schule hat ihre Kurse geändert, und du hast jetzt einen anderen zur Zeit von :class am :when. Der Platz, den du dort übernehmen wolltest, ist nicht mehr deiner: Wir erwarten dich dort nicht.',
     'schedule_off' => 'Dieser Termin findet nicht mehr statt: :dates.|Diese Termine finden nicht mehr statt: :dates.',
     'schedule_notices' => 'Wenn du dich für einen der geänderten Termine schon abgemeldet hattest, zählt diese Abmeldung nicht mehr und der Nachholtermin dafür auch nicht. Kannst du am neuen Tag auch nicht, melde dich bitte in der App noch einmal ab.',
+    'schedule_notices_teacher' => 'Wenn du gesagt hattest, dass du an einem der geänderten Termine nicht unterrichten kannst, zählt das nicht mehr. Kannst du am neuen Tag auch nicht, sag uns bitte in der App noch einmal Bescheid.',
     'moved_subject' => 'Änderung bei :class: :date',
     'moved_title' => 'Dein Kurs ändert sich nur an diesem Tag',
     'moved_body' => ':class am :date ändert sich. Alle anderen Wochen bleiben gleich.',

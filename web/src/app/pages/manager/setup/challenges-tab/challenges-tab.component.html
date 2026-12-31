@@ -10,7 +10,7 @@
     </button>
   </div>
   @if (list.failed()) {
-    <app-load-failed class="px-5 pb-5 sm:px-6" (retry)="list.reload()" />
+    <app-load-failed class="px-5 pb-5 sm:px-6" [error]="list.error()" (retry)="list.reload()" />
   } @else if (!list.value()) {
     <div class="px-5 pb-5 sm:px-6"><app-list-skeleton [count]="2" /></div>
   } @else if (!rows().length) {

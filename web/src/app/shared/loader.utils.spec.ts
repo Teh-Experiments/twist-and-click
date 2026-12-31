@@ -1,5 +1,6 @@
 import { Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { notFoundError } from '../../testing/auth.fixtures';
 import { mockNotify, provideTestApp, settle } from '../../testing/providers';
 import { SchoolClockService } from '../core/school-clock.service';
 import { Loader, loader } from './loader.utils';
@@ -8,13 +9,13 @@ import { Loader, loader } from './loader.utils';
 interface Request {
   week: number;
   answer: (value: string) => void;
-  fail: () => void;
+  fail: (err?: unknown) => void;
 }
 
 let requests: Request[] = [];
 const load = (week: number) =>
   new Promise<string>((resolve, reject) =>
-    requests.push({ week, answer: resolve, fail: () => reject(new Error('x')) }),
+    requests.push({ week, answer: resolve, fail: (err = new Error('x')) => reject(err) }),
   );
 
 @Component({ template: '' })
@@ -124,6 +125,16 @@ describe('loader', () => {
     await settle(fixture);
     expect([data.value(), data.failed()]).toEqual(['one', false]);
     expect(notify.error).toHaveBeenCalled();
+  });
+
+  it('takes off the screen what is not there any more, or not theirs to see', async () => {
+    const { fixture, data } = render();
+    requests[0].answer('one');
+    await settle(fixture);
+    data.reload();
+    requests[1].fail(notFoundError);
+    await settle(fixture);
+    expect([data.value(), data.failed(), data.error()]).toEqual([undefined, true, notFoundError]);
   });
 
   it('can keep the old answer until the new one, but not when that fails', async () => {

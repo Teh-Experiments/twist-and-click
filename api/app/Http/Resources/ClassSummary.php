@@ -6,7 +6,7 @@ use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Room;
 use App\Models\Term;
-use App\Support\Schedule\PastTimes;
+use App\Support\Schedule\TermTimes;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -34,10 +34,10 @@ class ClassSummary extends JsonResource
         return new self($date->danceClass, $date);
     }
 
-    /** With the day, time and room it had in that term, if the term is over. */
+    /** With the day, time and room it had in that term, or will have. */
     public static function in(DanceClass $class, Term $term): self
     {
-        return new self(app(PastTimes::class)->of($class, $term));
+        return new self(app(TermTimes::class)->of($class, $term));
     }
 
     /** @return array<string, mixed> */

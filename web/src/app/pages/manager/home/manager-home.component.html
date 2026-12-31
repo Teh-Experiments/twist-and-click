@@ -110,7 +110,7 @@
   }
 
   @if (board.failed()) {
-    <app-load-failed (retry)="board.reload()" />
+    <app-load-failed [error]="board.error()" (retry)="board.reload()" />
   } @else if (!board.value()) {
     <div class="grid gap-4 lg:grid-cols-2">
       <app-list-skeleton [count]="2" />

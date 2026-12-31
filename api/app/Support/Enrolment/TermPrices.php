@@ -32,7 +32,7 @@ class TermPrices
             'visit_price' => $visits->firstWhere('dance_class_id', null)?->price,
             'bundles' => $term->bundleOffers(),
             'classes' => TermClasses::of($term, $own->keys()->merge($visits->pluck('dance_class_id')->filter()))->map(fn (DanceClass $c) => [
-                'class' => ClassSummary::of($c),
+                'class' => ClassSummary::in($c, $term),
                 'prices' => $own->get($c->id, collect())
                     ->map(fn (ClassPrice $p) => ['price_unit' => $p->price_unit, 'price' => $p->price, 'couple_price' => $p->couple_price])->values(),
                 'visit_price' => $visits->firstWhere('dance_class_id', $c->id)?->price,

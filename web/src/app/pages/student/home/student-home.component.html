@@ -33,7 +33,7 @@
     <app-welcome-card class="empty:hidden" />
 
     @if (failed()) {
-      <app-load-failed class="mb-5" (retry)="retry()" />
+      <app-load-failed class="mb-5" [error]="error()" (retry)="retry()" />
     } @else if (!loaded()) {
       <app-list-skeleton [count]="3" />
     } @else {

@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, inject, input, output, viewChild } from '@angular/core';
 import { actionRunner } from '../../../../shared/action-runner.utils';
 import { disabled, email, form, max, min, required } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
@@ -8,6 +8,7 @@ import { SystemApiService } from '../../../../core/system-api.service';
 import { SystemInfo } from '../../../../core/school.model';
 import { FORM } from '../../../../shared/form.imports';
 import { sendFormOrNotify } from '../../../../shared/forms/form-errors.utils';
+import { resetToSaved } from '../../../../shared/forms/keep-typed.utils';
 import { UI } from '../../../../shared/ui.imports';
 import { unsavedForm } from '../unsaved-form.utils';
 import { OutboxCardComponent } from './outbox-card/outbox-card.component';
@@ -55,7 +56,9 @@ export class EmailTabComponent {
   readonly open = input.required<boolean>();
   readonly saved = output<SystemInfo>();
 
-  protected readonly action = actionRunner();
+  /** The test email goes through the outbox, whose list is below. */
+  private readonly outbox = viewChild(OutboxCardComponent);
+  protected readonly action = actionRunner(() => this.outbox()?.reload());
 
   private readonly model = unsavedForm(this.system, accountForm);
   protected readonly form = form(
@@ -86,7 +89,7 @@ export class EmailTabComponent {
               mail_daily_limit: v.mail_daily_limit,
               current_password: v.current_password,
             });
-            f().reset(accountForm(system));
+            resetToSaved(f, v, accountForm(system));
             this.saved.emit(system);
             this.notify.success('common.saved');
           }),

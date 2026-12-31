@@ -1,11 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../../core/language.service';
 import { RosterSession, SessionVisitor, VisitorInput } from '../../core/school.model';
 import { askFirst } from '../confirm-dialog/ask-first.utils';
 import { confirm } from '../confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../dialog.service';
 import { FormDialogField, openForm } from '../form-dialog/form-dialog.component';
-import { countKey } from '../labels.utils';
+import { countKey, dateTitle } from '../labels.utils';
 import { schoolMoney } from '../money.utils';
 
 /**
@@ -17,6 +18,7 @@ import { schoolMoney } from '../money.utils';
 export class SessionVisitorsService {
   private readonly dialogs = inject(DialogService);
   private readonly translate = inject(TranslateService);
+  private readonly language = inject(LanguageService);
   private readonly money = schoolMoney();
 
   /** Answers whether someone was added. A manager is asked what they pay too. */
@@ -34,6 +36,7 @@ export class SessionVisitorsService {
     };
     const added = await openForm(this.dialogs, {
       title: 'visitors.addTitle',
+      intro: dateTitle(s, this.language.current()),
       fields: [
         {
           key: 'name',

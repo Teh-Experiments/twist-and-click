@@ -5,6 +5,7 @@ import { NotifyService } from '../../../../core/notify.service';
 import { StudentsApiService } from '../../../../core/students-api.service';
 import { SchoolClockService } from '../../../../core/school-clock.service';
 import { Student, Term } from '../../../../core/school.model';
+import { actionRunner } from '../../../../shared/action-runner.utils';
 import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 import { downloadCsv, toCsv } from '../../../../shared/csv.utils';
 import { DialogService } from '../../../../shared/dialog.service';
@@ -65,6 +66,7 @@ export class StudentsActionsComponent {
   protected readonly invite = computed(() => uninvited(this.targets()));
   protected readonly reinvite = computed(() => invitable(this.targets()));
   protected readonly countKey = countKey;
+  protected readonly inviting = actionRunner(() => this.changed.emit());
 
   async sendReminders(): Promise<void> {
     const ids = this.remind().map((s) => s.id);
@@ -85,17 +87,14 @@ export class StudentsActionsComponent {
       tone: 'default',
     });
     if (!ok) return;
-    let sent = 0;
-    try {
+    await this.inviting.run(async () => {
+      let sent = 0;
       for (const part of chunk(ids, INVITATIONS_PER_CALL)) {
         sent += (await this.api.inviteMany(part)).sent;
       }
       this.notify.success(countKey('students.resend.sent', sent), { n: sent });
       this.cleared.emit();
-    } catch (err) {
-      this.notify.error(err);
-    }
-    this.changed.emit();
+    });
   }
 
   exportCsv(): void {

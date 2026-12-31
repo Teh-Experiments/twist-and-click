@@ -7,7 +7,7 @@
 </div>
 <ng-content />
 @if (records().failed()) {
-  <app-load-failed (retry)="records().reload()" />
+  <app-load-failed [error]="records().error()" (retry)="records().reload()" />
 } @else if (!records().value()) {
   <app-list-skeleton [count]="3" />
 } @else if (!rows().length && !folded().length) {

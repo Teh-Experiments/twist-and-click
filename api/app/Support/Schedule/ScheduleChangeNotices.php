@@ -83,7 +83,7 @@ class ScheduleChangeNotices
         Notices::hold($students, $teachers);
         $told = fn (Collection $people, bool $teaching) => $people->filter(fn (User $user) => Notices::leaves($this->notices->tell(
             $user,
-            (new ScheduleChanged($class, $before, self::times($now), $first, $off))
+            (new ScheduleChanged($class, $before, self::times($now), $first, $off, $teaching))
                 ->opening($session ? $this->page->of($session, $user, $teaching) : ($teaching ? 'teacher' : 'student/classes')),
         )))->count();
 

@@ -15,7 +15,7 @@ import { MAX_NOTE } from '../recap.utils';
 import { openRecap } from '../recap-dialog/recap-dialog.component';
 import { RecapPlayerComponent } from '../recap-player/recap-player.component';
 import { actionRunner } from '../../action-runner.utils';
-import { classTitle } from '../../labels.utils';
+import { dateTitle } from '../../labels.utils';
 
 /**
  * The recap on the page of a class date, for teachers and managers: buttons
@@ -60,14 +60,9 @@ export class SessionRecapComponent {
 
   protected async add(): Promise<void> {
     const s = this.session();
-    const date = formatDate(s.date, this.language.current(), {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    });
     const added = await openRecap(this.dialogs, {
       sessionId: s.id,
-      label: `${classTitle(s.class)} · ${date}`,
+      label: dateTitle(s, this.language.current()),
       replacing: this.hasVideo(),
       hasNotes: !!this.recap()?.note,
     });
@@ -78,13 +73,14 @@ export class SessionRecapComponent {
 
   /** Writes the notes, or deletes them from the same dialog. */
   protected async write(): Promise<void> {
-    const { id } = this.session();
+    const s = this.session();
     const was = this.recap()?.note ?? null;
     // Two people's, joined when a video arrived, can be longer than one's.
     const maxLength = Math.max(MAX_NOTE, letterCount(was));
-    const save = (note: string | null) => this.api.setNote(id, note, was);
+    const save = (note: string | null) => this.api.setNote(s.id, note, was);
     const saved = await openForm<{ note: string }, unknown>(this.dialogs, {
       title: was ? 'recaps.editNotes' : 'recaps.addNotes',
+      intro: dateTitle(s, this.language.current()),
       fields: [{ key: 'note', label: 'recaps.notes', type: 'textarea', rows: 8, maxLength }],
       value: { note: was ?? '' },
       save: (v) => save(v.note.trim() || null),

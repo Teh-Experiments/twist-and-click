@@ -16,6 +16,7 @@ import {
   provideTestApp,
   settle,
   textOf,
+  later,
 } from '../../../../testing/providers';
 import { ImportDialogComponent } from './import-dialog/import-dialog.component';
 import { StudentsActionsComponent } from './students-actions/students-actions.component';
@@ -406,6 +407,16 @@ describe('StudentsComponent', () => {
     const { fixture, navigate } = await render({}, formDialogs(undefined));
     await fixture.componentInstance.add();
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('counts nobody in the tabs until the students have come', async () => {
+    const { promise, resolve } = later<unknown>();
+    const { el, fixture } = await render({}, formDialogs(), vi.fn().mockReturnValue(promise));
+    const tabs = () => [...el.querySelectorAll<HTMLElement>('[role=tab]')].map(textOf).join();
+    expect(tabs()).not.toMatch(/\d/);
+    resolve(answer());
+    await settle(fixture);
+    expect(tabs()).toMatch(/\d/);
   });
 
   it('does not take a failed load for an empty school', async () => {

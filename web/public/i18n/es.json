@@ -1604,6 +1604,8 @@
     "none": "No has avisado de ninguna ausencia.",
     "byManager": "anotada por la escuela",
     "byYou": "anotada por ti",
+    "pausedShort": "En pausa",
+    "pausedHelp": "Ese día, en pausa: el aviso no cuenta y no da recuperación.",
     "inTimeShort": "Avisada a tiempo",
     "lateShort": "Avisada tarde",
     "noneHelp": "Cuando no puedas ir a una clase, avisa a la escuela desde Inicio o Mis clases con «No puedo ir». Para varios días, usa «Voy a estar fuera».",

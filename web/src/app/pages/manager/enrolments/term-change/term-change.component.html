@@ -8,7 +8,7 @@
   />
 
   @if (loaded.failed()) {
-    <app-load-failed (retry)="loaded.reload()" />
+    <app-load-failed [error]="loaded.error()" (retry)="loaded.reload()" />
   } @else if (!loaded.value()) {
     <app-list-skeleton [count]="4" />
   } @else if (change()?.term; as term) {

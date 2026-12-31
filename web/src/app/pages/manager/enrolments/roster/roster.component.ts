@@ -158,8 +158,11 @@ export class RosterComponent {
     );
     // A couple refused (two of the same role, say) can be put right and sent again.
     if (!added && partner) return;
-    for (const search of this.searches()) search.clear();
-    this.withPartner.set(false);
+    // Whoever was looked for while this one was being added stays in the box.
+    const [box, partnerBox] = this.searches();
+    if (this.chosen() === student) box.clear();
+    if (partner && this.partner() === partner) partnerBox?.clear();
+    if (partner) this.withPartner.set(false);
   }
 
   async changeRole(e: Enrolment, role: DanceRole): Promise<void> {

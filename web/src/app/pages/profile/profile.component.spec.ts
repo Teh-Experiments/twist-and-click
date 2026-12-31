@@ -15,11 +15,13 @@ import {
   provideTestApp,
   settle,
   textOf,
+  later,
 } from '../../../testing/providers';
 import { ProfileComponent } from './profile.component';
 import { ProfileApiService } from '../../core/profile-api.service';
 
 describe('ProfileComponent', () => {
+  const calendarLink = vi.fn(async () => ({ url: 'https://s/x.ics' }));
   const profile = { saveDetails: vi.fn(), savePassword: vi.fn() };
 
   async function render(user = manager) {
@@ -33,7 +35,7 @@ describe('ProfileComponent', () => {
         {
           provide: StudentApiService,
           useValue: {
-            calendarLink: async () => ({ url: 'https://s/x.ics' }),
+            calendarLink,
             levels: async () => myLevels(),
           },
         },
@@ -187,6 +189,36 @@ describe('ProfileComponent', () => {
     });
     expect(el.querySelector<HTMLInputElement>('#p-new')!.value).toBe('');
     expect(notify.success).toHaveBeenCalledWith('auth.passwordSaved');
+  });
+
+  it('shows the new calendar link once the password has changed, which stops the old one', async () => {
+    profile.savePassword.mockResolvedValue({});
+    const { fixture, el, forms } = await render(studentUser);
+    calendarLink.mockResolvedValueOnce({ url: 'https://s/new.ics' });
+    fill(el, '#p-current', 'oldpassword');
+    fill(el, '#p-new', 'New-password-1');
+    fill(el, '#p-confirm', 'New-password-1');
+    forms[1].dispatchEvent(new Event('submit'));
+    await settle(fixture);
+    expect(calendarLink).toHaveBeenCalledTimes(2);
+    expect(el.querySelector('app-calendar-link')!.innerHTML).toContain('new.ics');
+  });
+
+  it('keeps what is typed while the details are being saved', async () => {
+    const saving = later<unknown>();
+    profile.saveDetails.mockReturnValueOnce(saving.promise);
+    const { fixture, el, forms } = await render();
+    fill(el, '#p-name', 'Ana María');
+    forms[0].dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    fill(el, '#p-name', 'Ana María Gil');
+    saving.resolve({ ...manager, name: 'Ana María', locale: 'en' });
+    await settle(fixture);
+    expect(el.querySelector<HTMLInputElement>('#p-name')!.value).toBe('Ana María Gil');
+    profile.saveDetails.mockResolvedValue({ ...manager, name: 'Ana María Gil', locale: 'en' });
+    forms[0].dispatchEvent(new Event('submit'));
+    await settle(fixture);
+    expect(profile.saveDetails).toHaveBeenLastCalledWith({ name: 'Ana María Gil' });
   });
 
   it('needs every password field, and shows errors', async () => {

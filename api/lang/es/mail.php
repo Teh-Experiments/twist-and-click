@@ -148,6 +148,7 @@ return [
     'spot_busy_body' => 'La escuela ha cambiado sus clases y ahora tienes otra a la hora de :class, :when. La plaza que ibas a ocupar allí ya no es tuya, así que no te esperamos en ella.',
     'schedule_off' => 'Esta fecha ya no se da: :dates.|Estas fechas ya no se dan: :dates.',
     'schedule_notices' => 'Si habías avisado de que no ibas a alguna de las fechas que cambian, ese aviso ya no cuenta, ni la recuperación que te diera. Si tampoco puedes ir el nuevo día, vuelve a avisar en la aplicación.',
+    'schedule_notices_teacher' => 'Si habías avisado de que no puedes dar alguna de las fechas que cambian, ese aviso ya no cuenta. Si tampoco puedes darla el nuevo día, vuelve a avisar en la aplicación.',
     'moved_subject' => 'Cambio en :class: :date',
     'moved_title' => 'Tu clase cambia solo ese día',
     'moved_body' => ':class del :date cambia. Las demás semanas siguen igual.',

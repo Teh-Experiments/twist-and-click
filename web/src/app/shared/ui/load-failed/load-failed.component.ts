@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, booleanAttribute, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { isGone } from '../../is-gone.utils';
 import { EmptyStateComponent } from '../empty-state/empty-state.component';
 
 /** In place of what could not be loaded, so it is not taken for an empty list. */
@@ -21,8 +22,10 @@ export class LoadFailedComponent {
   readonly error = input<unknown>();
   readonly retry = output();
 
-  protected readonly gone = computed(() => {
+  protected readonly gone = computed(() => isGone(this.error()));
+  /** They asked for too much in a minute: the server says how long to wait, in their language. */
+  protected readonly wait = computed<string | null>(() => {
     const err = this.error();
-    return err instanceof HttpErrorResponse && err.status === 404;
+    return err instanceof HttpErrorResponse && err.status === 429 ? err.error?.message : null;
   });
 }

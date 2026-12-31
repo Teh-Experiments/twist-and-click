@@ -187,6 +187,8 @@ describe('EmailTabComponent', () => {
     await settle(fixture);
     expect(api.sendTestEmail).toHaveBeenCalled();
     expect(notify.success).toHaveBeenCalledWith('settings.system.testSent');
+    // It is in the list under it too.
+    expect(api.outbox).toHaveBeenCalledTimes(2);
     api.sendTestEmail.mockRejectedValue(new Error('smtp'));
     await fixture.componentInstance.testEmail();
     expect(notify.error).toHaveBeenCalled();

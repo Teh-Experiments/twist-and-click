@@ -22,9 +22,11 @@ class ClassLimitController extends Controller
     {
         $id = $request->validate(['term_id' => ['sometimes', 'integer', 'exists:terms,id']])['term_id'] ?? null;
 
-        return response()->json(['data' => $limits->listed($id === null ? null : Term::query()->findOrFail((int) $id))
+        $term = $id === null ? null : Term::query()->findOrFail((int) $id);
+
+        return response()->json(['data' => $limits->listed($term)
             ->map(fn (array $row) => [
-                'class' => ClassSummary::of($row['class']),
+                'class' => $term ? ClassSummary::in($row['class'], $term) : ClassSummary::of($row['class']),
                 'capacity' => $row['capacity'],
                 'max_students' => $row['max_students'],
             ])]);

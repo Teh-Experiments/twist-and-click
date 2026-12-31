@@ -11,8 +11,8 @@ use App\Models\Setting;
 use App\Models\StudentPause;
 use App\Models\Term;
 use App\Models\User;
-use App\Support\Schedule\PastTimes;
 use App\Support\Schedule\SessionScheduler;
+use App\Support\Schedule\TermTimes;
 use Carbon\CarbonImmutable;
 use Tests\Support\SmallSchoolTestCase;
 
@@ -117,12 +117,12 @@ class StudentClassesTest extends SmallSchoolTestCase
             $read++;
         });
 
-        $was = app(PastTimes::class)->of($this->lindy->refresh(), $this->term);
+        $was = app(TermTimes::class)->of($this->lindy->refresh(), $this->term);
 
         $this->assertSame([2, '19:00'], [$was->weekday, substr($was->starts_at, 0, 5)]);
         // One date for each of the three classes, not the whole term.
         $this->assertSame(3, $read);
-        $this->assertSame(5, app(PastTimes::class)->of($this->lindy, $spring)->weekday);
+        $this->assertSame(5, app(TermTimes::class)->of($this->lindy, $spring)->weekday);
     }
 
     public function test_a_class_they_left_moves_to_the_past_ones(): void

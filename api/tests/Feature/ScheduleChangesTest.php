@@ -9,6 +9,7 @@ use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\OutboxMessage;
 use App\Models\Room;
+use App\Models\TeacherAbsence;
 use App\Models\Term;
 use App\Models\User;
 use App\Support\Schedule\ScheduleChangeNotices;
@@ -216,6 +217,48 @@ class ScheduleChangesTest extends SmallSchoolTestCase
         $this->change(['weekday' => 1, 'from' => '2027-01-12', 'notify' => true, 'confirm' => true])->assertOk();
         // The first Monday is the 18th, so there is no class on the 12th either.
         Mail::assertSent(ScheduleChanged::class, fn (ScheduleChanged $m) => $m->hasTo('ana@example.com') && $m->off === ['2027-01-12', '2027-01-19']);
+    }
+
+    public function test_a_new_day_says_which_teachers_could_not_teach_the_old_dates_and_tells_them_so(): void
+    {
+        Mail::fake();
+        $lucy = User::factory()->teacher()->create(['name' => 'Lucy', 'locale' => 'en']);
+        $this->lindy->teachers()->attach($lucy);
+        foreach (['2027-01-19', '2027-02-02'] as $day) {
+            TeacherAbsence::query()->create(['class_session_id' => $this->sessionOn($day)->id, 'user_id' => $lucy->id]);
+        }
+        // Another hour keeps the dates, and what she said about them.
+        $this->change(['starts_at' => '19:30'])->assertOk();
+
+        $this->change(['weekday' => 1, 'notify' => true])->assertStatus(409)->assertJsonPath('message',
+            "Teachers who had said they can't teach on a date that goes: Lucy (Tuesday 19 January and Tuesday 2 February). That no longer counts, so ask them about the new day.");
+        $this->change(['weekday' => 1, 'notify' => true, 'confirm' => true])->assertOk();
+        $says = fn (string $email, string $there, string $not) => fn (ScheduleChanged $m) => $m->hasTo($email)
+            && str_contains($text = html_entity_decode($m->render(), ENT_QUOTES), $there) && ! str_contains($text, $not);
+        Mail::assertSent(ScheduleChanged::class, $says($lucy->email, "you can't teach on one of the dates", 'recovery'));
+        Mail::assertSent(ScheduleChanged::class, $says('ana@example.com', 'neither does the recovery', "can't teach"));
+    }
+
+    public function test_the_next_term_shows_the_day_the_class_will_have_by_then(): void
+    {
+        $spring = $this->makeTerm('Spring', '2027-03-01', '2027-04-30');
+        $this->enrol($this->ana, 'follower', $this->lindy, $spring);
+        $this->change(['weekday' => 5, 'starts_at' => '21:00', 'room_id' => $this->small->id, 'from' => '2027-02-22'])->assertOk();
+        $of = fn (Term $term) => collect($this->getJson("/api/manager/terms/{$term->id}/enrolments")->assertOk()->json('classes'));
+
+        $this->assertSame(['2 19:00 Big', '5 21:00 Small'], array_map(function (Term $term) use ($of) {
+            $class = $of($term)->firstWhere('id', $this->lindy->id);
+
+            return "{$class['weekday']} {$class['starts_at']} {$class['room']['name']}";
+        }, [$this->term, $spring]));
+        // In the order of that term's week.
+        $this->assertSame([3, 4, 5], $of($spring)->pluck('weekday')->all());
+
+        $mine = collect($this->getJson("/api/manager/students/{$this->ana->id}")->json('data.enrolments'))->pluck('class.weekday', 'term.name')->all();
+        $this->assertSame(['Spring' => 5, 'Winter' => 2], collect($mine)->sortKeys()->all());
+        // One that comes later in the term is not what it starts with.
+        $this->change(['weekday' => 5, 'from' => '2027-03-15'])->assertOk();
+        $this->assertSame(2, $of($spring)->firstWhere('id', $this->lindy->id)['weekday']);
     }
 
     public function test_after_todays_class_the_change_starts_with_the_next_one(): void

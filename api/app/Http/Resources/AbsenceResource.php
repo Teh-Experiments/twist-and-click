@@ -27,6 +27,12 @@ class AbsenceResource extends JsonResource
              * @var bool
              */
             'no_show' => $this->whenLoaded('session', fn () => $this->resource->isNoShow($this->session)),
+            /**
+             * In a list: they were on a pause that day, so the notice counts for nothing.
+             *
+             * @var bool
+             */
+            'paused' => $this->whenHas('paused'),
             'by_manager' => $this->recorded_by !== null && $this->recorded_by !== $this->user_id,
             'session' => $this->whenLoaded('session', fn () => new SessionResource($this->session)),
             /**

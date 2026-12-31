@@ -31,7 +31,7 @@
           @for (f of filters(); track f) {
             <button [hlmTabsTrigger]="f" class="gap-1.5 px-3">
               {{ 'students.filters.' + f | translate }}
-              @if (f !== 'all') {
+              @if (f !== 'all' && list.value()) {
                 <span class="tabular opacity-60">{{ counts()[f] }}</span>
               }
             </button>
@@ -42,7 +42,7 @@
   </div>
 
   @if (list.failed()) {
-    <app-load-failed (retry)="list.reload()" />
+    <app-load-failed [error]="list.error()" (retry)="list.reload()" />
   } @else if (!list.value()) {
     <app-list-skeleton [count]="5" />
   } @else if (!shown().length) {

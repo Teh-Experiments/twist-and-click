@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../../core/language.service';
 import { NotifyService } from '../../../../core/notify.service';
 import { Room } from '../../../../core/school.model';
+import { ManagerEventsService } from '../../../../core/manager-events.service';
 import { SetupApiService } from '../../../../core/setup-api.service';
 import { actionRunner } from '../../../../shared/action-runner.utils';
 import { confirm } from '../../../../shared/confirm-dialog/confirm-dialog.component';
@@ -38,7 +39,8 @@ export class RoomsTabComponent {
   private readonly dialogs = inject(DialogService);
   private readonly notify = inject(NotifyService);
   private readonly language = inject(LanguageService);
-  private readonly action = actionRunner(() => this.rooms.reload());
+  private readonly events = inject(ManagerEventsService);
+  private readonly action = actionRunner(() => this.reload());
 
   protected readonly rooms = loader(() => this.api.roomUsage());
 
@@ -81,6 +83,12 @@ export class RoomsTabComponent {
 
   private async saved(): Promise<void> {
     this.notify.success('common.saved');
+    await this.reload();
+  }
+
+  /** The events say the name of their room. */
+  private async reload(): Promise<void> {
+    this.events.invalidate();
     await this.rooms.reload();
   }
 }

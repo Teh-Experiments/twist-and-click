@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { email, form, required } from '@angular/forms/signals';
 import { LanguageService } from '../../core/language.service';
 import { LogoutService } from '../../core/logout.service';
@@ -58,6 +58,7 @@ export class ProfileComponent {
   protected readonly session = inject(SessionService);
   private readonly notify = inject(NotifyService);
   protected readonly leaving = inject(LogoutService);
+  private readonly calendar = viewChild(CalendarLinkComponent);
   protected readonly language = inject(LanguageService);
   protected readonly languages = languageOptions(this.language.available);
   protected readonly theme = inject(ThemeService);
@@ -97,18 +98,21 @@ export class ProfileComponent {
         onInvalid: focusFirstError,
         action: (f) =>
           sendFormOrNotify(f, this.notify, async () => {
-            const { current_password, ...details } = this.detailsModel();
+            const sent = this.detailsModel();
+            const { current_password, ...details } = sent;
             // Only what they changed here: the rest may have been changed in another tab since.
             const changed = changesOf(details, this.shown);
             const user = await this.profile.saveDetails(
               this.emailChanged() ? { ...changed, current_password } : changed,
             );
             this.shown = shownOf(user);
-            this.detailsModel.set({
+            this.detailsModel.update((now) => ({
               ...this.shown,
               locale: user.locale ?? details.locale,
               current_password: '',
-            });
+              // Typed while it was being saved: still there, to save next.
+              ...changesOf(now, sent),
+            }));
             this.session.user.set(user);
             if (user.locale) await this.language.use(user.locale);
             this.notify.success('common.saved');
@@ -135,6 +139,8 @@ export class ProfileComponent {
             await this.profile.savePassword(this.passwordModel());
             void this.push.renew().catch(() => undefined);
             f().reset({ ...EMPTY_PASSWORD });
+            // The old link stops working with the old password.
+            void this.calendar()?.reload();
             this.notify.success('auth.passwordSaved');
           }),
       },

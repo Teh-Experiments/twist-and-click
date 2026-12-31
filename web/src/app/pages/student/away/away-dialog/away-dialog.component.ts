@@ -1,4 +1,4 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { form, required, validate } from '@angular/forms/signals';
 import { TranslateService } from '@ngx-translate/core';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
@@ -89,9 +89,19 @@ export class AwayDialogComponent {
   protected readonly loading = computed(() => !!this.range() && this.asked.loading());
   protected readonly dates = computed<AwayDate[] | null>(() => this.asked.value()?.dates ?? null);
   private readonly use = computed<AbsenceUse>(() => this.asked.value()?.use ?? null);
-  protected readonly picked = linkedSignal<ReadonlySet<number>>(() =>
-    firstPicks(this.dates() ?? [], this.use()),
-  );
+  /** The classes they ticked or unticked themselves: that stays when the days change, or when the list comes again. */
+  private readonly chosen = signal<ReadonlyMap<number, boolean>>(new Map());
+  protected readonly picked = computed<ReadonlySet<number>>(() => {
+    const dates = this.dates() ?? [];
+    const picked = firstPicks(dates, this.use());
+    for (const { session, state } of dates) {
+      const on = this.chosen().get(session.id);
+      if (state !== 'open' || on === undefined) continue;
+      if (on) picked.add(session.id);
+      else picked.delete(session.id);
+    }
+    return picked;
+  });
 
   protected readonly max = computed(() => this.use()?.max ?? 0);
   protected readonly over = computed(() =>
@@ -134,7 +144,7 @@ export class AwayDialogComponent {
   }
 
   protected toggle(id: number, on: boolean): void {
-    this.picked.update((p) => new Set(on ? [...p, id] : [...p].filter((x) => x !== id)));
+    this.chosen.update((chosen) => new Map(chosen).set(id, on));
   }
 
   private async send(): Promise<void> {

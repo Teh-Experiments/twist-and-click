@@ -7,8 +7,8 @@ use App\Models\ClassSession;
 use App\Models\DanceClass;
 use App\Models\Room;
 use App\Models\Term;
-use App\Support\Schedule\PastTimes;
 use App\Support\Schedule\SchoolClock;
+use App\Support\Schedule\TermTimes;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection as Models;
 use Illuminate\Support\Collection;
@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
  */
 class ClassLimits
 {
-    public function __construct(private readonly SchoolClock $clock, private readonly PastTimes $past) {}
+    public function __construct(private readonly SchoolClock $clock, private readonly TermTimes $past) {}
 
     /**
      * @param  Collection<int, DanceClass>  $classes

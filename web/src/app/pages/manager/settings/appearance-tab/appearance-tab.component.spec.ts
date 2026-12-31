@@ -12,6 +12,7 @@ import {
   provideTestApp,
   settle,
   textOf,
+  later,
 } from '../../../../../testing/providers';
 import { skinList } from '../../../../../testing/skins.fixtures';
 import { stubImages } from '../../../../../testing/images';
@@ -138,6 +139,25 @@ describe('AppearanceTabComponent', () => {
     await tab.save();
     expect(api.save).toHaveBeenCalledWith({ skin: 'neon' });
     expect(tab.dirty()).toBe(false);
+  });
+
+  it('keeps a skin tried on while another was being saved', async () => {
+    const { fixture, el, tab, api, setSkin } = await render();
+    const pick = (id: string) => {
+      el.querySelector<HTMLButtonElement>(`[data-skin-id="${id}"]`)!.click();
+      fixture.detectChanges();
+    };
+    pick('neon');
+    const saving = later<SchoolSettings>();
+    api.save.mockReturnValueOnce(saving.promise);
+    const saved = tab.save();
+    pick('bosque');
+    saving.resolve(schoolSettings({ skin: 'neon' }));
+    await saved;
+    fixture.detectChanges();
+    expect(tab.look().skin).toBe('bosque');
+    expect(tab.dirty()).toBe(true);
+    expect(setSkin).toHaveBeenLastCalledWith('bosque');
   });
 
   it('tries out one mode for everyone and saves it', async () => {

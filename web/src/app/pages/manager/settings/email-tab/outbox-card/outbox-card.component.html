@@ -34,7 +34,7 @@
   </div>
   <div hlmCardContent class="flex flex-col gap-4">
     @if (outbox.failed()) {
-      <app-load-failed (retry)="outbox.reload()" />
+      <app-load-failed [error]="outbox.error()" (retry)="outbox.reload()" />
     } @else if (outbox.value(); as o) {
       @if (o.paused_until; as until) {
         <div

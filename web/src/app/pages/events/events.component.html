@@ -8,7 +8,7 @@
 
   <div class="page-main">
     @if (opening.failed()) {
-      <app-load-failed (retry)="opening.reload()" />
+      <app-load-failed [error]="opening.error()" (retry)="opening.reload()" />
     } @else if (!store.loaded()) {
       <app-list-skeleton [count]="3" />
     } @else {

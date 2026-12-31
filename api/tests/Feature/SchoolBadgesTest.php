@@ -131,8 +131,8 @@ class SchoolBadgesTest extends TestCase
         // Eleven classes danced: steps 1 and 10, eight weeks in a row (4 and 8), two full months, and the school's badge.
         $res->assertJsonPath('total', 7);
 
-        $this->putJson('/api/student/achievements/preferences', ['pinned' => ['school:'.$award->id, 'classes']])
-            ->assertOk()->assertJsonPath('pinned', ['school:'.$award->id, 'classes']);
+        $this->putJson('/api/student/achievements/preferences', ['pin' => 'school:'.$award->id])
+            ->assertOk()->assertJsonPath('pinned', ['school:'.$award->id]);
         $this->postJson('/api/student/achievements/seen')->assertNoContent();
         $this->getJson('/api/student/achievements')->assertJsonPath('unseen', []);
     }

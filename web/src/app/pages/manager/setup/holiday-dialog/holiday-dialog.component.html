@@ -27,7 +27,7 @@
       <p class="text-destructive text-sm" role="alert">{{ refused() }}</p>
     } @else if (looked.failed()) {
       <div class="flex flex-col gap-3">
-        <app-load-failed inline (retry)="looked.reload()" />
+        <app-load-failed inline [error]="looked.error()" (retry)="looked.reload()" />
         <p class="text-muted-foreground text-sm">{{ 'setup.holiday.savedUnseen' | translate }}</p>
       </div>
     }

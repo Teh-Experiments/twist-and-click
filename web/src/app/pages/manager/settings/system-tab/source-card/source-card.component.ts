@@ -6,6 +6,7 @@ import { SystemInfo } from '../../../../../core/school.model';
 import { SessionService } from '../../../../../core/session.service';
 import { FORM } from '../../../../../shared/form.imports';
 import { sendFormOrNotify } from '../../../../../shared/forms/form-errors.utils';
+import { resetToSaved } from '../../../../../shared/forms/keep-typed.utils';
 import { UI } from '../../../../../shared/ui.imports';
 import { unsavedForm } from '../../unsaved-form.utils';
 
@@ -33,8 +34,9 @@ export class SourceCardComponent {
     submission: {
       action: (f) =>
         sendFormOrNotify(f, this.notify, async () => {
-          const saved = await this.api.setSource(this.model().source_url.trim() || null);
-          f().reset({ source_url: saved.own ?? '' });
+          const sent = this.model();
+          const saved = await this.api.setSource(sent.source_url.trim() || null);
+          resetToSaved(f, sent, { source_url: saved.own ?? '' });
           this.changed.emit(saved);
           // The login page shows the new link without loading the app again.
           await this.session.load();

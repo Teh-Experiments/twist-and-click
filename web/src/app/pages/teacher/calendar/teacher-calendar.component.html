@@ -27,7 +27,7 @@
   </p>
 
   @if (week.failed()) {
-    <app-load-failed (retry)="week.reload()" />
+    <app-load-failed [error]="week.error()" (retry)="week.reload()" />
   } @else {
     <app-week-view
       emptyText="calendar.emptyTeacher"

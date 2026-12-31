@@ -84,6 +84,11 @@ export class SessionDetailComponent {
     { keep: true, whenBack: true },
   );
   protected readonly detail = computed(() => this.loaded.value() ?? null);
+  /** On the way to another date: what is on screen is still the last one, so nothing on it can be used. */
+  protected readonly stepping = computed(() => {
+    const s = this.detail();
+    return !!s && s.id !== Number(this.id());
+  });
   /** Once the class has started, how it went against the term's other dates. */
   protected readonly wentLike = loader(
     () => this.loaded.value(),
@@ -131,6 +136,12 @@ export class SessionDetailComponent {
   });
   /** Figures beside the roster: only for a date that goes ahead and has not started. */
   protected readonly split = computed(() => this.detail()?.status === 'scheduled' && !this.held());
+
+  /** The menu has more than what sits beside it on a wide screen: not for a date off on a holiday. */
+  protected readonly hasMore = computed(() => {
+    const s = this.detail();
+    return s?.cancel_reason !== 'holiday' || !!s.usual;
+  });
 
   /** The role still short, until the class ends: a manager can fill it by hand. */
   protected readonly missing = computed(() => {
@@ -243,8 +254,9 @@ export class SessionDetailComponent {
   /** Someone comes to this date only, without an account. */
   async addVisitor(): Promise<void> {
     const s = this.detail()!;
-    if (!(await this.visitors.add(s, (visitor) => this.dates.addVisitor(s.id, visitor)))) return;
-    this.notify.success('visitors.added');
+    if (await this.visitors.add(s, (visitor) => this.dates.addVisitor(s.id, visitor)))
+      this.notify.success('visitors.added');
+    // Without a yes too: the answer may have been lost, and they are on the list.
     await this.loaded.reload();
   }
 

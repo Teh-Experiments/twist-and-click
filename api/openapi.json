@@ -222,12 +222,16 @@
                                                             },
                                                             "can_withdraw": {
                                                                 "type": "boolean"
+                                                            },
+                                                            "paused": {
+                                                                "type": "boolean"
                                                             }
                                                         },
                                                         "required": [
                                                             "session",
                                                             "deadline",
-                                                            "can_withdraw"
+                                                            "can_withdraw",
+                                                            "paused"
                                                         ]
                                                     }
                                                 ]
@@ -776,7 +780,7 @@
         "/student/absences": {
             "get": {
                 "operationId": "absence.index",
-                "summary": "All of the student's notices, newest session first, and the recoveries\nearned. Not those for dates to come of a class they have left: they are\nnot expected there",
+                "summary": "All of the student's notices, newest session first, and the recoveries\nearned",
                 "tags": [
                     "Absence"
                 ],
@@ -806,12 +810,16 @@
                                                             },
                                                             "can_withdraw": {
                                                                 "type": "boolean"
+                                                            },
+                                                            "paused": {
+                                                                "type": "boolean"
                                                             }
                                                         },
                                                         "required": [
                                                             "session",
                                                             "deadline",
-                                                            "can_withdraw"
+                                                            "can_withdraw",
+                                                            "paused"
                                                         ]
                                                     }
                                                 ]
@@ -1580,7 +1588,7 @@
         "/student/achievements/preferences": {
             "put": {
                 "operationId": "achievement.preferences",
-                "summary": "Whether they want to see achievements at all, and the badges they show first",
+                "summary": "Whether they want to see achievements at all, and one badge to show\nfirst or to stop showing first: another device may have just chosen its own",
                 "tags": [
                     "Achievement"
                 ],
@@ -1593,15 +1601,13 @@
                                     "hidden": {
                                         "type": "boolean"
                                     },
-                                    "pinned": {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "string",
-                                            "description": "A badge of the catalogue by its key, or one of the school's by the number of its award.",
-                                            "pattern": "^([a-z_]{2,30}|school:\\d{1,10})$"
-                                        },
-                                        "maxItems": 5,
-                                        "uniqueItems": true
+                                    "pin": {
+                                        "type": "string",
+                                        "pattern": "^([a-z_]{2,30}|school:\\d{1,10})$"
+                                    },
+                                    "unpin": {
+                                        "type": "string",
+                                        "pattern": "^([a-z_]{2,30}|school:\\d{1,10})$"
                                     }
                                 }
                             }
@@ -29859,6 +29865,10 @@
                     "no_show": {
                         "type": "boolean",
                         "description": "They gave no notice: the teacher marked afterwards that they didn't come."
+                    },
+                    "paused": {
+                        "type": "boolean",
+                        "description": "In a list: they were on a pause that day, so the notice counts for nothing."
                     },
                     "by_manager": {
                         "type": "boolean"

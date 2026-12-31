@@ -59,6 +59,11 @@ export class CalendarLinkComponent {
     }
   }
 
+  /** The link has changed with the password. */
+  reload(): Promise<void> {
+    return this.link.reload();
+  }
+
   /** The same link for calendar apps, which open webcal: links themselves. */
   protected webcal(): string {
     return this.url().replace(/^https?:/, 'webcal:');
