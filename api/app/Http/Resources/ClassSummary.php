@@ -68,14 +68,15 @@ class ClassSummary extends JsonResource
 
     /**
      * Its day, time and room from a date to come, when they are going to change.
+     * Beside a term, only a change that comes within it: `in` shows an earlier one already.
      *
      * @return array{from_date: string, weekday: int, starts_at: string, duration_minutes: int, room: array{id: int, name: string}}|null
      */
-    public static function change(DanceClass $class): ?array
+    public static function change(DanceClass $class, ?Term $term = null): ?array
     {
         $change = $class->scheduleChange;
 
-        return $change ? [
+        return $change && ! ($term && $change->from_date->lessThanOrEqualTo($term->starts_on)) ? [
             'from_date' => $change->from_date->toDateString(),
             'weekday' => $change->weekday,
             'starts_at' => $change->starts_at,

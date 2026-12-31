@@ -61,7 +61,6 @@ class ClassLimits
         $latest = $term === null ? Term::lastToStart() : null;
         $own = $this->own($term ?? $latest);
         $classes = TermClasses::of($term, $term ? array_keys($own) : []);
-        (new Models($classes->all()))->loadMissing('scheduleChange.room');
 
         return $classes->map(fn (DanceClass $c) => [
             'class' => $c,

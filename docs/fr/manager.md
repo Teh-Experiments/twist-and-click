@@ -141,9 +141,11 @@ Pour modifier une salle, une période ou un congé, cliquez sur sa carte ; cell
 d'une période a aussi un bouton **Modifier**. **Supprimer** se trouve dans ce
 formulaire. Si raccourcir une période, ou la supprimer, emporte des élèves, des
 absences annoncées ou des places prises, l'application vous dit combien et
-demande avant. Si c'était une erreur, remettez les anciennes dates : les cours
-que vous aviez annulés reviennent annulés, et les absences annoncées reviennent
-aussi.
+demande avant ; en la raccourcissant, elle le demande aussi pour les dates qui
+ont leur propre horaire, salle ou professeur. Si c'était une erreur, remettez les
+anciennes dates : les cours que vous aviez annulés reviennent annulés, et les
+absences annoncées reviennent aussi. Une date avec son propre horaire, sa propre
+salle ou son propre professeur revient comme chaque semaine.
 
 ## Calendrier
 

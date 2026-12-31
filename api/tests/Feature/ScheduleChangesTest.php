@@ -12,6 +12,7 @@ use App\Models\Room;
 use App\Models\TeacherAbsence;
 use App\Models\Term;
 use App\Models\User;
+use App\Support\Schedule\RemovalImpact;
 use App\Support\Schedule\ScheduleChangeNotices;
 use App\Support\Schedule\ScheduleChanges;
 use App\Support\Schedule\SessionScheduler;
@@ -211,7 +212,7 @@ class ScheduleChangesTest extends SmallSchoolTestCase
 
         $this->change(['weekday' => 1, 'from' => '2027-01-12', 'notify' => true])->assertStatus(409)
             ->assertJsonPath('confirm_required', true)->assertJsonPath('impact.changed', 1)
-            ->assertJsonPath('message', 'It also removes a date with its own time, room or teacher: Tuesday 19 January.');
+            ->assertJsonPath('message', 'A date with its own time, room or teacher is removed: Tuesday 19 January.');
         $this->assertContains('2027-01-19 21:00 Small', $this->held());
 
         $this->change(['weekday' => 1, 'from' => '2027-01-12', 'notify' => true, 'confirm' => true])->assertOk();
@@ -231,7 +232,13 @@ class ScheduleChangesTest extends SmallSchoolTestCase
         $this->change(['starts_at' => '19:30'])->assertOk();
 
         $this->change(['weekday' => 1, 'notify' => true])->assertStatus(409)->assertJsonPath('message',
-            "Teachers who had said they can't teach on a date that goes: Lucy (Tuesday 19 January and Tuesday 2 February). That no longer counts, so ask them about the new day.");
+            "A teacher had said they can't teach on a date that goes: Lucy (Tuesday 19 January and Tuesday 2 February). That no longer counts, so ask them about the new day.");
+        // Not when she no longer teaches it, nor about dates that go with no other day in their place.
+        $asks = fn (array $changes, ?array $teachers = null) => app(RemovalImpact::class)->ofSaving($this->lindy->fresh()->fill($changes), $teachers);
+        $this->assertNotNull($asks(['weekday' => 1]));
+        $this->assertNull($asks(['weekday' => 1], []));
+        $this->assertNull($asks(['starts_on' => '2027-02-15']));
+
         $this->change(['weekday' => 1, 'notify' => true, 'confirm' => true])->assertOk();
         $says = fn (string $email, string $there, string $not) => fn (ScheduleChanged $m) => $m->hasTo($email)
             && str_contains($text = html_entity_decode($m->render(), ENT_QUOTES), $there) && ! str_contains($text, $not);

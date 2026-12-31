@@ -14,6 +14,7 @@ use App\Support\Attendance\Absences;
 use App\Support\Attendance\StudentSessions;
 use App\Support\Partners\Couples;
 use App\Support\Schedule\SchoolClock;
+use App\Support\Schedule\TermTimes;
 use Illuminate\Support\Collection;
 
 /**
@@ -29,6 +30,7 @@ class StudentClasses
         private readonly Couples $couples,
         private readonly Absences $absences,
         private readonly ClassDates $dates,
+        private readonly TermTimes $times,
     ) {}
 
     /**
@@ -53,7 +55,7 @@ class StudentClasses
 
                 return [
                     'enrolment' => (new EnrolmentResource($e))->resolve(request()),
-                    'change' => ClassSummary::change($e->danceClass),
+                    'change' => ClassSummary::change($e->danceClass, $e->term),
                     'next' => $next->has($key) ? $presented->get($next->get($key)->id) : null,
                     'stats' => $this->stats($this->entries($history, $e->dance_class_id, $e->term_id), $sessions, $away),
                     'dates' => $sessions->map(fn (ClassSession $s) => [
@@ -95,7 +97,7 @@ class StudentClasses
 
         return [
             'enrolment' => (new EnrolmentResource($enrolment))->resolve(request()),
-            'change' => ClassSummary::change($enrolment->danceClass),
+            'change' => ClassSummary::change($enrolment->danceClass, $enrolment->term),
             'stats' => $this->stats($all->filter(fn (HistoryEntry $e) => $e->session->term_id === $term->id), $sessions, $this->dates->away($student, $sessions)),
             'sessions' => collect($this->sessions->present($student, $sessions, $spans))
                 ->map(fn (array $s) => $s + ['outcome' => $outcomes->get($s['id'])]),
@@ -121,7 +123,7 @@ class StudentClasses
         $open = $enrolments->filter(fn (Enrolment $e) => $e->lastDay()->toDateString() >= $today)
             ->groupBy(fn (Enrolment $e) => ClassDates::key($e))
             ->map(fn (Collection $spans) => $this->pick($spans))
-            ->sortBy(fn (Enrolment $e) => [$e->term->starts_on->toDateString(), $e->danceClass->weekday, $e->danceClass->starts_at]);
+            ->sortBy(fn (Enrolment $e) => [$e->term->starts_on->toDateString(), ...$this->times->slot($e->danceClass, $e->term)]);
         $this->couples->attach($open->values());
 
         return $open;

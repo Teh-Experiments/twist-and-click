@@ -8,6 +8,7 @@ import { NotifyService } from './core/notify.service';
 import { PageTitleService } from './core/page-title.service';
 import { PreviousPageService } from './core/previous-page.service';
 import { SessionService } from './core/session.service';
+import { SteadyPressService } from './core/steady-press.service';
 import { ThemeService } from './core/theme.service';
 import { appConfig, initApp } from './app.config';
 
@@ -43,6 +44,7 @@ describe('app start-up', () => {
       // The likely language is already on its way.
       expect(language.preload).toHaveBeenCalled();
     });
+    const steady = vi.spyOn(TestBed.inject(SteadyPressService), 'start').mockReturnValue();
     await TestBed.runInInjectionContext(() => initApp());
     expect(session.load).toHaveBeenCalled();
     expect(theme.applySchool).toHaveBeenCalledWith({
@@ -51,6 +53,7 @@ describe('app start-up', () => {
       skin: 'bosque',
     });
     expect(language.init).toHaveBeenCalledWith('en', 'es');
+    expect(steady).toHaveBeenCalled();
   });
 
   it('still starts when the API is unreachable', async () => {

@@ -126,7 +126,8 @@ only through `@spartan-ng/helm/<name>`.
 - Dialogs open through `DialogService` (`shared/dialog.service.ts`); common
   imports come from `shared/ui.imports.ts` and `shared/form.imports.ts`.
 - A button that saves goes through `actionRunner` (or `sendForm` in a form) and
-  is disabled with its `busy`. Under them, for the whole app: `ApiHttpService`
+  is disabled with its `busy`; so does one that loads something before it opens
+  its dialog. Under them, for the whole app: `ApiHttpService`
   sends a change once while the same one is on its way, `DialogService` doesn't
   open what is open already, a dialog that is closing takes no more presses, and
   `SteadyPressService` drops the quick presses that fall on another control than

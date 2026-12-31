@@ -47,6 +47,7 @@ export class SteadyPressService {
   private click(event: MouseEvent): void {
     // The keyboard, and a script, click without pressing anywhere.
     if (!this.strayed || !event.detail) return;
+    this.strayed = false;
     event.preventDefault();
     event.stopImmediatePropagation();
   }

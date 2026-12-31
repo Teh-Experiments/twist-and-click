@@ -56,7 +56,7 @@ class TermDatesTest extends SmallSchoolTestCase
             'starts_at' => '21:00', 'duration_minutes' => 60, 'room_id' => $this->lindy->room_id,
         ])->assertOk();
         $this->setDates('2027-01-04', '2027-01-31')->assertStatus(409)->assertJsonPath('impact.changed', 1)->assertJsonPath('message',
-            'It also removes a date with its own time, room or teacher: Tuesday 9 February. If it comes back later, it will be as every week.');
+            'A date with its own time, room or teacher is removed: Lindy hop Beginners (Tuesday 9 February). If it comes back later, it will be as every week.');
         $this->assertSame('21:00', $this->sessionOn('2027-02-09')->own_starts_at);
         $this->setDates('2027-01-04', '2027-01-31', ['confirm' => true])->assertOk();
     }

@@ -71,19 +71,24 @@ export function loader<P, T>(
   const loading = signal(true);
   const error = signal<unknown>(null);
   let last = 0;
+  /** What the answer on screen was asked for: with `keep`, perhaps not what is wanted by now. */
+  let about: P | undefined;
 
   async function run(again: boolean, quietly = false): Promise<void> {
     const turn = ++last;
     loading.set(true);
     error.set(null);
     if (!again && !options.keep) value.set(undefined);
+    const now = wanted();
     try {
-      const answer = await load(wanted());
-      if (turn === last) value.set(answer);
+      const answer = await load(now);
+      if (turn !== last) return;
+      about = now;
+      value.set(answer);
     } catch (err) {
       if (turn !== last) return;
       // What is on screen is still about the right thing, only not the latest.
-      if (again && value() !== undefined && !isGone(err)) {
+      if (again && value() !== undefined && about === now && !isGone(err)) {
         if (!quietly) notify.error(err);
       } else {
         value.set(undefined);

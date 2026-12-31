@@ -44,7 +44,7 @@ final readonly class StudentHistory
     {
         $now = CarbonImmutable::now();
         $with = ['danceClass.discipline', 'danceClass.level', 'danceClass.room'];
-        $enrolments = Enrolment::query()->with([...$with, 'term'])
+        $enrolments = Enrolment::query()->with([...$with, 'danceClass.scheduleChange.room', 'term'])
             ->where('user_id', $student->id)
             ->when($term, fn ($q) => $q->where('term_id', $term->id))
             ->get();

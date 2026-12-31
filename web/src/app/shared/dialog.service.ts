@@ -40,14 +40,14 @@ export class DialogService {
   ): Promise<R | undefined> {
     const title = (data as { title?: unknown }).title;
     if ([...this.shown].some((s) => s.component === component && s.title === title)) return;
-    const one: Shown = { component, title };
-    this.shown.add(one);
     const ref = this.hlm.open<R, D>(component, {
       context: data,
       contentClass: `${SIZES[size]} max-h-[calc(100dvh-2rem)] overflow-y-auto`,
       closeLabel: this.translate.instant('common.close'),
       ...(sticky ? { disableClose: true, showCloseButton: false } : {}),
     });
+    const one: Shown = { component, title };
+    this.shown.add(one);
     return firstValueFrom(ref.closed$).finally(() => this.shown.delete(one));
   }
 }

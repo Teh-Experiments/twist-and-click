@@ -127,6 +127,18 @@ describe('loader', () => {
     expect(notify.error).toHaveBeenCalled();
   });
 
+  it('does not keep the old answer when a change of theirs asks for the new one and that fails', async () => {
+    const { fixture, go, data, notify } = render(KeepingPage);
+    requests[0].answer('one');
+    await settle(fixture);
+    go(2);
+    data.reload();
+    requests[2].fail();
+    await settle(fixture);
+    expect([data.value(), data.failed()]).toEqual([undefined, true]);
+    expect(notify.error).not.toHaveBeenCalled();
+  });
+
   it('takes off the screen what is not there any more, or not theirs to see', async () => {
     const { fixture, data } = render();
     requests[0].answer('one');

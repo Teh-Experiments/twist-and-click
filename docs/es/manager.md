@@ -127,8 +127,10 @@ Para cambiar una sala, un periodo o un festivo, haz clic en su tarjeta; la de un
 periodo tiene además el botón **Editar**. **Eliminar** está dentro de ese
 formulario. Si acortar las fechas de un periodo, o eliminarlo, se lleva alumnos,
 avisos de ausencia o plazas ocupadas, la aplicación te dice cuántos y pregunta
-antes. Si fue sin querer, pon otra vez las fechas de antes: las clases que
+antes; al acortarlo pregunta también por las fechas con hora, sala o profesor
+propios. Si fue sin querer, pon otra vez las fechas de antes: las clases que
 habías cancelado vuelven canceladas, y también vuelven los avisos de ausencia.
+Una fecha con hora, sala o profesor propios vuelve como todas las semanas.
 
 ## Calendario
 

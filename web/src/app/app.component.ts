@@ -20,10 +20,21 @@ export class AppComponent {
   protected readonly session = inject(SessionService);
 
   protected online(): void {
-    if (this.session.unknown()) this.again();
+    if (this.session.unknown()) void this.again();
   }
 
-  protected again(): void {
+  /** Loads the page again only once the school answers: without a connection it would leave the app. */
+  protected async again(): Promise<void> {
+    try {
+      await this.session.load();
+    } catch (err) {
+      this.session.unknown.set(err);
+      return;
+    }
+    this.reload();
+  }
+
+  protected reload(): void {
     location.reload();
   }
 }

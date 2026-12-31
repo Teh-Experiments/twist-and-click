@@ -18,6 +18,7 @@ use App\Support\Schedule\SessionScheduler;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\MakesSchool;
+use Tests\Support\SomeoneElseFirst;
 use Tests\TestCase;
 
 /**
@@ -30,7 +31,7 @@ use Tests\TestCase;
  */
 class AchievementsTest extends TestCase
 {
-    use MakesSchool, RefreshDatabase;
+    use MakesSchool, RefreshDatabase, SomeoneElseFirst;
 
     private User $fran;
 
@@ -236,6 +237,13 @@ class AchievementsTest extends TestCase
         $this->putJson($url, ['unpin' => 'weeks'])->assertJsonPath('pinned', ['classes']);
         $this->putJson($url, ['pin' => 'DROP TABLE'])->assertStatus(422);
         $this->getJson('/api/student/achievements')->assertJsonPath('pinned', ['classes']);
+    }
+
+    public function test_a_badge_pinned_from_two_devices_at_once_keeps_both(): void
+    {
+        $this->actingAs($this->fran)->getJson('/api/student/achievements')->assertOk();
+        $this->someoneElseFirst('users', fn () => User::query()->whereKey($this->fran->id)->update(['pinned_badges' => ['classes']]));
+        $this->putJson('/api/student/achievements/preferences', ['pin' => 'weeks'])->assertOk()->assertJsonPath('pinned', ['classes', 'weeks']);
     }
 
     public function test_five_badges_can_be_pinned_at_most(): void

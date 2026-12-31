@@ -41,10 +41,13 @@ export class ApiHttpService {
     path: string,
     what: { body?: unknown; params?: Record<string, string> },
   ): Promise<T> {
+    const send = () => firstValueFrom(this.http.request<T>(method, `api/${path}`, what));
+    // Two files can't be told apart like this: they would all say the same.
+    if (what.body instanceof FormData) return send();
     const says = JSON.stringify([method, what]);
     const last = this.changing.get(path);
     if (last?.says === says) return last.answer as Promise<T>;
-    const answer = firstValueFrom(this.http.request<T>(method, `api/${path}`, what));
+    const answer = send();
     const done = () => {
       if (this.changing.get(path)?.answer === answer) this.changing.delete(path);
     };

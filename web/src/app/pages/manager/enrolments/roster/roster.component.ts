@@ -160,7 +160,7 @@ export class RosterComponent {
     if (!added && partner) return;
     // Whoever was looked for while this one was being added stays in the box.
     const [box, partnerBox] = this.searches();
-    if (this.chosen() === student) box.clear();
+    if (this.chosen() === student) box?.clear();
     if (partner && this.partner() === partner) partnerBox?.clear();
     if (partner) this.withPartner.set(false);
   }

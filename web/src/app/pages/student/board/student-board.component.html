@@ -17,7 +17,7 @@
     <div class="page-main">
       @if (!store.enabled()) {
         <app-empty icon="iconoirGroup" [title]="'board.off' | translate" />
-      } @else if (opening.failed() || store.outdated()) {
+      } @else if (opening.failed() || (store.outdated() && !opening.loading())) {
         <app-load-failed [error]="opening.error()" (retry)="opening.reload()" />
       } @else if (!store.loaded()) {
         <app-list-skeleton [count]="3" />

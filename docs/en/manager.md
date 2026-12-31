@@ -124,9 +124,11 @@ badges**).
 To change a room, term or holiday, click its card; a term's card also has an
 **Edit** button. **Delete** is inside that form. When shorter term dates, or
 deleting a term, would take students, absence notices or taken spots with them,
-the app says how many and asks first. If you did it by mistake, put the old
+the app says how many and asks first; shorter term dates also ask about any date
+with a time, room or teacher of its own. If you did it by mistake, put the old
 dates back: the classes you had cancelled come back cancelled, and so do the
-absence notices.
+absence notices. A date with a time, room or teacher of its own comes back as
+every week.
 
 ## Calendar
 

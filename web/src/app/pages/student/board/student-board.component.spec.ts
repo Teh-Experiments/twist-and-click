@@ -107,6 +107,9 @@ describe('StudentBoardComponent', () => {
     TestBed.inject(BulletinBoardService).outdated.set(true);
     await settle(fixture);
     clickButton(el, 'common.tryAgain');
+    // Not still there to be pressed again while it loads.
+    fixture.detectChanges();
+    expect(textOf(el)).not.toContain('common.tryAgain');
     await settle(fixture);
     expect(textOf(el)).toContain('board.noneHelp');
     expect(textOf(el)).not.toContain('common.tryAgain');

@@ -14,6 +14,7 @@ use App\Support\Attendance\Absences;
 use App\Support\Attendance\StudentSessions;
 use App\Support\Partners\Couples;
 use App\Support\Schedule\SchoolClock;
+use App\Support\Schedule\TermTimes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -80,17 +81,17 @@ class CalendarController extends Controller
     }
 
     /** The student's enrolments in the current and future terms that have not ended, with their partner in each. */
-    public function classes(Request $request): JsonResponse
+    public function classes(Request $request, TermTimes $times): JsonResponse
     {
         $today = $this->clock->today()->toDateString();
 
         $enrolments = Enrolment::query()
-            ->with(['term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room'])
+            ->with(['term', 'danceClass.discipline', 'danceClass.level', 'danceClass.room', 'danceClass.scheduleChange.room'])
             ->where('user_id', $request->user()->id)
             ->notEndedBy($today)
             ->whereHas('term', fn ($q) => $q->where('ends_on', '>=', $today))
             ->get()
-            ->sortBy(fn (Enrolment $e) => [$e->term->starts_on->toDateString(), $e->danceClass->weekday, $e->danceClass->starts_at])
+            ->sortBy(fn (Enrolment $e) => [$e->term->starts_on->toDateString(), ...$times->slot($e->danceClass, $e->term)])
             ->values();
 
         return response()->json(['data' => EnrolmentResource::collection($this->couples->attach($enrolments))]);

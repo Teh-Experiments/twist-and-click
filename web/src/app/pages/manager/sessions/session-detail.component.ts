@@ -104,7 +104,7 @@ export class SessionDetailComponent {
     return went && went.of === this.detail()?.id ? went.outcome : null;
   });
   private readonly action = actionRunner(() => this.loaded.reload());
-  /** One dialog at a time: the second click of a double click comes before the first dialog has opened. */
+  /** What a dialog needs is loaded before it opens. */
   private readonly opening = actionRunner();
   protected readonly busy = this.action.busy;
   /** The tint that tints the class by its discipline. */
@@ -168,10 +168,13 @@ export class SessionDetailComponent {
       changed = await this.dialogs.open<boolean>(ClassDialogComponent, { danceClass }, 'lg');
     });
     if (!changed) return;
+    // Unless they have stepped to another date meanwhile.
+    const here = () => Number(this.id()) === s.id;
     try {
-      this.loaded.value.set((await this.dates.get(s.id)).data);
+      const { data } = await this.dates.get(s.id);
+      if (here()) this.loaded.value.set(data);
     } catch {
-      await this.router.navigateByUrl('/manager/calendar');
+      if (here()) await this.router.navigateByUrl('/manager/calendar');
     }
   }
 

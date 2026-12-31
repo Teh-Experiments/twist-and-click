@@ -221,6 +221,20 @@ describe('SessionDetailComponent', () => {
     expect(navigate).toHaveBeenCalledWith('/manager/calendar');
   });
 
+  it('leaves the date they have stepped to on screen when the last one is edited', async () => {
+    const { fixture, page, api } = await render(sessionDetail(), [true]);
+    const old = later<{ data: ReturnType<typeof sessionDetail> }>();
+    api.get.mockReturnValueOnce(old.promise);
+    const editing = page.editClass();
+    await settle(fixture);
+    api.get.mockResolvedValue({ data: sessionDetail({ id: 101 }) });
+    fixture.componentRef.setInput('id', '101');
+    await settle(fixture);
+    old.resolve({ data: sessionDetail() });
+    await editing;
+    expect(page['detail']()!.id).toBe(101);
+  });
+
   it('opens the weekly class once for a double click', async () => {
     const { page, dialogs } = await render();
     await Promise.all([page.editClass(), page.editClass()]);
@@ -296,7 +310,14 @@ describe('SessionDetailComponent', () => {
     const { fixture, el, api } = await render();
     const still = () => {
       const roster = el.querySelector<HTMLElement>('app-session-roster')!;
-      return !!roster.inert || !!roster.closest<HTMLElement>('.page-main')?.parentElement!.inert;
+      const inert = [
+        !!roster.inert || !!roster.closest<HTMLElement>('.page-main')?.parentElement!.inert,
+        el.querySelector<HTMLElement>('app-date-notices')!.inert,
+        el.querySelector<HTMLElement>('[actions]')!.inert,
+      ];
+      // All of them, or none.
+      expect(new Set(inert).size).toBe(1);
+      return inert[0];
     };
     expect(still()).toBe(false);
     const next = later<{ data: ReturnType<typeof sessionDetail> }>();

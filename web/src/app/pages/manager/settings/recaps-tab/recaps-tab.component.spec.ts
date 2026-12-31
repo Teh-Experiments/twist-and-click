@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { schoolSettings } from '../../../../../testing/fixtures';
 import {
   choose,
+  later,
   mockNotify,
   mockService,
   optionsOf,
@@ -63,6 +64,20 @@ describe('RecapsTabComponent', () => {
     expect(saved).toHaveBeenCalled();
     expect(load).toHaveBeenCalled();
     expect(notify.success).toHaveBeenCalledWith('common.saved');
+  });
+
+  it('keeps what is chosen while it is saving', async () => {
+    const { fixture, el, school } = await render();
+    const saving = later<SchoolSettings>();
+    school.save.mockReturnValueOnce(saving.promise);
+    choose(el, '#rc-space', '10 GB');
+    await settle(fixture);
+    submit(el);
+    fixture.detectChanges();
+    choose(el, '#rc-space', '5 GB');
+    saving.resolve({ ...schoolSettings(), recap_space_mb: 10_240 });
+    await settle(fixture);
+    expect(textOf(el.querySelector('#rc-space')!)).toContain('5 GB');
   });
 
   it('sends only what was changed, so what someone else saved meanwhile stays', async () => {

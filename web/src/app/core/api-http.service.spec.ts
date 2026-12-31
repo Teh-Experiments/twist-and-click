@@ -101,6 +101,14 @@ describe('ApiHttpService', () => {
     });
   });
 
+  it('sends every file, since two of them look the same from outside', () => {
+    TestBed.configureTestingModule({ providers: [provideTestApp()] });
+    const api = TestBed.inject(ApiHttpService);
+    void api.post('manager/import', new FormData());
+    void api.post('manager/import', new FormData());
+    expect(TestBed.inject(HttpTestingController).match('api/manager/import')).toHaveLength(2);
+  });
+
   describe('download', () => {
     function start() {
       TestBed.configureTestingModule({ providers: [provideTestApp()] });

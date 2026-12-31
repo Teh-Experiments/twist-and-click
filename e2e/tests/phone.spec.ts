@@ -108,8 +108,12 @@ for (const language of ['fr', 'de']) {
       const tabs = page.getByRole('main').getByRole('tab');
       await expect(tabs.first()).toBeVisible();
       for (const tab of await tabs.all()) {
-        await tab.click();
-        await expect(tab).toHaveAttribute('aria-selected', 'true');
+        // The tabs slide along as they are chosen, so the next one can come under a finger that
+        // has just tapped there: a tap that quick is dropped (SteadyPressService), and they tap again.
+        await expect(async () => {
+          await tab.click();
+          await expect(tab).toHaveAttribute('aria-selected', 'true', { timeout: 500 });
+        }).toPass();
         await fitsThePhone(page);
       }
     }

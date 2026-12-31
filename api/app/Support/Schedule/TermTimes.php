@@ -48,6 +48,18 @@ class TermTimes
         return $was;
     }
 
+    /**
+     * Where the class goes in that term's week, to sort by.
+     *
+     * @return array{int, string}
+     */
+    public function slot(DanceClass $class, Term $term): array
+    {
+        $then = $this->of($class, $term);
+
+        return [$then->weekday, $then->starts_at];
+    }
+
     /** The class with the change it will have had when the term starts. */
     private function byThen(DanceClass $class, Term $term): DanceClass
     {
