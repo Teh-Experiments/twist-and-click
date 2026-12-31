@@ -14,6 +14,8 @@ test('@phone a double click on a list touches one person, not the next one too',
   const coming = await note.count();
   const undo = page.getByRole('button', { name: 'Quitar ausencia' });
   const away = await undo.count();
+  // The mouse only reaches what is on the screen, and an iPhone's is shorter.
+  await note.first().evaluate((button) => button.scrollIntoView({ block: 'center' }));
   const { x, y, width, height } = (await note.first().boundingBox())!;
   const at = [x + width / 2, y + height / 2] as const;
   await page.mouse.click(...at);

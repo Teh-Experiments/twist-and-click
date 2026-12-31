@@ -17,8 +17,13 @@ test('a student looks at one of their classes and acts on a date there', async (
   const takeBack = date.getByRole('button', { name: 'Retirar aviso' });
   await expect(cannotGo.or(takeBack)).toBeVisible();
   if (await takeBack.isVisible()) await takeBack.click();
-  await cannotGo.click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Avisar' }).click();
+  const send = page.getByRole('dialog').getByRole('button', { name: 'Avisar' });
+  // One button takes the place of the other: a press that quick is dropped (SteadyPressService).
+  await expect(async () => {
+    await cannotGo.click();
+    await expect(send).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await send.click();
   await expect(date.getByText('No vas · recuperable')).toBeVisible();
   await date.getByRole('button', { name: 'Retirar aviso' }).click();
   await expect(date.getByRole('button', { name: 'No puedo ir' })).toBeVisible();
