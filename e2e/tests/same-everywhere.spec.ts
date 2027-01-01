@@ -123,7 +123,7 @@ async function addDrifter(page: Page): Promise<void> {
   const classOf = (s: Held) => held.filter((other) => other.class.id === s.class.id);
   const missed = classOf(held.find((s) => classOf(s).length >= 3)!).slice(-3);
   const terms = [...new Set(missed.map((s) => s.term_id))];
-  const id = await addToClass(page, unique('Abel'), missed[0].class.id, terms);
+  const id = await addToClass(page, unique('Zoe'), missed[0].class.id, terms);
   for (const s of missed) await send(page, 'POST', `sessions/${s.id}/absences`, { user_id: id });
 }
 

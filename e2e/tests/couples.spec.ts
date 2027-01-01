@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { login, logout } from './helpers';
+import { expect, Page, test } from '@playwright/test';
+import { day, login, logout } from './helpers';
 
 test('a manager approves a couple, splits it up and joins it again', async ({ page }) => {
   await login(page, 'manager');
@@ -33,15 +33,32 @@ test('a manager approves a couple, splits it up and joins it again', async ({ pa
   await expect(withSofia).toBeVisible();
 });
 
+/** Logged in as a student: does the class that person asks them about still have dates in its term? */
+async function hasDatesLeft(page: Page, from: string): Promise<boolean> {
+  type Ask = { from: string; dance_class_id: number; term_id: number };
+  type Dated = { term_id: number; starts_at: string; status: string; class: { id: number } };
+  const asks = await page.request.get('/api/student/partner-requests');
+  const { received } = (await asks.json()) as { received: Ask[] };
+  const ask = received.find((r) => r.from === from)!;
+  const dates = await page.request.get(`/api/student/sessions?from=${day(0)}&to=${day(60)}`);
+  const { data } = (await dates.json()) as { data: Dated[] };
+  return data
+    .filter((s) => s.class.id === ask.dance_class_id && s.term_id === ask.term_id)
+    .some((s) => s.status === 'scheduled' && Date.parse(s.starts_at) > Date.now());
+}
+
 test('a student asks for a partner, answers a request, and the school sees both', async ({
   page,
 }) => {
   await login(page, 'student');
 
-  // Someone asks to be their partner: they accept, and the school is next.
+  // Someone asks to be their partner: they accept, and the school is next. At the
+  // end of a term that class may have no dates left, and they are told so.
   const asks = page.getByTestId('partner-ask').filter({ hasText: 'Claudia Rubio' });
+  const datesLeft = await hasDatesLeft(page, 'Claudia Rubio');
   await asks.getByRole('button', { name: 'Aceptar' }).click();
-  await expect(asks).toBeHidden();
+  if (datesLeft) await expect(asks).toBeHidden();
+  else await expect(page.getByText('no le quedan fechas en este periodo')).toBeVisible();
 
   // They ask for one themselves, by email, in a class with dates left: at the
   // end of a term some have none, and the school no longer takes requests for them.
@@ -61,7 +78,9 @@ test('a student asks for a partner, answers a request, and the school sees both'
   await login(page, 'manager');
   await page.goto('/manager/enrolments');
   const requests = page.getByTestId('partner-request');
-  await expect(requests.filter({ hasText: 'Claudia Rubio' })).toContainText('Los dos de acuerdo');
+  const claudia = requests.filter({ hasText: 'Claudia Rubio' });
+  if (datesLeft) await expect(claudia).toContainText('Los dos de acuerdo');
+  else await expect(claudia).not.toContainText('Los dos de acuerdo');
   await expect(requests.filter({ hasText: 'nobody@example.com' })).toContainText(
     'Ningún alumno activo tiene este correo',
   );

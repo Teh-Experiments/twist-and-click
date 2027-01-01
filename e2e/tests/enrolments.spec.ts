@@ -89,7 +89,9 @@ test('the guide to change terms marks who goes on and enrols them', async ({ pag
   const name = unique('Nadia');
   const { term } = await (await page.request.get('/api/manager/term-change')).json();
   const { data: classes } = await (await page.request.get('/api/manager/classes')).json();
-  await addToClass(page, name, classes[0].id, [term.id]);
+  // One without roles: other tests need a class that is short of leaders.
+  const solo = classes.find((c: { discipline: { partnered: boolean } }) => !c.discipline.partnered);
+  await addToClass(page, name, solo.id, [term.id]);
   await page.goto('/manager/enrolments');
   await page.getByRole('link', { name: 'Cambio de periodo' }).click();
   const unanswered = page.getByTestId('answers-unanswered');
