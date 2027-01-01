@@ -460,7 +460,7 @@ PHP's own server can't answer several requests at once on Windows, so there
   in "Drifting away". A test makes what it needs (`addToClass` in
   `tests/helpers.ts`) or looks at what there is. To try one on another day, on
   Linux: `NO_FAKE_STAT=1 faketime -f '@2027-04-01 10:00:00' pnpm exec playwright
-  test -c e2e my-classes`. `demo.spec.ts` always fails like that: it compares the
+  test -c e2e my-classes`. `demo.spec.ts` fails on a later day: it compares the
   times of files, which faketime leaves as they are.
 - **Phones.** Tests with `@phone` in their name run twice, as an Android phone
   and as an iPhone (WebKit, the engine of Safari). The rest run on a computer's
