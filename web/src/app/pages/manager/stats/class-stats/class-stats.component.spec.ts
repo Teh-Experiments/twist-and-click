@@ -1,16 +1,12 @@
-import { notFoundError } from '../../../../../testing/auth.fixtures';
+import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { SetupApiService } from '../../../../core/setup-api.service';
-import { StatsApiService } from '../../../../core/stats-api.service';
 import { classStatsDetail, term } from '../../../../../testing/fixtures';
 import {
   choose,
   clickButton,
   mockNotify,
-  mockServices,
   provideTestApp,
-  settle,
   textOf,
 } from '../../../../../testing/providers';
 import { StatsExportService } from '../stats-export.service';
@@ -21,20 +17,29 @@ function cells(row: Element): string[] {
   return [...row.querySelectorAll('td')].map((td) => td.textContent!.replace(/\s+/g, ' ').trim());
 }
 
+/** Lets the page catch up. Not `settle()`: the app is never stable while a request waits for its answer. */
+async function settle(fixture: { detectChanges(): void }): Promise<void> {
+  for (let i = 0; i < 3; i++) {
+    await new Promise((r) => setTimeout(r));
+    fixture.detectChanges();
+  }
+}
+
+const STATS = 'api/manager/stats/classes/10';
+const isStats = (r: { url: string }) => r.url === STATS;
+
 describe('ClassStatsComponent', () => {
-  async function render(over: Record<string, unknown> = {}, termParam?: string) {
-    const api = mockServices([SetupApiService, StatsApiService], {
-      terms: [term(), term({ id: 6, name: 'Summer' })],
-      classStats: vi.fn(async (_id: number, termId?: number) =>
-        classStatsDetail({ term: { id: termId ?? 7, name: 'Autumn 2026' } }),
-      ),
-      ...over,
-    });
+  /** `detail`: what the API answers for the class, or the status it refuses with. */
+  async function render(
+    detail: Partial<ReturnType<typeof classStatsDetail>> | number = {},
+    termParam?: string,
+  ) {
     const notify = mockNotify();
     TestBed.configureTestingModule({
       imports: [ClassStatsComponent],
-      providers: [provideTestApp(), api.provider, notify.provider],
+      providers: [provideTestApp(), notify.provider],
     });
+    const http = TestBed.inject(HttpTestingController);
     const service = TestBed.inject(StatsExportService);
     const exports = {
       sessions: vi.spyOn(service, 'exportClassSessions').mockImplementation(() => {}),
@@ -47,10 +52,29 @@ describe('ClassStatsComponent', () => {
     if (termParam) fixture.componentRef.setInput('term', termParam);
     fixture.detectChanges();
     await settle(fixture);
+    /** Answers what the page is asking for, and says which term it asked about. */
+    const answer = async () => {
+      http
+        .match('api/manager/terms')
+        .forEach((r) => r.flush([term(), term({ id: 6, name: 'Summer' })]));
+      const asked = http.expectOne(isStats);
+      const termId = asked.request.params.get('term_id');
+      if (typeof detail === 'number')
+        asked.flush({ message: 'x' }, { status: detail, statusText: 'x' });
+      else
+        asked.flush(
+          classStatsDetail({ term: { id: Number(termId ?? 7), name: 'Autumn 2026' }, ...detail }),
+        );
+      await settle(fixture);
+      return termId;
+    };
+    const asked = await answer();
     return {
       fixture,
       el: fixture.nativeElement as HTMLElement,
-      api: api.mock,
+      http,
+      answer,
+      asked,
       notify: notify.mock,
       exports,
       navigate,
@@ -58,8 +82,8 @@ describe('ClassStatsComponent', () => {
   }
 
   it('shows the class figures, each session, each student and who covered spots', async () => {
-    const { el, api } = await render();
-    expect(api.classStats).toHaveBeenCalledWith(10, undefined);
+    const { el, asked } = await render();
+    expect(asked).toBeNull();
     const text = textOf(el);
     expect(text).toContain('Lindy Hop Beginners');
     expect(text).toContain('75');
@@ -99,8 +123,8 @@ describe('ClassStatsComponent', () => {
   });
 
   it('opens the term from the address and switches term', async () => {
-    const { fixture, el, api, navigate } = await render({}, '7');
-    expect(api.classStats).toHaveBeenCalledWith(10, 7);
+    const { fixture, el, http, answer, asked, navigate } = await render({}, '7');
+    expect(asked).toBe('7');
     choose(el, 'app-select', 'Summer');
     expect(navigate).toHaveBeenLastCalledWith([], {
       queryParams: { term: 6 },
@@ -109,18 +133,19 @@ describe('ClassStatsComponent', () => {
     });
     fixture.componentRef.setInput('term', '6');
     await settle(fixture);
-    expect(api.classStats).toHaveBeenLastCalledWith(10, 6);
+    // The term on screen stays, dimmed, until the other one comes.
+    expect(textOf(el)).toContain('Lindy Hop Beginners');
+    expect(el.querySelector('.opacity-60')).not.toBeNull();
+    expect(await answer()).toBe('6');
+    expect(el.querySelector('.opacity-60')).toBeNull();
+    http.verify();
   });
 
   it('leaves out the balance and spots for classes not danced in pairs', async () => {
     const { el } = await render({
-      classStats: vi.fn().mockResolvedValue(
-        classStatsDetail({
-          partnered: false,
-          sessions_cancelled: 0,
-          coverers: [{ user_id: 1, name: 'Bea', taken: 2, leader: 1, follower: 1, deleted: false }],
-        }),
-      ),
+      partnered: false,
+      sessions_cancelled: 0,
+      coverers: [{ user_id: 1, name: 'Bea', taken: 2, leader: 1, follower: 1, deleted: false }],
     });
     const text = textOf(el);
     expect(text).not.toContain('stats.balanceShort');
@@ -138,14 +163,10 @@ describe('ClassStatsComponent', () => {
 
   it('covers a leader spot, and a class with nothing held yet', async () => {
     const { el } = await render({
-      classStats: vi.fn().mockResolvedValue(
-        classStatsDetail({
-          totals: { ...classStatsDetail().totals, sessions: 0, unbalanced: 0, attendance: null },
-          sessions: [],
-          students: [],
-          coverers: [{ user_id: 1, name: 'Bea', taken: 1, leader: 1, follower: 0, deleted: false }],
-        }),
-      ),
+      totals: { ...classStatsDetail().totals, sessions: 0, unbalanced: 0, attendance: null },
+      sessions: [],
+      students: [],
+      coverers: [{ user_id: 1, name: 'Bea', taken: 1, leader: 1, follower: 0, deleted: false }],
     });
     const text = textOf(el);
     expect(text).toContain('stats.none');
@@ -166,19 +187,17 @@ describe('ClassStatsComponent', () => {
   });
 
   it('says that a deleted class is no longer here', async () => {
-    const { el } = await render({ classStats: vi.fn().mockRejectedValue(notFoundError) });
+    const { el } = await render(404);
     expect(textOf(el)).toContain('common.notFound');
     expect(textOf(el)).not.toContain('common.tryAgain');
   });
 
   it('offers to try again when it could not be loaded', async () => {
-    const { el, api, fixture } = await render({
-      classStats: vi.fn().mockRejectedValue(new Error('x')),
-    });
+    const { el, http, fixture } = await render(500);
     expect(textOf(el)).toContain('common.loadFailed');
     clickButton(el, 'common.tryAgain');
     await settle(fixture);
-    expect(api.classStats).toHaveBeenCalledTimes(2);
-    expect(api.terms).toHaveBeenCalledTimes(2);
+    http.expectOne('api/manager/terms');
+    http.expectOne(isStats);
   });
 });

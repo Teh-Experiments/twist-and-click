@@ -1,3 +1,4 @@
+import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { partnerRequestToApprove } from '../../../../testing/partners.fixtures';
 import {
@@ -6,14 +7,23 @@ import {
   findButton,
   mockDialogs,
   mockNotify,
-  mockService,
   provideTestApp,
-  settle,
   textOf,
-  UNUSED,
 } from '../../../../testing/providers';
-import { CouplesApiService } from '../../../core/couples-api.service';
 import { PartnerRequestsComponent } from './partner-requests.component';
+
+const LIST = 'api/manager/partner-requests';
+
+/**
+ * Lets the page catch up. Not `settle()`: the app is never stable while a
+ * request waits for the test to answer it.
+ */
+async function settle(fixture: { detectChanges(): void }): Promise<void> {
+  for (let i = 0; i < 3; i++) {
+    await new Promise((r) => setTimeout(r));
+    fixture.detectChanges();
+  }
+}
 
 describe('PartnerRequestsComponent', () => {
   let answers: boolean[] = [];
@@ -21,22 +31,28 @@ describe('PartnerRequestsComponent', () => {
 
   async function render(...data: (ReturnType<typeof partnerRequestToApprove> | Error)[]) {
     const dialogs = mockDialogs(...answers);
-    const requests = vi.fn().mockResolvedValue({ data: [] });
-    if (data[0] instanceof Error) requests.mockRejectedValueOnce(data[0]);
-    else requests.mockResolvedValueOnce({ data });
-    const api = mockService(CouplesApiService, { requests, approve: UNUSED, reject: UNUSED });
     const notify = mockNotify();
     TestBed.configureTestingModule({
       imports: [PartnerRequestsComponent],
-      providers: [provideTestApp(), api.provider, notify.provider, dialogs.provider],
+      providers: [provideTestApp(), notify.provider, dialogs.provider],
     });
+    const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(PartnerRequestsComponent);
     const answered = vi.fn();
     fixture.componentInstance.answered.subscribe(answered);
     fixture.detectChanges();
     await settle(fixture);
+    /** Answers the list the page is asking for. */
+    const list = async (...rows: unknown[]) => {
+      http.expectOne(LIST).flush({ data: rows });
+      await settle(fixture);
+    };
+    if (data[0] instanceof Error) {
+      http.expectOne(LIST).flush({ message: 'x' }, { status: 500, statusText: 'x' });
+      await settle(fixture);
+    } else await list(...data);
     const el = fixture.nativeElement as HTMLElement;
-    return { fixture, el, api: api.mock, notify: notify.mock, answered };
+    return { fixture, el, http, list, notify: notify.mock, answered };
   }
 
   it('shows nothing without requests', async () => {
@@ -45,13 +61,17 @@ describe('PartnerRequestsComponent', () => {
   });
 
   it('approves a couple, enrolling the partner in the role picked', async () => {
-    const { el, fixture, api, answered, notify } = await render(partnerRequestToApprove());
+    const { el, fixture, http, list, answered, notify } = await render(partnerRequestToApprove());
     expect(textOf(el)).toContain('partners.bothAgree');
     choose(el, 'app-select', 'roles.both');
     await settle(fixture);
     clickButton(el, 'partners.approve');
     await settle(fixture);
-    expect(api.approve).toHaveBeenCalledWith(71, 'both');
+    const sent = http.expectOne(`${LIST}/71/approve`);
+    expect(sent.request.body).toEqual({ role: 'both' });
+    sent.flush({ data: {} });
+    await settle(fixture);
+    await list();
     expect(answered).toHaveBeenCalledTimes(1);
     expect(notify.success).toHaveBeenCalledWith('partners.approved');
     expect(el.querySelector('[data-testid=partner-request]')).toBeNull();
@@ -59,33 +79,41 @@ describe('PartnerRequestsComponent', () => {
 
   it('needs no role for a partner already in the class, and asks before skipping their answer', async () => {
     answers = [false, true];
-    const { el, fixture, api, answered, notify } = await render(
-      partnerRequestToApprove({ status: 'pending', partner_in_class: true }),
-    );
+    const row = partnerRequestToApprove({ status: 'pending', partner_in_class: true });
+    const { el, fixture, http, list, answered, notify } = await render(row);
     expect(el.querySelector('app-select')).toBeNull();
     expect(textOf(el)).toContain('partners.waitingFor');
-    api.approve.mockRejectedValue(new Error('x'));
     clickButton(el, 'partners.approveEarly');
     await settle(fixture);
-    expect(api.approve).not.toHaveBeenCalled();
+    http.expectNone(`${LIST}/71/approve`);
     clickButton(el, 'partners.approveEarly');
     await settle(fixture);
-    expect(api.approve).toHaveBeenCalledWith(71, null);
+    const sent = http.expectOne(`${LIST}/71/approve`);
+    expect(sent.request.body).toEqual({ role: null });
+    sent.flush({ message: 'x' }, { status: 422, statusText: 'x' });
+    await settle(fixture);
+    await list(row);
     expect(notify.error).toHaveBeenCalledTimes(1);
     expect(answered).not.toHaveBeenCalled();
   });
 
   it('can only decline while nobody has the address, after asking', async () => {
     answers = [false, true];
-    const { el, fixture, api, answered } = await render(partnerRequestToApprove({ partner: null }));
+    const { el, fixture, http, list, answered } = await render(
+      partnerRequestToApprove({ partner: null }),
+    );
     expect(textOf(el)).toContain('partners.unknown');
     expect((findButton(el, 'partners.approve') as HTMLButtonElement).disabled).toBe(true);
     clickButton(el, 'partners.decline');
     await settle(fixture);
-    expect(api.reject).not.toHaveBeenCalled();
+    http.expectNone(`${LIST}/71`);
     clickButton(el, 'partners.decline');
     await settle(fixture);
-    expect(api.reject).toHaveBeenCalledWith(71);
+    const sent = http.expectOne(`${LIST}/71`);
+    expect(sent.request.method).toBe('DELETE');
+    sent.flush(null);
+    await settle(fixture);
+    await list();
     expect(answered).toHaveBeenCalledTimes(1);
   });
 
@@ -105,19 +133,22 @@ describe('PartnerRequestsComponent', () => {
     expect(rows()).toBe(2);
   });
 
-  it('reports a failed load', async () => {
-    const { fixture, api, notify } = await render();
-    api.requests.mockRejectedValue(new Error('x'));
-    await fixture.componentInstance['requests'].reload();
-    expect(notify.error).toHaveBeenCalledTimes(1);
+  it('keeps the list on screen when loading it again fails', async () => {
+    const { el, fixture, http } = await render(partnerRequestToApprove());
+    fixture.componentInstance['requests'].reload();
+    await settle(fixture);
+    http.expectOne(LIST).flush({ message: 'x' }, { status: 500, statusText: 'x' });
+    await settle(fixture);
+    expect(el.querySelector('[data-testid=partner-request]')).not.toBeNull();
+    expect(textOf(el)).not.toContain('common.loadFailed');
   });
 
   it('offers to try again when they could not be loaded', async () => {
-    const { el, fixture, api } = await render(new Error('x'));
+    const { el, fixture, list } = await render(new Error('x'));
     expect(textOf(el)).toContain('common.loadFailed');
-    api.requests.mockResolvedValue({ data: [partnerRequestToApprove()] });
     clickButton(el, 'common.tryAgain');
     await settle(fixture);
+    await list(partnerRequestToApprove());
     expect(el.querySelector('[data-testid=partner-request]')).not.toBeNull();
   });
 });

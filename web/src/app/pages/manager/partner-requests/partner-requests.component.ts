@@ -1,8 +1,10 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, Injector, computed, inject, input, output, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { managerPartnerRequestIndexResource } from '@api/partner-request/partner-request.resource';
+import { PartnerRequestService } from '@api/partner-request/partner-request.service';
+import type { DanceRole, ManagerPartnerRequestIndex200DataItem } from '@api/api.schemas';
 import { TranslateService } from '@ngx-translate/core';
-import { CouplesApiService } from '../../../core/couples-api.service';
 import { LanguageService } from '../../../core/language.service';
-import { DanceRole, PartnerRequestToApprove } from '../../../core/school.model';
 import { confirm, confirmRemoval } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { DialogService } from '../../../shared/dialog.service';
 import { SelectComponent } from '../../../shared/forms/select/select.component';
@@ -10,7 +12,7 @@ import { keyedOptions } from '../../../shared/forms/select/select.utils';
 import { ROLES, weeklyStart } from '../../../shared/labels.utils';
 import { rolesFit } from '../../../shared/partners/partners.utils';
 import { UI } from '../../../shared/ui.imports';
-import { loader } from '../../../shared/loader.utils';
+import { lastValue, reloadFresh } from '../../../shared/resource.utils';
 import { actionRunner } from '../../../shared/action-runner.utils';
 
 /**
@@ -27,7 +29,8 @@ import { actionRunner } from '../../../shared/action-runner.utils';
   styleUrl: './partner-requests.component.scss',
 })
 export class PartnerRequestsComponent {
-  private readonly api = inject(CouplesApiService);
+  private readonly api = inject(PartnerRequestService);
+  private readonly injector = inject(Injector);
   private readonly language = inject(LanguageService);
   private readonly dialogs = inject(DialogService);
   private readonly translate = inject(TranslateService);
@@ -37,14 +40,18 @@ export class PartnerRequestsComponent {
   /** Emitted after approving or declining one: the class may have a new couple, or a new student. */
   readonly answered = output<void>();
 
-  protected readonly requests = loader(async () => (await this.api.requests()).data);
-  private readonly action = actionRunner(() => this.requests.reload());
+  protected readonly requests = managerPartnerRequestIndexResource();
+  /** The list as last loaded: a reload that fails leaves it there. */
+  private readonly loaded = lastValue(this.requests);
+  /** Nothing to show, because it could not be loaded. */
+  protected readonly failed = computed(() => !!this.requests.error() && !this.loaded());
+  private readonly action = actionRunner(() => reloadFresh(this.requests, this.injector));
   protected readonly busy = this.action.busy;
   /** The role picked for a partner to enrol, by request; the one that goes with the student's if none. */
   private readonly picked = signal<Record<number, DanceRole>>({});
 
   protected readonly rows = computed(() => {
-    return (this.requests.value() ?? []).map((r) => ({
+    return (this.loaded()?.data ?? []).map((r) => ({
       r,
       when: `${weeklyStart(r.class, this.language.current())} · ${r.term.name}`,
       role: this.picked()[r.id] ?? r.partner_role,
@@ -71,7 +78,10 @@ export class PartnerRequestsComponent {
   }
 
   /** Without the partner's answer yet, only after saying so. */
-  protected async approve(r: PartnerRequestToApprove, role: DanceRole | null): Promise<void> {
+  protected async approve(
+    r: ManagerPartnerRequestIndex200DataItem,
+    role: DanceRole | null,
+  ): Promise<void> {
     if (r.status !== 'accepted') {
       const sure = await confirm(this.dialogs, {
         title: this.translate.instant('partners.approveEarlyTitle', { name: r.partner!.name }),
@@ -80,12 +90,15 @@ export class PartnerRequestsComponent {
       });
       if (!sure) return;
     }
-    const done = await this.action.run(() => this.api.approve(r.id, role), 'partners.approved');
+    const done = await this.action.run(
+      () => firstValueFrom(this.api.partnerRequestApprove(r.id, { role })),
+      'partners.approved',
+    );
     if (done) this.answered.emit();
   }
 
   /** Who asked hears of it, and the partner too, so never with a slip of the finger. */
-  protected async reject(r: PartnerRequestToApprove): Promise<void> {
+  protected async reject(r: ManagerPartnerRequestIndex200DataItem): Promise<void> {
     const names = { one: r.student.name, other: r.partner?.name ?? r.partner_email };
     const sure = await confirmRemoval(this.dialogs, {
       title: this.translate.instant('partners.rejectTitle', names),
@@ -95,7 +108,10 @@ export class PartnerRequestsComponent {
       confirm: 'partners.decline',
     });
     if (!sure) return;
-    const done = await this.action.run(() => this.api.reject(r.id), 'partners.rejected');
+    const done = await this.action.run(
+      () => firstValueFrom(this.api.managerPartnerRequestDestroy(r.id)),
+      'partners.rejected',
+    );
     if (done) this.answered.emit();
   }
 }

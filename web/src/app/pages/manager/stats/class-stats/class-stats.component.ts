@@ -1,11 +1,11 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { AddressService } from '../../../../core/address.service';
 import { LanguageService } from '../../../../core/language.service';
-import { SetupApiService } from '../../../../core/setup-api.service';
-import { StatsApiService } from '../../../../core/stats-api.service';
-import { ClassSessionStats } from '../../../../core/school.model';
+import { classStatsShowResource } from '@api/class-stats/class-stats.resource';
+import { termsIndexResource } from '@api/term/term.resource';
+import type { ClassStatsShow200SessionsItem } from '@api/api.schemas';
 import { FORM } from '../../../../shared/form.imports';
-import { loader } from '../../../../shared/loader.utils';
+import { lastValue } from '../../../../shared/resource.utils';
 import { UI } from '../../../../shared/ui.imports';
 import { StatsTableComponent } from '../../../../shared/stats-table/stats-table.component';
 import { StatsSort } from '../../../../shared/stats-table/stats-table.model';
@@ -29,8 +29,6 @@ import { countKey } from '../../../../shared/labels.utils';
 })
 export class ClassStatsComponent {
   protected readonly countKey = countKey;
-  private readonly setupApi = inject(SetupApiService);
-  private readonly statsApi = inject(StatsApiService);
   private readonly address = inject(AddressService);
   protected readonly statsService = inject(StatsService);
   protected readonly statsExport = inject(StatsExportService);
@@ -42,23 +40,23 @@ export class ClassStatsComponent {
   /** The term from the address (?term=). */
   readonly term = input<string>();
 
-  private readonly loadedTerms = loader(() => this.setupApi.terms());
-  protected readonly terms = computed(() => this.loadedTerms.value() ?? []);
-  /** The class in the address, in the term it says or the current one. */
-  private readonly loadedDetail = loader(
-    () => `${this.id()}:${Number(this.term()) || ''}`,
-    () => this.statsApi.classStats(Number(this.id()), Number(this.term()) || undefined),
-    { keep: true },
+  private readonly loadedTerms = termsIndexResource();
+  protected readonly terms = computed(() =>
+    this.loadedTerms.hasValue() ? this.loadedTerms.value() : [],
   );
-  protected readonly detail = computed(() => this.loadedDetail.value() ?? null);
-  protected readonly loading = this.loadedDetail.loading;
+  /** The class in the address, in the term it says or the current one. */
+  private readonly loadedDetail = classStatsShowResource(
+    computed(() => Number(this.id())),
+    computed(() => ({ term_id: Number(this.term()) || undefined })),
+  );
+  /** The term on screen stays, dimmed, while another one is on its way. */
+  protected readonly detail = lastValue(this.loadedDetail, { whileLoading: true });
+  protected readonly loading = this.loadedDetail.isLoading;
   protected readonly termId = computed(
     () => (Number(this.term()) || this.detail()?.term.id) ?? null,
   );
-  protected readonly failed = computed(
-    () => this.loadedDetail.failed() || this.loadedTerms.failed(),
-  );
   protected readonly error = computed(() => this.loadedDetail.error() ?? this.loadedTerms.error());
+  protected readonly failed = computed(() => !!this.error());
   protected readonly termOptions = computed(() =>
     optionsFrom(
       this.terms(),
@@ -84,7 +82,7 @@ export class ClassStatsComponent {
     const d = this.detail();
     return d ? this.columns.covererColumns(d) : [];
   });
-  protected readonly sessionKey = (s: ClassSessionStats) => s.id;
+  protected readonly sessionKey = (s: ClassStatsShow200SessionsItem) => s.id;
   protected readonly studentKey = (s: { user_id: number }) => s.user_id;
 
   protected readonly title = computed(() => {
@@ -93,8 +91,8 @@ export class ClassStatsComponent {
   });
 
   protected retry(): void {
-    void this.loadedTerms.reload();
-    void this.loadedDetail.reload();
+    this.loadedTerms.reload();
+    this.loadedDetail.reload();
   }
 
   /** The address says which term to load. */
