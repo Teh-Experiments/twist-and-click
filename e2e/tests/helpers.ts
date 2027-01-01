@@ -1,4 +1,4 @@
-import { expect, Locator, Page } from '@playwright/test';
+import { expect, Locator, Page, test } from '@playwright/test';
 
 /** The demo accounts made by the seeder (api/database/seeders/DatabaseSeeder.php). */
 export const DEMO = {
@@ -52,7 +52,20 @@ export async function loginAs(
   await page.goto('/login');
   await page.getByLabel('Correo electrónico').fill(account.email);
   await page.getByLabel('Contraseña', { exact: true }).fill(account.password);
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  const press = async () => {
+    const answer = page.waitForResponse('**/api/auth/login');
+    await page.getByRole('button', { name: 'Entrar' }).click();
+    return answer;
+  };
+  const answer = await press();
+  // The app takes 30 logins a minute from one address, and every test comes from
+  // the same one: on a fast computer they can pass that, and wait as it asks.
+  if (answer.status() === 429) {
+    const wait = (Number(answer.headers()['retry-after']) + 1) * 1000;
+    test.info().setTimeout(test.info().timeout + wait);
+    await page.waitForTimeout(wait);
+    await press();
+  }
   await expect(page).toHaveURL(new RegExp(`/${role}`));
 }
 
