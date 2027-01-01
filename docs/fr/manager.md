@@ -1319,7 +1319,8 @@ son téléphone.
 - **Mon profil** : **Mes niveaux**, leurs badges (ils en choisissent jusqu'à 5 à
   montrer en premier) et l'interrupteur **Afficher les réussites**, et un **lien
   du calendrier** pour ajouter leurs cours au calendrier du téléphone ou de
-  l'ordinateur. Il se met à jour tout seul ; **Nouveau lien** le remplace s'il a
+  l'ordinateur (sur Android, il s'ajoute depuis un ordinateur, et la carte
+  explique comment). Il se met à jour tout seul ; **Nouveau lien** le remplace s'il a
   été partagé par erreur. Ils y choisissent aussi si le lien contient les
   événements. **Notifications** les active ou les désactive sur ce téléphone ou cet
   ordinateur, montre leurs autres appareils, envoie un test et permet de

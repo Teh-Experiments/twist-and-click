@@ -1,5 +1,6 @@
 import { Component, ElementRef, afterNextRender, computed, inject, input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { isAndroid } from '../../../core/device.utils';
 import { NotifyService } from '../../../core/notify.service';
 import { SchoolEventsService } from '../../../core/school-events.service';
 import { StudentApiService } from '../../../core/student-api.service';
@@ -12,12 +13,17 @@ import { loader } from '../../../shared/loader.utils';
 import { SavedSwitchComponent } from '../../../shared/forms/saved-switch/saved-switch.component';
 import { actionRunner } from '../../../shared/action-runner.utils';
 
+/** How to add the link on Android, in the order they do it. */
+const ANDROID_STEPS = ['computer', 'google', 'paste', 'sync'];
+
 /**
  * The private calendar link, to subscribe to from a phone or computer
  * calendar: a student's classes, or for a teacher the classes they teach.
  * It can be copied, opened as webcal:, or replaced, and may carry the school's
- * events too. A link to the profile
- * with #calendar lands on this card.
+ * events too. On Android, where no app that comes with the phone opens a
+ * webcal: link and Google Calendar only takes one on a computer, it says how
+ * instead of offering a button that does nothing. A link to the profile with
+ * #calendar lands on this card.
  */
 @Component({
   selector: 'app-calendar-link',
@@ -50,6 +56,8 @@ export class CalendarLinkComponent {
   protected readonly url = computed(() => this.link.value() ?? '');
   private readonly action = actionRunner();
   protected readonly busy = this.action.busy;
+  protected readonly android = isAndroid();
+  protected readonly androidSteps = ANDROID_STEPS;
 
   constructor() {
     if (inject(ActivatedRoute).snapshot.fragment === 'calendar') {

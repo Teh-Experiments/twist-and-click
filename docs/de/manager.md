@@ -1308,7 +1308,8 @@ dieser Seite in den Einstellungen des Browsers oder Handys wieder erlauben.
 - **Mein Profil**: **Meine Level**, ihre Abzeichen (sie wählen bis zu 5, die
   zuerst erscheinen) und der Schalter **Erfolge anzeigen**, und ein
   **Kalenderlink**, um ihre Kurse zum Kalender auf Handy oder Computer
-  hinzuzufügen. Er aktualisiert sich von selbst; **Neuer Link** ersetzt ihn,
+  hinzuzufügen (auf Android geht das am Computer, die Karte erklärt wie). Er
+  aktualisiert sich von selbst; **Neuer Link** ersetzt ihn,
   wenn er aus Versehen weitergegeben wurde. Dort wählen sie auch, ob der Link
   die Events enthält. **Mitteilungen** schaltet sie auf diesem Handy oder Computer
   ein oder aus, zeigt die anderen Geräte, schickt einen Test und lässt sie

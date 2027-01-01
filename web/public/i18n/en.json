@@ -2222,6 +2222,13 @@
     "title": "Calendar link",
     "help": "Add your classes to your phone or computer calendar. It updates by itself when classes change.",
     "open": "Add to calendar",
+    "android": {
+      "why": "On Android, Google Calendar only takes links like this one from a computer. Once it is added there, your phone shows the classes too.",
+      "computer": "On a computer, open this page and copy the link.",
+      "google": "Open calendar.google.com with the same Google account as on your phone.",
+      "paste": "Beside “Other calendars”, press +, choose “From URL”, paste the link and press “Add calendar”.",
+      "sync": "If the classes don't show on your phone, open the settings of the Google Calendar app, tap the calendar with your school's name and turn on “Sync”."
+    },
     "copy": "Copy link",
     "copied": "Link copied",
     "copyFailed": "Couldn't copy. Select the link and copy it by hand.",

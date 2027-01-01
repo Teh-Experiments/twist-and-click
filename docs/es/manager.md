@@ -1200,7 +1200,8 @@ móvil.
   retos de la escuela (mira **Retos y objetivos**).
 - **Mi perfil**: **Mis niveles**, sus insignias (eligen hasta 5 para mostrar primero) y el
   interruptor **Mostrar logros**, y un **enlace de calendario** para añadir sus clases al
-  calendario del móvil o del ordenador. Se actualiza solo; **Nuevo enlace** lo
+  calendario del móvil o del ordenador (en Android se añade desde un ordenador, y
+  la tarjeta explica cómo). Se actualiza solo; **Nuevo enlace** lo
   cambia si se compartió por error. Ahí mismo eligen si el
   enlace lleva también los eventos. En **Notificaciones** las activan o desactivan en
   ese móvil u ordenador, ven sus otros dispositivos, envían una prueba y eligen

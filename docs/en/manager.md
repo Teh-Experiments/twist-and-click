@@ -1154,7 +1154,8 @@ of that page again in the settings of their browser or phone.
   school's challenges (see **Challenges and goals**).
 - **My profile**: **My levels**, their badges (they choose up to 5 to show first) and the
   **Show achievements** switch, and a **calendar link** to add their classes to the phone or
-  computer calendar. It updates by itself; **New link** replaces it if it was
+  computer calendar (on Android it is added from a computer, and the card says how).
+  It updates by itself; **New link** replaces it if it was
   shared by mistake. They also choose there whether the link
   carries the events. **Notifications** turns them on or off on that phone or
   computer, lists their other devices, sends a test and has how to be told each

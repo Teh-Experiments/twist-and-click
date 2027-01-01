@@ -16,11 +16,23 @@
       >
         {{ url() }}
       </p>
+      @if (android) {
+        <div class="flex flex-col gap-2 text-sm" data-testid="calendar-android">
+          <p>{{ 'calendarLink.android.why' | translate }}</p>
+          <ol class="flex list-decimal flex-col gap-1 ps-5">
+            @for (step of androidSteps; track step) {
+              <li>{{ 'calendarLink.android.' + step | translate }}</li>
+            }
+          </ol>
+        </div>
+      }
       <div class="flex flex-wrap gap-2">
-        <a hlmBtn [href]="webcal()">
-          <ng-icon name="iconoirCalendar" aria-hidden="true" />
-          {{ 'calendarLink.open' | translate }}
-        </a>
+        @if (!android) {
+          <a hlmBtn [href]="webcal()">
+            <ng-icon name="iconoirCalendar" aria-hidden="true" />
+            {{ 'calendarLink.open' | translate }}
+          </a>
+        }
         <button hlmBtn variant="outline" (click)="copy()">
           <ng-icon name="iconoirCopy" aria-hidden="true" />
           {{ 'calendarLink.copy' | translate }}
