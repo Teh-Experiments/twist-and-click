@@ -61,6 +61,24 @@ describe('CalendarLinkComponent', () => {
     expect(el.querySelector('a')!.getAttribute('href')).toBe(
       'webcal://school.test/api/calendar/abc.ics',
     );
+    expect(el.querySelector('ol')).toBeNull();
+  });
+
+  it('says how to add it on Android, where the phone has no app to open the link', async () => {
+    const agent = vi.spyOn(navigator, 'userAgent', 'get');
+    agent.mockReturnValue('Mozilla/5.0 (Linux; Android 16; Pixel 9) Chrome/143.0.0.0 Mobile');
+    const { el } = await render();
+    agent.mockRestore();
+    expect(el.querySelector('[href^="webcal:"]')).toBeNull();
+    expect(textOf(el)).toContain('calendarLink.android.why');
+    expect([...el.querySelectorAll('ol li')].map((li) => li.textContent?.trim())).toEqual([
+      'calendarLink.android.computer',
+      'calendarLink.android.google',
+      'calendarLink.android.paste',
+      'calendarLink.android.sync',
+    ]);
+    expect(shown(el)).toBe(url);
+    expect(textOf(el)).toContain('calendarLink.copy');
   });
 
   it('scrolls to itself when the link to the profile asks for it', async () => {

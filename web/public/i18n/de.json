@@ -2222,6 +2222,13 @@
     "title": "Kalenderlink",
     "help": "Füge deine Kurse zum Kalender auf deinem Handy oder Computer hinzu. Er aktualisiert sich von selbst, wenn sich Kurse ändern.",
     "open": "Zum Kalender hinzufügen",
+    "android": {
+      "why": "Auf Android nimmt Google Kalender solche Links nur am Computer an. Ist der Link dort hinzugefügt, erscheinen die Kurse auch auf deinem Handy.",
+      "computer": "Öffne diese Seite an einem Computer und kopiere den Link.",
+      "google": "Öffne calendar.google.com mit demselben Google-Konto wie auf deinem Handy.",
+      "paste": "Klicke neben „Weitere Kalender“ auf +, wähle „Per URL“, füge den Link ein und klicke auf „Kalender hinzufügen“.",
+      "sync": "Wenn die Kurse auf deinem Handy nicht erscheinen, öffne die Einstellungen der App Google Kalender, tippe auf den mit dem Namen deiner Schule und schalte die Synchronisierung ein."
+    },
     "copy": "Link kopieren",
     "copied": "Link kopiert",
     "copyFailed": "Kopieren nicht möglich. Markiere den Link und kopiere ihn von Hand.",

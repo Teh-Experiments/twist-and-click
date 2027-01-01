@@ -2222,6 +2222,13 @@
     "title": "Enlace de calendario",
     "help": "Añade tus clases al calendario del móvil o del ordenador. Se actualiza solo cuando cambian las clases.",
     "open": "Añadir al calendario",
+    "android": {
+      "why": "En Android, Google Calendar solo admite enlaces como este desde un ordenador. Cuando lo añades allí, las clases salen también en el móvil.",
+      "computer": "En un ordenador, abre esta página y copia el enlace.",
+      "google": "Abre calendar.google.com con la misma cuenta de Google que en el móvil.",
+      "paste": "Junto a «Otros calendarios», pulsa +, elige «Desde URL», pega el enlace y pulsa «Añadir calendario».",
+      "sync": "Si las clases no salen en el móvil, abre los ajustes de la aplicación Google Calendar, toca el calendario con el nombre de tu escuela y activa la sincronización."
+    },
     "copy": "Copiar enlace",
     "copied": "Enlace copiado",
     "copyFailed": "No se pudo copiar. Selecciona el enlace y cópialo a mano.",

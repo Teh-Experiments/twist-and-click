@@ -2222,6 +2222,13 @@
     "title": "Lien du calendrier",
     "help": "Ajoutez vos cours au calendrier de votre téléphone ou de votre ordinateur. Il se met à jour tout seul quand les cours changent.",
     "open": "Ajouter au calendrier",
+    "android": {
+      "why": "Sur Android, Google Agenda n'accepte ce type de lien que depuis un ordinateur. Une fois le lien ajouté, les cours s'affichent aussi sur votre téléphone.",
+      "computer": "Sur un ordinateur, ouvrez cette page et copiez le lien.",
+      "google": "Ouvrez calendar.google.com avec le même compte Google que sur votre téléphone.",
+      "paste": "À côté de « Autres agendas », appuyez sur +, choisissez « À partir de l'URL », collez le lien et appuyez sur « Ajouter l'agenda ».",
+      "sync": "Si les cours ne s'affichent pas sur votre téléphone, ouvrez les paramètres de l'application Google Agenda, touchez celui qui porte le nom de votre école et activez la synchronisation."
+    },
     "copy": "Copier le lien",
     "copied": "Lien copié",
     "copyFailed": "Copie impossible. Sélectionnez le lien et copiez-le à la main.",
