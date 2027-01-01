@@ -31,7 +31,11 @@ test('a student looks at one of their classes and acts on a date there', async (
   // Another term of the same class, from its list of terms.
   const terms = page.getByTestId('class-terms').getByRole('link');
   const other = terms.and(page.locator(':not([aria-current])')).first();
+  const term = (await other.getAttribute('href'))!.match(/term=\d+/)![0];
+  // One with no class held yet has no figures: early in a term, none of a new class has.
+  const held = /Bailadas: \d+ de \d+/.test(await other.innerText());
   await other.click();
-  await expect(terms.and(page.locator('[aria-current]'))).toHaveCount(1);
-  await expect(page.getByTestId('class-stats')).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${term}$`));
+  await expect(terms.and(page.locator(`[aria-current][href$="${term}"]`))).toHaveCount(1);
+  await expect(page.getByTestId('class-stats')).toHaveCount(held ? 1 : 0);
 });

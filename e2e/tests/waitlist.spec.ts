@@ -1,5 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { choose, login, logout } from './helpers';
+import { choose, login, logout, send } from './helpers';
 
 interface ShagClass {
   id: number;
@@ -20,12 +20,7 @@ async function fillShag(page: Page): Promise<{ id: number; term: number }> {
   const { terms }: { terms: { id: number; taken: number }[] } = await get(
     `classes/${shag.id}/waitlist`,
   );
-  const token = (await page.context().cookies()).find((c) => c.name === 'XSRF-TOKEN')!;
-  const saved = await page.request.put(`/api/manager/rooms/${shag.room.id}`, {
-    headers: { 'X-XSRF-TOKEN': decodeURIComponent(token.value), Accept: 'application/json' },
-    data: { capacity: terms[0].taken },
-  });
-  expect(saved.ok()).toBe(true);
+  await send(page, 'PUT', `rooms/${shag.room.id}`, { capacity: terms[0].taken });
   return { id: shag.id, term: terms[0].id };
 }
 

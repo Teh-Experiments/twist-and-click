@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { login, logout } from './helpers';
+import { day, login, logout } from './helpers';
 
 test('@phone a student moves around with the bottom bar', async ({ page }) => {
   await login(page, 'student');
@@ -53,7 +53,10 @@ test('@phone a class page shows the partner before the dates', async ({ page }) 
   await page.getByRole('link', { name: 'Fechas y estadísticas' }).first().click();
   const top = async (id: string | RegExp) => (await page.getByTestId(id).first().boundingBox())!.y;
   await expect(page.getByTestId('partner-card')).toBeVisible();
-  expect(await top('class-stats')).toBeLessThan(await top('partner-card'));
+  // Until the term's first class is held there are no figures, only the day it starts.
+  if (!(await page.getByTestId('starts').isVisible())) {
+    expect(await top('class-stats')).toBeLessThan(await top('partner-card'));
+  }
   // After the term's last class only the dates already held are left.
   expect(await top('partner-card')).toBeLessThan(await top(/^(upcoming|held)-dates$/));
 });
@@ -122,23 +125,31 @@ for (const language of ['fr', 'de']) {
 
 test('@phone a manager opens a class from the calendar and notes an absence', async ({ page }) => {
   await login(page, 'manager');
+  // A class of next week with people in it: other tests add classes that have nobody.
+  const today = new Date(day(0)).getUTCDay() || 7;
+  const week = `from=${day(8 - today)}&to=${day(14 - today)}`;
+  const { data } = await (await page.request.get(`/api/manager/sessions?${week}`)).json();
+  const date: { id: number; date: string } = data.find(
+    (s: { status: string; counts: { coming: number } }) =>
+      s.status === 'scheduled' && s.counts.coming > 1,
+  );
   await page.goto('/manager/calendar');
   await page.getByRole('button', { name: 'Semana siguiente' }).click();
-  // A phone shows one day at a time: the first with a dot, since a weekend may have no classes.
+  // A phone shows one day at a time, from Monday on.
   const days = page.locator('app-day-strip').getByRole('tab');
-  await days
-    .filter({ has: page.locator('.size-1') })
-    .first()
-    .click();
-  await page.locator('app-session-block a').filter({ visible: true }).first().click();
+  await days.nth((new Date(date.date).getUTCDay() || 7) - 1).click();
+  const block = page.locator(`app-session-block a[href$="/sessions/${date.id}"]`);
+  await block.filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/manager\/sessions\/\d+$/);
   await fitsThePhone(page);
   const note = page.getByRole('button', { name: 'Anotar ausencia' });
   await expect(note.first()).toBeVisible();
   const coming = await note.count();
+  const name = (await note.first().getAttribute('aria-label'))!.replace('Anotar ausencia: ', '');
   await note.first().click();
   await expect(note).toHaveCount(coming - 1);
-  await page.getByRole('button', { name: 'Quitar ausencia' }).last().click();
+  // Theirs: one that the student gave is asked about first.
+  await page.getByRole('button', { name: `Quitar ausencia: ${name}`, exact: true }).click();
   await expect(note).toHaveCount(coming);
 });
 

@@ -1,4 +1,4 @@
-import { expect, Locator, Page } from '@playwright/test';
+import { expect, Locator, Page, test } from '@playwright/test';
 
 /** The demo accounts made by the seeder (api/database/seeders/DatabaseSeeder.php). */
 export const DEMO = {
@@ -52,7 +52,20 @@ export async function loginAs(
   await page.goto('/login');
   await page.getByLabel('Correo electrónico').fill(account.email);
   await page.getByLabel('Contraseña', { exact: true }).fill(account.password);
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  const press = async () => {
+    const answer = page.waitForResponse('**/api/auth/login');
+    await page.getByRole('button', { name: 'Entrar' }).click();
+    return answer;
+  };
+  const answer = await press();
+  // The app takes 30 logins a minute from one address, and every test comes from
+  // the same one: on a fast computer they can pass that, and wait as it asks.
+  if (answer.status() === 429) {
+    const wait = (Number(answer.headers()['retry-after']) + 1) * 1000;
+    test.info().setTimeout(test.info().timeout + wait);
+    await page.waitForTimeout(wait);
+    await press();
+  }
   await expect(page).toHaveURL(new RegExp(`/${role}`));
 }
 
@@ -89,4 +102,45 @@ export async function currentTerm(page: Page): Promise<{ id: number; name: strin
   const term = terms.find((t) => t.starts_on <= day(0) && day(0) <= t.ends_on);
   expect(term, 'a term holds today').toBeDefined();
   return term!;
+}
+
+/** Logged in: a change made straight in the API, for what a test needs to find in place. */
+export async function send<T>(
+  page: Page,
+  method: 'POST' | 'PUT',
+  path: string,
+  data: object,
+): Promise<T> {
+  const token = (await page.context().cookies()).find((c) => c.name === 'XSRF-TOKEN')!;
+  const res = await page.request.fetch(`/api/manager/${path}`, {
+    method,
+    headers: { 'X-XSRF-TOKEN': decodeURIComponent(token.value), Accept: 'application/json' },
+    data,
+  });
+  expect(res.ok(), `${method} ${path}: ${res.status()}`).toBe(true);
+  return (await res.json()) as T;
+}
+
+/**
+ * Logged in as a manager: a new student who is in that class for the whole of
+ * those terms, for the tests that need someone the example school only has on
+ * some days of the year.
+ */
+export async function addToClass(
+  page: Page,
+  name: string,
+  classId: number,
+  terms: number[],
+): Promise<number> {
+  const email = `${Date.now().toString(36)}@example.com`;
+  const { data } = await send<{ data: { id: number } }>(page, 'POST', 'students', {
+    name,
+    email,
+    invite: false,
+  });
+  for (const term_id of terms) {
+    const enrolment = { user_id: data.id, dance_class_id: classId, term_id, role: 'leader' };
+    await send(page, 'POST', 'enrolments', { ...enrolment, starts_on: null });
+  }
+  return data.id;
 }

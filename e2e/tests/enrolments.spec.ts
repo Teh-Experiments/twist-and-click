@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { choose, login } from './helpers';
+import { addToClass, choose, login, unique } from './helpers';
 
 test("a manager can clear a student's last day in a class", async ({ page }) => {
   await login(page, 'manager');
@@ -84,12 +84,20 @@ test('a manager finds which classes have a place for a level and role', async ({
 
 test('the guide to change terms marks who goes on and enrols them', async ({ page }) => {
   await login(page, 'manager');
+  // In the first week of a term the guide is still about the one before, and
+  // everyone in the example school has gone on by then: this one has not.
+  const name = unique('Nadia');
+  const { term } = await (await page.request.get('/api/manager/term-change')).json();
+  const { data: classes } = await (await page.request.get('/api/manager/classes')).json();
+  // One without roles: other tests need a class that is short of leaders.
+  const solo = classes.find((c: { discipline: { partnered: boolean } }) => !c.discipline.partnered);
+  await addToClass(page, name, solo.id, [term.id]);
   await page.goto('/manager/enrolments');
   await page.getByRole('link', { name: 'Cambio de periodo' }).click();
-  // The demo has the next term, students without an answer and some marked.
   const unanswered = page.getByTestId('answers-unanswered');
-  const row = unanswered.getByRole('listitem').first();
-  const name = await row.getByRole('link').innerText();
+  const row = unanswered
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('link', { name, exact: true }) });
   await row.getByRole('button', { name: 'Sigue', exact: true }).click();
   await expect(unanswered.getByRole('link', { name, exact: true })).toHaveCount(0);
 

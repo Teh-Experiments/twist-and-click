@@ -428,6 +428,11 @@ coverage on, a single file always fails the 95% gate). Paths for
 `--include` start from `web/src`, so the spartan specs are
 `--include ../libs/ui/<name>`.
 
+The specs all run on the same day, 22 December 2026 (`web/src/testing/setup.ts`),
+because the examples in the fixtures have dates: with the real date, a term that
+ends would change what the pages do and break them. A spec about another moment
+sets it with `vi.useFakeTimers()` and `vi.setSystemTime()`.
+
 ### End-to-end tests
 
 `e2e/` holds Playwright tests of the main journeys on the built app with the
@@ -449,6 +454,14 @@ installed Chrome instead of Playwright's Chromium.
 PHP's own server can't answer several requests at once on Windows, so there
 `e2e/php.mjs` starts four of them for each API.
 
+- **Any day of the year.** The example school is built around today, so what it
+  has changes with the date: on the first days of a term no class of it has been
+  held, the guide to change terms has nobody left to mark, and there may be nobody
+  in "Drifting away". A test makes what it needs (`addToClass` in
+  `tests/helpers.ts`) or looks at what there is. To try one on another day, on
+  Linux: `NO_FAKE_STAT=1 faketime -f '@2027-04-01 10:00:00' pnpm exec playwright
+  test -c e2e my-classes`. `demo.spec.ts` fails on a later day: it compares the
+  times of files, which faketime leaves as they are.
 - **Phones.** Tests with `@phone` in their name run twice, as an Android phone
   and as an iPhone (WebKit, the engine of Safari). The rest run on a computer's
   screen. `--project=desktop`, `phone` or `iphone` runs only one of them.

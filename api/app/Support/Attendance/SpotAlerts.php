@@ -80,6 +80,8 @@ class SpotAlerts
             ->whereHas('discipline', fn ($q) => $q->where('partnered', true))
             ->orderBy('weekday')
             ->orderBy('starts_at')
+            // Two at the same time stay in the same order from one visit to the next.
+            ->orderBy('id')
             ->get()
             ->filter(fn (DanceClass $c) => $c->level->position <= $top[$c->discipline_id])
             ->map(fn (DanceClass $c) => ['class' => $c, 'enabled' => $enabled->has($c->id)])
