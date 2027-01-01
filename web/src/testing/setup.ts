@@ -1,3 +1,17 @@
+/*
+ * Every spec runs at noon on this day, whatever the calendar says: the examples
+ * in the fixtures have dates, and a term of theirs that is over by now would
+ * change what the pages do. The clock still moves, and a spec that needs another
+ * moment sets it with vi.useFakeTimers() and vi.setSystemTime().
+ */
+const TODAY = '2026-12-22T12:00:00Z';
+const shift = Date.parse(TODAY) - Date.now();
+globalThis.Date = new Proxy(Date, {
+  construct: (real, args, newTarget) =>
+    Reflect.construct(real, args.length ? args : [real.now() + shift], newTarget),
+  get: (real, key) => (key === 'now' ? () => real.now() + shift : Reflect.get(real, key)),
+});
+
 // jsdom has no scrollIntoView; dropdown lists call it to keep the highlighted option in view.
 Element.prototype.scrollIntoView ??= () => undefined;
 

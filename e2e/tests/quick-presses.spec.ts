@@ -14,6 +14,7 @@ test('@phone a double click on a list touches one person, not the next one too',
   const coming = await note.count();
   const undo = page.getByRole('button', { name: 'Quitar ausencia' });
   const away = await undo.count();
+  const name = (await note.first().getAttribute('aria-label'))!.replace('Anotar ausencia: ', '');
   // The mouse only reaches what is on the screen, and an iPhone's is shorter.
   await note.first().evaluate((button) => button.scrollIntoView({ block: 'center' }));
   const { x, y, width, height } = (await note.first().boundingBox())!;
@@ -29,8 +30,8 @@ test('@phone a double click on a list touches one person, not the next one too',
   await expect(note).toHaveCount(coming - 1);
   await expect(undo).toHaveCount(away + 1);
 
-  // As it was, for the other tests.
-  await undo.last().click();
+  // As it was, for the other tests. Theirs: one the student gave is asked about first.
+  await page.getByRole('button', { name: `Quitar ausencia: ${name}`, exact: true }).click();
   await expect(note).toHaveCount(coming);
 });
 

@@ -53,7 +53,10 @@ test('@phone a class page shows the partner before the dates', async ({ page }) 
   await page.getByRole('link', { name: 'Fechas y estadísticas' }).first().click();
   const top = async (id: string | RegExp) => (await page.getByTestId(id).first().boundingBox())!.y;
   await expect(page.getByTestId('partner-card')).toBeVisible();
-  expect(await top('class-stats')).toBeLessThan(await top('partner-card'));
+  // Until the term's first class is held there are no figures, only the day it starts.
+  if (!(await page.getByTestId('starts').isVisible())) {
+    expect(await top('class-stats')).toBeLessThan(await top('partner-card'));
+  }
   // After the term's last class only the dates already held are left.
   expect(await top('partner-card')).toBeLessThan(await top(/^(upcoming|held)-dates$/));
 });
@@ -136,9 +139,11 @@ test('@phone a manager opens a class from the calendar and notes an absence', as
   const note = page.getByRole('button', { name: 'Anotar ausencia' });
   await expect(note.first()).toBeVisible();
   const coming = await note.count();
+  const name = (await note.first().getAttribute('aria-label'))!.replace('Anotar ausencia: ', '');
   await note.first().click();
   await expect(note).toHaveCount(coming - 1);
-  await page.getByRole('button', { name: 'Quitar ausencia' }).last().click();
+  // Theirs: one that the student gave is asked about first.
+  await page.getByRole('button', { name: `Quitar ausencia: ${name}`, exact: true }).click();
   await expect(note).toHaveCount(coming);
 });
 

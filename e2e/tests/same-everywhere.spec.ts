@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { login, unique } from './helpers';
+import { addToClass, day, login, send, unique } from './helpers';
 
 /** What works the same on every screen, tried on one or two of them. */
 
@@ -105,8 +105,32 @@ test('going back to a page finds its filters as they were', async ({ page }) => 
   await expect(only).toBeChecked();
 });
 
+/**
+ * A student who missed the last three dates of their class, so "Who may be
+ * leaving" has someone: on many days of the year nobody in the example school is.
+ */
+async function addDrifter(page: Page): Promise<void> {
+  type Held = {
+    id: number;
+    term_id: number;
+    starts_at: string;
+    status: string;
+    class: { id: number };
+  };
+  const res = await page.request.get(`/api/manager/sessions?from=${day(-50)}&to=${day(0)}`);
+  const { data } = (await res.json()) as { data: Held[] };
+  const held = data.filter((s) => s.status === 'scheduled' && Date.parse(s.starts_at) < Date.now());
+  const classOf = (s: Held) => held.filter((other) => other.class.id === s.class.id);
+  const missed = classOf(held.find((s) => classOf(s).length >= 3)!).slice(-3);
+  const terms = [...new Set(missed.map((s) => s.term_id))];
+  const id = await addToClass(page, unique('Abel'), missed[0].class.id, terms);
+  for (const s of missed) await send(page, 'POST', `sessions/${s.id}/absences`, { user_id: id });
+}
+
 test('"I got in touch" can be undone from its message', async ({ page }) => {
   await login(page, 'manager');
+  await addDrifter(page);
+  await page.reload();
   const card = page.getByTestId('drifting');
   const people = card.getByTestId('drifter');
   await expect(people.first()).toBeVisible();
