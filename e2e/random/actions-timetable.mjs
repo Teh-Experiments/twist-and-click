@@ -120,12 +120,14 @@ export const timetableActions = (w) => {
     ],
     dropClass: [
       0.5,
-      async () => [
-        w.manager(),
-        'DELETE',
-        `/manager/classes/${(await w.danceClass()).id}`,
-        { confirm: true },
-      ],
+      async () => {
+        // Mostly one not held yet: any other is always refused.
+        const c = w.maybe(0.8)
+          ? await w.some(`select c.id from dance_classes c where not exists (select 1
+              from class_sessions s where s.dance_class_id = c.id and s.starts_at <= ${w.now})`)
+          : await w.danceClass();
+        return c && [w.manager(), 'DELETE', `/manager/classes/${c.id}`, { confirm: true }];
+      },
     ],
 
     addHoliday: [2, () => [w.manager(), 'POST', '/manager/holidays', holiday()]],
