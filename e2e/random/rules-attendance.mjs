@@ -12,12 +12,15 @@ const OPEN = 'k.released_at is null and s.starts_at';
 const IN_CLASS = `e.dance_class_id = s.dance_class_id and e.term_id = s.term_id
   and s.date between e.first_day and e.last_day`;
 
+/** The moment noted for an id, as SQL, or else another one. */
+const at = (moments, id, otherwise) =>
+  `case ${id} ${[...moments].map(([key, moment]) => `when ${key} then ${moment}`).join(' ')} else ${otherwise} end`;
+
 /** When a class last moved, as SQL: long ago when it never did. */
-const movedAt = (moved, id) =>
-  `case ${id} ${[...moved].map(([key, at]) => `when ${key} then ${at}`).join(' ')} else '1970-01-01' end`;
+const movedAt = (moved, id) => at(moved, id, "'1970-01-01'");
 
 /** When a student joined a class that term, as SQL: a change of role after a class held is a new enrolment. */
-const joined = (e) =>
+export const JOINED = (e) =>
   `(select min(j.created_at) from enrolments j where j.user_id = ${e}.user_id
     and j.dance_class_id = ${e}.dance_class_id and j.term_id = ${e}.term_id)`;
 
@@ -26,8 +29,10 @@ const joined = (e) =>
  * may move one to when some of its students have another, and sort it out
  * later. Only who joins either class after that must have both free. A class
  * that changes its hour from a date to come is left out until it has.
+ * `joined` says when they joined, by enrolment, where the table no longer does:
+ * a manager deleted the one they had before a change of role.
  */
-export const attendance = (now, today, moved) => ({
+export const attendance = (now, today, moved, joined) => ({
   // Who was there before the dance was edited is let off: it may have been said to have roles, or none, since.
   'A coming enrolment has no role, or one its dance does not use': `select e.id, e.role, d.partnered from ${E} e
     join dance_classes c on c.id = e.dance_class_id join disciplines d on d.id = c.discipline_id
@@ -43,7 +48,7 @@ export const attendance = (now, today, moved) => ({
     and time(d.starts_at) < addtime(c.starts_at, sec_to_time(c.duration_minutes * 60))
     and least(a.last_day, b.last_day) > ${today} + interval 7 day
     and not exists (select 1 from class_schedule_changes w where w.dance_class_id in (c.id, d.id))
-    and greatest(${joined('a')}, ${joined('b')}) > greatest(${movedAt(moved, 'c.id')}, ${movedAt(moved, 'd.id')})`,
+    and greatest(${at(joined, 'a.id', JOINED('a'))}, ${at(joined, 'b.id', JOINED('b'))}) > greatest(${movedAt(moved, 'c.id')}, ${movedAt(moved, 'd.id')})`,
 
   'Someone has a spot in their own class': `select k.id, k.user_id, s.id session_id, e.id enrolment_id
     from ${SPOTS} join ${E} e on e.user_id = k.user_id and ${IN_CLASS} where ${OPEN} > ${now}`,

@@ -1,5 +1,6 @@
 // What the random run looks at after each step: the rules, the classes already
 // held, and now and then every page and each student's recoveries.
+import { JOINED } from './rules-attendance.mjs';
 import { rules } from './rules.mjs';
 
 /** How many times the same rule is told; one mistake often breaks it at every step after it. */
@@ -18,6 +19,12 @@ export class Checks {
     this.moved = new Map([[0, LONG_AGO]]);
     /** What each class was at the last look, to see that. */
     this.classes = new Map();
+    /** When each student joined their class, by enrolment, as it was first seen. */
+    this.joinedFirst = new Map();
+    /** When whoever was in each class and term at the last look joined it. */
+    this.places = new Map();
+    /** Only those the table would now say joined later (rules-attendance.mjs). */
+    this.joined = new Map([[0, LONG_AGO]]);
     /** When the school last changed its time zone: before the first class. */
     this.zoned = LONG_AGO;
   }
@@ -54,7 +61,8 @@ export class Checks {
     const held = (until) => `select count(*) dates, sum(crc32(concat(id, starts_at, date))) sum
       from class_sessions where starts_at <= ${until}`;
     await this.lookAtClasses();
-    const queries = rules(now, today, this.moved, this.zoned);
+    await this.lookAtEnrolments();
+    const queries = rules(now, today, this.moved, this.zoned, this.joined);
     const names = Object.keys(queries);
     const answers = await this.world.school.db.all([
       ...Object.values(queries),
@@ -83,6 +91,28 @@ export class Checks {
       if (this.classes.has(id) && this.classes.get(id) !== hours) this.moved.set(id, world.now);
       this.classes.set(id, hours);
     }
+  }
+
+  /**
+   * Notes when the students of each class joined it: deleting an enrolment that
+   * is over can take that away. A new one of someone already in the class at the
+   * last look goes on from there; whoever had left altogether joins again.
+   */
+  async lookAtEnrolments() {
+    const enrolments = await this.world.rows(
+      `select e.id, concat_ws(' ', e.user_id, e.dance_class_id, e.term_id) place, ${JOINED('e')} joined
+        from enrolments e join terms t on t.id = e.term_id where t.ends_on >= ${this.world.today}`,
+    );
+    const places = new Map();
+    for (const { id, place, joined } of enrolments) {
+      if (!this.joinedFirst.has(id)) {
+        this.joinedFirst.set(id, [joined, this.places.get(place) ?? joined].sort()[0]);
+      }
+      const first = this.joinedFirst.get(id);
+      places.set(place, [first, places.get(place) ?? first].sort()[0]);
+      if (first !== joined) this.joined.set(id, `'${first}'`);
+    }
+    this.places = places;
   }
 
   /** Opens the pages of a manager, the teacher and a student, and adds up everybody's recoveries. */
